@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
-| 10 | Developer experience | [NB-0037](#nb-0037) · Fresh checkout launcher |
+| 10 | Developer experience | [NB-0040](#nb-0040) · Database selection |
 | 11 | Quality and security | [NB-0039](#nb-0039) · Starter declaration check |
 | 12 | Final polish | [NB-0029](#nb-0029) · First page onboarding |
 
@@ -416,3 +416,13 @@ Previous commit — 88063e5880ebe01df8279a85e5359c0af0a4ba14 fix(payload): load 
 Derived Next config from the integration peer instead of a second Next.js identity. Added a temporary consuming project that resolves built public exports and uses the installed site compiler. The strict consumer check passed after NB-0038 and wildcard resolution. The separate source check was stopped at 7.9 GB with less than 1 GB free. Its previous failures remain open. See [test scopes](../testing.md).
 
 Previous commit — 0dd172f04fe660598d07335c67a08fa3e6339a91 fix(templates): restrict recent content to generated query widget collections
+
+## NB-0040
+
+2026-12-30 · Phase 10 · Database selection
+
+**feat: scaffold sqlite and postgres sites using the existing adapter transforms**
+
+Added --db selection while retaining MongoDB as default. Generated two sites in the separate checkout. Verified SQL adapter calls, matching workspace packages, rejection of unsupported options, ignored secrets, SQLite files and sidecars. Installation completed with peer warnings. SQLite types and import map succeeded and numeric IDs were confirmed. PostgreSQL service behavior remains untested.
+
+Previous commit — 77613fbaa569346363de8eb81dad3c7d327d5c43 build: check starter types against the compiled workspace contracts

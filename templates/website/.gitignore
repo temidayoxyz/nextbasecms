@@ -20,3 +20,7 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Local SQLite database and sidecar files
+nextbase.db
+nextbase.db-*

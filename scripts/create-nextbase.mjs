@@ -6,13 +6,25 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const template = join(root, 'templates', 'website')
-const [name, ...extra] = process.argv.slice(2)
-const usage = 'Usage: pnpm run create:nextbase <site-name>'
+const [name, option, ...extra] = process.argv.slice(2)
+const usage = 'Usage: pnpm run create:nextbase <site-name> [--db=sqlite|postgres|mongodb]'
+const databases = {
+  mongodb: 'mongodb://127.0.0.1/nextbase-' + name,
+  postgres: 'postgresql://127.0.0.1:5432/nextbase_' + name?.replaceAll('-', '_'),
+  sqlite: 'file:./nextbase.db',
+}
+const database = option === undefined ? 'mongodb' : option.slice('--db='.length)
 
 async function createSite() {
   if (name === '--help' || name === '-h') {
     console.log('Nextbase CMS • Create a website in sites/<site-name>\n' + usage)
     return
+  }
+  if (
+    (option !== undefined && !option.startsWith('--db=')) ||
+    !Object.hasOwn(databases, database)
+  ) {
+    throw Error(usage)
   }
   if (
     !name ||
@@ -52,9 +64,31 @@ async function createSite() {
   pkg.name = '@sites/' + name
   pkg.private = true
   pkg.description = 'Nextbase CMS website'
+  if (database !== 'mongodb') {
+    const { tsImport } = await import('tsx/esm/api')
+    const { configurePayloadConfig } = await tsImport(
+      '../packages/create-payload-app/src/lib/ast/payload-config.ts',
+      import.meta.url,
+    )
+    const result = await configurePayloadConfig(join(target, 'src/payload.config.ts'), {
+      db: { type: database, envVarName: 'DATABASE_URL' },
+      formatWithOxfmt: true,
+    })
+    if (!result.success) throw Error(result.error?.userMessage || 'Database configuration failed')
+    delete pkg.dependencies['@payloadcms/db-mongodb']
+    pkg.dependencies['@payloadcms/db-' + database] = 'workspace:*'
+    const example = join(target, '.env.example')
+    const contents = await readFile(example, 'utf8')
+    await writeFile(
+      example,
+      contents
+        .replace(/^# This starter uses.*\r?\n/, '')
+        .replace(/^DATABASE_URL=.*$/m, 'DATABASE_URL=' + databases[database]),
+    )
+  }
   await writeFile(manifest, JSON.stringify(pkg, null, 2) + '\n')
   const env = [
-    'DATABASE_URL=mongodb://127.0.0.1/nextbase-' + name,
+    'DATABASE_URL=' + databases[database],
     'NEXT_PUBLIC_SERVER_URL=http://localhost:3000',
     'NEXTBASE_SITE_THEME=studio',
     ...['PAYLOAD_SECRET', 'CRON_SECRET', 'PREVIEW_SECRET'].map(
@@ -65,8 +99,10 @@ async function createSite() {
   console.log(
     'Created sites/' +
       name +
-      '. Review its .env and start MongoDB.\n' +
+      '. Review its .env and database settings.\n' +
       'pnpm install\npnpm --filter ' +
+      pkg.name +
+      ' exec nextbase generate:types\npnpm --filter ' +
       pkg.name +
       ' dev',
   )

@@ -24,6 +24,18 @@ Review the database URL, start MongoDB and run `pnpm install` from the root. Run
 
 The default launcher uses compiled output when available. On a fresh source checkout it runs the TypeScript CLI through tsx until the first package build. The optional SWC and no-transpile modes still require built JavaScript.
 
+### Select a starter database
+
+With the workspace dependencies installed, pass one optional adapter flag after the site name.
+
+| Command | Result |
+| --- | --- |
+| `pnpm run create:nextbase notes --db=sqlite` | File-backed SQLite in the site directory. The database and sidecars are ignored by Git. |
+| `pnpm run create:nextbase newsroom --db=postgres` | PostgreSQL pool. Create the database and supply credentials through the private environment. |
+| `pnpm run create:nextbase press --db=mongodb` | MongoDB, also the default when the flag is omitted. |
+
+After creating the site run `pnpm install`, then run `pnpm exec nextbase generate:types` and `pnpm exec nextbase generate:importmap` from the site directory. Regenerate before using the editor, since SQL adapters can use numeric IDs. Changing adapters on a populated site requires a separate data migration. This generator only creates a new directory.
+
 ## Built-in commands
 
 Payload includes the following commands by default.

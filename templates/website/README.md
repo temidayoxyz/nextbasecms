@@ -4,14 +4,14 @@ Build a publication with a Next.js frontend, a configurable dashboard and a shar
 
 ## Quick start
 
-Use Node 24.22.3, pnpm 11.28.6 and MongoDB. From the repository root run the following commands.
+Use Node 24.22.3 and pnpm 11.28.6. The default database is MongoDB. For SQLite or PostgreSQL, append `--db=sqlite` or `--db=postgres` to the creation command. From the repository root run the following commands.
 
 ```sh
 pnpm run create:nextbase press
 pnpm install
 ```
 
-Check `sites/press/.env` and start MongoDB. Run `pnpm --filter @sites/press dev`. Open `/admin` on the printed local URL, create your first account and sign in. Keep registration private until this step is complete. To use the template in place, create a private `.env` from `.env.example` in this directory and run `pnpm dev` here instead.
+Check `sites/press/.env` and start the selected database service if needed. Run the generation commands under [Development](#development) in the new site directory. Run `pnpm --filter @sites/press dev`. Open `/admin` on the printed local URL, create your first account and sign in. Keep registration private until this step is complete. To use the template in place, create a private `.env` from `.env.example` in this directory and run `pnpm dev` here instead.
 
 ## Configuration
 
