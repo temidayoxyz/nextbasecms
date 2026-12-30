@@ -1,3 +1,4 @@
+import { siteCacheKey } from '@/utilities/siteCache'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getServerSideSitemap } from 'next-sitemap'
 import { getPayload } from 'payload'
@@ -53,7 +54,7 @@ const getPagesSitemap = unstable_cache(
 
     return [...defaultSitemap, ...sitemap]
   },
-  ['pages-sitemap'],
+  siteCacheKey({ resource: 'pages-sitemap' }),
   {
     tags: ['pages-sitemap'],
   },

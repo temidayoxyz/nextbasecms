@@ -1,3 +1,4 @@
+import { siteCacheKey } from './siteCache'
 import type { Config } from '@/payload-types'
 
 import configPromise from '@payload-config'
@@ -23,6 +24,10 @@ async function getGlobal<T extends Global>(slug: T, depth = 0): Promise<DataFrom
  * Returns a unstable_cache function mapped with the cache tag for the slug
  */
 export const getCachedGlobal = <T extends Global>(slug: T, depth = 0) =>
-  unstable_cache(async () => getGlobal<T>(slug, depth), [slug], {
-    tags: [`global_${slug}`],
-  })
+  unstable_cache(
+    async () => getGlobal<T>(slug, depth),
+    siteCacheKey({ resource: `global-${slug}`, depth }),
+    {
+      tags: [`global_${slug}`],
+    },
+  )

@@ -1,3 +1,4 @@
+import { siteCacheKey } from './siteCache'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { unstable_cache } from 'next/cache'
@@ -23,6 +24,6 @@ export async function getRedirects(depth = 1) {
  * Cache all redirects together to avoid multiple fetches.
  */
 export const getCachedRedirects = () =>
-  unstable_cache(async () => getRedirects(0), ['redirects'], {
+  unstable_cache(async () => getRedirects(0), siteCacheKey({ resource: 'redirects', depth: 0 }), {
     tags: ['redirects'],
   })

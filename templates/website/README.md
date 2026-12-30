@@ -23,6 +23,7 @@ Check `sites/press/.env` and start the selected database service if needed. Run 
 | `CRON_SECRET` | Independent secret for the scheduled task runner. Keep it out of client code. |
 | `NEXT_PUBLIC_SERVER_URL` | Public origin including scheme and port, without a trailing slash. |
 | `NEXT_PUBLIC_SITE_NAME` | Public title and default social metadata. Replace the artwork in `public/` when rebranding. |
+| `NEXTBASE_CACHE_NAMESPACE` | Non-secret identifier for the current dataset. Change when switching databases or restoring a backup at the same origin. Set the same value at build and runtime and rebuild static pages. Never put credentials here. |
 | `NEXTBASE_SITE_THEME` | Public theme, either `studio` or `journal`. |
 | `NEXTBASE_PREVIEW_THEME` | Optional alternative for draft mode. |
 | `NEXTBASE_ENABLE_SEED` | Set to `true` only during [local sample setup](#seed). |

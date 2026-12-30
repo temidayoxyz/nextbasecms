@@ -31,6 +31,7 @@ try {
       throw Error('Preview startup timeout')
     }),
   ])
+  const fixture = process.env.NEXTBASE_VERIFY_PUBLICATION === '1'
   let publicTotal
   const checks = [
     ['/', 200, 'text/html'],
@@ -44,6 +45,7 @@ try {
     ['/next/preview', 403],
     ['/missing-nextbase-page', 404],
   ]
+  if (fixture) checks.push(['/verify-published', 200, 'text/html'], ['/verify-draft', 404])
   for (const [path, status, type] of checks) {
     const res = await fetch(new URL(path, 'http://127.0.0.1:3182'), {
       redirect: 'manual',
@@ -60,6 +62,14 @@ try {
       assert.ok(Number.isInteger(totalDocs))
       publicTotal = totalDocs
       assert.ok(Array.isArray(docs) && docs.every((doc) => doc._status === 'published'))
+    }
+    if (fixture && path === '/pages-sitemap.xml') {
+      assert.match(body, /\/verify-published<\/loc>/)
+      assert.doesNotMatch(body, /verify-draft/)
+    }
+    if (path === '/verify-published') {
+      assert.match(body, /<link rel="canonical" href="https?:\/\/[^"]+\/verify-published"/)
+      assert.match(body, /<meta property="og:url" content="https?:\/\/[^"]+\/verify-published"/)
     }
     if (type === 'xml') assert.match(body, /<(sitemapindex|urlset)\b/)
     console.log(path, res.status)
@@ -81,6 +91,7 @@ try {
   assert.equal(pages.errors, undefined)
   assert.equal(pages.data.Pages.totalDocs, publicTotal)
   assert.ok(pages.data.Pages.docs.every((doc) => doc._status === 'published'))
+  if (fixture) assert.equal(publicTotal, 1)
   const users = await graph({ query: 'query { Users(limit: 1) { docs { id } } }' })
   assert.ok(
     users.errors?.some(

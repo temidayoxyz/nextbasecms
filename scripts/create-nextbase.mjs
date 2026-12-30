@@ -91,6 +91,7 @@ async function createSite() {
     'DATABASE_URL=' + databases[database],
     'NEXT_PUBLIC_SERVER_URL=http://localhost:3000',
     'NEXTBASE_SITE_THEME=studio',
+    'NEXTBASE_CACHE_NAMESPACE=' + name,
     ...['PAYLOAD_SECRET', 'CRON_SECRET', 'PREVIEW_SECRET'].map(
       (key) => key + '=' + randomBytes(32).toString('hex'),
     ),

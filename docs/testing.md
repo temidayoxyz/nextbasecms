@@ -73,3 +73,9 @@ pnpm exec nextbase generate:importmap
 Initialize the database before prerendering. Start the site locally in development with `pnpm exec next dev -H 127.0.0.1`, visit the admin and create the first user. Stop that process before `pnpm run build`. Check compilation, strict types, prerendering and sitemap generation. Keep first-user registration on loopback. Discard the temporary checkout after verification. A staged workspace build does not check registry tarball contents or a deployment provider.
 
 From the built disposable site, run `node ../../scripts/check-nextbase-production.mjs` with loopback port 3182 free. It starts a temporary production process, checks public routes, anonymous access restrictions, sitemap XML and a missing URL, then stops its own server. Use an empty installation so the missing URL is unclaimed.
+
+### Publication fixture
+
+For a populated run, use a separate database and set `NEXTBASE_CACHE_NAMESPACE` to a unique non-secret name before building. In the starter, create a published page with slug `verify-published` and an unpublished draft with slug `verify-draft`. Leave the other page records empty. Keep the same database, public URL and namespace at runtime. Rebuild, then run the production check with `NEXTBASE_VERIFY_PUBLICATION=1`.
+
+It expects one public page through REST and GraphQL, a published URL with matching canonical and Open Graph metadata, a 404 for the draft and a pages sitemap containing only the published record alongside default navigation. If you switch datasets at the same origin, change the namespace and rebuild to avoid reusing earlier cached results.

@@ -1,3 +1,4 @@
+import { siteCacheKey } from '@/utilities/siteCache'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getServerSideSitemap } from 'next-sitemap'
 import { getPayload } from 'payload'
@@ -40,7 +41,7 @@ const getPostsSitemap = unstable_cache(
 
     return sitemap
   },
-  ['posts-sitemap'],
+  siteCacheKey({ resource: 'posts-sitemap' }),
   {
     tags: ['posts-sitemap'],
   },

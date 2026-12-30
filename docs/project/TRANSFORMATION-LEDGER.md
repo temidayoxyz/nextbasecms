@@ -15,7 +15,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 6 | WYSIWYG and editorial experience | [NB-0042](#nb-0042) · Published URL invalidation |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
-| 9 | Themes | [NB-0058](#nb-0058) · Document sharing URLs |
+| 9 | Themes | [NB-0059](#nb-0059) · Dataset cache isolation |
 | 10 | Developer experience | [NB-0050](#nb-0050) · Isolated package staging |
 | 11 | Quality and security | [NB-0051](#nb-0051) · Production HTTP verification |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
@@ -606,3 +606,13 @@ Previous commit — cc54a2cb30efb76200e97faefc7083ea295dd1ab test: compare rest 
 The previous metadata helper treated string slugs as missing and returned the root URL for every document. The post route now supplies its collection. Canonical and Open Graph URLs match for a standard page, the homepage, a post named home and a post with escaped characters. Reproduced the incorrect root before changing the helper. Site build verification follows.
 
 Previous commit — 40a41492aeda6bee2a1ec2a8b9902eff3ffe14a1 fix(templates): use absolute deployment urls in sitemap and robots output
+
+## NB-0059
+
+2026-12-31 · Phase 9 · Dataset cache isolation
+
+**fix(templates): isolate website caches by origin dataset and relationship depth**
+
+The populated production check failed because the sitemap reused the empty database result. Cache keys for sitemaps, globals and redirects now include origin and a public dataset namespace. Global depth also varies the key. Scaffolds use the site name. After rebuilding with declarations, all 13 static pages generated. Switched the loopback server from the populated namespace to the empty one and back. Both sitemaps matched their data. The [publication fixture](../testing.md#publication-fixture) verified REST and GraphQL totals, canonical and Open Graph paths, a 200 for published content and a 404 for drafts. Operators must change namespace and rebuild after replacing a dataset.
+
+Previous commit — ca422eca7efa3a9450b261dc533a8bac8769e609 fix(templates): identify individual posts and pages in social metadata
