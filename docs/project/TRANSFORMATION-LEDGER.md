@@ -11,7 +11,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 2 | Core architecture | [NB-0009](#nb-0009) · Plugin prerequisites |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
-| 5 | Content management | [NB-0043](#nb-0043) · Redirect relationship resolution |
+| 5 | Content management | [NB-0044](#nb-0044) · Redirect cache lifecycle |
 | 6 | WYSIWYG and editorial experience | [NB-0042](#nb-0042) · Published URL invalidation |
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
@@ -456,3 +456,13 @@ Previous commit — 6cd9d8cf40edc62e66c84b222c7c96fff08d0fd6 perf(templates): ba
 Cached redirect rows now use depth zero, resolving only the selected target under visitor access. Previously a numeric post reference produced the archive path. Controlled rendering checks now cover SQL and string IDs, missing targets, homepage normalization, encoded slugs, custom URLs and direct self-references. Consumer type checking passed.
 
 Previous commit — 840954a1b639406accc5f3a0066f0b76a38b71b1 fix(templates): invalidate previous slugs and post archives after publishing
+
+## NB-0044
+
+2026-12-30 · Phase 5 · Redirect cache lifecycle
+
+**fix(templates): invalidate redirects after deletion and remove stale rebuild guidance**
+
+The original website configuration failed the delete-hook check. The updated sanitized configuration registered change and delete handlers and preserved disabled revalidation. Consumer types passed. Regenerated the site types and import map. Only the obsolete instruction comment changed in generated output.
+
+Previous commit — 4638a6bfa14af083b94ab18317960397ed0ed8db fix(templates): resolve redirect targets by document id and public slug
