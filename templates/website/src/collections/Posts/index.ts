@@ -1,12 +1,20 @@
 import type { CollectionConfig } from 'payload'
 
 import {
+  AlignFeature,
+  BlockquoteFeature,
   BlocksFeature,
   FixedToolbarFeature,
   HeadingFeature,
   HorizontalRuleFeature,
+  IndentFeature,
+  InlineCodeFeature,
   InlineToolbarFeature,
   lexicalEditor,
+  OrderedListFeature,
+  StrikethroughFeature,
+  TableFeature,
+  UnorderedListFeature,
 } from '@payloadcms/richtext-lexical'
 
 import { authenticated } from '../../access/authenticated'
@@ -92,6 +100,14 @@ export const Posts: CollectionConfig = {
                 features: ({ rootFeatures }) => {
                   return [
                     ...rootFeatures,
+                    StrikethroughFeature(),
+                    InlineCodeFeature(),
+                    BlockquoteFeature(),
+                    OrderedListFeature(),
+                    UnorderedListFeature(),
+                    IndentFeature(),
+                    AlignFeature(),
+                    TableFeature(),
                     HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
                     BlocksFeature({ blocks: [Banner, Code, MediaBlock] }),
                     FixedToolbarFeature(),

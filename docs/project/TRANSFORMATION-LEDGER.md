@@ -12,7 +12,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
 | 5 | Content management | [NB-0014](#nb-0014) · Starter build dependencies |
-| 6 | WYSIWYG and editorial experience | [NB-0016](#nb-0016) · Shared selector fix |
+| 6 | WYSIWYG and editorial experience | [NB-0017](#nb-0017) · Structured post editing |
 | 7 | Media | — |
 | 8 | Plugins | — |
 | 9 | Themes | — |
@@ -186,3 +186,13 @@ Previous commit — 75719ce6d7501bedb397c2bfb701202571e8772b build: make UI, Nex
 The UI, Next and editor builds all reported invalid Sass nesting in the shared React Select stylesheet. Replaced the invalid nested selector with the actual icon class. Chromium measured static positioning before and relative positioning after the change. Hover opacity stayed at 0.5. Stylelint passed. Recheck the combined build for remaining warnings.
 
 Previous commit — 6eccf0d2901ed412158f2def7e11705acf411bf7 fix(templates): date pages on first publication and preserve later edits
+
+## NB-0017
+
+2026-12-30 · Phase 6 · Structured post editing
+
+**feat(templates): enable lists, quotes, tables and inline formatting in posts**
+
+Retained Lexical per [editor decision](../adr/0004-editor.md). Generated types and admin import map with the website CLI. Ran the website collections on in-memory SQLite. Draft, publication and later edit passed. Saved a published post and verified paragraph, quote, list and table nodes through a public read. Full visual editor, restore and scheduling coverage remain open.
+
+Previous commit — 0d6c1bc1a9a03d6e7f83f715ee3857019ebea9c0 fix(ui): use a valid CSS selector for the multi-value removal icon
