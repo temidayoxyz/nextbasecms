@@ -72,6 +72,17 @@ try {
   assert.equal(changedMedia.filename, image.filename)
   assert.equal((await fs.stat(original)).size, image.filesize)
   console.log('Media access, alt text and original file preservation passed')
+  // A duplicate name must never overwrite an existing editor's upload.
+  const before = (await fs.readdir(uploads.path)).sort()
+  const upload = { collection: 'media', filePath: original, data: { alt: 'Duplicate upload' } }
+  await assert.rejects(payload.create({ ...visitor, ...upload }), (error) => error.status === 403)
+  const copy = await payload.create({ ...editor, ...upload })
+  assert.notEqual(copy.filename, image.filename)
+  assert.ok((await fs.stat(path.join(uploads.path, copy.filename))).size > 0)
+  await payload.delete({ ...editor, collection: 'media', id: copy.id })
+  assert.deepEqual((await fs.readdir(uploads.path)).sort(), before)
+  assert.equal((await fs.stat(original)).size, image.filesize)
+  console.log('Upload collision handling and variant cleanup passed')
   const collection = 'pages'
   const data = {
     title: 'Editorial preview',
