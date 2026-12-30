@@ -60,7 +60,8 @@ export const sendTelemetryEvent = async <TEvent extends { type: string }>({
   payload,
 }: Args<TEvent>): Promise<void> => {
   try {
-    if (payload.config.telemetry !== false) {
+    const disabled = process.env.PAYLOAD_TELEMETRY_DISABLED
+    if (payload.config.telemetry === true && disabled !== 'true' && disabled !== '1') {
       const { packageJSON, packageJSONPath } = await getPackageJSON()
 
       // Only generate the base event once

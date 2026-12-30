@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
 | 10 | Developer experience | [NB-0040](#nb-0040) · Database selection |
-| 11 | Quality and security | [NB-0045](#nb-0045) · Ledger consistency |
+| 11 | Quality and security | [NB-0046](#nb-0046) · Usage reporting consent |
 | 12 | Final polish | [NB-0029](#nb-0029) · First page onboarding |
 
 ## Recording work
@@ -476,3 +476,13 @@ Previous commit — 4638a6bfa14af083b94ab18317960397ed0ed8db fix(templates): res
 Default validation now rejects stale phase rows. Optional --history verifies the reverse mapping from every ledger entry to local commit bodies. Matched all 44 prior entries and rejected an in-memory fixture pointing Discovery at an earlier entry. The strict check needs full transformation history and runs after commit.
 
 Previous commit — 5191e2af4dc9b38ecd6c496f6bb9f7c0f15895c7 fix(templates): invalidate redirects after deletion and remove stale rebuild guidance
+
+## NB-0046
+
+2026-12-30 · Phase 11 · Usage reporting consent
+
+**fix(payload): make upstream telemetry opt-in and respect deployment overrides**
+
+The core default previously enabled upstream startup events. The website now also opts out explicitly for compatibility with older package builds. With fetch stubbed, the omitted setting failed the expected-off assertion before the change. Node 24 then passed omitted, false, true and forced-off checks. Existing explicit opt-ins remain effective unless disabled by environment. Prior delivery was not audited.
+
+Previous commit — a4a6cbfcb491097cafb4d7f4d1bcb3d6257649ba ci: verify current phase links and reconcile local ledger history

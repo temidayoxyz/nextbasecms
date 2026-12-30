@@ -137,7 +137,7 @@ export const addDefaultsToConfig = (config: Config): Config => {
     graphQLPlayground: routes?.graphQLPlayground ?? '/graphql-playground',
   }
   config.serverURL = config.serverURL ?? ''
-  config.telemetry = config.telemetry ?? true
+  config.telemetry = config.telemetry ?? false
   const typescript = config.typescript
 
   config.typescript = {

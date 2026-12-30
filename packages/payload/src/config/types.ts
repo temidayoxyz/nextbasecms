@@ -1812,7 +1812,7 @@ export type Config = {
    * @see https://payloadcms.com/docs/uploads/storage-adapters
    */
   storage?: StorageAdapter[]
-  /** Send anonymous telemetry data about general usage. */
+  /** Opt in to upstream usage reporting. Disabled by default. */
   telemetry?: boolean
   /** Control how typescript interfaces are generated from your collections. */
   typescript?: RootTypeScriptConfig
