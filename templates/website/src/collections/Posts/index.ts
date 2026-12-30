@@ -51,7 +51,8 @@ export const Posts: CollectionConfig = {
   },
   generateFrontendURL: ({ doc }) => (doc.slug ? `/posts/${encodeURIComponent(doc.slug)}` : null),
   admin: {
-    defaultColumns: ['title', 'slug', 'updatedAt'],
+    defaultColumns: ['title', '_status', 'authors', 'categories', 'publishedAt', 'updatedAt'],
+    listSearchableFields: ['title', 'slug'],
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({

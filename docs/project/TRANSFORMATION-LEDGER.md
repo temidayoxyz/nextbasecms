@@ -11,7 +11,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 2 | Core architecture | [NB-0009](#nb-0009) · Plugin prerequisites |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
-| 5 | Content management | — |
+| 5 | Content management | [NB-0013](#nb-0013) · Editorial lists |
 | 6 | WYSIWYG and editorial experience | — |
 | 7 | Media | — |
 | 8 | Plugins | — |
@@ -146,3 +146,13 @@ Previous commit — 9998091d502627efe6cad9586d8a330108587bec feat(ui): adapt col
 Added a translated command trigger, dashboard link and decorative icons based on entity configuration. Reused the permission-aware actions. UI typecheck and Stylelint passed. Chromium verified filtering to Posts, Escape focus return, Enter navigation and closing the 390px menu on selection. A local demo was decoded and checked. No media uploaded. Notification and cross-role coverage remain open.
 
 Previous commit — 6bf0fb583e82fa0fd921860b5dc761ff57226711 feat(ui): give the admin a dark branded sidebar and anchored account menu
+
+## NB-0013
+
+2026-12-30 · Phase 5 · Editorial lists
+
+**feat(templates): expose publishing state and taxonomy in website collection lists**
+
+Added title and slug search, publishing metadata and relationship columns to the website starter. Loaded the real sanitized configuration and verified that every configured search field and default column resolves in its collection. Formatting passed. See [editor workflow](EDITORIAL-WORKFLOW.md). Existing user preferences still apply. Full bulk action coverage remains open.
+
+Previous commit — e6ca80bbc5af2c2d8bbe92515ce3496e5b35c346 feat(ui): expose permission-aware commands and dashboard navigation in the sidebar

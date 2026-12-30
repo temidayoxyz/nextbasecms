@@ -44,7 +44,8 @@ export const Pages: CollectionConfig = {
     return doc.slug === 'home' ? '/' : `/${encodeURIComponent(doc.slug)}`
   },
   admin: {
-    defaultColumns: ['title', 'slug', 'updatedAt'],
+    defaultColumns: ['title', '_status', 'slug', 'publishedAt', 'updatedAt'],
+    listSearchableFields: ['title', 'slug'],
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({

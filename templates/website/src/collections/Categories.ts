@@ -12,6 +12,8 @@ export const Categories: CollectionConfig = {
     update: authenticated,
   },
   admin: {
+    defaultColumns: ['title', 'slug', 'updatedAt'],
+    listSearchableFields: ['title', 'slug'],
     useAsTitle: 'title',
   },
   fields: [
