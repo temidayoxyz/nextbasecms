@@ -11,7 +11,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 2 | Core architecture | [NB-0009](#nb-0009) · Plugin prerequisites |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
-| 5 | Content management | [NB-0013](#nb-0013) · Editorial lists |
+| 5 | Content management | [NB-0014](#nb-0014) · Starter build dependencies |
 | 6 | WYSIWYG and editorial experience | — |
 | 7 | Media | — |
 | 8 | Plugins | — |
@@ -156,3 +156,13 @@ Previous commit — 6bf0fb583e82fa0fd921860b5dc761ff57226711 feat(ui): give the 
 Added title and slug search, publishing metadata and relationship columns to the website starter. Loaded the real sanitized configuration and verified that every configured search field and default column resolves in its collection. Formatting passed. See [editor workflow](EDITORIAL-WORKFLOW.md). Existing user preferences still apply. Full bulk action coverage remains open.
 
 Previous commit — e6ca80bbc5af2c2d8bbe92515ce3496e5b35c346 feat(ui): expose permission-aware commands and dashboard navigation in the sidebar
+
+## NB-0014
+
+2026-12-30 · Phase 5 · Starter build dependencies
+
+**build: make UI, Next and Lexical compiler pipelines portable on Windows**
+
+The website dependency build failed because Windows could not run rm. Switched cleanup to existing rimraf and output moves to Node renameSync. Built 20 dependency tasks successfully with nine cached. Node 25 is outside the pinned engine range and Lexical reported invalid CSS nesting warnings. A site production build is still required.
+
+Previous commit — 3884798c1f920f8f2ad9cd6d19a1248bfc2ddc3c feat(templates): expose publishing state and taxonomy in website collection lists
