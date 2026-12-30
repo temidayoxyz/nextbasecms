@@ -19,7 +19,11 @@ it('should reject a destination directory symlink before writing outside storage
   const outside = await fs.mkdtemp(path.join(os.tmpdir(), 'payload-file-outside-'))
   directories.push(directory, outside)
   await fs.writeFile(path.join(directory, 'source.txt'), 'source bytes')
-  await fs.symlink(outside, path.join(directory, 'archive'))
+  await fs.symlink(
+    outside,
+    path.join(directory, 'archive'),
+    process.platform === 'win32' ? 'junction' : 'dir',
+  )
 
   await expect(
     copyLocalFile({ from: 'source.txt', staticDir: directory, to: 'archive/source.txt' }),

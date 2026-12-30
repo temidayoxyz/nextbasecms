@@ -130,7 +130,11 @@ describe('deleteAssociatedFiles', () => {
     const outsidePath = path.join(outsideDir, filename)
     await fs.mkdir(outsideDir)
     await fs.writeFile(outsidePath, 'document')
-    await fs.symlink(outsideDir, path.join(staticDir, 'linked'))
+    await fs.symlink(
+      outsideDir,
+      path.join(staticDir, 'linked'),
+      process.platform === 'win32' ? 'junction' : 'dir',
+    )
 
     await expect(
       deleteAssociatedFiles(getArgs({ filename: path.join('linked', filename) })),

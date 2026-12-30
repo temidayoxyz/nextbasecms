@@ -209,7 +209,7 @@ describe('generateFileData', () => {
     expect(result.files).toEqual([
       {
         buffer: fileContent,
-        path: path.join(os.tmpdir(), 'reference.xsl'),
+        path: `${os.tmpdir()}/reference.xsl`,
         role: { type: 'default' },
       },
     ])

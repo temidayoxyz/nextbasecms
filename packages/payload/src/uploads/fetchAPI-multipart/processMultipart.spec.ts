@@ -550,7 +550,10 @@ it('should reject temporary file write errors and release the request', async ()
         options: { tempFileDir: destination, useTempFiles: true },
         request,
       }),
-    ).rejects.toMatchObject({ code: 'ENOTDIR' })
+    ).rejects.toMatchObject({
+      // Node reports a missing path on Windows when a parent is a regular file.
+      code: process.platform === 'win32' ? 'ENOENT' : 'ENOTDIR',
+    })
     expect(request.body!.locked).toBe(false)
   } finally {
     await rm(directory, { recursive: true, force: true })
