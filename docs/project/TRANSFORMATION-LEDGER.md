@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | — |
+| 1 | Identity and foundations | [NB-0004](#nb-0004) · Identity assets |
 | 2 | Core architecture | — |
 | 3 | Design system | — |
 | 4 | Administration shell | — |
@@ -56,3 +56,13 @@ Previous commit — c3991bbd98f0429dcbd3600b982b39c16cdc7176 docs: establish per
 Completed the baseline inventory, ownership and feature map, branding classification, advisory review and roadmap. See [discovery](DISCOVERY.md), [identity](BRANDING-AUDIT.md), [security](../security.md), [tests](../testing.md) and [delivery gates](../roadmap.md). Core unit tests passed 1,899 of 1,908 twice. Production dependency audit reported 65 advisories. Checked local links. Missing compiled CLI output and platform-specific upload failures remain open. Begin identity work while investigating baseline failures.
 
 Previous commit — 81e4334036b5ed235bee4e9e88a80af0157b62ea chore: map workspace dependencies and inherited branding
+
+## NB-0004
+
+2026-12-30 · Phase 1 · Identity assets
+
+**feat: add original Nextbase vector identity and reproducible icon exports**
+
+Opened Phase 1 with a shared path source for the mark and outlined wordmark. See [guidelines](../brand-guidelines.md). Rendered and inspected the horizontal artwork, read all ten PNG dimensions and verified ICO frame offsets and sizes. Next integrate default graphics without changing custom component contracts.
+
+Previous commit — e5e6030db624890eb542f7f41e46263937bf6307 docs: record baseline failures, migration risks and delivery gates
