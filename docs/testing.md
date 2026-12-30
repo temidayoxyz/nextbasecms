@@ -32,3 +32,9 @@ Open `http://localhost:3179/admin` after compilation. If no account exists, regi
 ## Isolated website checks
 
 On Node 24.22.3 run `pnpm run check:website` from the repository root. The script loads the real starter configuration, swaps in an in-memory SQLite adapter before initialization and directs uploads to a disposable directory. It checks anonymous refusal, creation as an authenticated editor, expected record counts and refusal to overwrite an initialized site. It never connects to the configured MongoDB service. Run the starter's integration suite separately against a disposable MongoDB instance for adapter-specific behavior.
+
+## Website consumer types
+
+Build the website dependencies with `pnpm exec turbo build --filter "website^..."` and run `node scripts/check-nextbase-site-types.mjs` from the root. This checks the site with the declared TypeScript compiler and maps workspace exports, including wildcard UI imports, to built declarations. Rebuild before checking changed package APIs. The temporary project extends the starter configuration and retains its strictness settings.
+
+This models a consuming application. It does not replace the direct source check or individual package checks. The source check applies site-specific generated types to package internals and resolves multiple Next.js peer sets. Record those results separately.
