@@ -1,15 +1,15 @@
 import type { CollectionBeforeChangeHook } from 'payload'
 
-export const populatePublishedAt: CollectionBeforeChangeHook = ({ data, operation, req }) => {
-  if (operation === 'create' || operation === 'update') {
-    if (req.data && !req.data.publishedAt) {
-      const now = new Date()
-      return {
-        ...data,
-        publishedAt: now,
-      }
-    }
+import type { Page } from '../payload-types'
+
+export const populatePublishedAt: CollectionBeforeChangeHook<Page> = ({
+  data,
+  draft,
+  originalDoc,
+}) => {
+  if (draft || data._status !== 'published' || data.publishedAt || originalDoc?.publishedAt) {
+    return data
   }
 
-  return data
+  return { ...data, publishedAt: new Date().toISOString() }
 }
