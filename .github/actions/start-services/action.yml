@@ -1,0 +1,87 @@
+name: Start Services
+description: Starts storage and database services for tests
+
+inputs:
+  database:
+    description: 'Database type: mongodb, mongodb-atlas, cosmosdb, documentdb, firestore, postgres, postgres-custom-schema, postgres-uuid, postgres-uuidv7, postgres-read-replica, postgres-read-replicas, vercel-postgres-read-replica, sqlite, sqlite-uuid, sqlite-uuidv7, supabase, d1'
+    required: true
+  storage:
+    description: Start storage emulators
+    default: 'true'
+  redis:
+    description: Start Redis
+    default: 'true'
+  install-dependencies:
+    description: Run pnpm install while Docker starts
+    default: 'false'
+
+outputs:
+  POSTGRES_URL:
+    description: PostgreSQL connection URL
+    value: ${{ steps.postgres.outputs.url }}
+  MONGODB_URL:
+    description: MongoDB connection URL
+    value: ${{ steps.mongodb.outputs.url }}
+  MONGODB_ATLAS_URL:
+    description: MongoDB Atlas connection URL
+    value: ${{ steps.mongodb-atlas.outputs.url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Start Docker services
+      shell: bash
+      env:
+        DATABASE: ${{ inputs.database }}
+        INSTALL_DEPENDENCIES: ${{ inputs.install-dependencies }}
+        REDIS: ${{ inputs.redis }}
+        STORAGE: ${{ inputs.storage }}
+      run: bash "$GITHUB_ACTION_PATH/start.sh"
+
+    - name: Export MongoDB URL
+      id: mongodb
+      if: contains(fromJSON('["mongodb", "cosmosdb", "documentdb", "firestore"]'), inputs.database)
+      shell: bash
+      run: echo "url=mongodb://payload:payload@localhost:27018/payload?authSource=admin&directConnection=true&replicaSet=rs0" >> "$GITHUB_OUTPUT"
+
+    - name: Export MongoDB Atlas URL
+      id: mongodb-atlas
+      if: inputs.database == 'mongodb-atlas'
+      shell: bash
+      run: echo "url=mongodb://localhost:27019/payload?directConnection=true&replicaSet=mongodb-atlas-local" >> "$GITHUB_OUTPUT"
+
+    - name: Export PostgreSQL URL
+      id: postgres
+      if: startsWith(inputs.database, 'postgres')
+      shell: bash
+      run: echo "url=postgresql://payload:payload@localhost:5433/payload" >> "$GITHUB_OUTPUT"
+
+    - name: Export PostgreSQL replica URL
+      if: contains(fromJSON('["postgres-read-replica", "postgres-read-replicas", "vercel-postgres-read-replica"]'), inputs.database)
+      shell: bash
+      run: echo "POSTGRES_REPLICA_URL=postgresql://payload:payload@localhost:5434/payload" >> "$GITHUB_ENV"
+
+    - name: Configure PostgreSQL custom schema
+      if: inputs.database == 'postgres-custom-schema'
+      shell: bash
+      run: |
+        docker exec postgres-payload-test psql -U payload -d payload -c "CREATE SCHEMA custom;"
+
+    - name: Start Supabase
+      id: supabase
+      if: inputs.database == 'supabase'
+      uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+      with:
+        # Keep the CLI version stable when upgrading the setup action.
+        version: 2.104.0
+
+    - name: Initialize Supabase
+      if: inputs.database == 'supabase'
+      shell: bash
+      run: |
+        supabase init
+        trap 'sudo ss -tanp "sport = :54322" || true' ERR
+        # Tests connect directly to Postgres on 54322 (see test/dbAdapters.ts), so exclude every
+        # other service. This kills the flaky edge-runtime container whose Deno-dependency boot
+        # fails health checks with a 502 on CI, and slashes startup time/RAM.
+        supabase start -x edge-runtime,studio,postgres-meta,logflare,vector,imgproxy,storage-api,gotrue,realtime,postgrest,kong,mailpit,supavisor

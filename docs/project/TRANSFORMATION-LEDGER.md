@@ -1,0 +1,38 @@
+# Nextbase CMS transformation ledger
+
+Use this record alongside [design](../design.md) and [architecture](../architecture.md). Read the latest relevant entry and compare it with Git before resuming. Phase names reflect the project brief. An empty phase has no recorded evidence here.
+
+## Phase index
+
+| Phase | Scope | Latest record |
+| --- | --- | --- |
+| 0 | Discovery | [NB-0001](#nb-0001) · references only |
+| 1 | Identity and foundations | — |
+| 2 | Core architecture | — |
+| 3 | Design system | — |
+| 4 | Administration shell | — |
+| 5 | Content management | — |
+| 6 | WYSIWYG and editorial experience | — |
+| 7 | Media | — |
+| 8 | Plugins | — |
+| 9 | Themes | — |
+| 10 | Developer experience | — |
+| 11 | Quality and security | — |
+| 12 | Final polish | — |
+
+## Recording work
+
+Append a dated entry for each phase opening, checkpoint and close, and for every meaningful commit. Update the index to the latest entry. Include features, fixes, refactors, migrations and changes to project standards. Preserve earlier evidence and append corrections.
+
+Give each entry a unique heading like `NB-0002`. Include the ID in the corresponding commit body as `Ledger: NB-0002` so the entry and change can land together. Find the commit with `git log --fixed-strings --grep="Ledger: NB-0002"`. For existing commits, record their hashes directly. When squashing, retain the relevant IDs in the final message. Identify uncommitted work by its base revision and paths until committed.
+
+Record the date, phase, status, objective, affected paths, decision and rationale, commit reference, checks and results, evidence links, remaining risks and next step. At phase close compare results with deliverables, list deferred items and link the relevant entries. Keep incomplete checks visible.
+
+## NB-0001
+
+2026-12-30 · Phase 0 · Project references established · Discovery remains open
+
+- **Scope** — Root `AGENTS.md`, `docs/design.md`, `docs/architecture.md` and this ledger. Baseline `e2ef403`. Prepared as an uncommitted handoff.
+- **Decision** — Keep one repository-wide entry point and separate visual standards, technical boundaries and execution history so future work can be reviewed against stable references.
+- **Evidence** — Compared the package layout and shared spacing tokens with the proposed standards. Checked local Markdown links and phase coverage. Documentation only. No application tests run.
+- **Remaining work** — A full implementation audit and visual validation remain open. No product phase is marked complete.
