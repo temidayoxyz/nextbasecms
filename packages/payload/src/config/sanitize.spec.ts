@@ -108,7 +108,7 @@ describe('sanitizeConfig', () => {
       meta: {
         defaultOGImageType: 'dynamic',
         robots: 'noindex, nofollow',
-        titleSuffix: '- Payload',
+        titleSuffix: '- Nextbase CMS',
       },
       routes: {
         account: '/account',

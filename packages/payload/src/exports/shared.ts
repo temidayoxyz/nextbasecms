@@ -1,3 +1,4 @@
+export { productName } from '../config/product.js'
 export { EntityType } from '../admin/views/dashboard.js'
 
 export {

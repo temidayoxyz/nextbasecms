@@ -3,6 +3,8 @@ import type { CLICommands, Config } from './types.js'
 import { defaultAccess } from '../auth/defaultAccess.js'
 import { databaseKVAdapter } from '../kv/adapters/DatabaseKVAdapter.js'
 
+import { productName } from './product.js'
+
 const defaultCLICommands: CLICommands = {
   build: 'payload/cli/builtin#createBuildCommand',
   countDocuments: 'payload/cli/builtin#createCountDocumentsCommand',
@@ -62,7 +64,7 @@ export const addDefaultsToConfig = (config: Config): Config => {
       ...admin?.meta,
       defaultOGImageType: admin?.meta?.defaultOGImageType ?? 'dynamic',
       robots: admin?.meta?.robots === undefined ? 'noindex, nofollow' : admin.meta.robots,
-      titleSuffix: admin?.meta?.titleSuffix ?? '- Payload',
+      titleSuffix: admin?.meta?.titleSuffix ?? `- ${productName}`,
     },
     routes: {
       ...admin?.routes,

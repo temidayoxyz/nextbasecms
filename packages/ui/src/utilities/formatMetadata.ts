@@ -1,5 +1,6 @@
 import type { MetaConfig } from 'payload'
 
+import { productName } from 'payload/shared'
 import * as qs from 'qs-esm'
 
 import { payloadFaviconDark, payloadFaviconLight, staticOGImage } from '../assets/index.js'
@@ -52,10 +53,9 @@ const getTitleString = (title: MetaConfig['title']): string | undefined => {
 }
 
 const defaultOpenGraph: MetaConfig['openGraph'] = {
-  description:
-    'Payload is a headless CMS and application framework built with TypeScript, Node.js, and React.',
-  siteName: 'Payload App',
-  title: 'Payload App',
+  description: productName,
+  siteName: productName,
+  title: productName,
 }
 
 export const formatMetadata = async (

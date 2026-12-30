@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0004](#nb-0004) · Identity assets |
+| 1 | Identity and foundations | [NB-0005](#nb-0005) · Admin metadata |
 | 2 | Core architecture | — |
 | 3 | Design system | — |
 | 4 | Administration shell | — |
@@ -66,3 +66,13 @@ Previous commit — 81e4334036b5ed235bee4e9e88a80af0157b62ea chore: map workspac
 Opened Phase 1 with a shared path source for the mark and outlined wordmark. See [guidelines](../brand-guidelines.md). Rendered and inspected the horizontal artwork, read all ten PNG dimensions and verified ICO frame offsets and sizes. Next integrate default graphics without changing custom component contracts.
 
 Previous commit — e5e6030db624890eb542f7f41e46263937bf6307 docs: record baseline failures, migration risks and delivery gates
+
+## NB-0005
+
+2026-12-30 · Phase 1 · Admin metadata
+
+**feat: apply Nextbase CMS defaults to admin titles and social metadata**
+
+Updated core product identity, config defaults, shared export, UI metadata and admin metadata docs. Preserve custom suffixes and incoming Open Graph overrides. Core dependency build passed eight tasks. First post-build CLI run failed two cases, then all 55 CLI, config and metadata tests passed with one worker. Next verify the fallback graphics.
+
+Previous commit — b9c268a5fccc25a57bbddfb0c13d4ff69a4ec008 feat: add original Nextbase vector identity and reproducible icon exports
