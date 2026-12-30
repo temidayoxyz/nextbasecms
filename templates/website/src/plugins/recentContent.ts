@@ -1,9 +1,10 @@
-import type { CollectionSlug, WidgetInstance } from 'payload'
+import type { WidgetInstance } from 'payload'
+import type { CollectionQueryWidget } from '@/payload-types'
 
 import { definePlugin } from 'payload'
 
 type Options = {
-  collections: CollectionSlug[]
+  collections: NonNullable<CollectionQueryWidget['data']>['relatedCollection'][]
   limit?: number
 }
 

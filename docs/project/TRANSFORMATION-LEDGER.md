@@ -14,7 +14,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 5 | Content management | [NB-0014](#nb-0014) · Starter build dependencies |
 | 6 | WYSIWYG and editorial experience | [NB-0034](#nb-0034) · Authenticated preview rendering |
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
-| 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
+| 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
 | 10 | Developer experience | [NB-0037](#nb-0037) · Fresh checkout launcher |
 | 11 | Quality and security | [NB-0036](#nb-0036) · Visitor permissions |
@@ -396,3 +396,13 @@ Previous commit — e1a87e2310ee4831390a5ac07df34e8a6cb65573 docs(templates): al
 Installed the scaffold in a separate checkout on Node 24 with pnpm 11.28.6 and lifecycle scripts disabled. Installation completed in 20m 14s. Help failed with a missing dist/cli/index.js before this change. After copying just bin.js into the same unbuilt checkout, pnpm exec nextbase --help returned 0 and listed the registered commands. Compiled output remains preferred. See [CLI](../configuration/cli.mdx).
 
 Previous commit — 41d5bd9a06c88ad35e70c775698e0d50d25768d9 fix(templates): enforce visitor permissions for public content and caches
+
+## NB-0038
+
+2026-12-30 · Phase 8 · Dashboard collection types
+
+**fix(templates): restrict recent content to generated query widget collections**
+
+Consumer type-checking rejected the broad CollectionSlug option because system collections are unavailable to collection-query. Derived plugin targets from the generated widget contract. The error went away with the same compiler and the full declaration-based starter check passed. No stored plugin data changed.
+
+Previous commit — 88063e5880ebe01df8279a85e5359c0af0a4ba14 fix(payload): load cli sources before the initial workspace build
