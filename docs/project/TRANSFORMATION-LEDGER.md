@@ -15,7 +15,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 6 | WYSIWYG and editorial experience | [NB-0017](#nb-0017) · Structured post editing |
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
-| 9 | Themes | [NB-0021](#nb-0021) · Dependency remediation |
+| 9 | Themes | [NB-0024](#nb-0024) · Website identity |
 | 10 | Developer experience | [NB-0023](#nb-0023) · Nextbase CLI alias |
 | 11 | Quality and security | [NB-0022](#nb-0022) · Development dependency remediation |
 | 12 | Final polish | — |
@@ -256,3 +256,13 @@ Previous commit — 56b8fe22f28e35cf9d0877a4cbd2482b938c7140 build: update start
 Both executables share the same runtime and registration. Checked both help screens against a temporary config and the installed nextbase command against the website. The core run passed 1,907 tests and failed four CLI timeouts and one Windows symlink EPERM. All 20 CLI tests passed on a separate run with a 30s test timeout. The symlink test remains enabled and unresolved.
 
 Previous commit — 028777bc8911d8e715751e9568d2b9b965c33d4c build: patch database test tooling and vulnerable development dependencies
+
+## NB-0024
+
+2026-12-30 · Phase 9 · Website identity
+
+**feat(templates): share site identity across metadata and starter artwork**
+
+Added NEXT_PUBLIC_SITE_NAME and local artwork to the website. Regenerated assets and verified SSR logo alt text, seed metadata, page titles, explicit SEO overrides, fallback images and external media URLs. Custom titles stay intact. See [themes](../themes.md).
+
+Previous commit — d7654daa58d9e37ff6c9c947a7f7880b66d33524 feat(payload): expose nextbase alongside the legacy cli

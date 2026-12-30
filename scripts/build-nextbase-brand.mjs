@@ -79,3 +79,13 @@ await sharp({ create: { width: 640, height: 480, channels: 3, background: ink } 
   .composite([{ input: logo, gravity: 'center' }])
   .png()
   .toFile(fileURLToPath(new URL('static-og-image.png', ui)))
+
+const website = new URL('../templates/website/public/', import.meta.url)
+for (const [source, target] of [
+  [new URL('inverse.svg', dir), 'nextbase.svg'],
+  [new URL('favicon.svg', dir), 'favicon.svg'],
+  [new URL('favicon.ico', dir), 'favicon.ico'],
+  [new URL('static-og-image.png', ui), 'nextbase-share.png'],
+]) {
+  await copyFile(source, new URL(target, website))
+}

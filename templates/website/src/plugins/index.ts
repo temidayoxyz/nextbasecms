@@ -12,10 +12,11 @@ import { beforeSyncWithSearch } from '@/search/beforeSync'
 
 import type { Page, Post } from '@/payload-types'
 
+import { siteName } from '@/utilities/siteName'
 import { recentContent } from './recentContent'
 
 const generateTitle: GenerateTitle<Post | Page> = ({ doc }) => {
-  return doc?.title ? `${doc.title} | Payload Website Template` : 'Payload Website Template'
+  return doc?.title ? `${doc.title} | ${siteName}` : siteName
 }
 
 export const plugins: Plugin[] = [

@@ -1,3 +1,4 @@
+import { siteName } from '@/utilities/siteName'
 import type { Metadata } from 'next/types'
 
 import { CollectionArchive } from '@/components/CollectionArchive'
@@ -58,6 +59,6 @@ export default async function Page() {
 
 export function generateMetadata(): Metadata {
   return {
-    title: `Payload Website Template Posts`,
+    title: `${siteName} Posts`,
   }
 }
