@@ -130,6 +130,47 @@ try {
   assert.equal(restored.title, data.title)
   assert.equal(restored.publishedAt, published.publishedAt)
   console.log('Public access, draft isolation, publication and restore passed')
+  const categories = await payload.find({
+    ...visitor,
+    collection: 'categories',
+    limit: 2,
+    sort: 'title',
+  })
+  const ids = categories.docs.map((doc) => doc.id).reverse()
+  const post = (await payload.find({ ...editor, collection: 'posts', limit: 1, depth: 0 })).docs[0]
+  const target = { collection: 'posts', id: post.id }
+  const updateCategories = (categories) =>
+    payload.update({
+      ...editor,
+      ...target,
+      req: undefined,
+      data: { categories },
+    })
+  await updateCategories(ids)
+  const listed = await payload.findByID({ ...visitor, ...target, depth: 1 })
+  assert.deepEqual(
+    listed.categories.map((category) => category.id),
+    ids,
+  )
+  const indexed = await payload.find({
+    ...visitor,
+    collection: 'search',
+    depth: 0,
+    where: { slug: { equals: post.slug } },
+  })
+  assert.equal(indexed.totalDocs, 1)
+  assert.deepEqual(
+    indexed.docs[0].categories.map((category) => category.categoryID),
+    ids.map(String),
+  )
+  await updateCategories([])
+  const cleared = await payload.findByID({
+    ...visitor,
+    collection: 'search',
+    id: indexed.docs[0].id,
+  })
+  assert.deepEqual(cleared.categories, [])
+  console.log('Ordered category relationships and search index removal passed')
   const publicRead = { user: null, overrideAccess: false, depth: 1 }
   for (const slug of ['header', 'footer']) {
     const navigation = await payload.findGlobal({ ...publicRead, slug })

@@ -11,7 +11,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 2 | Core architecture | [NB-0009](#nb-0009) · Plugin prerequisites |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
-| 5 | Content management | [NB-0044](#nb-0044) · Redirect cache lifecycle |
+| 5 | Content management | [NB-0054](#nb-0054) · Taxonomy and search synchronization |
 | 6 | WYSIWYG and editorial experience | [NB-0042](#nb-0042) · Published URL invalidation |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
@@ -556,3 +556,13 @@ Previous commit — fbed4dbf292ab9a58754be3875e6938aac0879b1 test: exercise publ
 The SQLite starter rejected anonymous creation, stored a second authenticated upload under a distinct filename and removed that copy without changing the prior upload directory listing. The original byte count remained intact. Tested local storage through the Local API with pnpm run check:website.
 
 Previous commit — a847f3a50373f45d1683f637bdd1d40413f29c78 test: verify media permissions and metadata persistence on sqlite
+
+## NB-0054
+
+2026-12-31 · Phase 5 · Taxonomy and search synchronization
+
+**test: check ordered taxonomy changes against the public search index**
+
+The seeded SQLite starter preserved reversed category order in both the public post and the search document, then removed both index rows after deselection. pnpm run check:website passed. Each edit uses a fresh Local API request with editor identity and access enforcement. Reusing a request across restoration and unrelated post edits triggered required-field validation and remains under investigation.
+
+Previous commit — 13442c5e9cdee001f9a57d45becc7e9d1c23aaee test: verify duplicate media uploads preserve the existing library
