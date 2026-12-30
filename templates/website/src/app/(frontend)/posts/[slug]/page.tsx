@@ -4,7 +4,7 @@ import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
-import { draftMode } from 'next/headers'
+import { getWebsiteAccess } from '@/utilities/getWebsiteAccess'
 import React, { cache } from 'react'
 import RichText from '@/components/RichText'
 
@@ -42,7 +42,7 @@ type Args = {
 }
 
 export default async function Post({ params: paramsPromise }: Args) {
-  const { isEnabled: draft } = await draftMode()
+  const { access } = await getWebsiteAccess()
   const { slug = '' } = await paramsPromise
   // Decode to support slugs with special characters
   const decodedSlug = decodeURIComponent(slug)
@@ -58,7 +58,7 @@ export default async function Post({ params: paramsPromise }: Args) {
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
 
-      {draft && <LivePreviewListener />}
+      {access.draft && <LivePreviewListener />}
 
       <PostHero post={post} />
 
@@ -87,16 +87,13 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
 }
 
 const queryPostBySlug = cache(async ({ slug }: { slug: string }) => {
-  const { isEnabled: draft } = await draftMode()
-
-  const payload = await getPayload({ config: configPromise })
+  const { payload, access } = await getWebsiteAccess()
 
   const result = await payload.find({
     collection: 'posts',
     depth: 2,
-    draft,
+    ...access,
     limit: 1,
-    overrideAccess: draft,
     pagination: false,
     where: {
       slug: {

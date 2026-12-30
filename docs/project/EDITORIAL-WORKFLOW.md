@@ -7,3 +7,7 @@ Use **Pages** for structured layouts. The list keeps title, status, slug, public
 Search **Media** by filename or alternative text. Review the type, file size and updated date before selecting a file. Add meaningful alternative text and a caption where appropriate. Audio and video in a media block use browser playback controls. Supply a transcript or captions for spoken material. A descriptive label alone does not make spoken content accessible.
 
 Use drafts for unfinished changes. Open preview before publishing and check links, media and layout on narrow and wide screens. Scheduling requires a running jobs worker. When correcting a live document, review the version history before restoring older content.
+
+## Private preview
+
+Set a nonempty `PREVIEW_SECRET` on the server and keep preview links private. The starter checks both the secret and the editor session before enabling draft mode. Only local destinations are accepted. Page and post requests check the active editor again when rendering previews. After sign-out, a previous draft-mode cookie cannot by itself authorize reading unpublished content. Open preview again after signing back in.

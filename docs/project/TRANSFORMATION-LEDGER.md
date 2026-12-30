@@ -12,7 +12,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
 | 5 | Content management | [NB-0014](#nb-0014) · Starter build dependencies |
-| 6 | WYSIWYG and editorial experience | [NB-0032](#nb-0032) · Editorial access and restore |
+| 6 | WYSIWYG and editorial experience | [NB-0034](#nb-0034) · Authenticated preview rendering |
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
@@ -356,3 +356,13 @@ Previous commit — d4f32d26bb27914083ed540e81b9270c106fcd44 docs: introduce nex
 Added [starter development guidance](../development.md) for collection registration, type generation, access checks and request-aware API calls. Verified 22 local references in the guide and 14 in README. The example is illustrative and has not been deployed. Generated projects still depend on the workspace.
 
 Previous commit — d377f1d789fa440dc6b1318087f6a6dca4ad5812 test: exercise draft isolation and restoration with a real website editor
+
+## NB-0034
+
+2026-12-30 · Phase 6 · Authenticated preview rendering
+
+**fix(templates): enforce editor access throughout draft preview**
+
+Validated local preview destinations and nonempty configuration. Pages and posts share request-scoped editor lookup and enforce access for each query. Simulated Next.js contexts verified public reads, missing user, successful redirection, sign-out and invalid destinations. NB-0032 covers real SQLite access. Full HTTP preview navigation remains unverified. See [editor guidance](EDITORIAL-WORKFLOW.md).
+
+Previous commit — 12376bc61adaf627d488bdce11a1b7aea2e6541a docs: map website extension points and demonstrate a private collection
