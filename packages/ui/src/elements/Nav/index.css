@@ -1,14 +1,10 @@
 @layer payload-default {
   .nav {
-    position: sticky;
-    top: 0;
-    left: 0;
     display: flex;
     flex-direction: column;
-    flex-shrink: 0;
-    height: 100vh;
-    width: var(--nav-width);
-    border-right: var(--stroke-width-small) solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    color-scheme: dark;
     overflow: hidden;
     --nav-padding-inline-start: var(--spacer-2-5);
     --nav-padding-inline-end: var(--spacer-2-5);
@@ -16,9 +12,27 @@
     --nav-padding-block-end: var(--spacer-5);
   }
 
-  [dir='rtl'] .nav {
-    border-right: none;
-    border-left: var(--stroke-width-small) solid var(--color-border);
+  .nav__brand {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+    padding-inline: var(--spacer-2);
+
+    & :is(svg, img) {
+      max-inline-size: 100%;
+      block-size: auto;
+      max-block-size: var(--spacer-5);
+    }
+
+    & .graphic-logo {
+      inline-size: calc(var(--spacer-5) * 4);
+    }
+  }
+
+  .nav__footer {
+    flex-shrink: 0;
+    padding: var(--spacer-2);
+    border-block-start: var(--stroke-width-small) solid var(--color-border);
   }
 
   .nav__close {
@@ -84,7 +98,8 @@
     justify-content: space-between;
     flex-shrink: 0;
     width: 100%;
-    padding: var(--spacer-2) var(--spacer-2) var(--spacer-2) var(--spacer-2);
+    min-block-size: calc(var(--spacer-6) + var(--spacer-3));
+    padding: var(--spacer-2);
     background-color: var(--color-bg);
     border-bottom: var(--stroke-width-small) solid var(--color-border);
   }
@@ -129,7 +144,8 @@
     font-weight: 600;
 
     &::before {
-      background: var(--color-bg-selected);
+      background: var(--color-bg-secondary);
+      border-inline-start: var(--stroke-width-medium) solid var(--color-text);
     }
   }
 

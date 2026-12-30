@@ -10,7 +10,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 1 | Identity and foundations | [NB-0008](#nb-0008) · Windows test baseline |
 | 2 | Core architecture | [NB-0009](#nb-0009) · Plugin prerequisites |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
-| 4 | Administration shell | — |
+| 4 | Administration shell | [NB-0011](#nb-0011) · Navigation shell |
 | 5 | Content management | — |
 | 6 | WYSIWYG and editorial experience | — |
 | 7 | Media | — |
@@ -126,3 +126,13 @@ Previous commit — 580dce568d5daa81c2ad2afd09676afaad4207cb test(payload): exer
 Documented the [component decision](../adr/0003-ui.md). Shared table styling now aligns linked and plain cells at 48px on narrow screens and 40px on desktop, with logical header alignment. Stylelint reported no issues. Chromium CSS fixtures confirmed both heights and themed headers across document and shadow roots at 390px and 1280px in both themes with enhanced contrast on and off. Real data and keyboard checks remain open.
 
 Previous commit — ac2d65fe011c802ef7564a804eb9de7780a62177 feat(payload): resolve plugin dependencies before configuration side effects
+
+## NB-0011
+
+2026-12-30 · Phase 4 · Navigation shell
+
+**feat(ui): give the admin a dark branded sidebar and anchored account menu**
+
+Integrated the configured logo, scoped dark tokens and a footer slot in the default navigation. Kept the embedded header and footer hidden. Stylelint passed. Rebuilt core declarations after a stale export error, then UI TypeScript passed. Tested the SQLite community dashboard at 1460px. After hydration, Enter closed the sidebar and returned focus to Open Menu. Enter reopened it and selecting Posts produced one current link. Responsive and custom component checks remain.
+
+Previous commit — 9998091d502627efe6cad9586d8a330108587bec feat(ui): adapt collection table density to workspace width

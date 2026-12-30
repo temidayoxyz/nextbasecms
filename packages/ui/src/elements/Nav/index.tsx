@@ -18,6 +18,7 @@ import {
 /* eslint-enable payload/no-imports-from-exports-dir */
 import { AlignJustifiedIcon } from '../../icons/AlignJustified/index.js'
 import { groupNavItems } from '../../utilities/groupNavItems.js'
+import { Logo } from '../Logo/index.js'
 import { RenderServerComponent } from '../RenderServerComponent/index.js'
 import { SidebarTabs } from './SidebarTabs/index.js'
 import { sortSidebarTabs } from './SidebarTabs/sortSidebarTabs.js'
@@ -216,14 +217,30 @@ export const DefaultNav: React.FC<NavProps> = async (props) => {
   return (
     <NavWrapper
       baseClass={baseClass}
-      header={
-        <div className={`${baseClass}__header`}>
+      footer={
+        <div className={`${baseClass}__footer`}>
           <UserMenu
             CustomAvatar={CustomAvatar}
             CustomLogoutButton={CustomLogoutButton}
             settingsItemGroups={settingsItemGroups}
             showTitle
           />
+        </div>
+      }
+      header={
+        <div className={`${baseClass}__header`}>
+          <div className={`${baseClass}__brand`}>
+            <Logo
+              i18n={i18n}
+              locale={locale}
+              params={params}
+              payload={payload}
+              permissions={permissions}
+              searchParams={searchParams}
+              server={req?.server}
+              user={user}
+            />
+          </div>
           <NavSidebarToggle baseClass={baseClass} />
         </div>
       }
