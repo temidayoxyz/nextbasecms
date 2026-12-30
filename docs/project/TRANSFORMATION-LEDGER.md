@@ -14,7 +14,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 5 | Content management | [NB-0014](#nb-0014) · Starter build dependencies |
 | 6 | WYSIWYG and editorial experience | [NB-0017](#nb-0017) · Structured post editing |
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
-| 8 | Plugins | — |
+| 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
 | 9 | Themes | — |
 | 10 | Developer experience | — |
 | 11 | Quality and security | — |
@@ -206,3 +206,13 @@ Previous commit — 0d6c1bc1a9a03d6e7f83f715ee3857019ebea9c0 fix(ui): use a vali
 Verified configured media columns and search fields against the sanitized website config. Uploaded a 512px brand PNG to isolated local storage with SQLite, verified metadata and deleted it with no files remaining. Server-rendered audio and video blocks retained their source URL and supplied labels, controls and metadata preload without autoplay. Browser playback, timed captions, remote storage and bulk handling remain open.
 
 Previous commit — 660e328cf43d650286daa429e6e884da87b487a8 feat(templates): enable lists, quotes, tables and inline formatting in posts
+
+## NB-0019
+
+2026-12-30 · Phase 8 · Recent content plugin
+
+**feat(templates): register recent posts and pages through a typed dashboard plugin**
+
+Added [plugin contract and trust guidance](../plugin-architecture.md) and an enabled starter example. Real sanitized config returned both selected query widgets. Reapplying the plugin with duplicate and missing targets added none. Repeated SQLite upload cleanup, publishing and rich text round-trip successfully. Replaying the original publication hook in the full starter failed as expected. MongoDB download ended with ECONNRESET. Role-specific widget rendering remains unverified.
+
+Previous commit — 6aa512b7dcf86eafda22c777a139e58fe91615a2 feat(templates): search media metadata and render native audio and video controls
