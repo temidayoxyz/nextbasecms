@@ -29,7 +29,8 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
       meta: true,
     },
     // pagination: false reduces overhead if you don't need totalDocs
-    overrideAccess: true,
+    overrideAccess: false,
+    user: null,
     pagination: false,
     ...(query
       ? {

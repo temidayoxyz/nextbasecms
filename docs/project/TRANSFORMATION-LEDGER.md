@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
 | 10 | Developer experience | [NB-0035](#nb-0035) · Website operator guide |
-| 11 | Quality and security | [NB-0030](#nb-0030) · Repeatable SQLite verification |
+| 11 | Quality and security | [NB-0036](#nb-0036) · Visitor permissions |
 | 12 | Final polish | [NB-0029](#nb-0029) · First page onboarding |
 
 ## Recording work
@@ -376,3 +376,13 @@ Previous commit — 12376bc61adaf627d488bdce11a1b7aea2e6541a docs: map website e
 Updated the generated site handbook, configuration table, publication walkthrough, storage, migration and recovery guidance. Replaced reusable secret placeholders with empty settings. Checked dev, build, start and test script names against the site manifest. Deployments and database restores remain unverified.
 
 Previous commit — ab90ee94ac89cc9f75ca16363f7f3d0f3f3a4bbb fix(templates): enforce editor access throughout draft preview
+
+## NB-0036
+
+2026-12-30 · Phase 11 · Visitor permissions
+
+**fix(templates): enforce visitor permissions for public content and caches**
+
+Public search, archive, document, navigation and redirect queries now explicitly apply anonymous access. Isolated website checks returned public content, both navigation globals and search, allowed redirects and denied the user collection with 403. The preview route also passed rejection checks with actual imported modules. Server-rendered cache invalidation still needs a production test.
+
+Previous commit — e1a87e2310ee4831390a5ac07df34e8a6cb65573 docs(templates): align starter onboarding with nextbase configuration

@@ -101,6 +101,20 @@ try {
   assert.equal(restored.title, data.title)
   assert.equal(restored.publishedAt, published.publishedAt)
   console.log('Public access, draft isolation, publication and restore passed')
+  const publicRead = { user: null, overrideAccess: false, depth: 1 }
+  for (const slug of ['header', 'footer']) {
+    const navigation = await payload.findGlobal({ ...publicRead, slug })
+    assert.ok(navigation.navItems.length > 0)
+  }
+  for (const collection of ['posts', 'pages', 'search', 'redirects']) {
+    const list = await payload.find({ ...publicRead, collection, pagination: false })
+    if (collection !== 'redirects') assert.ok(list.docs.length > 0, collection)
+  }
+  await assert.rejects(
+    payload.find({ ...publicRead, collection: 'users' }),
+    (error) => error.status === 403,
+  )
+  console.log('Public content, navigation, search, redirects and private user access passed')
 } finally {
   await payload.destroy()
 }
