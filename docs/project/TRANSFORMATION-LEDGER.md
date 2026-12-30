@@ -12,7 +12,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
 | 5 | Content management | [NB-0014](#nb-0014) · Starter build dependencies |
-| 6 | WYSIWYG and editorial experience | [NB-0015](#nb-0015) · First publication |
+| 6 | WYSIWYG and editorial experience | [NB-0016](#nb-0016) · Shared selector fix |
 | 7 | Media | — |
 | 8 | Plugins | — |
 | 9 | Themes | — |
@@ -176,3 +176,13 @@ Previous commit — 3884798c1f920f8f2ad9cd6d19a1248bfc2ddc3c feat(templates): ex
 Changed the website page hook to use document status and original data instead of request-body presence. Added coverage to the starter integration suite. An isolated SQLite Local API run failed before the fix because publication left a null date. Afterward draft, publish, edit and explicit date assertions passed. MongoDB binary download is pending. The full starter type check reports workspace and Next.js type conflicts.
 
 Previous commit — 75719ce6d7501bedb397c2bfb701202571e8772b build: make UI, Next and Lexical compiler pipelines portable on Windows
+
+## NB-0016
+
+2026-12-30 · Phase 6 · Shared selector fix
+
+**fix(ui): use a valid CSS selector for the multi-value removal icon**
+
+The UI, Next and editor builds all reported invalid Sass nesting in the shared React Select stylesheet. Replaced the invalid nested selector with the actual icon class. Chromium measured static positioning before and relative positioning after the change. Hover opacity stayed at 0.5. Stylelint passed. Recheck the combined build for remaining warnings.
+
+Previous commit — 6eccf0d2901ed412158f2def7e11705acf411bf7 fix(templates): date pages on first publication and preserve later edits
