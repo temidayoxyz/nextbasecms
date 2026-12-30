@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import type { Media, Page, Post, Config } from '../payload-types'
 
+import { documentPath } from './documentPath'
 import { siteName } from './siteName'
 import { mergeOpenGraph } from './mergeOpenGraph'
 import { getServerSideURL } from './getURL'
@@ -18,11 +19,7 @@ export const generateMeta = async (args: {
   doc: Partial<Page> | Partial<Post> | null
 }): Promise<Metadata> => {
   const { collection = 'pages', doc } = args
-  const slug = doc?.slug
-  const path =
-    slug && (collection === 'posts' || slug !== 'home')
-      ? `${collection === 'posts' ? '/posts' : ''}/${encodeURIComponent(slug)}`
-      : '/'
+  const path = documentPath({ collection, slug: doc?.slug }) ?? '/'
   const url = new URL(path, getServerSideURL()).href
 
   const ogImage = getImageURL(doc?.meta?.image)

@@ -12,7 +12,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
 | 5 | Content management | [NB-0055](#nb-0055) · Scoped bulk operations |
-| 6 | WYSIWYG and editorial experience | [NB-0042](#nb-0042) · Published URL invalidation |
+| 6 | WYSIWYG and editorial experience | [NB-0060](#nb-0060) · Homepage preview destination |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
 | 9 | Themes | [NB-0059](#nb-0059) · Dataset cache isolation |
@@ -616,3 +616,13 @@ Previous commit — 40a41492aeda6bee2a1ec2a8b9902eff3ffe14a1 fix(templates): use
 The populated production check failed because the sitemap reused the empty database result. Cache keys for sitemaps, globals and redirects now include origin and a public dataset namespace. Global depth also varies the key. Scaffolds use the site name. After rebuilding with declarations, all 13 static pages generated. Switched the loopback server from the populated namespace to the empty one and back. Both sitemaps matched their data. The [publication fixture](../testing.md#publication-fixture) verified REST and GraphQL totals, canonical and Open Graph paths, a 200 for published content and a 404 for drafts. Operators must change namespace and rebuild after replacing a dataset.
 
 Previous commit — ca422eca7efa3a9450b261dc533a8bac8769e609 fix(templates): identify individual posts and pages in social metadata
+
+## NB-0060
+
+2026-12-31 · Phase 6 · Homepage preview destination
+
+**fix(templates): share canonical document paths with editor previews**
+
+Reproduced /home instead of / in the homepage preview generator. Page and post frontend links, metadata and previews now share documentPath. Invalid slugs and missing secrets produce no preview link. Verified root, posts named home, reserved characters, invalid inputs and missing secrets on Node 24. The strict starter consumer type check passed.
+
+Previous commit — b3c6323ebeb7522cb38e69f9c56441e97f1f8379 fix(templates): isolate website caches by origin dataset and relationship depth

@@ -22,6 +22,7 @@ import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
 import { Banner } from '../../blocks/Banner/config'
 import { Code } from '../../blocks/Code/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
+import { documentPath } from '../../utilities/documentPath'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { populateAuthors } from './hooks/populateAuthors'
 import { revalidateDelete, revalidatePost } from './hooks/revalidatePost'
@@ -57,7 +58,7 @@ export const Posts: CollectionConfig = {
       description: true,
     },
   },
-  generateFrontendURL: ({ doc }) => (doc.slug ? `/posts/${encodeURIComponent(doc.slug)}` : null),
+  generateFrontendURL: ({ doc }) => documentPath({ collection: 'posts', slug: doc.slug }),
   admin: {
     defaultColumns: ['title', '_status', 'authors', 'categories', 'publishedAt', 'updatedAt'],
     listSearchableFields: ['title', 'slug'],
@@ -71,7 +72,7 @@ export const Posts: CollectionConfig = {
     },
     preview: (data, { req }) =>
       generatePreviewPath({
-        slug: data?.slug as string,
+        slug: data?.slug,
         collection: 'posts',
         req,
       }),

@@ -9,6 +9,7 @@ import { FormBlock } from '../../blocks/Form/config'
 import { MediaBlock } from '../../blocks/MediaBlock/config'
 import { hero } from '@/heros/config'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
+import { documentPath } from '../../utilities/documentPath'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
 import { revalidateDelete, revalidatePage } from './hooks/revalidatePage'
 
@@ -38,11 +39,7 @@ export const Pages: CollectionConfig = {
     title: true,
     slug: true,
   },
-  generateFrontendURL: ({ doc }) => {
-    if (!doc.slug) return null
-
-    return doc.slug === 'home' ? '/' : `/${encodeURIComponent(doc.slug)}`
-  },
+  generateFrontendURL: ({ doc }) => documentPath({ collection: 'pages', slug: doc.slug }),
   admin: {
     defaultColumns: ['title', '_status', 'slug', 'publishedAt', 'updatedAt'],
     listSearchableFields: ['title', 'slug'],
@@ -56,7 +53,7 @@ export const Pages: CollectionConfig = {
     },
     preview: (data, { req }) =>
       generatePreviewPath({
-        slug: data?.slug as string,
+        slug: data?.slug,
         collection: 'pages',
         req,
       }),
