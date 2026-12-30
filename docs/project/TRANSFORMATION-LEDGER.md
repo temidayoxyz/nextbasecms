@@ -18,7 +18,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
 | 10 | Developer experience | [NB-0026](#nb-0026) · Unix executable verification |
 | 11 | Quality and security | [NB-0028](#nb-0028) · Safe sample initialization |
-| 12 | Final polish | — |
+| 12 | Final polish | [NB-0029](#nb-0029) · First page onboarding |
 
 ## Recording work
 
@@ -306,3 +306,13 @@ Previous commit — e83a97f0c964973935bd3362dfea9cf8da4ad70e fix(payload): prese
 Restricted sample setup to opt-in development sites, kept user access checks, removed deletion and used local images. On Node 24 with SQLite, a populated draft blocked setup. An empty site produced two pages, three posts, four media files, six categories, one form and only the original user. A repeat was rejected. See [security notes](../security.md). Concurrent initialization and atomic recovery across storage remain open.
 
 Previous commit — bcaabb66c85f0f41c61a40ba066dcffbd201de05 feat: support a loopback-only next development server
+
+## NB-0029
+
+2026-12-30 · Phase 12 · First page onboarding
+
+**feat(templates): guide editors through publishing their first homepage**
+
+Replaced inherited deployment assumptions with an editor checklist and development-only sample action. Tested actual React components in jsdom with controlled HTTP responses. Production and opt-out hid the button. Pending, duplicate prevention, completion, conflict and error announcements passed. Browser and assistive technology checks remain open. The [starter guide](../../templates/website/README.md#seed) documents the opt-in.
+
+Previous commit — f553464890f6280aa68fb522a6a60cc81730b568 fix(templates): protect existing content and remove the fixed demo login

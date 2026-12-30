@@ -1,3 +1,4 @@
+import { onboarding } from '@/components/GettingStarted/i18n'
 import { siteName } from '@/utilities/siteName'
 import type { RequiredDataFromCollectionSlug } from 'payload'
 
@@ -62,7 +63,7 @@ export const homeStatic: RequiredDataFromCollectionSlug<'pages'> = {
                 format: 0,
                 mode: 'normal',
                 style: '',
-                text: ' to make your account and seed content for your website.',
+                text: onboarding.en.welcome,
                 version: 1,
               },
             ],
