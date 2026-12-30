@@ -15,7 +15,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 6 | WYSIWYG and editorial experience | [NB-0061](#nb-0061) · Encoded path invalidation |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
-| 9 | Themes | [NB-0059](#nb-0059) · Dataset cache isolation |
+| 9 | Themes | [NB-0062](#nb-0062) · Sitemap slug validation |
 | 10 | Developer experience | [NB-0050](#nb-0050) · Isolated package staging |
 | 11 | Quality and security | [NB-0051](#nb-0051) · Production HTTP verification |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
@@ -636,3 +636,13 @@ Previous commit — b3c6323ebeb7522cb38e69f9c56441e97f1f8379 fix(templates): iso
 A slug containing spaces and an ampersand previously invalidated a raw path that differed from the public URL. Both change hooks now share a deduplicated published-path set and deletion uses the same path encoder. With Next cache calls captured, renaming, editing, unpublishing, deleting and disabling revalidation passed for both pages and posts. Missing slugs now skip invalidation.
 
 Previous commit — 5ecf3ba74ebe021bf349a9689a84037407c03bad fix(templates): share canonical document paths with editor previews
+
+## NB-0062
+
+2026-12-31 · Phase 9 · Sitemap slug validation
+
+**fix(templates): emit canonical encoded paths in both dynamic sitemaps**
+
+Sitemap generation returned raw ampersands and dot segments for supplied slug fixtures. Both dynamic routes now encode valid destinations with the shared document helper and omit invalid entries. Captured page and post results passed root, reserved-character, missing and dot segment cases under anonymous read access. Production recheck follows.
+
+Previous commit — d87d7b8c13209e3909f5e71094fbfea6031ea006 fix(templates): invalidate the public url for slugs with reserved characters

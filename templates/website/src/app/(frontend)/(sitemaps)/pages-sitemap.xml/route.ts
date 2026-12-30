@@ -1,3 +1,4 @@
+import { documentPath } from '@/utilities/documentPath'
 import { siteCacheKey } from '@/utilities/siteCache'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getServerSideSitemap } from 'next-sitemap'
@@ -41,16 +42,10 @@ const getPagesSitemap = unstable_cache(
       },
     ]
 
-    const sitemap = results.docs
-      ? results.docs
-          .filter((page) => Boolean(page?.slug))
-          .map((page) => {
-            return {
-              loc: page?.slug === 'home' ? `${SITE_URL}/` : `${SITE_URL}/${page?.slug}`,
-              lastmod: page.updatedAt || dateFallback,
-            }
-          })
-      : []
+    const sitemap = results.docs.flatMap((doc) => {
+      const path = documentPath({ collection: 'pages', slug: doc.slug })
+      return path ? [{ loc: SITE_URL + path, lastmod: doc.updatedAt || dateFallback }] : []
+    })
 
     return [...defaultSitemap, ...sitemap]
   },

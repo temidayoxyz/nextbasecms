@@ -1,3 +1,4 @@
+import { documentPath } from '@/utilities/documentPath'
 import { siteCacheKey } from '@/utilities/siteCache'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getServerSideSitemap } from 'next-sitemap'
@@ -30,14 +31,10 @@ const getPostsSitemap = unstable_cache(
 
     const dateFallback = new Date().toISOString()
 
-    const sitemap = results.docs
-      ? results.docs
-          .filter((post) => Boolean(post?.slug))
-          .map((post) => ({
-            loc: `${SITE_URL}/posts/${post?.slug}`,
-            lastmod: post.updatedAt || dateFallback,
-          }))
-      : []
+    const sitemap = results.docs.flatMap((doc) => {
+      const path = documentPath({ collection: 'posts', slug: doc.slug })
+      return path ? [{ loc: SITE_URL + path, lastmod: doc.updatedAt || dateFallback }] : []
+    })
 
     return sitemap
   },
