@@ -6,7 +6,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 
 | Phase | Scope | Latest record |
 | --- | --- | --- |
-| 0 | Discovery | [NB-0002](#nb-0002) · Inventory |
+| 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
 | 1 | Identity and foundations | — |
 | 2 | Core architecture | — |
 | 3 | Design system | — |
@@ -46,3 +46,13 @@ Record the date, phase, status, objective, affected paths, decision and rational
 Added `scripts/nextbase-inventory.mjs` for repeatable discovery. Running it at the reference baseline found 53 members, 167 distinct external runtime dependencies and 6,957 files containing the inherited name. No runtime cycles were reported. Peer and development edges need separate review. Next, document the risks and test baseline.
 
 Previous commit — c3991bbd98f0429dcbd3600b982b39c16cdc7176 docs: establish permanent Nextbase CMS project references
+
+## NB-0003
+
+2026-12-30 · Phase 0 · Discovery recorded
+
+**docs: record baseline failures, migration risks and delivery gates**
+
+Completed the baseline inventory, ownership and feature map, branding classification, advisory review and roadmap. See [discovery](DISCOVERY.md), [identity](BRANDING-AUDIT.md), [security](../security.md), [tests](../testing.md) and [delivery gates](../roadmap.md). Core unit tests passed 1,899 of 1,908 twice. Production dependency audit reported 65 advisories. Checked local links. Missing compiled CLI output and platform-specific upload failures remain open. Begin identity work while investigating baseline failures.
+
+Previous commit — 81e4334036b5ed235bee4e9e88a80af0157b62ea chore: map workspace dependencies and inherited branding
