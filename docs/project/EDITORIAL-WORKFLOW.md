@@ -15,3 +15,9 @@ Set a nonempty `PREVIEW_SECRET` on the server and keep preview links private. Th
 ## Moving published content
 
 When a published slug changes, the website invalidates both the old and new public paths. Post changes also refresh the list and paginated archives. A homepage with the slug `home` uses the root URL. Add an explicit redirect if visitors should be forwarded from the previous URL. Cache invalidation alone does not create redirects.
+
+## Verify a publication schedule
+
+Use a disposable page with a unique slug. Save it as a draft, schedule publication and check the chosen time zone. Confirm that an anonymous visitor cannot read the draft. The jobs runner must process the queue after the selected time. Verify the public page, publication date and sitemap. Schedule unpublication and confirm the page stays public until the job runs. Check the public URL again after the cache refreshes.
+
+If a job fails, check that the scheduling account still exists and can edit the document. Review job status before retrying to avoid duplicate schedules. The repository's `pnpm run check:website` exercises both transitions against SQLite with an in-process worker. It does not configure a hosted scheduler.

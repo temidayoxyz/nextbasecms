@@ -12,7 +12,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
 | 5 | Content management | [NB-0055](#nb-0055) · Scoped bulk operations |
-| 6 | WYSIWYG and editorial experience | [NB-0061](#nb-0061) · Encoded path invalidation |
+| 6 | WYSIWYG and editorial experience | [NB-0064](#nb-0064) · Scheduled editorial workflow |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0063](#nb-0063) · Optional recent content widgets |
 | 9 | Themes | [NB-0062](#nb-0062) · Sitemap slug validation |
@@ -656,3 +656,13 @@ Previous commit — d87d7b8c13209e3909f5e71094fbfea6031ea006 fix(templates): inv
 A disabled factory previously appended widgets and generated unusable updatedAt sorts for collections without timestamps. The example now respects enabled, skips unsupported targets and returns unchanged configuration when nothing is added. Checked disabled, duplicate, unknown, untimestamped and callback layouts against the real factory. Defaults remain enabled. The populated production build through NB-0062 passed including REST, GraphQL and rendered URL assertions.
 
 Previous commit — 4de30aa5abf4d1e0e90b46b48abfdf689d193ca1 fix(templates): emit canonical encoded paths in both dynamic sitemaps
+
+## NB-0064
+
+2026-12-31 · Phase 6 · Scheduled editorial workflow
+
+**test: exercise scheduled publication deferral and unpublication with sqlite**
+
+Queued jobs using the editor identity with access enforcement. Verified no public draft, a successful due publication and date, no execution of a future removal and loss of public visibility after a due unpublish job. The complete isolated website check passed. [Editor guidance](EDITORIAL-WORKFLOW.md#verify-a-publication-schedule) covers the operating procedure. A hosted scheduler and production invalidation still require deployment-specific checks.
+
+Previous commit — 90255c810c343c4e8c2132604391dd604efa8fd8 feat(templates): support disabling recent widgets and skip untimestamped collections

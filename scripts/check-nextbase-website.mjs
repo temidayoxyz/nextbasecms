@@ -206,6 +206,45 @@ try {
   )
   assert.equal((await payload.count({ ...visitor, collection: 'pages' })).totalDocs, 2)
   console.log('Selected bulk edits, public pagination and scoped deletion passed')
+  const worker = await createPayloadRequest({ payload, user: req.user })
+  worker.context.disableRevalidate = true
+  const scheduled = await payload.create({
+    ...editor,
+    req: worker,
+    collection,
+    draft: true,
+    data: { ...data, slug: 'scheduled-page' },
+  })
+  const enqueue = ({ type, waitUntil }) =>
+    payload.jobs.queue({
+      req: worker,
+      overrideAccess: false,
+      input: {
+        type,
+        doc: { relationTo: collection, value: scheduled.id },
+        user: { relationTo: 'users', value: actor.id },
+      },
+      task: 'schedulePublish',
+      waitUntil,
+    })
+  const job = await enqueue({ type: 'publish', waitUntil: new Date(Date.now() - 1000) })
+  const publicScheduled = () =>
+    payload.find({ ...visitor, collection, where: { id: { equals: scheduled.id } } })
+  assert.equal((await publicScheduled()).totalDocs, 0)
+  const execution = await payload.jobs.run({ req: worker, overrideAccess: false })
+  assert.equal(execution.jobStatus[job.id]?.status, 'success')
+  const visible = await publicScheduled()
+  assert.equal(visible.docs[0]._status, 'published')
+  assert.ok(visible.docs[0].publishedAt)
+  const later = await enqueue({ type: 'unpublish', waitUntil: new Date(Date.now() + 86400000) })
+  const early = await payload.jobs.run({ req: worker, overrideAccess: false })
+  assert.equal(early.jobStatus?.[later.id], undefined)
+  assert.equal((await publicScheduled()).totalDocs, 1)
+  const removal = await enqueue({ type: 'unpublish', waitUntil: new Date(Date.now() - 1000) })
+  const final = await payload.jobs.run({ req: worker, overrideAccess: false })
+  assert.equal(final.jobStatus[removal.id]?.status, 'success')
+  assert.equal((await publicScheduled()).totalDocs, 0)
+  console.log('Scheduled publication, future deferral and unpublication passed')
   const publicRead = { user: null, overrideAccess: false, depth: 1 }
   for (const slug of ['header', 'footer']) {
     const navigation = await payload.findGlobal({ ...publicRead, slug })
