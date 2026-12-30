@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
 | 10 | Developer experience | [NB-0026](#nb-0026) · Unix executable verification |
-| 11 | Quality and security | [NB-0028](#nb-0028) · Safe sample initialization |
+| 11 | Quality and security | [NB-0030](#nb-0030) · Repeatable SQLite verification |
 | 12 | Final polish | [NB-0029](#nb-0029) · First page onboarding |
 
 ## Recording work
@@ -316,3 +316,13 @@ Previous commit — bcaabb66c85f0f41c61a40ba066dcffbd201de05 feat: support a loo
 Replaced inherited deployment assumptions with an editor checklist and development-only sample action. Tested actual React components in jsdom with controlled HTTP responses. Production and opt-out hid the button. Pending, duplicate prevention, completion, conflict and error announcements passed. Browser and assistive technology checks remain open. The [starter guide](../../templates/website/README.md#seed) documents the opt-in.
 
 Previous commit — f553464890f6280aa68fb522a6a60cc81730b568 fix(templates): protect existing content and remove the fixed demo login
+
+## NB-0030
+
+2026-12-30 · Phase 11 · Repeatable SQLite verification
+
+**test: verify website initialization with isolated sqlite storage**
+
+Added pnpm run check:website and [instructions](../testing.md). The command passed under Node 24.22.3, covering anonymous refusal, authenticated setup, counts, repeat refusal and disposal. The script loads the real website but uses temporary files and an in-memory adapter. MongoDB and HTTP behavior require separate checks.
+
+Previous commit — d6b0d2583b74c1872439661af49dc1d966847f99 feat(templates): guide editors through publishing their first homepage

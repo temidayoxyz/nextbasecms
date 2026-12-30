@@ -8,6 +8,7 @@
   ],
   "type": "module",
   "scripts": {
+    "check:website": "cross-env TSX_TSCONFIG_PATH=templates/website/tsconfig.json node --import tsx scripts/check-nextbase-website.mjs",
     "create:nextbase": "node scripts/create-nextbase.mjs",
     "bf": "pnpm run build:force",
     "build": "pnpm run build:core",

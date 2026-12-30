@@ -28,3 +28,7 @@ pnpm run dev _community --no-seed
 ```
 
 Open `http://localhost:3179/admin` after compilation. If no account exists, register a local test user. The community configuration contains Posts, Media, Users and Menu. Use the website starter for Pages and Categories. SQLite generates numeric IDs while the tracked community types use MongoDB string IDs.
+
+## Isolated website checks
+
+On Node 24.22.3 run `pnpm run check:website` from the repository root. The script loads the real starter configuration, swaps in an in-memory SQLite adapter before initialization and directs uploads to a disposable directory. It checks anonymous refusal, creation as an authenticated editor, expected record counts and refusal to overwrite an initialized site. It never connects to the configured MongoDB service. Run the starter's integration suite separately against a disposable MongoDB instance for adapter-specific behavior.
