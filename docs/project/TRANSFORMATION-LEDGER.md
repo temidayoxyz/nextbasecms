@@ -18,7 +18,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
 | 10 | Developer experience | [NB-0048](#nb-0048) · Workspace build discovery |
 | 11 | Quality and security | [NB-0046](#nb-0046) · Usage reporting consent |
-| 12 | Final polish | [NB-0047](#nb-0047) · Instrumentation resolution |
+| 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
 ## Recording work
 
@@ -506,3 +506,13 @@ Previous commit — bbe10283a773db0ab3efd3878a79710ee73f6ced fix(payload): make 
 Removed the starter-only Turbopack root that hid the workspace Next installation. Use the TypeScript compiler API because the installed compatibility package exposes tsc6. Production compilation reached strict type checking in the SQLite scaffold with staged release exports. Direct TS source imports still fail in Turbopack. The Node 24 website check passed seeding, access, publishing and restoration after these configuration changes.
 
 Previous commit — 9208a24420d24b46f974bf525554400728f36675 fix: resolve the optional sentry config in turbopack builds
+
+## NB-0049
+
+2026-12-31 · Phase 12 · Preview changelog
+
+**docs: summarize editor changes and migration steps for the development preview**
+
+Added [unreleased notes](../../CHANGELOG.md) for editors and developers covering the CLI, publishing, media, themes, permissions, telemetry and compatibility. All six local links resolved. The generated SQLite production build passed with staged package outputs, while direct-source builds, adapter coverage and outstanding advisories remain release concerns. No packages were published.
+
+Previous commit — 5c8f886ca76e232f9c965254a84e8b0b594f65ff fix(templates): resolve linked packages and the workspace typescript compiler
