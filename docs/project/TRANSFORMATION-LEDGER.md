@@ -13,7 +13,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
 | 5 | Content management | [NB-0044](#nb-0044) · Redirect cache lifecycle |
 | 6 | WYSIWYG and editorial experience | [NB-0042](#nb-0042) · Published URL invalidation |
-| 7 | Media | [NB-0018](#nb-0018) · Media workflow |
+| 7 | Media | [NB-0052](#nb-0052) · Library access verification |
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
 | 10 | Developer experience | [NB-0050](#nb-0050) · Isolated package staging |
@@ -536,3 +536,13 @@ Previous commit — 33fc59a94f11325fa54606eca0c5c23c102e1d60 docs: summarize edi
 On Node 24 the staged SQLite site compiled in 6.8 seconds, passed TypeScript in 15.9 seconds, generated 12 static pages and emitted a sitemap. All ten loopback smoke checks passed twice, including anonymous user and preview denials. Empty page results require the separate seeded publication check. Four tracing warnings remain in dynamic config, migration and telemetry paths. The build used earlier core artifacts with explicit website telemetry opt-out.
 
 Previous commit — 7424d5043b9225f3710cc296e1cdfc04f1261db8 build: stage compiled website dependencies in a separate local checkout
+
+## NB-0052
+
+2026-12-31 · Phase 7 · Library access verification
+
+**test: verify media permissions and metadata persistence on sqlite**
+
+The disposable website check passed with a seeded image. Anonymous update and deletion both returned 403. The authenticated editor changed alt text, a visitor read it back and the filename and on-disk byte count stayed unchanged. External storage providers and browser uploads remain unverified.
+
+Previous commit — fbed4dbf292ab9a58754be3875e6938aac0879b1 test: exercise public and restricted routes in the built website

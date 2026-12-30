@@ -54,6 +54,24 @@ try {
     context: { disableRevalidate: true },
   }
   const visitor = { req: anonymous, overrideAccess: false }
+  const library = await payload.find({ ...visitor, collection: 'media', depth: 0 })
+  const image = library.docs.find((doc) => doc.mimeType.startsWith('image/'))
+  assert.ok(image?.filename)
+  const original = path.join(uploads.path, image.filename)
+  assert.equal((await fs.stat(original)).size, image.filesize)
+  const media = { collection: 'media', id: image.id }
+  await assert.rejects(
+    payload.update({ ...visitor, ...media, data: { alt: 'Unapproved' } }),
+    (error) => error.status === 403,
+  )
+  await assert.rejects(payload.delete({ ...visitor, ...media }), (error) => error.status === 403)
+  const alt = 'Updated caption for the library check'
+  await payload.update({ ...editor, ...media, data: { alt } })
+  const changedMedia = await payload.findByID({ ...visitor, ...media })
+  assert.equal(changedMedia.alt, alt)
+  assert.equal(changedMedia.filename, image.filename)
+  assert.equal((await fs.stat(original)).size, image.filesize)
+  console.log('Media access, alt text and original file preservation passed')
   const collection = 'pages'
   const data = {
     title: 'Editorial preview',
