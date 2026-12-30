@@ -6,7 +6,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 
 | Phase | Scope | Latest record |
 | --- | --- | --- |
-| 0 | Discovery | [NB-0001](#nb-0001) · references only |
+| 0 | Discovery | [NB-0002](#nb-0002) · Inventory |
 | 1 | Identity and foundations | — |
 | 2 | Core architecture | — |
 | 3 | Design system | — |
@@ -36,3 +36,13 @@ Record the date, phase, status, objective, affected paths, decision and rational
 - **Decision** — Keep one repository-wide entry point and separate visual standards, technical boundaries and execution history so future work can be reviewed against stable references.
 - **Evidence** — Compared the package layout and shared spacing tokens with the proposed standards. Checked local Markdown links and phase coverage. Documentation only. No application tests run.
 - **Remaining work** — A full implementation audit and visual validation remain open. No product phase is marked complete.
+
+## NB-0002
+
+2026-12-30 · Phase 0 · Inventory
+
+**chore: map workspace dependencies and inherited branding**
+
+Added `scripts/nextbase-inventory.mjs` for repeatable discovery. Running it at the reference baseline found 53 members, 167 distinct external runtime dependencies and 6,957 files containing the inherited name. No runtime cycles were reported. Peer and development edges need separate review. Next, document the risks and test baseline.
+
+Previous commit — c3991bbd98f0429dcbd3600b982b39c16cdc7176 docs: establish permanent Nextbase CMS project references
