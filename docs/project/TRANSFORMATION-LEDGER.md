@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
-| 10 | Developer experience | [NB-0031](#nb-0031) · Project quick start |
+| 10 | Developer experience | [NB-0033](#nb-0033) · Developer guide |
 | 11 | Quality and security | [NB-0030](#nb-0030) · Repeatable SQLite verification |
 | 12 | Final polish | [NB-0029](#nb-0029) · First page onboarding |
 
@@ -346,3 +346,13 @@ Previous commit — 204c4086752ad88ce86896bb37e97e5409fce353 test: verify websit
 Extended the website check across public and authenticated Local API contexts. Anonymous creation returned 403, a new draft stayed private, publication made it visible and a new draft left the published title intact. Restoring the published revision recovered the original title and timestamp. All checks passed on SQLite. REST, GraphQL and browser equivalents remain separate gates.
 
 Previous commit — d4f32d26bb27914083ed540e81b9270c106fcd44 docs: introduce nextbase setup and separate the two preview workflows
+
+## NB-0033
+
+2026-12-30 · Phase 10 · Developer guide
+
+**docs: map website extension points and demonstrate a private collection**
+
+Added [starter development guidance](../development.md) for collection registration, type generation, access checks and request-aware API calls. Verified 22 local references in the guide and 14 in README. The example is illustrative and has not been deployed. Generated projects still depend on the workspace.
+
+Previous commit — d377f1d789fa440dc6b1318087f6a6dca4ad5812 test: exercise draft isolation and restoration with a real website editor

@@ -41,6 +41,7 @@ The scaffold uses the local workspace. Registry packages with the inherited name
 | --- | --- |
 | Publish articles and manage media | [Editorial workflow](docs/project/EDITORIAL-WORKFLOW.md) |
 | Change public presentation | [Studio and Journal](docs/themes.md) |
+| Define a collection and read it through the APIs | [Development guide](docs/development.md) |
 | Add a plugin | [Plugin contracts](docs/plugin-architecture.md) |
 | Run or extend the CLI | [CLI reference](docs/configuration/cli.mdx) |
 | Maintain an existing installation | [Compatibility](docs/project/COMPATIBILITY.md) |
