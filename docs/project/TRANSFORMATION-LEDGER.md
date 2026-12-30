@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
-| 10 | Developer experience | [NB-0025](#nb-0025) · Local website scaffolding |
+| 10 | Developer experience | [NB-0026](#nb-0026) · Unix executable verification |
 | 11 | Quality and security | [NB-0022](#nb-0022) · Development dependency remediation |
 | 12 | Final polish | — |
 
@@ -276,3 +276,13 @@ Previous commit — d7654daa58d9e37ff6c9c947a7f7880b66d33524 feat(payload): expo
 Added pnpm run create:nextbase and marked the Nextbase CLI executable for Unix. In a separate checkout with Node 24.22.3, created a private site, verified three unique secrets and Git exclusion, and rejected path traversal and an existing destination. Dependency installation is tracked separately. See [CLI](../configuration/cli.mdx).
 
 Previous commit — 497c3bf3b949a2d1df19e1384a5fa0c649cfc567 feat(templates): share site identity across metadata and starter artwork
+
+## NB-0026
+
+2026-12-30 · Phase 10 · Unix executable verification
+
+**fix(payload): preserve executable permissions for the nextbase command**
+
+Correction to NB-0025. Git on Windows left the executable bit staged after the path-limited commit. Compared both launchers in the index and committed mode 100755. The CLI help checks in NB-0023 cover their runtime behavior.
+
+Previous commit — 8c5c29b51ac6aad525b267998d752c00f2ad1d3e feat: scaffold private nextbase sites against the local workspace
