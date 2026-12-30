@@ -27,3 +27,7 @@ The next frozen install updated the MongoDB test harness, form-data, node-gyp an
 - Verify upload type and size validation, path handling, private storage and cleanup. Test restore on a disposable copy before a schema migration.
 - Review generated browser bundles for server-only configuration. Keep credentials and customer data out of fixtures, logs and screenshots.
 - Track unresolved findings in the [ledger](project/TRANSFORMATION-LEDGER.md). This baseline does not constitute a completed security review.
+
+## Website sample data
+
+The [starter setup](../templates/website/README.md#seed) requires a development environment, explicit opt-in and a signed-in editor. The endpoint returns 404 when disabled, 403 for anonymous requests when enabled and 409 when the site already contains content. It uses the editor’s access checks, bundled media and account. Earlier versions could create a demo login. On upgraded sites, review existing users, revoke obsolete sessions and remove unused demo access after transferring authorship. The update leaves existing records unchanged.

@@ -178,7 +178,7 @@ Although Next.js includes a robust set of caching strategies out of the box, Pay
 
 ## Development
 
-To spin up this example locally, follow the [Quick Start](#quick-start). Then [Seed](#seed) the database with a few pages, posts, and projects.
+To spin up this example locally, follow the [Quick Start](#quick-start). Optionally add [sample content](#seed) to an empty development site.
 
 ### Working with Postgres
 
@@ -224,15 +224,11 @@ That's it! The Docker instance will help you get up and running quickly while al
 
 ### Seed
 
-To seed the database with a few pages, posts, and projects you can click the 'seed database' link from the admin panel.
+For a disposable local website, set `NEXTBASE_ENABLE_SEED=true` in the site environment and restart the development server. Sign in as the first editor and select **Add sample content to this empty site** on the dashboard. Start the server from the site directory so that the bundled images resolve.
 
-The seed script will also create a demo user for demonstration purposes only:
+The signed-in editor becomes the author. The action adds two pages, three posts, six categories, four images, a contact form and navigation. Existing content or populated navigation blocks the action. No demo login is created. Disable the setting after setup. Production always disables this endpoint.
 
-- Demo Author
-  - Email: `demo-author@payloadcms.com`
-  - Password: `password`
-
-> NOTICE: seeding the database is destructive because it drops your current database to populate a fresh one from the seed template. Only run this command if you are starting a new project or can afford to lose your current data.
+Run the action once with no other editors working. The writes span database and file storage. A failure may leave partial data. Inspect the logs and existing records before deciding how to recover.
 
 ## Production
 

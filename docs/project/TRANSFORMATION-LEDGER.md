@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
 | 10 | Developer experience | [NB-0026](#nb-0026) · Unix executable verification |
-| 11 | Quality and security | [NB-0027](#nb-0027) · Local preview binding |
+| 11 | Quality and security | [NB-0028](#nb-0028) · Safe sample initialization |
 | 12 | Final polish | — |
 
 ## Recording work
@@ -296,3 +296,13 @@ Previous commit — 8c5c29b51ac6aad525b267998d752c00f2ad1d3e feat: scaffold priv
 Added an optional bind host to the Next test harness. Verified loopback port 3179 with Node 24, HTTP 200, first-user registration and the signed-in community dashboard in the visible browser. Tested the final options form with an ephemeral listener. [Local preview instructions](../testing.md) describe the isolated setup. The website starter is a separate application.
 
 Previous commit — e83a97f0c964973935bd3362dfea9cf8da4ad70e fix(payload): preserve executable permissions for the nextbase command
+
+## NB-0028
+
+2026-12-30 · Phase 11 · Safe sample initialization
+
+**fix(templates): protect existing content and remove the fixed demo login**
+
+Restricted sample setup to opt-in development sites, kept user access checks, removed deletion and used local images. On Node 24 with SQLite, a populated draft blocked setup. An empty site produced two pages, three posts, four media files, six categories, one form and only the original user. A repeat was rejected. See [security notes](../security.md). Concurrent initialization and atomic recovery across storage remain open.
+
+Previous commit — bcaabb66c85f0f41c61a40ba066dcffbd201de05 feat: support a loopback-only next development server
