@@ -8,6 +8,7 @@
   ],
   "type": "module",
   "scripts": {
+    "create:nextbase": "node scripts/create-nextbase.mjs",
     "bf": "pnpm run build:force",
     "build": "pnpm run build:core",
     "build:admin-bar": "turbo build --filter \"@payloadcms/admin-bar\"",

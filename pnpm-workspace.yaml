@@ -1,6 +1,7 @@
 packages:
   - 'packages/*'
   - 'tools/*'
+  - 'sites/*'
   - 'test'
   - 'templates/blank'
   - 'templates/blank-tanstack'

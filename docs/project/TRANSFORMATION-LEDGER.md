@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
-| 10 | Developer experience | [NB-0023](#nb-0023) · Nextbase CLI alias |
+| 10 | Developer experience | [NB-0025](#nb-0025) · Local website scaffolding |
 | 11 | Quality and security | [NB-0022](#nb-0022) · Development dependency remediation |
 | 12 | Final polish | — |
 
@@ -266,3 +266,13 @@ Previous commit — 028777bc8911d8e715751e9568d2b9b965c33d4c build: patch databa
 Added NEXT_PUBLIC_SITE_NAME and local artwork to the website. Regenerated assets and verified SSR logo alt text, seed metadata, page titles, explicit SEO overrides, fallback images and external media URLs. Custom titles stay intact. See [themes](../themes.md).
 
 Previous commit — d7654daa58d9e37ff6c9c947a7f7880b66d33524 feat(payload): expose nextbase alongside the legacy cli
+
+## NB-0025
+
+2026-12-30 · Phase 10 · Local website scaffolding
+
+**feat: scaffold private nextbase sites against the local workspace**
+
+Added pnpm run create:nextbase and marked the Nextbase CLI executable for Unix. In a separate checkout with Node 24.22.3, created a private site, verified three unique secrets and Git exclusion, and rejected path traversal and an existing destination. Dependency installation is tracked separately. See [CLI](../configuration/cli.mdx).
+
+Previous commit — 497c3bf3b949a2d1df19e1384a5fa0c649cfc567 feat(templates): share site identity across metadata and starter artwork

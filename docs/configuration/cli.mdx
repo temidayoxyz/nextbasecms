@@ -16,6 +16,12 @@ Both commands use the same configuration, plugins and validation. Use `pnpm exec
 pnpm exec nextbase --help
 ```
 
+## Create a site from this checkout
+
+From the repository root, run `pnpm run create:nextbase press`. The generator copies the tracked website starter into `sites/press`, keeps workspace dependencies linked to this checkout and generates three independent secrets in an ignored `.env`. Existing directories are protected. Use a unique lowercase site name.
+
+Review the database URL, start MongoDB and run `pnpm install` from the root. Run `pnpm --filter @sites/press dev` and visit `/admin` to register the first user. Run `pnpm --filter @sites/press exec nextbase --help` for the site's commands. The site depends on this workspace until independent packages are released.
+
 ## Built-in commands
 
 Payload includes the following commands by default.
