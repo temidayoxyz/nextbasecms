@@ -1,6 +1,6 @@
 # Nextbase naming and migration
 
-Nextbase CMS is developed on `development/nextbase-transformation`. Keep main stable and use the [ledger](TRANSFORMATION-LEDGER.md) to connect work with commits. Run `node scripts/check-nextbase-references.mjs` to verify reference paths, phase links and recorded commit trailers. An untagged commit still needs human review.
+Nextbase CMS is developed on `development/nextbase-transformation`. Keep main stable and use the [ledger](TRANSFORMATION-LEDGER.md) to connect work with commits. Run `node scripts/check-nextbase-references.mjs` to verify reference paths, phase links and recorded commit trailers. Each phase row must point to its newest entry. In a checkout with the full transformation history, run `node scripts/check-nextbase-references.mjs --history` after committing to verify that every entry has a matching trailer. The default check permits shallow clones and in-progress entries. An untagged commit still needs human review.
 
 ## Existing applications
 
