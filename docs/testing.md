@@ -61,3 +61,5 @@ pnpm exec nextbase generate:importmap
 ```
 
 Initialize the database before prerendering. Start the site locally in development with `pnpm exec next dev -H 127.0.0.1`, visit the admin and create the first user. Stop that process before `pnpm run build`. Check compilation, strict types, prerendering and sitemap generation. Keep first-user registration on loopback. Discard the temporary checkout after verification. A staged workspace build does not check registry tarball contents or a deployment provider.
+
+From the built disposable site, run `node ../../scripts/check-nextbase-production.mjs` with loopback port 3182 free. It starts a temporary production process, checks public routes, anonymous access restrictions, sitemap XML and a missing URL, then stops its own server. Use an empty installation so the missing URL is unclaimed.

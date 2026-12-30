@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
 | 10 | Developer experience | [NB-0050](#nb-0050) · Isolated package staging |
-| 11 | Quality and security | [NB-0046](#nb-0046) · Usage reporting consent |
+| 11 | Quality and security | [NB-0051](#nb-0051) · Production HTTP verification |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
 ## Recording work
@@ -526,3 +526,13 @@ Previous commit — 5c8f886ca76e232f9c965254a84e8b0b594f65ff fix(templates): res
 Added a [staging workflow](../testing.md#production-website-verification) that preflights package entry points and copies release exports into a disposable Git clone. Verified SQLite and PostgreSQL entry points, then staged 17 packages for SQLite. The equivalent manual setup passed the SQLite production build after generating missing adapter declarations. The fresh script-created clone was checked through staging only. Existing outputs must be rebuilt after source changes.
 
 Previous commit — 33fc59a94f11325fa54606eca0c5c23c102e1d60 docs: summarize editor changes and migration steps for the development preview
+
+## NB-0051
+
+2026-12-31 · Phase 11 · Production HTTP verification
+
+**test: exercise public and restricted routes in the built website**
+
+On Node 24 the staged SQLite site compiled in 6.8 seconds, passed TypeScript in 15.9 seconds, generated 12 static pages and emitted a sitemap. All ten loopback smoke checks passed twice, including anonymous user and preview denials. Empty page results require the separate seeded publication check. Four tracing warnings remain in dynamic config, migration and telemetry paths. The build used earlier core artifacts with explicit website telemetry opt-out.
+
+Previous commit — 7424d5043b9225f3710cc296e1cdfc04f1261db8 build: stage compiled website dependencies in a separate local checkout
