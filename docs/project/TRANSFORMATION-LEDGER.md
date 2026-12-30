@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
-| 10 | Developer experience | [NB-0040](#nb-0040) · Database selection |
+| 10 | Developer experience | [NB-0048](#nb-0048) · Workspace build discovery |
 | 11 | Quality and security | [NB-0046](#nb-0046) · Usage reporting consent |
 | 12 | Final polish | [NB-0047](#nb-0047) · Instrumentation resolution |
 
@@ -496,3 +496,13 @@ Previous commit — a4a6cbfcb491097cafb4d7f4d1bcb3d6257649ba ci: verify current 
 The generated SQLite site picked up the root instrumentation module. Turbopack failed on the explicit .js extension for the TypeScript config. With an extensionless import the production compiler completed in 21.5 seconds using staged package exports. The existing DSN and runtime guards remain. No events were deliberately sent and the DSN-enabled branch is unverified. Type and rendering stages remain separate checks.
 
 Previous commit — bbe10283a773db0ab3efd3878a79710ee73f6ced fix(payload): make upstream telemetry opt-in and respect deployment overrides
+
+## NB-0048
+
+2026-12-30 · Phase 10 · Workspace build discovery
+
+**fix(templates): resolve linked packages and the workspace typescript compiler**
+
+Removed the starter-only Turbopack root that hid the workspace Next installation. Use the TypeScript compiler API because the installed compatibility package exposes tsc6. Production compilation reached strict type checking in the SQLite scaffold with staged release exports. Direct TS source imports still fail in Turbopack. The Node 24 website check passed seeding, access, publishing and restoration after these configuration changes.
+
+Previous commit — 9208a24420d24b46f974bf525554400728f36675 fix: resolve the optional sentry config in turbopack builds
