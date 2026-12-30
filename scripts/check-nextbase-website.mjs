@@ -19,7 +19,7 @@ config.typescript.autoGenerate = false
 config.admin.importMap.autoGenerate = false
 await using uploads = await fs.mkdtempDisposable(path.join(tmpdir(), 'nb-upload-'))
 config.collections.find(({ slug }) => slug === 'media').upload.staticDir = uploads.path
-const payload = await getPayload({ config: config })
+const payload = await getPayload({ config })
 try {
   const { seed, SiteAlreadyInitialized } =
     await import('../templates/website/src/endpoints/seed/index.ts')
@@ -47,6 +47,60 @@ try {
     assert.equal(info.totalDocs, expected, collection)
   }
   console.log('Seed counts and repeat refusal passed')
+  const editor = {
+    req,
+    user: req.user,
+    overrideAccess: false,
+    context: { disableRevalidate: true },
+  }
+  const visitor = { req: anonymous, overrideAccess: false }
+  const collection = 'pages'
+  const data = {
+    title: 'Editorial preview',
+    slug: 'editorial-preview',
+    hero: { type: 'none' },
+    layout: [{ blockType: 'content', columns: [] }],
+    _status: 'draft',
+  }
+  await assert.rejects(
+    payload.create({ ...visitor, collection, data }),
+    (error) => error.status === 403,
+  )
+  const draft = await payload.create({ ...editor, collection, draft: true, data })
+  assert.ok(!draft.publishedAt)
+  const where = { id: { equals: draft.id } }
+  const publicPage = () => payload.find({ ...visitor, collection, where, depth: 0 })
+  assert.equal((await publicPage()).totalDocs, 0)
+  const published = await payload.update({
+    ...editor,
+    collection,
+    id: draft.id,
+    data: { _status: 'published' },
+  })
+  assert.ok(published.publishedAt)
+  assert.equal((await publicPage()).docs[0].title, data.title)
+  const changed = await payload.update({
+    ...editor,
+    collection,
+    id: draft.id,
+    draft: true,
+    data: { title: 'Unreleased', _status: 'draft' },
+  })
+  assert.equal(changed.title, 'Unreleased')
+  assert.equal((await publicPage()).docs[0].title, data.title)
+  const versions = await payload.findVersions({
+    ...editor,
+    collection,
+    where: { parent: { equals: draft.id } },
+    depth: 0,
+  })
+  const release = versions.docs.find(({ version }) => version._status === 'published')
+  assert.ok(release)
+  await payload.restoreVersion({ ...editor, collection, id: release.id })
+  const restored = await payload.findByID({ ...editor, collection, id: draft.id, draft: true })
+  assert.equal(restored.title, data.title)
+  assert.equal(restored.publishedAt, published.publishedAt)
+  console.log('Public access, draft isolation, publication and restore passed')
 } finally {
   await payload.destroy()
 }

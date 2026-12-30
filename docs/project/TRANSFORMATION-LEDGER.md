@@ -12,7 +12,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
 | 5 | Content management | [NB-0014](#nb-0014) · Starter build dependencies |
-| 6 | WYSIWYG and editorial experience | [NB-0017](#nb-0017) · Structured post editing |
+| 6 | WYSIWYG and editorial experience | [NB-0032](#nb-0032) · Editorial access and restore |
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
@@ -336,3 +336,13 @@ Previous commit — d6b0d2583b74c1872439661af49dc1d966847f99 feat(templates): gu
 Replaced inherited service badges and upstream setup with local artwork, prerequisites, website setup, preview guidance and a direct MIT attribution. Verified 13 local links and retained the original license. The generated site installation is in progress in a temporary checkout.
 
 Previous commit — 204c4086752ad88ce86896bb37e97e5409fce353 test: verify website initialization with isolated sqlite storage
+
+## NB-0032
+
+2026-12-30 · Phase 6 · Editorial access and restore
+
+**test: exercise draft isolation and restoration with a real website editor**
+
+Extended the website check across public and authenticated Local API contexts. Anonymous creation returned 403, a new draft stayed private, publication made it visible and a new draft left the published title intact. Restoring the published revision recovered the original title and timestamp. All checks passed on SQLite. REST, GraphQL and browser equivalents remain separate gates.
+
+Previous commit — d4f32d26bb27914083ed540e81b9270c106fcd44 docs: introduce nextbase setup and separate the two preview workflows
