@@ -16,6 +16,10 @@ The regenerated pnpm lockfile resolves the scaffolder to tar 8.2.3, the UI sanit
 
 The full audit still reported 101 findings, including three critical and 35 high. Transitive development paths include the TanStack tooling graph, MongoDB test tooling, Cloudflare test harness, XML parser, node-gyp and old Miniflare dependencies. These remain release review items. Audit results are snapshots and should be rerun on the target lockfile.
 
+## Development tooling update
+
+The next frozen install updated the MongoDB test harness, form-data, node-gyp and selected XML parser, bundler and WebSocket dependency paths. The MongoDB adapter passed its TypeScript check. The full audit fell to 84 findings (11 low, 44 moderate, 29 high, zero critical). The production graph stayed at one low and 17 moderate. The high findings still block a clean full audit. A successful adapter type check does not establish runtime compatibility with the downloaded database binary.
+
 ## Release gates
 
 - Exercise authenticated and anonymous reads, field restrictions and writes across all transports, including draft preview and relationship population.

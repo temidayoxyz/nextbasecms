@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
 | 9 | Themes | [NB-0021](#nb-0021) · Dependency remediation |
 | 10 | Developer experience | — |
-| 11 | Quality and security | — |
+| 11 | Quality and security | [NB-0022](#nb-0022) · Development dependency remediation |
 | 12 | Final polish | — |
 
 ## Recording work
@@ -236,3 +236,13 @@ Previous commit — 926c0526be1135bc81cae91fce29856e17834cff feat(templates): re
 Updated Vite, tar and DOMPurify and generated the pnpm lockfile. Frozen install with lifecycle scripts disabled passed. Production audit fell from 65 advisories to 18, none high or critical. Full audit still reported three critical and 35 high in development tooling. See [security report](../security.md). This is a cross-phase remediation checkpoint, not release clearance.
 
 Previous commit — ebae35d03f8bc0f14fefce064b6787ae5c551a86 feat(templates): register Studio and Journal website themes with draft preview
+
+## NB-0022
+
+2026-12-30 · Phase 11 · Development dependency remediation
+
+**build: patch database test tooling and vulnerable development dependencies**
+
+Updated the development graph and recorded the repeat audits in docs/security.md. Frozen install and MongoDB adapter type check passed. No critical findings remain in the full graph, 29 high remain. Core suite rerun in progress. MongoDB binary verification remains open.
+
+Previous commit — 56b8fe22f28e35cf9d0877a4cbd2482b938c7140 build: update starter and workspace dependencies flagged by the production audit
