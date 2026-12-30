@@ -10,7 +10,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 1 | Identity and foundations | [NB-0008](#nb-0008) · Windows test baseline |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
-| 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
+| 4 | Administration shell | [NB-0065](#nb-0065) · Visible create actions |
 | 5 | Content management | [NB-0055](#nb-0055) · Scoped bulk operations |
 | 6 | WYSIWYG and editorial experience | [NB-0064](#nb-0064) · Scheduled editorial workflow |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
@@ -666,3 +666,13 @@ Previous commit — 4de30aa5abf4d1e0e90b46b48abfdf689d193ca1 fix(templates): emi
 Queued jobs using the editor identity with access enforcement. Verified no public draft, a successful due publication and date, no execution of a future removal and loss of public visibility after a due unpublish job. The complete isolated website check passed. [Editor guidance](EDITORIAL-WORKFLOW.md#verify-a-publication-schedule) covers the operating procedure. A hosted scheduler and production invalidation still require deployment-specific checks.
 
 Previous commit — 90255c810c343c4e8c2132604391dd604efa8fd8 feat(templates): support disabling recent widgets and skip untimestamped collections
+
+## NB-0065
+
+2026-12-31 · Phase 4 · Visible create actions
+
+**fix(ui): keep dashboard create links visible and reserve space for long titles**
+
+Updated the existing dashboard expectation. Playwright reproduced opacity zero before the CSS change. Collection create links now remain visible with a 32px target and focus after the collection link. Checked 320, 400, 768, 1024 and 1440px without horizontal overflow, including dark RTL with enhanced contrast and reduced motion. On localhost the palette opened after reopening the collapsed menu and Escape restored focus. Stylelint passed. Local evidence in D:/Temp/nb-collections-before.png, nb-collections-after.png and nb-collections-dark-1440.png. Full dashboard suite and assistive technology checks remain open. Use localhost because the numeric loopback URL failed the development socket handshake.
+
+Previous commit — 19695015677e3170b5cecd865da76934accb3e27 test: exercise scheduled publication deferral and unpublication with sqlite

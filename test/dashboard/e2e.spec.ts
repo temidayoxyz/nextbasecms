@@ -457,7 +457,7 @@ describe('Dashboard', () => {
     await d.validateLayout()
   })
 
-  test('collection cards match the dashboard tile layout and reveal create on hover or focus', async ({
+  test('collection cards match the dashboard tile layout and keep create visible before hover or focus', async ({
     page,
   }) => {
     const wrap = page.locator('.collections__wrap')
@@ -482,7 +482,7 @@ describe('Dashboard', () => {
       })
       .toEqual({ height: 64, xOffset: 0, yOffset: 34 })
     await expect(card).toHaveCSS('border-radius', '13px')
-    await expect(actions).toHaveCSS('opacity', '0')
+    await expect(actions).toHaveCSS('opacity', '1')
     const defaultBackground = await card.evaluate(
       (element) => getComputedStyle(element).backgroundColor,
     )
