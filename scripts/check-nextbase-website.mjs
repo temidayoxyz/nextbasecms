@@ -171,6 +171,41 @@ try {
   })
   assert.deepEqual(cleared.categories, [])
   console.log('Ordered category relationships and search index removal passed')
+  const subset = { collection: 'pages', where: { id: { in: [draft.id] } } }
+  const batch = { ...editor, req: undefined, ...subset, data: { title: 'Selected page only' } }
+  await assert.rejects(payload.update({ ...batch, user: null }), (error) => error.status === 403)
+  const updated = await payload.update(batch)
+  assert.deepEqual(updated.errors, [])
+  assert.deepEqual(
+    updated.docs.map((doc) => doc.id),
+    [draft.id],
+  )
+  const results = await payload.find({
+    ...visitor,
+    collection: 'pages',
+    sort: 'title',
+    limit: 1,
+    page: 1,
+  })
+  assert.equal(results.totalDocs, 3)
+  assert.equal(results.totalPages, 3)
+  assert.equal(results.hasNextPage, true)
+  const nextPage = await payload.find({
+    ...visitor,
+    collection: 'pages',
+    sort: 'title',
+    limit: 1,
+    page: 2,
+  })
+  assert.notEqual(results.docs[0].id, nextPage.docs[0].id)
+  const removed = await payload.delete({ ...editor, req: undefined, ...subset })
+  assert.deepEqual(removed.errors, [])
+  assert.deepEqual(
+    removed.docs.map((doc) => doc.id),
+    [draft.id],
+  )
+  assert.equal((await payload.count({ ...visitor, collection: 'pages' })).totalDocs, 2)
+  console.log('Selected bulk edits, public pagination and scoped deletion passed')
   const publicRead = { user: null, overrideAccess: false, depth: 1 }
   for (const slug of ['header', 'footer']) {
     const navigation = await payload.findGlobal({ ...publicRead, slug })

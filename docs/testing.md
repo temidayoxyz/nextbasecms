@@ -14,6 +14,16 @@ Run `pnpm exec vitest run --project unit packages/payload/src --maxWorkers=3` fr
 
 Retain symlink protection tests and rerun on a capable host. Compare failures by suite and assertion before calling a change a regression. Repeat on the pinned Node version. The baseline excludes other packages, integration, browser, accessibility, production and fresh installation checks. For those workflows follow [AGENTS.md](../AGENTS.md) and record results per change.
 
+## Node 24 follow-up
+
+On Windows on 2026-12-31, Node 24.22.3 passed 1,911 of 1,912 tests across 149 files with no pending tests.
+
+```sh
+pnpm exec vitest run --project unit packages/payload/src --maxWorkers=2 --testTimeout=30000
+```
+
+The CLI cases passed with the longer timeout. Windows returned EPERM during file symlink creation in `uploads/deleteAssociatedFiles.spec.ts`, before deletion ran. Keep this case enabled. On a host supporting file symlinks, run `pnpm exec vitest run --project unit packages/payload/src/uploads/deleteAssociatedFiles.spec.ts` and verify the link disappears and its target survives.
+
 ## Local preview
 
 The Next development harness accepts `NEXTBASE_DEV_HOST=127.0.0.1` to bind only to the local IPv4 interface. Keep the auto-login test server private. Use a disposable database, separate from any real site. The test harness may initialize or reset fixtures.
@@ -31,7 +41,7 @@ Open `http://localhost:3179/admin` after compilation. If no account exists, regi
 
 ## Isolated website checks
 
-On Node 24.22.3 run `pnpm run check:website` from the repository root. The script loads the real starter configuration, swaps in an in-memory SQLite adapter before initialization and directs uploads to a disposable directory. It checks anonymous refusal, creation as an authenticated editor, expected record counts and refusal to overwrite an initialized site. It never connects to the configured MongoDB service. Run the starter's integration suite separately against a disposable MongoDB instance for adapter-specific behavior.
+On Node 24.22.3 run `pnpm run check:website` from the repository root. The script loads the real starter configuration, swaps in an in-memory SQLite adapter before initialization and directs uploads to a disposable directory. It checks anonymous refusal, creation as an authenticated editor, expected record counts and refusal to overwrite an initialized site. The same run covers upload collisions, metadata updates, publication, revision restore, search taxonomy order, scoped bulk edits and paginated public reads. It never connects to the configured MongoDB service. Run the starter's integration suite separately against a disposable MongoDB instance for adapter-specific behavior.
 
 ## Website consumer types
 
