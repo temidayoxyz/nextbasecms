@@ -9,7 +9,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
 | 1 | Identity and foundations | [NB-0008](#nb-0008) · Windows test baseline |
 | 2 | Core architecture | [NB-0009](#nb-0009) · Plugin prerequisites |
-| 3 | Design system | — |
+| 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | — |
 | 5 | Content management | — |
 | 6 | WYSIWYG and editorial experience | — |
@@ -116,3 +116,13 @@ Previous commit — 43da1c3915de87c96ac66d08e58426469c991b57 ci: validate Nextba
 Added typed prerequisite slugs to definePlugin and deterministic planning to buildConfig. Corrected storage initialization docs. See [configuration](../adr/0001-configuration.md) and [persistence](../adr/0002-persistence.md). Four new public contract cases failed on the old implementation. All eight tests passed afterward. Core TypeScript and affected source formatting passed. No database schema changed. Database integration coverage remains open.
 
 Previous commit — 580dce568d5daa81c2ad2afd09676afaad4207cb test(payload): exercise upload protections with native Windows directory links
+
+## NB-0010
+
+2026-12-30 · Phase 3 · Responsive table density
+
+**feat(ui): adapt collection table density to workspace width**
+
+Documented the [component decision](../adr/0003-ui.md). Shared table styling now aligns linked and plain cells at 48px on narrow screens and 40px on desktop, with logical header alignment. Stylelint reported no issues. Chromium CSS fixtures confirmed both heights and themed headers across document and shadow roots at 390px and 1280px in both themes with enhanced contrast on and off. Real data and keyboard checks remain open.
+
+Previous commit — ac2d65fe011c802ef7564a804eb9de7780a62177 feat(payload): resolve plugin dependencies before configuration side effects
