@@ -31,6 +31,7 @@ try {
       throw Error('Preview startup timeout')
     }),
   ])
+  let publicTotal
   const checks = [
     ['/', 200, 'text/html'],
     ['/posts', 200, 'text/html'],
@@ -55,12 +56,39 @@ try {
       assert.ok(body.length > 0, path)
     }
     if (path === '/api/pages') {
-      const { docs } = JSON.parse(body)
+      const { docs, totalDocs } = JSON.parse(body)
+      assert.ok(Number.isInteger(totalDocs))
+      publicTotal = totalDocs
       assert.ok(Array.isArray(docs) && docs.every((doc) => doc._status === 'published'))
     }
     if (type === 'xml') assert.match(body, /<(sitemapindex|urlset)\b/)
     console.log(path, res.status)
   }
+  const graph = async ({ query }) => {
+    const response = await fetch('http://127.0.0.1:3182/api/graphql', {
+      method: 'POST',
+      redirect: 'error',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query }),
+      signal: AbortSignal.timeout(30000),
+    })
+    assert.equal(response.status, 200)
+    return response.json()
+  }
+  const pages = await graph({
+    query: 'query { Pages(limit: 5) { totalDocs docs { id _status } } }',
+  })
+  assert.equal(pages.errors, undefined)
+  assert.equal(pages.data.Pages.totalDocs, publicTotal)
+  assert.ok(pages.data.Pages.docs.every((doc) => doc._status === 'published'))
+  const users = await graph({ query: 'query { Users(limit: 1) { docs { id } } }' })
+  assert.ok(
+    users.errors?.some(
+      (error) => error.extensions?.status === 403 || /not allowed/i.test(error.message),
+    ),
+  )
+  assert.ok(!users.data?.Users)
+  console.log('GraphQL publication and private user checks passed')
 } finally {
   server.kill()
 }

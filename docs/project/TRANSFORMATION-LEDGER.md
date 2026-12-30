@@ -8,7 +8,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
 | 1 | Identity and foundations | [NB-0008](#nb-0008) · Windows test baseline |
-| 2 | Core architecture | [NB-0009](#nb-0009) · Plugin prerequisites |
+| 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
 | 5 | Content management | [NB-0055](#nb-0055) · Scoped bulk operations |
@@ -576,3 +576,13 @@ Previous commit — 13442c5e9cdee001f9a57d45becc7e9d1c23aaee test: verify duplic
 The disposable SQLite suite denied an anonymous bulk edit, limited the authenticated update and deletion to one selected page, verified distinct sorted result pages and preserved both other records. Updated [verification guidance](../testing.md) with current fixture coverage and the Node 24 core rerun. 1,911 of 1,912 core tests passed with one EPERM during file symlink creation. The test remains enabled.
 
 Previous commit — 124b197a222bfe55f2aa2951275acabec9dc61f7 test: check ordered taxonomy changes against the public search index
+
+## NB-0056
+
+2026-12-31 · Phase 2 · Public API parity
+
+**test: compare rest and graphql page visibility and user privacy**
+
+The built SQLite site returned matching anonymous page totals across REST and GraphQL. The GraphQL users query returned an access error without user data, matching the REST denial. A fresh installation has zero pages, so this check alone cannot prove publication filtering. Follow up with populated content.
+
+Previous commit — b20bd1f916400b65a4d5e7e1637eed158da7b649 test: exercise selected page edits deletion and pagination under access control
