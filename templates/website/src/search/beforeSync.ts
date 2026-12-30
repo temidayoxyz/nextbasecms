@@ -1,11 +1,7 @@
-import { BeforeSync, DocToSync } from '@payloadcms/plugin-search/types'
+import type { BeforeSync, DocToSync } from '@payloadcms/plugin-search/types'
 
 export const beforeSyncWithSearch: BeforeSync = async ({ req, originalDoc, searchDoc }) => {
-  const {
-    doc: { relationTo: collection },
-  } = searchDoc
-
-  const { slug, id, categories, title, meta } = originalDoc
+  const { slug, categories, title, meta } = originalDoc
 
   const modifiedDoc: DocToSync = {
     ...searchDoc,
@@ -20,41 +16,34 @@ export const beforeSyncWithSearch: BeforeSync = async ({ req, originalDoc, searc
   }
 
   if (categories && Array.isArray(categories) && categories.length > 0) {
-    const populatedCategories: { id: string | number; title: string }[] = []
+    const ids = new Set<string | number>()
     for (const category of categories) {
-      if (!category) {
-        continue
-      }
-
-      if (typeof category === 'object') {
-        populatedCategories.push(category)
-        continue
-      }
-
-      const doc = await req.payload.findByID({
-        collection: 'categories',
-        id: category,
-        disableErrors: true,
-        depth: 0,
-        select: { title: true },
-        req,
-        overrideAccess: true,
-      })
-
-      if (doc !== null) {
-        populatedCategories.push(doc)
-      } else {
-        console.error(
-          `Failed. Category not found when syncing collection '${collection}' with id: '${id}' to search.`,
-        )
-      }
+      if (typeof category === 'string' || typeof category === 'number') ids.add(category)
     }
 
-    modifiedDoc.categories = populatedCategories.map((each) => ({
-      relationTo: 'categories',
-      categoryID: String(each.id),
-      title: each.title,
-    }))
+    const titles = new Map<string, string>()
+    if (ids.size) {
+      const { docs } = await req.payload.find({
+        collection: 'categories',
+        depth: 0,
+        pagination: false,
+        select: { title: true },
+        req,
+        user: req.user,
+        overrideAccess: false,
+        where: { id: { in: [...ids] } },
+      })
+      for (const doc of docs) titles.set(String(doc.id), doc.title)
+    }
+
+    // Database result order can differ from the editor's relationship order.
+    modifiedDoc.categories = categories.flatMap((category) => {
+      const id = typeof category === 'object' ? category?.id : category
+      if (id == null) return []
+      const categoryID = String(id)
+      const title = typeof category === 'object' ? category.title : titles.get(categoryID)
+      return title ? [{ relationTo: 'categories', categoryID, title }] : []
+    })
   }
 
   return modifiedDoc

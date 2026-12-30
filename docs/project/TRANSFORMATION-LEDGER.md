@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
 | 10 | Developer experience | [NB-0040](#nb-0040) · Database selection |
-| 11 | Quality and security | [NB-0039](#nb-0039) · Starter declaration check |
+| 11 | Quality and security | [NB-0041](#nb-0041) · Search indexing performance |
 | 12 | Final polish | [NB-0029](#nb-0029) · First page onboarding |
 
 ## Recording work
@@ -426,3 +426,13 @@ Previous commit — 0dd172f04fe660598d07335c67a08fa3e6339a91 fix(templates): res
 Added --db selection while retaining MongoDB as default. Generated two sites in the separate checkout. Verified SQL adapter calls, matching workspace packages, rejection of unsupported options, ignored secrets, SQLite files and sidecars. Installation completed with peer warnings. SQLite types and import map succeeded and numeric IDs were confirmed. PostgreSQL service behavior remains untested.
 
 Previous commit — 77613fbaa569346363de8eb81dad3c7d327d5c43 build: check starter types against the compiled workspace contracts
+
+## NB-0041
+
+2026-12-30 · Phase 11 · Search indexing performance
+
+**perf(templates): batch category lookups during search indexing**
+
+Grouped missing category IDs into one access-controlled lookup and kept editor order. A mixed fixture with two unique unresolved IDs and a duplicate made three reads before the change and one after. Fully populated inputs made none. The declaration check and isolated website suite passed.
+
+Previous commit — 55394d5ef23be94375e59e284e56e9bbe039bc65 feat: scaffold sqlite and postgres sites using the existing adapter transforms
