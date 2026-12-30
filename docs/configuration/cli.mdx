@@ -22,6 +22,8 @@ From the repository root, run `pnpm run create:nextbase press`. The generator co
 
 Review the database URL, start MongoDB and run `pnpm install` from the root. Run `pnpm --filter @sites/press dev` and visit `/admin` to register the first user. Run `pnpm --filter @sites/press exec nextbase --help` for the site's commands. The site depends on this workspace until independent packages are released.
 
+The default launcher uses compiled output when available. On a fresh source checkout it runs the TypeScript CLI through tsx until the first package build. The optional SWC and no-transpile modes still require built JavaScript.
+
 ## Built-in commands
 
 Payload includes the following commands by default.

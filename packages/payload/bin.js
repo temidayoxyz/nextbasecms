@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { Command } from 'commander'
+import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -30,9 +31,15 @@ if (disableTranspile) {
   if (!useSwc) {
     const start = async () => {
       // Use tsx
-      let tsImport = (await import('tsx/esm/api')).tsImport
+      const { tsImport } = await import('tsx/esm/api')
+      // A new workspace checkout has TypeScript sources before the first build.
+      const entry =
+        !existsSync(new URL('./dist/cli/index.js', import.meta.url)) &&
+        existsSync(new URL('./src/cli/index.ts', import.meta.url))
+          ? './src/cli/index.ts'
+          : './dist/cli/index.js'
 
-      const { bin } = await tsImport('./dist/cli/index.js', url)
+      const { bin } = await tsImport(entry, url)
       await bin()
     }
 
