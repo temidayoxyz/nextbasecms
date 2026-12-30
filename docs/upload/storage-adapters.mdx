@@ -18,7 +18,7 @@ Payload offers additional storage adapters to handle file uploads. These adapter
 
 ## Configuration
 
-Storage adapters are registered under the top-level `storage` key in your Payload config. This placement ensures that upload hooks, static file handlers, and upload instructions are wired up before any plugin modifies the config.
+Register storage adapters under the top-level `storage` key. The configuration builder runs plugins first, initializes upload transformers, then initializes storage adapters before sanitizing the configuration.
 
 ```ts
 import { s3Storage } from '@payloadcms/storage-s3'

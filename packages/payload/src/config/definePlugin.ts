@@ -37,6 +37,7 @@ function buildPluginsMap(plugins: Plugin[] | undefined): PluginsMap {
 export function definePlugin(descriptor: {
   order?: number
   plugin: (args: { config: Config; plugins: PluginsMap }) => Config | Promise<Config>
+  requires?: readonly string[]
   slug: string
 }): () => Plugin
 export function definePlugin<TOptions>(descriptor: {
@@ -46,6 +47,7 @@ export function definePlugin<TOptions>(descriptor: {
     options: TOptions
     plugins: PluginsMap
   }) => Config | Promise<Config>
+  requires?: readonly string[]
   slug: string
 }): undefined extends TOptions ? (options?: TOptions) => Plugin : (options: TOptions) => Plugin
 export function definePlugin<TOptions>(descriptor: {
@@ -55,6 +57,7 @@ export function definePlugin<TOptions>(descriptor: {
     options: TOptions
     plugins: PluginsMap
   }) => Config | Promise<Config>
+  requires?: readonly string[]
   slug: string
 }): (options: TOptions) => Plugin {
   return (options?: TOptions): Plugin => {
@@ -69,6 +72,9 @@ export function definePlugin<TOptions>(descriptor: {
 
     if (options !== undefined) {
       pluginFn.options = options as Record<string, unknown>
+    }
+    if (descriptor.requires) {
+      pluginFn.requires = [...descriptor.requires]
     }
     pluginFn.slug = descriptor.slug
     if (descriptor.order !== undefined) {

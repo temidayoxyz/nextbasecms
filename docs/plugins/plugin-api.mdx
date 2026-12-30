@@ -78,7 +78,7 @@ plugins: [seoPlugin({ collections: ['pages', 'posts'] })]
 
 By default, plugins execute in the order they appear in the `plugins` array. Setting `order` lets you declare execution order explicitly, regardless of array position.
 
-**Lower order values run first.** The default is `0`.
+**Lower order values run first among plugins whose dependencies are ready.** The default is `0`.
 
 ```ts
 // This plugin runs first (order 1), even though it's listed second
@@ -98,6 +98,27 @@ Settle on a convention so the ecosystem converges:
 | `0`      | Default — no dependencies on other plugins                    |
 | `10–50`  | Depends on collections or fields added by other plugins       |
 | `100+`   | Must run last — audit, introspection, or final-config plugins |
+
+## Required plugins
+
+Declare prerequisite slugs with `requires` when your plugin depends on another plugin's configuration changes.
+
+```ts
+import { definePlugin } from 'payload'
+
+export const gallery = definePlugin({
+  slug: 'gallery',
+  requires: ['media'],
+  plugin: ({ config }) => ({
+    ...config,
+    custom: { ...config.custom, galleryEnabled: true },
+  }),
+})
+```
+
+Register both factories in the configuration. The builder resolves the entire order before invoking plugins and rejects missing, ambiguous or cyclic prerequisites. Dependencies take precedence over numeric priority. Equal priorities retain registration order among ready plugins. The original registration array stays intact.
+
+This is configuration ordering only. Plugins run as trusted server code. Install and review each dependency separately.
 
 ## Cross-plugin communication
 

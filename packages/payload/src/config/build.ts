@@ -2,6 +2,7 @@ import type { Config, SanitizedConfig } from './types.js'
 
 import { validateTransformers } from '../uploads/transformers/validateTransformers.js'
 import { assertNoLegacySharpConfig } from './assertNoLegacySharpConfig.js'
+import { resolvePluginOrder } from './resolvePluginOrder.js'
 import { sanitizeConfig } from './sanitize.js'
 
 /**
@@ -11,7 +12,7 @@ import { sanitizeConfig } from './sanitize.js'
  */
 export async function buildConfig(config: Config): Promise<SanitizedConfig> {
   if (Array.isArray(config.plugins)) {
-    const sorted = [...config.plugins].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    const sorted = resolvePluginOrder({ plugins: config.plugins })
 
     for (const plugin of sorted) {
       config = await plugin(config)

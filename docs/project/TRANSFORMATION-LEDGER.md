@@ -8,7 +8,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
 | 1 | Identity and foundations | [NB-0008](#nb-0008) · Windows test baseline |
-| 2 | Core architecture | — |
+| 2 | Core architecture | [NB-0009](#nb-0009) · Plugin prerequisites |
 | 3 | Design system | — |
 | 4 | Administration shell | — |
 | 5 | Content management | — |
@@ -106,3 +106,13 @@ Previous commit — f60506cd9d7529c8a6bb93c7bd339c52b0efd398 feat(ui): replace f
 Aligned file descriptor and temporary write expectations with the existing path contract and Node platform error. Used native directory junctions on Windows and retained Unix symlinks. The baseline failed five upload cases. Rerunning the four suites passed 74 of 75, including both directory escape checks. The remaining file symlink fixture requires Windows privileges and remains enabled. Identity foundations are in place. Registry and full browser validation remain release gates.
 
 Previous commit — 43da1c3915de87c96ac66d08e58426469c991b57 ci: validate Nextbase references and ledger links in the lint job
+
+## NB-0009
+
+2026-12-30 · Phase 2 · Plugin prerequisites
+
+**feat(payload): resolve plugin dependencies before configuration side effects**
+
+Added typed prerequisite slugs to definePlugin and deterministic planning to buildConfig. Corrected storage initialization docs. See [configuration](../adr/0001-configuration.md) and [persistence](../adr/0002-persistence.md). Four new public contract cases failed on the old implementation. All eight tests passed afterward. Core TypeScript and affected source formatting passed. No database schema changed. Database integration coverage remains open.
+
+Previous commit — 580dce568d5daa81c2ad2afd09676afaad4207cb test(payload): exercise upload protections with native Windows directory links

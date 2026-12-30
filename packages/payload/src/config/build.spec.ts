@@ -8,6 +8,7 @@ import type { UploadTransformer } from '../uploads/transformers/types.js'
 import type { Config, StorageAdapter } from './types.js'
 
 import { buildConfig } from './build.js'
+import { definePlugin } from './definePlugin.js'
 
 const makeConfig = (overrides: Partial<Config> = {}): Config =>
   ({
@@ -17,6 +18,60 @@ const makeConfig = (overrides: Partial<Config> = {}): Config =>
   }) as Config
 
 describe('buildConfig', () => {
+  it('runs prerequisites first and preserves priority among ready plugins', async () => {
+    const calls: string[] = []
+    const register = ({
+      slug,
+      order = 0,
+      requires = [],
+    }: {
+      order?: number
+      requires?: string[]
+      slug: string
+    }) =>
+      definePlugin({
+        order,
+        plugin: async ({ config }) => {
+          calls.push(slug)
+          return config
+        },
+        requires,
+        slug,
+      })()
+
+    const plugins = [
+      register({ order: -1, requires: ['media'], slug: 'gallery' }),
+      register({ requires: ['storage'], slug: 'media' }),
+      register({ slug: 'first' }),
+      register({ slug: 'second' }),
+      register({ order: 1, slug: 'storage' }),
+    ]
+    await buildConfig(makeConfig({ plugins }))
+    expect(calls).toEqual(['first', 'second', 'storage', 'media', 'gallery'])
+    expect(plugins[0]?.slug).toBe('gallery')
+  })
+
+  it.each([
+    { dependencies: ['missing'], error: /missing/ },
+    { dependencies: ['self'], error: /cycle/i },
+    { dependencies: ['duplicate'], error: /ambiguous/i },
+  ])(
+    'rejects invalid dependencies before running any plugin ($dependencies)',
+    async ({ dependencies, error }) => {
+      const run = vi.fn((config: Config) => config)
+      const duplicate = definePlugin({ plugin: ({ config }) => config, slug: 'duplicate' })
+      const consumer = definePlugin({
+        plugin: ({ config }) => config,
+        requires: dependencies,
+        slug: 'self',
+      })
+      await expect(
+        buildConfig(makeConfig({ plugins: [run, duplicate(), duplicate(), consumer()] })),
+      ).rejects.toThrow(error)
+      expect(run).not.toHaveBeenCalled()
+    },
+  )
+
   it('should run transformer init between the plugins loop and the storage adapter init loop', async () => {
     const callOrder: string[] = []
 

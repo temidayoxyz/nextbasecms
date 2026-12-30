@@ -244,6 +244,8 @@ export type Plugin = ((config: Config) => MaybePromise<Config>) & {
   options?: Record<string, unknown>
   /** @experimental Execution order - lower values run first. Defaults to 0. */
   order?: number
+  /** @experimental Required plugin slugs. Each must resolve to exactly one earlier plugin. */
+  requires?: readonly string[]
   /** @experimental Unique identifier for cross-plugin discovery via `config.plugins`. */
   slug?: string
 }
@@ -251,9 +253,7 @@ export type Plugin = ((config: Config) => MaybePromise<Config>) & {
 /**
  * Configures where uploaded files are stored (S3, GCS, Azure, Vercel Blob, etc.).
  *
- * Storage adapters run **before plugins**, so upload hooks, static file handlers,
- * and presigned-URL endpoints are guaranteed to be in place before any plugin
- * modifies the config.
+ * Storage adapters initialize after plugins and upload transformers, before config sanitization.
  *
  * Pass the return value of a storage adapter factory to `storage` in your
  * Payload config:
@@ -1801,8 +1801,8 @@ export type Config = {
   /**
    * Storage adapters that handle where uploaded files are stored (S3, GCS, Azure, Vercel Blob, etc.).
    *
-   * Adapters are initialized **before** `plugins`, so file handling is fully wired before any plugin
-   * runs. Use this instead of placing storage adapter packages in `plugins`.
+   * Adapters initialize after plugins and upload transformers. Register them here
+   * instead of placing storage adapter packages in `plugins`.
    *
    * Migrate existing `plugins` usage automatically with:
    * ```sh
