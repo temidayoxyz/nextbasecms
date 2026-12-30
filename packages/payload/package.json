@@ -38,11 +38,13 @@
     "directory": "packages/payload"
   },
   "bin": {
+    "nextbase": "nextbase.js",
     "payload": "bin.js"
   },
   "files": [
     "dist",
     "bin.js",
+    "nextbase.js",
     "skills"
   ],
   "type": "module",

@@ -1,19 +1,19 @@
 ---
-title: Payload CLI
+title: Nextbase CMS CLI
 label: CLI
 order: 70
-desc: Run built-in Payload commands and add, replace, or disable commands for your project.
+desc: Run built-in Nextbase CMS commands and add, replace, or disable commands for your project.
 keywords: cli, command line, commands
 ---
 
-The Payload CLI lets you work with your project from a terminal. You can use it to generate types, run migrations, inspect your setup, run jobs, and more.
+The Nextbase CMS CLI lets you work with your project from a terminal. You can use it to generate types, run migrations, inspect your setup, run jobs, and more.
 
 The CLI loads the Payload Config from your project. Run commands from your project directory, or use [`PAYLOAD_CONFIG_PATH`](./overview#customizing-the-config-location) if your config is somewhere else.
 
-The examples on this page use pnpm, but you can also use `npx payload` or the equivalent command for your package manager.
+Both commands use the same configuration, plugins and validation. Use `pnpm exec nextbase` for new scripts. Existing `payload` commands remain available and keep their original help output.
 
 ```sh
-pnpm payload --help
+pnpm exec nextbase --help
 ```
 
 ## Built-in commands

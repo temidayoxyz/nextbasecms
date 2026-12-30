@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
 | 9 | Themes | [NB-0021](#nb-0021) · Dependency remediation |
-| 10 | Developer experience | — |
+| 10 | Developer experience | [NB-0023](#nb-0023) · Nextbase CLI alias |
 | 11 | Quality and security | [NB-0022](#nb-0022) · Development dependency remediation |
 | 12 | Final polish | — |
 
@@ -246,3 +246,13 @@ Previous commit — ebae35d03f8bc0f14fefce064b6787ae5c551a86 feat(templates): re
 Updated the development graph and recorded the repeat audits in docs/security.md. Frozen install and MongoDB adapter type check passed. No critical findings remain in the full graph, 29 high remain. Core suite rerun in progress. MongoDB binary verification remains open.
 
 Previous commit — 56b8fe22f28e35cf9d0877a4cbd2482b938c7140 build: update starter and workspace dependencies flagged by the production audit
+
+## NB-0023
+
+2026-12-30 · Phase 10 · Nextbase CLI alias
+
+**feat(payload): expose nextbase alongside the legacy cli**
+
+Both executables share the same runtime and registration. Checked both help screens against a temporary config and the installed nextbase command against the website. The core run passed 1,907 tests and failed four CLI timeouts and one Windows symlink EPERM. All 20 CLI tests passed on a separate run with a 30s test timeout. The symlink test remains enabled and unresolved.
+
+Previous commit — 028777bc8911d8e715751e9568d2b9b965c33d4c build: patch database test tooling and vulnerable development dependencies

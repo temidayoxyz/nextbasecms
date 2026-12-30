@@ -1,9 +1,11 @@
 import { Command, Option } from 'commander'
+import { basename } from 'node:path'
 import { config as configureZod } from 'zod/mini'
 import en from 'zod/v4/locales/en.js'
 
 import type { CLIRuntime } from '../config/types.js'
 
+import { productName } from '../config/product.js'
 import { createCLIHelp } from './program/createHelp.js'
 import { loadCLICommands, validateCLICommandNames } from './program/loadCommands.js'
 import { normalizeHelpArguments } from './program/normalizeHelpArguments.js'
@@ -95,9 +97,10 @@ export const createCLI = async (
     noJSONOption.hideHelp()
   }
 
+  const legacy = basename(process.argv[1] ?? '') === 'bin.js'
   const cli = new Command()
-    .name('payload')
-    .description('Manage and operate a local Payload project.')
+    .name(legacy ? 'payload' : 'nextbase')
+    .description(`Manage and operate a local ${legacy ? 'Payload' : productName} project.`)
     .exitOverride()
     .showHelpAfterError()
     .showSuggestionAfterError()
