@@ -5,6 +5,7 @@ import { definePlugin } from 'payload'
 
 type Options = {
   collections: NonNullable<CollectionQueryWidget['data']>['relatedCollection'][]
+  enabled?: boolean
   limit?: number
 }
 
@@ -12,6 +13,8 @@ type Options = {
 export const recentContent = definePlugin<Options>({
   slug: 'nextbase-recent-content',
   plugin: ({ config, options }) => {
+    if (options.enabled === false) return config
+
     const dashboard = config.admin?.dashboard
     const layout = dashboard?.defaultLayout
     if (!dashboard || !Array.isArray(layout)) {
@@ -20,7 +23,8 @@ export const recentContent = definePlugin<Options>({
 
     const widgets: WidgetInstance[] = []
     for (const slug of new Set(options.collections)) {
-      if (!config.collections?.some((collection) => collection.slug === slug)) {
+      const collection = config.collections?.find((item) => item.slug === slug)
+      if (!collection || collection.timestamps === false) {
         continue
       }
       if (
@@ -41,6 +45,8 @@ export const recentContent = definePlugin<Options>({
         width: 'medium',
       })
     }
+
+    if (!widgets.length) return config
 
     return {
       ...config,

@@ -14,7 +14,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 5 | Content management | [NB-0055](#nb-0055) · Scoped bulk operations |
 | 6 | WYSIWYG and editorial experience | [NB-0061](#nb-0061) · Encoded path invalidation |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
-| 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
+| 8 | Plugins | [NB-0063](#nb-0063) · Optional recent content widgets |
 | 9 | Themes | [NB-0062](#nb-0062) · Sitemap slug validation |
 | 10 | Developer experience | [NB-0050](#nb-0050) · Isolated package staging |
 | 11 | Quality and security | [NB-0051](#nb-0051) · Production HTTP verification |
@@ -646,3 +646,13 @@ Previous commit — 5ecf3ba74ebe021bf349a9689a84037407c03bad fix(templates): sha
 Sitemap generation returned raw ampersands and dot segments for supplied slug fixtures. Both dynamic routes now encode valid destinations with the shared document helper and omit invalid entries. Captured page and post results passed root, reserved-character, missing and dot segment cases under anonymous read access. Production recheck follows.
 
 Previous commit — d87d7b8c13209e3909f5e71094fbfea6031ea006 fix(templates): invalidate the public url for slugs with reserved characters
+
+## NB-0063
+
+2026-12-31 · Phase 8 · Optional recent content widgets
+
+**feat(templates): support disabling recent widgets and skip untimestamped collections**
+
+A disabled factory previously appended widgets and generated unusable updatedAt sorts for collections without timestamps. The example now respects enabled, skips unsupported targets and returns unchanged configuration when nothing is added. Checked disabled, duplicate, unknown, untimestamped and callback layouts against the real factory. Defaults remain enabled. The populated production build through NB-0062 passed including REST, GraphQL and rendered URL assertions.
+
+Previous commit — 4de30aa5abf4d1e0e90b46b48abfdf689d193ca1 fix(templates): emit canonical encoded paths in both dynamic sitemaps

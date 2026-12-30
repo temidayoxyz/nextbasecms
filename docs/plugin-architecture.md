@@ -8,7 +8,7 @@ import { recentContent } from './recentContent'
 const plugins = [recentContent({ collections: ['pages', 'posts'], limit: 5 })]
 ```
 
-Add the factory result to the starter's plugin list. Choose collections with timestamps. Unknown collections, duplicate targets and existing collection widgets are skipped. Dynamic layout callbacks and existing user dashboards remain untouched. Remove the registration to disable the defaults. Reset a saved layout separately if needed.
+Add the factory result to the starter's plugin list. Choose collections with timestamps. Collections without timestamps, unknown collections, duplicate targets and existing collection widgets are skipped. Dynamic layout callbacks and existing user dashboards remain untouched. Set `enabled: false` to keep the plugin registered without adding widgets. Remove the registration entirely when other plugins no longer depend on its slug. Reset a saved layout separately if needed.
 
 ## Contract and trust
 
