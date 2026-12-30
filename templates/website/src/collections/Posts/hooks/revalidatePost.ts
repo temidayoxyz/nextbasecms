@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 
 import type { Post } from '../../../payload-types'
 
-const pathForPost = ({ doc }: { doc: Post }) => `/posts/${doc.slug}`
+import { documentPath, publishedPaths } from '../../../utilities/documentPath'
 
 function invalidatePostPaths({ paths }: { paths: Set<string> }) {
   if (!paths.size) return
@@ -22,16 +22,14 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
 }) => {
   if (context.disableRevalidate) return doc
 
-  const paths = new Set<string>()
-  if (previousDoc?._status === 'published') paths.add(pathForPost({ doc: previousDoc }))
-  if (doc._status === 'published') paths.add(pathForPost({ doc }))
-  invalidatePostPaths({ paths })
+  invalidatePostPaths({ paths: publishedPaths({ collection: 'posts', docs: [previousDoc, doc] }) })
   return doc
 }
 
 export const revalidateDelete: CollectionAfterDeleteHook<Post> = ({ doc, req: { context } }) => {
   if (!context.disableRevalidate) {
-    invalidatePostPaths({ paths: new Set([pathForPost({ doc })]) })
+    const path = documentPath({ collection: 'posts', slug: doc.slug })
+    if (path) invalidatePostPaths({ paths: new Set([path]) })
   }
   return doc
 }

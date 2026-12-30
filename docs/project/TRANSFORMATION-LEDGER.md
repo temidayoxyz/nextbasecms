@@ -12,7 +12,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
 | 5 | Content management | [NB-0055](#nb-0055) · Scoped bulk operations |
-| 6 | WYSIWYG and editorial experience | [NB-0060](#nb-0060) · Homepage preview destination |
+| 6 | WYSIWYG and editorial experience | [NB-0061](#nb-0061) · Encoded path invalidation |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
 | 9 | Themes | [NB-0059](#nb-0059) · Dataset cache isolation |
@@ -626,3 +626,13 @@ Previous commit — ca422eca7efa3a9450b261dc533a8bac8769e609 fix(templates): ide
 Reproduced /home instead of / in the homepage preview generator. Page and post frontend links, metadata and previews now share documentPath. Invalid slugs and missing secrets produce no preview link. Verified root, posts named home, reserved characters, invalid inputs and missing secrets on Node 24. The strict starter consumer type check passed.
 
 Previous commit — b3c6323ebeb7522cb38e69f9c56441e97f1f8379 fix(templates): isolate website caches by origin dataset and relationship depth
+
+## NB-0061
+
+2026-12-31 · Phase 6 · Encoded path invalidation
+
+**fix(templates): invalidate the public url for slugs with reserved characters**
+
+A slug containing spaces and an ampersand previously invalidated a raw path that differed from the public URL. Both change hooks now share a deduplicated published-path set and deletion uses the same path encoder. With Next cache calls captured, renaming, editing, unpublishing, deleting and disabling revalidation passed for both pages and posts. Missing slugs now skip invalidation.
+
+Previous commit — 5ecf3ba74ebe021bf349a9689a84037407c03bad fix(templates): share canonical document paths with editor previews

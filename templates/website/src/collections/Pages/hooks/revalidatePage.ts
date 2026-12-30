@@ -4,7 +4,7 @@ import { revalidatePath, revalidateTag } from 'next/cache'
 
 import type { Page } from '../../../payload-types'
 
-const pathForPage = ({ doc }: { doc: Page }) => (doc.slug === 'home' ? '/' : `/${doc.slug}`)
+import { documentPath, publishedPaths } from '../../../utilities/documentPath'
 
 function invalidatePagePaths({ paths }: { paths: Set<string> }) {
   if (!paths.size) return
@@ -20,16 +20,14 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({
 }) => {
   if (context.disableRevalidate) return doc
 
-  const paths = new Set<string>()
-  if (previousDoc?._status === 'published') paths.add(pathForPage({ doc: previousDoc }))
-  if (doc._status === 'published') paths.add(pathForPage({ doc }))
-  invalidatePagePaths({ paths })
+  invalidatePagePaths({ paths: publishedPaths({ collection: 'pages', docs: [previousDoc, doc] }) })
   return doc
 }
 
 export const revalidateDelete: CollectionAfterDeleteHook<Page> = ({ doc, req: { context } }) => {
   if (!context.disableRevalidate) {
-    invalidatePagePaths({ paths: new Set([pathForPage({ doc })]) })
+    const path = documentPath({ collection: 'pages', slug: doc.slug })
+    if (path) invalidatePagePaths({ paths: new Set([path]) })
   }
   return doc
 }
