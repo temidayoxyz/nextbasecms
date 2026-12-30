@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0005](#nb-0005) · Admin metadata |
+| 1 | Identity and foundations | [NB-0006](#nb-0006) · Default graphics |
 | 2 | Core architecture | — |
 | 3 | Design system | — |
 | 4 | Administration shell | — |
@@ -76,3 +76,13 @@ Previous commit — e5e6030db624890eb542f7f41e46263937bf6307 docs: record baseli
 Updated core product identity, config defaults, shared export, UI metadata and admin metadata docs. Preserve custom suffixes and incoming Open Graph overrides. Core dependency build passed eight tasks. First post-build CLI run failed two cases, then all 55 CLI, config and metadata tests passed with one worker. Next verify the fallback graphics.
 
 Previous commit — b9c268a5fccc25a57bbddfb0c13d4ff69a4ec008 feat: add original Nextbase vector identity and reproducible icon exports
+
+## NB-0006
+
+2026-12-30 · Phase 1 · Default graphics
+
+**feat(ui): replace fallback graphics, favicons and social preview artwork**
+
+Kept public exports and custom graphics overrides. Generated the paired favicons and static share image from the same master. Rendered actual React graphics in Chromium at 320px in light and dark, ordinary and enhanced contrast. Checked visible paths and the accessible image name before and after. Full login and custom component integration still need browser coverage.
+
+Previous commit — 1e626a9f3157b949ece5ef497d64b3f00185a865 feat: apply Nextbase CMS defaults to admin titles and social metadata
