@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
-| 10 | Developer experience | [NB-0033](#nb-0033) · Developer guide |
+| 10 | Developer experience | [NB-0035](#nb-0035) · Website operator guide |
 | 11 | Quality and security | [NB-0030](#nb-0030) · Repeatable SQLite verification |
 | 12 | Final polish | [NB-0029](#nb-0029) · First page onboarding |
 
@@ -366,3 +366,13 @@ Previous commit — d377f1d789fa440dc6b1318087f6a6dca4ad5812 test: exercise draf
 Validated local preview destinations and nonempty configuration. Pages and posts share request-scoped editor lookup and enforce access for each query. Simulated Next.js contexts verified public reads, missing user, successful redirection, sign-out and invalid destinations. NB-0032 covers real SQLite access. Full HTTP preview navigation remains unverified. See [editor guidance](EDITORIAL-WORKFLOW.md).
 
 Previous commit — 12376bc61adaf627d488bdce11a1b7aea2e6541a docs: map website extension points and demonstrate a private collection
+
+## NB-0035
+
+2026-12-30 · Phase 10 · Website operator guide
+
+**docs(templates): align starter onboarding with nextbase configuration**
+
+Updated the generated site handbook, configuration table, publication walkthrough, storage, migration and recovery guidance. Replaced reusable secret placeholders with empty settings. Checked dev, build, start and test script names against the site manifest. Deployments and database restores remain unverified.
+
+Previous commit — ab90ee94ac89cc9f75ca16363f7f3d0f3f3a4bbb fix(templates): enforce editor access throughout draft preview
