@@ -14,15 +14,23 @@ const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
 }
 
 export const generateMeta = async (args: {
+  collection?: 'pages' | 'posts'
   doc: Partial<Page> | Partial<Post> | null
 }): Promise<Metadata> => {
-  const { doc } = args
+  const { collection = 'pages', doc } = args
+  const slug = doc?.slug
+  const path =
+    slug && (collection === 'posts' || slug !== 'home')
+      ? `${collection === 'posts' ? '/posts' : ''}/${encodeURIComponent(slug)}`
+      : '/'
+  const url = new URL(path, getServerSideURL()).href
 
   const ogImage = getImageURL(doc?.meta?.image)
 
   const title = doc?.meta?.title || (doc?.title ? `${doc.title} | ${siteName}` : siteName)
 
   return {
+    alternates: { canonical: url },
     description: doc?.meta?.description,
     openGraph: mergeOpenGraph({
       description: doc?.meta?.description || '',
@@ -34,7 +42,7 @@ export const generateMeta = async (args: {
           ]
         : undefined,
       title,
-      url: Array.isArray(doc?.slug) ? doc?.slug.join('/') : '/',
+      url,
     }),
     title,
   }

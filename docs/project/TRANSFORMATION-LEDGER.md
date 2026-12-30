@@ -15,7 +15,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 6 | WYSIWYG and editorial experience | [NB-0042](#nb-0042) · Published URL invalidation |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
-| 9 | Themes | [NB-0057](#nb-0057) · Sitemap deployment origins |
+| 9 | Themes | [NB-0058](#nb-0058) · Document sharing URLs |
 | 10 | Developer experience | [NB-0050](#nb-0050) · Isolated package staging |
 | 11 | Quality and security | [NB-0051](#nb-0051) · Production HTTP verification |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
@@ -596,3 +596,13 @@ Previous commit — b20bd1f916400b65a4d5e7e1637eed158da7b649 test: exercise sele
 Static generation previously returned a bare hostname for a deployment without NEXT_PUBLIC_SERVER_URL. Both dynamic sitemap routes now use the website URL utility. The static generator follows the same priority. Verified the previously failing deployment case, explicit custom URL with trailing slash and localhost fallback, including both robots links. Dynamic routes still need a rebuild.
 
 Previous commit — cc54a2cb30efb76200e97faefc7083ea295dd1ab test: compare rest and graphql page visibility and user privacy
+
+## NB-0058
+
+2026-12-31 · Phase 9 · Document sharing URLs
+
+**fix(templates): identify individual posts and pages in social metadata**
+
+The previous metadata helper treated string slugs as missing and returned the root URL for every document. The post route now supplies its collection. Canonical and Open Graph URLs match for a standard page, the homepage, a post named home and a post with escaped characters. Reproduced the incorrect root before changing the helper. Site build verification follows.
+
+Previous commit — 40a41492aeda6bee2a1ec2a8b9902eff3ffe14a1 fix(templates): use absolute deployment urls in sitemap and robots output
