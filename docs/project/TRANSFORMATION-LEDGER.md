@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
-| 10 | Developer experience | [NB-0026](#nb-0026) · Unix executable verification |
+| 10 | Developer experience | [NB-0031](#nb-0031) · Project quick start |
 | 11 | Quality and security | [NB-0030](#nb-0030) · Repeatable SQLite verification |
 | 12 | Final polish | [NB-0029](#nb-0029) · First page onboarding |
 
@@ -326,3 +326,13 @@ Previous commit — f553464890f6280aa68fb522a6a60cc81730b568 fix(templates): pro
 Added pnpm run check:website and [instructions](../testing.md). The command passed under Node 24.22.3, covering anonymous refusal, authenticated setup, counts, repeat refusal and disposal. The script loads the real website but uses temporary files and an in-memory adapter. MongoDB and HTTP behavior require separate checks.
 
 Previous commit — d6b0d2583b74c1872439661af49dc1d966847f99 feat(templates): guide editors through publishing their first homepage
+
+## NB-0031
+
+2026-12-30 · Phase 10 · Project quick start
+
+**docs: introduce nextbase setup and separate the two preview workflows**
+
+Replaced inherited service badges and upstream setup with local artwork, prerequisites, website setup, preview guidance and a direct MIT attribution. Verified 13 local links and retained the original license. The generated site installation is in progress in a temporary checkout.
+
+Previous commit — 204c4086752ad88ce86896bb37e97e5409fce353 test: verify website initialization with isolated sqlite storage
