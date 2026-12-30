@@ -15,7 +15,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 6 | WYSIWYG and editorial experience | [NB-0042](#nb-0042) · Published URL invalidation |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
-| 9 | Themes | [NB-0024](#nb-0024) · Website identity |
+| 9 | Themes | [NB-0057](#nb-0057) · Sitemap deployment origins |
 | 10 | Developer experience | [NB-0050](#nb-0050) · Isolated package staging |
 | 11 | Quality and security | [NB-0051](#nb-0051) · Production HTTP verification |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
@@ -586,3 +586,13 @@ Previous commit — 124b197a222bfe55f2aa2951275acabec9dc61f7 test: check ordered
 The built SQLite site returned matching anonymous page totals across REST and GraphQL. The GraphQL users query returned an access error without user data, matching the REST denial. A fresh installation has zero pages, so this check alone cannot prove publication filtering. Follow up with populated content.
 
 Previous commit — b20bd1f916400b65a4d5e7e1637eed158da7b649 test: exercise selected page edits deletion and pagination under access control
+
+## NB-0057
+
+2026-12-31 · Phase 9 · Sitemap deployment origins
+
+**fix(templates): use absolute deployment urls in sitemap and robots output**
+
+Static generation previously returned a bare hostname for a deployment without NEXT_PUBLIC_SERVER_URL. Both dynamic sitemap routes now use the website URL utility. The static generator follows the same priority. Verified the previously failing deployment case, explicit custom URL with trailing slash and localhost fallback, including both robots links. Dynamic routes still need a rebuild.
+
+Previous commit — cc54a2cb30efb76200e97faefc7083ea295dd1ab test: compare rest and graphql page visibility and user privacy
