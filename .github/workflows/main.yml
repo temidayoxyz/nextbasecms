@@ -231,6 +231,9 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
+      - name: Check Nextbase project references
+        run: node scripts/check-nextbase-references.mjs
+
       - name: Lint TypeScript/JavaScript
         run: pnpm lint --quiet
         env:

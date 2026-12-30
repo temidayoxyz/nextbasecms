@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0006](#nb-0006) · Default graphics |
+| 1 | Identity and foundations | [NB-0007](#nb-0007) · Reference checks |
 | 2 | Core architecture | — |
 | 3 | Design system | — |
 | 4 | Administration shell | — |
@@ -86,3 +86,13 @@ Previous commit — b9c268a5fccc25a57bbddfb0c13d4ff69a4ec008 feat: add original 
 Kept public exports and custom graphics overrides. Generated the paired favicons and static share image from the same master. Rendered actual React graphics in Chromium at 320px in light and dark, ordinary and enhanced contrast. Checked visible paths and the accessible image name before and after. Full login and custom component integration still need browser coverage.
 
 Previous commit — 1e626a9f3157b949ece5ef497d64b3f00185a865 feat: apply Nextbase CMS defaults to admin titles and social metadata
+
+## NB-0007
+
+2026-12-30 · Phase 1 · Reference checks
+
+**ci: validate Nextbase references and ledger links in the lint job**
+
+Added a dependency-free CI check and [migration rules](COMPATIBILITY.md). Local check validated three references, 13 phase rows and six prior entries. It validates existing trailers, without inferring which untagged changes are meaningful. Hosted CI remains unverified. Preserve inherited package names pending registry ownership verification.
+
+Previous commit — f60506cd9d7529c8a6bb93c7bd339c52b0efd398 feat(ui): replace fallback graphics, favicons and social preview artwork
