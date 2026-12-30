@@ -1,48 +1,46 @@
 import type React from 'react'
-import type { Page, Post } from '@/payload-types'
 
-import { getCachedDocument } from '@/utilities/getDocument'
 import { getCachedRedirects } from '@/utilities/getRedirects'
+import configPromise from '@payload-config'
 import { notFound, redirect } from 'next/navigation'
+import { getPayload } from 'payload'
 
 interface Props {
   disableNotFound?: boolean
   url: string
 }
 
-/* This component helps us with SSR based dynamic redirects */
 export const PayloadRedirects: React.FC<Props> = async ({ disableNotFound, url }) => {
   const redirects = await getCachedRedirects()()
+  const target = redirects.find((entry) => entry.from === url)?.to
 
-  const redirectItem = redirects.find((redirect) => redirect.from === url)
+  if (target?.url && target.type !== 'reference' && target.url !== url) {
+    redirect(target.url)
+  }
 
-  if (redirectItem) {
-    if (redirectItem.to?.url) {
-      redirect(redirectItem.to.url)
+  const reference = target?.reference
+  if (reference && target?.type !== 'custom' && reference.value != null) {
+    const { relationTo: collection, value } = reference
+    const doc =
+      typeof value === 'object'
+        ? value
+        : await (await getPayload({ config: configPromise })).findByID({
+            collection,
+            id: value,
+            depth: 0,
+            disableErrors: true,
+            overrideAccess: false,
+            select: { slug: true },
+            user: null,
+          })
+
+    if (doc?.slug) {
+      const prefix = collection === 'posts' ? '/posts' : ''
+      const slug = collection === 'pages' && doc.slug === 'home' ? '' : doc.slug
+      if (`${prefix}/${slug}` !== url) redirect(`${prefix}/${encodeURIComponent(slug)}`)
     }
-
-    let redirectUrl: string
-
-    if (typeof redirectItem.to?.reference?.value === 'string') {
-      const collection = redirectItem.to?.reference?.relationTo
-      const id = redirectItem.to?.reference?.value
-
-      const document = (await getCachedDocument(collection, id)()) as Page | Post
-      redirectUrl = `${redirectItem.to?.reference?.relationTo !== 'pages' ? `/${redirectItem.to?.reference?.relationTo}` : ''}/${
-        document?.slug
-      }`
-    } else {
-      redirectUrl = `${redirectItem.to?.reference?.relationTo !== 'pages' ? `/${redirectItem.to?.reference?.relationTo}` : ''}/${
-        typeof redirectItem.to?.reference?.value === 'object'
-          ? redirectItem.to?.reference?.value?.slug
-          : ''
-      }`
-    }
-
-    if (redirectUrl) redirect(redirectUrl)
   }
 
   if (disableNotFound) return null
-
   notFound()
 }
