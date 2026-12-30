@@ -18,7 +18,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
 | 10 | Developer experience | [NB-0040](#nb-0040) · Database selection |
 | 11 | Quality and security | [NB-0046](#nb-0046) · Usage reporting consent |
-| 12 | Final polish | [NB-0029](#nb-0029) · First page onboarding |
+| 12 | Final polish | [NB-0047](#nb-0047) · Instrumentation resolution |
 
 ## Recording work
 
@@ -486,3 +486,13 @@ Previous commit — 5191e2af4dc9b38ecd6c496f6bb9f7c0f15895c7 fix(templates): inv
 The core default previously enabled upstream startup events. The website now also opts out explicitly for compatibility with older package builds. With fetch stubbed, the omitted setting failed the expected-off assertion before the change. Node 24 then passed omitted, false, true and forced-off checks. Existing explicit opt-ins remain effective unless disabled by environment. Prior delivery was not audited.
 
 Previous commit — a4a6cbfcb491097cafb4d7f4d1bcb3d6257649ba ci: verify current phase links and reconcile local ledger history
+
+## NB-0047
+
+2026-12-30 · Phase 12 · Instrumentation resolution
+
+**fix: resolve the optional sentry config in turbopack builds**
+
+The generated SQLite site picked up the root instrumentation module. Turbopack failed on the explicit .js extension for the TypeScript config. With an extensionless import the production compiler completed in 21.5 seconds using staged package exports. The existing DSN and runtime guards remain. No events were deliberately sent and the DSN-enabled branch is unverified. Type and rendering stages remain separate checks.
+
+Previous commit — bbe10283a773db0ab3efd3878a79710ee73f6ced fix(payload): make upstream telemetry opt-in and respect deployment overrides
