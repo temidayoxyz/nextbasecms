@@ -12,7 +12,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
 | 5 | Content management | [NB-0014](#nb-0014) · Starter build dependencies |
-| 6 | WYSIWYG and editorial experience | [NB-0034](#nb-0034) · Authenticated preview rendering |
+| 6 | WYSIWYG and editorial experience | [NB-0042](#nb-0042) · Published URL invalidation |
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
@@ -436,3 +436,13 @@ Previous commit — 77613fbaa569346363de8eb81dad3c7d327d5c43 build: check starte
 Grouped missing category IDs into one access-controlled lookup and kept editor order. A mixed fixture with two unique unresolved IDs and a duplicate made three reads before the change and one after. Fully populated inputs made none. The declaration check and isolated website suite passed.
 
 Previous commit — 55394d5ef23be94375e59e284e56e9bbe039bc65 feat: scaffold sqlite and postgres sites using the existing adapter transforms
+
+## NB-0042
+
+2026-12-30 · Phase 6 · Published URL invalidation
+
+**fix(templates): invalidate previous slugs and post archives after publishing**
+
+A published homepage rename invalidated only the destination in the old hook. With simulated Next cache calls both content types now invalidate old and new paths, deduplicate unchanged slugs and respect disabled revalidation. Edit, unpublish, delete and type checks passed. Check deployed cache behavior separately. See [editor guidance](EDITORIAL-WORKFLOW.md).
+
+Previous commit — 6cd9d8cf40edc62e66c84b222c7c96fff08d0fd6 perf(templates): batch category lookups during search indexing

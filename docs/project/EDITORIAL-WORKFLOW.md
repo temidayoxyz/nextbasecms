@@ -11,3 +11,7 @@ Use drafts for unfinished changes. Open preview before publishing and check link
 ## Private preview
 
 Set a nonempty `PREVIEW_SECRET` on the server and keep preview links private. The starter checks both the secret and the editor session before enabling draft mode. Only local destinations are accepted. Page and post requests check the active editor again when rendering previews. After sign-out, a previous draft-mode cookie cannot by itself authorize reading unpublished content. Open preview again after signing back in.
+
+## Moving published content
+
+When a published slug changes, the website invalidates both the old and new public paths. Post changes also refresh the list and paginated archives. A homepage with the slug `home` uses the root URL. Add an explicit redirect if visitors should be forwarded from the previous URL. Cache invalidation alone does not create redirects.
