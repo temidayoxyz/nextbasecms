@@ -214,11 +214,20 @@
   }
 }
 
-html {
-  opacity: 0;
+/* Keep the page readable when theme initialization is blocked. */
+.site-journal {
+  --radius: 0;
 }
 
-html[data-theme='dark'],
-html[data-theme='light'] {
-  opacity: initial;
+.site-journal :is(h1, h2, h3, .prose) {
+  font-family: var(--font-serif);
+}
+
+.site-journal .prose {
+  max-inline-size: 68ch;
+  line-height: 1.75;
+}
+
+.site-journal .prose :is(h2, h3) {
+  line-height: 1.2;
 }

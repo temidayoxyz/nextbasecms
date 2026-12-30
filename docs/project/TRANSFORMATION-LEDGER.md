@@ -15,7 +15,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 6 | WYSIWYG and editorial experience | [NB-0017](#nb-0017) · Structured post editing |
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
-| 9 | Themes | — |
+| 9 | Themes | [NB-0020](#nb-0020) · Public themes |
 | 10 | Developer experience | — |
 | 11 | Quality and security | — |
 | 12 | Final polish | — |
@@ -216,3 +216,13 @@ Previous commit — 660e328cf43d650286daa429e6e884da87b487a8 feat(templates): en
 Added [plugin contract and trust guidance](../plugin-architecture.md) and an enabled starter example. Real sanitized config returned both selected query widgets. Reapplying the plugin with duplicate and missing targets added none. Repeated SQLite upload cleanup, publishing and rich text round-trip successfully. Replaying the original publication hook in the full starter failed as expected. MongoDB download ended with ECONNRESET. Role-specific widget rendering remains unverified.
 
 Previous commit — 6aa512b7dcf86eafda22c777a139e58fe91615a2 feat(templates): search media metadata and render native audio and video controls
+
+## NB-0020
+
+2026-12-30 · Phase 9 · Public themes
+
+**feat(templates): register Studio and Journal website themes with draft preview**
+
+Added the [public theme registry](../themes.md), draft-only selection and readable fallback when theme initialization is blocked. Four selection cases covered unknown keys, prototype names, draft and live behavior. Chromium CSS fixtures verified both typography choices and initial visibility. Full Next preview navigation and site build remain open.
+
+Previous commit — 926c0526be1135bc81cae91fce29856e17834cff feat(templates): register recent posts and pages through a typed dashboard plugin
