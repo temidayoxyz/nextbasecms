@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
 | 10 | Developer experience | [NB-0026](#nb-0026) · Unix executable verification |
-| 11 | Quality and security | [NB-0022](#nb-0022) · Development dependency remediation |
+| 11 | Quality and security | [NB-0027](#nb-0027) · Local preview binding |
 | 12 | Final polish | — |
 
 ## Recording work
@@ -286,3 +286,13 @@ Previous commit — 497c3bf3b949a2d1df19e1384a5fa0c649cfc567 feat(templates): sh
 Correction to NB-0025. Git on Windows left the executable bit staged after the path-limited commit. Compared both launchers in the index and committed mode 100755. The CLI help checks in NB-0023 cover their runtime behavior.
 
 Previous commit — 8c5c29b51ac6aad525b267998d752c00f2ad1d3e feat: scaffold private nextbase sites against the local workspace
+
+## NB-0027
+
+2026-12-30 · Phase 11 · Local preview binding
+
+**feat: support a loopback-only next development server**
+
+Added an optional bind host to the Next test harness. Verified loopback port 3179 with Node 24, HTTP 200, first-user registration and the signed-in community dashboard in the visible browser. Tested the final options form with an ephemeral listener. [Local preview instructions](../testing.md) describe the isolated setup. The website starter is a separate application.
+
+Previous commit — e83a97f0c964973935bd3362dfea9cf8da4ad70e fix(payload): preserve executable permissions for the nextbase command

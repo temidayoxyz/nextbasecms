@@ -13,3 +13,18 @@ Run `pnpm exec vitest run --project unit packages/payload/src --maxWorkers=3` fr
 | uploads/generateFileData/index.spec.ts | 1 | The stylesheet upload file descriptor differed. Check path separators. |
 
 Retain symlink protection tests and rerun on a capable host. Compare failures by suite and assertion before calling a change a regression. Repeat on the pinned Node version. The baseline excludes other packages, integration, browser, accessibility, production and fresh installation checks. For those workflows follow [AGENTS.md](../AGENTS.md) and record results per change.
+
+## Local preview
+
+The Next development harness accepts `NEXTBASE_DEV_HOST=127.0.0.1` to bind only to the local IPv4 interface. Keep the auto-login test server private. Use a disposable database, separate from any real site. The test harness may initialize or reset fixtures.
+
+```powershell
+$env:NEXTBASE_DEV_HOST = '127.0.0.1'
+$env:PORT = '3179'
+$env:PAYLOAD_DATABASE = 'sqlite'
+$env:SQLITE_URL = 'file:./nextbase-preview.db'
+$env:PAYLOAD_DROP_DATABASE = 'false'
+pnpm run dev _community --no-seed
+```
+
+Open `http://localhost:3179/admin` after compilation. If no account exists, register a local test user. The community configuration contains Posts, Media, Users and Menu. Use the website starter for Pages and Categories. SQLite generates numeric IDs while the tracked community types use MongoDB string IDs.

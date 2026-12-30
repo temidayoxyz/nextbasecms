@@ -42,7 +42,7 @@ export async function startNextDevServer({
       createServer(async (req, res) => {
         const parsedUrl = parse(req.url || '', true)
         await handle(req, res, parsedUrl)
-      }).listen(port, () => {
+      }).listen({ port, host: process.env.NEXTBASE_DEV_HOST }, () => {
         resolve()
       })
     })
