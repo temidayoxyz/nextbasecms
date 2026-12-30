@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0038](#nb-0038) · Dashboard collection types |
 | 9 | Themes | [NB-0024](#nb-0024) · Website identity |
-| 10 | Developer experience | [NB-0048](#nb-0048) · Workspace build discovery |
+| 10 | Developer experience | [NB-0050](#nb-0050) · Isolated package staging |
 | 11 | Quality and security | [NB-0046](#nb-0046) · Usage reporting consent |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
@@ -516,3 +516,13 @@ Previous commit — 9208a24420d24b46f974bf525554400728f36675 fix: resolve the op
 Added [unreleased notes](../../CHANGELOG.md) for editors and developers covering the CLI, publishing, media, themes, permissions, telemetry and compatibility. All six local links resolved. The generated SQLite production build passed with staged package outputs, while direct-source builds, adapter coverage and outstanding advisories remain release concerns. No packages were published.
 
 Previous commit — 5c8f886ca76e232f9c965254a84e8b0b594f65ff fix(templates): resolve linked packages and the workspace typescript compiler
+
+## NB-0050
+
+2026-12-31 · Phase 10 · Isolated package staging
+
+**build: stage compiled website dependencies in a separate local checkout**
+
+Added a [staging workflow](../testing.md#production-website-verification) that preflights package entry points and copies release exports into a disposable Git clone. Verified SQLite and PostgreSQL entry points, then staged 17 packages for SQLite. The equivalent manual setup passed the SQLite production build after generating missing adapter declarations. The fresh script-created clone was checked through staging only. Existing outputs must be rebuilt after source changes.
+
+Previous commit — 33fc59a94f11325fa54606eca0c5c23c102e1d60 docs: summarize editor changes and migration steps for the development preview

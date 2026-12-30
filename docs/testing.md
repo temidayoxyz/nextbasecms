@@ -38,3 +38,26 @@ On Node 24.22.3 run `pnpm run check:website` from the repository root. The scrip
 Build the website dependencies with `pnpm exec turbo build --filter "website^..."` and run `node scripts/check-nextbase-site-types.mjs` from the root. This checks the site with the declared TypeScript compiler and maps workspace exports, including wildcard UI imports, to built declarations. Rebuild before checking changed package APIs. The temporary project extends the starter configuration and retains its strictness settings.
 
 This models a consuming application. It does not replace the direct source check or individual package checks. The source check applies site-specific generated types to package internals and resolves multiple Next.js peer sets. Record those results separately.
+
+## Production website verification
+
+Use a clean commit and Node 24.22.3. Rebuild dependencies after changing their source. The staging command verifies package entry points and copies compiled output into a new temporary local clone with release exports. It leaves manifests in your development checkout unchanged. It cannot tell if an existing dist file is stale.
+
+```sh
+pnpm exec turbo build --filter "website^..." --filter "@payloadcms/db-sqlite"
+node scripts/stage-nextbase-website.mjs sqlite --check
+node scripts/stage-nextbase-website.mjs sqlite
+```
+
+In the printed checkout, install dependencies and create a disposable site. The second installation links the new workspace. Use the generated local database URL and keep the generated secrets private.
+
+```sh
+pnpm install --ignore-scripts --no-frozen-lockfile
+pnpm run create:nextbase demo-sqlite --db=sqlite
+pnpm install --ignore-scripts --no-frozen-lockfile
+cd sites/demo-sqlite
+pnpm exec nextbase generate:types
+pnpm exec nextbase generate:importmap
+```
+
+Initialize the database before prerendering. Start the site locally in development with `pnpm exec next dev -H 127.0.0.1`, visit the admin and create the first user. Stop that process before `pnpm run build`. Check compilation, strict types, prerendering and sitemap generation. Keep first-user registration on loopback. Discard the temporary checkout after verification. A staged workspace build does not check registry tarball contents or a deployment provider.
