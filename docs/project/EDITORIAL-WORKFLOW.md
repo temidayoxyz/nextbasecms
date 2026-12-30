@@ -4,4 +4,6 @@ Open **Posts** from the sidebar or the command palette. Search by title or slug.
 
 Use **Pages** for structured layouts. The list keeps title, status, slug, publication date and last update together. Confirm the destination slug before publishing. A draft may have an editorial date set manually. The date by itself does not grant public read access.
 
+Search **Media** by filename or alternative text. Review the type, file size and updated date before selecting a file. Add meaningful alternative text and a caption where appropriate. Audio and video in a media block use browser playback controls. Supply a transcript or captions for spoken material. A descriptive label alone does not make spoken content accessible.
+
 Use drafts for unfinished changes. Open preview before publishing and check links, media and layout on narrow and wide screens. Scheduling requires a running jobs worker. When correcting a live document, review the version history before restoring older content.

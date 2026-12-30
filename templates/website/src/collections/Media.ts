@@ -23,11 +23,15 @@ export const Media: CollectionConfig = {
     read: anyone,
     update: authenticated,
   },
+  admin: {
+    defaultColumns: ['filename', 'alt', 'mimeType', 'filesize', 'updatedAt'],
+    listSearchableFields: ['filename', 'alt'],
+    useAsTitle: 'filename',
+  },
   fields: [
     {
       name: 'alt',
       type: 'text',
-      //required: true,
     },
     createFolderField({ relationTo: 'folders' }),
     {

@@ -29,8 +29,13 @@ export const MediaBlock: React.FC<Props> = (props) => {
     disableInnerContainer,
   } = props
 
-  let caption
-  if (media && typeof media === 'object') caption = media.caption
+  const asset = typeof media === 'object' ? media : null
+  const caption = asset?.caption
+  const Player = asset?.mimeType?.startsWith('audio/')
+    ? 'audio'
+    : asset?.mimeType?.startsWith('video/')
+      ? 'video'
+      : null
 
   return (
     <div
@@ -42,12 +47,22 @@ export const MediaBlock: React.FC<Props> = (props) => {
         className,
       )}
     >
-      {(media || staticImage) && (
-        <Media
-          imgClassName={cn('border border-border rounded-[0.8rem]', imgClassName)}
-          resource={media}
-          src={staticImage}
+      {Player && asset?.url && !staticImage ? (
+        <Player
+          aria-label={asset.alt || asset.filename || undefined}
+          className="w-full"
+          controls
+          preload="metadata"
+          src={asset.url}
         />
+      ) : (
+        (staticImage || (!Player && media)) && (
+          <Media
+            imgClassName={cn('border border-border rounded-[0.8rem]', imgClassName)}
+            resource={media}
+            src={staticImage}
+          />
+        )
       )}
       {caption && (
         <div

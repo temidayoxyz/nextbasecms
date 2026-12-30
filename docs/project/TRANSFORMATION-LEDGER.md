@@ -13,7 +13,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
 | 5 | Content management | [NB-0014](#nb-0014) · Starter build dependencies |
 | 6 | WYSIWYG and editorial experience | [NB-0017](#nb-0017) · Structured post editing |
-| 7 | Media | — |
+| 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | — |
 | 9 | Themes | — |
 | 10 | Developer experience | — |
@@ -196,3 +196,13 @@ Previous commit — 6eccf0d2901ed412158f2def7e11705acf411bf7 fix(templates): dat
 Retained Lexical per [editor decision](../adr/0004-editor.md). Generated types and admin import map with the website CLI. Ran the website collections on in-memory SQLite. Draft, publication and later edit passed. Saved a published post and verified paragraph, quote, list and table nodes through a public read. Full visual editor, restore and scheduling coverage remain open.
 
 Previous commit — 0d6c1bc1a9a03d6e7f83f715ee3857019ebea9c0 fix(ui): use a valid CSS selector for the multi-value removal icon
+
+## NB-0018
+
+2026-12-30 · Phase 7 · Media workflow
+
+**feat(templates): search media metadata and render native audio and video controls**
+
+Verified configured media columns and search fields against the sanitized website config. Uploaded a 512px brand PNG to isolated local storage with SQLite, verified metadata and deleted it with no files remaining. Server-rendered audio and video blocks retained their source URL and supplied labels, controls and metadata preload without autoplay. Browser playback, timed captions, remote storage and bulk handling remain open.
+
+Previous commit — 660e328cf43d650286daa429e6e884da87b487a8 feat(templates): enable lists, quotes, tables and inline formatting in posts
