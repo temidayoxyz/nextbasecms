@@ -10,6 +10,12 @@ On 2026-12-30, `pnpm audit --prod --audit-level high` exited 1. The registry rep
 
 Recheck the production graph and the full graph after lockfile changes. Record residual paths and test evidence before release. Never infer an application compromise from an advisory count.
 
+## Dependency remediation checkpoint
+
+The regenerated pnpm lockfile resolves the scaffolder to tar 8.2.3, the UI sanitizer to DOMPurify 3.5.0 and the direct Vite pins to 8.3.7. A frozen install with lifecycle scripts disabled succeeded. A repeat production audit reported 18 advisories (one low and 17 moderate), down from 65. No production high or critical advisory remained in that run.
+
+The full audit still reported 101 findings, including three critical and 35 high. Transitive development paths include the TanStack tooling graph, MongoDB test tooling, Cloudflare test harness, XML parser, node-gyp and old Miniflare dependencies. These remain release review items. Audit results are snapshots and should be rerun on the target lockfile.
+
 ## Release gates
 
 - Exercise authenticated and anonymous reads, field restrictions and writes across all transports, including draft preview and relationship population.

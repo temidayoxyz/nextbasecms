@@ -15,7 +15,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 6 | WYSIWYG and editorial experience | [NB-0017](#nb-0017) · Structured post editing |
 | 7 | Media | [NB-0018](#nb-0018) · Media workflow |
 | 8 | Plugins | [NB-0019](#nb-0019) · Recent content plugin |
-| 9 | Themes | [NB-0020](#nb-0020) · Public themes |
+| 9 | Themes | [NB-0021](#nb-0021) · Dependency remediation |
 | 10 | Developer experience | — |
 | 11 | Quality and security | — |
 | 12 | Final polish | — |
@@ -226,3 +226,13 @@ Previous commit — 6aa512b7dcf86eafda22c777a139e58fe91615a2 feat(templates): se
 Added the [public theme registry](../themes.md), draft-only selection and readable fallback when theme initialization is blocked. Four selection cases covered unknown keys, prototype names, draft and live behavior. Chromium CSS fixtures verified both typography choices and initial visibility. Full Next preview navigation and site build remain open.
 
 Previous commit — 926c0526be1135bc81cae91fce29856e17834cff feat(templates): register recent posts and pages through a typed dashboard plugin
+
+## NB-0021
+
+2026-12-30 · Phase 9 · Dependency remediation
+
+**build: update starter and workspace dependencies flagged by the production audit**
+
+Updated Vite, tar and DOMPurify and generated the pnpm lockfile. Frozen install with lifecycle scripts disabled passed. Production audit fell from 65 advisories to 18, none high or critical. Full audit still reported three critical and 35 high in development tooling. See [security report](../security.md). This is a cross-phase remediation checkpoint, not release clearance.
+
+Previous commit — ebae35d03f8bc0f14fefce064b6787ae5c551a86 feat(templates): register Studio and Journal website themes with draft preview
