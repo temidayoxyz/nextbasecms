@@ -10,7 +10,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 1 | Identity and foundations | [NB-0008](#nb-0008) · Windows test baseline |
 | 2 | Core architecture | [NB-0009](#nb-0009) · Plugin prerequisites |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
-| 4 | Administration shell | [NB-0011](#nb-0011) · Navigation shell |
+| 4 | Administration shell | [NB-0012](#nb-0012) · Command palette |
 | 5 | Content management | — |
 | 6 | WYSIWYG and editorial experience | — |
 | 7 | Media | — |
@@ -136,3 +136,13 @@ Previous commit — ac2d65fe011c802ef7564a804eb9de7780a62177 feat(payload): reso
 Integrated the configured logo, scoped dark tokens and a footer slot in the default navigation. Kept the embedded header and footer hidden. Stylelint passed. Rebuilt core declarations after a stale export error, then UI TypeScript passed. Tested the SQLite community dashboard at 1460px. After hydration, Enter closed the sidebar and returned focus to Open Menu. Enter reopened it and selecting Posts produced one current link. Responsive and custom component checks remain.
 
 Previous commit — 9998091d502627efe6cad9586d8a330108587bec feat(ui): adapt collection table density to workspace width
+
+## NB-0012
+
+2026-12-30 · Phase 4 · Command palette
+
+**feat(ui): expose permission-aware commands and dashboard navigation in the sidebar**
+
+Added a translated command trigger, dashboard link and decorative icons based on entity configuration. Reused the permission-aware actions. UI typecheck and Stylelint passed. Chromium verified filtering to Posts, Escape focus return, Enter navigation and closing the 390px menu on selection. A local demo was decoded and checked. No media uploaded. Notification and cross-role coverage remain open.
+
+Previous commit — 6bf0fb583e82fa0fd921860b5dc761ff57226711 feat(ui): give the admin a dark branded sidebar and anchored account menu
