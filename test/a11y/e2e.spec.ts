@@ -1806,7 +1806,20 @@ test.describe('Admin accessibility', () => {
         await expect(page.locator('aside.nav')).toHaveClass(/nav--nav-open/)
         const close = page.getByRole('button', { name: 'Hide sidebar', exact: true })
 
-        await tabToWorkflowControl({ control: close, page })
+        const drawer = page.getByRole('dialog', { name: 'Menu', exact: true })
+        await expect(drawer).toBeVisible()
+        await expect(close).toBeFocused()
+        await page.keyboard.press('Shift+Tab')
+        await expect(drawer.locator(':focus')).toHaveCount(1)
+        await expect(close).not.toBeFocused()
+        await page.keyboard.press('Tab')
+        await expect(close).toBeFocused()
+        await page.keyboard.press('Escape')
+        await expect(drawer).toBeHidden()
+        await expect(menu).toBeFocused()
+
+        await page.keyboard.press('Enter')
+        await expect(close).toBeFocused()
         await page.keyboard.press('Tab')
         const unfocusedStyle = await getFocusIndicatorStyle(close, { pseudoElement: '::after' })
 
