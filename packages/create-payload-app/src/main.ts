@@ -55,7 +55,7 @@ export class Main {
         '--help': Boolean,
         '--local-template': String,
         '--name': String,
-        '--payload-version': String, // Install a specific Payload version or npm dist-tag (e.g. 3.40.0 or beta; default: this CLI's own dist-tag)
+        '--payload-version': String, // Install a specific CMS version or npm dist-tag (e.g. 3.40.0 or beta; default: this CLI's own dist-tag)
         '--secret': String,
         '--template': String,
 
@@ -115,8 +115,8 @@ export class Main {
 
       // eslint-disable-next-line no-console
       console.log('\n')
-      p.intro(chalk.bgCyan(chalk.black(' create-payload-app ')))
-      p.note("Welcome to Payload. Let's create a project!")
+      p.intro(chalk.bgCyan(chalk.black(' Nextbase CMS ')))
+      p.note("Welcome to Nextbase CMS. Let's create a project!")
 
       const tanStackDetection = await getTanStackAppDetails({ projectDir: process.cwd() })
       const nextAppDetails = await getNextAppDetails(process.cwd())
@@ -128,7 +128,7 @@ export class Main {
 
       if (appFramework.kind === 'ambiguous') {
         p.log.warn(
-          'Both Next.js and TanStack project markers were detected. Remove one framework before installing Payload.',
+          'Both Next.js and TanStack project markers were detected. Remove one framework before installing the CMS.',
         )
         p.outro(feedbackOutro())
         return
@@ -160,7 +160,7 @@ export class Main {
 
       if (appFramework.kind === 'next' && !appFramework.appDetails.isSupportedNextVersion) {
         p.log.warn(
-          `Next.js v${appFramework.appDetails.nextVersion} is unsupported. Next.js >= ${minimumNextVersion.major}.${minimumNextVersion.minor} is required to use Payload.`,
+          `Next.js v${appFramework.appDetails.nextVersion} is unsupported. Next.js >= ${minimumNextVersion.major}.${minimumNextVersion.minor} is required to use the CMS.`,
         )
         p.outro(feedbackOutro())
         process.exit(0)
@@ -201,7 +201,7 @@ export class Main {
 
         const proceed = await p.confirm({
           initialValue: true,
-          message: chalk.bold(`Install ${chalk.green('Payload')} in this project?`),
+          message: chalk.bold(`Install ${chalk.green('Nextbase CMS')} in this project?`),
         })
         if (p.isCancel(proceed) || !proceed) {
           p.outro(feedbackOutro())
@@ -245,7 +245,7 @@ export class Main {
           projectDir,
         })
 
-        info('Payload project successfully initialized!')
+        info('Nextbase CMS project successfully initialized!')
         p.note(successfulNextInit(), chalk.bgGreen(chalk.black(' Documentation ')))
         p.outro(feedbackOutro())
         return
@@ -260,8 +260,8 @@ export class Main {
           initialValue: true,
           message: chalk.bold(
             appFramework.appDetails.kind === 'start'
-              ? 'Install Payload in this TanStack Start project?'
-              : 'Convert this project to TanStack Start and install Payload?',
+              ? 'Install Nextbase CMS in this TanStack Start project?'
+              : 'Convert this project to TanStack Start and install Nextbase CMS?',
           ),
         })
         if (p.isCancel(proceed) || !proceed) {
@@ -299,7 +299,7 @@ export class Main {
           projectDir,
         })
 
-        info('Payload project successfully initialized!')
+        info('Nextbase CMS project successfully initialized!')
         p.note(successfulTanStackInit(), chalk.bgGreen(chalk.black(' TanStack Start initialized ')))
         p.outro(feedbackOutro())
         return
@@ -376,7 +376,7 @@ export class Main {
         }
       }
 
-      info('Payload project successfully created!')
+      info('Nextbase CMS project successfully created!')
       p.log.step(chalk.bgGreen(chalk.black(' Next Steps ')))
       p.log.message(successMessage(projectDir, packageManager))
       p.outro(feedbackOutro())

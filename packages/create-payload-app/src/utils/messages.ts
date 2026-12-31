@@ -1,7 +1,6 @@
 /* eslint-disable no-console */
 import chalk from 'chalk'
 import path from 'path'
-import terminalLink from 'terminal-link'
 
 import type { PackageManager, ProjectTemplate } from '../types.js'
 
@@ -11,7 +10,7 @@ import { DEFAULT_PAYLOAD_VERSION_TAG } from './resolvePackageVersion.js'
 const header = (message: string): string => chalk.bold(message)
 
 export const welcomeMessage = chalk`
-  {green Welcome to Payload. Let's create a project! }
+  {green Welcome to Nextbase CMS. Let's create a project! }
 `
 
 const spacer = ' '.repeat(8)
@@ -33,7 +32,7 @@ export function helpMessage(): void {
 
   {bold OPTIONS}
 
-      -n     {underline my-payload-app}         Set project name
+      -n     {underline my-nextbase-site}         Set project name
       -t     {underline template_name}          Choose specific template
       -e     {underline example_name}           Choose specific example
 
@@ -45,7 +44,7 @@ export function helpMessage(): void {
       --use-pnpm                    Use pnpm to install dependencies
       --use-bun                     Use bun to install dependencies (experimental)
       --no-deps                     Do not install any dependencies
-      --payload-version {underline value}       Install a specific Payload version or npm dist-tag (default: ${DEFAULT_PAYLOAD_VERSION_TAG})
+      --payload-version {underline value}       Install a specific CMS version or npm dist-tag (default: ${DEFAULT_PAYLOAD_VERSION_TAG})
       -h                            Show help
 `)
 }
@@ -66,11 +65,7 @@ ${header('Launch Application:')}
 
 ${header('Documentation:')}
 
-  - ${createTerminalLink(
-    'Getting Started',
-    'https://payloadcms.com/docs/getting-started/what-is-payload',
-  )}
-  - ${createTerminalLink('Configuration', 'https://payloadcms.com/docs/configuration/overview')}
+  ${successfulFrameworkInit()}
 
 `
 }
@@ -84,11 +79,7 @@ export function successfulTanStackInit(): string {
 }
 
 function successfulFrameworkInit(): string {
-  return `- ${createTerminalLink(
-    'Getting Started',
-    'https://payloadcms.com/docs/getting-started/what-is-payload',
-  )}
-- ${createTerminalLink('Configuration', 'https://payloadcms.com/docs/configuration/overview')}
+  return `Review the generated CMS configuration and environment settings before starting development.
 `
 }
 
@@ -111,12 +102,5 @@ Once moved, rerun the create-payload-app command again.
 }
 
 export function feedbackOutro(): string {
-  return `${chalk.bgCyan(chalk.black(' Have feedback? '))} Visit us on ${createTerminalLink('GitHub', 'https://github.com/payloadcms/payload')}.`
-}
-
-// Create terminalLink with fallback for unsupported terminals
-function createTerminalLink(text: string, url: string) {
-  return terminalLink(text, url, {
-    fallback: (text, url) => `${text}: ${url}`,
-  })
+  return 'For support, include your CMS and Node.js versions and omit secrets from logs.'
 }

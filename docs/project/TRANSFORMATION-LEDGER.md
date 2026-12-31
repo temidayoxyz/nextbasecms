@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0106](#nb-0106) · Admin and editor sample identity |
+| 1 | Identity and foundations | [NB-0113](#nb-0113) · CLI welcome and completion output |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -1146,3 +1146,13 @@ Previous commit — 09046d11c0189d2b3aadbf49ece39a5e249cd0da docs: route admin a
 All previously high test findings traced to OpenNext, the unused Miniflare 2 packages and the test Figma archive dependency. Verified 54 project manifests against the frozen lockfile. Both high-severity audit commands passed. The full graph retains 28 moderate and four low findings. Peer warnings and runtime validation remain open.
 
 Previous commit — 816f072f8c439ce7223c9375fa676ed4d0a8fecb chore: patch websocket and yaml dependencies in the release graph
+
+## NB-0113
+
+2026-12-31 · Phase 1 · CLI welcome and completion output
+
+**chore: align setup prompts and remove upstream support referrals**
+
+Rendered the setup greeting, launch instructions and feedback text through tsx. Extended CI to both entry points. The scanner passes on 1,422 files in addition to the tracked product name scan. Compatibility commands and version flags remain available.
+
+Previous commit — 71ae45b3fbb6bbff25dede09b1aa9e8f64c17ebd chore: retire unused miniflare packages and update test dependencies

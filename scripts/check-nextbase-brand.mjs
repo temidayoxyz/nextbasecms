@@ -10,6 +10,8 @@ const files = execFileSync(
     'templates/*/src/*.tsx',
     'packages/*/src/*.tsx',
     'packages/plugin-mcp/src/mcp/buildMcpServer.ts',
+    'packages/create-payload-app/src/main.ts',
+    'packages/create-payload-app/src/utils/messages.ts',
     'packages/translations/src/languages/*.ts',
     'templates/*/package.json',
     'packages/*/package.json',
