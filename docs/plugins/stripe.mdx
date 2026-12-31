@@ -29,7 +29,7 @@ The beauty of this plugin is the entirety of your application's content and busi
 ## Core features
 
 - Hides your Stripe credentials when shipping SaaS applications
-- Allows restricted keys through [Payload access control](https://payloadcms.com/docs/access-control/overview)
+- Allows restricted keys through [Payload access control](/docs/access-control/overview)
 - Enables a two-way communication channel between Stripe and Payload
 - Proxies the [Stripe REST API](https://stripe.com/docs/api)
 - Proxies [Stripe webhooks](https://stripe.com/docs/webhooks)
@@ -45,7 +45,7 @@ Install the plugin using any JavaScript package manager like [pnpm](https://pnpm
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload Config](https://payloadcms.com/docs/configuration/overview), call the plugin with [options](#options):
+In the `plugins` array of your [Payload Config](/docs/configuration/overview), call the plugin with [options](#options):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -82,7 +82,7 @@ The webhook endpoint is opened automatically. The REST proxy endpoint is registe
 
 | Endpoint               | Method | Description                                                                                                                                                                                                                                                           |
 | ---------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/api/stripe/rest`     | `POST` | When `rest` is configured, proxies the [Stripe REST API](https://stripe.com/docs/api) behind [Payload access control](https://payloadcms.com/docs/access-control/overview) and returns the result. See the [REST Proxy](#stripe-rest-proxy) section for more details. |
+| `/api/stripe/rest`     | `POST` | When `rest` is configured, proxies the [Stripe REST API](https://stripe.com/docs/api) behind [Payload access control](/docs/access-control/overview) and returns the result. See the [REST Proxy](#stripe-rest-proxy) section for more details. |
 | `/api/stripe/webhooks` | `POST` | Handles all Stripe webhook events                                                                                                                                                                                                                                     |
 
 ##### Stripe REST Proxy

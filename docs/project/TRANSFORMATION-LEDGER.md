@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0101](#nb-0101) · Store and starter handbooks |
-| 11 | Quality and security | [NB-0109](#nb-0109) · Repository-wide product name check |
+| 11 | Quality and security | [NB-0110](#nb-0110) · Local documentation navigation |
 | 12 | Final polish | [NB-0104](#nb-0104) · Nextbase release artifact names |
 
 ## Recording work
@@ -1116,3 +1116,13 @@ Previous commit — c4800deedc265ad2e36e88ec88137ca54fbeb38c chore: align review
 The new full-name scan caught the final non-license comment. Updated its heading to describe the inherited collation changes and retained the original source link. The scan passes, with 44 license files preserving original copyright. Separate targeted rules cover 1,420 files. The shorter name remains in package contracts and other text.
 
 Previous commit — a88b4363f0aa82bba58808776033b776ee6f6e68 docs: link commerce guides and explain populated query checks
+
+## NB-0110
+
+2026-12-31 · Phase 11 · Local documentation navigation
+
+**docs: route admin and plugin guides to checked project pages**
+
+Replaced 41 external documentation targets in 16 pages only where the corresponding local MDX page exists. Preserved anchors. The 3.x Slate migration guide has no equivalent in this branch and remains external. Page rendering and section anchors are unverified.
+
+Previous commit — 10eb5eb3ab4943d38eff879fb35554ee066a29ee chore: check tracked text for inherited product names outside licenses

@@ -36,7 +36,7 @@ Payload 3.0 requires a set of auto-generated files that you will need to bring i
   npx create-payload-app
 ```
 
-For more details, see the [Documentation](https://payloadcms.com/docs/getting-started/installation).
+For more details, see the [Documentation](/docs/getting-started/installation).
 
 1. **Install new dependencies of Payload, Next.js and React**:
 
@@ -157,7 +157,7 @@ For more details, see the [Documentation](https://payloadcms.com/docs/getting-st
     + const var = process.env.NEXT_PUBLIC_MY_ENV_VAR
     ```
 
-    For more details, see the [Documentation](https://payloadcms.com/docs/configuration/environment-vars).
+    For more details, see the [Documentation](/docs/configuration/environment-vars).
 
 1.  The `req` object used to extend the [Express Request](https://expressjs.com/), but now extends the [Web Request](https://developer.mozilla.org/en-US/docs/Web/API/Request). You may need to update your code accordingly to reflect this change. For example:
 
@@ -314,7 +314,7 @@ For more details, see the [Documentation](https://payloadcms.com/docs/getting-st
     })
     ```
 
-    For more details, see the [Documentation](https://payloadcms.com/docs/admin/metadata#icons).
+    For more details, see the [Documentation](/docs/admin/metadata#icons).
 
 1.  The `admin.meta.ogImage` property has been replaced by `admin.meta.openGraph.images`:
 
@@ -335,7 +335,7 @@ For more details, see the [Documentation](https://payloadcms.com/docs/getting-st
     })
     ```
 
-    For more details, see the [Documentation](https://payloadcms.com/docs/admin/metadata#open-graph).
+    For more details, see the [Documentation](/docs/admin/metadata#open-graph).
 
 1.  The args of the `admin.livePreview.url` function have changed. It no longer receives `documentInfo` as an arg, and instead, now has `collectionConfig` and `globalConfig`.
 
@@ -393,7 +393,7 @@ For more details, see the [Documentation](https://payloadcms.com/docs/getting-st
     })
     ```
 
-1.  `hooks.afterError` is now an array of functions instead of a single function. The args have also been expanded. Read [More](https://payloadcms.com/docs/hooks/overview#root-hooks).
+1.  `hooks.afterError` is now an array of functions instead of a single function. The args have also been expanded. Read [More](/docs/hooks/overview#root-hooks).
 
     ```diff
     // payload.config.ts
@@ -413,7 +413,7 @@ For more details, see the [Documentation](https://payloadcms.com/docs/getting-st
 
 1.  The `./src/public` directory is now located directly at root level `./public` [see Next.js docs for details](https://nextjs.org/docs/pages/building-your-application/optimizing/static-assets)
 
-1.  Payload now automatically removes `localized: true` property from sub-fields if a parent is localized, as it's redundant and unnecessary. If you have some existing data in this structure and you want to disable that behavior, you need to enable `allowLocalizedWithinLocalized` flag in your payload.config [read more in documentation](https://payloadcms.com/docs/configuration/overview#compatibility-flags), or create a migration script that aligns your data.
+1.  Payload now automatically removes `localized: true` property from sub-fields if a parent is localized, as it's redundant and unnecessary. If you have some existing data in this structure and you want to disable that behavior, you need to enable `allowLocalizedWithinLocalized` flag in your payload.config [read more in documentation](/docs/configuration/overview#compatibility-flags), or create a migration script that aligns your data.
     Mongodb example for a link in a page layout.
 
         ```diff
@@ -451,7 +451,7 @@ For more details, see the [Documentation](https://payloadcms.com/docs/getting-st
    })
    ```
 
-   For more details, see the [Documentation](https://payloadcms.com/docs/custom-components/overview#component-paths).
+   For more details, see the [Documentation](/docs/custom-components/overview#component-paths).
 
 1. All Custom Components are now server-rendered by default, and therefore, cannot use state or hooks directly. If you’re using Custom Components in your app that requires state or hooks, add the `'use client'` directive at the top of the file.
 
@@ -471,7 +471,7 @@ For more details, see the [Documentation](https://payloadcms.com/docs/getting-st
    }
    ```
 
-   For more details, see the [Documentation](https://payloadcms.com/docs/custom-components/overview#client-components).
+   For more details, see the [Documentation](/docs/custom-components/overview#client-components).
 
 1. The `admin.description` property within Collection, Globals, and Fields no longer accepts a React Component. Instead, you must define it as a Custom Component.
 
@@ -862,7 +862,7 @@ For more details, see the [Documentation](https://payloadcms.com/docs/getting-st
    }
    ```
 
-   For more details, see the [Documentation](https://payloadcms.com/docs/custom-components/overview#accessing-the-payload-config).
+   For more details, see the [Documentation](/docs/custom-components/overview#accessing-the-payload-config).
 
 1. The `useCollapsible` hook has had slight changes to its property names. `collapsed` is now `isCollapsed` and `withinCollapsible` is now `isWithinCollapsible`.
 
@@ -1110,7 +1110,7 @@ plugins: [
 
 ## `@payloadcms/richtext-lexical`
 
-If you have custom features for `@payloadcms/richtext-lexical` you will need to migrate your code to the new API. Read more about the new API in the [documentation](https://payloadcms.com/docs/rich-text/custom-features).
+If you have custom features for `@payloadcms/richtext-lexical` you will need to migrate your code to the new API. Read more about the new API in the [documentation](/docs/rich-text/custom-features).
 
 ## Reserved Field names
 

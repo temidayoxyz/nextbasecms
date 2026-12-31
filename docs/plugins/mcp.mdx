@@ -923,7 +923,7 @@ only need some fields, pass `select` together with `returning: true`.
 The built-in `findDocuments`, `findGlobal`, and `updateGlobal` tools continue to
 accept `select` directly.
 
-`select` follows [Payload's Select API](https://payloadcms.com/docs/queries/select) syntax - set a field to `true` to include it:
+`select` follows [Payload's Select API](/docs/queries/select) syntax - set a field to `true` to include it:
 
 ```bash
 curl -i 'http://localhost:3000/api/mcp' \
@@ -1022,7 +1022,7 @@ Each hook receives:
 
 ## Payload collection hooks
 
-To modify documents at runtime use a collection [Hook](https://payloadcms.com/docs/hooks/collections). Inside the hook you can detect MCP traffic via `req.payloadAPI === 'MCP'`:
+To modify documents at runtime use a collection [Hook](/docs/hooks/collections). Inside the hook you can detect MCP traffic via `req.payloadAPI === 'MCP'`:
 
 ```ts
 import type { CollectionConfig } from 'payload'
