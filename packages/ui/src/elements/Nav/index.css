@@ -240,7 +240,7 @@
 
   html[data-enhanced-contrast] .nav__link--selected::before,
   :host([data-enhanced-contrast]) .nav__link--selected::before {
-    background: var(--color-bg-secondary);
+    background: var(--color-nav-current);
     border: var(--stroke-width-small) solid var(--color-border-selected);
   }
 }
