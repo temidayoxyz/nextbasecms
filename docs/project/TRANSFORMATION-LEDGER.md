@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0126](#nb-0126) · Local package resolution |
-| 11 | Quality and security | [NB-0119](#nb-0119) · Provider verification and local R2 lifecycle |
+| 11 | Quality and security | [NB-0127](#nb-0127) · Repository-wide identity guard |
 | 12 | Final polish | [NB-0122](#nb-0122) · PostgreSQL and production verification |
 
 ## Recording work
@@ -1286,3 +1286,13 @@ Previous commit — 8f2add775f70edde0610e8ae2ea667dd1a3faa6b refactor!: migrate 
 The local example integration case failed when the CLI requested an unpublished beta tag. The default local flow now keeps workspace versions. Repeating the same example creation case passed. Explicit version requests still use the registry.
 
 Previous commit — 62a4874186a29fee033c7f8490928ec2581ffef1 chore: resolve nextbase starters locally by default
+
+## NB-0127
+
+2026-12-31 · Phase 11 · Repository-wide identity guard
+
+**chore: check tracked paths and binary files for inherited identifiers**
+
+The guard checks all tracked paths and contents including binaries, allowing only the three original attribution lines inside license files. All 10,572 files passed and all 49 license files were byte-identical in the migration. Removed indentation and trailing whitespace flagged in renamed migration and generated type files. The renamed provider suite passed all 166 cases in 30 files.
+
+Previous commit — ba94e4b3ecf712de6e56d331825eb110db9c7ab6 chore: use workspace versions for local starter packages

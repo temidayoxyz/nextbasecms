@@ -193,7 +193,7 @@ export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
   	\`path\` text NOT NULL,
   	\`users_id\` integer,
   	\`media_id\` integer,
-  	FOREIGN KEY (\`parent_id\`) REFERENCES \`nextbase_locked_documents\`(\`id\`) ON UPDATE no action ON DELETE cascade,
+    FOREIGN KEY (\`parent_id\`) REFERENCES \`nextbase_locked_documents\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`users_id\`) REFERENCES \`users\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`media_id\`) REFERENCES \`media\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
@@ -236,7 +236,7 @@ export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
   	\`parent_id\` integer NOT NULL,
   	\`path\` text NOT NULL,
   	\`users_id\` integer,
-  	FOREIGN KEY (\`parent_id\`) REFERENCES \`nextbase_preferences\`(\`id\`) ON UPDATE no action ON DELETE cascade,
+    FOREIGN KEY (\`parent_id\`) REFERENCES \`nextbase_preferences\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`users_id\`) REFERENCES \`users\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
@@ -290,7 +290,7 @@ export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
   	\`parent_id\` text NOT NULL,
   	\`path\` text NOT NULL,
   	\`users_id\` integer,
-  	FOREIGN KEY (\`parent_id\`) REFERENCES \`nextbase_llm_instructions\`(\`id\`) ON UPDATE no action ON DELETE cascade,
+    FOREIGN KEY (\`parent_id\`) REFERENCES \`nextbase_llm_instructions\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`users_id\`) REFERENCES \`users\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)

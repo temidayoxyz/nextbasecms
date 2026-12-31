@@ -499,6 +499,6 @@ export interface LexicalRichText<TNode> {
 
 
 declare module 'nextbase' {
-  // @ts-ignore 
+  // @ts-ignore
   export interface GeneratedTypes extends Config {}
 }

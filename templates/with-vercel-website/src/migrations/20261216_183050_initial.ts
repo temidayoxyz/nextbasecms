@@ -1150,13 +1150,13 @@ export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
   	"id" serial PRIMARY KEY NOT NULL,
   	"executed_at" timestamp(3) with time zone NOT NULL,
   	"completed_at" timestamp(3) with time zone NOT NULL,
-  	"task_slug" "enum_nextbase_jobs_log_task_slug" NOT NULL,
+    "task_slug" "enum_nextbase_jobs_log_task_slug" NOT NULL,
   	"task_i_d" varchar NOT NULL,
   	"input" jsonb NOT NULL,
   	"output" jsonb,
-  	"state" "enum_nextbase_jobs_log_state" NOT NULL,
+    "state" "enum_nextbase_jobs_log_state" NOT NULL,
   	"error" jsonb,
-  	"parent_task_slug" "enum_nextbase_jobs_log_parent_task_slug",
+    "parent_task_slug" "enum_nextbase_jobs_log_parent_task_slug",
   	"parent_task_i_d" varchar,
   	"_uuid" varchar
   );
@@ -1169,7 +1169,7 @@ export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
   	"total_tried" numeric DEFAULT 0,
   	"has_error" boolean DEFAULT false,
   	"error" jsonb,
-  	"task_slug" "enum_nextbase_jobs_task_slug",
+    "task_slug" "enum_nextbase_jobs_task_slug",
   	"queue" varchar DEFAULT 'default',
   	"wait_until" timestamp(3) with time zone,
   	"processing_until" timestamp(3) with time zone,
@@ -1230,7 +1230,7 @@ export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "nextbase_llm_instructions" (
   	"id" varchar PRIMARY KEY NOT NULL,
   	"entity_slug" varchar NOT NULL,
-  	"entity_type" "enum_nextbase_llm_instructions_entity_type" NOT NULL,
+    "entity_type" "enum_nextbase_llm_instructions_entity_type" NOT NULL,
   	"additional_instructions" jsonb,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
