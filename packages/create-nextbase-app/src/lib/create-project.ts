@@ -212,10 +212,13 @@ export async function createProject(
   const spinner = p.spinner()
   spinner.start(`Resolving CMS version (${versionOrTag})...`)
 
-  const nextbaseVersion = await resolvePackageVersion({
-    packageName: 'nextbase',
-    versionOrTag,
-  })
+  const nextbaseVersion =
+    !sourceRepository() && !cliArgs['--nextbase-version']
+      ? 'workspace:*'
+      : await resolvePackageVersion({
+          packageName: 'nextbase',
+          versionOrTag,
+        })
 
   spinner.stop(`Using CMS version ${nextbaseVersion}`)
 

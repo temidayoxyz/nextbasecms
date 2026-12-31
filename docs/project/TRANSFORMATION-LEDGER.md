@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
-| 10 | Developer experience | [NB-0125](#nb-0125) · Local starter sources |
+| 10 | Developer experience | [NB-0126](#nb-0126) · Local package resolution |
 | 11 | Quality and security | [NB-0119](#nb-0119) · Provider verification and local R2 lifecycle |
 | 12 | Final polish | [NB-0122](#nb-0122) · PostgreSQL and production verification |
 
@@ -1276,3 +1276,13 @@ Previous commit — a25d2dbea9794f16562e7d875808bdaf747fbe57 chore: update nextb
 Removed unverified download destinations. Template and example selection now uses local files unless a GitHub repository is configured. Local discovery returned 13 example directories. Updated the existing example creation case to exercise default discovery. Full tests follow workspace relinking.
 
 Previous commit — 8f2add775f70edde0610e8ae2ea667dd1a3faa6b refactor!: migrate the workspace and public contracts to nextbase
+
+## NB-0126
+
+2026-12-31 · Phase 10 · Local package resolution
+
+**chore: use workspace versions for local starter packages**
+
+The local example integration case failed when the CLI requested an unpublished beta tag. The default local flow now keeps workspace versions. Repeating the same example creation case passed. Explicit version requests still use the registry.
+
+Previous commit — 62a4874186a29fee033c7f8490928ec2581ffef1 chore: resolve nextbase starters locally by default
