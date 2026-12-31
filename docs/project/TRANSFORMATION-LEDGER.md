@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
-| 10 | Developer experience | [NB-0087](#nb-0087) · Store checkout configuration |
+| 10 | Developer experience | [NB-0096](#nb-0096) · Vercel project setup |
 | 11 | Quality and security | [NB-0093](#nb-0093) · Store type verification |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
@@ -976,3 +976,13 @@ Previous commit — 7ced8d4434508c270bb11e1c7663fb753cc6bd9a chore: check the st
 Replaced inherited company, site and social defaults. The store title uses the configured site name and the footer has one accessible link name with a fallback. Store and main website strict type checks passed. Screen reader output still needs verification.
 
 Previous commit — 524a674c33a141a200c3ae0212e3e32063e6cccb chore: align store and vercel favicons with nextbase artwork
+
+## NB-0096
+
+2026-12-31 · Phase 10 · Vercel project setup
+
+**docs: align vercel storage and database setup with starter configuration**
+
+Removed upstream cloning links, supplied the missing Blob token variable and documented separate environments, protected website samples and migration behavior. Verified six relative links, scripts and adapter environment keys. No hosted deployment was run.
+
+Previous commit — de830585f12070f212f49f7e8c53df81efaa9cd2 chore: honor store identity in page titles and footer links
