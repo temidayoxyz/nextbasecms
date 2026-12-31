@@ -10,7 +10,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 1 | Identity and foundations | [NB-0113](#nb-0113) · CLI welcome and completion output |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
-| 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
+| 4 | Administration shell | [NB-0132](#nb-0132) · Publishing dashboard and responsive navigation |
 | 5 | Content management | [NB-0055](#nb-0055) · Scoped bulk operations |
 | 6 | WYSIWYG and editorial experience | [NB-0064](#nb-0064) · Scheduled editorial workflow |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
@@ -1336,3 +1336,13 @@ Previous commit — 8f9f9af2bd86ecf72f318d5d4ddaac29efa58c7a chore: narrow files
 Adopted the three approved mockups and documented the [editor decision](../adr/editor-workspace.md). Changed generator defaults and the interactive database selection. Generated a disposable site with no database argument and verified the PostgreSQL dependency, adapter and DATABASE_URL. Explicit choices and existing databases are unchanged.
 
 Previous commit — 7a03201725795f3379bbb788fa1bfbbfe5b760d7 chore: add credential checks and scoped live storage verification
+
+## NB-0132
+
+2026-12-31 · Phase 4 · Publishing dashboard and responsive navigation
+
+**chore: add a collection-aware publishing dashboard and compact navigation**
+
+Added the opt-in publishing workspace, responsive navigation and shared editorial labels. Non-English locales currently use English for the new controls. Verified expanded and collapsed navigation at 1280px and a 390px dashboard. Quick Draft saved real content and opened its document. Activity measures latest edits for up to 100 posts. The UI and translations declaration build passed.
+
+Previous commit — 0a3305ad1d2706dfe46bdac9f7bc92dfc7bc72c6 chore: default new sites to postgres and define the publishing workspace

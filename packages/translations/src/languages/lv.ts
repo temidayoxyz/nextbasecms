@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const lvTranslations: DefaultTranslationsObject = {
@@ -102,6 +103,7 @@ export const lvTranslations: DefaultTranslationsObject = {
     title: 'Komandu palete',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Pievienot +',
     addWidget: 'Pievienot logrīku',
     deleteWidget: 'Dzēst logrīku {{id}}',

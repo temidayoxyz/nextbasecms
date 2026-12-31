@@ -6,7 +6,7 @@ import type { groupNavItems } from '../../../utilities/groupNavItems.js'
 
 import { RenderServerComponent } from '../../../elements/RenderServerComponent/index.js'
 // eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
-import { Gutter } from '../../../exports/client/index.js'
+import { Gutter, PublishingDashboard } from '../../../exports/client/index.js'
 import { ModularDashboard } from './ModularDashboard/index.js'
 
 const baseClass = 'dashboard'
@@ -37,6 +37,8 @@ export type DashboardViewServerProps = DashboardViewClientProps & DashboardViewS
 
 export function DefaultDashboard(props: DashboardViewServerProps) {
   const { i18n, locale, params, nextbase, permissions, searchParams, server, user } = props
+  if (nextbase.config.admin.custom?.publishingWorkspace && permissions?.collections?.posts?.read)
+    return <PublishingDashboard />
   const { afterDashboard, beforeDashboard } = nextbase.config.admin.components
 
   return (

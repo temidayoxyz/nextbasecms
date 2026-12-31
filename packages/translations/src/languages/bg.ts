@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const bgTranslations: DefaultTranslationsObject = {
@@ -102,6 +103,7 @@ export const bgTranslations: DefaultTranslationsObject = {
     title: 'Палитра с команди',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Добавете +',
     addWidget: 'Добави джаджа',
     deleteWidget: 'Изтрийте джаджа {{id}}',

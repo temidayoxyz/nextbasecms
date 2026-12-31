@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const roTranslations: DefaultTranslationsObject = {
@@ -105,6 +106,7 @@ export const roTranslations: DefaultTranslationsObject = {
     title: 'Paletă de comenzi',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Adaugă +',
     addWidget: 'Adaugați widget',
     deleteWidget: 'Ștergeți widget-ul {{id}}',

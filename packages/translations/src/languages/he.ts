@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const heTranslations: DefaultTranslationsObject = {
@@ -100,6 +101,7 @@ export const heTranslations: DefaultTranslationsObject = {
     title: 'תפריט פקודות',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'הוסף +',
     addWidget: "הוסף וידג'ט",
     deleteWidget: "מחק וידג'ט {{id}}",

@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const esTranslations: DefaultTranslationsObject = {
@@ -103,6 +104,7 @@ export const esTranslations: DefaultTranslationsObject = {
     title: 'Paleta de comandos',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Añadir +',
     addWidget: 'Agregar Widget',
     deleteWidget: 'Eliminar widget {{id}}',

@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const ltTranslations: DefaultTranslationsObject = {
@@ -103,6 +104,7 @@ export const ltTranslations: DefaultTranslationsObject = {
     title: 'Komandų paletė',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Pridėti +',
     addWidget: 'Pridėti valdiklį',
     deleteWidget: 'Ištrinti valdiklį {{id}}',

@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const svTranslations: DefaultTranslationsObject = {
@@ -102,6 +103,7 @@ export const svTranslations: DefaultTranslationsObject = {
     title: 'Kommandopalett',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Lägg till +',
     addWidget: 'Lägg till Widget',
     deleteWidget: 'Radera widget {{id}}',

@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const myTranslations: DefaultTranslationsObject = {
@@ -101,6 +102,7 @@ export const myTranslations: DefaultTranslationsObject = {
     title: 'Command Palette (ကမန်း့ ပလက်လက်)',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: '+ ထည့်ပါ',
     addWidget: 'ဝစ်ဂျက် ထည့်ပါ',
     deleteWidget: 'ဝစ်ဂျက် {{id}} ကို ဖျက်ပါ',

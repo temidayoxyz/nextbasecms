@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const bnInTranslations: DefaultTranslationsObject = {
@@ -102,6 +103,7 @@ export const bnInTranslations: DefaultTranslationsObject = {
     title: 'কমান্ড পেলেট',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'যোগ করুন +',
     addWidget: 'উইজেট যোগ করুন',
     deleteWidget: 'উইজেট মুছুন {{id}}',

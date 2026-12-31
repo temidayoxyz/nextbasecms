@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const huTranslations: DefaultTranslationsObject = {
@@ -105,6 +106,7 @@ export const huTranslations: DefaultTranslationsObject = {
     title: 'Parancs paletta',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Adj hozzá +',
     addWidget: 'Adjon hozzá widgetet',
     deleteWidget: 'Törölje a(z) {{id}} widgetet',

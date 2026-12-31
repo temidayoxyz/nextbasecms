@@ -6,6 +6,7 @@ import { TABBABLE_SELECTOR } from '../../../utilities/tabbableSelector.js'
 
 import { useEmbed } from '../../../providers/Embed/index.js'
 import { useNav } from '../context.js'
+import { useConfig } from '../../../providers/Config/index.js'
 import './index.css'
 
 /**
@@ -26,6 +27,16 @@ export const NavWrapper: React.FC<{
   const {
     breakpoints: { s: small },
   } = useWindowInfo()
+  const { config } = useConfig()
+  const [wide, setWide] = React.useState(false)
+  React.useEffect(() => {
+    const media = window.matchMedia('(min-width:1024px)')
+    const sync = () => setWide(media.matches)
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [])
+  const rail = Boolean(config.admin.custom?.publishingWorkspace && hydrated && wide && !small)
   const drawer = hydrated && small && navOpen && !isEmbedded
   const panel = React.useRef<HTMLElement>(null)
   const restore = React.useRef(false)
@@ -79,7 +90,7 @@ export const NavWrapper: React.FC<{
         .filter(Boolean)
         .join(' ')}
       data-theme="dark"
-      inert={!navOpen ? true : undefined}
+      inert={!navOpen && !rail ? true : undefined}
     >
       {!isEmbedded && header}
       <div className={`${baseClass}__scroll`} ref={navRef}>

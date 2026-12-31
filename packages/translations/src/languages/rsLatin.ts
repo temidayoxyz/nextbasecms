@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const rsLatinTranslations: DefaultTranslationsObject = {
@@ -103,6 +104,7 @@ export const rsLatinTranslations: DefaultTranslationsObject = {
     title: 'Komandna paleta',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Dodaj +',
     addWidget: 'Dodaj widget',
     deleteWidget: 'Obriši widget {{id}}',

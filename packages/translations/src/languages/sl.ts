@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const slTranslations: DefaultTranslationsObject = {
@@ -102,6 +103,7 @@ export const slTranslations: DefaultTranslationsObject = {
     title: 'Ukazna paleta',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Dodaj +',
     addWidget: 'Dodaj pripomoček',
     deleteWidget: 'Izbriši pripomoček {{id}}',

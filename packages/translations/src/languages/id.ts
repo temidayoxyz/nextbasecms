@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const idTranslations: DefaultTranslationsObject = {
@@ -103,6 +104,7 @@ export const idTranslations: DefaultTranslationsObject = {
     title: 'Palet Perintah',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Tambah +',
     addWidget: 'Tambah Widget',
     deleteWidget: 'Hapus widget {{id}}',

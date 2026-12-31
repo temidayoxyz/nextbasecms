@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const etTranslations: DefaultTranslationsObject = {
@@ -101,6 +102,7 @@ export const etTranslations: DefaultTranslationsObject = {
     title: 'Käsukeskus',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Lisa +',
     addWidget: 'Lisa vidin',
     deleteWidget: 'Kustuta vidin {{id}}',

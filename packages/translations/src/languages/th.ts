@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const thTranslations: DefaultTranslationsObject = {
@@ -99,6 +100,7 @@ export const thTranslations: DefaultTranslationsObject = {
     title: 'แถบคำสั่ง',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'เพิ่ม +',
     addWidget: 'เพิ่มวิดเจ็ต',
     deleteWidget: 'ลบวิดเจ็ต {{id}}',

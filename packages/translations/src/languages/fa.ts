@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const faTranslations: DefaultTranslationsObject = {
@@ -101,6 +102,7 @@ export const faTranslations: DefaultTranslationsObject = {
     title: 'پنل فرمان',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'اضافه کنید +',
     addWidget: 'اضافه کردن ویجت',
     deleteWidget: 'حذف ابزارک {{id}}',

@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const hyTranslations: DefaultTranslationsObject = {
@@ -103,6 +104,7 @@ export const hyTranslations: DefaultTranslationsObject = {
     title: 'Հրամանների վահանակ',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Ավելացնել +',
     addWidget: 'Ավելացնել վիճակագրություն',
     deleteWidget: 'Ջնջել վիդջեթը {{id}}',

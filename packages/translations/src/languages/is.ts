@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const isTranslations: DefaultTranslationsObject = {
@@ -104,6 +105,7 @@ export const isTranslations: DefaultTranslationsObject = {
     title: 'Skipunarvalmynd',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Bæta við +',
     addWidget: 'Bæta við smáforriti',
     deleteWidget: 'Eyða græju {{id}}',

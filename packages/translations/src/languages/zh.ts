@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const zhTranslations: DefaultTranslationsObject = {
@@ -99,6 +100,7 @@ export const zhTranslations: DefaultTranslationsObject = {
     title: '命令面板',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: '添加 +',
     addWidget: '添加小部件',
     deleteWidget: '删除小部件 {{id}}',

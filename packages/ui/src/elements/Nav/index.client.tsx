@@ -49,6 +49,7 @@ export const DefaultNavClient: React.FC<{
       <div className="nav__shortcuts">
         <button
           aria-haspopup="dialog"
+          title={t('commandPalette:title')}
           className="nav__commands"
           onClick={() => openModal(commandPaletteSlug)}
           type="button"
@@ -61,6 +62,7 @@ export const DefaultNavClient: React.FC<{
         <Link
           aria-current={onDashboard ? 'page' : undefined}
           className={onDashboard ? 'nav__link nav__link--selected' : 'nav__link'}
+          title={t('general:dashboard')}
           href={dashboard}
         >
           <span aria-hidden="true">
@@ -111,6 +113,7 @@ export const DefaultNavClient: React.FC<{
                     className={linkClass}
                     href={href}
                     id={id}
+                    title={getTranslation(label, i18n)}
                     prefetch={false}
                   >
                     <span aria-hidden="true">

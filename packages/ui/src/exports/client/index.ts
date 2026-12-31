@@ -4,6 +4,8 @@
 // IMPORTANT: this file cannot use any wildcard exports because it is wrapped in a `use client` boundary
 // IMPORTANT: do _not_ alias any of the exports in this file, this will cause a mismatch between the unbundled exports
 
+export { PublishingDashboard } from '../../views/Dashboard/Publishing/index.js'
+
 // hooks
 
 export { fieldComponents } from '../../fields/index.js'

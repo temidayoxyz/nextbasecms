@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { Language } from '../types.js'
 
 export const enTranslations = {
@@ -103,6 +104,7 @@ export const enTranslations = {
     title: 'Command Palette',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Add +',
     addWidget: 'Add Widget',
     deleteWidget: 'Delete widget {{id}}',

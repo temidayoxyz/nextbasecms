@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const viTranslations: DefaultTranslationsObject = {
@@ -103,6 +104,7 @@ export const viTranslations: DefaultTranslationsObject = {
     title: 'Bảng Lệnh',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Thêm +',
     addWidget: 'Thêm Widget',
     deleteWidget: 'Xóa widget {{id}}',

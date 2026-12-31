@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const taTranslations: DefaultTranslationsObject = {
@@ -101,6 +102,7 @@ export const taTranslations: DefaultTranslationsObject = {
     title: 'கமாண்டு பேலெட்',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'சேர் +',
     addWidget: 'விக்கெட் சேர்',
     deleteWidget: '{{id}} விட்ஜெடை நீக்கு',

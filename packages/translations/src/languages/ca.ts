@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const caTranslations: DefaultTranslationsObject = {
@@ -103,6 +104,7 @@ export const caTranslations: DefaultTranslationsObject = {
     title: 'Paleta d’ordres',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Afegeix +',
     addWidget: 'Afegeix Widget',
     deleteWidget: 'Esborra el widget {{id}}',

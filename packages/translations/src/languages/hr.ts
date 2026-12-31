@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const hrTranslations: DefaultTranslationsObject = {
@@ -103,6 +104,7 @@ export const hrTranslations: DefaultTranslationsObject = {
     title: 'Paleta naredbi',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Dodaj +',
     addWidget: 'Dodaj widget',
     deleteWidget: 'Izbriši widget {{id}}',

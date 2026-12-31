@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const trTranslations: DefaultTranslationsObject = {
@@ -104,6 +105,7 @@ export const trTranslations: DefaultTranslationsObject = {
     title: 'Komut Paleti',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Ekle +',
     addWidget: 'Widget Ekle',
     deleteWidget: "Widget'i sil {{id}}",

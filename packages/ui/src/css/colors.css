@@ -2,6 +2,7 @@
   /* Follow the workspace theme even though the navigation itself uses dark controls. */
   :root,
   :host {
+    --workspace-chrome: #151517;
     --color-nav-surface: #202523;
     --color-nav-current: #f7f7f7;
     --color-nav-on-current: #171717;

@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const arTranslations: DefaultTranslationsObject = {
@@ -103,6 +104,7 @@ export const arTranslations: DefaultTranslationsObject = {
     title: 'لوحة الأوامر',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'اضف +',
     addWidget: 'أضف الواجهة البيانية',
     deleteWidget: 'حذف الودجت {{id}}',

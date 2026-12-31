@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const daTranslations: DefaultTranslationsObject = {
@@ -101,6 +102,7 @@ export const daTranslations: DefaultTranslationsObject = {
     title: 'Kommandooversigt',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Tilføj +',
     addWidget: 'Tilføj Widget',
     deleteWidget: 'Slet widget {{id}}',

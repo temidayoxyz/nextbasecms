@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const jaTranslations: DefaultTranslationsObject = {
@@ -103,6 +104,7 @@ export const jaTranslations: DefaultTranslationsObject = {
     title: 'コマンドパレット',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: '追加 +',
     addWidget: 'ウィジェットを追加する',
     deleteWidget: 'ウィジェット{{id}}を削除します',

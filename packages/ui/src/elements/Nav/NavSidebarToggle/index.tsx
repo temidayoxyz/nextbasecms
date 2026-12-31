@@ -25,13 +25,13 @@ export const NavSidebarToggle: React.FC<{
   return (
     <button
       aria-expanded={navOpen}
-      aria-label={t('general:hideSidebar')}
+      aria-label={navOpen ? t('general:hideSidebar') : t('general:showSidebar')}
       className={`${baseClass}__close`}
       onClick={() => {
-        shouldReturnFocus.current = true
-        setNavOpen(false, true)
+        shouldReturnFocus.current = navOpen
+        setNavOpen(!navOpen, true)
       }}
-      tabIndex={!navOpen ? -1 : undefined}
+      title={navOpen ? t('general:hideSidebar') : t('general:showSidebar')}
       type="button"
     >
       <SidebarToggle isActive />

@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const koTranslations: DefaultTranslationsObject = {
@@ -102,6 +103,7 @@ export const koTranslations: DefaultTranslationsObject = {
     title: '명령 팔레트',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: '더하다',
     addWidget: '위젯 추가',
     deleteWidget: '위젯 {{id}} 삭제',

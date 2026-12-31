@@ -1,3 +1,4 @@
+import { publishingLabels } from '../publishingLabels.js'
 import type { DefaultTranslationsObject, Language } from '../types.js'
 
 export const azTranslations: DefaultTranslationsObject = {
@@ -102,6 +103,7 @@ export const azTranslations: DefaultTranslationsObject = {
     title: 'Əmr Palitrası',
   },
   dashboard: {
+    ...publishingLabels,
     addButton: 'Əlavə et +',
     addWidget: 'Vidjet əlavə et',
     deleteWidget: 'Vidgeti silin {{id}}',

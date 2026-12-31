@@ -5,6 +5,7 @@ import { PREFERENCE_KEYS } from 'nextbase/shared'
 import React, { useState } from 'react'
 
 import { ChevronIcon } from '../../icons/Chevron/index.js'
+import { useConfig } from '../../providers/Config/index.js'
 import { usePreferences } from '../../providers/Preferences/index.js'
 import { useNav } from '../Nav/context.js'
 import './index.css'
@@ -22,6 +23,7 @@ export const NavGroup: React.FC<Props> = ({ children, isOpen: isOpenFromProps, l
     typeof isOpenFromProps !== 'undefined' ? !isOpenFromProps : false,
   )
 
+  const { config } = useConfig()
   const { setPreference } = usePreferences()
   const { navOpen } = useNav()
 
@@ -63,7 +65,9 @@ export const NavGroup: React.FC<Props> = ({ children, isOpen: isOpenFromProps, l
           </div>
           <div className={`${baseClass}__label`}>{label}</div>
         </button>
-        {!collapsed && <div className={`${baseClass}__content`}>{children}</div>}
+        {(!collapsed || (config.admin.custom?.publishingWorkspace && !navOpen)) && (
+          <div className={`${baseClass}__content`}>{children}</div>
+        )}
       </div>
     )
   }
