@@ -47,10 +47,13 @@ describe('writeReleaseBundle', () => {
   it('should zip the SBOMs and SHA256SUMS under one top-level folder', async () => {
     const { zipPath } = await writeReleaseBundle({ files, outDir, version: VERSION })
 
-    const { stdout } = await execa('unzip', ['-Z1', zipPath])
+    const { stdout } = await execa(process.platform === 'win32' ? 'tar.exe' : 'unzip', [
+      process.platform === 'win32' ? '-tf' : '-Z1',
+      zipPath,
+    ])
 
     expect(zipPath).toBe(path.join(outDir, 'payload-sboms-4.0.0-beta.3.zip'))
-    expect(stdout.split('\n').sort()).toEqual([
+    expect(stdout.split(/\r?\n/).sort()).toEqual([
       'payload-sboms-4.0.0-beta.3/',
       'payload-sboms-4.0.0-beta.3/SHA256SUMS',
       'payload-sboms-4.0.0-beta.3/a.cdx.json',

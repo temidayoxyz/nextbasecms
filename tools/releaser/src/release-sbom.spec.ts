@@ -102,9 +102,12 @@ describe('runReleaseSbom', () => {
   it('should zip every SBOM and SHA256SUMS', async () => {
     await runReleaseSbom({ deps: makeDeps(), outDir })
 
-    const { stdout } = await execa('unzip', ['-Z1', path.join(outDir, `${BUNDLE}.zip`)])
+    const { stdout } = await execa(process.platform === 'win32' ? 'tar.exe' : 'unzip', [
+      process.platform === 'win32' ? '-tf' : '-Z1',
+      path.join(outDir, `${BUNDLE}.zip`),
+    ])
 
-    expect(stdout.split('\n').filter((entry) => !entry.endsWith('/'))).toHaveLength(5)
+    expect(stdout.split(/\r?\n/).filter((entry) => !entry.endsWith('/'))).toHaveLength(5)
   })
 
   it('should set the SPDX root supplier', async () => {

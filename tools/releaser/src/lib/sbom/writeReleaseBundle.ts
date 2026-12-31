@@ -34,7 +34,11 @@ export const writeReleaseBundle = async ({
 
   const zipFile = `${bundleName}.zip`
   // -X drops extra file attributes (owner ids, macOS metadata) the customer does not need.
-  await execa('zip', ['-q', '-r', '-X', zipFile, bundleName], { cwd: outDir })
+  if (process.platform === 'win32') {
+    await execa('tar.exe', ['-a', '-cf', zipFile, bundleName], { cwd: outDir })
+  } else {
+    await execa('zip', ['-q', '-r', '-X', zipFile, bundleName], { cwd: outDir })
+  }
 
   return { zipPath: path.join(outDir, zipFile) }
 }
