@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0087](#nb-0087) · Store checkout configuration |
-| 11 | Quality and security | [NB-0091](#nb-0091) · Vercel starter data protection |
+| 11 | Quality and security | [NB-0092](#nb-0092) · Store sample setup protection |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
 ## Recording work
@@ -936,3 +936,13 @@ Previous commit — 6ba3d0aabac8f11f4c558c485fb1c2ef1dccb1b1 chore: remove inher
 Aligned setup with the primary website after comparing seed modules and media. Removed destructive clears, the fixed author login and remote image downloads. UI and route require explicit development opt-in. The main SQLite build passed with four tracing warnings, including draft isolation and private user smoke checks. This standalone starter is outside the workspace install and lacks local TypeScript dependencies.
 
 Previous commit — c8662f8f08c61bdf43e73c328c0dcb7a3f83bac6 chore: connect sample homepages and footers to local routes
+
+## NB-0092
+
+2026-12-31 · Phase 11 · Store sample setup protection
+
+**chore: guard store setup and remove destructive sample resets**
+
+Added a development opt-in, role check and empty-data preflight. Server operations use the acting user and access checks. Removed clear operations and remote downloads. The sample customer receives a random password. Inspected setup for bypasses and existing files. Database integration, concurrent setup and failure recovery are still unverified.
+
+Previous commit — 75d8104a3450d58cce77a441b84ca00d14e2dcf6 chore: protect vercel sample setup and use bundled media

@@ -309,15 +309,9 @@ That's it! The Docker instance will help you get up and running quickly while al
 
 ### Seed
 
-To seed the database with a few pages, products, and orders you can click the 'seed database' link from the admin panel.
+Use an empty development database. Set `NEXTBASE_ENABLE_SEED=true`, restart the development server and sign in as an administrator. Use the setup widget once. It creates sample products, pages and orders. The sample customer has a random password. Create a separate customer to test signing in.
 
-The seed script will also create a demo user for demonstration purposes only:
-
-- Demo Customer
-  - Email: `customer@example.com`
-  - Password: `password`
-
-> NOTICE: seeding the database is destructive because it drops your current database to populate a fresh one from the seed template. Only run this command if you are starting a new project or can afford to lose your current data.
+Production and disabled requests return 404. Non-admin requests return 403. Existing store data or navigation returns 409 before setup writes. Avoid concurrent setup requests. If setup fails partway through, inspect the data before retrying with a fresh development database. Turn the flag off after setup.
 
 ## Production
 

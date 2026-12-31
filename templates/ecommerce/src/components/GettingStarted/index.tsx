@@ -6,17 +6,21 @@ import './index.css'
 const baseClass = 'getting-started'
 
 export const GettingStarted: React.FC = () => {
+  const allowSamples =
+    process.env.NODE_ENV !== 'production' && process.env.NEXTBASE_ENABLE_SEED === 'true'
   return (
     <section className={`card ${baseClass}`}>
       <h2 className={`${baseClass}__heading`}>Get started with your new store</h2>
       <ol className={`${baseClass}__instructions`}>
-        <li>
-          <SeedButton />
-          {' with a few products and pages to jump-start your new project, then '}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/">visit your website</a>
-          {' to see the results.'}
-        </li>
+        {allowSamples && (
+          <li>
+            <SeedButton />
+            {' with a few products and pages to jump-start your new project, then '}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/">visit your website</a>
+            {' to see the results.'}
+          </li>
+        )}
         <li>
           {'Head over to '}
           <a
