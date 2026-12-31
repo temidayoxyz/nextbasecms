@@ -19,6 +19,19 @@ node --import tsx scripts/check-nextbase-r2.mjs
 
 On 2026-12-31 all 166 cases across 30 files passed. The R2 emulator also preserved metadata and the exact slice of a pooled buffer, replaced the object and deleted it. These checks do not establish cloud credentials, network reachability, deployed bucket policies or live provider billing behavior.
 
+### Live object checks
+
+Copy [the settings template](../.env.live.example) to the ignored `.env.live` file. Use existing test buckets or containers that allow writing, reading and deleting objects under `nextbase-verification/`. Google credentials can come from Application Default Credentials. Keep key files outside the checkout. Vercel requires a public test store.
+
+Run the first command for a local settings check. Run the second only for authorized targets, keeping just the provider names to test.
+
+```sh
+node --env-file=.env.live --import tsx scripts/check-nextbase-live-storage.mjs
+node --env-file=.env.live --import tsx scripts/check-nextbase-live-storage.mjs --live s3 r2 azure gcs vercel
+```
+
+Each live check uploads a short text file at a random path, compares its bytes and attempts deletion even on a read failure. A failed run reports the path for cleanup. The R2 check uses the S3-compatible API. The local emulator separately exercises the Workers binding. A successful delete request does not guarantee immediate CDN eviction or removal of prior object versions.
+
 ## Windows baseline
 
 Run `pnpm exec vitest run --project unit packages/nextbase/src --maxWorkers=3` from the root after building dependencies. On 2026-12-30 with Node 25.2.1 and pnpm 11.28.6, 144 of 149 files passed. There were 1,899 passing tests and nine failures. A second run with JSON reporting reproduced the failed cases.

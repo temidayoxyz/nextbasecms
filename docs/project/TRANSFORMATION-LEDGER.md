@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0126](#nb-0126) · Local package resolution |
-| 11 | Quality and security | [NB-0127](#nb-0127) · Repository-wide identity guard |
+| 11 | Quality and security | [NB-0130](#nb-0130) · Live storage verification preflight |
 | 12 | Final polish | [NB-0129](#nb-0129) · Warning-free production rebuild |
 
 ## Recording work
@@ -1316,3 +1316,13 @@ Previous commit — 4517fbff1a6d0c90a457e9a10bf920e58ada7c39 chore: check tracke
 Removed redundant working-directory arguments and mutable path selection. No warnings were suppressed. Both incremental and cold builds generated 13 pages without warnings and passed the populated production checks. The compiled runtime passed relative and absolute config lookup, migration precedence and missing-file checks. Both telemetry suites passed all eight tests. The preview remained on port 3179.
 
 Previous commit — de5c4e0483bc433abd69c9294c64f88c91a872f7 chore: record production and provider verification after namespace migration
+
+## NB-0130
+
+2026-12-31 · Phase 11 · Live storage verification preflight
+
+**chore: add credential checks and scoped live storage verification**
+
+Added an ignored local settings file pattern, a blank template and opt-in provider checks for AWS S3, R2 over S3, Azure, Google Cloud Storage and public Vercel Blob. Tested the preflight with the environment and the empty template. All five destinations lack settings, so no live reads, writes or deletes ran. Existing local results do not establish remote access.
+
+Previous commit — 8f9f9af2bd86ecf72f318d5d4ddaac29efa58c7a chore: narrow filesystem tracing in config migration and telemetry lookups

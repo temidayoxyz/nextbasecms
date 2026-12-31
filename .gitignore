@@ -382,3 +382,6 @@ test/evals/eval-results/runs/
 # Shared upgrade sources and publish list generated during CLI builds
 /packages/create-nextbase-app/src/upgrade-shared/
 /packages/codemod/src/upgrade-shared/
+
+# Local provider credentials
+/.env.live
