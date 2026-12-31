@@ -18,6 +18,7 @@ import { useEffectEvent } from '../../hooks/useEffectEvent.js'
 import { useModalFocus } from '../../providers/ModalFocus/index.js'
 import { ThemeProvider } from '../../providers/Theme/index.js'
 import { isComposedDescendant } from '../../utilities/shadowDom.js'
+import { TABBABLE_SELECTOR } from '../../utilities/tabbableSelector.js'
 import './index.css'
 import { type PopupButtonRenderProps, PopupTrigger } from './PopupTrigger/index.js'
 import { createSubmenuScope, type SubmenuScope } from './SubmenuScope.js'
@@ -33,24 +34,6 @@ type PopupContextValue = {
 }
 
 const PopupContext = createContext<null | PopupContextValue>(null)
-
-/**
- * Selector for all elements the browser considers tabbable.
- */
-const TABBABLE_SELECTOR = [
-  'a[href]',
-  'button:not(:disabled)',
-  'input:not(:disabled):not([type="hidden"])',
-  'select:not(:disabled)',
-  'textarea:not(:disabled)',
-  '[tabindex]',
-  '[contenteditable]:not([contenteditable="false"])',
-  'audio[controls]',
-  'video[controls]',
-  'summary',
-]
-  .map((s) => `${s}:not([tabindex="-1"])`)
-  .join(', ')
 
 const MENU_ITEM_SELECTOR = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]'
 const POPUP_CONTENT_SELECTOR = `.${baseClass}__content, .${baseClass}__hidden-content`

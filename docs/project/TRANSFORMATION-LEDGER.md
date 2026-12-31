@@ -10,7 +10,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 1 | Identity and foundations | [NB-0008](#nb-0008) · Windows test baseline |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
-| 4 | Administration shell | [NB-0067](#nb-0067) · Enhanced contrast and group controls |
+| 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
 | 5 | Content management | [NB-0055](#nb-0055) · Scoped bulk operations |
 | 6 | WYSIWYG and editorial experience | [NB-0064](#nb-0064) · Scheduled editorial workflow |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
@@ -696,3 +696,13 @@ Previous commit — e711c9294df93afb91b3de77446fd1cacca1a829 fix(ui): keep dashb
 A computed-style check caught an enhanced-contrast override missed by the NB-0066 layout checks. The selected link previously used #171717 on #383838. It now uses #171717 on #e7e7e7 in dark enhanced mode. Moved disclosure indicators to the inline end with dedicated label space. Stylelint, shadow token checks, computed colors, indicator opacity, keyboard focus and responsive checks passed on localhost.
 
 Previous commit — 444ed5bfda3179965e1f789190c01c6c30db7dd2 feat(ui): distinguish navigation surfaces and emphasize the current destination
+
+## NB-0068
+
+2026-12-31 · Phase 4 · Mobile navigation focus
+
+**fix(ui): contain keyboard focus and dismiss mobile navigation with escape**
+
+The original 375px check failed to return focus after Escape. The mobile drawer now exposes a named dialog, moves focus inside and wraps Tab in both directions. Reused the popup tab selector and ignored nested portal events. Playwright passed initial mobile load and desktop resize, keyboard expansion, long labels, Shift+Tab, Tab and Escape focus return. Local video D:/Temp/nb-mobile-focus.webm. Screen reader and full popup suite remain unverified.
+
+Previous commit — fe744e73893c312b7ae4c90d8932aec75cdcc668 fix(ui): preserve selected link contrast and expose sidebar group indicators
