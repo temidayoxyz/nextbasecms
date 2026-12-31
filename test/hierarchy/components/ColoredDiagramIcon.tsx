@@ -1,6 +1,6 @@
-import type { CollectionIconProps } from 'payload'
+import type { CollectionIconProps } from 'nextbase'
 
-import { DiagramIcon } from '@payloadcms/ui'
+import { DiagramIcon } from '@nextbasecms/ui'
 import React from 'react'
 
 type ColoredDiagramIconProps = {

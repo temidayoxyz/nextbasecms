@@ -1,13 +1,13 @@
-import { handleAPIRoute } from '@payloadcms/tanstack-start/server'
+import { handleAPIRoute } from '@nextbasecms/tanstack-start/server'
 import { expect } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
 import { collectionSlug, customAPIRoute } from './shared.js'
 
 test.suite('TanStack Start endpoints', { config: './config.ts' }, () => {
-  test('should handle REST requests under a custom API route', async ({ payload }) => {
+  test('should handle REST requests under a custom API route', async ({ nextbase }) => {
     const response = await handleAPIRoute({
-      config: payload.config,
+      config: nextbase.config,
       request: new Request(`http://localhost${customAPIRoute}/${collectionSlug}`),
     })
 

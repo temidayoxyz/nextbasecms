@@ -3,7 +3,7 @@ import type {
   TextMatchTransformer,
   Transformer,
 } from '@lexical/markdown'
-import type { ClientBlock } from 'payload'
+import type { ClientBlock } from 'nextbase'
 
 import {
   $parseSerializedNode,

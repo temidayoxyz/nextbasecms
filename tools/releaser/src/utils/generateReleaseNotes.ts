@@ -168,7 +168,7 @@ export const generateReleaseNotes = async (args: Args = {}): Promise<ChangelogRe
 
   const yyyyMMdd = new Date().toISOString().split('T')[0]
   // Might need to swap out HEAD for the new proposed version
-  let changelog = `## [${proposedReleaseVersion}](https://github.com/payloadcms/payload/compare/${fromVersion}...${proposedReleaseVersion}) (${yyyyMMdd})\n\n\n`
+  let changelog = `## [${proposedReleaseVersion}](https://example.invalid/nextbase/compare/${fromVersion}...${proposedReleaseVersion}) (${yyyyMMdd})\n\n\n`
 
   for (const section of commitTypesForChangelog) {
     if (stringifiedSections[section]?.length) {
@@ -179,7 +179,7 @@ export const generateReleaseNotes = async (args: Args = {}): Promise<ChangelogRe
   // Add contributors after writing to file
   const releaseNotes = changelog + contributors
 
-  let releaseUrl = `https://github.com/payloadcms/payload/releases/new?tag=${proposedReleaseVersion}&title=${proposedReleaseVersion}&body=${encodeURIComponent(releaseNotes)}`
+  let releaseUrl = `https://example.invalid/nextbase/releases/new?tag=${proposedReleaseVersion}&title=${proposedReleaseVersion}&body=${encodeURIComponent(releaseNotes)}`
   if (tag !== 'latest') {
     releaseUrl += `&prerelease=1`
   }
@@ -265,7 +265,7 @@ async function fetchCommitAuthors(hashes: string[]): Promise<GitActor[]> {
       .map((hash, i) => `c${i}: object(expression: "${hash}") { ...Authors }`)
       .join('\n')
     const query = `query {
-      repository(owner: "payloadcms", name: "payload") { ${commitFields} }
+      repository(owner: "nextbasecms", name: "nextbase") { ${commitFields} }
     }
     fragment Authors on Commit {
       authors(first: ${AUTHORS_PER_COMMIT}) { pageInfo { hasNextPage } nodes { email name user { login } } }
@@ -345,12 +345,12 @@ function formatCommitForChangelog(commit: GitCommit, includeBreakingNotes = fals
   references.forEach((ref) => {
     if (ref.type === 'pull-request') {
       // /issues will redirect to /pulls if the issue is a PR
-      formatted += ` ([${ref.value}](https://github.com/payloadcms/payload/issues/${ref.value.replace('#', '')}))`
+      formatted += ` ([${ref.value}](https://example.invalid/nextbase/issues/${ref.value.replace('#', '')}))`
     }
 
     if (ref.type === 'hash') {
       const shortHash = ref.value.slice(0, 7)
-      formatted += ` ([${shortHash}](https://github.com/payloadcms/payload/commit/${shortHash}))`
+      formatted += ` ([${shortHash}](https://example.invalid/nextbase/commit/${shortHash}))`
     }
   })
 

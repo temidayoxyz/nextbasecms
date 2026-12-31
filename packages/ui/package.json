@@ -1,21 +1,7 @@
 {
-  "name": "@payloadcms/ui",
+  "name": "@nextbasecms/ui",
   "version": "4.0.0-beta.15",
-  "homepage": "https://payloadcms.com",
   "license": "MIT",
-  "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",
-  "maintainers": [
-    {
-      "name": "Payload",
-      "email": "info@payloadcms.com",
-      "url": "https://payloadcms.com"
-    }
-  ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/payloadcms/payload.git",
-    "directory": "packages/ui"
-  },
   "files": [
     "dist"
   ],
@@ -699,7 +685,7 @@
     "@faceless-ui/window-info": "3.0.1",
     "@floating-ui/dom": "1.7.6",
     "@monaco-editor/react": "4.7.0",
-    "@payloadcms/translations": "workspace:*",
+    "@nextbasecms/translations": "workspace:*",
     "@swc/helpers": ">=0.5.17",
     "date-fns": "4.4.0",
     "dequal": "2.0.3",
@@ -729,10 +715,10 @@
     "babel-plugin-react-compiler": "1.0.0",
     "esbuild": "0.27.1",
     "esbuild-sass-plugin": "3.3.1",
-    "payload": "workspace:*"
+    "nextbase": "workspace:*"
   },
   "peerDependencies": {
-    "payload": "workspace:*",
+    "nextbase": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

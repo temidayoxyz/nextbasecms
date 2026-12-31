@@ -1,8 +1,8 @@
 'use client'
 
-import type { PayloadClientReactComponent, SanitizedConfig } from 'payload'
+import type { NextbaseClientReactComponent, SanitizedConfig } from 'nextbase'
 
-import { useAuth, useRouteCache } from '@payloadcms/ui'
+import { useAuth, useRouteCache } from '@nextbasecms/ui'
 import React, { useState } from 'react'
 
 import { credentials } from '../../credentials.js'
@@ -29,7 +29,7 @@ const testUsers = [
   },
 ]
 
-export const BeforeLogin: PayloadClientReactComponent<
+export const BeforeLogin: NextbaseClientReactComponent<
   SanitizedConfig['admin']['components']['beforeLogin'][0]
 > = () => {
   const { setUser } = useAuth()

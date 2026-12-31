@@ -10,8 +10,8 @@ keywords: code, fields, config, configuration, documentation, Content Management
 The Code Field saves a string in the database, but provides the [Admin Panel](../admin/overview) with a code editor styled interface.
 
 <LightDarkImage
-  srcLight="https://payloadcms.com/images/docs/fields/code.png"
-  srcDark="https://payloadcms.com/images/docs/fields/code-dark.png"
+  srcLight="https://cms.example.invalid/images/docs/fields/code.png"
+  srcDark="https://cms.example.invalid/images/docs/fields/code-dark.png"
   alt="Shows a Code field in the Nextbase CMS Admin Panel"
   caption="This field is using the `monaco-react` editor syntax highlighting."
 />
@@ -19,7 +19,7 @@ The Code Field saves a string in the database, but provides the [Admin Panel](..
 To add a Code Field, set the `type` to `code` in your [Field Config](./overview):
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyBlocksField: Field = {
   // ...
@@ -48,7 +48,7 @@ export const MyBlocksField: Field = {
 | **`admin`**        | Admin-specific configuration. See below for [more detail](#admin-options).                                                                                                                                                                                                           |
 | **`custom`**       | Extension point for adding custom data (e.g. for plugins)                                                                                                                                                                                                                            |
 | **`jsonSchema`**   | Override field JSON Schema used for type generation and MCP validation                                                                                                                                                                                                               |
-| **`virtual`**      | Provide `true` to disable field in the database, or provide a string path to [link the field with a relationship](/docs/fields/overview#string-path-virtual-fields). See [Virtual Fields](https://payloadcms.com/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges) |
+| **`virtual`**      | Provide `true` to disable field in the database, or provide a string path to [link the field with a relationship](/docs/fields/overview#string-path-virtual-fields). See [Virtual Fields](https://cms.example.invalid/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges) |
 
 _\* An asterisk denotes that a property is required._
 
@@ -57,7 +57,7 @@ _\* An asterisk denotes that a property is required._
 To customize the appearance and behavior of the Code Field in the [Admin Panel](../admin/overview), you can use the `admin` option:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyCodeField: Field = {
   // ...
@@ -80,7 +80,7 @@ The Code Field inherits all of the default admin options from the base [Field Ad
 `collections/ExampleCollection.ts
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const ExampleCollection: CollectionConfig = {
   slug: 'example-collection',
@@ -105,8 +105,8 @@ export const ExampleCollection: CollectionConfig = {
 
 ```tsx
 import type React from 'react'
-import { CodeField } from '@payloadcms/ui'
-import type { CodeFieldServerProps } from 'payload'
+import { CodeField } from '@nextbasecms/ui'
+import type { CodeFieldServerProps } from 'nextbase'
 
 export const CustomCodeFieldServer: React.FC<CodeFieldServerProps> = ({
   clientField,
@@ -130,8 +130,8 @@ export const CustomCodeFieldServer: React.FC<CodeFieldServerProps> = ({
 ```tsx
 'use client'
 import React from 'react'
-import { CodeField } from '@payloadcms/ui'
-import type { CodeFieldClientProps } from 'payload'
+import { CodeField } from '@nextbasecms/ui'
+import type { CodeFieldClientProps } from 'nextbase'
 
 export const CustomCodeFieldClient: React.FC<CodeFieldClientProps> = (
   props,
@@ -146,8 +146,8 @@ export const CustomCodeFieldClient: React.FC<CodeFieldClientProps> = (
 
 ```tsx
 import React from 'react'
-import { FieldLabel } from '@payloadcms/ui'
-import type { CodeFieldLabelServerProps } from 'payload'
+import { FieldLabel } from '@nextbasecms/ui'
+import type { CodeFieldLabelServerProps } from 'nextbase'
 
 export const CustomCodeFieldLabelServer: React.FC<
   CodeFieldLabelServerProps
@@ -167,8 +167,8 @@ export const CustomCodeFieldLabelServer: React.FC<
 ```tsx
 'use client'
 import React from 'react'
-import { FieldLabel } from '@payloadcms/ui'
-import type { CodeFieldLabelClientProps } from 'payload'
+import { FieldLabel } from '@nextbasecms/ui'
+import type { CodeFieldLabelClientProps } from 'nextbase'
 
 export const CustomCodeFieldLabelClient: React.FC<
   CodeFieldLabelClientProps

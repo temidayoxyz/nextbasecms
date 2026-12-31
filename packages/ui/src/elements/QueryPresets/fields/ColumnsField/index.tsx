@@ -1,7 +1,7 @@
 'use client'
-import type { ClientField, Column, ColumnPreference, JSONFieldClientProps } from 'payload'
+import type { ClientField, Column, ColumnPreference, JSONFieldClientProps } from 'nextbase'
 
-import { fieldIsHiddenOrDisabled, fieldIsID, flattenTopLevelFields } from 'payload/shared'
+import { fieldIsHiddenOrDisabled, fieldIsID, flattenTopLevelFields } from 'nextbase/shared'
 import React, { useMemo } from 'react'
 
 import { FieldLabel } from '../../../../fields/FieldLabel/index.js'

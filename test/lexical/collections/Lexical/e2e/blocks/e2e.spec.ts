@@ -2,23 +2,23 @@ import type {
   SerializedBlockNode,
   SerializedInlineBlockNode,
   SerializedLinkNode,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 import type {
   SerializedEditorState,
   SerializedParagraphNode,
   SerializedTextNode,
-} from '@payloadcms/richtext-lexical/lexical'
+} from '@nextbasecms/richtext-lexical/lexical'
 import type { BrowserContext, Locator, Page, Route } from '@playwright/test'
 
 import { expect } from '@playwright/test'
 import { currentFramework, test } from '__helpers/e2e/playwright.js'
 import path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fromJSON } from 'seroval'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../../../__helpers/shared/sdk/index.js'
-import type { Config, LexicalField, Upload } from '../../../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../../../__helpers/shared/sdk/index.js'
+import type { Config, LexicalField, Upload } from '../../../../nextbase-types.js'
 
 import { assertNetworkRequests } from '../../../../../__helpers/e2e/assertNetworkRequests.js'
 import {
@@ -31,7 +31,7 @@ import { getSelectMenu } from '../../../../../__helpers/e2e/selectInput.js'
 import { AdminUrlUtil } from '../../../../../__helpers/shared/adminUrlUtil.js'
 import { assertToastErrors } from '../../../../../__helpers/shared/assertToastErrors.js'
 import { reInitializeDB } from '../../../../../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../../../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../../../../../__setup/e2e/initPage.js'
 import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../../../../../playwright.config.js'
 import {
@@ -47,14 +47,14 @@ const dirname = path.resolve(currentFolder, '../../../../')
 
 const formStateUrl =
   currentFramework === 'tanstack-start'
-    ? // TanStack Start dispatches Payload server functions through
+    ? // TanStack Start dispatches Nextbase server functions through
       // `createServerFn`'s `/_serverFn/<base64-fn-id>` RPC.
       '/_serverFn/'
     : '/admin/collections/lexical-fields'
 
 const { beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let page: Page
 let context: BrowserContext
 let serverURL: string
@@ -62,7 +62,7 @@ let serverURL: string
 describe('lexicalBlocks', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     context = await browser.newContext()
     ;({ page } = await initPage({ context, serverURL }))
@@ -380,7 +380,7 @@ describe('lexicalBlocks', () => {
     async function setupFilterOptionsTests() {
       const { richTextField } = await navigateToLexicalFields()
 
-      await payload.create({
+      await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'invalid',
@@ -427,7 +427,7 @@ describe('lexicalBlocks', () => {
         .first()
       const dependsOnBlockData = reloadedBlock.locator('#field-group__dependsOnBlockData').first()
 
-      await expect(page.locator('.payload-toast-container .payload-toast-item')).toBeHidden()
+      await expect(page.locator('.nextbase-toast-container .nextbase-toast-item')).toBeHidden()
 
       return {
         blockGroupTextField,
@@ -577,7 +577,7 @@ describe('lexicalBlocks', () => {
     async function setupValidationTests() {
       const { richTextField } = await navigateToLexicalFields()
 
-      await payload.create({
+      await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'invalid',
@@ -627,7 +627,7 @@ describe('lexicalBlocks', () => {
       const dependsOnBlockData = reloadedBlock
         .locator('input[name="group.textDependsOnBlockData"]')
         .first()
-      await expect(page.locator('.payload-toast-container .payload-toast-item')).toBeHidden()
+      await expect(page.locator('.nextbase-toast-container .nextbase-toast-item')).toBeHidden()
 
       return {
         blockGroupTextField,
@@ -652,7 +652,7 @@ describe('lexicalBlocks', () => {
         page,
       })
 
-      await expect(page.locator('.payload-toast-container .payload-toast-item')).toBeHidden()
+      await expect(page.locator('.nextbase-toast-container .nextbase-toast-item')).toBeHidden()
 
       await assertNetworkRequests(
         page,
@@ -679,7 +679,7 @@ describe('lexicalBlocks', () => {
         ],
         page,
       })
-      await expect(page.locator('.payload-toast-container .payload-toast-item')).toBeHidden()
+      await expect(page.locator('.nextbase-toast-container .nextbase-toast-item')).toBeHidden()
 
       await assertNetworkRequests(
         page,
@@ -703,7 +703,7 @@ describe('lexicalBlocks', () => {
         errors: ['Lexical With Blocks', 'Lexical With Blocks → Group → Text Depends On Block Data'],
         page,
       })
-      await expect(page.locator('.payload-toast-container .payload-toast-item')).toBeHidden()
+      await expect(page.locator('.nextbase-toast-container .nextbase-toast-item')).toBeHidden()
 
       await assertNetworkRequests(
         page,
@@ -782,7 +782,7 @@ describe('lexicalBlocks', () => {
       })
     })
     test('should be able to bold text using floating select toolbar', async () => {
-      // Reproduces https://github.com/payloadcms/payload/issues/4025
+      // Reproduces https://example.invalid/nextbase/issues/4025
       const { richTextField } = await navigateToLexicalFields()
 
       const lexicalBlock = richTextField.locator('.LexicalEditorTheme__block').nth(2) // third: "Block Node, with RichText Field, with Relationship Node"
@@ -846,7 +846,7 @@ describe('lexicalBlocks', () => {
     })
 
     test('should be able to select text, make it an external link and receive the updated link value', async () => {
-      // Reproduces https://github.com/payloadcms/payload/issues/4025
+      // Reproduces https://example.invalid/nextbase/issues/4025
       const { richTextField } = await navigateToLexicalFields()
 
       // Find span in contentEditable with text "Some text below relationship node"
@@ -880,8 +880,8 @@ describe('lexicalBlocks', () => {
       await expect(urlField).toBeVisible()
       await expect(urlField).toHaveValue('https://')
       await wait(1000)
-      await urlField.fill('https://www.payloadcms.com')
-      await expect(urlField).toHaveValue('https://www.payloadcms.com')
+      await urlField.fill('https://cms.example.invalid')
+      await expect(urlField).toHaveValue('https://cms.example.invalid')
       await drawerContent.locator('button').getByText('Save changes').click({ delay: 100 })
       await expect(drawerContent).toBeHidden()
 
@@ -891,13 +891,13 @@ describe('lexicalBlocks', () => {
 
       const linkInEditor = richTextField.locator('a.LexicalEditorTheme__link').first()
       await expect(linkInEditor).toBeVisible()
-      await expect(linkInEditor).toHaveAttribute('href', 'https://www.payloadcms.com')
+      await expect(linkInEditor).toHaveAttribute('href', 'https://cms.example.invalid')
 
       await saveDocAndAssert(page)
 
       // Check if it persists after saving
       await expect(linkInEditor).toBeVisible()
-      await expect(linkInEditor).toHaveAttribute('href', 'https://www.payloadcms.com')
+      await expect(linkInEditor).toHaveAttribute('href', 'https://cms.example.invalid')
 
       // Make sure it's being returned from the API as well
       await assertLexicalDoc({
@@ -907,7 +907,7 @@ describe('lexicalBlocks', () => {
               (lexicalWithBlocks.root.children[0] as SerializedParagraphNode)
                 .children[1] as SerializedLinkNode
             ).fields.url,
-          ).toBe('https://www.payloadcms.com')
+          ).toBe('https://cms.example.invalid')
         },
       })
     })
@@ -1102,8 +1102,8 @@ describe('lexicalBlocks', () => {
         await expect(uploadListDrawer).toBeVisible()
         await wait(300)
 
-        // find button which has a span with text "payload.jpg" and click it in playwright
-        const uploadButton = uploadListDrawer.locator('button').getByText('payload.jpg').first()
+        // find button which has a span with text "nextbase.jpg" and click it in playwright
+        const uploadButton = uploadListDrawer.locator('button').getByText('nextbase.jpg').first()
         await expect(uploadButton).toBeVisible()
         await wait(300)
         await uploadButton.click()
@@ -1114,7 +1114,7 @@ describe('lexicalBlocks', () => {
           newSubLexicalAndUploadBlock.locator(
             '.field-type.upload .upload-relationship-details__filename a',
           ),
-        ).toHaveText('payload.jpg')
+        ).toHaveText('nextbase.jpg')
       }).toPass({
         timeout: POLL_TOPASS_TIMEOUT,
       })
@@ -1129,7 +1129,7 @@ describe('lexicalBlocks', () => {
         newSubLexicalAndUploadBlock.locator(
           '.field-type.upload .upload-relationship-details__filename a',
         ),
-      ).toHaveText('payload.jpg')
+      ).toHaveText('nextbase.jpg')
       await expect(paragraphInSubEditor).toHaveText('Some subText')
       await wait(300)
 
@@ -1151,20 +1151,20 @@ describe('lexicalBlocks', () => {
         newSubLexicalAndUploadBlock.locator(
           '.field-type.upload .upload-relationship-details__filename a',
         ),
-      ).toHaveText('payload.jpg')
+      ).toHaveText('nextbase.jpg')
       await expect(paragraphInSubEditor).toHaveText('Some subText')
 
       // Check if the API result is populated correctly - Depth 0
       await assertLexicalDoc({
         fn: async ({ lexicalWithBlocks }) => {
           const uploadDoc: Upload = (
-            await payload.find({
+            await nextbase.find({
               collection: 'uploads',
               depth: 0,
               overrideAccess: true,
               where: {
                 filename: {
-                  equals: 'payload.jpg',
+                  equals: 'nextbase.jpg',
                 },
               },
             })
@@ -1188,13 +1188,13 @@ describe('lexicalBlocks', () => {
         depth: 1,
         fn: async ({ lexicalWithBlocks }) => {
           const uploadDoc: Upload = (
-            await payload.find({
+            await nextbase.find({
               collection: 'uploads',
               depth: 0,
               overrideAccess: true,
               where: {
                 filename: {
-                  equals: 'payload.jpg',
+                  equals: 'nextbase.jpg',
                 },
               },
             })
@@ -1216,7 +1216,7 @@ describe('lexicalBlocks', () => {
     })
 
     test('should allow changing values of two different radio button blocks independently', async () => {
-      // This test ensures that https://github.com/payloadcms/payload/issues/3911 does not happen again
+      // This test ensures that https://example.invalid/nextbase/issues/3911 does not happen again
 
       const { richTextField } = await navigateToLexicalFields()
       await wait(1000) // Wait for form state requests to be done, to reduce flakes
@@ -1270,7 +1270,7 @@ describe('lexicalBlocks', () => {
     })
 
     test('should not lose focus when writing in nested editor', async () => {
-      // https://github.com/payloadcms/payload/issues/4108
+      // https://example.invalid/nextbase/issues/4108
       // Steps:
       // 1. Focus parent editor
       // 2. Focus nested editor and write something
@@ -1361,7 +1361,7 @@ describe('lexicalBlocks', () => {
 
       await saveDocAndAssert(page, '#action-save', 'success', { disableDismissAllToasts: true })
 
-      await expect(page.locator('.payload-toast-container')).not.toContainText(
+      await expect(page.locator('.nextbase-toast-container')).not.toContainText(
         'Please correct invalid fields.',
       )
     }
@@ -1404,7 +1404,7 @@ describe('lexicalBlocks', () => {
       await expect(uploadBlock).toBeVisible()
 
       await expect(uploadBlock.locator('.LexicalEditorTheme__upload__filename')).toHaveText(
-        'payload.jpg',
+        'nextbase.jpg',
       )
     })
 
@@ -1436,7 +1436,7 @@ describe('lexicalBlocks', () => {
 
       await page.click('#action-save', { delay: 100 })
 
-      await expect(page.locator('.payload-toast-container')).toContainText(
+      await expect(page.locator('.nextbase-toast-container')).toContainText(
         'The following fields are invalid',
       )
       await wait(300)
@@ -1453,7 +1453,7 @@ describe('lexicalBlocks', () => {
       await expect(requiredTooltip).toBeInViewport() // toBeVisible() doesn't work for some reason
     })
 
-    // Reproduces https://github.com/payloadcms/payload/issues/6631
+    // Reproduces https://example.invalid/nextbase/issues/6631
     test('ensure tabs field within lexical block correctly loads and saves data', async () => {
       const { richTextField } = await navigateToLexicalFields()
 
@@ -1557,7 +1557,7 @@ describe('lexicalBlocks', () => {
     })
 
     test('should render block with nested blocks field using blockReferences without crashing', async () => {
-      // https://github.com/payloadcms/payload/issues/15509
+      // https://example.invalid/nextbase/issues/15509
       const url = new AdminUrlUtil(serverURL, lexicalNestedBlocksSlug)
 
       await page.goto(url.create)
@@ -1744,9 +1744,9 @@ describe('lexicalBlocks', () => {
       await inlineBlockDrawer.getByRole('button', { name: 'Add Avatar' }).click()
       await inlineBlockDrawer.getByRole('button', { name: 'Choose from existing' }).click()
       const uploadDrawer = page.locator('dialog[id^=list-drawer_2_]').first()
-      await uploadDrawer.getByText('payload.jpg').click()
+      await uploadDrawer.getByText('nextbase.jpg').click()
       await expect(inlineBlockDrawer.locator('.upload-relationship-details__filename')).toHaveText(
-        'payload.jpg',
+        'nextbase.jpg',
       )
       await saveDrawer()
       await saveDocAndAssert(page)
@@ -1759,13 +1759,13 @@ describe('lexicalBlocks', () => {
             .children[1] as SerializedInlineBlockNode
 
           const uploadDoc: Upload = (
-            await payload.find({
+            await nextbase.find({
               collection: 'uploads',
               depth: 0,
               overrideAccess: true,
               where: {
                 filename: {
-                  equals: 'payload.jpg',
+                  equals: 'nextbase.jpg',
                 },
               },
             })
@@ -1785,13 +1785,13 @@ describe('lexicalBlocks', () => {
             .children[1] as SerializedInlineBlockNode
 
           const uploadDoc: Upload = (
-            await payload.find({
+            await nextbase.find({
               collection: 'uploads',
               depth: 0,
               overrideAccess: true,
               where: {
                 filename: {
-                  equals: 'payload.jpg',
+                  equals: 'nextbase.jpg',
                 },
               },
             })
@@ -2058,7 +2058,7 @@ async function assertLexicalDoc({
 }) {
   await expect(async () => {
     const lexicalDoc: LexicalField = (
-      await payload.find({
+      await nextbase.find({
         collection: lexicalFieldsSlug,
         depth,
         overrideAccess: true,

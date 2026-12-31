@@ -1,8 +1,8 @@
 ---
 import astroLogo from '../assets/astro.svg'
 import background from '../assets/background.svg'
-import type { Post } from 'payload-app'
-import type { PaginatedDocs } from 'payload'
+import type { Post } from 'nextbase-app'
+import type { PaginatedDocs } from 'nextbase'
 
 interface Props {
   posts: PaginatedDocs<Post>
@@ -33,7 +33,7 @@ const { posts } = Astro.props
         </a>
       </section>
       <section id="posts">
-        <h2>Posts Data from Payload Local API</h2>
+        <h2>Posts Data from Nextbase Local API</h2>
         <ul id="posts-list">
           {
             posts.docs.map((post) => (

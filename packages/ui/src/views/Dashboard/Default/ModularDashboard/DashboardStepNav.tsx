@@ -1,5 +1,5 @@
 'use client'
-import type { ClientWidget } from 'payload'
+import type { ClientWidget } from 'nextbase'
 
 import { useEffect, useId, useRef } from 'react'
 

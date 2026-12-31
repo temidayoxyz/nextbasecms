@@ -1,25 +1,25 @@
-import type { I18n } from '@payloadcms/translations'
+import type { I18n } from '@nextbasecms/translations'
 import type {
   Column,
   PaginatedDocs,
   SanitizedCollectionConfig,
   SanitizedGlobalConfig,
   TypeWithVersion,
-} from 'payload'
+} from 'nextbase'
 
-import { hasDraftsEnabled } from 'payload/shared'
+import { hasDraftsEnabled } from 'nextbase/shared'
 import React from 'react'
 
 import type { CreatedAtCellProps } from './cells/CreatedAt/index.js'
 
-/* eslint-disable payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
+/* eslint-disable nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
 import {
   VersionsAutosaveCell as AutosaveCell,
   VersionsCreatedAtCell as CreatedAtCell,
   VersionsIDCell as IDCell,
   SortColumn,
 } from '../../exports/client/index.js'
-/* eslint-enable payload/no-imports-from-exports-dir */
+/* eslint-enable nextbase/no-imports-from-exports-dir */
 
 export const buildVersionColumns = ({
   collectionConfig,

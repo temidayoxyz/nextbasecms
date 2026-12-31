@@ -1,7 +1,7 @@
-import type { Column, ListViewSlots } from '@payloadcms/ui'
+import type { Column, ListViewSlots } from '@nextbasecms/ui'
 
-import { EntityType, formatAdminURL, mergeListSearchAndWhere } from '@payloadcms/ui/shared'
-import { headersWithCors, mergeHeaders } from '@payloadcms/next/utilities'
+import { EntityType, formatAdminURL, mergeListSearchAndWhere } from '@nextbasecms/ui/shared'
+import { headersWithCors, mergeHeaders } from '@nextbasecms/next/utilities'
 
 export type Args = {
   column: Column

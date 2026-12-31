@@ -4,14 +4,14 @@ import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import { goToListDoc } from '../__helpers/e2e/goToListDoc.js'
 import { scrollEntirePage } from '../__helpers/e2e/scrollEntirePage.js'
 import { attemptKeyboardReorder, moveRow } from '../__helpers/e2e/sort/moveRow.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { orderableSlug } from './collections/Orderable/index.js'
@@ -23,14 +23,14 @@ const dirname = path.dirname(filename)
 const { beforeAll, describe } = test
 let page: Page
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 let context: BrowserContext
 
 describe('Sort functionality', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     context = await browser.newContext()
     ;({ page } = await initPage({ context, serverURL }))
@@ -151,7 +151,7 @@ describe('Sort functionality', () => {
 
     // Navigate via the row's href + hard `page.goto` instead of a soft Next.js
     // navigation. Under `--prod`, the edit route compiles lazily on first hit and
-    // the soft navigation's URL only updates after the RSC payload arrives, which
+    // the soft navigation's URL only updates after the RSC nextbase arrives, which
     // can stall past the test timeout on a cold CI server.
     await goToListDoc({
       cellClass: '.cell-title',

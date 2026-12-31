@@ -1,4 +1,4 @@
-import type { Block, BlockSlug } from 'payload'
+import type { Block, BlockSlug } from 'nextbase'
 
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -104,7 +104,7 @@ export default buildConfigWithDefaults({
       locales: ['en', 'de'],
     },
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
   suite: 'mongodb-schema-build-cache',

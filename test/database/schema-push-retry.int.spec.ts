@@ -1,6 +1,6 @@
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { sqliteAdapter } from '@nextbasecms/db-sqlite'
 import { fileURLToPath } from 'node:url'
-import { BasePayload } from 'payload'
+import { BaseNextbase } from 'nextbase'
 import { expect } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
@@ -9,12 +9,12 @@ test.suite(
   'development schema push',
   { config: './config.ts', db: (db) => db === 'sqlite' },
   () => {
-    let payload: BasePayload
+    let nextbase: BaseNextbase
 
     test.beforeEach(async ({ config }) => {
       // Start without a schema push so the first connection sees the failure under test.
-      payload = new BasePayload()
-      await payload.init({
+      nextbase = new BaseNextbase()
+      await nextbase.init({
         config: {
           ...config,
           db: sqliteAdapter({
@@ -30,7 +30,7 @@ test.suite(
     })
 
     test.afterEach(async () => {
-      await payload?.destroy()
+      await nextbase?.destroy()
     })
 
     for (const [failure, expectedError] of [
@@ -41,7 +41,7 @@ test.suite(
       ['read-only database', { cause: { code: 'SQLITE_READONLY' } }],
     ] as const) {
       test(`retries after a failed push with ${failure}`, async () => {
-        const adapter = payload.db
+        const adapter = nextbase.db
         if (!adapter.connect) {
           throw new Error('Expected the SQLite adapter to support connect')
         }

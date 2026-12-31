@@ -3,9 +3,9 @@ import {
   getCollectionVirtualFieldNames,
   parseDocumentID,
   stripVirtualFields,
-  transformPointDataToPayload,
+  transformPointDataToNextbase,
   validateCollectionData,
-} from 'payload'
+} from 'nextbase'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineCollectionTool } from '../../../defineTool.js'
@@ -28,15 +28,15 @@ export const duplicateDocumentTool = defineCollectionTool({
   description: DEFAULT_DESCRIPTION,
   input: duplicateDocumentInputSchema,
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const payload = req.payload
-  const logger = getLogger({ payload })
+  const nextbase = req.nextbase
+  const logger = getLogger({ nextbase })
   const { id, data, depth, draft, fallbackLocale, locale, populate, select, selectedLocales } =
     input
 
   logger.info(`Duplicating document in collection: ${slug} with ID: ${id}`)
 
   try {
-    const virtualFieldNames = getCollectionVirtualFieldNames(payload.config, slug)
+    const virtualFieldNames = getCollectionVirtualFieldNames(nextbase.config, slug)
     const inputData = data ? stripVirtualFields(data, virtualFieldNames) : undefined
 
     if (inputData) {
@@ -48,10 +48,10 @@ export const duplicateDocumentTool = defineCollectionTool({
       })
     }
 
-    const parsedData = inputData ? transformPointDataToPayload(inputData) : undefined
+    const parsedData = inputData ? transformPointDataToNextbase(inputData) : undefined
 
-    const result = await payload.duplicate({
-      id: parseDocumentID({ id, collectionSlug: slug, payload }),
+    const result = await nextbase.duplicate({
+      id: parseDocumentID({ id, collectionSlug: slug, nextbase }),
       collection: slug,
       depth,
       draft,

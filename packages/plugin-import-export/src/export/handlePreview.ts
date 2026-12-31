@@ -1,7 +1,7 @@
-import type { PayloadRequest, Sort, Where } from 'payload'
+import type { NextbaseRequest, Sort, Where } from 'nextbase'
 
-import { addDataAndFileToRequest } from 'payload'
-import { getObjectDotNotation } from 'payload/shared'
+import { addDataAndFileToRequest } from 'nextbase'
+import { getObjectDotNotation } from 'nextbase/shared'
 
 import type { ExportBeforeHook, ExportDoc, ExportPreviewResponse } from '../types.js'
 
@@ -35,7 +35,7 @@ const applyExportBeforeHook = async ({
   format: 'csv' | 'json' | ({} & string)
   hook: ExportBeforeHook | undefined
   originalDocs: unknown[]
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<Record<string, unknown>[]> => {
   if (!hook || data.length === 0) {
     return data
@@ -51,7 +51,7 @@ const applyExportBeforeHook = async ({
   })
 }
 
-export const handlePreview = async (req: PayloadRequest): Promise<Response> => {
+export const handlePreview = async (req: NextbaseRequest): Promise<Response> => {
   await addDataAndFileToRequest(req)
 
   const {
@@ -87,7 +87,7 @@ export const handlePreview = async (req: PayloadRequest): Promise<Response> => {
     formData: formData ?? {},
   }) as ExportDoc
 
-  const targetCollection = req.payload.collections[collectionSlug]
+  const targetCollection = req.nextbase.collections[collectionSlug]
   if (!targetCollection) {
     return Response.json(
       { error: `Collection with slug ${collectionSlug} not found` },
@@ -113,7 +113,7 @@ export const handlePreview = async (req: PayloadRequest): Promise<Response> => {
   }
 
   // Count total docs matching export criteria
-  const countResult = await req.payload.count({
+  const countResult = await req.nextbase.count({
     collection: collectionSlug,
     overrideAccess: false,
     req,
@@ -148,8 +148,8 @@ export const handlePreview = async (req: PayloadRequest): Promise<Response> => {
 
   // Get locale codes for locale expansion when locale='all'
   const localeCodes =
-    locale === 'all' && req.payload.config.localization
-      ? req.payload.config.localization.localeCodes
+    locale === 'all' && req.nextbase.config.localization
+      ? req.nextbase.config.localization.localeCodes
       : undefined
 
   // Get disabled fields configuration
@@ -189,7 +189,7 @@ export const handlePreview = async (req: PayloadRequest): Promise<Response> => {
 
   // Fetch preview page with full previewLimit to maintain consistent pagination offsets
   // We'll trim the results afterwards if needed to respect export limit
-  const result = await req.payload.find({
+  const result = await req.nextbase.find({
     collection: collectionSlug,
     depth: 1,
     draft,

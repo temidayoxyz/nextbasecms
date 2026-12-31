@@ -1,4 +1,4 @@
-import type { Block } from 'payload'
+import type { Block } from 'nextbase'
 
 import { languages } from '../../../collections/Posts/shared.js'
 import { codeConverter } from './converter.js'

@@ -1,4 +1,4 @@
-import type { ArrayField, RelationshipField } from 'payload'
+import type { ArrayField, RelationshipField } from 'nextbase'
 
 import { defaults } from '../../defaults.js'
 

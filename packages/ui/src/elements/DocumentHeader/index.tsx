@@ -1,13 +1,13 @@
 import type {
-  PayloadRequest,
+  NextbaseRequest,
   SanitizedCollectionConfig,
   SanitizedGlobalConfig,
   SanitizedPermissions,
-} from 'payload'
+} from 'nextbase'
 
 import React from 'react'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
 import { DocumentHeaderRoot, Gutter, RenderTitle } from '../../exports/client/index.js'
 import { DocumentTabs } from './Tabs/index.js'
 import './index.css'
@@ -23,8 +23,8 @@ export const DocumentHeader: React.FC<{
   globalConfig?: SanitizedGlobalConfig
   hideTabs?: boolean
   permissions: SanitizedPermissions
-  req: PayloadRequest
-  user?: PayloadRequest['user']
+  req: NextbaseRequest
+  user?: NextbaseRequest['user']
 }> = (props) => {
   const { AfterHeader, collectionConfig, globalConfig, hideTabs, permissions, req, user } = props
 

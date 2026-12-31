@@ -1,6 +1,6 @@
-import type { WithServerSidePropsComponent } from 'payload'
+import type { WithServerSidePropsComponent } from 'nextbase'
 
-import { isReactServerComponentOrFunction } from 'payload/shared'
+import { isReactServerComponentOrFunction } from 'nextbase/shared'
 import React from 'react'
 
 export const WithServerSideProps: WithServerSidePropsComponent = ({

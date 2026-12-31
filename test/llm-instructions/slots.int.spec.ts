@@ -1,101 +1,101 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-import { renderDocumentSlots } from '@payloadcms/ui/views/Document/renderDocumentSlots'
-import { createPayloadRequest, getAccessResults } from 'payload'
-import { instructionsCollectionSlug } from 'payload/shared'
+import { renderDocumentSlots } from '@nextbasecms/ui/views/Document/renderDocumentSlots'
+import { createNextbaseRequest, getAccessResults } from 'nextbase'
+import { instructionsCollectionSlug } from 'nextbase/shared'
 import { expect, onTestFinished } from 'vitest'
 
-// eslint-disable-next-line payload/no-relative-monorepo-imports -- Rebuild access for this test's temporary config.
-import { getInstructionsCollection } from '../../packages/payload/src/llm-instructions/getInstructionsCollection.js'
-// eslint-disable-next-line payload/no-relative-monorepo-imports -- Exercise the internal permission lookup without adding a public export for tests.
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports -- Rebuild access for this test's temporary config.
+import { getInstructionsCollection } from '../../packages/nextbase/src/llm-instructions/getInstructionsCollection.js'
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports -- Exercise the internal permission lookup without adding a public export for tests.
 import { filterLLMInstructionsMenuItems } from '../../packages/ui/src/utilities/filterLLMInstructionsMenuItems.js'
-// eslint-disable-next-line payload/no-relative-monorepo-imports -- Exercise the internal slot builder without adding a public export for tests.
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports -- Exercise the internal slot builder without adding a public export for tests.
 import { renderListViewSlots } from '../../packages/ui/src/views/List/renderListViewSlots.js'
 import { test } from '../__helpers/int/vitest.js'
 import { devUser } from '../credentials.js'
 
 test.suite('LLM instructions menu slots', { config: './config.ts' }, () => {
   test('should omit empty list and global menus for users who cannot manage instructions', async ({
-    payload,
+    nextbase,
   }) => {
-    const viewer = await payload.create({
+    const viewer = await nextbase.create({
       collection: 'users',
-      data: { email: 'viewer@payloadcms.com', password: 'test' },
+      data: { email: 'viewer@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
-    const slots = await renderSlots({ payload, user: { ...viewer, collection: 'users' } })
+    const slots = await renderSlots({ nextbase, user: { ...viewer, collection: 'users' } })
 
     expect(slots.list.listMenuItems).toBeUndefined()
     expect(slots.document.EditMenuItems).toBeUndefined()
   })
 
   test('should include instruction menus for users who can manage the target', async ({
-    payload,
+    nextbase,
   }) => {
-    const { user } = await payload.login({ collection: 'users', data: devUser })
-    const slots = await renderSlots({ payload, user })
+    const { user } = await nextbase.login({ collection: 'users', data: devUser })
+    const slots = await renderSlots({ nextbase, user })
 
     expect(slots.list.listMenuItems).toHaveLength(1)
     expect(slots.document.EditMenuItems).toHaveLength(1)
   })
 
   test('should only include instruction menus for records matching conditional update access', async ({
-    payload,
+    nextbase,
   }) => {
-    const { user } = await payload.login({ collection: 'users', data: devUser })
-    const originalOptions = payload.config.llmInstructions
-    const collectionConfig = payload.collections[instructionsCollectionSlug].config
+    const { user } = await nextbase.login({ collection: 'users', data: devUser })
+    const originalOptions = nextbase.config.llmInstructions
+    const collectionConfig = nextbase.collections[instructionsCollectionSlug].config
     const originalUpdate = collectionConfig.access.update
 
     onTestFinished(() => {
-      payload.config.llmInstructions = originalOptions
+      nextbase.config.llmInstructions = originalOptions
       collectionConfig.access.update = originalUpdate
     })
-    payload.config.llmInstructions = {
+    nextbase.config.llmInstructions = {
       ...originalOptions,
       access: () => ({ id: { equals: 'collection-pages' } }),
     }
     collectionConfig.access.update = getInstructionsCollection({
-      config: payload.config,
+      config: nextbase.config,
     }).access!.update!
 
-    const slots = await renderSlots({ payload, user })
+    const slots = await renderSlots({ nextbase, user })
 
     expect(slots.list.listMenuItems).toHaveLength(1)
     expect(slots.document.EditMenuItems).toBeUndefined()
   })
 
   test('should preserve the request query when checking instruction menu access', async ({
-    payload,
+    nextbase,
   }) => {
-    const { user } = await payload.login({ collection: 'users', data: devUser })
-    const req = await createPayloadRequest({
-      payload,
+    const { user } = await nextbase.login({ collection: 'users', data: devUser })
+    const req = await createNextbaseRequest({
+      nextbase,
       req: { query: { depth: 1, limit: 10 } },
       user,
     })
     const menuItems = await filterLLMInstructionsMenuItems({
       collectionSlug: 'pages',
-      menuItems: ['@payloadcms/ui#LLMInstructionsMenuItem'],
+      menuItems: ['@nextbasecms/ui#LLMInstructionsMenuItem'],
       permissions: await getAccessResults({ req }),
       req,
     })
 
-    expect(menuItems).toEqual(['@payloadcms/ui#LLMInstructionsMenuItem'])
+    expect(menuItems).toEqual(['@nextbasecms/ui#LLMInstructionsMenuItem'])
     expect(req.query).toEqual({ depth: 1, limit: 10 })
   })
 
   test('should preserve custom menu items when the instructions item is denied', async ({
-    payload,
+    nextbase,
   }) => {
-    const viewer = await payload.create({
+    const viewer = await nextbase.create({
       collection: 'users',
-      data: { email: 'viewer@payloadcms.com', password: 'test' },
+      data: { email: 'viewer@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
     const slots = await renderSlots({
       hasCustomItem: true,
-      payload,
+      nextbase,
       user: { ...viewer, collection: 'users' },
     })
 
@@ -106,27 +106,27 @@ test.suite('LLM instructions menu slots', { config: './config.ts' }, () => {
 
 const renderSlots = async ({
   hasCustomItem = false,
-  payload,
+  nextbase,
   user,
 }: {
   hasCustomItem?: boolean
-  payload: Payload
-  user: Parameters<typeof createPayloadRequest>[0]['user']
+  nextbase: Nextbase
+  user: Parameters<typeof createNextbaseRequest>[0]['user']
 }) => {
-  const req = await createPayloadRequest({ payload, user })
+  const req = await createNextbaseRequest({ nextbase, user })
   const permissions = await getAccessResults({ req })
-  const collectionConfig = payload.collections.pages.config
-  const globalConfig = payload.config.globals.find(({ slug }) => slug === 'site-settings')!
+  const collectionConfig = nextbase.collections.pages.config
+  const globalConfig = nextbase.config.globals.find(({ slug }) => slug === 'site-settings')!
   const customItems = hasCustomItem ? ['test#MenuItem'] : []
   const locale = { code: 'en', label: 'English' }
-  const originalImportMap = payload.importMap
+  const originalImportMap = nextbase.importMap
 
   onTestFinished(() => {
-    payload.importMap = originalImportMap
+    nextbase.importMap = originalImportMap
   })
-  payload.importMap = {
+  nextbase.importMap = {
     ...originalImportMap,
-    '@payloadcms/ui#LLMInstructionsMenuItem': () => null,
+    '@nextbasecms/ui#LLMInstructionsMenuItem': () => null,
     'test#MenuItem': () => null,
   }
 
@@ -151,7 +151,7 @@ const renderSlots = async ({
           },
         },
       },
-      payload,
+      nextbase,
       req,
       serverProps: {
         collectionConfig,
@@ -161,7 +161,7 @@ const renderSlots = async ({
         listPreferences: {},
         listSearchableFields: collectionConfig.admin.listSearchableFields,
         locale,
-        payload,
+        nextbase,
         permissions,
         server: req.server!,
         user,

@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 type HookEvent = {
   context: Record<string, unknown>
@@ -33,15 +33,15 @@ export const isolationEvents: {
   userMarker: unknown
 }[] = []
 export const validationRuntimeIdentityEvents: {
-  payload: PayloadRequest['payload']
-  transactionID: PayloadRequest['transactionID']
+  nextbase: NextbaseRequest['nextbase']
+  transactionID: NextbaseRequest['transactionID']
 }[] = []
 export const graphqlValidationTransactionEvents: {
   marker: string
   source: 'collection' | 'global'
-  transactionID: PayloadRequest['transactionID']
+  transactionID: NextbaseRequest['transactionID']
 }[] = []
-const localePassRequests = new Set<PayloadRequest>()
+const localePassRequests = new Set<NextbaseRequest>()
 export const localePassEvents: {
   localeAtEnd?: string
   localeAtStart: string | undefined
@@ -74,7 +74,7 @@ export function recordGraphQLValidationTransaction({
   source,
 }: {
   data: Record<string, unknown>
-  req: PayloadRequest
+  req: NextbaseRequest
   source: 'collection' | 'global'
 }): void {
   const marker = data.transactionMarker
@@ -120,7 +120,7 @@ export function recordPermissionOperation({
   req,
 }: {
   operation: string
-  req: PayloadRequest
+  req: NextbaseRequest
 }): boolean {
   permissionOperationEvents.push({
     observedOperation: req.operation,
@@ -136,7 +136,7 @@ export async function recordAndMutateIsolationState({
   source,
 }: {
   data: unknown
-  req: PayloadRequest
+  req: NextbaseRequest
   source: 'collection' | 'global'
 }): Promise<void> {
   if (req.context.trackMutableIsolation !== true) {
@@ -156,7 +156,7 @@ export async function recordAndMutateIsolationState({
     userMarker: getIsolationMarker(req.user),
   })
   validationRuntimeIdentityEvents.push({
-    payload: req.payload,
+    nextbase: req.nextbase,
     transactionID: req.transactionID,
   })
 
@@ -174,7 +174,7 @@ export async function recordAndMutateIsolationState({
   }
 }
 
-export async function trackLocalePass({ req }: { req: PayloadRequest }): Promise<void> {
+export async function trackLocalePass({ req }: { req: NextbaseRequest }): Promise<void> {
   if (req.context.trackLocalePasses !== true) {
     return
   }

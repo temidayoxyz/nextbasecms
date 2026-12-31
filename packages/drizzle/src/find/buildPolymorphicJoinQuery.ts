@@ -1,11 +1,11 @@
 import type { SQL } from 'drizzle-orm'
 import type { LibSQLDatabase } from 'drizzle-orm/libsql'
 import type { SQLiteSelect } from 'drizzle-orm/sqlite-core'
-import type { FlattenedJoinField, Where } from 'payload'
+import type { FlattenedJoinField, Where } from 'nextbase'
 
 import { and, asc, count, desc, eq, getTableName, sql } from 'drizzle-orm'
-import { buildVersionCollectionFields, getFieldByPath } from 'payload'
-import { hasDraftsEnabled } from 'payload/shared'
+import { buildVersionCollectionFields, getFieldByPath } from 'nextbase'
+import { hasDraftsEnabled } from 'nextbase/shared'
 import toSnakeCase from 'to-snake-case'
 
 import type { BuildQueryJoinAliases } from '../queries/buildQuery.js'
@@ -88,7 +88,7 @@ export const buildPolymorphicJoinQuery = ({
   const columnName = `${path.replaceAll('.', '_')}${field.name}`
   const db = adapter.drizzle as LibSQLDatabase
   const collectionTables = collections.map((collection) => {
-    const target = adapter.payload.collections[collection]
+    const target = adapter.nextbase.collections[collection]
 
     if (!target) {
       throw new Error(`Unknown polymorphic join collection "${collection}"`)
@@ -114,7 +114,7 @@ export const buildPolymorphicJoinQuery = ({
     }
 
     const fields = shouldUseVersionTable
-      ? buildVersionCollectionFields(adapter.payload.config, target.config, true)
+      ? buildVersionCollectionFields(adapter.nextbase.config, target.config, true)
       : target.config.flattenedFields
     // Version rows nest configured fields under `version`, including relationship and upload fields.
     const relationshipFieldPath = shouldUseVersionTable ? `version.${field.on}` : field.on
@@ -260,7 +260,7 @@ export const buildPolymorphicJoinQuery = ({
     } = collectionTable
 
     const sortFieldAtPath = getFieldByPath({
-      fields: adapter.payload.collections[collection].config.flattenedFields,
+      fields: adapter.nextbase.collections[collection].config.flattenedFields,
       path: sortFieldPath,
     })
     const hasLocalizedSort = Boolean(sortFieldAtPath?.pathHasLocalized)
@@ -425,7 +425,7 @@ const getSortField = ({
   }
 
   const hasCreatedAt = collections.some((collection) =>
-    adapter.payload.collections[collection].config.fields.some(
+    adapter.nextbase.collections[collection].config.fields.some(
       (field) => field.type === 'date' && field.name === 'createdAt',
     ),
   )

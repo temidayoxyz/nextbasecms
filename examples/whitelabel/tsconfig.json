@@ -26,11 +26,11 @@
       "@/*": [
         "./src/*"
       ],
-      "@payload-config": [
-        "src/payload.config.ts"
+      "@nextbase-config": [
+        "src/nextbase.config.ts"
       ],
-      "@payload-types": [
-        "src/payload-types.ts"
+      "@nextbase-types": [
+        "src/nextbase-types.ts"
       ]
     },
     "target": "ES2022",

@@ -1,6 +1,6 @@
 'use client'
 
-import type { Header } from '@/payload-types'
+import type { Header } from '@/nextbase-types'
 
 import { CMSLink } from '@/components/Link'
 import { Button } from '@/components/ui/button'

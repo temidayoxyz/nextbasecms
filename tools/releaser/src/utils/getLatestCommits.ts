@@ -9,7 +9,7 @@ export async function getLatestCommits(
 ) {
   if (!config) {
     config = await loadChangelogConfig(process.cwd(), {
-      repo: 'payloadcms/payload',
+      repo: 'nextbasecms/nextbase',
     })
   }
   return parseCommits(await getGitDiff(fromVersion, toVersion), config)

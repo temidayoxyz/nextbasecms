@@ -1,8 +1,8 @@
 'use client'
-import type { ClientBlock, Labels } from 'payload'
+import type { ClientBlock, Labels } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { useCallback, useEffect, useState } from 'react'
 
 import { Drawer } from '../../../elements/Drawer/index.js'

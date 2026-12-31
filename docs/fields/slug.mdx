@@ -18,7 +18,7 @@ The Slug Field auto-generates its value from another field, such as a title or n
 To create a Slug Field, set the `type` to `slug` in your [Field Config](./overview):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const ExampleCollection: CollectionConfig = {
   // ...
@@ -66,7 +66,7 @@ This function receives the value of the `useAsSlug` field as `valueToSlugify` an
 For example, if you wanted to use the [`slugify`](https://www.npmjs.com/package/slugify) package, you could do something like this:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 import slugify from 'slugify'
 
 export const MyCollection: CollectionConfig = {
@@ -92,4 +92,4 @@ The following args are provided to the custom `slugify` function:
 | ---------------- | ---------------- | ------------------------------------------------ |
 | `valueToSlugify` | `string`         | The value of the field specified in `useAsSlug`. |
 | `data`           | `object`         | The full document data being saved.              |
-| `req`            | `PayloadRequest` | The Nextbase CMS request object.                      |
+| `req`            | `NextbaseRequest` | The Nextbase CMS request object.                      |

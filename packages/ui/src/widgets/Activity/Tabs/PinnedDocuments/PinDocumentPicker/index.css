@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .activity-widget__select-documents {
     height: auto;
     min-block-size: var(--spacer-4);

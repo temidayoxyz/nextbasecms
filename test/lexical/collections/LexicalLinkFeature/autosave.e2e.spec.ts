@@ -2,13 +2,13 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
 import { waitForFormReady } from '../../../__helpers/e2e/helpers.js'
 import { waitForAutoSaveToRunAndComplete } from '../../../__helpers/e2e/waitForAutoSaveToRunAndComplete.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
 import { lexicalLinkFeatureAutosaveSlug, lexicalLinkFeatureSlug } from '../../slugs.js'
@@ -17,7 +17,7 @@ import { openNestedUploadDrawer, openUploadListDrawer } from './utils.js'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.resolve(path.dirname(filename), '../../')
-const { serverURL } = await initPayloadE2ENoConfig({ dirname })
+const { serverURL } = await initNextbaseE2ENoConfig({ dirname })
 
 // This spec owns and cleans up its persisted documents without resetting shared suite data.
 test.describe('Lexical Link Feature Autosave', () => {
@@ -95,9 +95,9 @@ test.describe('Lexical Link Feature Autosave', () => {
         '_blank',
       )
 
-      await search.fill('payload')
-      await expect(uploadListDrawer.getByRole('status')).toContainText('payload')
-      await expect(uploadListDrawer.getByText('payload.jpg', { exact: true })).toBeVisible()
+      await search.fill('nextbase')
+      await expect(uploadListDrawer.getByRole('status')).toContainText('nextbase')
+      await expect(uploadListDrawer.getByText('nextbase.jpg', { exact: true })).toBeVisible()
       await search.focus()
 
       const originalSearch = await search.elementHandle()
@@ -107,11 +107,11 @@ test.describe('Lexical Link Feature Autosave', () => {
 
       await expect(uploadListDrawer).toBeVisible()
       await expect.poll(() => originalSearch!.evaluate((element) => element.isConnected)).toBe(true)
-      await expect(search).toHaveValue('payload')
+      await expect(search).toHaveValue('nextbase')
       await expect(search).toBeFocused()
-      await uploadListDrawer.getByText('payload.jpg', { exact: true }).click()
+      await uploadListDrawer.getByText('nextbase.jpg', { exact: true }).click()
       await expect(uploadListDrawer).toBeHidden()
-      await expect(page.locator('.upload-relationship-details__filename')).toHaveText('payload.jpg')
+      await expect(page.locator('.upload-relationship-details__filename')).toHaveText('nextbase.jpg')
     } finally {
       releaseAutosave()
       await page.unrouteAll({ behavior: 'wait' })
@@ -158,7 +158,7 @@ test.describe('Lexical Link Feature Autosave', () => {
       await expect(uploadDocumentDrawer).toBeVisible()
       await expect(uploadTextField).toBeFocused()
       await expect(assetLabelField).toHaveValue('Client asset')
-      await expect(selectedFilename).toHaveText(/payload.*\.jpg/)
+      await expect(selectedFilename).toHaveText(/nextbase.*\.jpg/)
 
       await uploadDocumentDrawer.getByRole('button', { name: 'Close' }).first().click()
       await expect(uploadDocumentDrawer).toBeHidden()
@@ -192,7 +192,7 @@ test.describe('Lexical Link Feature Autosave', () => {
         const data = await new Response(request.postData(), {
           headers: { 'content-type': request.headers()['content-type']! },
         }).formData()
-        const document = JSON.parse(data.get('_payload') as string)
+        const document = JSON.parse(data.get('_nextbase') as string)
 
         submittedFields = document.richText.root.children.find(
           (node: { type: string }) => node.type === 'upload',
@@ -217,7 +217,7 @@ test.describe('Lexical Link Feature Autosave', () => {
 
       const listDrawer = page.locator('dialog[id^=list-drawer_1_]').first()
 
-      await listDrawer.getByText('payload.jpg', { exact: true }).click()
+      await listDrawer.getByText('nextbase.jpg', { exact: true }).click()
       await expect(listDrawer).toBeHidden()
 
       const upload = page.locator('.LexicalEditorTheme__upload').first()

@@ -1,4 +1,4 @@
-import type { GroupField, RowField } from 'payload'
+import type { GroupField, RowField } from 'nextbase'
 
 import type { CurrenciesConfig } from '../types/index.js'
 

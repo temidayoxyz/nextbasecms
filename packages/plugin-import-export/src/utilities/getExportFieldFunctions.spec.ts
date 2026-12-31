@@ -1,4 +1,4 @@
-import type { FlattenedField, PayloadRequest } from 'payload'
+import type { FlattenedField, NextbaseRequest } from 'nextbase'
 
 import { describe, expect, it, vi } from 'vitest'
 
@@ -7,12 +7,12 @@ import { flattenObject } from './flattenObject.js'
 import { getExportFieldFunctions } from './getExportFieldFunctions.js'
 
 const mockReq = {
-  payload: {
+  nextbase: {
     logger: {
       error: vi.fn(),
     },
   },
-} as unknown as PayloadRequest
+} as unknown as NextbaseRequest
 
 describe('getExportFieldFunctions registration', () => {
   it('should not collide bare-key entries when two same-named fields with built-in handlers exist in different positions', () => {

@@ -1,8 +1,8 @@
-@layer payload-default, payload;
+@layer nextbase-default, nextbase;
 
 @import '../styles.css';
 
-@layer payload-default {
+@layer nextbase-default {
   :root {
     --font-body: var(--font-family-sans, var(--text-body-family)), sans-serif;
     --font-mono: var(--font-family-mono), 'SF Mono', Menlo, Consolas, Monaco, monospace;

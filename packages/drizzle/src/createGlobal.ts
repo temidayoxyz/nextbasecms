@@ -1,4 +1,4 @@
-import type { CreateGlobalArgs } from 'payload'
+import type { CreateGlobalArgs } from 'nextbase'
 
 import toSnakeCase from 'to-snake-case'
 
@@ -12,7 +12,7 @@ export async function createGlobal<T extends Record<string, unknown>>(
   this: DrizzleAdapter,
   { slug, data, req, returning }: CreateGlobalArgs,
 ): Promise<T> {
-  const globalConfig = this.payload.globals.config.find((config) => config.slug === slug)
+  const globalConfig = this.nextbase.globals.config.find((config) => config.slug === slug)
 
   const tableName = this.tableNameMap.get(toSnakeCase(globalConfig.slug))
 

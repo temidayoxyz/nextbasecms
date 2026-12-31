@@ -1,8 +1,8 @@
 'use client'
-import type { SanitizedCollectionConfig } from 'payload'
+import type { SanitizedCollectionConfig } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 

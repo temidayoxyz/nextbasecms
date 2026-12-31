@@ -1,8 +1,8 @@
 'use client'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
-import { formatAdminURL } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatAdminURL } from 'nextbase/shared'
 import React, { useCallback } from 'react'
 import { toast } from 'sonner'
 

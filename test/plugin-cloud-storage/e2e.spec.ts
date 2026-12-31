@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url'
 
 import { saveDocAndAssert } from '../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { mediaSlug } from './shared.js'
@@ -31,7 +31,7 @@ test.describe('Cloud Storage Plugin', () => {
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    const { serverURL } = await initPayloadE2ENoConfig({ dirname })
+    const { serverURL } = await initNextbaseE2ENoConfig({ dirname })
     mediaURL = new AdminUrlUtil(serverURL, mediaSlug)
     await createTestBucket()
 
@@ -94,7 +94,7 @@ test.describe('Cloud Storage Plugin', () => {
     await page.locator('.edit-upload__dialog').waitFor({ state: 'hidden', timeout: 10000 })
 
     await page.locator('#action-save').click()
-    await expect(page.locator('.payload-toast-container .toast-success')).toBeVisible({
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toBeVisible({
       timeout: 30000,
     })
     await expect.poll(() => updateRequestCount).toBeLessThanOrEqual(2)

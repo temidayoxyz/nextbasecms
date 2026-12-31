@@ -41,9 +41,9 @@ ruleTester.run('no-conflicting-lexical-markdown-imports', rule, {
     },
     // Unrelated named imports from the markdown package are allowed.
     { code: "import { $createCodeNode } from '@lexical/markdown'" },
-    // Text format transformers do not conflict with Payload-specific markdown nodes.
+    // Text format transformers do not conflict with Nextbase-specific markdown nodes.
     { code: "import { TEXT_FORMAT_TRANSFORMERS } from '@lexical/markdown'" },
-    // Type-only HEADING import is fine (PAYLOAD_HEADING references its type).
+    // Type-only HEADING import is fine (NEXTBASE_HEADING references its type).
     { code: "import { type HEADING } from '@lexical/markdown'" },
   ],
   invalid: [
@@ -52,7 +52,7 @@ ruleTester.run('no-conflicting-lexical-markdown-imports', rule, {
       errors: [{ messageId: 'replacedTransformer' }],
     },
     {
-      code: "import { LINK } from '@payloadcms/richtext-lexical/lexical/markdown'",
+      code: "import { LINK } from '@nextbasecms/richtext-lexical/lexical/markdown'",
       errors: [{ messageId: 'replacedTransformer' }],
     },
     {

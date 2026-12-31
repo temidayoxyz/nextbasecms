@@ -1,11 +1,11 @@
-import type { CollectionBeforeChangeHook } from 'payload'
+import type { CollectionBeforeChangeHook } from 'nextbase'
 
 import path from 'path'
-import { logoutOperation, refreshOperation, saveVersion } from 'payload'
+import { logoutOperation, refreshOperation, saveVersion } from 'nextbase'
 
 // Direct internal import intentionally exercises the upload write guard.
-// eslint-disable-next-line payload/no-relative-monorepo-imports
-import { uploadFiles } from '../../packages/payload/src/uploads/uploadFiles.js'
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
+import { uploadFiles } from '../../packages/nextbase/src/uploads/uploadFiles.js'
 import {
   validationUploadsDir,
   validationWriteTargetGlobalSlug,
@@ -21,7 +21,7 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
 
   switch (data.writeAttempt) {
     case 'create':
-      await req.payload.create({
+      await req.nextbase.create({
         collection: writeTargetsSlug,
         data: { title: 'must not be created' },
         disableTransaction: true,
@@ -30,7 +30,7 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
       break
 
     case 'delete':
-      await req.payload.delete({
+      await req.nextbase.delete({
         id: targetID!,
         collection: writeTargetsSlug,
         disableTransaction: true,
@@ -39,7 +39,7 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
       break
 
     case 'deleteMany':
-      await req.payload.delete({
+      await req.nextbase.delete({
         collection: writeTargetsSlug,
         disableTransaction: true,
         req,
@@ -52,7 +52,7 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
       break
 
     case 'forgotPassword':
-      await req.payload.forgotPassword({
+      await req.nextbase.forgotPassword({
         collection: 'users',
         data: { email: 'validation-write-guard-forgot-password@example.com' },
         req,
@@ -60,14 +60,14 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
       break
 
     case 'jobsHandleSchedules':
-      await req.payload.jobs.handleSchedules({
+      await req.nextbase.jobs.handleSchedules({
         allQueues: true,
         req,
       })
       break
 
     case 'jobsQueue':
-      await req.payload.jobs.queue({
+      await req.nextbase.jobs.queue({
         input: {},
         req,
         task: 'validationWriteGuardProbe',
@@ -75,7 +75,7 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
       break
 
     case 'login':
-      await req.payload.login({
+      await req.nextbase.login({
         collection: 'users',
         data: {
           email: 'validation-write-guard-login@example.com',
@@ -87,20 +87,20 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
 
     case 'logout':
       await logoutOperation({
-        collection: req.payload.collections['users']!,
+        collection: req.nextbase.collections['users']!,
         req,
       })
       break
 
     case 'refresh':
       await refreshOperation({
-        collection: req.payload.collections['users']!,
+        collection: req.nextbase.collections['users']!,
         req,
       })
       break
 
     case 'resetPassword':
-      await req.payload.resetPassword({
+      await req.nextbase.resetPassword({
         collection: 'users',
         data: { password: 'must-not-be-set', token: 'any-token' },
         overrideAccess: true,
@@ -109,7 +109,7 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
       break
 
     case 'restoreGlobalVersion':
-      await req.payload.restoreGlobalVersion({
+      await req.nextbase.restoreGlobalVersion({
         id: targetID!,
         slug: validationWriteTargetGlobalSlug,
         req,
@@ -117,7 +117,7 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
       break
 
     case 'restoreVersion':
-      await req.payload.restoreVersion({
+      await req.nextbase.restoreVersion({
         id: targetID!,
         collection: writeTargetsSlug,
         disableTransaction: true,
@@ -126,7 +126,7 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
       break
 
     case 'update':
-      await req.payload.update({
+      await req.nextbase.update({
         id: targetID!,
         collection: writeTargetsSlug,
         data: { title: 'must not be updated' },
@@ -136,7 +136,7 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
       break
 
     case 'updateGlobal':
-      await req.payload.updateGlobal({
+      await req.nextbase.updateGlobal({
         slug: validationWriteTargetGlobalSlug,
         data: {
           title: 'must not be updated',
@@ -146,7 +146,7 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
       break
 
     case 'updateMany':
-      await req.payload.update({
+      await req.nextbase.update({
         collection: writeTargetsSlug,
         data: {
           title: 'must not be updated',
@@ -165,7 +165,7 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
       const fileData = Buffer.from('must not be uploaded')
 
       await uploadFiles(
-        req.payload,
+        req.nextbase,
         [
           {
             buffer: fileData,
@@ -178,7 +178,7 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
     }
 
     case 'verifyEmail':
-      await req.payload.verifyEmail({
+      await req.nextbase.verifyEmail({
         collection: 'users',
         req,
         token: 'any-token',
@@ -188,13 +188,13 @@ export const runWriteAttempt: CollectionBeforeChangeHook = async ({ data, operat
     case 'version':
       await saveVersion({
         id: targetID,
-        collection: req.payload.collections[writeTargetsSlug]!.config,
+        collection: req.nextbase.collections[writeTargetsSlug]!.config,
         docWithLocales: {
           id: targetID,
           title: 'must not create a version',
         },
         operation: 'update',
-        payload: req.payload,
+        nextbase: req.nextbase,
         req,
       })
       break

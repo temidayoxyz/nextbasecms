@@ -1,5 +1,5 @@
-import type { SharpCollectionConfig } from '@payloadcms/transformer-sharp'
-import type { CollectionConfig } from 'payload'
+import type { SharpCollectionConfig } from '@nextbasecms/transformer-sharp'
+import type { CollectionConfig } from 'nextbase'
 
 import { uploadCollectionSlug } from '../slugs.js'
 
@@ -13,7 +13,7 @@ export const UploadCollection: CollectionConfig = {
   ],
   upload: {
     adminThumbnail: () =>
-      'https://raw.githubusercontent.com/payloadcms/website/refs/heads/main/public/images/universal-truth.jpg',
+      'https://raw.githubusercontent.com/nextbasecms/website/refs/heads/main/public/images/universal-truth.jpg',
   },
   versions: false,
 }

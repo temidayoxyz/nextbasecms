@@ -1,6 +1,6 @@
 'use client'
 
-import type { Column, User } from 'payload'
+import type { Column, User } from 'nextbase'
 
 import React, { useRef } from 'react'
 

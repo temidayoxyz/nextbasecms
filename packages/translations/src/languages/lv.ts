@@ -306,7 +306,7 @@ export const lvTranslations: DefaultTranslationsObject = {
     changesNotSaved: 'Jūsu izmaiņas nav saglabātas. Ja tagad pametīsiet, izmaiņas tiks zaudētas.',
     checked: 'Pārbaudīts',
     clear:
-      'Izpratiet oriģinālteksta nozīmi Payload kontekstā. Šeit ir saraksts ar Payload terminiem, kas ir ļoti specifiskas nozīmes:\n    - Kolekcija: Kolekcija ir dokumentu grupa, kuriem ir kopīga struktūra un mērķis. Kolekcijas tiek izmantotas saturu organizēšanai un pārvaldīšanai Payload.\n    - Lauks: Lauks ir konkrēts datu fragments dokumentā iekš kolekcijas. Lauki definē struktūru un dat',
+      'Izpratiet oriģinālteksta nozīmi Nextbase kontekstā. Šeit ir saraksts ar Nextbase terminiem, kas ir ļoti specifiskas nozīmes:\n    - Kolekcija: Kolekcija ir dokumentu grupa, kuriem ir kopīga struktūra un mērķis. Kolekcijas tiek izmantotas saturu organizēšanai un pārvaldīšanai Nextbase.\n    - Lauks: Lauks ir konkrēts datu fragments dokumentā iekš kolekcijas. Lauki definē struktūru un dat',
     clearAll: 'Notīrīt visu',
     clearSearch: 'Notīrīt meklēšanu',
     close: 'Aizvērt',
@@ -477,7 +477,7 @@ export const lvTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Ielīmēt zemāk',
     pasteField: 'Ielīmēt lauku',
     pasteRow: 'Ielīmēt rindu',
-    payloadSettings: 'Nextbase iestatījumi',
+    nextbaseSettings: 'Nextbase iestatījumi',
     permanentlyDelete: 'Pastāvīgi Dzēst',
     permanentlyDeletedCountSuccessfully: 'Veiksmīgi neatgriezeniski izdzēsts {{count}} {{label}}.',
     perPage: 'Lapas ieraksti: {{limit}}',

@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .skip-to-content {
     position: fixed;
     inset-block-start: var(--spacer-3);

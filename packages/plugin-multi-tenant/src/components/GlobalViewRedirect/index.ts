@@ -1,4 +1,4 @@
-import type { CollectionSlug, ServerProps, ViewTypes } from 'payload'
+import type { CollectionSlug, ServerProps, ViewTypes } from 'nextbase'
 
 import type { MultiTenantPluginConfig } from '../../types.js'
 
@@ -22,7 +22,7 @@ export const GlobalViewRedirect = async (args: Args) => {
   if (collectionSlug && args.globalSlugs?.includes(collectionSlug)) {
     if (!args.server) {
       throw new Error(
-        'GlobalViewRedirect requires `server` in ServerProps. Ensure your framework adapter (e.g. @payloadcms/next) populates ServerProps.server.',
+        'GlobalViewRedirect requires `server` in ServerProps. Ensure your framework adapter (e.g. @nextbasecms/next) populates ServerProps.server.',
       )
     }
     const headers = await args.server.getHeaders()
@@ -30,7 +30,7 @@ export const GlobalViewRedirect = async (args: Args) => {
       slug: collectionSlug,
       docID: args.docID,
       headers,
-      payload: args.payload,
+      nextbase: args.nextbase,
       server: args.server,
       tenantFieldName: args.tenantFieldName,
       tenantsArrayFieldName: args.tenantsArrayFieldName,

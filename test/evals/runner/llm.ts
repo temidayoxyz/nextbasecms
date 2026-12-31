@@ -20,7 +20,7 @@ export const llmRunner: CodegenRunner = {
       output: Output.object({ schema: ModifiedConfigSchema }),
       prompt: `Task: ${instruction}
 
-Starter payload.config.ts:
+Starter nextbase.config.ts:
 ${starterConfig}`,
     })
 

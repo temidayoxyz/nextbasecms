@@ -1,6 +1,6 @@
 'use client'
 
-import type { EditViewProps } from 'payload'
+import type { EditViewProps } from 'nextbase'
 
 import React from 'react'
 

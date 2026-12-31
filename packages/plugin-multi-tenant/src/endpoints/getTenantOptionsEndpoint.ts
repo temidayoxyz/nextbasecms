@@ -1,6 +1,6 @@
-import type { Endpoint, OptionObject } from 'payload'
+import type { Endpoint, OptionObject } from 'nextbase'
 
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 
 import type { MultiTenantPluginConfig } from '../types.js'
 
@@ -25,7 +25,7 @@ export const getTenantOptionsEndpoint = ({
   userHasAccessToAllTenants: Required<MultiTenantPluginConfig>['userHasAccessToAllTenants']
 }): Endpoint => ({
   handler: async (req) => {
-    const { payload, user } = req
+    const { nextbase, user } = req
 
     if (!user) {
       throw new APIError('Unauthorized', 401)
@@ -34,7 +34,7 @@ export const getTenantOptionsEndpoint = ({
     const hasAccessToAllTenants = userHasAccessToAllTenants(user)
     const tenantOptions = await getTenantOptions({
       hasAccessToAllTenants,
-      payload,
+      nextbase,
       tenantsArrayFieldName,
       tenantsArrayTenantFieldName,
       tenantsCollectionSlug,

@@ -1,4 +1,4 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
 import LinkImport from 'next/link.js'
 import { readFileSync } from 'node:fs'
@@ -111,7 +111,7 @@ async function buildCodegenHtml(entries: EvalEntry[]): Promise<Record<string, Re
           if (configPath) {
             try {
               starter = readFileSync(
-                path.join(fixturesDir, configPath, 'payload.config.ts'),
+                path.join(fixturesDir, configPath, 'nextbase.config.ts'),
                 'utf-8',
               )
             } catch {
@@ -133,7 +133,7 @@ export async function EvalDashboardView({ initPageResult }: AdminViewServerProps
   const entries = readEvalEntries()
   const runCount = new Set(entries.map((e) => runKeyOf(e.result))).size
   const codegenHtml = await buildCodegenHtml(entries)
-  const adminRoute = initPageResult.req.payload.config.routes.admin
+  const adminRoute = initPageResult.req.nextbase.config.routes.admin
 
   return (
     <div

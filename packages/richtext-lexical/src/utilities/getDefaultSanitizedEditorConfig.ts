@@ -1,11 +1,11 @@
-import type { SanitizedConfig } from 'payload'
+import type { SanitizedConfig } from 'nextbase'
 
 import { type SanitizedServerEditorConfig } from '../index.js'
 import { defaultEditorConfig } from '../lexical/config/server/default.js'
 import { sanitizeServerEditorConfig } from '../lexical/config/server/sanitize.js'
 
 const lexicalGlobal = globalThis as {
-  _payload_lexical_defaultSanitizedServerEditorConfig?: SanitizedServerEditorConfig
+  _nextbase_lexical_defaultSanitizedServerEditorConfig?: SanitizedServerEditorConfig
 } & typeof globalThis
 
 export const getDefaultSanitizedEditorConfig = ({
@@ -15,6 +15,6 @@ export const getDefaultSanitizedEditorConfig = ({
   config: SanitizedConfig
   parentIsLocalized: boolean
 }): SanitizedServerEditorConfig => {
-  return (lexicalGlobal._payload_lexical_defaultSanitizedServerEditorConfig ??=
+  return (lexicalGlobal._nextbase_lexical_defaultSanitizedServerEditorConfig ??=
     sanitizeServerEditorConfig(defaultEditorConfig, config, parentIsLocalized))
 }

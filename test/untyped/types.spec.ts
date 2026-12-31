@@ -1,34 +1,34 @@
-import type { UploadData } from '@payloadcms/richtext-lexical'
+import type { UploadData } from '@nextbasecms/richtext-lexical'
 import type {
   DataFromCollectionSlug,
   Job,
   JobTaskStatus,
   JsonObject,
-  Payload,
+  Nextbase,
   TypedCollection,
   TypeWithID,
-} from 'payload'
+} from 'nextbase'
 
 import { describe, expect, test } from 'tstyche'
 
-declare const payload: Payload
+declare const nextbase: Nextbase
 
-describe('Untyped Payload types', () => {
+describe('Untyped Nextbase types', () => {
   test('should use the generic upload document fallback for UploadData', () => {
     expect<Extract<UploadData['value'], object>>().type.toBe<JsonObject & TypeWithID>()
     expect<Extract<UploadData['value'], number | string>>().type.toBe<number | string>()
   })
 
   test('should expose managed and generic collection fallbacks', () => {
-    expect<TypedCollection['payload-jobs']['createdAt']>().type.toBe<string>()
-    expect<TypedCollection['payload-jobs']['taskStatus']>().type.toBe<JobTaskStatus>()
+    expect<TypedCollection['nextbase-jobs']['createdAt']>().type.toBe<string>()
+    expect<TypedCollection['nextbase-jobs']['taskStatus']>().type.toBe<JobTaskStatus>()
     expect<TypedCollection['custom-collection']['id']>().type.toBe<number | string>()
     expect<DataFromCollectionSlug<'custom-collection'>>().type.toBe<
       TypedCollection['custom-collection']
     >()
   })
 
-  test('should use the payload-jobs collection fallback for Job', () => {
+  test('should use the nextbase-jobs collection fallback for Job', () => {
     expect<Job['id']>().type.toBe<number | string>()
     expect<Job['input']>().type.toBe<object>()
     expect<Job['processingToken']>().type.toBe<null | string | undefined>()
@@ -42,7 +42,7 @@ describe('Untyped Payload types', () => {
 
   test('should preserve untyped collection operations', () => {
     expect(
-      payload.create({
+      nextbase.create({
         collection: 'custom-collection',
         data: {
           title: 'Example',

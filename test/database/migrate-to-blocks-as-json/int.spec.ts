@@ -1,11 +1,11 @@
-import type { PostgresAdapter } from '@payloadcms/db-postgres'
-import type { DrizzleAdapter } from '@payloadcms/drizzle'
+import type { PostgresAdapter } from '@nextbasecms/db-postgres'
+import type { DrizzleAdapter } from '@nextbasecms/drizzle'
 
 import { rmSync } from 'fs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
-import { getPayload } from 'payload'
+import { getNextbase } from 'nextbase'
 import { expect } from 'vitest'
 
 import { test } from '../../__helpers/int/vitest.js'
@@ -20,21 +20,21 @@ const tempConfigPath = path.resolve(dirname, 'GENERATED_after_migration.config.t
 test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
   test('should migrate to blocks as json', async () => {
     // seed initital data
-    const payload = await getPayload({ config })
+    const nextbase = await getNextbase({ config })
 
-    const adapter = payload.db as unknown as PostgresAdapter
+    const adapter = nextbase.db as unknown as PostgresAdapter
 
     rmSync(adapter.migrationDir, { force: true, recursive: true })
     rmSync(tempConfigPath, { force: true })
 
     // INITIAL MIGRATION
 
-    process.env.PAYLOAD_CONFIG_PATH = path.resolve(dirname, 'config.ts')
-    await adapter.createMigration({ payload })
+    process.env.NEXTBASE_CONFIG_PATH = path.resolve(dirname, 'config.ts')
+    await adapter.createMigration({ nextbase })
     await adapter.migrate()
 
     // SEED
-    const relatedItem = await payload.create({
+    const relatedItem = await nextbase.create({
       // @ts-expect-error not generated
       collection: 'relation',
       data: {
@@ -45,10 +45,10 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
     })
 
     // Seed many documents to test batching (250 documents to ensure multiple batches with default size of 100)
-    payload.logger.info('Seeding posts-batches collection with 250 documents...')
+    nextbase.logger.info('Seeding posts-batches collection with 250 documents...')
     const batchPosts: number[] = []
     for (let i = 0; i < 1000; i++) {
-      const batchPost = await payload.create({
+      const batchPost = await nextbase.create({
         // @ts-expect-error not generated
         collection: 'posts-batches',
         data: {
@@ -64,9 +64,9 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
       })
       batchPosts.push(batchPost.id)
     }
-    payload.logger.info('Finished seeding posts-batches collection')
+    nextbase.logger.info('Finished seeding posts-batches collection')
 
-    const post = await payload.create({
+    const post = await nextbase.create({
       collection: 'posts',
       data: {
         title: 'Post 1',
@@ -84,7 +84,7 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
       overrideAccess: true,
     })
 
-    const versionedPost = await payload.create({
+    const versionedPost = await nextbase.create({
       collection: 'posts-versioned',
       data: {
         title: 'Versioned Post 1',
@@ -102,7 +102,7 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
     })
 
     // create another version of post
-    await payload.update({
+    await nextbase.update({
       collection: 'posts-versioned',
       id: versionedPost.id,
       data: {
@@ -120,7 +120,7 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
     })
 
     // and more
-    await payload.update({
+    await nextbase.update({
       collection: 'posts-versioned',
       id: versionedPost.id,
       data: {
@@ -129,7 +129,7 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
       overrideAccess: true,
     })
 
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: 'global',
       data: {
         content: [
@@ -142,7 +142,7 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
       overrideAccess: true,
     })
 
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: 'global-versioned',
       data: {
         content: [
@@ -155,7 +155,7 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
       overrideAccess: true,
     })
 
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: 'global-versioned',
       data: {
         content: [
@@ -171,35 +171,35 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
     const currentConfig = readFileSync(path.resolve(dirname, 'config.ts'), 'utf-8')
     writeFileSync(tempConfigPath, currentConfig, 'utf-8')
 
-    process.env.PAYLOAD_CONFIG_PATH = tempConfigPath
+    process.env.NEXTBASE_CONFIG_PATH = tempConfigPath
 
     await adapter.createMigration({
-      payload,
-      file: '@payloadcms/db-postgres/blocks-as-json',
+      nextbase,
+      file: '@nextbasecms/db-postgres/blocks-as-json',
     })
 
-    process.env.PAYLOAD_DROP_DATABASE = 'false'
+    process.env.NEXTBASE_DROP_DATABASE = 'false'
 
     // verify config was updated
     {
       const { default: tempConfig } = await import('./GENERATED_after_migration.config.js')
-      const tempPayload = await getPayload({ config: tempConfig, key: '_temp' })
-      const tempDb = tempPayload.db as unknown as DrizzleAdapter
+      const tempNextbase = await getNextbase({ config: tempConfig, key: '_temp' })
+      const tempDb = tempNextbase.db as unknown as DrizzleAdapter
       expect(tempDb.blocksAsJSON).toBe(true)
-      await tempPayload.destroy()
+      await tempNextbase.destroy()
     }
 
-    await payload.destroy()
+    await nextbase.destroy()
 
-    const migratedPayload = await getPayload({
+    const migratedNextbase = await getNextbase({
       config: await import(tempConfigPath).then((mod) => mod.default),
       key: '_migrated',
     })
 
-    await migratedPayload.db.migrate()
+    await migratedNextbase.db.migrate()
 
     // verify data was migrated
-    const updatedPost = await migratedPayload.findByID({
+    const updatedPost = await migratedNextbase.findByID({
       collection: 'posts',
       id: post.id,
       depth: 0,
@@ -218,7 +218,7 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
       },
     ])
 
-    const updatedVersionedPost = await migratedPayload.findByID({
+    const updatedVersionedPost = await migratedNextbase.findByID({
       collection: 'posts-versioned',
       id: versionedPost.id,
       depth: 0,
@@ -226,7 +226,7 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
     })
 
     // Verify all batch posts were migrated
-    const { totalDocs: batchPostsTotal } = await migratedPayload.find({
+    const { totalDocs: batchPostsTotal } = await migratedNextbase.find({
       // @ts-expect-error not generated
       collection: 'posts-batches',
       overrideAccess: true,
@@ -235,7 +235,7 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
     expect(batchPostsTotal).toBe(1000)
 
     // Verify a sample batch post
-    const sampleBatchPost = await migratedPayload.findByID({
+    const sampleBatchPost = await migratedNextbase.findByID({
       // @ts-expect-error not generated
       collection: 'posts-batches',
       id: batchPosts[500], // Check middle post
@@ -263,7 +263,7 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
       },
     ])
 
-    const updatedVersions = await migratedPayload.findVersions({
+    const updatedVersions = await migratedNextbase.findVersions({
       collection: 'posts-versioned',
       limit: 0,
       sort: 'createdAt',
@@ -295,7 +295,7 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
       },
     ])
 
-    const updatedGlobal = await migratedPayload.findGlobal({
+    const updatedGlobal = await migratedNextbase.findGlobal({
       slug: 'global',
       depth: 0,
       overrideAccess: true,
@@ -310,7 +310,7 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
       },
     ])
 
-    const updatedVersionedGlobal = await migratedPayload.findGlobal({
+    const updatedVersionedGlobal = await migratedNextbase.findGlobal({
       slug: 'global-versioned',
       depth: 0,
       overrideAccess: true,
@@ -325,7 +325,7 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
       },
     ])
 
-    const updatedGlobalVersions = await migratedPayload.findGlobalVersions({
+    const updatedGlobalVersions = await migratedNextbase.findGlobalVersions({
       slug: 'global-versioned',
       limit: 0,
       sort: 'createdAt',
@@ -344,6 +344,6 @@ test.suite('migrateToBlocksAsJSON', { db: 'drizzle' }, () => {
       },
     ])
 
-    await migratedPayload.destroy()
+    await migratedNextbase.destroy()
   })
 })

@@ -10,7 +10,7 @@ export type { SerializedQuoteNode } from './schema.js'
 
 export const BlockquoteFeature = createServerFeature({
   feature: {
-    ClientFeature: '@payloadcms/richtext-lexical/client#BlockquoteFeatureClient',
+    ClientFeature: '@nextbasecms/richtext-lexical/client#BlockquoteFeatureClient',
     clientFeatureProps: null,
     i18n,
     markdownTransformers: [QUOTE],

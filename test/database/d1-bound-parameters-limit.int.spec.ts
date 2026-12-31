@@ -1,20 +1,20 @@
-import { createPayloadRequest } from 'payload'
+import { createNextbaseRequest } from 'nextbase'
 import { expect } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
 
 // D1 allows at most 100 bound parameters per query. One more document than that is enough to hit it
-// wherever Payload binds one parameter per ID or value.
+// wherever Nextbase binds one parameter per ID or value.
 const overLimit = 101
 
 test.suite(
   'database - d1 bound parameters limit',
   { config: './config.ts', db: (adapter) => adapter === 'd1' },
   () => {
-    test('should query `in` and `not_in` lists longer than the limit', async ({ payload }) => {
+    test('should query `in` and `not_in` lists longer than the limit', async ({ nextbase }) => {
       const docs = await Promise.all(
         Array.from({ length: overLimit }, (_, i) =>
-          payload.create({
+          nextbase.create({
             collection: 'simple',
             data: { text: `text-${i}` },
             overrideAccess: true,
@@ -23,7 +23,7 @@ test.suite(
       )
       const texts = docs.map((doc) => doc.text!)
 
-      const inResult = await payload.find({
+      const inResult = await nextbase.find({
         collection: 'simple',
         overrideAccess: true,
         pagination: false,
@@ -32,7 +32,7 @@ test.suite(
 
       expect(inResult.totalDocs).toBe(overLimit)
 
-      const notInResult = await payload.find({
+      const notInResult = await nextbase.find({
         collection: 'simple',
         overrideAccess: true,
         pagination: false,
@@ -43,18 +43,18 @@ test.suite(
     })
 
     test('should bulk update and delete documents while checking their locks', async ({
-      payload,
+      nextbase,
     }) => {
-      // `payload-locked-documents.document` relates to every collection, so the lock check binds each
+      // `nextbase-locked-documents.document` relates to every collection, so the lock check binds each
       // ID once per collection.
       const docs = await Promise.all(
         Array.from({ length: overLimit }, () =>
-          payload.create({ collection: 'simple', data: {}, overrideAccess: true }),
+          nextbase.create({ collection: 'simple', data: {}, overrideAccess: true }),
         ),
       )
       const ids = docs.map((doc) => doc.id)
 
-      const updated = await payload.update({
+      const updated = await nextbase.update({
         collection: 'simple',
         data: { text: 'updated' },
         overrideAccess: true,
@@ -65,7 +65,7 @@ test.suite(
       expect(updated.errors).toEqual([])
       expect(updated.docs).toHaveLength(overLimit)
 
-      const deleted = await payload.delete({
+      const deleted = await nextbase.delete({
         collection: 'simple',
         overrideAccess: true,
         overrideLock: false,
@@ -76,12 +76,12 @@ test.suite(
       expect(deleted.docs).toHaveLength(overLimit)
     })
 
-    test('should find and delete documents matched through a joined table', async ({ payload }) => {
-      // Querying a localized field joins the locales table, so Payload first selects the matching
+    test('should find and delete documents matched through a joined table', async ({ nextbase }) => {
+      // Querying a localized field joins the locales table, so Nextbase first selects the matching
       // IDs and then fetches or deletes the documents by those IDs.
       await Promise.all(
         Array.from({ length: overLimit }, () =>
-          payload.create({
+          nextbase.create({
             collection: 'simple-localized',
             data: { text: 'joined' },
             locale: 'en',
@@ -90,7 +90,7 @@ test.suite(
         ),
       )
 
-      const found = await payload.find({
+      const found = await nextbase.find({
         collection: 'simple-localized',
         locale: 'en',
         overrideAccess: true,
@@ -100,13 +100,13 @@ test.suite(
 
       expect(found.totalDocs).toBe(overLimit)
 
-      await payload.db.deleteMany({
+      await nextbase.db.deleteMany({
         collection: 'simple-localized',
-        req: await createPayloadRequest({ locale: 'en', payload }),
+        req: await createNextbaseRequest({ locale: 'en', nextbase }),
         where: { text: { equals: 'joined' } },
       })
 
-      const { totalDocs } = await payload.count({
+      const { totalDocs } = await nextbase.count({
         collection: 'simple-localized',
         overrideAccess: true,
       })

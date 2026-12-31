@@ -1,4 +1,4 @@
-import type { CollectionConfig, Field } from 'payload'
+import type { CollectionConfig, Field } from 'nextbase'
 
 import type { SanitizedStripePluginConfig } from '../types.js'
 
@@ -45,7 +45,7 @@ export const getFields = ({ collection, pluginConfig, syncConfig }: Args): Field
     type: 'ui',
     admin: {
       components: {
-        Field: '@payloadcms/plugin-stripe/client#LinkToDoc',
+        Field: '@nextbasecms/plugin-stripe/client#LinkToDoc',
       },
       custom: {
         isTestKey: pluginConfig.isTestKey,

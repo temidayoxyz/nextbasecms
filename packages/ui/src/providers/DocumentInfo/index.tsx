@@ -1,7 +1,7 @@
 'use client'
-import type { DocumentPreferences, User } from 'payload'
+import type { DocumentPreferences, User } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -73,7 +73,7 @@ const DocumentInfo: React.FC<
 
   // Check if the locked-documents collection exists in the config
   const hasLockedDocumentsCollection = collections.some(
-    (collection) => collection.slug === 'payload-locked-documents',
+    (collection) => collection.slug === 'nextbase-locked-documents',
   )
 
   const abortControllerRef = useRef(new AbortController())
@@ -174,7 +174,7 @@ const DocumentInfo: React.FC<
         const isGlobal = slug === globalSlug
 
         const request = await requests.get(
-          formatAdminURL({ apiRoute: api, path: '/payload-locked-documents' }),
+          formatAdminURL({ apiRoute: api, path: '/nextbase-locked-documents' }),
           {
             credentials: 'include',
             params: isGlobal
@@ -195,7 +195,7 @@ const DocumentInfo: React.FC<
           await requests.delete(
             formatAdminURL({
               apiRoute: api,
-              path: `/payload-locked-documents/${lockID}`,
+              path: `/nextbase-locked-documents/${lockID}`,
             }),
             {
               credentials: 'include',
@@ -226,7 +226,7 @@ const DocumentInfo: React.FC<
 
         // Check if the document is already locked
         const request = await requests.get(
-          formatAdminURL({ apiRoute: api, path: '/payload-locked-documents' }),
+          formatAdminURL({ apiRoute: api, path: '/nextbase-locked-documents' }),
           {
             credentials: 'include',
             params: isGlobal
@@ -254,7 +254,7 @@ const DocumentInfo: React.FC<
           await requests.patch(
             formatAdminURL({
               apiRoute: api,
-              path: `/payload-locked-documents/${lockID}`,
+              path: `/nextbase-locked-documents/${lockID}`,
             }),
             {
               body: JSON.stringify({

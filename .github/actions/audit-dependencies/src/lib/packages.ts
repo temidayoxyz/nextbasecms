@@ -10,8 +10,8 @@ import { resolveCatalogSpec } from './catalog'
  * in their graph affects the consumer's dev environment, not shipped product.
  */
 export const DEV_TOOLING_DENYLIST: readonly string[] = [
-  '@payloadcms/eslint-config',
-  '@payloadcms/eslint-plugin',
+  '@nextbasecms/eslint-config',
+  '@nextbasecms/eslint-plugin',
 ]
 
 /** Top-level workspace directories that contain package.json manifests we may need to look up. */

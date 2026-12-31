@@ -1,6 +1,6 @@
-import { searchPlugin } from '@payloadcms/plugin-search'
-import { s3Storage } from '@payloadcms/storage-s3'
-import { buildConfig } from 'payload'
+import { searchPlugin } from '@nextbasecms/plugin-search'
+import { s3Storage } from '@nextbasecms/storage-s3'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   collections: [],

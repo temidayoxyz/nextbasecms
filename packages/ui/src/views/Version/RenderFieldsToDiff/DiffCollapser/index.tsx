@@ -1,7 +1,7 @@
 'use client'
-import type { ClientField } from 'payload'
+import type { ClientField } from 'nextbase'
 
-import { fieldIsArrayType, fieldIsBlockType } from 'payload/shared'
+import { fieldIsArrayType, fieldIsBlockType } from 'nextbase/shared'
 import React, { useId, useState } from 'react'
 
 import { FieldDiffLabel } from '../../../../elements/FieldDiffLabel/index.js'

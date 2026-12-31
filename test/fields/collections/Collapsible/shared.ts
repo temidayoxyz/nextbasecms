@@ -1,6 +1,6 @@
-import type { RequiredDataFromCollection } from 'payload/types'
+import type { RequiredDataFromCollection } from 'nextbase/types'
 
-import type { CollapsibleField } from '../../payload-types.js'
+import type { CollapsibleField } from '../../nextbase-types.js'
 
 export const collapsibleDoc: RequiredDataFromCollection<CollapsibleField> = {
   text: 'Seeded collapsible doc',

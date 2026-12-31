@@ -1,6 +1,6 @@
-import type { Document, ImageSize, PayloadRequest, TransformVariantResult } from 'payload'
+import type { Document, ImageSize, NextbaseRequest, TransformVariantResult } from 'nextbase'
 
-import { createFileSource } from 'payload/internal'
+import { createFileSource } from 'nextbase/internal'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 
@@ -82,12 +82,12 @@ const makeVariant = ({
     options: undefined,
     originalSource: source,
     // Only the collection's `focalPoint` setting, which is all that Sharp reads from the request.
-    // The cast is needed because a full `PayloadRequest` needs a running Payload instance.
+    // The cast is needed because a full `NextbaseRequest` needs a running Nextbase instance.
     req: {
-      payload: {
+      nextbase: {
         collections: { media: { config: { upload: { focalPoint: collectionFocalPoint } } } },
       },
-    } as unknown as PayloadRequest,
+    } as unknown as NextbaseRequest,
     signal: new AbortController().signal,
     source,
     variantName: 'thumb',

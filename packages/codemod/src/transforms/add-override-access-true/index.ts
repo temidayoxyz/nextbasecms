@@ -38,11 +38,11 @@ const JOBS_LOCAL_API_OPERATIONS = new Set(['cancel', 'cancelByID', 'queue', 'run
 
 /**
  * Adds an explicit `overrideAccess: true` to Local API calls that omit it,
- * preserving the Payload 3 default of skipping access control now that
- * Payload 4 changes the default to `false`.
+ * preserving the Nextbase 3 default of skipping access control now that
+ * Nextbase 4 changes the default to `false`.
  *
- * Only matches calls on a receiver named `payload` — `payload.find(...)`,
- * `req.payload.find(...)`, and their `payload.jobs.*` equivalents. Internal
+ * Only matches calls on a receiver named `nextbase` — `nextbase.find(...)`,
+ * `req.nextbase.find(...)`, and their `nextbase.jobs.*` equivalents. Internal
  * operations such as `findOperation(...)` are deliberately never matched: a
  * missing value means `false` there, so inserting `true` would disable access
  * control on every REST and GraphQL request.
@@ -74,9 +74,9 @@ export const addOverrideAccessTrue: Transform = {
 
         const receiver = callee.getExpression()
         const isLocalAPICall =
-          LOCAL_API_OPERATIONS.has(callee.getName()) && isPayloadReceiver({ receiver })
+          LOCAL_API_OPERATIONS.has(callee.getName()) && isNextbaseReceiver({ receiver })
         const isJobsLocalAPICall =
-          JOBS_LOCAL_API_OPERATIONS.has(callee.getName()) && isPayloadJobsReceiver({ receiver })
+          JOBS_LOCAL_API_OPERATIONS.has(callee.getName()) && isNextbaseJobsReceiver({ receiver })
 
         if (!isLocalAPICall && !isJobsLocalAPICall) {
           return
@@ -124,7 +124,7 @@ export const addOverrideAccessTrue: Transform = {
     return { filesChanged: [...filesChanged] }
   },
   description:
-    'Add an explicit `overrideAccess: true` to Local API calls that omit it. Payload 4 changes the default to `false`; `true` preserves the Payload 3 default of skipping access control. Review each inserted value and switch to `false` wherever the operation acts on behalf of a user.',
+    'Add an explicit `overrideAccess: true` to Local API calls that omit it. Nextbase 4 changes the default to `false`; `true` preserves the Nextbase 3 default of skipping access control. Review each inserted value and switch to `false` wherever the operation acts on behalf of a user.',
 }
 
 type Insertion = {
@@ -215,27 +215,27 @@ const planInsertion = ({ object }: { object: ObjectLiteralExpression }): Inserti
 }
 
 /**
- * True when the receiver of a call is a Payload instance, recognised
- * syntactically as an identifier named `payload` or any property access ending
- * in `.payload`.
+ * True when the receiver of a call is a Nextbase instance, recognised
+ * syntactically as an identifier named `nextbase` or any property access ending
+ * in `.nextbase`.
  */
-const isPayloadReceiver = ({ receiver }: { receiver: Node }): boolean => {
+const isNextbaseReceiver = ({ receiver }: { receiver: Node }): boolean => {
   if (Node.isIdentifier(receiver)) {
-    return receiver.getText() === 'payload'
+    return receiver.getText() === 'nextbase'
   }
 
   if (Node.isPropertyAccessExpression(receiver)) {
-    return receiver.getName() === 'payload'
+    return receiver.getName() === 'nextbase'
   }
 
   return false
 }
 
-/** True for `payload.jobs` and property-access chains ending in `.payload.jobs`. */
-const isPayloadJobsReceiver = ({ receiver }: { receiver: Node }): boolean => {
+/** True for `nextbase.jobs` and property-access chains ending in `.nextbase.jobs`. */
+const isNextbaseJobsReceiver = ({ receiver }: { receiver: Node }): boolean => {
   if (!Node.isPropertyAccessExpression(receiver) || receiver.getName() !== 'jobs') {
     return false
   }
 
-  return isPayloadReceiver({ receiver: receiver.getExpression() })
+  return isNextbaseReceiver({ receiver: receiver.getExpression() })
 }

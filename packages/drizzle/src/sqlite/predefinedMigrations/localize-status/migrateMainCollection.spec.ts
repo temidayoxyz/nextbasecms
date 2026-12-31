@@ -1,5 +1,5 @@
 import type { Client } from '@libsql/client'
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { createClient } from '@libsql/client'
 import { sql } from 'drizzle-orm'
@@ -11,7 +11,7 @@ import { migrateMainCollectionStatus } from './migrateMainCollection.js'
 const client: Client = createClient({ url: 'file::memory:' })
 const db = drizzle(client)
 
-const payload = { logger: { info: vi.fn() } } as unknown as Payload
+const nextbase = { logger: { info: vi.fn() } } as unknown as Nextbase
 
 // IDs a user can choose for a collection with a custom text `id` field
 const injectedIDs = {
@@ -64,7 +64,7 @@ describe('migrateMainCollectionStatus (SQLite)', () => {
       collectionSlug: 'posts',
       db,
       locales: ['en'],
-      payload,
+      nextbase,
       versionsTable: '_posts_v',
     })
 

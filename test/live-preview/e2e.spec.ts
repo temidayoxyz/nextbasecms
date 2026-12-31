@@ -2,11 +2,11 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import {
   saveDocAndAssert,
@@ -27,7 +27,7 @@ import { runAxeScan } from '../__helpers/e2e/runAxeScan.js'
 import { waitForAutoSaveToRunAndComplete } from '../__helpers/e2e/waitForAutoSaveToRunAndComplete.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { devUser } from '../credentials.js'
@@ -67,13 +67,13 @@ describe('Live Preview', () => {
   let ssrPagesURLUtil: AdminUrlUtil
   let ssrAutosavePagesURLUtil: AdminUrlUtil
   let customLivePreviewURLUtil: AdminUrlUtil
-  let payload: PayloadTestSDK<Config>
+  let nextbase: NextbaseTestSDK<Config>
   let user: any
   let context: any
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     pagesURLUtil = new AdminUrlUtil(serverURL, pagesSlug)
     postsURLUtil = new AdminUrlUtil(serverURL, postsSlug)
@@ -84,7 +84,7 @@ describe('Live Preview', () => {
     context = await browser.newContext()
     ;({ page } = await initPage({ context, serverURL }))
 
-    user = await payload
+    user = await nextbase
       .login({
         collection: 'users',
         data: {
@@ -110,9 +110,9 @@ describe('Live Preview', () => {
     await ensureCompilationIsDone({ page, serverURL })
   })
 
-  test('should not load Payload admin assets on the TanStack frontend', async () => {
+  test('should not load Nextbase admin assets on the TanStack frontend', async () => {
     // eslint-disable-next-line playwright/no-skipped-test -- this route belongs to the TanStack-only fixture
-    test.skip(process.env.PAYLOAD_FRAMEWORK !== 'tanstack-start')
+    test.skip(process.env.NEXTBASE_FRAMEWORK !== 'tanstack-start')
 
     await page.goto(`${serverURL}/live-preview/`)
 
@@ -256,7 +256,7 @@ describe('Live Preview', () => {
   test('saves live preview state to preferences and loads it on next visit', async () => {
     await deletePreferences({
       key: `collection-${pagesSlug}`,
-      payload,
+      nextbase,
       user,
     })
 
@@ -293,7 +293,7 @@ describe('Live Preview', () => {
 
     await deletePreferences({
       key: `collection-${openByDefaultSlug}`,
-      payload,
+      nextbase,
       user,
     })
 
@@ -323,7 +323,7 @@ describe('Live Preview', () => {
   test('collection — defers iframe render until toggled and keeps it mounted after toggling off', async () => {
     await deletePreferences({
       key: `collection-${pagesSlug}`,
-      payload,
+      nextbase,
       user,
     })
 
@@ -410,14 +410,14 @@ describe('Live Preview', () => {
 
     test.afterEach(async () => {
       for (const id of documentIDs) {
-        await payload.delete({ id, collection: forbiddenURLSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: forbiddenURLSlug, overrideAccess: true })
       }
       documentIDs.length = 0
     })
 
     test('should omit preview controls for unsupported URLs', async () => {
       const urlUtil = new AdminUrlUtil(serverURL, forbiddenURLSlug)
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: forbiddenURLSlug,
         data: {},
         overrideAccess: true,
@@ -596,7 +596,7 @@ describe('Live Preview', () => {
   test('collection csr — retains live preview connection after iframe src has changed', async () => {
     const initialTitle = 'This is a test'
 
-    const testDoc = await payload.create({
+    const testDoc = await nextbase.create({
       collection: pagesSlug,
       data: {
         slug: 'csr-test',
@@ -739,7 +739,7 @@ describe('Live Preview', () => {
   test('collection ssr — retains live preview connection after iframe src has changed', async () => {
     const initialTitle = 'This is a test'
 
-    const testDoc = await payload.create({
+    const testDoc = await nextbase.create({
       collection: ssrAutosavePagesSlug,
       data: {
         slug: 'ssr-test',

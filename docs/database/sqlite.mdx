@@ -6,14 +6,14 @@ desc: Nextbase CMS supports SQLite through an officially supported Drizzle Datab
 keywords: SQLite, documentation, typescript, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-To use Nextbase CMS with SQLite, install the package `@payloadcms/db-sqlite`. It leverages Drizzle ORM and `libSQL` to interact with a SQLite database that you provide.
+To use Nextbase CMS with SQLite, install the package `@nextbasecms/db-sqlite`. It leverages Drizzle ORM and `libSQL` to interact with a SQLite database that you provide.
 
 It automatically manages changes to your database for you in development mode, and exposes a full suite of migration controls for you to leverage in order to keep other database environments in sync with your schema. DDL transformations are automatically generated.
 
 To configure Nextbase CMS to use SQLite, pass the `sqliteAdapter` to your Nextbase CMS Config as follows:
 
 ```ts
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { sqliteAdapter } from '@nextbasecms/db-sqlite'
 
 export default buildConfig({
   // Your config goes here
@@ -53,7 +53,7 @@ Continue to pass `req` to nested Nextbase CMS operations to preserve request con
 | `versionsSuffix`           | A string appended to the end of table names for storing versions. Defaults to '\_v'.                                                                                                                   |
 | `beforeSchemaInit`         | Drizzle schema hook. Runs before the schema is built. [More Details](#beforeschemainit)                                                                                                                |
 | `afterSchemaInit`          | Drizzle schema hook. Runs after the schema is built. [More Details](#afterschemainit)                                                                                                                  |
-| `generateSchemaOutputFile` | Override generated schema from `payload generate:db-schema` file path. Defaults to `{CWD}/src/payload-generated.schema.ts`                                                                             |
+| `generateSchemaOutputFile` | Override generated schema from `nextbase generate:db-schema` file path. Defaults to `{CWD}/src/nextbase-generated.schema.ts`                                                                             |
 | `autoIncrement`            | Pass `true` to enable SQLite [AUTOINCREMENT](https://www.sqlite.org/autoinc.html) for primary keys to ensure the same ID cannot be reused from deleted rows                                            |
 | `allowIDOnCreate`          | Set to `true` to use the `id` passed in data on the create API operations without using a custom ID field.                                                                                             |
 | `blocksAsJSON`             | Store blocks as a JSON column instead of using the relational structure which can improve performance with a large amount of blocks                                                                    |
@@ -67,21 +67,21 @@ After Nextbase CMS is initialized, this adapter will expose the full power of Dr
 To ensure type-safety, you need to generate Drizzle schema first with:
 
 ```sh
-npx payload generate:db-schema
+npx nextbase generate:db-schema
 ```
 
 Then, you can access Drizzle as follows:
 
 ```ts
 // Import table from the generated file
-import { posts } from './payload-generated-schema'
+import { posts } from './nextbase-generated-schema'
 // To avoid installing Drizzle, you can import everything that drizzle has from our re-export path.
-import { eq, sql, and } from '@payloadcms/db-sqlite/drizzle'
+import { eq, sql, and } from '@nextbasecms/db-sqlite/drizzle'
 
 // Drizzle's Querying API: https://orm.drizzle.team/docs/rqb
-const posts = await payload.db.drizzle.query.posts.findMany()
+const posts = await nextbase.db.drizzle.query.posts.findMany()
 // Drizzle's Select API https://orm.drizzle.team/docs/select
-const result = await payload.db.drizzle
+const result = await nextbase.db.drizzle
   .select()
   .from(posts)
   .where(
@@ -91,10 +91,10 @@ const result = await payload.db.drizzle
 
 ## Tables and relations
 
-In addition to exposing Drizzle directly, all of the tables and Drizzle relations are exposed for you via the `payload.db` property as well.
+In addition to exposing Drizzle directly, all of the tables and Drizzle relations are exposed for you via the `nextbase.db` property as well.
 
-- Tables - `payload.db.tables`
-- Relations - `payload.db.relations`
+- Tables - `nextbase.db.tables`
+- Relations - `nextbase.db.relations`
 
 ## Prototyping in development mode
 
@@ -127,8 +127,8 @@ For more information about migrations, [click here](./migrations#when-to-run-mig
 Runs before the schema is built. You can use this hook to extend your database structure with tables that won't be managed by Nextbase CMS.
 
 ```ts
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
-import { integer, sqliteTable } from '@payloadcms/db-sqlite/drizzle/sqlite-core'
+import { sqliteAdapter } from '@nextbasecms/db-sqlite'
+import { integer, sqliteTable } from '@nextbasecms/db-sqlite/drizzle/sqlite-core'
 
 sqliteAdapter({
   beforeSchemaInit: [
@@ -182,7 +182,7 @@ export const countries = sqliteTable(
 You can import them into your config and append to the schema with the `beforeSchemaInit` hook like this:
 
 ```ts
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { sqliteAdapter } from '@nextbasecms/db-sqlite'
 import { users, countries } from '../drizzle/schema'
 
 sqliteAdapter({
@@ -210,9 +210,9 @@ To extend a table, Nextbase CMS exposes `extendTable` utility to the args. You c
 The following example adds the `extra_integer_column` column and a composite index on `country` and `city` columns.
 
 ```ts
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
-import { index, integer } from '@payloadcms/db-sqlite/drizzle/sqlite-core'
-import { buildConfig } from 'payload'
+import { sqliteAdapter } from '@nextbasecms/db-sqlite'
+import { index, integer } from '@nextbasecms/db-sqlite/drizzle/sqlite-core'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   collections: [
@@ -254,11 +254,11 @@ export default buildConfig({
 
 ### Note for generated schema:
 
-Columns and tables, added in schema hooks won't be added to the generated via `payload generate:db-schema` Drizzle schema.
+Columns and tables, added in schema hooks won't be added to the generated via `nextbase generate:db-schema` Drizzle schema.
 If you want them to be there, you either have to edit this file manually or mutate the internal Nextbase CMS "raw" SQL schema in the `beforeSchemaInit`:
 
 ```ts
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { sqliteAdapter } from '@nextbasecms/db-sqlite'
 
 sqliteAdapter({
   beforeSchemaInit: [
@@ -304,10 +304,10 @@ sqliteAdapter({
 
 We also provide a separate adapter to connect to [Cloudflare D1](https://developers.cloudflare.com/d1/), which is a serverless SQLite database.
 
-To use it, install the package `@payloadcms/db-d1-sqlite` and configure it as follows:
+To use it, install the package `@nextbasecms/db-d1-sqlite` and configure it as follows:
 
 ```ts
-import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
+import { sqliteD1Adapter } from '@nextbasecms/db-d1-sqlite'
 
 export default buildConfig({
   // Your config goes here
@@ -325,7 +325,7 @@ export default buildConfig({
 
 It inherits the options from the SQLite adapter above with the exception of the connection options in favour of the `binding`.
 
-You can see our [Cloudflare D1 template](https://github.com/payloadcms/payload/tree/main/templates/with-cloudflare-d1) for a full example of how to set this up with Next.js, or the [TanStack Start Cloudflare template](https://github.com/payloadcms/payload/tree/main/templates/with-cloudflare-d1-tanstack) for TanStack Start. See [Deploying to Cloudflare Workers](../production/deployment#cloudflare-workers) for how development and migrations work on Workers.
+You can see our [Cloudflare D1 template](/templates/with-cloudflare-d1) for a full example of how to set this up with Next.js, or the [TanStack Start Cloudflare template](/templates/with-cloudflare-d1-tanstack) for TanStack Start. See [Deploying to Cloudflare Workers](../production/deployment#cloudflare-workers) for how development and migrations work on Workers.
 
 ### D1 Read Replicas
 
@@ -339,7 +339,7 @@ You must also enable it on your D1 database in the Cloudflare dashboard. Read mo
 </Banner>
 
 ```ts
-import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
+import { sqliteD1Adapter } from '@nextbasecms/db-d1-sqlite'
 
 export default buildConfig({
   collections: [],
@@ -358,7 +358,7 @@ You can then verify that they're being used by checking the logs in your Cloudfl
 You can enable Write-Ahead Logging (WAL) mode for improved performance and concurrency by passing the `wal` option to the SQLite adapter.
 
 ```ts title="Example SQLite Adapter with WAL"
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { sqliteAdapter } from '@nextbasecms/db-sqlite'
 export default buildConfig({
   // Your config goes here
   collections: [

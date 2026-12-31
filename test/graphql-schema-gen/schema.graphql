@@ -13,14 +13,14 @@ type Query {
   docAccessUser(id: String!): usersDocAccess
   meUser: usersMe
   initializedUser: Boolean
-  PayloadLockedDocument(id: String!, draft: Boolean, trash: Boolean): PayloadLockedDocument
-  PayloadLockedDocuments(draft: Boolean, where: PayloadLockedDocument_where, limit: Int, page: Int, pagination: Boolean, sort: String, trash: Boolean): PayloadLockedDocuments
-  countPayloadLockedDocuments(draft: Boolean, trash: Boolean, where: PayloadLockedDocument_where): countPayloadLockedDocuments
-  docAccessPayloadLockedDocument(id: String!): payload_locked_documentsDocAccess
-  PayloadPreference(id: String!, draft: Boolean, trash: Boolean): PayloadPreference
-  PayloadPreferences(draft: Boolean, where: PayloadPreference_where, limit: Int, page: Int, pagination: Boolean, sort: String, trash: Boolean): PayloadPreferences
-  countPayloadPreferences(draft: Boolean, trash: Boolean, where: PayloadPreference_where): countPayloadPreferences
-  docAccessPayloadPreference(id: String!): payload_preferencesDocAccess
+  NextbaseLockedDocument(id: String!, draft: Boolean, trash: Boolean): NextbaseLockedDocument
+  NextbaseLockedDocuments(draft: Boolean, where: NextbaseLockedDocument_where, limit: Int, page: Int, pagination: Boolean, sort: String, trash: Boolean): NextbaseLockedDocuments
+  countNextbaseLockedDocuments(draft: Boolean, trash: Boolean, where: NextbaseLockedDocument_where): countNextbaseLockedDocuments
+  docAccessNextbaseLockedDocument(id: String!): nextbase_locked_documentsDocAccess
+  NextbasePreference(id: String!, draft: Boolean, trash: Boolean): NextbasePreference
+  NextbasePreferences(draft: Boolean, where: NextbasePreference_where, limit: Int, page: Int, pagination: Boolean, sort: String, trash: Boolean): NextbasePreferences
+  countNextbasePreferences(draft: Boolean, trash: Boolean, where: NextbasePreference_where): countNextbasePreferences
+  docAccessNextbasePreference(id: String!): nextbase_preferencesDocAccess
   Access: Access
 }
 
@@ -1474,41 +1474,41 @@ type usersMe {
   user: User
 }
 
-type PayloadLockedDocument {
+type NextbaseLockedDocument {
   id: String!
-  document: PayloadLockedDocument_Document_Relationship
+  document: NextbaseLockedDocument_Document_Relationship
   globalSlug: String
-  user: PayloadLockedDocument_User_Relationship!
+  user: NextbaseLockedDocument_User_Relationship!
   updatedAt: DateTime
   createdAt: DateTime
 }
 
-type PayloadLockedDocument_Document_Relationship {
-  relationTo: PayloadLockedDocument_Document_RelationTo
-  value: PayloadLockedDocument_Document
+type NextbaseLockedDocument_Document_Relationship {
+  relationTo: NextbaseLockedDocument_Document_RelationTo
+  value: NextbaseLockedDocument_Document
 }
 
-enum PayloadLockedDocument_Document_RelationTo {
+enum NextbaseLockedDocument_Document_RelationTo {
   collection1
   collection2
   users
 }
 
-union PayloadLockedDocument_Document = Collection1 | Collection2 | User
+union NextbaseLockedDocument_Document = Collection1 | Collection2 | User
 
-type PayloadLockedDocument_User_Relationship {
-  relationTo: PayloadLockedDocument_User_RelationTo
-  value: PayloadLockedDocument_User
+type NextbaseLockedDocument_User_Relationship {
+  relationTo: NextbaseLockedDocument_User_RelationTo
+  value: NextbaseLockedDocument_User
 }
 
-enum PayloadLockedDocument_User_RelationTo {
+enum NextbaseLockedDocument_User_RelationTo {
   users
 }
 
-union PayloadLockedDocument_User = User
+union NextbaseLockedDocument_User = User
 
-type PayloadLockedDocuments {
-  docs: [PayloadLockedDocument!]!
+type NextbaseLockedDocuments {
+  docs: [NextbaseLockedDocument!]!
   hasNextPage: Boolean!
   hasPrevPage: Boolean!
   limit: Int!
@@ -1521,23 +1521,23 @@ type PayloadLockedDocuments {
   totalPages: Int!
 }
 
-input PayloadLockedDocument_where {
-  document: PayloadLockedDocument_document_Relation
-  globalSlug: PayloadLockedDocument_globalSlug_operator
-  user: PayloadLockedDocument_user_Relation
-  updatedAt: PayloadLockedDocument_updatedAt_operator
-  createdAt: PayloadLockedDocument_createdAt_operator
-  id: PayloadLockedDocument_id_operator
-  AND: [PayloadLockedDocument_where_and]
-  OR: [PayloadLockedDocument_where_or]
+input NextbaseLockedDocument_where {
+  document: NextbaseLockedDocument_document_Relation
+  globalSlug: NextbaseLockedDocument_globalSlug_operator
+  user: NextbaseLockedDocument_user_Relation
+  updatedAt: NextbaseLockedDocument_updatedAt_operator
+  createdAt: NextbaseLockedDocument_createdAt_operator
+  id: NextbaseLockedDocument_id_operator
+  AND: [NextbaseLockedDocument_where_and]
+  OR: [NextbaseLockedDocument_where_or]
 }
 
-input PayloadLockedDocument_document_Relation {
-  relationTo: PayloadLockedDocument_document_Relation_RelationTo
+input NextbaseLockedDocument_document_Relation {
+  relationTo: NextbaseLockedDocument_document_Relation_RelationTo
   value: JSON
 }
 
-enum PayloadLockedDocument_document_Relation_RelationTo {
+enum NextbaseLockedDocument_document_Relation_RelationTo {
   collection1
   collection2
   no_graphql
@@ -1549,7 +1549,7 @@ The `JSON` scalar type represents JSON values as specified by [ECMA-404](http://
 """
 scalar JSON @specifiedBy(url: "http://www.ecma-international.org/publications/files/ECMA-ST/ECMA-404.pdf")
 
-input PayloadLockedDocument_globalSlug_operator {
+input NextbaseLockedDocument_globalSlug_operator {
   equals: String
   not_equals: String
   like: String
@@ -1560,16 +1560,16 @@ input PayloadLockedDocument_globalSlug_operator {
   exists: Boolean
 }
 
-input PayloadLockedDocument_user_Relation {
-  relationTo: PayloadLockedDocument_user_Relation_RelationTo
+input NextbaseLockedDocument_user_Relation {
+  relationTo: NextbaseLockedDocument_user_Relation_RelationTo
   value: JSON
 }
 
-enum PayloadLockedDocument_user_Relation_RelationTo {
+enum NextbaseLockedDocument_user_Relation_RelationTo {
   users
 }
 
-input PayloadLockedDocument_updatedAt_operator {
+input NextbaseLockedDocument_updatedAt_operator {
   equals: DateTime
   not_equals: DateTime
   greater_than_equal: DateTime
@@ -1580,7 +1580,7 @@ input PayloadLockedDocument_updatedAt_operator {
   exists: Boolean
 }
 
-input PayloadLockedDocument_createdAt_operator {
+input NextbaseLockedDocument_createdAt_operator {
   equals: DateTime
   not_equals: DateTime
   greater_than_equal: DateTime
@@ -1591,7 +1591,7 @@ input PayloadLockedDocument_createdAt_operator {
   exists: Boolean
 }
 
-input PayloadLockedDocument_id_operator {
+input NextbaseLockedDocument_id_operator {
   equals: String
   not_equals: String
   like: String
@@ -1602,205 +1602,205 @@ input PayloadLockedDocument_id_operator {
   exists: Boolean
 }
 
-input PayloadLockedDocument_where_and {
-  document: PayloadLockedDocument_document_Relation
-  globalSlug: PayloadLockedDocument_globalSlug_operator
-  user: PayloadLockedDocument_user_Relation
-  updatedAt: PayloadLockedDocument_updatedAt_operator
-  createdAt: PayloadLockedDocument_createdAt_operator
-  id: PayloadLockedDocument_id_operator
-  AND: [PayloadLockedDocument_where_and]
-  OR: [PayloadLockedDocument_where_or]
+input NextbaseLockedDocument_where_and {
+  document: NextbaseLockedDocument_document_Relation
+  globalSlug: NextbaseLockedDocument_globalSlug_operator
+  user: NextbaseLockedDocument_user_Relation
+  updatedAt: NextbaseLockedDocument_updatedAt_operator
+  createdAt: NextbaseLockedDocument_createdAt_operator
+  id: NextbaseLockedDocument_id_operator
+  AND: [NextbaseLockedDocument_where_and]
+  OR: [NextbaseLockedDocument_where_or]
 }
 
-input PayloadLockedDocument_where_or {
-  document: PayloadLockedDocument_document_Relation
-  globalSlug: PayloadLockedDocument_globalSlug_operator
-  user: PayloadLockedDocument_user_Relation
-  updatedAt: PayloadLockedDocument_updatedAt_operator
-  createdAt: PayloadLockedDocument_createdAt_operator
-  id: PayloadLockedDocument_id_operator
-  AND: [PayloadLockedDocument_where_and]
-  OR: [PayloadLockedDocument_where_or]
+input NextbaseLockedDocument_where_or {
+  document: NextbaseLockedDocument_document_Relation
+  globalSlug: NextbaseLockedDocument_globalSlug_operator
+  user: NextbaseLockedDocument_user_Relation
+  updatedAt: NextbaseLockedDocument_updatedAt_operator
+  createdAt: NextbaseLockedDocument_createdAt_operator
+  id: NextbaseLockedDocument_id_operator
+  AND: [NextbaseLockedDocument_where_and]
+  OR: [NextbaseLockedDocument_where_or]
 }
 
-type countPayloadLockedDocuments {
+type countNextbaseLockedDocuments {
   totalDocs: Int
 }
 
-type payload_locked_documentsDocAccess {
-  fields: PayloadLockedDocumentsDocAccessFields
-  create: PayloadLockedDocumentsCreateDocAccess
-  read: PayloadLockedDocumentsReadDocAccess
-  update: PayloadLockedDocumentsUpdateDocAccess
-  delete: PayloadLockedDocumentsDeleteDocAccess
+type nextbase_locked_documentsDocAccess {
+  fields: NextbaseLockedDocumentsDocAccessFields
+  create: NextbaseLockedDocumentsCreateDocAccess
+  read: NextbaseLockedDocumentsReadDocAccess
+  update: NextbaseLockedDocumentsUpdateDocAccess
+  delete: NextbaseLockedDocumentsDeleteDocAccess
 }
 
-type PayloadLockedDocumentsDocAccessFields {
-  document: PayloadLockedDocumentsDocAccessFields_document
-  globalSlug: PayloadLockedDocumentsDocAccessFields_globalSlug
-  user: PayloadLockedDocumentsDocAccessFields_user
-  updatedAt: PayloadLockedDocumentsDocAccessFields_updatedAt
-  createdAt: PayloadLockedDocumentsDocAccessFields_createdAt
+type NextbaseLockedDocumentsDocAccessFields {
+  document: NextbaseLockedDocumentsDocAccessFields_document
+  globalSlug: NextbaseLockedDocumentsDocAccessFields_globalSlug
+  user: NextbaseLockedDocumentsDocAccessFields_user
+  updatedAt: NextbaseLockedDocumentsDocAccessFields_updatedAt
+  createdAt: NextbaseLockedDocumentsDocAccessFields_createdAt
 }
 
-type PayloadLockedDocumentsDocAccessFields_document {
-  create: PayloadLockedDocumentsDocAccessFields_document_Create
-  read: PayloadLockedDocumentsDocAccessFields_document_Read
-  update: PayloadLockedDocumentsDocAccessFields_document_Update
-  delete: PayloadLockedDocumentsDocAccessFields_document_Delete
+type NextbaseLockedDocumentsDocAccessFields_document {
+  create: NextbaseLockedDocumentsDocAccessFields_document_Create
+  read: NextbaseLockedDocumentsDocAccessFields_document_Read
+  update: NextbaseLockedDocumentsDocAccessFields_document_Update
+  delete: NextbaseLockedDocumentsDocAccessFields_document_Delete
 }
 
-type PayloadLockedDocumentsDocAccessFields_document_Create {
+type NextbaseLockedDocumentsDocAccessFields_document_Create {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_document_Read {
+type NextbaseLockedDocumentsDocAccessFields_document_Read {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_document_Update {
+type NextbaseLockedDocumentsDocAccessFields_document_Update {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_document_Delete {
+type NextbaseLockedDocumentsDocAccessFields_document_Delete {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_globalSlug {
-  create: PayloadLockedDocumentsDocAccessFields_globalSlug_Create
-  read: PayloadLockedDocumentsDocAccessFields_globalSlug_Read
-  update: PayloadLockedDocumentsDocAccessFields_globalSlug_Update
-  delete: PayloadLockedDocumentsDocAccessFields_globalSlug_Delete
+type NextbaseLockedDocumentsDocAccessFields_globalSlug {
+  create: NextbaseLockedDocumentsDocAccessFields_globalSlug_Create
+  read: NextbaseLockedDocumentsDocAccessFields_globalSlug_Read
+  update: NextbaseLockedDocumentsDocAccessFields_globalSlug_Update
+  delete: NextbaseLockedDocumentsDocAccessFields_globalSlug_Delete
 }
 
-type PayloadLockedDocumentsDocAccessFields_globalSlug_Create {
+type NextbaseLockedDocumentsDocAccessFields_globalSlug_Create {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_globalSlug_Read {
+type NextbaseLockedDocumentsDocAccessFields_globalSlug_Read {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_globalSlug_Update {
+type NextbaseLockedDocumentsDocAccessFields_globalSlug_Update {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_globalSlug_Delete {
+type NextbaseLockedDocumentsDocAccessFields_globalSlug_Delete {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_user {
-  create: PayloadLockedDocumentsDocAccessFields_user_Create
-  read: PayloadLockedDocumentsDocAccessFields_user_Read
-  update: PayloadLockedDocumentsDocAccessFields_user_Update
-  delete: PayloadLockedDocumentsDocAccessFields_user_Delete
+type NextbaseLockedDocumentsDocAccessFields_user {
+  create: NextbaseLockedDocumentsDocAccessFields_user_Create
+  read: NextbaseLockedDocumentsDocAccessFields_user_Read
+  update: NextbaseLockedDocumentsDocAccessFields_user_Update
+  delete: NextbaseLockedDocumentsDocAccessFields_user_Delete
 }
 
-type PayloadLockedDocumentsDocAccessFields_user_Create {
+type NextbaseLockedDocumentsDocAccessFields_user_Create {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_user_Read {
+type NextbaseLockedDocumentsDocAccessFields_user_Read {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_user_Update {
+type NextbaseLockedDocumentsDocAccessFields_user_Update {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_user_Delete {
+type NextbaseLockedDocumentsDocAccessFields_user_Delete {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_updatedAt {
-  create: PayloadLockedDocumentsDocAccessFields_updatedAt_Create
-  read: PayloadLockedDocumentsDocAccessFields_updatedAt_Read
-  update: PayloadLockedDocumentsDocAccessFields_updatedAt_Update
-  delete: PayloadLockedDocumentsDocAccessFields_updatedAt_Delete
+type NextbaseLockedDocumentsDocAccessFields_updatedAt {
+  create: NextbaseLockedDocumentsDocAccessFields_updatedAt_Create
+  read: NextbaseLockedDocumentsDocAccessFields_updatedAt_Read
+  update: NextbaseLockedDocumentsDocAccessFields_updatedAt_Update
+  delete: NextbaseLockedDocumentsDocAccessFields_updatedAt_Delete
 }
 
-type PayloadLockedDocumentsDocAccessFields_updatedAt_Create {
+type NextbaseLockedDocumentsDocAccessFields_updatedAt_Create {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_updatedAt_Read {
+type NextbaseLockedDocumentsDocAccessFields_updatedAt_Read {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_updatedAt_Update {
+type NextbaseLockedDocumentsDocAccessFields_updatedAt_Update {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_updatedAt_Delete {
+type NextbaseLockedDocumentsDocAccessFields_updatedAt_Delete {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_createdAt {
-  create: PayloadLockedDocumentsDocAccessFields_createdAt_Create
-  read: PayloadLockedDocumentsDocAccessFields_createdAt_Read
-  update: PayloadLockedDocumentsDocAccessFields_createdAt_Update
-  delete: PayloadLockedDocumentsDocAccessFields_createdAt_Delete
+type NextbaseLockedDocumentsDocAccessFields_createdAt {
+  create: NextbaseLockedDocumentsDocAccessFields_createdAt_Create
+  read: NextbaseLockedDocumentsDocAccessFields_createdAt_Read
+  update: NextbaseLockedDocumentsDocAccessFields_createdAt_Update
+  delete: NextbaseLockedDocumentsDocAccessFields_createdAt_Delete
 }
 
-type PayloadLockedDocumentsDocAccessFields_createdAt_Create {
+type NextbaseLockedDocumentsDocAccessFields_createdAt_Create {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_createdAt_Read {
+type NextbaseLockedDocumentsDocAccessFields_createdAt_Read {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_createdAt_Update {
+type NextbaseLockedDocumentsDocAccessFields_createdAt_Update {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsDocAccessFields_createdAt_Delete {
+type NextbaseLockedDocumentsDocAccessFields_createdAt_Delete {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsCreateDocAccess {
-  permission: Boolean!
-  where: JSONObject
-}
-
-type PayloadLockedDocumentsReadDocAccess {
+type NextbaseLockedDocumentsCreateDocAccess {
   permission: Boolean!
   where: JSONObject
 }
 
-type PayloadLockedDocumentsUpdateDocAccess {
+type NextbaseLockedDocumentsReadDocAccess {
   permission: Boolean!
   where: JSONObject
 }
 
-type PayloadLockedDocumentsDeleteDocAccess {
+type NextbaseLockedDocumentsUpdateDocAccess {
   permission: Boolean!
   where: JSONObject
 }
 
-type PayloadPreference {
+type NextbaseLockedDocumentsDeleteDocAccess {
+  permission: Boolean!
+  where: JSONObject
+}
+
+type NextbasePreference {
   id: String!
-  user: PayloadPreference_User_Relationship!
+  user: NextbasePreference_User_Relationship!
   key: String
   value: JSON
   updatedAt: DateTime
   createdAt: DateTime
 }
 
-type PayloadPreference_User_Relationship {
-  relationTo: PayloadPreference_User_RelationTo
-  value: PayloadPreference_User
+type NextbasePreference_User_Relationship {
+  relationTo: NextbasePreference_User_RelationTo
+  value: NextbasePreference_User
 }
 
-enum PayloadPreference_User_RelationTo {
+enum NextbasePreference_User_RelationTo {
   users
 }
 
-union PayloadPreference_User = User
+union NextbasePreference_User = User
 
-type PayloadPreferences {
-  docs: [PayloadPreference!]!
+type NextbasePreferences {
+  docs: [NextbasePreference!]!
   hasNextPage: Boolean!
   hasPrevPage: Boolean!
   limit: Int!
@@ -1813,27 +1813,27 @@ type PayloadPreferences {
   totalPages: Int!
 }
 
-input PayloadPreference_where {
-  user: PayloadPreference_user_Relation
-  key: PayloadPreference_key_operator
-  value: PayloadPreference_value_operator
-  updatedAt: PayloadPreference_updatedAt_operator
-  createdAt: PayloadPreference_createdAt_operator
-  id: PayloadPreference_id_operator
-  AND: [PayloadPreference_where_and]
-  OR: [PayloadPreference_where_or]
+input NextbasePreference_where {
+  user: NextbasePreference_user_Relation
+  key: NextbasePreference_key_operator
+  value: NextbasePreference_value_operator
+  updatedAt: NextbasePreference_updatedAt_operator
+  createdAt: NextbasePreference_createdAt_operator
+  id: NextbasePreference_id_operator
+  AND: [NextbasePreference_where_and]
+  OR: [NextbasePreference_where_or]
 }
 
-input PayloadPreference_user_Relation {
-  relationTo: PayloadPreference_user_Relation_RelationTo
+input NextbasePreference_user_Relation {
+  relationTo: NextbasePreference_user_Relation_RelationTo
   value: JSON
 }
 
-enum PayloadPreference_user_Relation_RelationTo {
+enum NextbasePreference_user_Relation_RelationTo {
   users
 }
 
-input PayloadPreference_key_operator {
+input NextbasePreference_key_operator {
   equals: String
   not_equals: String
   like: String
@@ -1844,7 +1844,7 @@ input PayloadPreference_key_operator {
   exists: Boolean
 }
 
-input PayloadPreference_value_operator {
+input NextbasePreference_value_operator {
   equals: JSON
   not_equals: JSON
   like: JSON
@@ -1854,7 +1854,7 @@ input PayloadPreference_value_operator {
   exists: Boolean
 }
 
-input PayloadPreference_updatedAt_operator {
+input NextbasePreference_updatedAt_operator {
   equals: DateTime
   not_equals: DateTime
   greater_than_equal: DateTime
@@ -1865,7 +1865,7 @@ input PayloadPreference_updatedAt_operator {
   exists: Boolean
 }
 
-input PayloadPreference_createdAt_operator {
+input NextbasePreference_createdAt_operator {
   equals: DateTime
   not_equals: DateTime
   greater_than_equal: DateTime
@@ -1876,7 +1876,7 @@ input PayloadPreference_createdAt_operator {
   exists: Boolean
 }
 
-input PayloadPreference_id_operator {
+input NextbasePreference_id_operator {
   equals: String
   not_equals: String
   like: String
@@ -1887,179 +1887,179 @@ input PayloadPreference_id_operator {
   exists: Boolean
 }
 
-input PayloadPreference_where_and {
-  user: PayloadPreference_user_Relation
-  key: PayloadPreference_key_operator
-  value: PayloadPreference_value_operator
-  updatedAt: PayloadPreference_updatedAt_operator
-  createdAt: PayloadPreference_createdAt_operator
-  id: PayloadPreference_id_operator
-  AND: [PayloadPreference_where_and]
-  OR: [PayloadPreference_where_or]
+input NextbasePreference_where_and {
+  user: NextbasePreference_user_Relation
+  key: NextbasePreference_key_operator
+  value: NextbasePreference_value_operator
+  updatedAt: NextbasePreference_updatedAt_operator
+  createdAt: NextbasePreference_createdAt_operator
+  id: NextbasePreference_id_operator
+  AND: [NextbasePreference_where_and]
+  OR: [NextbasePreference_where_or]
 }
 
-input PayloadPreference_where_or {
-  user: PayloadPreference_user_Relation
-  key: PayloadPreference_key_operator
-  value: PayloadPreference_value_operator
-  updatedAt: PayloadPreference_updatedAt_operator
-  createdAt: PayloadPreference_createdAt_operator
-  id: PayloadPreference_id_operator
-  AND: [PayloadPreference_where_and]
-  OR: [PayloadPreference_where_or]
+input NextbasePreference_where_or {
+  user: NextbasePreference_user_Relation
+  key: NextbasePreference_key_operator
+  value: NextbasePreference_value_operator
+  updatedAt: NextbasePreference_updatedAt_operator
+  createdAt: NextbasePreference_createdAt_operator
+  id: NextbasePreference_id_operator
+  AND: [NextbasePreference_where_and]
+  OR: [NextbasePreference_where_or]
 }
 
-type countPayloadPreferences {
+type countNextbasePreferences {
   totalDocs: Int
 }
 
-type payload_preferencesDocAccess {
-  fields: PayloadPreferencesDocAccessFields
-  create: PayloadPreferencesCreateDocAccess
-  read: PayloadPreferencesReadDocAccess
-  update: PayloadPreferencesUpdateDocAccess
-  delete: PayloadPreferencesDeleteDocAccess
+type nextbase_preferencesDocAccess {
+  fields: NextbasePreferencesDocAccessFields
+  create: NextbasePreferencesCreateDocAccess
+  read: NextbasePreferencesReadDocAccess
+  update: NextbasePreferencesUpdateDocAccess
+  delete: NextbasePreferencesDeleteDocAccess
 }
 
-type PayloadPreferencesDocAccessFields {
-  user: PayloadPreferencesDocAccessFields_user
-  key: PayloadPreferencesDocAccessFields_key
-  value: PayloadPreferencesDocAccessFields_value
-  updatedAt: PayloadPreferencesDocAccessFields_updatedAt
-  createdAt: PayloadPreferencesDocAccessFields_createdAt
+type NextbasePreferencesDocAccessFields {
+  user: NextbasePreferencesDocAccessFields_user
+  key: NextbasePreferencesDocAccessFields_key
+  value: NextbasePreferencesDocAccessFields_value
+  updatedAt: NextbasePreferencesDocAccessFields_updatedAt
+  createdAt: NextbasePreferencesDocAccessFields_createdAt
 }
 
-type PayloadPreferencesDocAccessFields_user {
-  create: PayloadPreferencesDocAccessFields_user_Create
-  read: PayloadPreferencesDocAccessFields_user_Read
-  update: PayloadPreferencesDocAccessFields_user_Update
-  delete: PayloadPreferencesDocAccessFields_user_Delete
+type NextbasePreferencesDocAccessFields_user {
+  create: NextbasePreferencesDocAccessFields_user_Create
+  read: NextbasePreferencesDocAccessFields_user_Read
+  update: NextbasePreferencesDocAccessFields_user_Update
+  delete: NextbasePreferencesDocAccessFields_user_Delete
 }
 
-type PayloadPreferencesDocAccessFields_user_Create {
+type NextbasePreferencesDocAccessFields_user_Create {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_user_Read {
+type NextbasePreferencesDocAccessFields_user_Read {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_user_Update {
+type NextbasePreferencesDocAccessFields_user_Update {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_user_Delete {
+type NextbasePreferencesDocAccessFields_user_Delete {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_key {
-  create: PayloadPreferencesDocAccessFields_key_Create
-  read: PayloadPreferencesDocAccessFields_key_Read
-  update: PayloadPreferencesDocAccessFields_key_Update
-  delete: PayloadPreferencesDocAccessFields_key_Delete
+type NextbasePreferencesDocAccessFields_key {
+  create: NextbasePreferencesDocAccessFields_key_Create
+  read: NextbasePreferencesDocAccessFields_key_Read
+  update: NextbasePreferencesDocAccessFields_key_Update
+  delete: NextbasePreferencesDocAccessFields_key_Delete
 }
 
-type PayloadPreferencesDocAccessFields_key_Create {
+type NextbasePreferencesDocAccessFields_key_Create {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_key_Read {
+type NextbasePreferencesDocAccessFields_key_Read {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_key_Update {
+type NextbasePreferencesDocAccessFields_key_Update {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_key_Delete {
+type NextbasePreferencesDocAccessFields_key_Delete {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_value {
-  create: PayloadPreferencesDocAccessFields_value_Create
-  read: PayloadPreferencesDocAccessFields_value_Read
-  update: PayloadPreferencesDocAccessFields_value_Update
-  delete: PayloadPreferencesDocAccessFields_value_Delete
+type NextbasePreferencesDocAccessFields_value {
+  create: NextbasePreferencesDocAccessFields_value_Create
+  read: NextbasePreferencesDocAccessFields_value_Read
+  update: NextbasePreferencesDocAccessFields_value_Update
+  delete: NextbasePreferencesDocAccessFields_value_Delete
 }
 
-type PayloadPreferencesDocAccessFields_value_Create {
+type NextbasePreferencesDocAccessFields_value_Create {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_value_Read {
+type NextbasePreferencesDocAccessFields_value_Read {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_value_Update {
+type NextbasePreferencesDocAccessFields_value_Update {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_value_Delete {
+type NextbasePreferencesDocAccessFields_value_Delete {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_updatedAt {
-  create: PayloadPreferencesDocAccessFields_updatedAt_Create
-  read: PayloadPreferencesDocAccessFields_updatedAt_Read
-  update: PayloadPreferencesDocAccessFields_updatedAt_Update
-  delete: PayloadPreferencesDocAccessFields_updatedAt_Delete
+type NextbasePreferencesDocAccessFields_updatedAt {
+  create: NextbasePreferencesDocAccessFields_updatedAt_Create
+  read: NextbasePreferencesDocAccessFields_updatedAt_Read
+  update: NextbasePreferencesDocAccessFields_updatedAt_Update
+  delete: NextbasePreferencesDocAccessFields_updatedAt_Delete
 }
 
-type PayloadPreferencesDocAccessFields_updatedAt_Create {
+type NextbasePreferencesDocAccessFields_updatedAt_Create {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_updatedAt_Read {
+type NextbasePreferencesDocAccessFields_updatedAt_Read {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_updatedAt_Update {
+type NextbasePreferencesDocAccessFields_updatedAt_Update {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_updatedAt_Delete {
+type NextbasePreferencesDocAccessFields_updatedAt_Delete {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_createdAt {
-  create: PayloadPreferencesDocAccessFields_createdAt_Create
-  read: PayloadPreferencesDocAccessFields_createdAt_Read
-  update: PayloadPreferencesDocAccessFields_createdAt_Update
-  delete: PayloadPreferencesDocAccessFields_createdAt_Delete
+type NextbasePreferencesDocAccessFields_createdAt {
+  create: NextbasePreferencesDocAccessFields_createdAt_Create
+  read: NextbasePreferencesDocAccessFields_createdAt_Read
+  update: NextbasePreferencesDocAccessFields_createdAt_Update
+  delete: NextbasePreferencesDocAccessFields_createdAt_Delete
 }
 
-type PayloadPreferencesDocAccessFields_createdAt_Create {
+type NextbasePreferencesDocAccessFields_createdAt_Create {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_createdAt_Read {
+type NextbasePreferencesDocAccessFields_createdAt_Read {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_createdAt_Update {
+type NextbasePreferencesDocAccessFields_createdAt_Update {
   permission: Boolean!
 }
 
-type PayloadPreferencesDocAccessFields_createdAt_Delete {
+type NextbasePreferencesDocAccessFields_createdAt_Delete {
   permission: Boolean!
 }
 
-type PayloadPreferencesCreateDocAccess {
-  permission: Boolean!
-  where: JSONObject
-}
-
-type PayloadPreferencesReadDocAccess {
+type NextbasePreferencesCreateDocAccess {
   permission: Boolean!
   where: JSONObject
 }
 
-type PayloadPreferencesUpdateDocAccess {
+type NextbasePreferencesReadDocAccess {
   permission: Boolean!
   where: JSONObject
 }
 
-type PayloadPreferencesDeleteDocAccess {
+type NextbasePreferencesUpdateDocAccess {
+  permission: Boolean!
+  where: JSONObject
+}
+
+type NextbasePreferencesDeleteDocAccess {
   permission: Boolean!
   where: JSONObject
 }
@@ -2069,8 +2069,8 @@ type Access {
   collection1: collection1Access
   collection2: collection2Access
   users: usersAccess
-  payload_locked_documents: payload_locked_documentsAccess
-  payload_preferences: payload_preferencesAccess
+  nextbase_locked_documents: nextbase_locked_documentsAccess
+  nextbase_preferences: nextbase_preferencesAccess
 }
 
 type collection1Access {
@@ -2940,304 +2940,304 @@ type UsersUnlockAccess {
   where: JSONObject
 }
 
-type payload_locked_documentsAccess {
-  fields: PayloadLockedDocumentsFields
-  create: PayloadLockedDocumentsCreateAccess
-  read: PayloadLockedDocumentsReadAccess
-  update: PayloadLockedDocumentsUpdateAccess
-  delete: PayloadLockedDocumentsDeleteAccess
+type nextbase_locked_documentsAccess {
+  fields: NextbaseLockedDocumentsFields
+  create: NextbaseLockedDocumentsCreateAccess
+  read: NextbaseLockedDocumentsReadAccess
+  update: NextbaseLockedDocumentsUpdateAccess
+  delete: NextbaseLockedDocumentsDeleteAccess
 }
 
-type PayloadLockedDocumentsFields {
-  document: PayloadLockedDocumentsFields_document
-  globalSlug: PayloadLockedDocumentsFields_globalSlug
-  user: PayloadLockedDocumentsFields_user
-  updatedAt: PayloadLockedDocumentsFields_updatedAt
-  createdAt: PayloadLockedDocumentsFields_createdAt
+type NextbaseLockedDocumentsFields {
+  document: NextbaseLockedDocumentsFields_document
+  globalSlug: NextbaseLockedDocumentsFields_globalSlug
+  user: NextbaseLockedDocumentsFields_user
+  updatedAt: NextbaseLockedDocumentsFields_updatedAt
+  createdAt: NextbaseLockedDocumentsFields_createdAt
 }
 
-type PayloadLockedDocumentsFields_document {
-  create: PayloadLockedDocumentsFields_document_Create
-  read: PayloadLockedDocumentsFields_document_Read
-  update: PayloadLockedDocumentsFields_document_Update
-  delete: PayloadLockedDocumentsFields_document_Delete
+type NextbaseLockedDocumentsFields_document {
+  create: NextbaseLockedDocumentsFields_document_Create
+  read: NextbaseLockedDocumentsFields_document_Read
+  update: NextbaseLockedDocumentsFields_document_Update
+  delete: NextbaseLockedDocumentsFields_document_Delete
 }
 
-type PayloadLockedDocumentsFields_document_Create {
+type NextbaseLockedDocumentsFields_document_Create {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_document_Read {
+type NextbaseLockedDocumentsFields_document_Read {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_document_Update {
+type NextbaseLockedDocumentsFields_document_Update {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_document_Delete {
+type NextbaseLockedDocumentsFields_document_Delete {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_globalSlug {
-  create: PayloadLockedDocumentsFields_globalSlug_Create
-  read: PayloadLockedDocumentsFields_globalSlug_Read
-  update: PayloadLockedDocumentsFields_globalSlug_Update
-  delete: PayloadLockedDocumentsFields_globalSlug_Delete
+type NextbaseLockedDocumentsFields_globalSlug {
+  create: NextbaseLockedDocumentsFields_globalSlug_Create
+  read: NextbaseLockedDocumentsFields_globalSlug_Read
+  update: NextbaseLockedDocumentsFields_globalSlug_Update
+  delete: NextbaseLockedDocumentsFields_globalSlug_Delete
 }
 
-type PayloadLockedDocumentsFields_globalSlug_Create {
+type NextbaseLockedDocumentsFields_globalSlug_Create {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_globalSlug_Read {
+type NextbaseLockedDocumentsFields_globalSlug_Read {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_globalSlug_Update {
+type NextbaseLockedDocumentsFields_globalSlug_Update {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_globalSlug_Delete {
+type NextbaseLockedDocumentsFields_globalSlug_Delete {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_user {
-  create: PayloadLockedDocumentsFields_user_Create
-  read: PayloadLockedDocumentsFields_user_Read
-  update: PayloadLockedDocumentsFields_user_Update
-  delete: PayloadLockedDocumentsFields_user_Delete
+type NextbaseLockedDocumentsFields_user {
+  create: NextbaseLockedDocumentsFields_user_Create
+  read: NextbaseLockedDocumentsFields_user_Read
+  update: NextbaseLockedDocumentsFields_user_Update
+  delete: NextbaseLockedDocumentsFields_user_Delete
 }
 
-type PayloadLockedDocumentsFields_user_Create {
+type NextbaseLockedDocumentsFields_user_Create {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_user_Read {
+type NextbaseLockedDocumentsFields_user_Read {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_user_Update {
+type NextbaseLockedDocumentsFields_user_Update {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_user_Delete {
+type NextbaseLockedDocumentsFields_user_Delete {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_updatedAt {
-  create: PayloadLockedDocumentsFields_updatedAt_Create
-  read: PayloadLockedDocumentsFields_updatedAt_Read
-  update: PayloadLockedDocumentsFields_updatedAt_Update
-  delete: PayloadLockedDocumentsFields_updatedAt_Delete
+type NextbaseLockedDocumentsFields_updatedAt {
+  create: NextbaseLockedDocumentsFields_updatedAt_Create
+  read: NextbaseLockedDocumentsFields_updatedAt_Read
+  update: NextbaseLockedDocumentsFields_updatedAt_Update
+  delete: NextbaseLockedDocumentsFields_updatedAt_Delete
 }
 
-type PayloadLockedDocumentsFields_updatedAt_Create {
+type NextbaseLockedDocumentsFields_updatedAt_Create {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_updatedAt_Read {
+type NextbaseLockedDocumentsFields_updatedAt_Read {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_updatedAt_Update {
+type NextbaseLockedDocumentsFields_updatedAt_Update {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_updatedAt_Delete {
+type NextbaseLockedDocumentsFields_updatedAt_Delete {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_createdAt {
-  create: PayloadLockedDocumentsFields_createdAt_Create
-  read: PayloadLockedDocumentsFields_createdAt_Read
-  update: PayloadLockedDocumentsFields_createdAt_Update
-  delete: PayloadLockedDocumentsFields_createdAt_Delete
+type NextbaseLockedDocumentsFields_createdAt {
+  create: NextbaseLockedDocumentsFields_createdAt_Create
+  read: NextbaseLockedDocumentsFields_createdAt_Read
+  update: NextbaseLockedDocumentsFields_createdAt_Update
+  delete: NextbaseLockedDocumentsFields_createdAt_Delete
 }
 
-type PayloadLockedDocumentsFields_createdAt_Create {
+type NextbaseLockedDocumentsFields_createdAt_Create {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_createdAt_Read {
+type NextbaseLockedDocumentsFields_createdAt_Read {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_createdAt_Update {
+type NextbaseLockedDocumentsFields_createdAt_Update {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsFields_createdAt_Delete {
+type NextbaseLockedDocumentsFields_createdAt_Delete {
   permission: Boolean!
 }
 
-type PayloadLockedDocumentsCreateAccess {
-  permission: Boolean!
-  where: JSONObject
-}
-
-type PayloadLockedDocumentsReadAccess {
+type NextbaseLockedDocumentsCreateAccess {
   permission: Boolean!
   where: JSONObject
 }
 
-type PayloadLockedDocumentsUpdateAccess {
+type NextbaseLockedDocumentsReadAccess {
   permission: Boolean!
   where: JSONObject
 }
 
-type PayloadLockedDocumentsDeleteAccess {
+type NextbaseLockedDocumentsUpdateAccess {
   permission: Boolean!
   where: JSONObject
 }
 
-type payload_preferencesAccess {
-  fields: PayloadPreferencesFields
-  create: PayloadPreferencesCreateAccess
-  read: PayloadPreferencesReadAccess
-  update: PayloadPreferencesUpdateAccess
-  delete: PayloadPreferencesDeleteAccess
-}
-
-type PayloadPreferencesFields {
-  user: PayloadPreferencesFields_user
-  key: PayloadPreferencesFields_key
-  value: PayloadPreferencesFields_value
-  updatedAt: PayloadPreferencesFields_updatedAt
-  createdAt: PayloadPreferencesFields_createdAt
-}
-
-type PayloadPreferencesFields_user {
-  create: PayloadPreferencesFields_user_Create
-  read: PayloadPreferencesFields_user_Read
-  update: PayloadPreferencesFields_user_Update
-  delete: PayloadPreferencesFields_user_Delete
-}
-
-type PayloadPreferencesFields_user_Create {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_user_Read {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_user_Update {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_user_Delete {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_key {
-  create: PayloadPreferencesFields_key_Create
-  read: PayloadPreferencesFields_key_Read
-  update: PayloadPreferencesFields_key_Update
-  delete: PayloadPreferencesFields_key_Delete
-}
-
-type PayloadPreferencesFields_key_Create {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_key_Read {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_key_Update {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_key_Delete {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_value {
-  create: PayloadPreferencesFields_value_Create
-  read: PayloadPreferencesFields_value_Read
-  update: PayloadPreferencesFields_value_Update
-  delete: PayloadPreferencesFields_value_Delete
-}
-
-type PayloadPreferencesFields_value_Create {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_value_Read {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_value_Update {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_value_Delete {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_updatedAt {
-  create: PayloadPreferencesFields_updatedAt_Create
-  read: PayloadPreferencesFields_updatedAt_Read
-  update: PayloadPreferencesFields_updatedAt_Update
-  delete: PayloadPreferencesFields_updatedAt_Delete
-}
-
-type PayloadPreferencesFields_updatedAt_Create {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_updatedAt_Read {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_updatedAt_Update {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_updatedAt_Delete {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_createdAt {
-  create: PayloadPreferencesFields_createdAt_Create
-  read: PayloadPreferencesFields_createdAt_Read
-  update: PayloadPreferencesFields_createdAt_Update
-  delete: PayloadPreferencesFields_createdAt_Delete
-}
-
-type PayloadPreferencesFields_createdAt_Create {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_createdAt_Read {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_createdAt_Update {
-  permission: Boolean!
-}
-
-type PayloadPreferencesFields_createdAt_Delete {
-  permission: Boolean!
-}
-
-type PayloadPreferencesCreateAccess {
+type NextbaseLockedDocumentsDeleteAccess {
   permission: Boolean!
   where: JSONObject
 }
 
-type PayloadPreferencesReadAccess {
+type nextbase_preferencesAccess {
+  fields: NextbasePreferencesFields
+  create: NextbasePreferencesCreateAccess
+  read: NextbasePreferencesReadAccess
+  update: NextbasePreferencesUpdateAccess
+  delete: NextbasePreferencesDeleteAccess
+}
+
+type NextbasePreferencesFields {
+  user: NextbasePreferencesFields_user
+  key: NextbasePreferencesFields_key
+  value: NextbasePreferencesFields_value
+  updatedAt: NextbasePreferencesFields_updatedAt
+  createdAt: NextbasePreferencesFields_createdAt
+}
+
+type NextbasePreferencesFields_user {
+  create: NextbasePreferencesFields_user_Create
+  read: NextbasePreferencesFields_user_Read
+  update: NextbasePreferencesFields_user_Update
+  delete: NextbasePreferencesFields_user_Delete
+}
+
+type NextbasePreferencesFields_user_Create {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_user_Read {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_user_Update {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_user_Delete {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_key {
+  create: NextbasePreferencesFields_key_Create
+  read: NextbasePreferencesFields_key_Read
+  update: NextbasePreferencesFields_key_Update
+  delete: NextbasePreferencesFields_key_Delete
+}
+
+type NextbasePreferencesFields_key_Create {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_key_Read {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_key_Update {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_key_Delete {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_value {
+  create: NextbasePreferencesFields_value_Create
+  read: NextbasePreferencesFields_value_Read
+  update: NextbasePreferencesFields_value_Update
+  delete: NextbasePreferencesFields_value_Delete
+}
+
+type NextbasePreferencesFields_value_Create {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_value_Read {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_value_Update {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_value_Delete {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_updatedAt {
+  create: NextbasePreferencesFields_updatedAt_Create
+  read: NextbasePreferencesFields_updatedAt_Read
+  update: NextbasePreferencesFields_updatedAt_Update
+  delete: NextbasePreferencesFields_updatedAt_Delete
+}
+
+type NextbasePreferencesFields_updatedAt_Create {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_updatedAt_Read {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_updatedAt_Update {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_updatedAt_Delete {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_createdAt {
+  create: NextbasePreferencesFields_createdAt_Create
+  read: NextbasePreferencesFields_createdAt_Read
+  update: NextbasePreferencesFields_createdAt_Update
+  delete: NextbasePreferencesFields_createdAt_Delete
+}
+
+type NextbasePreferencesFields_createdAt_Create {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_createdAt_Read {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_createdAt_Update {
+  permission: Boolean!
+}
+
+type NextbasePreferencesFields_createdAt_Delete {
+  permission: Boolean!
+}
+
+type NextbasePreferencesCreateAccess {
   permission: Boolean!
   where: JSONObject
 }
 
-type PayloadPreferencesUpdateAccess {
+type NextbasePreferencesReadAccess {
   permission: Boolean!
   where: JSONObject
 }
 
-type PayloadPreferencesDeleteAccess {
+type NextbasePreferencesUpdateAccess {
+  permission: Boolean!
+  where: JSONObject
+}
+
+type NextbasePreferencesDeleteAccess {
   permission: Boolean!
   where: JSONObject
 }
@@ -3261,14 +3261,14 @@ type Mutation {
   forgotPasswordUser(disableEmail: Boolean, expiration: Int, email: String!): Boolean!
   resetPasswordUser(password: String, token: String): usersResetPassword
   verifyEmailUser(token: String): Boolean
-  createPayloadLockedDocument(data: mutationPayloadLockedDocumentInput!, draft: Boolean): PayloadLockedDocument
-  updatePayloadLockedDocument(id: String!, autosave: Boolean, data: mutationPayloadLockedDocumentUpdateInput!, draft: Boolean, trash: Boolean): PayloadLockedDocument
-  deletePayloadLockedDocument(id: String!, trash: Boolean): PayloadLockedDocument
-  duplicatePayloadLockedDocument(id: String!, data: mutationPayloadLockedDocumentInput!): PayloadLockedDocument
-  createPayloadPreference(data: mutationPayloadPreferenceInput!, draft: Boolean): PayloadPreference
-  updatePayloadPreference(id: String!, autosave: Boolean, data: mutationPayloadPreferenceUpdateInput!, draft: Boolean, trash: Boolean): PayloadPreference
-  deletePayloadPreference(id: String!, trash: Boolean): PayloadPreference
-  duplicatePayloadPreference(id: String!, data: mutationPayloadPreferenceInput!): PayloadPreference
+  createNextbaseLockedDocument(data: mutationNextbaseLockedDocumentInput!, draft: Boolean): NextbaseLockedDocument
+  updateNextbaseLockedDocument(id: String!, autosave: Boolean, data: mutationNextbaseLockedDocumentUpdateInput!, draft: Boolean, trash: Boolean): NextbaseLockedDocument
+  deleteNextbaseLockedDocument(id: String!, trash: Boolean): NextbaseLockedDocument
+  duplicateNextbaseLockedDocument(id: String!, data: mutationNextbaseLockedDocumentInput!): NextbaseLockedDocument
+  createNextbasePreference(data: mutationNextbasePreferenceInput!, draft: Boolean): NextbasePreference
+  updateNextbasePreference(id: String!, autosave: Boolean, data: mutationNextbasePreferenceUpdateInput!, draft: Boolean, trash: Boolean): NextbasePreference
+  deleteNextbasePreference(id: String!, trash: Boolean): NextbasePreference
+  duplicateNextbasePreference(id: String!, data: mutationNextbasePreferenceInput!): NextbasePreference
 }
 
 input mutationCollection1Input {
@@ -3440,94 +3440,94 @@ type usersResetPassword {
   user: User
 }
 
-input mutationPayloadLockedDocumentInput {
-  document: PayloadLockedDocument_DocumentRelationshipInput
+input mutationNextbaseLockedDocumentInput {
+  document: NextbaseLockedDocument_DocumentRelationshipInput
   globalSlug: String
-  user: PayloadLockedDocument_UserRelationshipInput
+  user: NextbaseLockedDocument_UserRelationshipInput
   updatedAt: String
   createdAt: String
 }
 
-input PayloadLockedDocument_DocumentRelationshipInput {
-  relationTo: PayloadLockedDocument_DocumentRelationshipInputRelationTo
+input NextbaseLockedDocument_DocumentRelationshipInput {
+  relationTo: NextbaseLockedDocument_DocumentRelationshipInputRelationTo
   value: JSON
 }
 
-enum PayloadLockedDocument_DocumentRelationshipInputRelationTo {
+enum NextbaseLockedDocument_DocumentRelationshipInputRelationTo {
   collection1
   collection2
   no_graphql
   users
 }
 
-input PayloadLockedDocument_UserRelationshipInput {
-  relationTo: PayloadLockedDocument_UserRelationshipInputRelationTo
+input NextbaseLockedDocument_UserRelationshipInput {
+  relationTo: NextbaseLockedDocument_UserRelationshipInputRelationTo
   value: JSON
 }
 
-enum PayloadLockedDocument_UserRelationshipInputRelationTo {
+enum NextbaseLockedDocument_UserRelationshipInputRelationTo {
   users
 }
 
-input mutationPayloadLockedDocumentUpdateInput {
-  document: PayloadLockedDocumentUpdate_DocumentRelationshipInput
+input mutationNextbaseLockedDocumentUpdateInput {
+  document: NextbaseLockedDocumentUpdate_DocumentRelationshipInput
   globalSlug: String
-  user: PayloadLockedDocumentUpdate_UserRelationshipInput
+  user: NextbaseLockedDocumentUpdate_UserRelationshipInput
   updatedAt: String
   createdAt: String
 }
 
-input PayloadLockedDocumentUpdate_DocumentRelationshipInput {
-  relationTo: PayloadLockedDocumentUpdate_DocumentRelationshipInputRelationTo
+input NextbaseLockedDocumentUpdate_DocumentRelationshipInput {
+  relationTo: NextbaseLockedDocumentUpdate_DocumentRelationshipInputRelationTo
   value: JSON
 }
 
-enum PayloadLockedDocumentUpdate_DocumentRelationshipInputRelationTo {
+enum NextbaseLockedDocumentUpdate_DocumentRelationshipInputRelationTo {
   collection1
   collection2
   no_graphql
   users
 }
 
-input PayloadLockedDocumentUpdate_UserRelationshipInput {
-  relationTo: PayloadLockedDocumentUpdate_UserRelationshipInputRelationTo
+input NextbaseLockedDocumentUpdate_UserRelationshipInput {
+  relationTo: NextbaseLockedDocumentUpdate_UserRelationshipInputRelationTo
   value: JSON
 }
 
-enum PayloadLockedDocumentUpdate_UserRelationshipInputRelationTo {
+enum NextbaseLockedDocumentUpdate_UserRelationshipInputRelationTo {
   users
 }
 
-input mutationPayloadPreferenceInput {
-  user: PayloadPreference_UserRelationshipInput
+input mutationNextbasePreferenceInput {
+  user: NextbasePreference_UserRelationshipInput
   key: String
   value: JSON
   updatedAt: String
   createdAt: String
 }
 
-input PayloadPreference_UserRelationshipInput {
-  relationTo: PayloadPreference_UserRelationshipInputRelationTo
+input NextbasePreference_UserRelationshipInput {
+  relationTo: NextbasePreference_UserRelationshipInputRelationTo
   value: JSON
 }
 
-enum PayloadPreference_UserRelationshipInputRelationTo {
+enum NextbasePreference_UserRelationshipInputRelationTo {
   users
 }
 
-input mutationPayloadPreferenceUpdateInput {
-  user: PayloadPreferenceUpdate_UserRelationshipInput
+input mutationNextbasePreferenceUpdateInput {
+  user: NextbasePreferenceUpdate_UserRelationshipInput
   key: String
   value: JSON
   updatedAt: String
   createdAt: String
 }
 
-input PayloadPreferenceUpdate_UserRelationshipInput {
-  relationTo: PayloadPreferenceUpdate_UserRelationshipInputRelationTo
+input NextbasePreferenceUpdate_UserRelationshipInput {
+  relationTo: NextbasePreferenceUpdate_UserRelationshipInputRelationTo
   value: JSON
 }
 
-enum PayloadPreferenceUpdate_UserRelationshipInputRelationTo {
+enum NextbasePreferenceUpdate_UserRelationshipInputRelationTo {
   users
 }

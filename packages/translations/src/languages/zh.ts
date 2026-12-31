@@ -453,7 +453,7 @@ export const zhTranslations: DefaultTranslationsObject = {
     pasteBelow: '粘贴下方',
     pasteField: '粘贴字段',
     pasteRow: '粘贴行',
-    payloadSettings: 'Nextbase 设置',
+    nextbaseSettings: 'Nextbase 设置',
     permanentlyDelete: '永久删除',
     permanentlyDeletedCountSuccessfully: '已成功永久删除 {{count}} 个 {{label}}。',
     perPage: '每一页: {{limit}}',

@@ -4,11 +4,11 @@ import type {
   ImportMap,
   MetaConfig,
   SanitizedConfig,
-} from 'payload'
+} from 'nextbase'
 
-import { renderNotFoundPage } from '@payloadcms/ui/views/NotFound/page'
-import { renderRoot } from '@payloadcms/ui/views/Root'
-import { defaultAdminViews } from '@payloadcms/ui/views/Root/adminViews'
+import { renderNotFoundPage } from '@nextbasecms/ui/views/NotFound/page'
+import { renderRoot } from '@nextbasecms/ui/views/Root'
+import { defaultAdminViews } from '@nextbasecms/ui/views/Root/adminViews'
 import { notFound, redirect } from 'next/navigation.js'
 import React from 'react'
 
@@ -28,8 +28,8 @@ type PageProps = {
   }>
 }
 
-// Set by `withPayload`. Only with `cacheComponents` does Next.js keep hidden pages mounted.
-const isCacheComponentsEnabled = process.env.PAYLOAD_CACHE_COMPONENTS_ENABLED === 'true'
+// Set by `withNextbase`. Only with `cacheComponents` does Next.js keep hidden pages mounted.
+const isCacheComponentsEnabled = process.env.NEXTBASE_CACHE_COMPONENTS_ENABLED === 'true'
 
 export const RootPage = async (props: PageProps) => {
   const page = await renderRoot({ ...props, adminViews, initAdminContext, notFound, redirect })

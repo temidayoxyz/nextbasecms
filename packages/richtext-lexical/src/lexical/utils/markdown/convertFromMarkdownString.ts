@@ -3,15 +3,15 @@ import type { ElementNode } from 'lexical'
 
 import {
   $convertFromMarkdownString as $convertFromMarkdownStringUpstream,
-  // eslint-disable-next-line payload/no-conflicting-lexical-markdown-imports -- this wrapper intentionally uses upstream's default transformer set
+  // eslint-disable-next-line nextbase/no-conflicting-lexical-markdown-imports -- this wrapper intentionally uses upstream's default transformer set
   TRANSFORMERS,
 } from '@lexical/markdown'
 
 import { normalizeMarkdown } from './normalizeMarkdown.js'
 
 /**
- * Payload's markdown import. Wraps `@lexical/markdown`'s `$convertFromMarkdownString`
- * with Payload's `normalizeMarkdown` preprocessing (nested code fences + table-row
+ * Nextbase's markdown import. Wraps `@lexical/markdown`'s `$convertFromMarkdownString`
+ * with Nextbase's `normalizeMarkdown` preprocessing (nested code fences + table-row
  * whitespace handling).
  *
  * TODO: Remove this wrapper and the `normalizeMarkdown` import once

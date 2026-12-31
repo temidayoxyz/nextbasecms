@@ -1,19 +1,19 @@
 import { expect, test } from '@playwright/test'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { foldersSlug } from './shared.js'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 let urls: AdminUrlUtil
 const folderIDs: (number | string)[] = []
@@ -21,11 +21,11 @@ let deniedUserID: number | string
 
 test.beforeAll(async ({}, testInfo) => {
   testInfo.setTimeout(TEST_TIMEOUT_LONG)
-  ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+  ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
   urls = new AdminUrlUtil(serverURL, foldersSlug)
-  const deniedUser = await payload.create({
+  const deniedUser = await nextbase.create({
     collection: 'users',
-    data: { email: 'hierarchy-no-delete@payloadcms.com', password: 'test' },
+    data: { email: 'hierarchy-no-delete@nextbasecms.com', password: 'test' },
     overrideAccess: true,
   })
   deniedUserID = deniedUser.id
@@ -33,19 +33,19 @@ test.beforeAll(async ({}, testInfo) => {
 
 test.afterAll(async () => {
   for (const id of folderIDs) {
-    await payload
+    await nextbase
       .delete({ id, collection: foldersSlug, overrideAccess: true, trash: true })
       .catch(() => {})
   }
   if (deniedUserID) {
-    await payload.delete({ id: deniedUserID, collection: 'users', overrideAccess: true })
+    await nextbase.delete({ id: deniedUserID, collection: 'users', overrideAccess: true })
   }
 })
 
 test('hierarchy bulk delete should trash selected items through a keyboard confirmation', async ({
   page,
 }) => {
-  const folder = await payload.create({
+  const folder = await nextbase.create({
     collection: foldersSlug,
     data: { name: 'Bulk trash keyboard example' },
     overrideAccess: true,
@@ -74,7 +74,7 @@ test('hierarchy bulk delete should trash selected items through a keyboard confi
     .poll(
       async () =>
         (
-          await payload.findByID({
+          await nextbase.findByID({
             id: folder.id,
             collection: foldersSlug,
             overrideAccess: true,
@@ -88,18 +88,18 @@ test('hierarchy bulk delete should trash selected items through a keyboard confi
 test('hierarchy bulk delete should permanently delete Trash selections and retain live items', async ({
   page,
 }) => {
-  const live = await payload.create({
+  const live = await nextbase.create({
     collection: foldersSlug,
     data: { name: 'Live folder outside Trash selection' },
     overrideAccess: true,
   })
-  const trashed = await payload.create({
+  const trashed = await nextbase.create({
     collection: foldersSlug,
     data: { name: 'Trashed folder selected for deletion' },
     overrideAccess: true,
   })
   folderIDs.push(live.id, trashed.id)
-  await payload.update({
+  await nextbase.update({
     id: trashed.id,
     collection: foldersSlug,
     data: { deletedAt: new Date().toISOString() },
@@ -117,7 +117,7 @@ test('hierarchy bulk delete should permanently delete Trash selections and retai
     .poll(
       async () =>
         (
-          await payload.find({
+          await nextbase.find({
             collection: foldersSlug,
             overrideAccess: true,
             trash: true,
@@ -129,14 +129,14 @@ test('hierarchy bulk delete should permanently delete Trash selections and retai
   await expect
     .poll(
       async () =>
-        (await payload.findByID({ id: live.id, collection: foldersSlug, overrideAccess: true }))
+        (await nextbase.findByID({ id: live.id, collection: foldersSlug, overrideAccess: true }))
           .deletedAt,
     )
     .toBeFalsy()
 })
 
 test('hierarchy bulk delete should hide the action without delete permission', async ({ page }) => {
-  const folder = await payload.create({
+  const folder = await nextbase.create({
     collection: foldersSlug,
     data: { name: 'Folder with restricted bulk delete' },
     overrideAccess: true,
@@ -145,7 +145,7 @@ test('hierarchy bulk delete should hide the action without delete permission', a
   const login = await page.request.post(
     formatAdminURL({ apiRoute: '/api', path: '/users/login', serverURL }),
     {
-      data: { email: 'hierarchy-no-delete@payloadcms.com', password: 'test' },
+      data: { email: 'hierarchy-no-delete@nextbasecms.com', password: 'test' },
     },
   )
   await expect(login).toBeOK()

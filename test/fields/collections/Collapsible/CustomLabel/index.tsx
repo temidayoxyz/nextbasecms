@@ -1,6 +1,6 @@
 'use client'
 
-import { useRowLabel } from '@payloadcms/ui'
+import { useRowLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomLabelComponent: React.FC<{

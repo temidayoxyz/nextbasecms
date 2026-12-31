@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config, PayloadQueryPreset } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config, NextbaseQueryPreset } from './nextbase-types.js'
 
 import { clickColumnSelectorItem, toggleColumn } from '../__helpers/e2e/columns/index.js'
 import { addListFilter, openListFilters } from '../__helpers/e2e/filters/index.js'
@@ -14,7 +14,7 @@ import { navigateToListView } from '../__helpers/e2e/navigateToListView.js'
 import { openNav } from '../__helpers/e2e/toggleNav.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
@@ -39,19 +39,19 @@ const dirname = path.dirname(filename)
 const { beforeAll, beforeEach, describe } = test
 
 let pagesUrl: AdminUrlUtil
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 
 let seededData: {
-  everyone: PayloadQueryPreset
-  onlyMe: PayloadQueryPreset
-  specificUsers: PayloadQueryPreset
+  everyone: NextbaseQueryPreset
+  onlyMe: NextbaseQueryPreset
+  specificUsers: NextbaseQueryPreset
 }
 
 describe('Query Presets', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     pagesUrl = new AdminUrlUtil(serverURL, pagesSlug)
   })
@@ -64,8 +64,8 @@ describe('Query Presets', () => {
     })
 
     const allDocs = (
-      await payload.find({
-        collection: 'payload-query-presets',
+      await nextbase.find({
+        collection: 'nextbase-query-presets',
         depth: 0,
         limit: 3,
         pagination: false,
@@ -92,7 +92,7 @@ describe('Query Presets', () => {
 
     // Create a new preset without setting any filters or columns
     await openCreatePreset({ page })
-    const modal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+    const modal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
     await expect(modal).toBeVisible()
     await modal.locator('input[name="title"]').fill(presetTitle)
 
@@ -110,7 +110,7 @@ describe('Query Presets', () => {
 
     // Open the edit modal to verify where/columns fields handle null values
     await openEditPreset({ page })
-    const editModal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+    const editModal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
     await expect(editModal).toBeVisible()
 
     // Verify the Where field is visible (empty state renders an empty where-builder)
@@ -370,7 +370,7 @@ describe('Query Presets', () => {
     await selectPreset({ page, presetTitle: seededData.everyone.title })
     await openEditPreset({ page })
 
-    const drawer = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+    const drawer = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
     const titleValue = drawer.locator('input[name="title"]')
     await expect(titleValue).toHaveValue(seededData.everyone.title)
 
@@ -405,7 +405,7 @@ describe('Query Presets', () => {
     const presetTitle = 'New Preset'
 
     await openCreatePreset({ page })
-    const modal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+    const modal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
     await expect(modal).toBeVisible()
     await modal.locator('input[name="title"]').fill(presetTitle)
 
@@ -441,7 +441,7 @@ describe('Query Presets', () => {
     await navigateToListView({ page, url: pagesUrl.list })
 
     // Get a post to use for filtering
-    const posts = await payload.find({
+    const posts = await nextbase.find({
       collection: 'posts',
       limit: 1,
       overrideAccess: true,
@@ -457,7 +457,7 @@ describe('Query Presets', () => {
 
     // Create a new preset with this filter
     await openCreatePreset({ page })
-    const modal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+    const modal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
     await expect(modal).toBeVisible()
 
     const presetTitle = 'Single Relationship Filter Test'
@@ -471,7 +471,7 @@ describe('Query Presets', () => {
 
     // Open the edit preset modal to check the filter display
     await openEditPreset({ page })
-    const editModal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+    const editModal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
     await expect(editModal).toBeVisible()
 
     // Check that the Where field properly displays the relationship filter
@@ -488,7 +488,7 @@ describe('Query Presets', () => {
     await navigateToListView({ page, url: pagesUrl.list })
 
     // Get posts to use for filtering
-    const posts = await payload.find({
+    const posts = await nextbase.find({
       collection: 'posts',
       limit: 2,
       overrideAccess: true,
@@ -528,7 +528,7 @@ describe('Query Presets', () => {
 
     // Create a new preset with this filter
     await openCreatePreset({ page })
-    const modal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+    const modal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
     await expect(modal).toBeVisible()
 
     const presetTitle = 'Multiple Relationship Filter Test'
@@ -542,7 +542,7 @@ describe('Query Presets', () => {
 
     // Open the edit preset modal to check the filter display
     await openEditPreset({ page })
-    const editModal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+    const editModal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
     await expect(editModal).toBeVisible()
 
     const whereFieldContent = editModal.locator('.query-preset-where-field')
@@ -563,7 +563,7 @@ describe('Query Presets', () => {
 
     // Create a new preset
     await openCreatePreset({ page })
-    const modal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+    const modal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
     await expect(modal).toBeVisible()
 
     const presetTitle = 'GroupBy Test Preset'
@@ -600,7 +600,7 @@ describe('Query Presets', () => {
     await addGroupBy(page, { fieldLabel: 'Text', fieldPath: 'text' })
 
     await openCreatePreset({ page })
-    const modal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+    const modal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
     await expect(modal).toBeVisible()
 
     const presetTitle = 'GroupBy Apply Test'
@@ -629,7 +629,7 @@ describe('Query Presets', () => {
     await addGroupBy(page, { fieldLabel: 'Text', fieldPath: 'text' })
 
     await openCreatePreset({ page })
-    const modal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+    const modal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
     await expect(modal).toBeVisible()
 
     const presetTitle = 'GroupBy Clear Test'
@@ -656,7 +656,7 @@ describe('Query Presets', () => {
     await wait(1000)
 
     await openCreatePreset({ page })
-    const modal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+    const modal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
     await expect(modal).toBeVisible()
 
     const presetTitle = 'GroupBy Update Test'
@@ -692,7 +692,7 @@ describe('Query Presets', () => {
     await addGroupBy(page, { fieldLabel: 'Text', fieldPath: 'text' })
 
     await openCreatePreset({ page })
-    const modal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+    const modal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
     await expect(modal).toBeVisible()
 
     const presetTitle = 'Preset Text ID GroupBy'
@@ -772,7 +772,7 @@ describe('Query Presets', () => {
     await addGroupBy(page, { fieldLabel: 'Text', fieldPath: 'text' })
 
     await openCreatePreset({ page })
-    const modal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+    const modal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
     await expect(modal).toBeVisible()
 
     const presetTitle = 'GroupBy Reset Test'

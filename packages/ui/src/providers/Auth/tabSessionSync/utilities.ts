@@ -8,8 +8,8 @@ import type {
 
 import { TAB_SESSION_EVENT_TYPES } from './types.js'
 
-export const tabSessionSyncStorageKey = 'payload:auth-session:tab-sync'
-export const tabSessionSyncChannelName = 'payload-auth-session-tab-sync'
+export const tabSessionSyncStorageKey = 'nextbase:auth-session:tab-sync'
+export const tabSessionSyncChannelName = 'nextbase-auth-session-tab-sync'
 
 export function isTabSessionMessage(value: unknown): value is TabSessionMessage {
   if (

@@ -1,7 +1,7 @@
 import type { JSONSchema4 } from 'json-schema'
-import type { Block, JsonObject } from 'payload'
+import type { Block, JsonObject } from 'nextbase'
 
-import { fieldsToJSONSchema, flattenAllFields, registerBlockInterface } from 'payload'
+import { fieldsToJSONSchema, flattenAllFields, registerBlockInterface } from 'nextbase'
 
 import type { LexicalElementFormat } from '../../../types/nodeTypes.js'
 import type { JSONSchemaArgs, JSONSchemaFn } from '../../typesServer.js'
@@ -71,11 +71,11 @@ export type SerializedInlineBlockNode<TFields extends { blockType: string }> = T
 } : never;`
 
 /**
- * JSON Schema for one block's `fields:` payload. Strips Payload's auto-added
+ * JSON Schema for one block's `fields:` nextbase. Strips Nextbase's auto-added
  * `id`/`blockName` and re-adds them with strict runtime types: required
  * non-null `id`, optional `blockName?: string | null` (omitted for inline
  * blocks). Registers the interface through `registerBlockInterface` (shared with
- * payload core) and returns its collision-safe name.
+ * nextbase core) and returns its collision-safe name.
  */
 const buildBlockFieldsSchema = (
   block: Block,

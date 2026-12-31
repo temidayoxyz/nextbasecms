@@ -1,6 +1,6 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 # plugin tarballs
-/payloadcms-plugin-mcp-server-*.tgz
+/nextbasecms-plugin-mcp-server-*.tgz
 
 # dependencies
 /node_modules

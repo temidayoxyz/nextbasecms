@@ -1,6 +1,6 @@
-import type { FieldDiffClientProps, FieldDiffServerProps, FieldTypes } from 'payload'
+import type { FieldDiffClientProps, FieldDiffServerProps, FieldTypes } from 'nextbase'
 
-/* eslint-disable payload/no-imports-from-exports-dir -- Server-side map of diff components must reference exports/client bundle so RSC client refs resolve to the bundled providers */
+/* eslint-disable nextbase/no-imports-from-exports-dir -- Server-side map of diff components must reference exports/client bundle so RSC client refs resolve to the bundled providers */
 import {
   VersionFieldDiffCheckbox as Checkbox,
   VersionFieldDiffCollapsible as Collapsible,
@@ -12,7 +12,7 @@ import {
   VersionFieldDiffTabs as Tabs,
   VersionFieldDiffText as Text,
 } from '../../../../exports/client/index.js'
-/* eslint-enable payload/no-imports-from-exports-dir */
+/* eslint-enable nextbase/no-imports-from-exports-dir */
 import { Relationship } from './Relationship/index.js'
 import { Upload } from './Upload/index.js'
 

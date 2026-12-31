@@ -1,4 +1,4 @@
-import type { AccessArgs, CollectionConfig, Config } from 'payload'
+import type { AccessArgs, CollectionConfig, Config } from 'nextbase'
 
 import { describe, expect, it, vi } from 'vitest'
 

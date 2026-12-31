@@ -1,4 +1,4 @@
-import type { Field, JSONField, TextFieldSingleValidation } from 'payload'
+import type { Field, JSONField, TextFieldSingleValidation } from 'nextbase'
 
 import path from 'path'
 import { fileURLToPath } from 'url'

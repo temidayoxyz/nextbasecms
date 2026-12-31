@@ -1,14 +1,14 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { executePromises } from '../__helpers/shared/executePromises.js'
 import { devUser, regularUser } from '../credentials.js'
 import { pagesSlug, postsSlug, simpleSlug, simpleWithVersionsSlug } from './slugs.js'
 
-export const seed = async (_payload: Payload) => {
+export const seed = async (_nextbase: Nextbase) => {
   await executePromises(
     [
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: 'users',
           data: {
             name: 'Admin',
@@ -19,7 +19,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: 'users',
           data: {
             name: 'Dev',
@@ -30,7 +30,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: pagesSlug,
           data: {
             text: 'example page',
@@ -38,7 +38,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: postsSlug,
           data: {
             text: 'example post',
@@ -46,7 +46,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: simpleSlug,
           data: {
             fieldA: 'Initial value A',
@@ -55,7 +55,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: simpleWithVersionsSlug,
           data: {
             fieldA: 'Initial value A',

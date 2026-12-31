@@ -1,4 +1,4 @@
-import type { DBIdentifierName } from 'payload'
+import type { DBIdentifierName } from 'nextbase'
 
 import toSnakeCase from 'to-snake-case'
 

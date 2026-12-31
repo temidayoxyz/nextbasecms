@@ -1,4 +1,4 @@
-import type { PluginsMap, SanitizedConfig } from 'payload'
+import type { PluginsMap, SanitizedConfig } from 'nextbase'
 
 import type { SanitizedMCPPluginConfig } from '../types.js'
 
@@ -12,8 +12,8 @@ export const getPluginConfig: (args: { config: SanitizedConfig }) => SanitizedMC
   config,
 }) => {
   const plugin = config.plugins?.find(
-    (plugin) => plugin.slug === '@payloadcms/plugin-mcp',
-  ) as PluginsMap['@payloadcms/plugin-mcp']
+    (plugin) => plugin.slug === '@nextbasecms/plugin-mcp',
+  ) as PluginsMap['@nextbasecms/plugin-mcp']
 
   if (!plugin) {
     throw new Error('MCP Plugin not found in config.plugins.')

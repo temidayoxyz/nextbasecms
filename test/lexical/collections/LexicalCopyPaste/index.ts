@@ -1,12 +1,12 @@
-import type { DefaultNodeTypes, SerializedBlockNode } from '@payloadcms/richtext-lexical'
-import type { Block, BlockSlug, CollectionConfig, RichTextField } from 'payload'
+import type { DefaultNodeTypes, SerializedBlockNode } from '@nextbasecms/richtext-lexical'
+import type { Block, BlockSlug, CollectionConfig, RichTextField } from 'nextbase'
 
 import {
   BlocksFeature,
   buildDefaultEditorState,
   buildEditorState,
   lexicalEditor,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
 import { lexicalCopyPasteSlug } from '../../slugs.js'
 import { NestedBlock } from '../LexicalNestedBlocks/index.js'

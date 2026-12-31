@@ -1,6 +1,6 @@
-import type { FlattenedField, SanitizedCompoundIndex } from 'payload'
+import type { FlattenedField, SanitizedCompoundIndex } from 'nextbase'
 
-import { InvalidConfiguration } from 'payload'
+import { InvalidConfiguration } from 'nextbase'
 import toSnakeCase from 'to-snake-case'
 
 import type {
@@ -627,7 +627,7 @@ export const buildTable = ({
       }
 
       relationships.forEach((relationTo) => {
-        const relationshipConfig = adapter.payload.collections[relationTo].config
+        const relationshipConfig = adapter.nextbase.collections[relationTo].config
         const formattedRelationTo = createTableName({
           adapter,
           config: relationshipConfig,
@@ -637,7 +637,7 @@ export const buildTable = ({
           ? 'uuid'
           : 'integer'
         const relatedCollectionCustomIDType =
-          adapter.payload.collections[relationshipConfig.slug]?.customIDType
+          adapter.nextbase.collections[relationshipConfig.slug]?.customIDType
 
         if (relatedCollectionCustomIDType === 'number') {
           colType = 'numeric'
@@ -718,7 +718,7 @@ export const buildTable = ({
       relationships.forEach((relationTo) => {
         const relatedTableName = createTableName({
           adapter,
-          config: adapter.payload.collections[relationTo].config,
+          config: adapter.nextbase.collections[relationTo].config,
           throwValidationError: true,
         })
         const idColumnName = `${relationTo}ID`

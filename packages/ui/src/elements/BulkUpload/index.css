@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   /*
    * The bulk upload reuses the Drawer machinery (slug, depth, backdrop, nested-drawer stacking)
    * but is presented as a centered modal rather than a right-anchored drawer.

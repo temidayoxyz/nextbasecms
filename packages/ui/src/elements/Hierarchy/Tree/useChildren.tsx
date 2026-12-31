@@ -1,6 +1,6 @@
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
-import { combineWhereConstraints, formatAdminURL, HIERARCHY_CONTENTS_FIELD } from 'payload/shared'
+import { combineWhereConstraints, formatAdminURL, HIERARCHY_CONTENTS_FIELD } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import { useCallback, useEffect, useRef, useState } from 'react'
 

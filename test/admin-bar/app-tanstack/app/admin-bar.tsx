@@ -1,4 +1,4 @@
-import { PayloadAdminBar } from '@payloadcms/admin-bar'
+import { NextbaseAdminBar } from '@nextbasecms/admin-bar'
 import { createFileRoute } from '@tanstack/react-router'
 import React, { useMemo } from 'react'
 
@@ -16,7 +16,7 @@ function AdminBarPage() {
 
   return (
     <div>
-      <PayloadAdminBar
+      <NextbaseAdminBar
         adminPath="/admin"
         apiPath="/api"
         cmsURL={cmsURL}
@@ -25,7 +25,7 @@ function AdminBarPage() {
         id="1"
       />
       <br />
-      <h1>Payload Admin Bar</h1>
+      <h1>Nextbase Admin Bar</h1>
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 import type React from 'react'
 
 export type ColumnItemData = {

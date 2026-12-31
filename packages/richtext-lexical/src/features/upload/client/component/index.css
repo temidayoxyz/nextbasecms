@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .LexicalEditorTheme__upload {
     --upload-filename-max-width: 12rem;
     --upload-filename-max-width-mobile: 6rem;

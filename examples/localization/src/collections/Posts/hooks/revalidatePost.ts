@@ -1,22 +1,22 @@
-import type { CollectionAfterChangeHook } from 'payload'
+import type { CollectionAfterChangeHook } from 'nextbase'
 
 import { revalidatePath } from 'next/cache'
 
-import type { Config, Post } from '../../../payload-types'
+import type { Config, Post } from '../../../nextbase-types'
 
 export const revalidatePost: CollectionAfterChangeHook<Post> = ({
   doc,
   previousDoc,
-  req: { payload, locale },
+  req: { nextbase, locale },
 }) => {
-  if (!locale && payload.config.localization) {
-    locale = payload.config.localization.defaultLocale as Config['locale']
+  if (!locale && nextbase.config.localization) {
+    locale = nextbase.config.localization.defaultLocale as Config['locale']
   }
 
   if (doc._status === 'published') {
     const path = `/${locale}/posts/${doc.slug}`
 
-    payload.logger.info(`Revalidating post at path: ${path}`)
+    nextbase.logger.info(`Revalidating post at path: ${path}`)
 
     revalidatePath(path)
   }
@@ -25,7 +25,7 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
   if (previousDoc._status === 'published' && doc._status !== 'published') {
     const oldPath = `/${locale}/posts/${previousDoc.slug}`
 
-    payload.logger.info(`Revalidating old post at path: ${oldPath}`)
+    nextbase.logger.info(`Revalidating old post at path: ${oldPath}`)
 
     revalidatePath(oldPath)
   }

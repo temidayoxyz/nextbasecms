@@ -3,11 +3,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { formatFingerprint } from './decide.mjs'
 import { closeStalePrs, decidePrSteps } from './github.mjs'
 
-const OWNER = 'payloadcms'
-const REPO = 'payload'
+const OWNER = 'nextbasecms'
+const REPO = 'nextbase'
 const REF = 'main'
 const PREFIX = `ci/audit-deps-fix-${REF}-`
-const FORK = 'someone/payload'
+const FORK = 'someone/nextbase'
 
 const lodash = {
   advisories: ['GHSA-aaaa-bbbb-cccc'],

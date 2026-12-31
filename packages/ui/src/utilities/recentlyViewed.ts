@@ -1,4 +1,4 @@
-import type { RecentlyViewedItem, RecentlyViewedPreferences } from 'payload'
+import type { RecentlyViewedItem, RecentlyViewedPreferences } from 'nextbase'
 
 /**
  * Maximum number of documents retained in the `recently-viewed` preference. The dashboard widget

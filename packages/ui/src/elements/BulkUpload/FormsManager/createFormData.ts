@@ -1,7 +1,7 @@
-import type { FormState, OnUploadProgress } from 'payload'
+import type { FormState, OnUploadProgress } from 'nextbase'
 
 import { serialize } from 'object-to-formdata'
-import { getDataFromFormState, uploadRequiresServerValidation } from 'payload/shared'
+import { getDataFromFormState, uploadRequiresServerValidation } from 'nextbase/shared'
 
 import type { UploadHandlersContext } from '../../../providers/UploadHandlers/index.js'
 
@@ -43,7 +43,7 @@ export async function createFormData(
   }
 
   const dataToSerialize = {
-    _payload: JSON.stringify(dataWithOverrides),
+    _nextbase: JSON.stringify(dataWithOverrides),
     file,
   }
 

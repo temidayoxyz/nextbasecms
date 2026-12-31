@@ -1,7 +1,7 @@
-import type { Product, CarouselBlock as CarouselBlockProps } from '@/payload-types'
+import type { Product, CarouselBlock as CarouselBlockProps } from '@/nextbase-types'
 
-import configPromise from '@payload-config'
-import { DefaultDocumentIDType, getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { DefaultDocumentIDType, getNextbase } from 'nextbase'
 import React from 'react'
 
 import { CarouselClient } from './Component.client'
@@ -16,7 +16,7 @@ export const CarouselBlock: React.FC<
   let products: Product[] = []
 
   if (populateBy === 'collection') {
-    const payload = await getPayload({ config: configPromise })
+    const nextbase = await getNextbase({ config: configPromise })
 
     const flattenedCategories = categories?.length
       ? categories.map((category) => {
@@ -25,7 +25,7 @@ export const CarouselBlock: React.FC<
         })
       : null
 
-    const fetchedProducts = await payload.find({
+    const fetchedProducts = await nextbase.find({
       collection: 'products',
       depth: 1,
       limit: limit || undefined,

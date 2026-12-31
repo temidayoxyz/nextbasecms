@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname, useRouter, useSearchParams } from '@payloadcms/ui'
+import { usePathname, useRouter, useSearchParams } from '@nextbasecms/ui'
 import { useCallback } from 'react'
 
 type PageQueryButtonProps = {

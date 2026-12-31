@@ -1,4 +1,4 @@
-import { FlattenedField, PayloadRequest } from 'payload'
+import { FlattenedField, NextbaseRequest } from 'nextbase'
 
 import { getImportFieldFunctions } from './getImportFieldFunctions.js'
 import { unflattenObject } from './unflattenObject.js'
@@ -7,12 +7,12 @@ import { describe, it, expect, vi } from 'vitest'
 
 describe('unflattenObject', () => {
   const mockReq = {
-    payload: {
+    nextbase: {
       logger: {
         error: vi.fn(),
       },
     },
-  } as unknown as PayloadRequest
+  } as unknown as NextbaseRequest
 
   describe('hasMany number fields', () => {
     const fields: FlattenedField[] = [

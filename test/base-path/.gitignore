@@ -1,4 +1,4 @@
 .next
 node_modules
-payload-types.ts
+nextbase-types.ts
 schema.graphql

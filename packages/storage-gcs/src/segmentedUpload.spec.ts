@@ -1,11 +1,11 @@
 import type { Storage } from '@google-cloud/storage'
-import type { PayloadRequest, ReservedObject } from 'payload'
+import type { NextbaseRequest, ReservedObject } from 'nextbase'
 
-import { APIError } from 'payload'
-import { UPLOAD_STAGING_PREFIX } from 'payload/internal'
+import { APIError } from 'nextbase'
+import { UPLOAD_STAGING_PREFIX } from 'nextbase/internal'
 import { describe, expect, it, vi } from 'vitest'
 
-vi.mock('@payloadcms/plugin-cloud-storage/utilities', () => ({
+vi.mock('@nextbasecms/plugin-cloud-storage/utilities', () => ({
   resolveReservedObject: vi.fn(async () => ({
     _objectKey: 'key',
     filename: 'video.mp4',
@@ -27,7 +27,7 @@ const partsPrefix = `${UPLOAD_STAGING_PREFIX}key/video.mp4/`
 
 const partPath = (number: number) => `${partsPrefix}${String(number).padStart(5, '0')}`
 
-const req = {} as PayloadRequest
+const req = {} as NextbaseRequest
 
 const providerState = { contentType: 'video/mp4' }
 

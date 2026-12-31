@@ -27,8 +27,8 @@
       }
     ],
     "paths": {
-      "@payload-config": [
-        "./src/payload.config.ts"
+      "@nextbase-config": [
+        "./src/nextbase.config.ts"
       ],
       "react": [
         "./node_modules/@types/react"

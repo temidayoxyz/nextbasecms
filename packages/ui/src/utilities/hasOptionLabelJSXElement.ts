@@ -1,4 +1,4 @@
-import type { DefaultCellComponentProps } from 'payload'
+import type { DefaultCellComponentProps } from 'nextbase'
 
 import { isValidReactElement } from './isValidReactElement.js'
 

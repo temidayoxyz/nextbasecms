@@ -1,7 +1,7 @@
 'use client'
-/* oxlint-disable payload/no-relative-monorepo-imports -- Exercise the real upload-progress toast; it has no public export. */
+/* oxlint-disable nextbase/no-relative-monorepo-imports -- Exercise the real upload-progress toast; it has no public export. */
 
-import { ListQueryProvider, SortColumn, toast, VersionFileComparison } from '@payloadcms/ui'
+import { ListQueryProvider, SortColumn, toast, VersionFileComparison } from '@nextbasecms/ui'
 import { useEffect, useRef } from 'react'
 
 import { createProgressToast } from '../../../../packages/ui/src/providers/UploadSessions/browser.js'

@@ -1,13 +1,13 @@
 'use client'
 
-import { useLivePreview } from '@payloadcms/live-preview-react'
-import { Gutter } from '@payloadcms/ui'
+import { useLivePreview } from '@nextbasecms/live-preview-react'
+import { Gutter } from '@nextbasecms/ui'
 import React from 'react'
 
-import type { Post as PostType } from '../../../../../payload-types.js'
+import type { Post as PostType } from '../../../../../nextbase-types.js'
 
 import { postsSlug, renderedPageTitleID } from '../../../../../shared.js'
-import { PAYLOAD_SERVER_URL } from '../../../_api/serverURL.js'
+import { NEXTBASE_SERVER_URL } from '../../../_api/serverURL.js'
 import { Blocks } from '../../../_components/Blocks/index.js'
 import { PostHero } from '../../../_heros/PostHero/index.js'
 
@@ -17,7 +17,7 @@ export const PostClient: React.FC<{
   const { data } = useLivePreview<PostType>({
     depth: 2,
     initialData: initialPost,
-    serverURL: PAYLOAD_SERVER_URL,
+    serverURL: NEXTBASE_SERVER_URL,
   })
 
   return (

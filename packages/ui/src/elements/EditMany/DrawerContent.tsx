@@ -1,15 +1,15 @@
 'use client'
 
-import type { SelectType, Where } from 'payload'
+import type { SelectType, Where } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   combineWhereConstraints,
   formatAdminURL,
   mergeListSearchAndWhere,
   unflatten,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useCallback, useMemo } from 'react'
 

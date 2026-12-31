@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import { selectFieldsSlug } from '../../slugs.js'
 import { CustomJSXLabel } from './CustomJSXLabel.js'
@@ -297,7 +297,7 @@ const SelectFields: CollectionConfig = {
       ],
       filterOptions: async ({ options, data, req }) => {
         // real async lookup, e.g. checking another collection to decide which options are allowed
-        await req.payload.find({
+        await req.nextbase.find({
           collection: selectFieldsSlug,
           limit: 0,
           req,

@@ -1,4 +1,4 @@
-import type { BeginTransaction } from 'payload'
+import type { BeginTransaction } from 'nextbase'
 
 import { v4 as uuid } from 'uuid'
 
@@ -19,7 +19,7 @@ export const beginTransaction: BeginTransaction = async function beginTransactio
     let transactionReady: () => void
     let transactionFailed: (err: unknown) => void
     let hasTransactionStarted = false
-    const rollbackSignal = new Error('Payload transaction rollback requested')
+    const rollbackSignal = new Error('Nextbase transaction rollback requested')
 
     // Await initialization here
     // Prevent race conditions where the adapter may be
@@ -71,7 +71,7 @@ export const beginTransaction: BeginTransaction = async function beginTransactio
       resolve,
     }
   } catch (err) {
-    this.payload.logger.error({ err, msg: `Error: cannot begin transaction: ${err.message}` })
+    this.nextbase.logger.error({ err, msg: `Error: cannot begin transaction: ${err.message}` })
     throw new Error(`Error: cannot begin transaction: ${err.message}`)
   }
 

@@ -1,5 +1,5 @@
-import type { Media, User } from '@/payload-types'
-import { RequiredDataFromCollectionSlug } from 'payload'
+import type { Media, User } from '@/nextbase-types'
+import { RequiredDataFromCollectionSlug } from 'nextbase'
 
 export type PostArgs = {
   heroImage: Media

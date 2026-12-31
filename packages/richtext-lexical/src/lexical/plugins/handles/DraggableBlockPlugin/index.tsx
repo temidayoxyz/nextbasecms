@@ -3,7 +3,7 @@ import type { LexicalEditor } from 'lexical'
 
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext.js'
 import { eventFiles } from '@lexical/rich-text'
-import { Popup, PopupList, useTranslation } from '@payloadcms/ui'
+import { Popup, PopupList, useTranslation } from '@nextbasecms/ui'
 import { $getNearestNodeFromDOMNode, $getNodeByKey, isHTMLElement } from 'lexical'
 import * as React from 'react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'

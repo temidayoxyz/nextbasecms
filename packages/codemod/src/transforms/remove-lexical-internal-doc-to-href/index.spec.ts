@@ -46,7 +46,7 @@ describe('remove-lexical-internal-doc-to-href', () => {
 
   it('notes options passed through a spread', async () => {
     const result =
-      await apply(`import { LinkJSXConverter } from '@payloadcms/richtext-lexical/react'
+      await apply(`import { LinkJSXConverter } from '@nextbasecms/richtext-lexical/react'
 
 const options = { internalDocToHref: () => '/' }
 

@@ -15,7 +15,7 @@ You can also [validate one or more locales without saving](../validation/overvie
 To configure Localization, use the `localization` key in your [Nextbase CMS Config](./overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -33,7 +33,7 @@ Add the `localization` property to your Nextbase CMS Config to enable Localizati
 To configure locales, use the `localization.locales` property in your [Nextbase CMS Config](./overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -47,7 +47,7 @@ export default buildConfig({
 You can also define locales using [full configuration objects](#locale-object):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   collections: [
@@ -115,7 +115,7 @@ localization: {
   locales: ['en', 'es'],
   filterAvailableLocales: async ({ req, locales }) => {
     if (getTenantFromCookie(req.headers, 'text')) {
-      const fullTenant = await req.payload.findByID({
+      const fullTenant = await req.nextbase.findByID({
         id: getTenantFromCookie(req.headers, 'text') as string,
         collection: 'tenants',
         overrideAccess: true,
@@ -192,7 +192,7 @@ When the `_status` field is localized, publishing and unpublishing are scoped to
 
 ```ts
 // Publishes ONLY the Spanish status; English, German, etc. are unchanged
-await payload.update({
+await nextbase.update({
   collection: 'posts',
   overrideAccess: true,
   id,
@@ -205,7 +205,7 @@ To publish or unpublish every locale at once, use `publishAllLocales` or `unpubl
 
 ```ts
 // Publishes every locale
-await payload.update({
+await nextbase.update({
   collection: 'posts',
   overrideAccess: true,
   id,
@@ -214,7 +214,7 @@ await payload.update({
 })
 
 // Unpublishes every locale
-await payload.update({
+await nextbase.update({
   collection: 'posts',
   overrideAccess: true,
   id,
@@ -231,7 +231,7 @@ Passing `locale: 'all'` together with `_status: 'published'` also publishes ever
   document, and `publishAllLocales` / `unpublishAllLocales` have no effect.
 </Banner>
 
-The same parameters are available on `payload.updateGlobal()` for globals, as well as on the REST and Local APIs.
+The same parameters are available on `nextbase.updateGlobal()` for globals, as well as on the REST and Local APIs.
 
 ## Retrieving Localized Docs
 
@@ -295,7 +295,7 @@ locale, array of locales, as well as `'null'`, `'false'`, `false`, and `'none'`.
 **Example:**
 
 ```js
-const posts = await payload.find({
+const posts = await nextbase.find({
   collection: 'posts',
   overrideAccess: true,
   locale: 'es',

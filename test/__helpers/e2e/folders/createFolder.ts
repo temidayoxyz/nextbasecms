@@ -14,7 +14,7 @@ export async function createFolder({
   page,
   folderType = ['Posts'],
 }: Args): Promise<void> {
-  const drawer = page.locator('dialog .collection-edit--payload-folders')
+  const drawer = page.locator('dialog .collection-edit--nextbase-folders')
 
   if (fromDropdown) {
     const titleActionsLocator = page.locator('.list-header__title-actions')

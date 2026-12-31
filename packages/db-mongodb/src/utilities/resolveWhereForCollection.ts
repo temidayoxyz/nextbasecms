@@ -1,7 +1,7 @@
-import type { FlattenedField, Where } from 'payload'
+import type { FlattenedField, Where } from 'nextbase'
 
 import { Types } from 'mongoose'
-import { createArrayFromCommaDelineated, getFieldByPath, QueryError } from 'payload'
+import { createArrayFromCommaDelineated, getFieldByPath, QueryError } from 'nextbase'
 
 type ResolvedCollectionCondition =
   | { matches: 'all-documents' }

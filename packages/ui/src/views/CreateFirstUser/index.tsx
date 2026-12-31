@@ -2,11 +2,11 @@ import type {
   AdminViewServerProps,
   SanitizedDocumentPermissions,
   SanitizedFieldsPermissions,
-} from 'payload'
+} from 'nextbase'
 
 import React from 'react'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
 import { CreateFirstUserClient } from '../../exports/client/index.js'
 import { buildFormState } from '../../utilities/buildFormState.js'
 import { getDocPreferences } from '../../utilities/getDocPreferences.js'
@@ -20,7 +20,7 @@ export async function CreateFirstUserView({ initPageResult }: AdminViewServerPro
     locale,
     req,
     req: {
-      payload: {
+      nextbase: {
         collections,
         config: {
           admin: { user: userSlug },
@@ -37,7 +37,7 @@ export async function CreateFirstUserView({ initPageResult }: AdminViewServerPro
   const data = await getDocumentData({
     collectionSlug: collectionConfig.slug,
     locale,
-    payload: req.payload,
+    nextbase: req.nextbase,
     req,
     user: req.user,
   })
@@ -45,7 +45,7 @@ export async function CreateFirstUserView({ initPageResult }: AdminViewServerPro
   // Get document preferences
   const docPreferences = await getDocPreferences({
     collectionSlug: collectionConfig.slug,
-    payload: req.payload,
+    nextbase: req.nextbase,
     user: req.user,
   })
 

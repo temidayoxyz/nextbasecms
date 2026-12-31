@@ -1,5 +1,5 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.options"] }] -- Tests use the shared fixture wrapper. */
-import type { UploadInstructions } from 'payload'
+import type { UploadInstructions } from 'nextbase'
 
 import { del, list } from '@vercel/blob'
 import { put } from '@vercel/blob/client'
@@ -39,7 +39,7 @@ const uploadMetadata = (collectionSlug?: string, filesize = 1) => ({
   mimeType: 'image/png',
 })
 
-test.suite('@payloadcms/storage-vercel-blob clientUploads', { config: './config.ts' }, () => {
+test.suite('@nextbasecms/storage-vercel-blob clientUploads', { config: './config.ts' }, () => {
   test.afterEach(async () => {
     const { blobs } = await list()
     if (blobs.length > 0) {
@@ -57,7 +57,7 @@ test.suite('@payloadcms/storage-vercel-blob clientUploads', { config: './config.
     test.options(
       `should ${outcome} at the client-upload document write`,
       options,
-      async ({ payload, restClient }) => {
+      async ({ nextbase, restClient }) => {
         const file = readFileSync(path.resolve(dirname, '../../uploads/image.png'))
         const instructionsResponse = await restClient.POST(uploadInstructionsPath, {
           body: JSON.stringify(uploadMetadata('media', file.length)),
@@ -100,7 +100,7 @@ test.suite('@payloadcms/storage-vercel-blob clientUploads', { config: './config.
         expect(uploaded).toBeDefined()
 
         const formData = new FormData()
-        formData.append('_payload', JSON.stringify({}))
+        formData.append('_nextbase', JSON.stringify({}))
         formData.append('file', JSON.stringify(instructions.file))
 
         if (outcome === 'retain shared source') {
@@ -109,14 +109,14 @@ test.suite('@payloadcms/storage-vercel-blob clientUploads', { config: './config.
           expect(firstCreate.status).toBe(201)
           const { doc } = await firstCreate.json()
           // Keep the original reference while giving this document a different main filename.
-          await payload.db.updateOne({
+          await nextbase.db.updateOne({
             collection: 'media',
             data: { filename: 'previous-main.png' },
             where: { id: { equals: doc.id } },
           })
         }
 
-        const hooks = payload.collections.media.config.hooks
+        const hooks = nextbase.collections.media.config.hooks
         const afterChange = hooks.afterChange
 
         if (shouldFail) {
@@ -140,7 +140,7 @@ test.suite('@payloadcms/storage-vercel-blob clientUploads', { config: './config.
               outcome === 'retain shared source' ? [instructions.data.pathname] : [],
             )
             expect(
-              (await payload.count({ collection: 'media', overrideAccess: true })).totalDocs,
+              (await nextbase.count({ collection: 'media', overrideAccess: true })).totalDocs,
             ).toBe(outcome === 'retain shared source' ? 1 : 0)
           } else {
             expect(createdResponse.status).toBe(201)

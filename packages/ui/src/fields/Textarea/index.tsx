@@ -1,7 +1,7 @@
 'use client'
-import type { TextareaFieldClientProps, TextareaFieldValidation } from 'payload'
+import type { TextareaFieldClientProps, TextareaFieldValidation } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { useCallback, useMemo } from 'react'
 
 import type { TextAreaInputProps } from './types.js'

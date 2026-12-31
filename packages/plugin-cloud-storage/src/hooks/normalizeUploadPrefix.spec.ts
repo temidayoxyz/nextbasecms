@@ -1,4 +1,4 @@
-import type { CollectionConfig, TextField } from 'payload'
+import type { CollectionConfig, TextField } from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 

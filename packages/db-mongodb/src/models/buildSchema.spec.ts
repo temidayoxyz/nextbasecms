@@ -1,7 +1,7 @@
-import type { Block, BlockSlug, Field, Payload } from 'payload'
+import type { Block, BlockSlug, Field, Nextbase } from 'nextbase'
 import type { Schema } from 'mongoose'
 
-import { createSchemaBuildContext } from 'payload/internal'
+import { createSchemaBuildContext } from 'nextbase/internal'
 import { describe, expect, test } from 'vitest'
 
 import type { MongoSchemaBuildContext } from './schemaBuildContext.js'
@@ -145,12 +145,12 @@ describe('MongoDB schema build context', () => {
 
   test('should build a diamond graph once per block and variant', () => {
     const blocks = createDiamondBlockGraph()
-    const payload = createPayloadFixture({ blocks })
+    const nextbase = createNextbaseFixture({ blocks })
     const { builds, context } = createRecordedSchemaBuildContext()
     const schema = buildSchemaWithContext({
       buildSchemaOptions: {},
       configFields: createRootFields(),
-      payload,
+      nextbase,
       schemaBuildContext: context,
     })
 
@@ -165,7 +165,7 @@ describe('MongoDB schema build context', () => {
     const schema = buildSchemaWithContext({
       buildSchemaOptions: {},
       configFields: createRootFields(),
-      payload: createPayloadFixture({ blocks }),
+      nextbase: createNextbaseFixture({ blocks }),
       schemaBuildContext: createSchemaBuildContext<Schema>(),
     })
     const firstRoot = getBlockDiscriminator({ path: 'layoutA', schema, slug: 'root' })!
@@ -210,7 +210,7 @@ describe('MongoDB schema build context', () => {
           ],
         },
       ],
-      payload: createPayloadFixture({ blocks: [] }),
+      nextbase: createNextbaseFixture({ blocks: [] }),
       schemaBuildContext: context,
     })
 
@@ -270,7 +270,7 @@ const createDiamondBlockGraph = (): Block[] => [
   },
 ]
 
-const createPayloadFixture = ({ blocks }: { blocks: Block[] }): Payload =>
+const createNextbaseFixture = ({ blocks }: { blocks: Block[] }): Nextbase =>
   ({
     blocks: Object.fromEntries(blocks.map((block) => [block.slug, block])),
     config: {
@@ -283,7 +283,7 @@ const createPayloadFixture = ({ blocks }: { blocks: Block[] }): Payload =>
       },
     },
     db: { useBigIntForNumberIDs: false },
-  }) as unknown as Payload
+  }) as unknown as Nextbase
 
 const createRootFields = (): Field[] => [
   { name: 'layoutA', type: 'blocks', blocks: ['root' as BlockSlug] },

@@ -1,7 +1,7 @@
 'use client'
 
 import { useModal } from '@faceless-ui/modal'
-import { hasAutosaveEnabled, hasScheduledPublishEnabled } from 'payload/shared'
+import { hasAutosaveEnabled, hasScheduledPublishEnabled } from 'nextbase/shared'
 import React, { useMemo, useState } from 'react'
 
 import { useFormModified } from '../../forms/Form/context.js'

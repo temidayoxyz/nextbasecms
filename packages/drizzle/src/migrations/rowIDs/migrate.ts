@@ -136,7 +136,7 @@ async function buildStatements({ db, plan }: { db: MigrationDatabase; plan: RowI
       : []
 
   // Snapshot-based rebuilds must not silently discard database objects that
-  // were installed outside the Payload schema/migration snapshot.
+  // were installed outside the Nextbase schema/migration snapshot.
   for (const [index, table] of plan.tables.entries()) {
     if (plan.dialect === 'postgresql') {
       const result = await db.execute(sql`
@@ -298,7 +298,7 @@ async function assertNoExternalReferences({
     throw new Error(
       `SQL row ID migration detected schema drift: table "${source}" references "${target}" but is outside the migration plan. ` +
         'No tables have been rebuilt. Define custom tables and foreign keys through beforeSchemaInit or afterSchemaInit and keep the previous migration snapshot consistent with the database, or write a custom migration to preserve these references. ' +
-        'See https://payloadcms.com/docs/database/migrations#custom-database-schema',
+        'See /docs/database/migrations#custom-database-schema',
     )
   }
 

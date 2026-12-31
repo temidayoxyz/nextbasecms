@@ -1,4 +1,4 @@
-import type { EditMenuItemsServerProps } from 'payload'
+import type { EditMenuItemsServerProps } from 'nextbase'
 
 import React from 'react'
 

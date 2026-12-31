@@ -1,8 +1,8 @@
-import type { FlattenedBlock, FlattenedField, Operator, Payload, RelationshipField } from 'payload'
+import type { FlattenedBlock, FlattenedField, Operator, Nextbase, RelationshipField } from 'nextbase'
 
 import { Types } from 'mongoose'
-import { createArrayFromCommaDelineated, escapeRegExp } from 'payload'
-import { fieldShouldBeLocalized } from 'payload/shared'
+import { createArrayFromCommaDelineated, escapeRegExp } from 'nextbase'
+import { fieldShouldBeLocalized } from 'nextbase/shared'
 
 type SanitizeQueryValueArgs = {
   field: FlattenedField
@@ -11,7 +11,7 @@ type SanitizeQueryValueArgs = {
   operator: Operator
   parentIsLocalized: boolean
   path: string
-  payload: Payload
+  nextbase: Nextbase
   val: any
 }
 
@@ -42,19 +42,19 @@ const buildExistsQuery = (formattedValue: unknown, path: string, treatEmptyStrin
 // returns nestedField Field object from blocks.nestedField path because getLocalizedPaths splits them only for relationships
 const getFieldFromSegments = ({
   field,
-  payload,
+  nextbase,
   segments,
 }: {
   field: FlattenedBlock | FlattenedField
-  payload: Payload
+  nextbase: Nextbase
   segments: string[]
 }): FlattenedField | undefined => {
   if ('blocks' in field) {
     for (const _block of field.blocks) {
       const block: FlattenedBlock | undefined =
-        typeof _block === 'string' ? payload.blocks[_block] : _block
+        typeof _block === 'string' ? nextbase.blocks[_block] : _block
       if (block) {
-        const field = getFieldFromSegments({ field: block, payload, segments })
+        const field = getFieldFromSegments({ field: block, nextbase, segments })
         if (field) {
           return field
         }
@@ -75,7 +75,7 @@ const getFieldFromSegments = ({
       }
 
       segments.shift()
-      return getFieldFromSegments({ field: foundField, payload, segments })
+      return getFieldFromSegments({ field: foundField, nextbase, segments })
     }
   }
 }
@@ -87,7 +87,7 @@ export const sanitizeQueryValue = ({
   operator,
   parentIsLocalized,
   path,
-  payload,
+  nextbase,
   val,
 }: SanitizeQueryValueArgs):
   | {
@@ -102,7 +102,7 @@ export const sanitizeQueryValue = ({
   if (['array', 'blocks', 'group', 'tab'].includes(field.type) && path.includes('.')) {
     const segments = path.split('.')
     segments.shift()
-    const foundField = getFieldFromSegments({ field, payload, segments })
+    const foundField = getFieldFromSegments({ field, nextbase, segments })
 
     if (foundField) {
       field = foundField
@@ -225,7 +225,7 @@ export const sanitizeQueryValue = ({
 
       if (
         fieldShouldBeLocalized({ field, parentIsLocalized }) &&
-        payload.config.localization &&
+        nextbase.config.localization &&
         locale
       ) {
         localizedPath = `${path}.${locale}`
@@ -266,8 +266,8 @@ export const sanitizeQueryValue = ({
           return formattedValues
         }
 
-        if (typeof relationTo === 'string' && payload.collections[relationTo]?.customIDType) {
-          if (payload.collections[relationTo].customIDType === 'number') {
+        if (typeof relationTo === 'string' && nextbase.collections[relationTo]?.customIDType) {
+          if (nextbase.collections[relationTo].customIDType === 'number') {
             const parsedNumber = parseFloat(inVal)
             if (!Number.isNaN(parsedNumber)) {
               formattedValues.push(parsedNumber)
@@ -281,7 +281,7 @@ export const sanitizeQueryValue = ({
 
         if (
           Array.isArray(relationTo) &&
-          relationTo.some((relationTo) => !!payload.collections[relationTo]?.customIDType)
+          relationTo.some((relationTo) => !!nextbase.collections[relationTo]?.customIDType)
         ) {
           if (Types.ObjectId.isValid(inVal.toString())) {
             formattedValues.push(new Types.ObjectId(inVal))
@@ -308,7 +308,7 @@ export const sanitizeQueryValue = ({
       field.hasMany
     ) {
       if (typeof relationTo === 'string') {
-        const customIDType = payload.collections[relationTo]?.customIDType
+        const customIDType = nextbase.collections[relationTo]?.customIDType
 
         // Convert array values to proper types (ObjectId or custom ID type)
         formattedValue = formattedValue.map((v) => {
@@ -326,7 +326,7 @@ export const sanitizeQueryValue = ({
         formattedValue = formattedValue.map((item) => {
           if (typeof item === 'object' && 'value' in item) {
             const relTo = item.relationTo
-            const customIDType = payload.collections[relTo]?.customIDType
+            const customIDType = nextbase.collections[relTo]?.customIDType
             if (customIDType === 'number') {
               const parsed = parseFloat(item.value)
               return { relationTo: relTo, value: Number.isNaN(parsed) ? item.value : parsed }
@@ -348,7 +348,7 @@ export const sanitizeQueryValue = ({
       (!Array.isArray(relationTo) || !path.endsWith('.relationTo'))
     ) {
       if (typeof relationTo === 'string') {
-        const customIDType = payload.collections[relationTo]?.customIDType
+        const customIDType = nextbase.collections[relationTo]?.customIDType
 
         if (customIDType) {
           if (customIDType === 'number') {
@@ -366,7 +366,7 @@ export const sanitizeQueryValue = ({
         }
       } else {
         const hasCustomIDType = relationTo.some(
-          (relationTo) => !!payload.collections[relationTo]?.customIDType,
+          (relationTo) => !!nextbase.collections[relationTo]?.customIDType,
         )
 
         if (hasCustomIDType) {

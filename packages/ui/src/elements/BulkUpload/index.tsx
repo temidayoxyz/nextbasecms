@@ -1,6 +1,6 @@
 'use client'
 
-import type { CollectionSlug, JsonObject } from 'payload'
+import type { CollectionSlug, JsonObject } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
 import React, { useEffect } from 'react'
@@ -203,7 +203,7 @@ export type BulkUploadContext = {
    */
   setSelectableCollections: (collections: null | string[]) => void
   setSuccessfullyUploaded: (successfullyUploaded: boolean) => void
-  /** @internal Set by Payload while a bulk upload runs. */
+  /** @internal Set by Nextbase while a bulk upload runs. */
   setUploadProgress: (progress: BulkUploadProgress | undefined) => void
   successfullyUploaded: boolean
   /**

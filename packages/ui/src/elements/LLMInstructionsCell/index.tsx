@@ -1,8 +1,8 @@
-import type { DefaultServerCellComponentProps } from 'payload'
+import type { DefaultServerCellComponentProps } from 'nextbase'
 
 import React from 'react'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component needs the client boundary for Link.
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component needs the client boundary for Link.
 import { Link } from '../../exports/client/index.js'
 import './index.css'
 

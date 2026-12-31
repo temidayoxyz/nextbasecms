@@ -1,9 +1,9 @@
 'use client'
 
-import type { OptionObject } from 'payload'
+import type { OptionObject } from 'nextbase'
 
-import { toast, useAuth, useConfig, useRouter } from '@payloadcms/ui'
-import { formatAdminURL } from 'payload/shared'
+import { toast, useAuth, useConfig, useRouter } from '@nextbasecms/ui'
+import { formatAdminURL } from 'nextbase/shared'
 import React, { createContext } from 'react'
 
 import type { GetTenantOptionsResponse } from '../../endpoints/getTenantOptionsEndpoint.js'
@@ -70,7 +70,7 @@ const Context = createContext<ContextType>({
   updateTenants: () => null,
 })
 
-const DEFAULT_COOKIE_NAME = 'payload-tenant'
+const DEFAULT_COOKIE_NAME = 'nextbase-tenant'
 
 const setTenantCookie = (args: { cookieName?: string; value: string }) => {
   const { cookieName = DEFAULT_COOKIE_NAME, value } = args

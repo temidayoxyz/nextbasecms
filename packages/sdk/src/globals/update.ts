@@ -1,7 +1,7 @@
-import type { GlobalSlug, PayloadTypesShape, TypedLocale } from 'payload'
+import type { GlobalSlug, NextbaseTypesShape, TypedLocale } from 'nextbase'
 import type { DeepPartial } from 'ts-essentials'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 import type {
   DataFromGlobalSlug,
   PopulateType,
@@ -12,7 +12,7 @@ import type {
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
 export type UpdateGlobalOptions<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends GlobalSlug<T>,
   TSelect extends SelectFromGlobalSlug<T, TSlug>,
 > = {
@@ -21,7 +21,7 @@ export type UpdateGlobalOptions<
    */
   data: DeepPartial<Omit<DataFromGlobalSlug<T, TSlug>, 'id'>>
   /**
-   * [Control auto-population](https://payloadcms.com/docs/queries/depth) of nested relationship and upload fields.
+   * [Control auto-population](/docs/queries/depth) of nested relationship and upload fields.
    */
   depth?: number
   /**
@@ -29,19 +29,19 @@ export type UpdateGlobalOptions<
    */
   draft?: boolean
   /**
-   * Specify a [fallback locale](https://payloadcms.com/docs/configuration/localization) to use for any returned documents.
+   * Specify a [fallback locale](/docs/configuration/localization) to use for any returned documents.
    */
   fallbackLocale?: false | TypedLocale<T>
   /**
-   * Specify [locale](https://payloadcms.com/docs/configuration/localization) for any returned documents.
+   * Specify [locale](/docs/configuration/localization) for any returned documents.
    */
   locale?: 'all' | TypedLocale<T>
   /**
-   * Specify [populate](https://payloadcms.com/docs/queries/select#populate) to control which fields to include to the result from populated documents.
+   * Specify [populate](/docs/queries/select#populate) to control which fields to include to the result from populated documents.
    */
   populate?: PopulateType<T>
   /**
-   * Specify [select](https://payloadcms.com/docs/queries/select) to control which fields to include to the result.
+   * Specify [select](/docs/queries/select) to control which fields to include to the result.
    */
   select?: TSelect
   /**
@@ -51,11 +51,11 @@ export type UpdateGlobalOptions<
 }
 
 export async function updateGlobal<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends GlobalSlug<T>,
   TSelect extends SelectFromGlobalSlug<T, TSlug>,
 >(
-  sdk: PayloadSDK<T>,
+  sdk: NextbaseSDK<T>,
   options: UpdateGlobalOptions<T, TSlug, TSelect>,
   init?: RequestInit,
 ): Promise<TransformGlobalWithSelect<T, TSlug, TSelect>> {

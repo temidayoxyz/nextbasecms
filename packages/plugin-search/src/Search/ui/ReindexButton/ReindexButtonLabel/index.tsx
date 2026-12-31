@@ -1,6 +1,6 @@
 import type { AriaAttributes } from 'react'
 
-import { Button, ChevronIcon, useTranslation } from '@payloadcms/ui'
+import { Button, ChevronIcon, useTranslation } from '@nextbasecms/ui'
 import React from 'react'
 
 type ReindexButtonLabelProps = {

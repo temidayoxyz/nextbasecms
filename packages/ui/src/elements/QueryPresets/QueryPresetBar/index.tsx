@@ -1,12 +1,12 @@
 'use client'
-import type { QueryPreset, SanitizedCollectionPermission } from 'payload'
+import type { QueryPreset, SanitizedCollectionPermission } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   formatAdminURL,
   transformColumnsToPreferences,
   transformColumnsToSearchParams,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 
@@ -31,7 +31,7 @@ import './index.css'
 
 const deletePresetModalSlug = 'delete-preset-confirmation'
 
-const queryPresetsSlug = 'payload-query-presets'
+const queryPresetsSlug = 'nextbase-query-presets'
 
 const baseClass = 'query-preset-bar'
 
@@ -73,7 +73,7 @@ export const QueryPresetBar: React.FC<{
 
   const filterOptions = useMemo(
     () => ({
-      'payload-query-presets': {
+      'nextbase-query-presets': {
         isTemp: {
           not_equals: true,
         },

@@ -10,8 +10,8 @@ import {
   useModal,
   useRouter,
   useTranslation,
-} from '@payloadcms/ui'
-import { formatAdminURL } from 'payload/shared'
+} from '@nextbasecms/ui'
+import { formatAdminURL } from 'nextbase/shared'
 import React, { useCallback, useMemo, useState } from 'react'
 
 import type { ReindexButtonProps } from './types.js'

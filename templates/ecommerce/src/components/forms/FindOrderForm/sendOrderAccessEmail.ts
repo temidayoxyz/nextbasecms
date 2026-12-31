@@ -1,7 +1,7 @@
 'use server'
 
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import { getServerSideURL } from '@/utilities/getURL'
 
 type SendOrderAccessEmailArgs = {
@@ -18,10 +18,10 @@ export async function sendOrderAccessEmail({
   email,
   orderID,
 }: SendOrderAccessEmailArgs): Promise<SendOrderAccessEmailResult> {
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
 
   try {
-    const { docs: orders } = await payload.find({
+    const { docs: orders } = await nextbase.find({
       collection: 'orders',
       where: {
         and: [{ id: { equals: orderID } }, { customerEmail: { equals: email } }],
@@ -51,7 +51,7 @@ export async function sendOrderAccessEmail({
 
     console.log('[sendOrderAccessEmail] Email body:', emailBody)
 
-    await payload.sendEmail({
+    await nextbase.sendEmail({
       to: email,
       subject: `Access your order #${order.id}`,
       html: emailBody,
@@ -59,7 +59,7 @@ export async function sendOrderAccessEmail({
 
     return { success: true }
   } catch (err) {
-    payload.logger.error({ msg: 'Failed to send order access email', err })
+    nextbase.logger.error({ msg: 'Failed to send order access email', err })
     return { success: true }
   }
 }

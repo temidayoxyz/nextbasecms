@@ -1,5 +1,5 @@
-import { strictObject, z } from 'payload'
-import { getUploadInstructions as getPayloadUploadInstructions } from 'payload/internal'
+import { strictObject, z } from 'nextbase'
+import { getUploadInstructions as getNextbaseUploadInstructions } from 'nextbase/internal'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineCollectionTool } from '../../../defineTool.js'
@@ -56,7 +56,7 @@ export const getUploadInstructionsTool = defineCollectionTool({
   }),
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
   try {
-    const instructions = await getPayloadUploadInstructions({
+    const instructions = await getNextbaseUploadInstructions({
       ...input,
       collectionSlug: slug,
       overrideAccess: authorizedMCP.overrideAccess,

@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { afterEach, describe, expect, it, Mock, vitest } from 'vitest'
 
@@ -13,7 +13,7 @@ describe('email-resend', () => {
   const subject = 'This was sent on init'
   const text = 'This is my message body'
 
-  const mockPayload = {} as unknown as Payload
+  const mockNextbase = {} as unknown as Nextbase
 
   /**
    * Mocks `global.fetch` with a real `Response` so the adapter exercises the same
@@ -35,7 +35,7 @@ describe('email-resend', () => {
   }
 
   const adapter = () =>
-    resendAdapter({ apiKey, defaultFromAddress, defaultFromName })({ payload: mockPayload })
+    resendAdapter({ apiKey, defaultFromAddress, defaultFromName })({ nextbase: mockNextbase })
 
   afterEach(() => {
     vitest.clearAllMocks()
@@ -232,7 +232,7 @@ describe('email-resend', () => {
         defaultFromAddress,
         defaultFromName,
         overrideRecipientAddress: 'override@example.com',
-      })({ payload: mockPayload }).sendEmail({ from, subject, text, to: 'real@example.com' })
+      })({ nextbase: mockNextbase }).sendEmail({ from, subject, text, to: 'real@example.com' })
 
       expect(getRequestBody().to).toStrictEqual('override@example.com')
     })

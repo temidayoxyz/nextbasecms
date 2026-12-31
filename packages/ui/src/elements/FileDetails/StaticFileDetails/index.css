@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .file-details {
     background: var(--color-bg-secondary);
     border: var(--stroke-width-small) solid var(--color-border);

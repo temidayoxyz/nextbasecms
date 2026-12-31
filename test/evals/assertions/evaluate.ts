@@ -8,7 +8,7 @@ import {
 } from './parseConfig.js'
 
 /**
- * Evaluates structural assertions against a generated payload.config.ts.
+ * Evaluates structural assertions against a generated nextbase.config.ts.
  * Returns one human-readable error string per failed assertion; an empty
  * array means all assertions held.
  */

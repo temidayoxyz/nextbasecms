@@ -1,4 +1,4 @@
-import type { Block, CollectionConfig, Field, Validate } from 'payload'
+import type { Block, CollectionConfig, Field, Validate } from 'nextbase'
 
 import { localeValidationBlockSlug, localeValidationSlug } from '../../shared.js'
 

@@ -3,9 +3,9 @@ import type {
   ReservedObject,
   SegmentedUploadCapability,
   UploadInstructionsAccess,
-} from 'payload'
+} from 'nextbase'
 
-import { resolveReservedObject } from '@payloadcms/plugin-cloud-storage/utilities'
+import { resolveReservedObject } from '@nextbasecms/plugin-cloud-storage/utilities'
 import {
   BlobAccessError,
   BlobNotFoundError,
@@ -26,7 +26,7 @@ import {
   getStagedPartsPrefix,
   mapWithConcurrency,
   withPermanentStorageErrors,
-} from 'payload/internal'
+} from 'nextbase/internal'
 
 const MiB = 1024 * 1024
 

@@ -1,4 +1,4 @@
-import type { Post } from '@/payload-types'
+import type { Post } from '@/nextbase-types'
 
 export const post2: Partial<Post> = {
   slug: 'global-gaze',

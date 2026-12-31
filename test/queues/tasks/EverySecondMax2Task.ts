@@ -3,7 +3,7 @@ import {
   type TaskConfig,
   type TaskSlug,
   type WorkflowSlug,
-} from 'payload'
+} from 'nextbase'
 
 export const EverySecondMax2Task: TaskConfig<'EverySecondMax2'> = {
   schedule: [
@@ -29,8 +29,8 @@ export const EverySecondMax2Task: TaskConfig<'EverySecondMax2'> = {
           }
         },
         afterSchedule: async (args) => {
-          await args.defaultAfterSchedule(args) // Handles updating the payload-jobs-stats global
-          args.req.payload.logger.info(
+          await args.defaultAfterSchedule(args) // Handles updating the nextbase-jobs-stats global
+          args.req.nextbase.logger.info(
             'EverySecondMax2 task scheduled: ' +
               (args.status === 'success'
                 ? String(args.job.id)
@@ -51,9 +51,9 @@ export const EverySecondMax2Task: TaskConfig<'EverySecondMax2'> = {
     },
   ],
   handler: async ({ input, req }) => {
-    req.payload.logger.info(input.message)
+    req.nextbase.logger.info(input.message)
 
-    await req.payload.create({
+    await req.nextbase.create({
       collection: 'simple',
       data: {
         title: input.message,

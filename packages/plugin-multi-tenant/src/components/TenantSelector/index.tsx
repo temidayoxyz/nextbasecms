@@ -1,4 +1,4 @@
-import type { ServerProps } from 'payload'
+import type { ServerProps } from 'nextbase'
 
 import type { MultiTenantPluginConfig } from '../../types.js'
 

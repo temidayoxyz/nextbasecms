@@ -1,11 +1,11 @@
-import type { I18n } from '@payloadcms/translations'
+import type { I18n } from '@nextbasecms/translations'
 import type {
   PaginatedDocs,
   SanitizedCollectionConfig,
   SanitizedConfig,
   SanitizedGlobalConfig,
   User,
-} from 'payload'
+} from 'nextbase'
 
 export type DefaultVersionsViewProps = {
   canAccessAdmin: boolean

@@ -1,16 +1,16 @@
-import type { ImportMap, SanitizedConfig, ServerFunctionClient } from 'payload'
+import type { ImportMap, SanitizedConfig, ServerFunctionClient } from 'nextbase'
 
 import React from 'react'
 
 import type { InitAdminContextFn } from '../../views/Root/index.js'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference client bundle for proper client boundary in production
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference client bundle for proper client boundary in production
 import { DocumentRoot, RootProviders } from '../../exports/client/index.js'
 import { checkDependencies, type CheckDependenciesArgs } from '../../utilities/checkDependencies.js'
 import { getRootLayoutData } from './getRootLayoutData.js'
 import { NestProviders } from './NestProviders.js'
-// eslint-disable-next-line payload/no-imports-from-self -- Self-import ensures the consumer bundler resolves the full CSS chain
-import '@payloadcms/ui/css/app.css'
+// eslint-disable-next-line nextbase/no-imports-from-self -- Self-import ensures the consumer bundler resolves the full CSS chain
+import '@nextbasecms/ui/css/app.css'
 
 type Font = {
   className?: string
@@ -59,7 +59,7 @@ type RootLayoutProps = {
   readonly initAdminContext: InitAdminContextFn
   /**
    * Client router adapter. Caller supplies a framework-specific provider
-   * (for Next.js use the `NextRouterAdapter` exported from `@payloadcms/next`).
+   * (for Next.js use the `NextRouterAdapter` exported from `@nextbasecms/next`).
    */
   readonly RouterAdapter: React.FC<{ children: React.ReactNode }>
   readonly serverFunction: ServerFunctionClient
@@ -83,7 +83,7 @@ export const RootLayout = async ({
 
   const { cookies, permissions, req, user } = context
 
-  const { config } = req.payload
+  const { config } = req.nextbase
 
   const data = await getRootLayoutData({
     cookies,
@@ -109,11 +109,11 @@ export const RootLayout = async ({
         {Array.isArray(config.admin?.components?.providers) &&
         config.admin.components.providers.length > 0 ? (
           <NestProviders
-            importMap={req.payload.importMap}
+            importMap={req.nextbase.importMap}
             providers={config.admin.components.providers}
             serverProps={{
               i18n: req.i18n,
-              payload: req.payload,
+              nextbase: req.nextbase,
               permissions,
               server: req.server,
               user,

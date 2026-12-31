@@ -1,7 +1,7 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { sql } from 'drizzle-orm'
-import { calculateVersionLocaleStatuses } from 'payload/migrations'
+import { calculateVersionLocaleStatuses } from 'nextbase/migrations'
 import toSnakeCase from 'to-snake-case'
 
 import { migrateMainCollectionStatus } from './migrateMainCollection.js'
@@ -11,12 +11,12 @@ export type LocalizeStatusArgs = {
   collectionSlug?: string
   db: any
   globalSlug?: string
-  payload: Payload
+  nextbase: Nextbase
   req?: any
 }
 
 export async function migrateSqliteLocalizeStatus(args: LocalizeStatusArgs): Promise<void> {
-  const { collectionSlug, db, globalSlug, payload, req } = args
+  const { collectionSlug, db, globalSlug, nextbase, req } = args
 
   if (!collectionSlug && !globalSlug) {
     throw new Error('Either collectionSlug or globalSlug must be provided')
@@ -32,16 +32,16 @@ export async function migrateSqliteLocalizeStatus(args: LocalizeStatusArgs): Pro
     : `_${toSnakeCase(globalSlug)}_v`
   const localesTable = `${versionsTable}_locales`
 
-  if (!payload.config.localization) {
-    throw new Error('Localization is not enabled in payload config')
+  if (!nextbase.config.localization) {
+    throw new Error('Localization is not enabled in nextbase config')
   }
 
   // Check if versions are enabled on this collection/global
   let entityConfig
   if (collectionSlug) {
-    entityConfig = payload.config.collections.find((c) => c.slug === collectionSlug)
+    entityConfig = nextbase.config.collections.find((c) => c.slug === collectionSlug)
   } else if (globalSlug) {
-    entityConfig = payload.config.globals.find((g) => g.slug === globalSlug)
+    entityConfig = nextbase.config.globals.find((g) => g.slug === globalSlug)
   }
 
   if (!entityConfig) {
@@ -50,26 +50,26 @@ export async function migrateSqliteLocalizeStatus(args: LocalizeStatusArgs): Pro
     )
   }
 
-  payload.logger.info({
+  nextbase.logger.info({
     msg: `Starting _status localization migration for ${collectionSlug ? 'collection' : 'global'}: ${entitySlug}`,
   })
 
   // Get filtered locales if filterAvailableLocales is defined
-  let locales = payload.config.localization.localeCodes
-  if (typeof payload.config.localization.filterAvailableLocales === 'function') {
-    const filteredLocaleObjects = await payload.config.localization.filterAvailableLocales({
-      locales: payload.config.localization.locales,
+  let locales = nextbase.config.localization.localeCodes
+  if (typeof nextbase.config.localization.filterAvailableLocales === 'function') {
+    const filteredLocaleObjects = await nextbase.config.localization.filterAvailableLocales({
+      locales: nextbase.config.localization.locales,
       req,
     })
     locales = filteredLocaleObjects.map((locale) =>
       typeof locale === 'string' ? locale : locale.code,
     )
   }
-  payload.logger.info({ msg: `Locales: ${locales.join(', ')}` })
+  nextbase.logger.info({ msg: `Locales: ${locales.join(', ')}` })
 
   // Check if versions are enabled in config (skip if not)
   if (!entityConfig.versions) {
-    payload.logger.info({
+    nextbase.logger.info({
       msg: `Skipping migration for ${collectionSlug ? 'collection' : 'global'}: ${entitySlug} - versions not enabled`,
     })
     return
@@ -88,7 +88,7 @@ export async function migrateSqliteLocalizeStatus(args: LocalizeStatusArgs): Pro
 
   if (!localesTableExists) {
     // SCENARIO 1: Create the locales table (first localized field in versions)
-    payload.logger.info({ msg: `Creating new locales table: ${localesTable}` })
+    nextbase.logger.info({ msg: `Creating new locales table: ${localesTable}` })
 
     await db.run(
       sql.raw(`CREATE TABLE "${localesTable}" (
@@ -105,23 +105,23 @@ export async function migrateSqliteLocalizeStatus(args: LocalizeStatusArgs): Pro
       const inserted: any[] = await db.all(
         sql`INSERT INTO ${sql.identifier(localesTable)} (_locale, _parent_id, version__status) SELECT ${locale}, id, version__status FROM ${sql.identifier(versionsTable)} RETURNING id`,
       )
-      payload.logger.info({
+      nextbase.logger.info({
         msg: `Inserted ${inserted.length} rows for locale: ${locale}`,
       })
     }
   } else {
     // SCENARIO 2: Add version__status column to existing locales table
-    payload.logger.info({ msg: `Adding version__status column to existing table: ${localesTable}` })
+    nextbase.logger.info({ msg: `Adding version__status column to existing table: ${localesTable}` })
 
     await db.run(sql.raw(`ALTER TABLE "${localesTable}" ADD COLUMN version__status TEXT`))
 
-    payload.logger.info({ msg: 'Processing version history to determine status per locale...' })
+    nextbase.logger.info({ msg: 'Processing version history to determine status per locale...' })
 
     const existingLocaleRows: any[] = await db.all(
       sql.raw(`SELECT DISTINCT _locale FROM "${localesTable}" ORDER BY _locale`),
     )
     const existingLocales = existingLocaleRows.map((row: any) => row._locale as string)
-    payload.logger.info({
+    nextbase.logger.info({
       msg: `Found existing locales in table: ${existingLocales.join(', ')}`,
     })
 
@@ -143,10 +143,10 @@ export async function migrateSqliteLocalizeStatus(args: LocalizeStatusArgs): Pro
     const versionLocaleStatus = calculateVersionLocaleStatuses(
       versionRows,
       existingLocales,
-      payload,
+      nextbase,
     )
 
-    payload.logger.info({ msg: 'Updating locales table with calculated statuses...' })
+    nextbase.logger.info({ msg: 'Updating locales table with calculated statuses...' })
 
     let updateCount = 0
     for (const [versionId, localeMap] of versionLocaleStatus.entries()) {
@@ -158,7 +158,7 @@ export async function migrateSqliteLocalizeStatus(args: LocalizeStatusArgs): Pro
       }
     }
 
-    payload.logger.info({ msg: `Updated ${updateCount} locale rows with status` })
+    nextbase.logger.info({ msg: `Updated ${updateCount} locale rows with status` })
   }
 
   // Drop the old version__status column from the versions table
@@ -180,14 +180,14 @@ export async function migrateSqliteLocalizeStatus(args: LocalizeStatusArgs): Pro
         collectionSlug,
         db,
         locales,
-        payload,
+        nextbase,
         versionsTable,
       })
     } else if (globalSlug) {
-      await migrateMainGlobalStatus({ db, globalSlug, locales, payload, versionsTable })
+      await migrateMainGlobalStatus({ db, globalSlug, locales, nextbase, versionsTable })
     }
   } else {
-    payload.logger.info({
+    nextbase.logger.info({
       msg: `No locales table found: ${mainLocalesTable} (collection/global not localized)`,
     })
   }
@@ -197,7 +197,7 @@ export async function migrateSqliteLocalizeStatus(args: LocalizeStatusArgs): Pro
     await dropColumn({ columnName: '_status', db, tableName: mainTable })
   }
 
-  payload.logger.info({ msg: 'Migration completed successfully' })
+  nextbase.logger.info({ msg: 'Migration completed successfully' })
 }
 
 /**

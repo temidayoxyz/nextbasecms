@@ -5,7 +5,7 @@ import {
   type Endpoint,
   initTransaction,
   killTransaction,
-} from 'payload'
+} from 'nextbase'
 
 import type {
   CurrenciesConfig,
@@ -76,7 +76,7 @@ export const confirmOrderHandler: ConfirmOrderHandler =
     await addDataAndFileToRequest(req)
 
     const data = req.data
-    const payload = req.payload
+    const nextbase = req.nextbase
     const user = req.user as null | UserWithCart
 
     let currency: string = currenciesConfig.defaultCurrency
@@ -124,7 +124,7 @@ export const confirmOrderHandler: ConfirmOrderHandler =
           req.query.secret = cartSecret
         }
 
-        cart = await payload.findByID({
+        cart = await nextbase.findByID({
           id: cartID,
           collection: cartsSlug,
           depth: 2,
@@ -305,7 +305,7 @@ export const confirmOrderHandler: ConfirmOrderHandler =
         await killTransaction(req)
       }
 
-      payload.logger.error({ err, msg: 'Error confirming order.' })
+      nextbase.logger.error({ err, msg: 'Error confirming order.' })
 
       return Response.json(
         {
@@ -354,7 +354,7 @@ const finalizeTransactionOrder = async ({
     throw new Error('Order data is missing or invalid.')
   }
 
-  const claimedTransaction = await req.payload.db.updateOne({
+  const claimedTransaction = await req.nextbase.db.updateOne({
     collection: transactionsSlug,
     data: { status: 'processing' },
     options: { atomic: true },
@@ -376,7 +376,7 @@ const finalizeTransactionOrder = async ({
     throw new Error('Claimed transaction does not match the requested transaction.')
   }
 
-  const transaction = await req.payload.findByID({
+  const transaction = await req.nextbase.findByID({
     id: transactionID,
     collection: transactionsSlug,
     depth: 0,
@@ -392,7 +392,7 @@ const finalizeTransactionOrder = async ({
     throw new Error('Claimed transaction could not be loaded for settlement.')
   }
 
-  const referencedOrder = await req.payload.findOne({
+  const referencedOrder = await req.nextbase.findOne({
     collection: ordersSlug,
     depth: 0,
     overrideAccess: true,
@@ -404,7 +404,7 @@ const finalizeTransactionOrder = async ({
     throw new Error('An order already references the claimed transaction.')
   }
 
-  const order = (await req.payload.create({
+  const order = (await req.nextbase.create({
     collection: ordersSlug,
     data: {
       ...orderData,
@@ -415,7 +415,7 @@ const finalizeTransactionOrder = async ({
   })) as RecordValue
   const orderID = requireDocumentID({ fieldName: 'order ID', value: order.id })
 
-  await req.payload.update({
+  await req.nextbase.update({
     id: cartID,
     collection: cartsSlug,
     data: { purchasedAt: new Date().toISOString() },
@@ -430,7 +430,7 @@ const finalizeTransactionOrder = async ({
     variantsSlug,
   })
 
-  await req.payload.update({
+  await req.nextbase.update({
     id: transactionID,
     collection: transactionsSlug,
     data: { order: orderID, status: 'succeeded' },
@@ -473,7 +473,7 @@ const decrementInventory = async ({
       throw new Error('Inventory item target is missing or invalid.')
     }
 
-    const updatedInventory = await req.payload.db.updateOne({
+    const updatedInventory = await req.nextbase.db.updateOne({
       id,
       collection: hasVariant ? variantsSlug : productsSlug,
       data: { inventory: { $inc: item.quantity * -1 } },
@@ -500,7 +500,7 @@ const waitForCanonicalOrder = async ({
   const deadline = Date.now() + SETTLEMENT_WAIT_TIMEOUT_MS
 
   do {
-    const transaction = await req.payload.findByID({
+    const transaction = await req.nextbase.findByID({
       id: transactionID,
       collection: transactionsSlug,
       depth: 0,
@@ -550,7 +550,7 @@ const findExactlyLinkedOrder = async ({
 }): Promise<RecordValue> => {
   const canonicalOrderID = requireDocumentID({ fieldName: 'order ID', value: orderID })
   // `unique` + `disableErrors` returns `null` for both zero and multiple matches
-  const linkedOrder = await req.payload.findOne({
+  const linkedOrder = await req.nextbase.findOne({
     collection: ordersSlug,
     depth: 0,
     disableErrors: true,

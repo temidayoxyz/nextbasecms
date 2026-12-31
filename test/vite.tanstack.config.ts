@@ -1,4 +1,4 @@
-import { withPayload } from '@payloadcms/tanstack-start'
+import { withNextbase } from '@nextbasecms/tanstack-start'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import rsc from '@vitejs/plugin-rsc'
@@ -30,11 +30,11 @@ if (!fs.existsSync(databaseAdapterPath)) {
   fs.writeFileSync(
     databaseAdapterPath,
     `// Auto-generated fallback for CI builds — overwritten by test harness at runtime
-import { mongooseAdapter } from '@payloadcms/db-mongodb'
+import { mongooseAdapter } from '@nextbasecms/db-mongodb'
 export const databaseAdapter = mongooseAdapter({
   ensureIndexes: true,
   url: process.env.MONGODB_URL || process.env.DATABASE_URL ||
-    'mongodb://payload:payload@localhost:27018/payload?authSource=admin&directConnection=true&replicaSet=rs0',
+    'mongodb://nextbase:nextbase@localhost:27018/nextbase?authSource=admin&directConnection=true&replicaSet=rs0',
 })
 `,
   )
@@ -42,7 +42,7 @@ export const databaseAdapter = mongooseAdapter({
 
 const port = Number(process.env.PORT) || 3000
 
-const testSuite = process.env.PAYLOAD_TEST_SUITE || '_community'
+const testSuite = process.env.NEXTBASE_TEST_SUITE || '_community'
 
 // Each test suite that ships its own TanStack app
 // (`test/<suite>/app-tanstack`) is a completely standalone app — its own
@@ -57,7 +57,7 @@ const suiteDir = path.resolve(__dirname, testSuite, 'app-tanstack')
 const srcDirectory = fs.existsSync(suiteDir) ? path.relative(__dirname, suiteDir) : 'app-tanstack'
 
 // A suite that defines its own `createServerFn`s puts them in
-// `test/<suite>/tanstackServerFunctions.ts`, which the base app's `_payload` route imports
+// `test/<suite>/tanstackServerFunctions.ts`, which the base app's `_nextbase` route imports
 // for its registration side effect. Route modules are the only ones reached early enough
 // for the RSC environment's resolver manifest to pick the functions up, and that manifest
 // is what serves the server-function RPC. Suites with none resolve to an empty stub.
@@ -66,7 +66,7 @@ const suiteServerFunctionsPath = fs.existsSync(suiteServerFunctions)
   ? suiteServerFunctions
   : path.resolve(__dirname, '__helpers/tanstack/noSuiteServerFunctions.ts')
 
-export default withPayload(
+export default withNextbase(
   ({ pluginOptions }) => ({
     plugins: [
       rsc(pluginOptions.rsc),
@@ -82,7 +82,7 @@ export default withPayload(
       ),
     },
     resolve: {
-      alias: { '@payload-suite-server-functions': suiteServerFunctionsPath },
+      alias: { '@nextbase-suite-server-functions': suiteServerFunctionsPath },
     },
     optimizeDeps: {
       include: [
@@ -95,7 +95,7 @@ export default withPayload(
         // flaking the add/delete/reset widget tests. Pre-bundle it so the
         // first optimization pass is complete.
         'recharts',
-        // `@payloadcms/storage-vercel-blob`'s client upload handler imports
+        // `@nextbasecms/storage-vercel-blob`'s client upload handler imports
         // `upload` from `@vercel/blob/client`, which depends on the CommonJS
         // `async-retry`. Because the storage adapter is `noExternal` (bundled
         // from source), Vite's optimizer never crawls into it to discover
@@ -114,9 +114,9 @@ export default withPayload(
       warmup: {
         clientFiles: [
           './app-tanstack/app/__root.tsx',
-          './app-tanstack/app/_payload.tsx',
-          './app-tanstack/app/_payload/admin.index.tsx',
-          './app-tanstack/app/_payload/admin.$.tsx',
+          './app-tanstack/app/_nextbase.tsx',
+          './app-tanstack/app/_nextbase/admin.index.tsx',
+          './app-tanstack/app/_nextbase/admin.$.tsx',
         ],
       },
     },
@@ -129,12 +129,12 @@ export default withPayload(
       // Vercel Blob's client SDK resolves `undici` to its browser shim.
       /@vercel\/blob\/dist\//,
     ],
-    // Payload's monorepo packages and Next.js test fixtures both use `.client.*` modules.
+    // Nextbase's monorepo packages and Next.js test fixtures both use `.client.*` modules.
     // The server-only specifier protection remains enabled for other source files.
     clientDenialExcludeFiles: ['**/packages/*/src/**', '**/*.client.*'],
     devBundleServerPackages: true,
-    payloadConfigPath:
-      process.env.PAYLOAD_CONFIG_PATH ?? path.resolve(__dirname, testSuite, 'config.ts'),
+    nextbaseConfigPath:
+      process.env.NEXTBASE_CONFIG_PATH ?? path.resolve(__dirname, testSuite, 'config.ts'),
     routesDirectory: 'app',
     srcDirectory,
   },

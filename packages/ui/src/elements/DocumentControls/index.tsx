@@ -5,15 +5,15 @@ import type {
   SanitizedCollectionPermission,
   SanitizedGlobalPermission,
   User,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   formatAdminURL,
   hasAutosaveEnabled,
   hasDraftsEnabled,
   hasScheduledPublishEnabled,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import React, { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 
 import type { DocumentDrawerContextType } from '../DocumentDrawer/Provider.js'

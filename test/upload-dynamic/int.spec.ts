@@ -1,15 +1,15 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.for"] }] -- Tests use the shared fixture wrapper. */
-import type { Payload, RequestContext } from 'payload'
+import type { Nextbase, RequestContext } from 'nextbase'
 
 import { readdir, readFile, rm } from 'fs/promises'
 import path from 'path'
-import { createPayloadRequest } from 'payload'
+import { createNextbaseRequest } from 'nextbase'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
-// eslint-disable-next-line payload/no-relative-monorepo-imports -- Rename is a core operation tested before API wrappers.
-import { renameFileOperation } from '../../packages/payload/src/collections/operations/renameFile.js'
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports -- Rename is a core operation tested before API wrappers.
+import { renameFileOperation } from '../../packages/nextbase/src/collections/operations/renameFile.js'
 import { test } from '../__helpers/int/vitest.js'
 import { versionedCloudFiles } from '../plugin-cloud-storage/versionedCloudStorage.js'
 import { sourceReadCalls } from './collections/DynamicMedia.js'
@@ -43,7 +43,7 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
     collection = dynamicMediaSlug,
     context,
     name = 'photo.png',
-    payload,
+    nextbase,
     prefix,
   }: {
     _transforms?: null | Record<string, unknown>
@@ -53,12 +53,12 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
       | typeof restrictedDynamicMediaSlug
     context?: RequestContext
     name?: string
-    payload: Payload
+    nextbase: Nextbase
     prefix?: string
   }) => {
     const bytes = await readFile(imageFixture)
 
-    return payload.create({
+    return nextbase.create({
       collection,
       context,
       data: { _transforms, ...(prefix ? { prefix } : {}) },
@@ -67,9 +67,9 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
   }
 
   // Reads the saved row, so the check does not depend on how the API shows a missing value.
-  const readStoredFlag = async ({ id, payload }: { id: number | string; payload: Payload }) =>
+  const readStoredFlag = async ({ id, nextbase }: { id: number | string; nextbase: Nextbase }) =>
     (
-      (await payload.db.findOne({
+      (await nextbase.db.findOne({
         collection: dynamicMediaSlug,
         where: { id: { equals: id } },
       })) as {
@@ -78,11 +78,11 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
     )._stored
 
   test('should save a crop that only a request-time transformer applies, storing only the original', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await createImage({ payload })
+    const created = await createImage({ nextbase })
 
-    expect(await readStoredFlag({ id: created.id, payload })).toBe(false)
+    expect(await readStoredFlag({ id: created.id, nextbase })).toBe(false)
     expect(created.filename).toBe(created.original?.filename)
     expect(await readdir(dynamicMediaDir)).toEqual([created.original?.filename])
     // The default file has the crop size, the original's MIME type and no file size.
@@ -96,20 +96,20 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
   })
 
   test('should save a request-time variant when the collection restricts MIME types', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await createImage({ collection: restrictedDynamicMediaSlug, payload })
+    const created = await createImage({ collection: restrictedDynamicMediaSlug, nextbase })
 
     expect(created.variants?.card).toMatchObject({ _stored: false, mimeType: null })
   })
 
   test('should reject an upload outside the MIME types the collection allows', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = Buffer.from('not an image')
 
     await expect(
-      payload.create({
+      nextbase.create({
         collection: restrictedDynamicMediaSlug,
         data: {},
         file: { name: 'note.txt', data: bytes, mimetype: 'text/plain', size: bytes.length },
@@ -118,10 +118,10 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
   })
 
   test('should apply the saved crop on the plain URL and serve the original with ?original=true', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const created = await createImage({ payload })
+    const created = await createImage({ nextbase })
     const filePath = `/${dynamicMediaSlug}/file/${created.filename}` as const
 
     const plain = await restClient.GET(filePath)
@@ -140,11 +140,11 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
   })
 
   test('should store the file when an upload-time and a request-time transformer both apply the crop', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await createImage({ context: { isUploadCropEnabled: true }, payload })
+    const created = await createImage({ context: { isUploadCropEnabled: true }, nextbase })
 
-    expect(await readStoredFlag({ id: created.id, payload })).not.toBe(false)
+    expect(await readStoredFlag({ id: created.id, nextbase })).not.toBe(false)
     expect(created.filesize).toBeGreaterThan(0)
     expect(await sharp(path.join(dynamicMediaDir, created.filename!)).metadata()).toMatchObject({
       height: 600,
@@ -153,10 +153,10 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
   })
 
   test('should treat a plain read of a dynamic file as an ordinary read, and query parameters as a transform', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const created = await createImage({ payload })
+    const created = await createImage({ nextbase })
     const filePath = `/${dynamicMediaSlug}/file/${created.filename}` as const
 
     expect((await restClient.GET(filePath, { auth: false })).status).toBe(200)
@@ -164,13 +164,13 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
   })
 
   test('should keep a duplicate dynamic, with its own copy of the original', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await createImage({ payload })
+    const created = await createImage({ nextbase })
 
-    const copy = await payload.duplicate({ id: created.id, collection: dynamicMediaSlug })
+    const copy = await nextbase.duplicate({ id: created.id, collection: dynamicMediaSlug })
 
-    expect(await readStoredFlag({ id: copy.id, payload })).toBe(false)
+    expect(await readStoredFlag({ id: copy.id, nextbase })).toBe(false)
     expect(copy.original?.filename).not.toBe(created.original?.filename)
     expect((await readdir(dynamicMediaDir)).sort()).toEqual(
       [created.original?.filename, copy.original?.filename].sort(),
@@ -178,11 +178,11 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
   })
 
   test('should rename the main file and the stored original of a dynamic document together', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await createImage({ payload })
+    const created = await createImage({ nextbase })
 
-    const renamed = await payload.renameFile({
+    const renamed = await nextbase.renameFile({
       id: created.id,
       collection: dynamicMediaSlug,
       filename: 'renamed.png',
@@ -194,57 +194,57 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
       original: { filename: 'renamed.png' },
       url: expect.stringMatching(/\/file\/renamed\.png$/),
     })
-    expect(await readStoredFlag({ id: created.id, payload })).toBe(false)
+    expect(await readStoredFlag({ id: created.id, nextbase })).toBe(false)
     // The version saved before the rename still uses the old file.
     expect((await readdir(dynamicMediaDir)).sort()).toEqual(['photo.png', 'renamed.png'])
   })
 
   test('should update the default file metadata when the crop changes, without writing a file', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await createImage({ payload })
+    const created = await createImage({ nextbase })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: dynamicMediaSlug,
       data: { _transforms: { crop: { height: 100, width: 200, x: 0, y: 0 } } },
     })
 
-    expect(await readStoredFlag({ id: created.id, payload })).toBe(false)
+    expect(await readStoredFlag({ id: created.id, nextbase })).toBe(false)
     expect(updated).toMatchObject({ filename: created.filename, height: 100, width: 200 })
     expect(await readdir(dynamicMediaDir)).toEqual([created.original?.filename])
   })
 
   test('should store the default file again when the saved crop is removed', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await createImage({ payload })
+    const created = await createImage({ nextbase })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: dynamicMediaSlug,
       data: { _transforms: null },
     })
 
-    expect(await readStoredFlag({ id: created.id, payload })).not.toBe(false)
+    expect(await readStoredFlag({ id: created.id, nextbase })).not.toBe(false)
     expect(updated).toMatchObject({ height: 1600, width: 1600 })
     expect(updated.filesize).toBeGreaterThan(0)
   })
 
-  test('should switch a stored cloud default to the Payload route and retain it on metadata updates', async ({
-    payload,
+  test('should switch a stored cloud default to the Nextbase route and retain it on metadata updates', async ({
+    nextbase,
     restClient,
   }) => {
     const created = await createImage({
       _transforms: {},
       collection: publicCloudMediaSlug,
-      payload,
+      nextbase,
       prefix: 'tenant',
     })
 
     expect(created.url).toMatch(/^https:\/\/files\.example\.test\//)
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: publicCloudMediaSlug,
       data: { _transforms: { crop: savedCrop } },
@@ -253,17 +253,17 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
     expect(updated.original?.url).toBe(created.original?.url)
     expect(updated.url).toContain(`/api/${publicCloudMediaSlug}/file/photo.png?prefix=tenant`)
 
-    const metadataUpdated = await payload.update({
+    const metadataUpdated = await nextbase.update({
       id: created.id,
       collection: publicCloudMediaSlug,
       data: {},
     })
-    const read = await payload.findByID({ id: created.id, collection: publicCloudMediaSlug })
+    const read = await nextbase.findByID({ id: created.id, collection: publicCloudMediaSlug })
 
     expect(metadataUpdated.url).toBe(updated.url)
     expect(read.url).toBe(updated.url)
 
-    const { pathname, search } = new URL(read.url!, 'http://payload.local')
+    const { pathname, search } = new URL(read.url!, 'http://nextbase.local')
     const response = await restClient.GET(
       `${pathname.replace(/^\/api/, '')}${search}` as `/${string}`,
     )
@@ -275,31 +275,31 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
   })
 
   test('should keep the folder in the URL of a file built at request time, so a file with the same name in another folder is not served', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const otherCrop = { height: 100, width: 100, x: 0, y: 0 }
 
-    await createImage({ collection: publicCloudMediaSlug, payload, prefix: 'a' })
+    await createImage({ collection: publicCloudMediaSlug, nextbase, prefix: 'a' })
     const second = await createImage({
       _transforms: { crop: otherCrop },
       collection: publicCloudMediaSlug,
-      payload,
+      nextbase,
       prefix: 'b',
     })
-    const { pathname, search } = new URL(second.url!, 'http://payload.local')
+    const { pathname, search } = new URL(second.url!, 'http://nextbase.local')
 
     await restClient.GET(`${pathname.replace(/^\/api/, '')}${search}` as `/${string}`)
 
     expect(requestCropCalls).toEqual([{ crop: otherCrop, purpose: 'persisted-default' }])
   })
 
-  test('should keep the Payload route of a file built at request time when only its URL is selected', async ({
-    payload,
+  test('should keep the Nextbase route of a file built at request time when only its URL is selected', async ({
+    nextbase,
   }) => {
-    const created = await createImage({ collection: publicCloudMediaSlug, payload })
+    const created = await createImage({ collection: publicCloudMediaSlug, nextbase })
 
-    const read = await payload.findByID({
+    const read = await nextbase.findByID({
       id: created.id,
       collection: publicCloudMediaSlug,
       select: { url: true },
@@ -313,8 +313,8 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
     ['no saved transforms', null],
   ] as const)(
     'should write a size entry with no stored file for an upload with %s',
-    async ([, _transforms], { payload }) => {
-      const created = await createImage({ _transforms, payload })
+    async ([, _transforms], { nextbase }) => {
+      const created = await createImage({ _transforms, nextbase })
 
       expect(created.variants?.card).toMatchObject({
         _stored: false,
@@ -333,8 +333,8 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
     ['no saved transforms', null, null, 400],
   ] as const)(
     'should build a size from the original, with the size name, for an upload with %s',
-    async ([, _transforms, crop, height], { payload, restClient }) => {
-      const created = await createImage({ _transforms, payload })
+    async ([, _transforms, crop, height], { nextbase, restClient }) => {
+      const created = await createImage({ _transforms, nextbase })
 
       const response = await restClient.GET(
         `/${dynamicMediaSlug}/file/${created.variants?.card?.filename}`,
@@ -351,13 +351,13 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
   )
 
   test('should sign a variant with saved edits and request overrides without reading or rewriting its original', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const focalPoint = { x: 75, y: 25 }
     const created = await createImage({
       _transforms: { crop: savedCrop, focalPoint },
-      payload,
+      nextbase,
     })
     const filePath =
       `/${dynamicMediaSlug}/file/${created.variants?.card?.filename}?w=200&q=70` as const
@@ -392,7 +392,7 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
     expect(sourceReadCalls).toHaveLength(0)
 
     const nextFocalPoint = { x: 25, y: 75 }
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: dynamicMediaSlug,
       data: { _transforms: { crop: savedCrop, focalPoint: nextFocalPoint } },
@@ -418,59 +418,59 @@ test.suite('Dynamic default file', { config: './config.ts' }, () => {
   })
 
   test('should write a size entry with no stored file when an upload stage is planned but does not run', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await createImage({ context: { isUploadStageEnabled: true }, payload })
+    const created = await createImage({ context: { isUploadStageEnabled: true }, nextbase })
 
-    expect(await readStoredFlag({ id: created.id, payload })).toBe(false)
+    expect(await readStoredFlag({ id: created.id, nextbase })).toBe(false)
     expect(created.variants?.card).toMatchObject({ _stored: false, filename: 'photo-card.png' })
   })
 
   test('should write a size entry with no stored file when an upload stage that does not own the size runs', async ({
-    payload,
+    nextbase,
   }) => {
     const created = await createImage({
       _transforms: null,
       context: { isUploadStageEnabled: true },
-      payload,
+      nextbase,
     })
 
     expect(created.variants?.card).toMatchObject({ _stored: false, filename: 'photo-card.png' })
   })
 
-  test('should give a size a free name when another file already uses it', async ({ payload }) => {
-    await createImage({ name: 'photo-card.png', payload })
+  test('should give a size a free name when another file already uses it', async ({ nextbase }) => {
+    await createImage({ name: 'photo-card.png', nextbase })
 
-    const created = await createImage({ payload })
+    const created = await createImage({ nextbase })
 
     expect(created.variants?.card?.filename).toBe('photo-card-1.png')
   })
 
-  test('should name a size with no extension when the original has none', async ({ payload }) => {
-    const created = await createImage({ name: 'photo', payload })
+  test('should name a size with no extension when the original has none', async ({ nextbase }) => {
+    const created = await createImage({ name: 'photo', nextbase })
 
     expect(created.variants?.card?.filename).toBe('photo-card')
   })
 
-  test('should rename a size with no stored file with the document', async ({ payload }) => {
-    const created = await createImage({ payload })
+  test('should rename a size with no stored file with the document', async ({ nextbase }) => {
+    const created = await createImage({ nextbase })
 
     const renamed = await renameFileOperation({
       id: created.id,
-      collection: payload.collections[dynamicMediaSlug],
+      collection: nextbase.collections[dynamicMediaSlug],
       filename: 'hero.png',
       overrideAccess: true,
-      req: await createPayloadRequest({ payload }),
+      req: await createNextbaseRequest({ nextbase }),
     })
 
     expect(renamed.variants?.card).toMatchObject({ _stored: false, filename: 'hero-card.png' })
   })
 
-  test('should replace the size entries when a new file is uploaded', async ({ payload }) => {
-    const created = await createImage({ payload })
+  test('should replace the size entries when a new file is uploaded', async ({ nextbase }) => {
+    const created = await createImage({ nextbase })
     const bytes = await readFile(imageFixture)
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: dynamicMediaSlug,
       data: {},

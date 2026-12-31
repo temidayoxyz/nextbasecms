@@ -1,5 +1,5 @@
-// Imported for its side effect by the base app's `_payload` route via
-// `@payload-suite-server-functions`, which registers these `createServerFn` definitions with
+// Imported for its side effect by the base app's `_nextbase` route via
+// `@nextbase-suite-server-functions`, which registers these `createServerFn` definitions with
 // the RSC environment. The suite's client components are their only other importer, and the
 // RSC build replaces those with client references without traversing into them — leaving the
 // functions out of the manifest that serves the server-function RPC.

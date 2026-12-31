@@ -3,12 +3,12 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { readFileSync, statSync } from 'fs'
 import path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
 import type { TestFileServer } from '../__helpers/shared/startTestFileServer.js'
-import type { Config } from './payload-types.js'
+import type { Config } from './nextbase-types.js'
 
 import {
   getColumnSelectorItem,
@@ -33,7 +33,7 @@ import {
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { assertToastErrors } from '../__helpers/shared/assertToastErrors.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { startTestFileServer } from '../__helpers/shared/startTestFileServer.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
@@ -88,14 +88,14 @@ const dirname = path.dirname(filename)
 const cacheTagPattern = /\?\d{4}-\d{2}-\d{2}T\d{2}%3A\d{2}%3A\d{2}\.\d{3}Z/
 
 const adminThumbnailFunctionSrcPattern = new RegExp(
-  String.raw`^https://raw\.githubusercontent\.com/payloadcms/website/refs/heads/main/public/images/universal-truth\.jpg` +
+  String.raw`^https://raw\.githubusercontent\.com/nextbasecms/website/refs/heads/main/public/images/universal-truth\.jpg` +
     cacheTagPattern.source +
     '$',
 )
 
 const { afterAll, afterEach, beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 let mediaURL: AdminUrlUtil
 let animatedTypeMediaURL: AdminUrlUtil
@@ -145,7 +145,7 @@ describe('Uploads', () => {
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     mediaURL = new AdminUrlUtil(serverURL, mediaSlug)
     animatedTypeMediaURL = new AdminUrlUtil(serverURL, animatedTypeMedia)
@@ -220,7 +220,7 @@ describe('Uploads', () => {
   })
 
   test('should show a readable file size in the upload collection list', async () => {
-    await payload.create({
+    await nextbase.create({
       collection: mediaSlug,
       data: {},
       file: {
@@ -260,7 +260,7 @@ describe('Uploads', () => {
 
   test('should update upload field after editing relationship in document drawer', async () => {
     const relationDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: relationSlug,
         depth: 0,
         limit: 1,
@@ -299,7 +299,7 @@ describe('Uploads', () => {
     await saveDocAndAssert(page)
 
     const uploadTwoID = page.url().split('/').pop()
-    const relationDoc = await payload.create({
+    const relationDoc = await nextbase.create({
       collection: relationSlug,
       data: {},
       overrideAccess: true,
@@ -326,7 +326,7 @@ describe('Uploads', () => {
     await saveDocAndAssert(page)
 
     const updatedRelationDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: relationSlug,
         depth: 0,
         where: {
@@ -354,7 +354,7 @@ describe('Uploads', () => {
 
   test('should copy the file url field to the clipboard', async () => {
     const mediaDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: mediaSlug,
         depth: 0,
         limit: 1,
@@ -371,7 +371,7 @@ describe('Uploads', () => {
 
   test('should show the link icon and "Copy link to file" tooltip on the copy link button', async () => {
     const mediaDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: mediaSlug,
         depth: 0,
         limit: 1,
@@ -393,7 +393,7 @@ describe('Uploads', () => {
 
   test('should show side-by-side layout for upload collection document with file', async () => {
     const mediaDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: mediaSlug,
         depth: 0,
         pagination: false,
@@ -417,7 +417,7 @@ describe('Uploads', () => {
 
   test('should open the current asset in a new tab from the upload toolbar', async () => {
     const mediaDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: mediaSlug,
         depth: 0,
         limit: 1,
@@ -447,7 +447,7 @@ describe('Uploads', () => {
 
   test('should switch active thumbnail when clicking mini carousel item', async () => {
     const mediaDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: mediaSlug,
         depth: 0,
         limit: 1,
@@ -479,7 +479,7 @@ describe('Uploads', () => {
 
   test('should render the many-fields side panel alongside the upload preview for media-with-fields', async () => {
     const mediaWithFieldsDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: mediaWithFieldsSlug,
         depth: 0,
         limit: 1,
@@ -512,7 +512,7 @@ describe('Uploads', () => {
 
   test('should render sidebar-positioned fields inline for upload collections', async () => {
     const mediaWithFieldsDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: mediaWithFieldsSlug,
         depth: 0,
         limit: 1,
@@ -567,7 +567,7 @@ describe('Uploads', () => {
 
     await page.locator('.file-manager__pasteFromClipboard').click()
 
-    await expect(page.locator('.payload-toast-container .toast-error')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-error')).toContainText(
       'No file found in clipboard.',
     )
     await expect(page.locator('#upload-paste-url')).toBeHidden()
@@ -607,7 +607,7 @@ describe('Uploads', () => {
 
       await page.locator('.file-manager__pasteFromClipboard').click()
 
-      await expect(page.locator('.payload-toast-container .toast-error')).toContainText(
+      await expect(page.locator('.nextbase-toast-container .toast-error')).toContainText(
         'No file found in clipboard.',
       )
       await expect(page.locator('#upload-paste-url')).toBeHidden()
@@ -621,7 +621,7 @@ describe('Uploads', () => {
 
       await page.locator('.file-manager__pasteFromClipboard').click()
 
-      await expect(page.locator('.payload-toast-container .toast-error')).toContainText(
+      await expect(page.locator('.nextbase-toast-container .toast-error')).toContainText(
         'Unable to read from clipboard.',
       )
       await closeAllToasts(page)
@@ -651,7 +651,7 @@ describe('Uploads', () => {
 
       await page.locator('.file-manager__pasteFromClipboard').click()
 
-      await expect(page.locator('.payload-toast-container .toast-error')).toContainText(
+      await expect(page.locator('.nextbase-toast-container .toast-error')).toContainText(
         'Unable to read from clipboard.',
       )
       await expect(page.locator('#upload-paste-url')).toBeHidden()
@@ -670,7 +670,7 @@ describe('Uploads', () => {
 
       await page.locator('.file-manager__pasteFromClipboard').click()
 
-      await expect(page.locator('.payload-toast-container .toast-error')).toContainText(
+      await expect(page.locator('.nextbase-toast-container .toast-error')).toContainText(
         'Invalid file type',
       )
       await expect(page.locator('#field-filemanager-filename')).toBeHidden()
@@ -719,7 +719,7 @@ describe('Uploads', () => {
 
       await page.locator('.file-manager__pasteFromClipboard').click()
 
-      await expect(page.locator('.payload-toast-container .toast-error')).toContainText(
+      await expect(page.locator('.nextbase-toast-container .toast-error')).toContainText(
         'Invalid file type',
       )
       await expect(page.locator('#field-filemanager-filename')).toBeHidden()
@@ -833,7 +833,7 @@ describe('Uploads', () => {
     // The per-size detail is no longer surfaced in the doc edit UI; verify the generated size
     // filename via the API instead.
     const mediaID = page.url().split('/').pop()
-    const doc = await payload.findByID({
+    const doc = await nextbase.findByID({
       collection: animatedTypeMedia,
       id: mediaID as string,
       overrideAccess: true,
@@ -843,7 +843,7 @@ describe('Uploads', () => {
 
   test('should show resized images', async () => {
     const pngDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: mediaSlug,
         depth: 0,
         pagination: false,
@@ -917,7 +917,7 @@ describe('Uploads', () => {
     // The per-size detail is no longer surfaced in the doc edit UI; verify the custom generated
     // size filename via the API instead.
     const mediaID = page.url().split('/').pop()
-    const doc = await payload.findByID({
+    const doc = await nextbase.findByID({
       collection: customFileNameMediaSlug,
       id: mediaID as string,
       overrideAccess: true,
@@ -943,7 +943,7 @@ describe('Uploads', () => {
 
     await saveDocAndAssert(
       page,
-      '.payload__modal-item .collection-edit--versions button#action-save-draft',
+      '.nextbase__modal-item .collection-edit--versions button#action-save-draft',
     )
 
     // close the drawer
@@ -975,7 +975,7 @@ describe('Uploads', () => {
   describe('filterOptions', () => {
     test('should restrict mimetype based on filterOptions', async () => {
       const audioDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: audioSlug,
           depth: 0,
           pagination: false,
@@ -1005,7 +1005,7 @@ describe('Uploads', () => {
         .locator('[id^=doc-drawer_media_1_] .file-manager input[type="file"]')
         .setInputFiles(path.resolve(dirname, './image.png'))
       await page.locator('[id^=doc-drawer_media_1_] button#action-save').click()
-      await expect(page.locator('.payload-toast-container .toast-success')).toContainText(
+      await expect(page.locator('.nextbase-toast-container .toast-success')).toContainText(
         'successfully',
       )
 
@@ -1021,7 +1021,7 @@ describe('Uploads', () => {
 
     test('should restrict uploads in drawer based on filterOptions', async () => {
       const audioDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: audioSlug,
           depth: 0,
           pagination: false,
@@ -1055,7 +1055,7 @@ describe('Uploads', () => {
 
     try {
       await page.click('#action-save')
-      await expect(page.locator('.payload-toast-container')).toContainText('successfully created', {
+      await expect(page.locator('.nextbase-toast-container')).toContainText('successfully created', {
         timeout: POLL_TOPASS_TIMEOUT,
       })
     } finally {
@@ -1074,7 +1074,7 @@ describe('Uploads', () => {
     await expect(page.locator('#field-filemanager-filename')).toHaveValue('2mb.jpg')
 
     await page.click('#action-save', { delay: 100 })
-    await expect(page.locator('.payload-toast-container .toast-error')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-error')).toContainText(
       'File size limit has been reached',
     )
   })
@@ -1089,7 +1089,7 @@ describe('Uploads', () => {
   })
 
   test('should render toolbarActions in the file toolbar of a saved file', async () => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: adminUploadControlSlug,
       data: {},
       filePath: path.resolve(dirname, './image.png'),
@@ -1112,13 +1112,13 @@ describe('Uploads', () => {
     await wait(1000)
 
     await page.locator('#action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await closeAllToasts(page)
 
     await wait(1000)
 
     const mediaID = page.url().split('/').pop()
-    const mediaDoc = await payload.findByID({
+    const mediaDoc = await nextbase.findByID({
       collection: adminUploadControlSlug,
       id: mediaID as string,
       overrideAccess: true,
@@ -1134,13 +1134,13 @@ describe('Uploads', () => {
     const loadFromUrlButton = page.locator('#load-from-url-upload-button')
     await loadFromUrlButton.click()
     await page.locator('#action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await closeAllToasts(page)
 
     await wait(1000)
 
     const mediaID = page.url().split('/').pop()
-    const mediaDoc = await payload.findByID({
+    const mediaDoc = await nextbase.findByID({
       collection: adminUploadControlSlug,
       id: mediaID as string,
       overrideAccess: true,
@@ -1167,7 +1167,7 @@ describe('Uploads', () => {
     // 404s and never renders. The feature (custom thumbnailURL) is exercised by the
     // other adminThumbnail tests; this one is Next-image-optimizer specific.
     test.skip(
-      process.env.PAYLOAD_FRAMEWORK === 'tanstack-start',
+      process.env.NEXTBASE_FRAMEWORK === 'tanstack-start',
       'Asserts the Next.js image-optimizer URL (/_next/image), which TanStack Start does not provide.',
     )
 
@@ -1182,7 +1182,7 @@ describe('Uploads', () => {
 
   test('should render adminThumbnail without the additional cache tag', async () => {
     const imageDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: mediaWithoutCacheTagsSlug,
         depth: 0,
         pagination: false,
@@ -1210,7 +1210,7 @@ describe('Uploads', () => {
 
   test('should render adminThumbnail with the cache tag by default', async () => {
     const imageDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: adminThumbnailFunctionSlug,
         depth: 0,
         pagination: false,
@@ -1245,7 +1245,7 @@ describe('Uploads', () => {
 
   test('should render adminThumbnail with the cache tag in upload field by default', async () => {
     const relationPreviewDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: relationPreviewSlug,
         depth: 0,
         limit: 1,
@@ -1279,7 +1279,7 @@ describe('Uploads', () => {
 
     const imageID = page.url().split('/').pop()
 
-    const uploadedImage = await payload.findByID({
+    const uploadedImage = await nextbase.findByID({
       collection: mediaSlug,
       id: imageID as string,
       overrideAccess: true,
@@ -1296,7 +1296,7 @@ describe('Uploads', () => {
 
     const mediaID = page.url().split('/').pop()
 
-    const mediaDoc = await payload.findByID({
+    const mediaDoc = await nextbase.findByID({
       collection: withMetadataSlug,
       id: mediaID as string,
       overrideAccess: true,
@@ -1318,7 +1318,7 @@ describe('Uploads', () => {
 
     const mediaID = page.url().split('/').pop()
 
-    const mediaDoc = await payload.findByID({
+    const mediaDoc = await nextbase.findByID({
       collection: withoutMetadataSlug,
       id: mediaID as string,
       overrideAccess: true,
@@ -1339,7 +1339,7 @@ describe('Uploads', () => {
 
     const jpegMediaID = page.url().split('/').pop()
 
-    const jpegMediaDoc = await payload.findByID({
+    const jpegMediaDoc = await nextbase.findByID({
       collection: withOnlyJPEGMetadataSlug,
       id: jpegMediaID as string,
       overrideAccess: true,
@@ -1363,7 +1363,7 @@ describe('Uploads', () => {
 
     const webpMediaID = page.url().split('/').pop()
 
-    const webpMediaDoc = await payload.findByID({
+    const webpMediaDoc = await nextbase.findByID({
       collection: withOnlyJPEGMetadataSlug,
       id: webpMediaID as string,
       overrideAccess: true,
@@ -1411,7 +1411,7 @@ describe('Uploads', () => {
 
     await page.locator('[id^="doc-drawer_admin-thumbnail-size"] #action-save').click()
 
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await closeAllToasts(page)
 
     const href = await page.locator('#field-singleThumbnailUpload a').getAttribute('href')
@@ -1504,7 +1504,7 @@ describe('Uploads', () => {
 
     await page.waitForSelector('button#action-save')
     await page.locator('button#action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await closeAllToasts(page)
 
     await wait(1000) // Wait for the save
@@ -1557,7 +1557,7 @@ describe('Uploads', () => {
       expect(secondFileIndex).toBeGreaterThan(firstFileIndex)
       expect(history.at(-1)).toMatch(/^Uploaded 2 /)
       // One toast for the batch: no second progress toast was stacked next to it.
-      await expect(page.locator('.payload-toast-container [data-sonner-toast]')).toHaveCount(1)
+      await expect(page.locator('.nextbase-toast-container [data-sonner-toast]')).toHaveCount(1)
     })
 
     test('should bulk upload multiple files', async () => {
@@ -1826,7 +1826,7 @@ describe('Uploads', () => {
       const saveButton = bulkUploadModal.locator('.bulk-upload--actions-bar__saveButtons button')
       await saveButton.click()
       await expect(
-        page.locator('.payload-toast-container .toast-error:has-text("Failed to upload 2 ")'),
+        page.locator('.nextbase-toast-container .toast-error:has-text("Failed to upload 2 ")'),
       ).toBeVisible()
       await closeAllToasts(page)
 
@@ -1854,7 +1854,7 @@ describe('Uploads', () => {
 
       await saveButton.click()
       await expect(
-        page.locator('.payload-toast-container .toast-success:has-text("Uploaded 2 ")'),
+        page.locator('.nextbase-toast-container .toast-success:has-text("Uploaded 2 ")'),
       ).toBeVisible()
       await closeAllToasts(page)
 
@@ -2085,7 +2085,7 @@ describe('Uploads', () => {
 
       // Should show error message for failed files
       await expect(
-        page.locator('.payload-toast-container .toast-warning:has-text("Uploaded 1 of 2 ")'),
+        page.locator('.nextbase-toast-container .toast-warning:has-text("Uploaded 1 of 2 ")'),
       ).toBeVisible()
       await closeAllToasts(page)
 
@@ -2112,7 +2112,7 @@ describe('Uploads', () => {
 
       // One file takes the singular label.
       await expect(
-        page.locator('.payload-toast-container .toast-success:has-text("Uploaded 1 Uploads 2.")'),
+        page.locator('.nextbase-toast-container .toast-success:has-text("Uploaded 1 Uploads 2.")'),
       ).toBeVisible()
       await closeAllToasts(page)
 
@@ -2157,7 +2157,7 @@ describe('Uploads', () => {
 
       // Should show error message for all failed files
       await expect(
-        page.locator('.payload-toast-container .toast-error:has-text("Failed to upload 3 ")'),
+        page.locator('.nextbase-toast-container .toast-error:has-text("Failed to upload 3 ")'),
       ).toBeVisible()
       await closeAllToasts(page)
 
@@ -2217,7 +2217,7 @@ describe('Uploads', () => {
 
       // Should show mixed results: 1 successful, 2 failed
       await expect(
-        page.locator('.payload-toast-container .toast-warning:has-text("Uploaded 1 of 3 ")'),
+        page.locator('.nextbase-toast-container .toast-warning:has-text("Uploaded 1 of 3 ")'),
       ).toBeVisible()
       await closeAllToasts(page)
       // After submission, the successful form (form 3) is removed from sidebar
@@ -2302,11 +2302,11 @@ describe('Uploads', () => {
       // can take longer than the default expect timeout under slower adapters, so
       // wait longer for the success toast to appear.
       await expect(
-        page.locator('.payload-toast-container .toast-warning:has-text("Uploaded 2 of 3 ")'),
+        page.locator('.nextbase-toast-container .toast-warning:has-text("Uploaded 2 of 3 ")'),
       ).toBeVisible({ timeout: POLL_TOPASS_TIMEOUT })
       // Verify the error message indicates file size limit
       await expect(
-        page.locator('.payload-toast-container .toast-error:has-text("File size limit")'),
+        page.locator('.nextbase-toast-container .toast-error:has-text("File size limit")'),
       ).toBeVisible()
       await closeAllToasts(page)
       // The file that exceeded the size limit should have exactly 1 error.
@@ -2346,11 +2346,11 @@ describe('Uploads', () => {
       await saveButton.click()
 
       await expect(
-        page.locator('.payload-toast-container .toast-warning:has-text("Uploaded 1 of 2 ")'),
+        page.locator('.nextbase-toast-container .toast-warning:has-text("Uploaded 1 of 2 ")'),
       ).toBeVisible()
       await expect(
         page.locator(
-          '.payload-toast-container .toast-error:has-text("Simulated hook error in beforeChange")',
+          '.nextbase-toast-container .toast-error:has-text("Simulated hook error in beforeChange")',
         ),
       ).toBeVisible()
 
@@ -2478,7 +2478,7 @@ describe('Uploads', () => {
         type: 'drop',
       })
 
-      await expect(page.locator('.payload-toast-container .toast-error')).toContainText(
+      await expect(page.locator('.nextbase-toast-container .toast-error')).toContainText(
         'Invalid file type',
       )
       await expect(page.locator('#pdf-only-bulk-upload-modal-slug-1')).toBeHidden()
@@ -2712,7 +2712,7 @@ describe('Uploads', () => {
       await addFileButton.click()
 
       // Verify the toast error appears with the correct message
-      await expect(page.locator('.payload-toast-container .toast-error')).toContainText(
+      await expect(page.locator('.nextbase-toast-container .toast-error')).toContainText(
         'The provided URL is not allowed.',
       )
     })
@@ -2730,7 +2730,7 @@ describe('Uploads', () => {
 
       await page.locator('.file-manager__pasteFromClipboard').click()
 
-      await expect(page.locator('.payload-toast-container .toast-error')).toContainText(
+      await expect(page.locator('.nextbase-toast-container .toast-error')).toContainText(
         'Failed to fetch the file.',
       )
 
@@ -2794,13 +2794,13 @@ describe('Uploads', () => {
       await createFocalCrop(page, 'top-left') // red square
       const redSquareMediaID = page.url().split('/').pop() // get the ID of the doc
 
-      const greenDoc = await payload.findByID({
+      const greenDoc = await nextbase.findByID({
         collection: mediaSlug,
         id: greenSquareMediaID as string,
         overrideAccess: true,
       })
 
-      const redDoc = await payload.findByID({
+      const redDoc = await nextbase.findByID({
         collection: mediaSlug,
         id: redSquareMediaID as string,
         overrideAccess: true,
@@ -2832,7 +2832,7 @@ describe('Uploads', () => {
       await updateFocalPosition(page) // red square
       const redSquareMediaID = page.url().split('/').pop() // get the ID of the doc
 
-      const redDoc = await payload.findByID({
+      const redDoc = await nextbase.findByID({
         collection: focalOnlySlug,
         id: redSquareMediaID as string,
         overrideAccess: true,
@@ -2907,7 +2907,7 @@ describe('Uploads', () => {
       await saveDocAndAssert(page)
 
       const id = page.url().split('/').pop()!
-      const cropped = await payload.findByID({ collection: mediaSlug, id, overrideAccess: true })
+      const cropped = await nextbase.findByID({ collection: mediaSlug, id, overrideAccess: true })
 
       expect(cropped._transforms?.crop).toMatchObject({ height: 600, width: 400 })
 
@@ -2916,7 +2916,7 @@ describe('Uploads', () => {
       await page.setInputFiles('.file-manager input[type="file"]', path.join(dirname, 'small.png'))
       await saveDocAndAssert(page)
 
-      const replaced = await payload.findByID({ collection: mediaSlug, id, overrideAccess: true })
+      const replaced = await nextbase.findByID({ collection: mediaSlug, id, overrideAccess: true })
 
       expect(replaced._transforms).toBeNull()
 
@@ -2976,7 +2976,7 @@ describe('Uploads', () => {
   })
 
   test('should hide remove button in file input when hideRemove is true', async () => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: hideFileInputOnCreateSlug,
       data: {
         title: 'test',
@@ -3092,7 +3092,7 @@ describe('Uploads', () => {
     await gotoAndWaitForForm(page, pdfOnlyURL.create)
     await page.setInputFiles('input[type="file"]', path.resolve(dirname, './image.png'))
 
-    await expect(page.locator('.payload-toast-container .toast-error')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-error')).toContainText(
       'Invalid file type',
     )
     await expect(page.locator('#field-filemanager-filename')).toBeHidden()
@@ -3114,7 +3114,7 @@ describe('Uploads', () => {
     await page.setInputFiles('input[type="file"]', path.resolve(dirname, './test-image.png'))
     await saveDocAndAssert(page)
     const imageID = page.url().split('/').pop()!
-    const doc = await payload.findByID({ collection: mediaSlug, id: imageID, overrideAccess: true })
+    const doc = await nextbase.findByID({ collection: mediaSlug, id: imageID, overrideAccess: true })
     const filename = doc.filename as string
     const filePath = path.resolve(dirname, 'media', filename)
     const before = statSync(filePath)
@@ -3129,7 +3129,7 @@ describe('Uploads', () => {
 
   test('should be able to replace the file even if the user doesnt have delete access', async () => {
     const docID = (
-      await payload.find({
+      await nextbase.find({
         collection: mediaWithoutDeleteAccessSlug,
         limit: 1,
         overrideAccess: true,
@@ -3150,7 +3150,7 @@ describe('Uploads', () => {
     await expect(filename).toHaveValue('test-image.jpg')
     await saveDocAndAssert(page)
     const filenameFromAPI = (
-      await payload.find({
+      await nextbase.find({
         collection: mediaWithoutDeleteAccessSlug,
         limit: 1,
         overrideAccess: true,
@@ -3439,7 +3439,7 @@ describe('Uploads', () => {
   })
 
   test('should show data in drawer when editing relationship to upload collection with filesRequiredOnCreate: false', async () => {
-    const uploadDoc = await payload.create({
+    const uploadDoc = await nextbase.create({
       collection: noFilesRequiredSlug,
       data: {
         title: 'Upload without file',
@@ -3447,7 +3447,7 @@ describe('Uploads', () => {
       overrideAccess: true,
     })
 
-    const relationDoc = await payload.create({
+    const relationDoc = await nextbase.create({
       collection: relationToNoFilesRequiredSlug,
       data: {
         title: 'Relation document',
@@ -3503,7 +3503,7 @@ describe('Uploads', () => {
   describe('filePreview custom components', () => {
     test('should render single custom filePreview for any file type', async () => {
       const imageDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: adminUploadFilePreviewSingleSlug,
           depth: 0,
           limit: 1,
@@ -3521,7 +3521,7 @@ describe('Uploads', () => {
 
     test('should pass mimeType as clientProp to filePreview component', async () => {
       const audioDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: adminUploadFilePreviewSingleSlug,
           depth: 0,
           limit: 1,
@@ -3541,7 +3541,7 @@ describe('Uploads', () => {
 
     test('should render filePreview matched by exact MIME type', async () => {
       const pdfDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: adminUploadFilePreviewMapSlug,
           depth: 0,
           limit: 1,
@@ -3561,7 +3561,7 @@ describe('Uploads', () => {
 
     test('should render filePreview matched by category wildcard', async () => {
       const audioDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: adminUploadFilePreviewMapSlug,
           depth: 0,
           limit: 1,
@@ -3581,7 +3581,7 @@ describe('Uploads', () => {
 
     test('should render filePreview matched by video category wildcard', async () => {
       const videoDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: adminUploadFilePreviewMapSlug,
           depth: 0,
           limit: 1,
@@ -3601,7 +3601,7 @@ describe('Uploads', () => {
 
     test('should fall back to default Thumbnail when no filePreview matches', async () => {
       const imageDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: adminUploadFilePreviewMapSlug,
           depth: 0,
           limit: 1,
@@ -3622,7 +3622,7 @@ describe('Uploads', () => {
   describe('filePreview switch-case component', () => {
     test('should render image branch for image uploads', async () => {
       const imageDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: filePreviewSlug,
           depth: 0,
           limit: 1,
@@ -3640,7 +3640,7 @@ describe('Uploads', () => {
 
     test('should render audio branch for audio uploads', async () => {
       const audioDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: filePreviewSlug,
           depth: 0,
           limit: 1,
@@ -3660,7 +3660,7 @@ describe('Uploads', () => {
   describe('built-in file previews', () => {
     test('should render the native audio player for audio uploads', async () => {
       const audioDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: mediaSlug,
           depth: 0,
           limit: 1,
@@ -3678,7 +3678,7 @@ describe('Uploads', () => {
 
     test('should render a browser iframe for PDF uploads', async () => {
       const pdfDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: mediaSlug,
           depth: 0,
           limit: 1,
@@ -3695,7 +3695,7 @@ describe('Uploads', () => {
 
     test('should fall back to the thumbnail for image uploads', async () => {
       const imageDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: mediaSlug,
           depth: 0,
           limit: 1,
@@ -3714,7 +3714,7 @@ describe('Uploads', () => {
 
     test('should render the native video player for video uploads', async () => {
       const videoDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: mediaSlug,
           depth: 0,
           limit: 1,
@@ -3835,7 +3835,7 @@ async function startRealFileDrag({ filePaths, page }: { filePaths: string[]; pag
 async function waitForBulkUploadResult(page: Page): Promise<void> {
   await expect(
     page
-      .locator('.payload-toast-container .payload-toast-item')
+      .locator('.nextbase-toast-container .nextbase-toast-item')
       .filter({ hasText: /(Uploaded \d+|Failed to upload \d+)/ })
       .first(),
   ).toBeVisible({ timeout: POLL_TOPASS_TIMEOUT })

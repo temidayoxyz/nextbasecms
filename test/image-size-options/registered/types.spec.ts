@@ -1,7 +1,7 @@
-import type { SharpCollectionConfig } from '@payloadcms/transformer-sharp'
-import type { ImageSize } from 'payload'
+import type { SharpCollectionConfig } from '@nextbasecms/transformer-sharp'
+import type { ImageSize } from 'nextbase'
 
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 import { describe, expect, test } from 'tstyche'
 
 type TestImageSizeOptions = {
@@ -10,7 +10,7 @@ type TestImageSizeOptions = {
   width?: number
 }
 
-declare module 'payload' {
+declare module 'nextbase' {
   interface RegisteredImageSizeOptions {
     testProvider: TestImageSizeOptions
   }
@@ -19,7 +19,7 @@ declare module 'payload' {
 type SharpVariant = NonNullable<SharpCollectionConfig['variants']>[number]
 
 describe('registered image size options', () => {
-  test('should accept the options registered by @payloadcms/transformer-sharp', () => {
+  test('should accept the options registered by @nextbasecms/transformer-sharp', () => {
     expect<{
       kernel: 'lanczos3'
       name: string

@@ -1,6 +1,6 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-import { addDataAndFileToRequest } from 'payload'
+import { addDataAndFileToRequest } from 'nextbase'
 
 import type { ImportDoc, ImportPreviewResponse } from '../types.js'
 
@@ -19,7 +19,7 @@ import { removeDisabledFields } from '../utilities/removeDisabledFields.js'
 import { resolveLimit } from '../utilities/resolveLimit.js'
 import { unflattenObject } from '../utilities/unflattenObject.js'
 
-export const handlePreview = async (req: PayloadRequest): Promise<Response> => {
+export const handlePreview = async (req: NextbaseRequest): Promise<Response> => {
   await addDataAndFileToRequest(req)
 
   const {
@@ -42,7 +42,7 @@ export const handlePreview = async (req: PayloadRequest): Promise<Response> => {
   const previewLimit = Math.max(MIN_PREVIEW_LIMIT, Math.min(rawPreviewLimit, MAX_PREVIEW_LIMIT))
   const previewPage = Math.max(MIN_PREVIEW_PAGE, rawPreviewPage)
 
-  const targetCollection = req.payload.collections[collectionSlug]
+  const targetCollection = req.nextbase.collections[collectionSlug]
   if (!targetCollection) {
     return Response.json(
       { error: `Collection with slug ${collectionSlug} not found` },
@@ -156,7 +156,7 @@ export const handlePreview = async (req: PayloadRequest): Promise<Response> => {
 
     return Response.json(response)
   } catch (error) {
-    req.payload.logger.error({ err: error, msg: 'Error parsing import preview data' })
+    req.nextbase.logger.error({ err: error, msg: 'Error parsing import preview data' })
     return Response.json({ error: 'Failed to parse file data' }, { status: 500 })
   }
 }

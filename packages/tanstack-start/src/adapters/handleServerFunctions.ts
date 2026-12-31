@@ -1,7 +1,7 @@
-import type { ServerFunctionHandler } from 'payload'
+import type { ServerFunctionHandler } from 'nextbase'
 import type { ReactNode } from 'react'
 
-import { createServerFunctionHandler } from '@payloadcms/ui/serverFunctions'
+import { createServerFunctionHandler } from '@nextbasecms/ui/serverFunctions'
 import { renderToReadableStream } from '@tanstack/react-start/rsc'
 
 import { initAdminContext } from '../utilities/initAdminContext.server.js'

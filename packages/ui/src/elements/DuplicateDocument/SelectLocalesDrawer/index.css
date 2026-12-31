@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .select-locales-drawer__sub-header {
     padding: var(--spacer-2-5);
     display: flex;

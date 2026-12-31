@@ -1,6 +1,6 @@
-import type { RelationshipField, UploadField } from 'payload'
+import type { RelationshipField, UploadField } from 'nextbase'
 
-import { valueIsValueWithRelation } from 'payload/shared'
+import { valueIsValueWithRelation } from 'nextbase/shared'
 
 import type { RelationshipToAppend, RelationshipToDelete } from './types.js'
 

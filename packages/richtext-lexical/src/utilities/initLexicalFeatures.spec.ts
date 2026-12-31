@@ -1,5 +1,5 @@
-import type { I18nClient } from '@payloadcms/translations'
-import type { ClientField, ClientFieldSchemaMap, FieldSchemaMap, Payload } from 'payload'
+import type { I18nClient } from '@nextbasecms/translations'
+import type { ClientField, ClientFieldSchemaMap, FieldSchemaMap, Nextbase } from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 
@@ -58,7 +58,7 @@ const getFeatureClientSchemaMap = ({
     fieldSchemaMap: new Map() as FieldSchemaMap,
     i18n: {} as I18nClient,
     path: schemaPath.replace('pages.', ''),
-    payload: { importMap: {} } as unknown as Payload,
+    nextbase: { importMap: {} } as unknown as Nextbase,
     sanitizedEditorConfig,
     schemaPath,
   }).featureClientSchemaMap

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
 import type { AdminUrlUtil } from '../shared/adminUrlUtil.js'
 

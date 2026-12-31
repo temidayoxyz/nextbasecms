@@ -3,7 +3,7 @@ import { cn } from '@/utilities/ui'
 import { Link as i18nLink } from '@/i18n/routing'
 import React from 'react'
 
-import type { Page, Post } from '@/payload-types'
+import type { Page, Post } from '@/nextbase-types'
 import NextLink from 'next/link'
 
 type CMSLinkType = {

@@ -16,9 +16,9 @@ export async function Header() {
       <Gutter className={classes.wrap}>
         <Link href="/live-preview">
           <img
-            alt="Payload Logo"
+            alt="Nextbase Logo"
             className={classes.logo}
-            src="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-logo-dark.svg"
+            src="https://raw.githubusercontent.com/nextbasecms/nextbase/main/packages/ui/src/assets/nextbase-logo-dark.svg"
           />
         </Link>
         <HeaderNav header={header} />

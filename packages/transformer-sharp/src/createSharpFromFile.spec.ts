@@ -1,6 +1,6 @@
 import type { Sharp } from 'sharp'
 
-import { setUploadFilePath } from 'payload/internal'
+import { setUploadFilePath } from 'nextbase/internal'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { SharpDependency } from './types.js'
@@ -14,12 +14,12 @@ describe('createSharpFromFile', () => {
     const stream = vi.spyOn(file, 'stream')
     const sharpFile = {} as Sharp
     const sharpDependency = vi.fn<SharpDependency>(() => sharpFile)
-    setUploadFilePath(file, '/tmp/payload-upload.png')
+    setUploadFilePath(file, '/tmp/nextbase-upload.png')
 
     await expect(
       createSharpFromFile({ file, options: { animated: true }, sharpDependency }),
     ).resolves.toBe(sharpFile)
-    expect(sharpDependency).toHaveBeenCalledWith('/tmp/payload-upload.png', { animated: true })
+    expect(sharpDependency).toHaveBeenCalledWith('/tmp/nextbase-upload.png', { animated: true })
     expect(arrayBuffer).not.toHaveBeenCalled()
     expect(stream).not.toHaveBeenCalled()
   })

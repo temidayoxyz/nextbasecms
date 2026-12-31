@@ -1,6 +1,6 @@
 import type { GraphQLInputObjectType } from 'graphql'
 
-import { configToSchema } from '@payloadcms/graphql'
+import { configToSchema } from '@nextbasecms/graphql'
 import { GraphQLNonNull } from 'graphql'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
@@ -10,10 +10,10 @@ import { idToString } from '../__helpers/shared/idToString.js'
 
 test.suite('graphql', { config: './config.ts' }, () => {
   test.describe('graphql', () => {
-    test('should return 404 when GraphQL is disabled', async ({ payload, restClient }) => {
-      const originalDisable = payload.config.graphQL?.disable
+    test('should return 404 when GraphQL is disabled', async ({ nextbase, restClient }) => {
+      const originalDisable = nextbase.config.graphQL?.disable
 
-      payload.config.graphQL.disable = true
+      nextbase.config.graphQL.disable = true
 
       try {
         const response = await restClient.GRAPHQL_POST({
@@ -30,7 +30,7 @@ test.suite('graphql', { config: './config.ts' }, () => {
 
         expect(response.status).toBe(404)
       } finally {
-        payload.config.graphQL.disable = originalDisable
+        nextbase.config.graphQL.disable = originalDisable
       }
     })
 
@@ -54,15 +54,15 @@ test.suite('graphql', { config: './config.ts' }, () => {
       )
     })
 
-    test('should respect maxComplexity', async ({ payload, restClient }) => {
-      const post = await payload.create({
+    test('should respect maxComplexity', async ({ nextbase, restClient }) => {
+      const post = await nextbase.create({
         collection: 'posts',
         data: {
           title: 'example post',
         },
         overrideAccess: true,
       })
-      await payload.update({
+      await nextbase.update({
         collection: 'posts',
         id: post.id,
         data: {
@@ -72,7 +72,7 @@ test.suite('graphql', { config: './config.ts' }, () => {
       })
 
       const query = `query {
-        Post(id: ${idToString(post.id, payload)}) {
+        Post(id: ${idToString(post.id, nextbase)}) {
           title
           relationToSelf {
             id
@@ -92,10 +92,10 @@ test.suite('graphql', { config: './config.ts' }, () => {
     })
 
     test('should sanitize hyphenated field names to snake case', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: 'posts',
         data: {
           title: 'example post',
@@ -105,7 +105,7 @@ test.suite('graphql', { config: './config.ts' }, () => {
       })
 
       const query = `query {
-        Post(id: ${idToString(post.id, payload)}) {
+        Post(id: ${idToString(post.id, nextbase)}) {
           title
           hyphenated_name
         }
@@ -119,8 +119,8 @@ test.suite('graphql', { config: './config.ts' }, () => {
       expect(res.hyphenated_name).toStrictEqual('example-hyphenated-name')
     })
 
-    test('should not error because of non nullable fields', async ({ payload, restClient }) => {
-      await payload.delete({ collection: 'posts', where: {}, overrideAccess: true })
+    test('should not error because of non nullable fields', async ({ nextbase, restClient }) => {
+      await nextbase.delete({ collection: 'posts', where: {}, overrideAccess: true })
 
       // this is an array if any errors
       const res_1 = await restClient
@@ -141,7 +141,7 @@ query {
         .then((res) => res.json())
       expect(res_1.errors).toBeFalsy()
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: { title: 'any-title' },
         overrideAccess: true,
@@ -165,8 +165,8 @@ query {
       expect(res_2.errors).toBeFalsy()
     })
 
-    test('should handle blocks with select: true', async ({ payload, restClient }) => {
-      const createdPost = await payload.create({
+    test('should handle blocks with select: true', async ({ nextbase, restClient }) => {
+      const createdPost = await nextbase.create({
         collection: 'posts',
         data: {
           title: 'Test Post with Blocks',
@@ -182,7 +182,7 @@ query {
 
       // Query without select: true
       const queryWithoutSelect = `query {
-        Post(id: ${idToString(createdPost.id, payload)}) {
+        Post(id: ${idToString(createdPost.id, nextbase)}) {
           title
           contentBlockField {
             ... on Content {
@@ -205,7 +205,7 @@ query {
 
       // Query with select: true
       const queryWithSelect = `query {
-        Posts(select: true, where: { id: { equals: ${idToString(createdPost.id, payload)} } }) {
+        Posts(select: true, where: { id: { equals: ${idToString(createdPost.id, nextbase)} } }) {
           docs {
             title
             contentBlockField {
@@ -229,7 +229,7 @@ query {
         'Hello World from Block',
       )
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'posts',
         id: createdPost.id,
         overrideAccess: true,
@@ -237,16 +237,16 @@ query {
     })
 
     test('should keep a relationship selection inside an aliased array', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: 'posts',
         data: { title: 'Aliased array post' },
         overrideAccess: true,
       })
 
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: 'home',
         data: {
           topPosts: [{ caption: 'Featured', post: post.id }],
@@ -273,10 +273,10 @@ query {
     })
 
     test('should not error when querying a global with a deleted relationship in an array', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const post1 = await payload.create({
+      const post1 = await nextbase.create({
         collection: 'posts',
         data: {
           title: 'Post 1',
@@ -284,7 +284,7 @@ query {
         overrideAccess: true,
       })
 
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: 'home',
         data: {
           topPosts: [
@@ -316,7 +316,7 @@ query {
         expect.objectContaining({ post: { title: 'Post 1' } }),
       ])
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'posts',
         id: post1.id,
         overrideAccess: true,
@@ -331,9 +331,9 @@ query {
 
     test.describe('nullable schema types', () => {
       test('should not mark required virtual fields as non-null in the mutation input type', ({
-        payload,
+        nextbase,
       }) => {
-        const { schema } = configToSchema(payload.config)
+        const { schema } = configToSchema(nextbase.config)
         const inputType = schema.getType('mutationVirtualFieldInput') as GraphQLInputObjectType
         const fields = inputType.getFields()
 

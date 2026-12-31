@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .render-field-diffs {
     display: flex;
     flex-direction: column;

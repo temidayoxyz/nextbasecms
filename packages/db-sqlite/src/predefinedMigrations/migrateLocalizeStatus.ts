@@ -1,8 +1,8 @@
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
-import { migrateSqliteLocalizeStatus } from '@payloadcms/drizzle/sqlite'
+import { migrateSqliteLocalizeStatus } from '@nextbasecms/drizzle/sqlite'
 import { sql } from 'drizzle-orm'
-import { toSnakeCase } from 'payload/migrations'
+import { toSnakeCase } from 'nextbase/migrations'
 
 /**
  * Migrate all collections and globals with per-locale status enabled to use per-locale _status.
@@ -14,65 +14,65 @@ import { toSnakeCase } from 'payload/migrations'
  */
 export async function migrateLocalizeStatus({
   db,
-  payload,
+  nextbase,
   req,
 }: {
   db: any
-  payload: Payload
-  req: PayloadRequest
+  nextbase: Nextbase
+  req: NextbaseRequest
 }): Promise<void> {
-  if (!payload.config.localization) {
-    payload.logger.info({
+  if (!nextbase.config.localization) {
+    nextbase.logger.info({
       msg: 'Localization not enabled, skipping localize-status migration',
     })
     return
   }
 
-  const collections = payload.config.collections.filter(
+  const collections = nextbase.config.collections.filter(
     (c) =>
       c.versions?.drafts &&
       typeof c.versions.drafts === 'object' &&
       c.versions.drafts.localizeStatus,
   )
-  const globals = payload.config.globals.filter(
+  const globals = nextbase.config.globals.filter(
     (g) =>
       g.versions?.drafts &&
       typeof g.versions.drafts === 'object' &&
       g.versions.drafts.localizeStatus,
   )
 
-  payload.logger.info({
+  nextbase.logger.info({
     msg: `Starting localize-status migration for ${collections.length} collection(s) and ${globals.length} global(s)`,
   })
 
   for (const collection of collections) {
-    await migrateSqliteLocalizeStatus({ collectionSlug: collection.slug, db, payload, req })
+    await migrateSqliteLocalizeStatus({ collectionSlug: collection.slug, db, nextbase, req })
     await _cleanupSnapshotColumn({
       db,
-      payload,
+      nextbase,
       versionsTable: `_${toSnakeCase(collection.slug)}_v`,
     })
   }
 
   for (const global of globals) {
-    await migrateSqliteLocalizeStatus({ db, globalSlug: global.slug, payload, req })
+    await migrateSqliteLocalizeStatus({ db, globalSlug: global.slug, nextbase, req })
     await _cleanupSnapshotColumn({
       db,
-      payload,
+      nextbase,
       versionsTable: `_${toSnakeCase(global.slug)}_v`,
     })
   }
 
-  payload.logger.info({ msg: 'localize-status migration completed successfully' })
+  nextbase.logger.info({ msg: 'localize-status migration completed successfully' })
 }
 
 async function _cleanupSnapshotColumn({
   db,
-  payload,
+  nextbase,
   versionsTable,
 }: {
   db: any
-  payload: Payload
+  nextbase: Nextbase
   versionsTable: string
 }): Promise<void> {
   const columnCheck: any[] = await db.all(
@@ -89,5 +89,5 @@ async function _cleanupSnapshotColumn({
 
   await db.run(sql.raw(`ALTER TABLE "${versionsTable}" DROP COLUMN snapshot`))
 
-  payload.logger.info({ msg: `Dropped snapshot column from ${versionsTable}` })
+  nextbase.logger.info({ msg: `Dropped snapshot column from ${versionsTable}` })
 }

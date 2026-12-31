@@ -303,7 +303,7 @@ export function convertLexicalNodesToJSX({
           // the unit should be px. Do not change it to rem, em, or something else.
           // The quantity should be 40px. Do not change it either.
           // See rationale in
-          // https://github.com/payloadcms/payload/issues/13130#issuecomment-3058348085
+          // https://example.invalid/nextbase/issues/13130#issuecomment-3058348085
           style.paddingInlineStart = `${Number(node.indent) * 40}px`
         }
       }

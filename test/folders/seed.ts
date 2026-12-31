@@ -1,7 +1,7 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import path from 'path'
-import { getFileByPath } from 'payload'
+import { getFileByPath } from 'nextbase'
 import { fileURLToPath } from 'url'
 
 import { getTestSuiteDir } from '../__helpers/shared/getTestSuiteDir.js'
@@ -10,195 +10,195 @@ import { folderSlug, postSlug } from './shared.js'
 const filename = fileURLToPath(import.meta.url)
 const dirname = getTestSuiteDir({ fallbackDir: path.dirname(filename), suitePath: 'folders' })
 
-export const seed = async (payload: Payload): Promise<void> => {
+export const seed = async (nextbase: Nextbase): Promise<void> => {
   // ============================================
   // Beacon Analytics - SaaS Content Structure
   // ============================================
 
   // Root: Documentation
-  const documentation = await payload.create({
+  const documentation = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Documentation', folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Documentation > Getting Started
-  const gettingStarted = await payload.create({
+  const gettingStarted = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Getting Started', folder: documentation.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Documentation > SDKs (container)
-  const sdks = await payload.create({
+  const sdks = await nextbase.create({
     collection: folderSlug,
     data: { name: 'SDKs', folder: documentation.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Documentation > SDKs > JavaScript
-  const sdkJs = await payload.create({
+  const sdkJs = await nextbase.create({
     collection: folderSlug,
     data: { name: 'JavaScript', folder: sdks.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Documentation > SDKs > iOS
-  const sdkIos = await payload.create({
+  const sdkIos = await nextbase.create({
     collection: folderSlug,
     data: { name: 'iOS', folder: sdks.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Documentation > SDKs > Python
-  await payload.create({
+  await nextbase.create({
     collection: folderSlug,
     data: { name: 'Python', folder: sdks.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Documentation > SDKs > React Native
-  await payload.create({
+  await nextbase.create({
     collection: folderSlug,
     data: { name: 'React Native', folder: sdks.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Documentation > Features (container)
-  const features = await payload.create({
+  const features = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Features', folder: documentation.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Documentation > Features > Funnels
-  const funnels = await payload.create({
+  const funnels = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Funnels', folder: features.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Documentation > Features > Cohorts
-  await payload.create({
+  await nextbase.create({
     collection: folderSlug,
     data: { name: 'Cohorts', folder: features.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Documentation > Features > Retention
-  const retention = await payload.create({
+  const retention = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Retention', folder: features.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Documentation > Features > Dashboards
-  await payload.create({
+  await nextbase.create({
     collection: folderSlug,
     data: { name: 'Dashboards', folder: features.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Root: Marketing
-  const marketing = await payload.create({
+  const marketing = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Marketing', folderType: ['posts', 'media'] },
     overrideAccess: true,
   })
 
   // Marketing > Blog (container)
-  const blog = await payload.create({
+  const blog = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Blog', folder: marketing.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Marketing > Blog > Product Updates
-  const productUpdates = await payload.create({
+  const productUpdates = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Product Updates', folder: blog.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Marketing > Blog > Engineering
-  const engineering = await payload.create({
+  const engineering = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Engineering', folder: blog.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Marketing > Blog > Customer Stories
-  await payload.create({
+  await nextbase.create({
     collection: folderSlug,
     data: { name: 'Customer Stories', folder: blog.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Marketing > Landing Pages
-  await payload.create({
+  await nextbase.create({
     collection: folderSlug,
     data: { name: 'Landing Pages', folder: marketing.id, folderType: ['posts', 'media'] },
     overrideAccess: true,
   })
 
   // Marketing > Case Studies
-  const caseStudies = await payload.create({
+  const caseStudies = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Case Studies', folder: marketing.id, folderType: ['posts', 'media'] },
     overrideAccess: true,
   })
 
   // Marketing > Brand Assets (media only)
-  const brandAssets = await payload.create({
+  const brandAssets = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Brand Assets', folder: marketing.id, folderType: ['media'] },
     overrideAccess: true,
   })
 
   // Root: Product
-  const product = await payload.create({
+  const product = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Product', folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Product > Changelog
-  const changelog = await payload.create({
+  const changelog = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Changelog', folder: product.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Product > Roadmap
-  await payload.create({
+  await nextbase.create({
     collection: folderSlug,
     data: { name: 'Roadmap', folder: product.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Root: Legal
-  const legal = await payload.create({
+  const legal = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Legal', folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Legal > Privacy
-  const privacy = await payload.create({
+  const privacy = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Privacy', folder: legal.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Legal > Terms
-  const terms = await payload.create({
+  const terms = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Terms', folder: legal.id, folderType: ['posts'] },
     overrideAccess: true,
   })
 
   // Root: Shared (no folderType restriction - for testing)
-  const shared = await payload.create({
+  const shared = await nextbase.create({
     collection: folderSlug,
     data: { name: 'Shared' },
     overrideAccess: true,
@@ -209,7 +209,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   // ============================================
 
   // Documentation (root)
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: documentation.id,
@@ -219,7 +219,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   })
 
   // Getting Started docs
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: gettingStarted.id,
@@ -228,7 +228,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: gettingStarted.id,
@@ -238,7 +238,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   })
 
   // SDKs (container)
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: sdks.id,
@@ -248,7 +248,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   })
 
   // SDK docs
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: sdkJs.id,
@@ -257,7 +257,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: sdkIos.id,
@@ -268,7 +268,7 @@ export const seed = async (payload: Payload): Promise<void> => {
 
   // Note: Python and React Native SDKs don't have stored refs, create inline
   const pythonSdk = (
-    await payload.find({
+    await nextbase.find({
       collection: folderSlug,
       limit: 1,
       where: { name: { equals: 'Python' } },
@@ -277,7 +277,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   ).docs[0]
 
   if (pythonSdk) {
-    await payload.create({
+    await nextbase.create({
       collection: postSlug,
       data: {
         folder: pythonSdk.id,
@@ -288,7 +288,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   }
 
   const reactNativeSdk = (
-    await payload.find({
+    await nextbase.find({
       collection: folderSlug,
       limit: 1,
       where: { name: { equals: 'React Native' } },
@@ -297,7 +297,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   ).docs[0]
 
   if (reactNativeSdk) {
-    await payload.create({
+    await nextbase.create({
       collection: postSlug,
       data: {
         folder: reactNativeSdk.id,
@@ -308,7 +308,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   }
 
   // Features (container)
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: features.id,
@@ -318,7 +318,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   })
 
   // Feature sub-folders
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: funnels.id,
@@ -329,7 +329,7 @@ export const seed = async (payload: Payload): Promise<void> => {
 
   // Cohorts folder
   const cohorts = (
-    await payload.find({
+    await nextbase.find({
       collection: folderSlug,
       limit: 1,
       where: { name: { equals: 'Cohorts' } },
@@ -338,7 +338,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   ).docs[0]
 
   if (cohorts) {
-    await payload.create({
+    await nextbase.create({
       collection: postSlug,
       data: {
         folder: cohorts.id,
@@ -348,7 +348,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     })
   }
 
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: retention.id,
@@ -359,7 +359,7 @@ export const seed = async (payload: Payload): Promise<void> => {
 
   // Dashboards folder
   const dashboards = (
-    await payload.find({
+    await nextbase.find({
       collection: folderSlug,
       limit: 1,
       where: { name: { equals: 'Dashboards' } },
@@ -368,7 +368,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   ).docs[0]
 
   if (dashboards) {
-    await payload.create({
+    await nextbase.create({
       collection: postSlug,
       data: {
         folder: dashboards.id,
@@ -379,7 +379,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   }
 
   // Marketing (root)
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: marketing.id,
@@ -389,7 +389,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   })
 
   // Blog (container)
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: blog.id,
@@ -399,7 +399,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   })
 
   // Blog sub-folders
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: productUpdates.id,
@@ -408,7 +408,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: engineering.id,
@@ -419,7 +419,7 @@ export const seed = async (payload: Payload): Promise<void> => {
 
   // Customer Stories folder
   const customerStories = (
-    await payload.find({
+    await nextbase.find({
       collection: folderSlug,
       limit: 1,
       where: { name: { equals: 'Customer Stories' } },
@@ -428,7 +428,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   ).docs[0]
 
   if (customerStories) {
-    await payload.create({
+    await nextbase.create({
       collection: postSlug,
       data: {
         folder: customerStories.id,
@@ -440,7 +440,7 @@ export const seed = async (payload: Payload): Promise<void> => {
 
   // Landing Pages folder
   const landingPages = (
-    await payload.find({
+    await nextbase.find({
       collection: folderSlug,
       limit: 1,
       where: { name: { equals: 'Landing Pages' } },
@@ -449,7 +449,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   ).docs[0]
 
   if (landingPages) {
-    await payload.create({
+    await nextbase.create({
       collection: postSlug,
       data: {
         folder: landingPages.id,
@@ -460,7 +460,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   }
 
   // Case Studies
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: caseStudies.id,
@@ -473,7 +473,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   const imageFilePath = path.resolve(dirname, './seed/image.png')
   const imageFile = await getFileByPath(imageFilePath)
 
-  await payload.create({
+  await nextbase.create({
     collection: 'media',
     data: {
       folder: brandAssets.id,
@@ -483,7 +483,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   })
 
   // Product (root)
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: product.id,
@@ -493,7 +493,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   })
 
   // Changelog
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: changelog.id,
@@ -504,7 +504,7 @@ export const seed = async (payload: Payload): Promise<void> => {
 
   // Roadmap folder
   const roadmap = (
-    await payload.find({
+    await nextbase.find({
       collection: folderSlug,
       limit: 1,
       where: { name: { equals: 'Roadmap' } },
@@ -513,7 +513,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   ).docs[0]
 
   if (roadmap) {
-    await payload.create({
+    await nextbase.create({
       collection: postSlug,
       data: {
         folder: roadmap.id,
@@ -524,7 +524,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   }
 
   // Legal (root)
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: legal.id,
@@ -534,7 +534,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   })
 
   // Legal sub-folders
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: privacy.id,
@@ -543,7 +543,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: terms.id,
@@ -553,7 +553,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   })
 
   // Shared (no folder restriction)
-  await payload.create({
+  await nextbase.create({
     collection: postSlug,
     data: {
       folder: shared.id,
@@ -562,8 +562,8 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  payload.logger.info('Beacon Analytics seed data created:')
-  payload.logger.info('  Folders: 24 (Documentation, Marketing, Product, Legal, Shared)')
-  payload.logger.info('  Posts: ~30 (every folder has at least 1 document)')
-  payload.logger.info('  Media: 1 (Brand Assets)')
+  nextbase.logger.info('Beacon Analytics seed data created:')
+  nextbase.logger.info('  Folders: 24 (Documentation, Marketing, Product, Legal, Shared)')
+  nextbase.logger.info('  Posts: ~30 (every folder has at least 1 document)')
+  nextbase.logger.info('  Media: 1 (Brand Assets)')
 }

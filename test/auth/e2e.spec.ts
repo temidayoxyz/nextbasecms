@@ -2,11 +2,11 @@ import type { BrowserContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import { login } from '../__helpers/e2e/auth/login.js'
 import { logout } from '../__helpers/e2e/auth/logout.js'
@@ -14,7 +14,7 @@ import { getRoutes, saveDocAndAssert } from '../__helpers/e2e/helpers.js'
 import { openNav } from '../__helpers/e2e/toggleNav.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { devUser } from '../credentials.js'
@@ -25,7 +25,7 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 process.env.NEXT_BASE_PATH = BASE_PATH
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 
 const { afterAll, beforeAll, beforeEach, describe } = test
 
@@ -38,7 +38,7 @@ describe('Auth', () => {
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
     url = new AdminUrlUtil(serverURL, slug)
 
     const {
@@ -57,7 +57,7 @@ describe('Auth', () => {
         serverURL,
       })
 
-      await payload.delete({
+      await nextbase.delete({
         collection: slug,
         overrideAccess: true,
         where: {
@@ -192,14 +192,14 @@ describe('Auth', () => {
         // Reset the password through the API rather than the admin UI. This is cleanup, not
         // a test, and driving the UI made it depend on the shared page still being alive at
         // teardown — which fails with "Target page, context or browser has been closed".
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: slug,
           limit: 1,
           overrideAccess: true,
           where: { email: { equals: devUser.email } },
         })
 
-        await payload.update({
+        await nextbase.update({
           id: docs[0]!.id,
           collection: slug,
           data: { password: devUser.password },
@@ -207,7 +207,7 @@ describe('Auth', () => {
         })
       })
 
-      // In dev, RSC payloads can include the full client config for debugging, even when we're not intentionally sending it to the client.
+      // In dev, RSC nextbases can include the full client config for debugging, even when we're not intentionally sending it to the client.
       // For example, arguments passed between server components can show up in the page source with field schemas included.
       // We need a prod server to reliably check the page source, which is why those assertions are gated behind prod.
       test('should protect field schemas behind authentication', async () => {
@@ -218,7 +218,7 @@ describe('Auth', () => {
           formatAdminURL({ adminRoute, path: '/login', serverURL }),
         )
 
-        if (process.env.PAYLOAD_TEST_PROD === 'true') {
+        if (process.env.NEXTBASE_TEST_PROD === 'true') {
           const loginPageSource = await loginPageRes?.text()
           expect(loginPageSource).not.toContain('onlyShowInClientConfigWhenAuthenticated')
         }
@@ -250,7 +250,7 @@ describe('Auth', () => {
           formatAdminURL({ adminRoute, path: '', serverURL }),
         )
 
-        if (process.env.PAYLOAD_TEST_PROD === 'true') {
+        if (process.env.NEXTBASE_TEST_PROD === 'true') {
           const dashboardPageSource = await dashboardPageRes?.text()
           expect(dashboardPageSource).toContain('onlyShowInClientConfigWhenAuthenticated')
         }
@@ -298,7 +298,7 @@ describe('Auth', () => {
 
         await page.locator('#field-email').click()
 
-        await page.locator('#field-email').fill('dev2@payloadcms.com')
+        await page.locator('#field-email').fill('dev2@nextbasecms.com')
         await page.locator('#field-password').fill('password')
         // should fail to save without confirm password
         await page.locator('#action-save').click({ delay: 100 })
@@ -357,8 +357,8 @@ describe('Auth', () => {
         await expect(textInput).toBeVisible()
 
         const countLockedDocs = async () => {
-          const lockedDocs = await payload.find({
-            collection: 'payload-locked-documents',
+          const lockedDocs = await nextbase.find({
+            collection: 'nextbase-locked-documents',
             limit: 1,
             overrideAccess: true,
             pagination: false,
@@ -376,7 +376,7 @@ describe('Auth', () => {
         await page.locator('a[href$="/logout"]').click()
 
         // Locate the modal container
-        const modalContainer = page.locator('.payload__modal-container')
+        const modalContainer = page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
 
         // Click the "Leave anyway" button
@@ -405,7 +405,7 @@ describe('Auth', () => {
       })
 
       test('ensure `?redirect=` param is injected into the URL and handled properly after login', async () => {
-        const users = await payload.find({
+        const users = await nextbase.find({
           collection: slug,
           limit: 1,
           overrideAccess: true,
@@ -441,7 +441,7 @@ describe('Auth', () => {
         await expect(page.locator('#field-roles')).toBeVisible()
 
         // Now do this again, only with a page that is not in the user's collection
-        const notInUserCollection = await payload.create({
+        const notInUserCollection = await nextbase.create({
           collection: 'relationsCollection',
           data: {},
           overrideAccess: true,
@@ -505,7 +505,7 @@ describe('Auth', () => {
       await expect.poll(() => page.url()).toBe(formatAdminURL({ adminRoute, path: '', serverURL }))
       await expect
         .poll(async () => {
-          return (await page.context().cookies()).some((cookie) => cookie.name === 'payload-token')
+          return (await page.context().cookies()).some((cookie) => cookie.name === 'nextbase-token')
         })
         .toBe(true)
 
@@ -529,7 +529,7 @@ describe('Auth', () => {
       )
       await expect
         .poll(async () => {
-          return (await page.context().cookies()).some((cookie) => cookie.name === 'payload-token')
+          return (await page.context().cookies()).some((cookie) => cookie.name === 'nextbase-token')
         })
         .toBe(false)
     })
@@ -543,7 +543,7 @@ describe('Auth', () => {
       await expect(page.getByText('Custom Refresh', { exact: true })).toBeVisible()
       await expect(page.getByText('Custom Logout', { exact: true })).toBeVisible()
       const initialCookie = (await page.context().cookies()).find(
-        (cookie) => cookie.name === 'payload-token',
+        (cookie) => cookie.name === 'nextbase-token',
       )
 
       expect(initialCookie).toBeDefined()
@@ -553,7 +553,7 @@ describe('Auth', () => {
       await expect
         .poll(async () => {
           const refreshedCookie = (await page.context().cookies()).find(
-            (cookie) => cookie.name === 'payload-token',
+            (cookie) => cookie.name === 'nextbase-token',
           )
 
           return refreshedCookie?.expires

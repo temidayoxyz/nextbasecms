@@ -308,7 +308,7 @@ export const hyTranslations: DefaultTranslationsObject = {
       'Ձեր փոփոխությունները չեն պահպանվել։ Եթե հիմա հեռանաք, կկորցնեք չպահպանված փոփոխությունները։',
     checked: 'Ստուգված',
     clear:
-      'Հիմնական տեքստի իմաստը պետք է պահպանվի Payload կոնտեքստի մեջ: Այս այս այստեղ են հաճախակի',
+      'Հիմնական տեքստի իմաստը պետք է պահպանվի Nextbase կոնտեքստի մեջ: Այս այս այստեղ են հաճախակի',
     clearAll: 'Մաքրել բոլորը',
     clearSearch: 'Մաքրել որոնումը',
     close: 'Փակել',
@@ -478,7 +478,7 @@ export const hyTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Տեղադրեք ստորև',
     pasteField: 'Տեղադրել դաշտը',
     pasteRow: 'Տեղադրել տողը',
-    payloadSettings: 'Nextbase-ի կարգավորումներ',
+    nextbaseSettings: 'Nextbase-ի կարգավորումներ',
     permanentlyDelete: 'Մշտականությամբ Ջնջել',
     permanentlyDeletedCountSuccessfully: '{{count}} {{label}}-ը հաստատապես ջնջվել է հաջողակ:',
     perPage: 'Էջում՝ {{limit}}',
@@ -503,7 +503,7 @@ export const hyTranslations: DefaultTranslationsObject = {
     restoreAsPublished: 'Վերականգնել որպես հրատարակված տարբերակ',
     restoredCountSuccessfully: '{{count}} {{label}} հաջողությամբ վերականգնվեց:',
     restoring:
-      'Payload-i original teksti mijocov achqers, nran avelacnum e urish Payload nshanakutyunner, oronq kangnvec en specifik texer:\n\n- Zuygh: Zuygh e ayd dokumnerneri jmum, oronq kanen arden mek ban u zoracnum en Payload-i nersum u bavararum.\n- Dasht: Dasht e ayd zuyghi bnutyun dokumneri mej. Dashter pahpanum en bnutyunneri banakanutyuny u texy, ete oronq sa patrastvi dokumentnerum.\n- Dokument: Dokument e mi',
+      'Nextbase-i original teksti mijocov achqers, nran avelacnum e urish Nextbase nshanakutyunner, oronq kangnvec en specifik texer:\n\n- Zuygh: Zuygh e ayd dokumnerneri jmum, oronq kanen arden mek ban u zoracnum en Nextbase-i nersum u bavararum.\n- Dasht: Dasht e ayd zuyghi bnutyun dokumneri mej. Dashter pahpanum en bnutyunneri banakanutyuny u texy, ete oronq sa patrastvi dokumentnerum.\n- Dokument: Dokument e mi',
     retry: 'Կրկնել',
     row: 'Տող',
     rows: 'Տողեր',

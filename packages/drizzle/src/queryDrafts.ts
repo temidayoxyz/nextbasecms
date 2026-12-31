@@ -1,6 +1,6 @@
-import type { QueryDrafts, SanitizedCollectionConfig } from 'payload'
+import type { QueryDrafts, SanitizedCollectionConfig } from 'nextbase'
 
-import { buildVersionCollectionFields, combineQueries } from 'payload'
+import { buildVersionCollectionFields, combineQueries } from 'nextbase'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter } from './types.js'
@@ -11,11 +11,11 @@ export const queryDrafts: QueryDrafts = async function queryDrafts(
   this: DrizzleAdapter,
   { collection, joins, limit, locale, page = 1, pagination, req, select, sort, where },
 ) {
-  const collectionConfig: SanitizedCollectionConfig = this.payload.collections[collection].config
+  const collectionConfig: SanitizedCollectionConfig = this.nextbase.collections[collection].config
   const tableName = this.tableNameMap.get(
     `_${toSnakeCase(collectionConfig.slug)}${this.versionsSuffix}`,
   )
-  const fields = buildVersionCollectionFields(this.payload.config, collectionConfig, true)
+  const fields = buildVersionCollectionFields(this.nextbase.config, collectionConfig, true)
 
   const combinedWhere = combineQueries({ latest: { equals: true } }, where)
   const versionJoins =

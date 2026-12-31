@@ -1,4 +1,4 @@
-import type { Page } from '@payload-types'
+import type { Page } from '@nextbase-types'
 
 export const examplePageDraft: Partial<Page> = {
   richText: [
@@ -22,7 +22,7 @@ export const examplePageDraft: Partial<Page> = {
           url: 'http://localhost:3000/admin/logout',
         },
         {
-          text: ' or click "exit preview mode" from the Payload Admin Bar to see the latest published content. To make additional changes to the draft, click "save draft" before returning to the preview.',
+          text: ' or click "exit preview mode" from the Nextbase Admin Bar to see the latest published content. To make additional changes to the draft, click "save draft" before returning to the preview.',
         },
       ],
     },

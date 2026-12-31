@@ -1,6 +1,6 @@
 'use client'
 
-import { DatePicker } from '@payloadcms/ui'
+import { DatePicker } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../../shared.js'

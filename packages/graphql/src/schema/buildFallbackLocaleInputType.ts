@@ -1,4 +1,4 @@
-import type { SanitizedLocalizationConfig } from 'payload'
+import type { SanitizedLocalizationConfig } from 'nextbase'
 
 import { GraphQLEnumType } from 'graphql'
 

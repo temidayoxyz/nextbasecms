@@ -165,8 +165,8 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
     }
   })
 
-  test('should add a variants collection', async ({ payload }) => {
-    const variants = await payload.find({
+  test('should add a variants collection', async ({ nextbase }) => {
+    const variants = await nextbase.find({
       collection: 'variants',
       depth: 0,
       limit: 1,
@@ -176,7 +176,7 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
     expect(variants).toBeTruthy()
   })
 
-  test('should not inject authorship fields into ecommerce collections', ({ payload }) => {
+  test('should not inject authorship fields into ecommerce collections', ({ nextbase }) => {
     const ecommerceSlugs = [
       'products',
       'variants',
@@ -188,28 +188,28 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
       'addresses',
     ]
 
-    const presentSlugs = ecommerceSlugs.filter((slug) => Boolean(payload.collections[slug]))
+    const presentSlugs = ecommerceSlugs.filter((slug) => Boolean(nextbase.collections[slug]))
     expect(presentSlugs.length).toBeGreaterThan(0)
 
     for (const slug of presentSlugs) {
-      const fields = payload.collections[slug].config.fields
+      const fields = nextbase.collections[slug].config.fields
       const names = fields.filter((f) => 'name' in f).map((f) => (f as { name: string }).name)
       expect(names).not.toContain('createdBy')
       expect(names).not.toContain('updatedBy')
     }
   })
 
-  test('should only merge plugin translations for supportedLanguages', ({ payload }) => {
+  test('should only merge plugin translations for supportedLanguages', ({ nextbase }) => {
     // The shared test buildConfig defaults supportedLanguages to { de, en, es }.
-    const supportedLangKeys = Object.keys(payload.config.i18n.supportedLanguages).sort()
+    const supportedLangKeys = Object.keys(nextbase.config.i18n.supportedLanguages).sort()
     expect(supportedLangKeys).toEqual(['de', 'en', 'es'])
 
     for (const lang of supportedLangKeys) {
-      expect(payload.config.i18n.translations[lang]).toHaveProperty('plugin-ecommerce')
+      expect(nextbase.config.i18n.translations[lang]).toHaveProperty('plugin-ecommerce')
     }
 
     // Plugin must not pollute non-supported languages (e.g. ar, fr).
-    const arTranslations = payload.config.i18n.translations.ar as
+    const arTranslations = nextbase.config.i18n.translations.ar as
       | Record<string, unknown>
       | undefined
 
@@ -428,16 +428,16 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
     let productId: string
     let variantId: string
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
       // Get an existing product and variant from seed data
-      const products = await payload.find({
+      const products = await nextbase.find({
         collection: 'products',
         limit: 1,
         overrideAccess: true,
       })
       productId = products.docs[0]?.id as string
 
-      const variants = await payload.find({
+      const variants = await nextbase.find({
         collection: 'variants',
         limit: 1,
         overrideAccess: true,
@@ -892,15 +892,15 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
     let productId: string
     let variantId: string
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      const products = await payload.find({
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      const products = await nextbase.find({
         collection: 'products',
         limit: 1,
         overrideAccess: true,
       })
       productId = products.docs[0]?.id as string
 
-      const variants = await payload.find({
+      const variants = await nextbase.find({
         collection: 'variants',
         limit: 1,
         overrideAccess: true,
@@ -908,7 +908,7 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
       variantId = variants.docs[0]?.id as string
     })
 
-    test('should merge guest cart into user cart', async ({ payload, restClient }) => {
+    test('should merge guest cart into user cart', async ({ nextbase, restClient }) => {
       // Create a guest cart with items
       const { cartId: guestCartId, cartSecret } = await createGuestCartWithItems(
         restClient,
@@ -916,7 +916,7 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
       )
 
       // Create a user and log in
-      const testUser = await payload.create({
+      const testUser = await nextbase.create({
         collection: 'users',
         data: {
           email: `merge-test-${Date.now()}@test.com`,
@@ -975,7 +975,7 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
       expect(mergedCart.items.length).toBeGreaterThanOrEqual(1)
     })
 
-    test('should combine quantities when merging same items', async ({ payload, restClient }) => {
+    test('should combine quantities when merging same items', async ({ nextbase, restClient }) => {
       // Create guest cart with product (quantity 3)
       const createResponse = await restClient
         .POST('/carts', {
@@ -1002,7 +1002,7 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
         .then((res) => res.json())
 
       // Create a user and log in
-      const testUser = await payload.create({
+      const testUser = await nextbase.create({
         collection: 'users',
         data: {
           email: `merge-combine-${Date.now()}@test.com`,
@@ -1061,13 +1061,13 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
       expect(mergedItem.quantity).toBe(5) // 3 + 2
     })
 
-    test('should delete source cart after merge', async ({ payload, restClient }) => {
+    test('should delete source cart after merge', async ({ nextbase, restClient }) => {
       const { cartId: guestCartId, cartSecret } = await createGuestCartWithItems(
         restClient,
         productId,
       )
 
-      const testUser = await payload.create({
+      const testUser = await nextbase.create({
         collection: 'users',
         data: {
           email: `merge-delete-${Date.now()}@test.com`,
@@ -1145,10 +1145,10 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
       expect(mergeResponse.message).toContain('Authentication required')
     })
 
-    test('should fail merge with invalid source secret', async ({ payload, restClient }) => {
+    test('should fail merge with invalid source secret', async ({ nextbase, restClient }) => {
       const { cartId: guestCartId } = await createGuestCartWithItems(restClient, productId)
 
-      const testUser = await payload.create({
+      const testUser = await nextbase.create({
         collection: 'users',
         data: {
           email: `merge-invalid-${Date.now()}@test.com`,
@@ -1191,8 +1191,8 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
   test.describe('authenticated user cart operations', () => {
     let productId: string
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      const products = await payload.find({
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      const products = await nextbase.find({
         collection: 'products',
         limit: 1,
         overrideAccess: true,
@@ -1201,10 +1201,10 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
     })
 
     test('should allow authenticated users to access their cart without secret', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const testUser = await payload.create({
+      const testUser = await nextbase.create({
         collection: 'users',
         data: {
           email: `auth-cart-${Date.now()}@test.com`,
@@ -1241,10 +1241,10 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
     })
 
     test('should allow authenticated users to add items without secret', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const testUser = await payload.create({
+      const testUser = await nextbase.create({
         collection: 'users',
         data: {
           email: `auth-add-${Date.now()}@test.com`,
@@ -1287,10 +1287,10 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
     })
 
     test('should not generate secret for authenticated user carts', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const testUser = await payload.create({
+      const testUser = await nextbase.create({
         collection: 'users',
         data: {
           email: `auth-nosecret-${Date.now()}@test.com`,
@@ -1325,8 +1325,8 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
   test.describe('cart transfer to user', () => {
     let productId: string
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      const products = await payload.find({
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      const products = await nextbase.find({
         collection: 'products',
         limit: 1,
         overrideAccess: true,
@@ -1335,7 +1335,7 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
     })
 
     test('should allow transferring guest cart to user by updating customer field', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       // Create guest cart with items
@@ -1345,7 +1345,7 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
       )
 
       // Create a user
-      const testUser = await payload.create({
+      const testUser = await nextbase.create({
         collection: 'users',
         data: {
           email: `transfer-${Date.now()}@test.com`,
@@ -1397,9 +1397,9 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
       { concurrent: false, requestOrder: 'sequential replay' },
     ])(
       'should settle $requestOrder confirmation requests only once',
-      async ({ concurrent }, { payload, restClient }) => {
+      async ({ concurrent }, { nextbase, restClient }) => {
         const customerEmail = 'stripe-replay@example.com'
-        const products = await payload.find({
+        const products = await nextbase.find({
           collection: 'products',
           limit: 1,
           overrideAccess: true,
@@ -1411,7 +1411,7 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
         })
         const product = products.docs[0]!
 
-        await payload.update({
+        await nextbase.update({
           id: product.id,
           collection: 'products',
           data: {
@@ -1420,7 +1420,7 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
           overrideAccess: true,
         })
 
-        const productBefore = await payload.findByID({
+        const productBefore = await nextbase.findByID({
           id: product.id,
           collection: 'products',
           depth: 0,
@@ -1466,7 +1466,7 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
         expect(firstBody.transactionID).toBeTruthy()
         expect(secondBody.transactionID).toBe(firstBody.transactionID)
 
-        const transactions = await payload.find({
+        const transactions = await nextbase.find({
           collection: 'transactions',
           depth: 0,
           overrideAccess: true,
@@ -1484,7 +1484,7 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
         expect(transactions.docs[0]?.order).toBe(firstBody.orderID)
         expect(transactions.docs[0]?.id).toBe(firstBody.transactionID)
 
-        const canonicalOrders = await payload.find({
+        const canonicalOrders = await nextbase.find({
           collection: 'orders',
           depth: 0,
           overrideAccess: true,
@@ -1499,7 +1499,7 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
         expect(canonicalOrders.docs[0]?.id).toBe(firstBody.orderID)
         expect(canonicalOrders.docs[0]?.transactions).toEqual([transactions.docs[0]?.id])
 
-        const purchasedCart = await payload.findByID({
+        const purchasedCart = await nextbase.findByID({
           id: cartId,
           collection: 'carts',
           depth: 0,
@@ -1509,7 +1509,7 @@ test.suite('ecommerce', { config: './config.ts', resetBetweenTests: false }, () 
         expect(purchasedCart.purchasedAt).toBeTruthy()
         expect(purchasedCart.status).toBe('purchased')
 
-        const productAfter = await payload.findByID({
+        const productAfter = await nextbase.findByID({
           id: product.id,
           collection: 'products',
           depth: 0,

@@ -60,7 +60,7 @@ export async function moveRow(
   await page.waitForTimeout(400) // dndkit animation
 
   if (expected === 'disabled') {
-    await expect(page.locator('.payload-toast-item')).toHaveCount(0)
+    await expect(page.locator('.nextbase-toast-item')).toHaveCount(0)
   }
 }
 
@@ -94,8 +94,8 @@ export async function attemptKeyboardReorder(
     await dragHandle.press('Space')
   }
 
-  const toast = page.locator('.payload-toast-item.toast-warning')
+  const toast = page.locator('.nextbase-toast-item.toast-warning')
   await expect(toast).toHaveText(mustSortByOrderMessage)
-  await expect(page.locator('.payload-toast-item')).toHaveCount(1)
+  await expect(page.locator('.nextbase-toast-item')).toHaveCount(1)
   await closeAllToasts(page)
 }

@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-exports */
-import { type WidgetServerProps } from 'payload'
+import { type WidgetServerProps } from 'nextbase'
 
-import type { ConfigurableWidget } from '../payload-types.js'
+import type { ConfigurableWidget } from '../nextbase-types.js'
 
 export default function Configurable({ widgetData }: WidgetServerProps<ConfigurableWidget>) {
   const title = widgetData?.title || 'Untitled'

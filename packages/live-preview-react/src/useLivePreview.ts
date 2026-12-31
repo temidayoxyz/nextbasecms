@@ -1,18 +1,18 @@
 'use client'
-import type { CollectionPopulationRequestHandler } from '@payloadcms/live-preview'
+import type { CollectionPopulationRequestHandler } from '@nextbasecms/live-preview'
 
-import { ready, subscribe, unsubscribe } from '@payloadcms/live-preview'
+import { ready, subscribe, unsubscribe } from '@nextbasecms/live-preview'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
- * This is a React hook to implement {@link https://payloadcms.com/docs/live-preview/overview Payload Live Preview}.
+ * This is a React hook to implement {@link /docs/live-preview/overview Nextbase Live Preview}.
  *
  * @example
  * ```tsx
  * // Basic usage
  * const { data, isLoading } = useLivePreview({
  *   initialData: pageData,
- *   serverURL: 'https://your-payload-server.com',
+ *   serverURL: 'https://your-nextbase-server.com',
  *   depth: 2,
  * })
  * ```
@@ -30,12 +30,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
  *
  * const { data, isLoading } = useLivePreview({
  *   initialData: pageData,
- *   serverURL: 'https://your-payload-server.com',
+ *   serverURL: 'https://your-nextbase-server.com',
  *   requestHandler: customHandler,
  * })
  * ```
  *
- * @link https://payloadcms.com/docs/live-preview/frontend
+ * @link /docs/live-preview/frontend
  */
 // NOTE: cannot use Record<string, unknown> here bc generated interfaces will not satisfy the type constraint
 export const useLivePreview = <T extends Record<string, any>>(props: {

@@ -1,11 +1,11 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
   admin: {
     livePreview: {
       url: ({ data, req }) => {
-        req.payload.logger.info('Building the live preview URL')
+        req.nextbase.logger.info('Building the live preview URL')
 
         return `/${req.locale}/${data.slug}`
       },

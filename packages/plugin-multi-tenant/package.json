@@ -1,30 +1,17 @@
 {
-  "name": "@payloadcms/plugin-multi-tenant",
+  "name": "@nextbasecms/plugin-multi-tenant",
   "version": "4.0.0-beta.15",
   "description": "Multi Tenant plugin for Nextbase CMS",
   "keywords": [
     "cms",
     "multi-tenant",
     "nextjs",
-    "payload",
+    "nextbase",
     "plugin",
     "react",
     "typescript"
   ],
   "license": "MIT",
-  "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",
-  "maintainers": [
-    {
-      "name": "Payload",
-      "email": "info@payloadcms.com",
-      "url": "https://payloadcms.com"
-    }
-  ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/payloadcms/payload.git",
-    "directory": "packages/plugin-multi-tenant"
-  },
   "files": [
     "dist",
     "types.js",
@@ -134,13 +121,13 @@
     "pack:plugin": "pnpm build && pnpm pack"
   },
   "devDependencies": {
-    "@payloadcms/translations": "workspace:*",
-    "@payloadcms/ui": "workspace:*",
-    "payload": "workspace:*"
+    "@nextbasecms/translations": "workspace:*",
+    "@nextbasecms/ui": "workspace:*",
+    "nextbase": "workspace:*"
   },
   "peerDependencies": {
-    "@payloadcms/ui": "workspace:*",
-    "payload": "workspace:*"
+    "@nextbasecms/ui": "workspace:*",
+    "nextbase": "workspace:*"
   },
-  "homepage:": "https://payloadcms.com"
+  "homepage:": "https://cms.example.invalid"
 }

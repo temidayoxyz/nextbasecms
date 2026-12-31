@@ -1,9 +1,9 @@
 'use client'
 
-import type { ClientCollectionConfig, ClientGlobalConfig, SanitizedCollectionConfig } from 'payload'
+import type { ClientCollectionConfig, ClientGlobalConfig, SanitizedCollectionConfig } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { formatAdminURL, hasDraftsEnabled, hasLocalizeStatusEnabled } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatAdminURL, hasDraftsEnabled, hasLocalizeStatusEnabled } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { Fragment, useCallback } from 'react'
 import { toast } from 'sonner'

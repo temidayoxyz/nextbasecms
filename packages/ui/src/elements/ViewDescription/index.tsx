@@ -1,7 +1,7 @@
 'use client'
-import type { DescriptionFunction, StaticDescription, ViewDescriptionClientProps } from 'payload'
+import type { DescriptionFunction, StaticDescription, ViewDescriptionClientProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React from 'react'
 
 import { useTranslation } from '../../providers/Translation/index.js'

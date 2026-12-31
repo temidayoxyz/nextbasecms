@@ -1,8 +1,8 @@
 'use client'
 
-import type { Data, TextFieldClientProps } from 'payload'
+import type { Data, TextFieldClientProps } from 'nextbase'
 
-import { TextField, useLocale, useWatchForm } from '@payloadcms/ui'
+import { TextField, useLocale, useWatchForm } from '@nextbasecms/ui'
 import React, { useEffect, useState } from 'react'
 
 type FieldWithID = {
@@ -42,7 +42,7 @@ export const DynamicPriceSelector: React.FC<TextFieldClientProps> = (props) => {
     }
   }, [fields, getDataByPath, getData, path])
 
-  // TODO: make this a number field, block by Payload
+  // TODO: make this a number field, block by Nextbase
   if (valueType === 'static') {
     return <TextField {...props} />
   }

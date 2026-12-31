@@ -32,6 +32,6 @@ Starter changes apply to newly generated sites. Merge relevant source changes in
 
 Sample setup now requires explicit development opt-in and an empty site. Existing demo accounts are left untouched. Review access and revoke obsolete accounts. Draft preview requires a nonempty secret and a signed-in editor. Public queries honor collection access policies.
 
-Core usage reporting now requires explicit opt-in. Set `PAYLOAD_TELEMETRY_DISABLED=true` to disable it across environments even when configuration opts in.
+Core usage reporting now requires explicit opt-in. Set `NEXTBASE_TELEMETRY_DISABLED=true` to disable it across environments even when configuration opts in.
 
 The production and workspace dependency audits pass the high threshold. See the [security report](docs/security.md) for remaining advisories and integration checks. This preview has no independent registry release.

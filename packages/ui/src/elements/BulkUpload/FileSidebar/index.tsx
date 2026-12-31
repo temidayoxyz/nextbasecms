@@ -1,6 +1,6 @@
 'use client'
 
-import { isImage } from 'payload/shared'
+import { isImage } from 'nextbase/shared'
 import React from 'react'
 
 import { SelectInput } from '../../../fields/Select/Input.js'

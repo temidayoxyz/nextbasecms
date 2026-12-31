@@ -1,8 +1,8 @@
-import { withPayloadRoot } from '@payloadcms/tanstack-start/client'
+import { withNextbaseRoot } from '@nextbasecms/tanstack-start/client'
 import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router'
 
 export const Route = createRootRoute({
-  shellComponent: withPayloadRoot(FrontendRoot),
+  shellComponent: withNextbaseRoot(FrontendRoot),
 })
 
 function FrontendRoot({ children }: { children: React.ReactNode }) {

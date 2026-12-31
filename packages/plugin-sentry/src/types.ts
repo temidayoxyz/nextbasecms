@@ -1,5 +1,5 @@
 import type { ScopeContext } from '@sentry/types'
-import type { AfterErrorHookArgs } from 'payload'
+import type { AfterErrorHookArgs } from 'nextbase'
 
 type SentryInstance = {
   captureException: (err: Error, hint: any) => string

@@ -1,5 +1,5 @@
 @import '../../../elements/SidebarRow/index.css';
-@layer payload-default {
+@layer nextbase-default {
   .hierarchy-sidebar-tab {
     display: flex;
     flex-direction: column;

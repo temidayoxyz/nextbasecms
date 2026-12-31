@@ -1,7 +1,7 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-export const seed = async (payload: Payload): Promise<void> => {
-  await payload.create({
+export const seed = async (nextbase: Nextbase): Promise<void> => {
+  await nextbase.create({
     collection: 'pages',
     data: { title: 'Seeded page' },
     overrideAccess: true,
@@ -9,7 +9,7 @@ export const seed = async (payload: Payload): Promise<void> => {
 
   const fileData = Buffer.from('Seeded media')
 
-  await payload.create({
+  await nextbase.create({
     collection: 'media',
     data: { title: 'Seeded media' },
     file: {
@@ -21,7 +21,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   } as never)
 
-  await payload.updateGlobal({
+  await nextbase.updateGlobal({
     slug: 'settings',
     data: { title: 'Seeded settings' },
     overrideAccess: true,

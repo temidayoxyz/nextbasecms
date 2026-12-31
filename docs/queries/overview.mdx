@@ -19,7 +19,7 @@ Each of these APIs share the same underlying querying language, and fully suppor
 To query your Documents, you can send any number of [Operators](#operators) through your request:
 
 ```ts
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
 const query: Where = {
   color: {
@@ -70,7 +70,7 @@ In addition to defining simple queries, you can join multiple queries together u
 To join queries, use the `and` or `or` keys in your query object:
 
 ```ts
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
 const query: Where = {
   or: [
@@ -108,7 +108,7 @@ matches a document when at least one value matches. `not_equals`, `not_in`, and 
 document when no value matches, including when the field has no values:
 
 ```ts
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
 // Posts without a `news` tag, including posts without tags
 const query: Where = {
@@ -133,7 +133,7 @@ Use dot notation to query a field on a related document. For example, if a `Song
 collection like this:
 
 ```ts
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
 const query: Where = {
   // `featured` is the nested property name to filter on
@@ -157,7 +157,7 @@ that `burgers.ingredients` is a `hasMany` relationship and that each ingredient 
 field:
 
 ```ts
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
 // At least one ingredient is healthy.
 const hasHealthyIngredient: Where = {
@@ -198,7 +198,7 @@ operators, deeper relationship queries, and the same `and` and `or` groups as an
 query. All conditions inside one operator are evaluated against the same related document:
 
 ```ts
-const burgers = await payload.find({
+const burgers = await nextbase.find({
   collection: 'burgers',
   overrideAccess: true,
   where: {
@@ -234,10 +234,10 @@ Writing queries in Nextbase CMS is simple and consistent across all APIs, with o
 The [Local API](../local-api/overview) supports the `find` operation that accepts a raw query object:
 
 ```ts
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-const getPosts = async (payload: Payload) => {
-  const posts = await payload.find({
+const getPosts = async (nextbase: Nextbase) => {
+  const posts = await nextbase.find({
     collection: 'posts',
     overrideAccess: true,
     where: {
@@ -278,7 +278,7 @@ For this reason, we recommend to use the extremely helpful and ubiquitous [`qs-e
 
 ```ts
 import { stringify } from 'qs-esm'
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
 const query: Where = {
   color: {
@@ -348,7 +348,7 @@ Set the [Depth](./depth) to only the level that you need to avoid populating unn
 Relationships will only populate down to the specified depth, and any relationships beyond that depth will only return the ID of the related document.
 
 ```ts
-const posts = await payload.find({
+const posts = await nextbase.find({
   collection: 'posts',
   overrideAccess: true,
   where: { ... },
@@ -365,7 +365,7 @@ To learn more, see the [Depth documentation](./depth).
 Set the [Limit](./pagination#limit) if you can reliably predict the number of matched documents, such as when querying on a unique field.
 
 ```ts
-const posts = await payload.find({
+const posts = await nextbase.find({
   collection: 'posts',
   overrideAccess: true,
   where: {
@@ -393,7 +393,7 @@ Use the [Select API](./select) to only process and return the fields you need.
 This will reduce the amount of data returned from the request, and also skip processing of any fields that are not selected, such as running their field hooks.
 
 ```ts
-const posts = await payload.find({
+const posts = await nextbase.find({
   collection: 'posts',
   overrideAccess: true,
   where: { ... },
@@ -414,7 +414,7 @@ To learn more, see the [Select documentation](./select).
 [Disable Pagination](./pagination#disabling-pagination) if you can reliably predict the number of matched documents, such as when querying on a unique field.
 
 ```ts
-const posts = await payload.find({
+const posts = await nextbase.find({
   collection: 'posts',
   overrideAccess: true,
   where: {

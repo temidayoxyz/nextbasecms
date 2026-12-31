@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .card {
     background: var(--color-bg);
     padding: var(--spacer-2-5);

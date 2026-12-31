@@ -67,7 +67,7 @@ For example, if you have a block that is used in multiple fields, you can define
 To do this, pass the shared block slug to the `blocks` option in your blocks field:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -115,16 +115,16 @@ const config = buildConfig({
 
 Ensure that you do not instantiate Nextbase CMS unnecessarily. Instead, Nextbase CMS provides a caching mechanism to reuse the same instance across your app.
 
-To do this, use the `getPayload` function to get the cached instance of Nextbase CMS:
+To do this, use the `getNextbase` function to get the cached instance of Nextbase CMS:
 
 ```ts
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getNextbase } from 'nextbase'
+import config from '@nextbase-config'
 
 const myFunction = async () => {
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
-  // use payload here
+  // use nextbase here
 }
 ```
 
@@ -140,10 +140,10 @@ Making direct database calls can significantly improve performance by bypassing 
 
 For example, this can be especially useful for the `update` operation, where Nextbase CMS would otherwise need to make multiple API calls to fetch, update, and fetch again. Making a direct database call can reduce this to a single operation.
 
-To do this, use the `payload.db` methods:
+To do this, use the `nextbase.db` methods:
 
 ```ts
-await payload.db.updateOne({
+await nextbase.db.updateOne({
   collection: 'posts',
   id: post.id,
   data: {
@@ -162,7 +162,7 @@ await payload.db.updateOne({
 To prevent unnecessary database computation and reduce the size of the response, you can also set `returning: false` in your direct database calls if you don't need the updated document returned to you.
 
 ```ts
-await payload.db.updateOne({
+await nextbase.db.updateOne({
   collection: 'posts',
   id: post.id,
   data: { title: 'New Title' }, // See note above ^ about Postgres
@@ -174,23 +174,23 @@ await payload.db.updateOne({
 
 <Banner type="warning">
   **Note:** The `returning` option is only available on direct-to-db methods.
-  E.g. those on the `payload.db` object. It is not exposed to the Local API.
+  E.g. those on the `nextbase.db` object. It is not exposed to the Local API.
 </Banner>
 
 ### Avoid bundling the entire UI library in your front-end
 
-If your front-end imports from `@payloadcms/ui`, ensure that you do not bundle the entire package as this can significantly increase your bundle size.
+If your front-end imports from `@nextbasecms/ui`, ensure that you do not bundle the entire package as this can significantly increase your bundle size.
 
 To do this, import using the full path to the specific component you need:
 
 ```ts
-import { Button } from '@payloadcms/ui/elements/Button'
+import { Button } from '@nextbasecms/ui/elements/Button'
 ```
 
-Custom components within the Admin Panel, however, do not have this same restriction and can import directly from `@payloadcms/ui`:
+Custom components within the Admin Panel, however, do not have this same restriction and can import directly from `@nextbasecms/ui`:
 
 ```ts
-import { Button } from '@payloadcms/ui'
+import { Button } from '@nextbasecms/ui'
 ```
 
 <Banner type="success">
@@ -222,31 +222,31 @@ On TanStack Start there is no equivalent flag — it builds with [Vite](https://
 
 ### Externalize server packages during development
 
-Both Next.js and TanStack Start support the `devBundleServerPackages` option in `withPayload`. It defaults to `false`, allowing Node.js to load installed server-only packages directly instead of passing them through the framework's development transforms.
+Both Next.js and TanStack Start support the `devBundleServerPackages` option in `withNextbase`. It defaults to `false`, allowing Node.js to load installed server-only packages directly instead of passing them through the framework's development transforms.
 
 Nextbase CMS has thousands of modules. Skipping unnecessary bundling and transforms reduces the number of files the dev server needs to process, improving initial load times.
 
 For Next.js, configure the option in your `next.config.js` file:
 
 ```ts
-import { withPayload } from '@payloadcms/next/withPayload'
+import { withNextbase } from '@nextbasecms/next/withNextbase'
 
 const nextConfig = {
   // your existing next config
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+export default withNextbase(nextConfig, { devBundleServerPackages: false })
 ```
 
 For TanStack Start, configure it in your `vite.config.ts` file:
 
 ```ts
-import { withPayload } from '@payloadcms/tanstack-start'
+import { withNextbase } from '@nextbasecms/tanstack-start'
 import path from 'node:path'
 
-export default withPayload(undefined, {
+export default withNextbase(undefined, {
   devBundleServerPackages: false,
-  payloadConfigPath: path.resolve('src/payload.config.ts'),
+  nextbaseConfigPath: path.resolve('src/nextbase.config.ts'),
 })
 ```
 

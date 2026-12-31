@@ -1,6 +1,6 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test"] }] -- Tests use the shared fixture wrapper. */
 import type { Bucket } from '@google-cloud/storage'
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { Storage } from '@google-cloud/storage'
 import path from 'path'
@@ -21,7 +21,7 @@ import {
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-test.suite('@payloadcms/storage-gcs', { config: './config.ts', resetBetweenTests: false }, () => {
+test.suite('@nextbasecms/storage-gcs', { config: './config.ts', resetBetweenTests: false }, () => {
   let bucket: Bucket
 
   const clearBucket = async () => {
@@ -72,15 +72,15 @@ test.suite('@payloadcms/storage-gcs', { config: './config.ts', resetBetweenTests
   async function verifyUploads({
     collectionSlug,
     filePrefix = '',
-    payload,
+    nextbase,
     uploadId,
   }: {
     collectionSlug: string
     filePrefix?: string
-    payload: Payload
+    nextbase: Nextbase
     uploadId: number | string
   }) {
-    const uploadData = (await payload.db.findOne({
+    const uploadData = (await nextbase.db.findOne({
       collection: collectionSlug as 'media',
       where: { id: { equals: uploadId } },
     })) as unknown as {
@@ -88,7 +88,7 @@ test.suite('@payloadcms/storage-gcs', { config: './config.ts', resetBetweenTests
       original?: { filename?: string }
       variants: Record<string, { filename: string }>
     }
-    const fileKeys = getStoredUploadKeys({ collectionSlug, doc: uploadData, payload })
+    const fileKeys = getStoredUploadKeys({ collectionSlug, doc: uploadData, nextbase })
     const filenames = [
       uploadData.filename,
       uploadData.original?.filename,
@@ -109,8 +109,8 @@ test.suite('@payloadcms/storage-gcs', { config: './config.ts', resetBetweenTests
     }
   }
 
-  test('can upload', async ({ payload }) => {
-    const upload = await payload.create({
+  test('can upload', async ({ nextbase }) => {
+    const upload = await nextbase.create({
       collection: mediaSlug,
       data: {},
       filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -118,12 +118,12 @@ test.suite('@payloadcms/storage-gcs', { config: './config.ts', resetBetweenTests
     })
 
     expect(upload.id).toBeTruthy()
-    await verifyUploads({ collectionSlug: mediaSlug, payload, uploadId: upload.id })
+    await verifyUploads({ collectionSlug: mediaSlug, nextbase, uploadId: upload.id })
     expect(upload.url).toEqual(`/api/${mediaSlug}/file/${String(upload.filename)}`)
   })
 
-  test('can upload with prefix', async ({ payload }) => {
-    const upload = await payload.create({
+  test('can upload with prefix', async ({ nextbase }) => {
+    const upload = await nextbase.create({
       collection: mediaWithPrefixSlug,
       data: {},
       filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -134,7 +134,7 @@ test.suite('@payloadcms/storage-gcs', { config: './config.ts', resetBetweenTests
     await verifyUploads({
       collectionSlug: mediaWithPrefixSlug,
       filePrefix: prefix,
-      payload,
+      nextbase,
       uploadId: upload.id,
     })
     expect(upload.url).toEqual(
@@ -147,10 +147,10 @@ test.suite('@payloadcms/storage-gcs', { config: './config.ts', resetBetweenTests
     expect(response.status).toBe(404)
   })
 
-  test('has prefix field by default even when plugin is disabled', async ({ payload }) => {
+  test('has prefix field by default even when plugin is disabled', async ({ nextbase }) => {
     // This collection uses a gcsStorage plugin with enabled: false.
     // The upload uses local storage, but the prefix field still exists.
-    const upload = await payload.create({
+    const upload = await nextbase.create({
       collection: mediaWithAlwaysInsertFieldsSlug,
       data: {
         prefix: 'test',

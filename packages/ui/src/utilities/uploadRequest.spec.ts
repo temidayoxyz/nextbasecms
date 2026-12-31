@@ -1,4 +1,4 @@
-import type { UploadTransferProgress } from 'payload'
+import type { UploadTransferProgress } from 'nextbase'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

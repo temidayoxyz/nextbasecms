@@ -1,9 +1,9 @@
 ---
 name: ui4
-description: 'Manually invoked skill for reskinning Payload UI components. Requires Figma URL. Usage: /ui4'
+description: 'Manually invoked skill for reskinning Nextbase UI components. Requires Figma URL. Usage: /ui4'
 ---
 
-# Payload UI Reskin (ui4)
+# Nextbase UI Reskin (ui4)
 
 **Figma URL is REQUIRED.** If not provided, ask before proceeding.
 
@@ -80,7 +80,7 @@ To find the correct icon:
    </svg>
    ```
 
-4. **Payload conventions:**
+4. **Nextbase conventions:**
 
    - Use `fill="currentColor"` instead of `fill="var(--color-icon)"`
    - Use `fillRule` and `clipRule` (React camelCase) instead of kebab-case
@@ -104,7 +104,7 @@ To find the correct icon:
    - Inline any mixins
 3. Update import: `import './index.scss'` → `import './index.css'`
 4. Delete `index.scss`
-5. Wrap in `@layer payload-default {}`
+5. Wrap in `@layer nextbase-default {}`
 6. **Convert legacy `var(--base)` to `--spacer` tokens** (see below)
 7. **Check for SCSS-only variables** (see below)
 
@@ -465,7 +465,7 @@ Share screenshot and dev server URL. User validates or requests changes.
 Always use `@layer` and CSS nesting:
 
 ```css
-@layer payload-default {
+@layer nextbase-default {
   .component {
     display: flex;
     gap: var(--spacer-2);
@@ -526,7 +526,7 @@ Always use `@layer` and CSS nesting:
      initPageConsoleErrorCatch,
    } from '../../../__helpers/e2e/helpers.js'
    import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
-   import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+   import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
    import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
    import { componentFieldsSlug } from '../../slugs.js'
 
@@ -543,7 +543,7 @@ Always use `@layer` and CSS nesting:
    describe('ComponentName Field Variants', () => {
      beforeAll(async ({ browser }, testInfo) => {
        testInfo.setTimeout(TEST_TIMEOUT_LONG)
-       ;({ serverURL } = await initPayloadE2ENoConfig({ dirname }))
+       ;({ serverURL } = await initNextbaseE2ENoConfig({ dirname }))
        url = new AdminUrlUtil(serverURL, componentFieldsSlug)
        const context = await browser.newContext()
        page = await context.newPage()
@@ -642,4 +642,4 @@ This will:
 - **E2E test examples:** See `test/fields/collections/*/e2e.spec.ts` for patterns
   - Test helper imports from `test/__helpers/e2e/helpers.js`
   - Use `AdminUrlUtil` for URL construction
-  - Use `initPayloadE2ENoConfig` for test setup
+  - Use `initNextbaseE2ENoConfig` for test setup

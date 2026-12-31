@@ -1,4 +1,4 @@
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { sqliteAdapter } from '@nextbasecms/db-sqlite'
 
 export const dynamic = 'force-dynamic'
 
@@ -7,7 +7,7 @@ export async function GET() {
     return new Response(null, { status: 404 })
   }
 
-  const adapter = sqliteAdapter({ client: { url: 'file::memory:' } }).init({ payload: {} })
+  const adapter = sqliteAdapter({ client: { url: 'file::memory:' } }).init({ nextbase: {} })
   const tooling = await adapter.requireDrizzleKit()
   const snapshot = await tooling.generateDrizzleJson({})
 

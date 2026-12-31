@@ -1,7 +1,7 @@
 'use client'
-import type { CheckboxFieldClientProps } from 'payload'
+import type { CheckboxFieldClientProps } from 'nextbase'
 
-import { CheckboxField } from '@payloadcms/ui'
+import { CheckboxField } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomCheckboxFieldClient: React.FC<CheckboxFieldClientProps> = (props) => {

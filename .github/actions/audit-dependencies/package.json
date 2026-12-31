@@ -4,7 +4,6 @@
   "private": true,
   "description": "GitHub Action to audit dependencies monorepo-wide or across the consumer-facing (published) surface.",
   "license": "MIT",
-  "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",
   "main": "dist/index.js",
   "scripts": {
     "build": "pnpm build:typecheck && pnpm build:ncc",

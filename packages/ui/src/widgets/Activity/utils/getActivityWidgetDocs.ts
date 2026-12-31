@@ -1,8 +1,8 @@
-import type { PayloadRequest, ServerFunction, Where } from 'payload'
+import type { NextbaseRequest, ServerFunction, Where } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { UnauthorizedError } from 'payload'
-import { formatAdminURL, PREFERENCE_KEYS } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { UnauthorizedError } from 'nextbase'
+import { formatAdminURL, PREFERENCE_KEYS } from 'nextbase/shared'
 
 import type { ActivityDocument } from '../types.js'
 import type { DocumentReference } from './documents.js'
@@ -43,7 +43,7 @@ export async function getActivityWidgetDocs({
   page,
   req,
   shouldIncludePinPlaceholder = false,
-}: { req: PayloadRequest } & ActivityDocumentsArgs): Promise<ActivityDocumentsPage> {
+}: { req: NextbaseRequest } & ActivityDocumentsArgs): Promise<ActivityDocumentsPage> {
   if (!req.user) {
     throw new UnauthorizedError(req.t)
   }
@@ -61,8 +61,8 @@ export async function getActivityWidgetDocs({
   }
 
   const key = type === 'pinned' ? PREFERENCE_KEYS.PINNED_DOCUMENTS : PREFERENCE_KEYS.RECENTLY_VIEWED
-  const preference = await req.payload.findOne({
-    collection: 'payload-preferences',
+  const preference = await req.nextbase.findOne({
+    collection: 'nextbase-preferences',
     depth: 0,
     overrideAccess: false,
     req,
@@ -72,7 +72,7 @@ export async function getActivityWidgetDocs({
   const excluded = new Set(type === 'recents' ? excludedCollections : [])
   const storedReferences = getDocumentReferences({ value: preference?.value }).filter(
     ({ collectionSlug }) => {
-      const collection = req.payload.collections[collectionSlug]
+      const collection = req.nextbase.collections[collectionSlug]
 
       return !excluded.has(collectionSlug) && collection && collection.config.admin.group !== false
     },
@@ -120,13 +120,13 @@ async function getAvailableReferences({
   req,
 }: {
   references: Reference[]
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<Reference[]> {
   const available = new Set<string>()
 
   await Promise.all(
     [...groupReferenceIDs({ references }).entries()].map(async ([collectionSlug, ids]) => {
-      const result = await req.payload.find({
+      const result = await req.nextbase.find({
         collection: collectionSlug,
         depth: 0,
         disableErrors: true,
@@ -172,12 +172,12 @@ async function loadDocuments({
   req,
 }: {
   references: Reference[]
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<Map<string, ActivityDocument>> {
   const documents = new Map<string, ActivityDocument>()
   await Promise.all(
     [...groupReferenceIDs({ references }).entries()].map(async ([collectionSlug, ids]) => {
-      const config = req.payload.collections[collectionSlug].config
+      const config = req.nextbase.collections[collectionSlug].config
       const select = getDocumentThumbnailSelect({
         collectionConfig: config,
         select: {
@@ -189,7 +189,7 @@ async function loadDocuments({
           ...(config.upload ? { width: true } : {}),
         },
       })
-      const result = await req.payload.find({
+      const result = await req.nextbase.find({
         collection: collectionSlug,
         depth: 1,
         disableErrors: true,
@@ -198,7 +198,7 @@ async function loadDocuments({
         overrideAccess: false,
         populate: getDocumentThumbnailPopulate({
           collectionConfig: config,
-          collections: req.payload.config.collections,
+          collections: req.nextbase.config.collections,
         }),
         req,
         select,
@@ -221,7 +221,7 @@ async function loadDocuments({
   return documents
 }
 
-function ownerWhere({ req }: { req: PayloadRequest }): Where {
+function ownerWhere({ req }: { req: NextbaseRequest }): Where {
   return {
     and: [
       { 'user.relationTo': { equals: req.user.collection } },
@@ -237,10 +237,10 @@ function enrichDocument({
 }: {
   collectionSlug: string
   doc: QueryDoc
-  req: PayloadRequest
+  req: NextbaseRequest
 }): ActivityDocument {
-  const { i18n, payload } = req
-  const config = payload.collections[collectionSlug].config
+  const { i18n, nextbase } = req
+  const config = nextbase.collections[collectionSlug].config
   const rawTitle = getValueByPath({ object: doc, path: config.admin?.useAsTitle || 'id' })
   const status = doc._displayStatus || doc._status
   return {
@@ -254,7 +254,7 @@ function enrichDocument({
       : undefined,
     dateTime: doc.updatedAt,
     href: formatAdminURL({
-      adminRoute: payload.config.routes.admin,
+      adminRoute: nextbase.config.routes.admin,
       path: `/collections/${collectionSlug}/${encodeURIComponent(String(doc.id))}`,
     }),
     isChanged: status === 'changed',

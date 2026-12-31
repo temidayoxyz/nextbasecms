@@ -1,4 +1,4 @@
-import { createPayloadRequest, Forbidden, getAccessResults } from 'payload'
+import { createNextbaseRequest, Forbidden, getAccessResults } from 'nextbase'
 import { expect } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
@@ -6,20 +6,20 @@ import { denyHeader, postsSlug, settingsSlug, tenantHeader } from './config.js'
 
 const createRequest = async ({
   headers,
-  payload,
+  nextbase,
 }: {
   headers: Record<string, string>
-  payload: Parameters<typeof createPayloadRequest>[0]['payload']
+  nextbase: Parameters<typeof createNextbaseRequest>[0]['nextbase']
 }) =>
-  createPayloadRequest({
-    payload,
+  createNextbaseRequest({
+    nextbase,
     req: {
       headers: new Headers(headers),
     },
   })
 
 test.suite('baseAccess', { config: './config.ts' }, () => {
-  test('should combine base and collection query constraints', async ({ payload }) => {
+  test('should combine base and collection query constraints', async ({ nextbase }) => {
     for (const data of [
       {
         status: 'published',
@@ -37,7 +37,7 @@ test.suite('baseAccess', { config: './config.ts' }, () => {
         title: 'base-filtered',
       },
     ]) {
-      await payload.create({
+      await nextbase.create({
         collection: postsSlug,
         data,
         overrideAccess: true,
@@ -47,10 +47,10 @@ test.suite('baseAccess', { config: './config.ts' }, () => {
       headers: {
         [tenantHeader]: 'tenant-1',
       },
-      payload,
+      nextbase,
     })
 
-    const result = await payload.find({
+    const result = await nextbase.find({
       collection: postsSlug,
       overrideAccess: false,
       req,
@@ -59,12 +59,12 @@ test.suite('baseAccess', { config: './config.ts' }, () => {
     expect(result.docs.map(({ title }) => title)).toEqual(['visible'])
   })
 
-  test('should enforce base access and preserve overrideAccess', async ({ payload }) => {
+  test('should enforce base access and preserve overrideAccess', async ({ nextbase }) => {
     const req = await createRequest({
       headers: {
         [denyHeader]: 'true',
       },
-      payload,
+      nextbase,
     })
     const data = {
       status: 'published',
@@ -73,7 +73,7 @@ test.suite('baseAccess', { config: './config.ts' }, () => {
     }
 
     await expect(
-      payload.create({
+      nextbase.create({
         collection: postsSlug,
         data,
         overrideAccess: false,
@@ -81,7 +81,7 @@ test.suite('baseAccess', { config: './config.ts' }, () => {
       }),
     ).rejects.toThrow(Forbidden)
 
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: postsSlug,
       data,
       req,
@@ -91,16 +91,16 @@ test.suite('baseAccess', { config: './config.ts' }, () => {
     expect(doc.title).toBe(data.title)
   })
 
-  test('should enforce base access for globals', async ({ payload }) => {
+  test('should enforce base access for globals', async ({ nextbase }) => {
     const req = await createRequest({
       headers: {
         [denyHeader]: 'true',
       },
-      payload,
+      nextbase,
     })
 
     await expect(
-      payload.updateGlobal({
+      nextbase.updateGlobal({
         slug: settingsSlug,
         data: {
           title: 'denied',
@@ -111,16 +111,16 @@ test.suite('baseAccess', { config: './config.ts' }, () => {
     ).rejects.toThrow(Forbidden)
   })
 
-  test('should enforce base access for collection validate operation', async ({ payload }) => {
+  test('should enforce base access for collection validate operation', async ({ nextbase }) => {
     const req = await createRequest({
       headers: {
         [denyHeader]: 'true',
       },
-      payload,
+      nextbase,
     })
 
     await expect(
-      payload.validate({
+      nextbase.validate({
         collection: postsSlug,
         data: {
           status: 'published',
@@ -134,16 +134,16 @@ test.suite('baseAccess', { config: './config.ts' }, () => {
     ).rejects.toThrow(Forbidden)
   })
 
-  test('should enforce base access for globals validate operation', async ({ payload }) => {
+  test('should enforce base access for globals validate operation', async ({ nextbase }) => {
     const req = await createRequest({
       headers: {
         [denyHeader]: 'true',
       },
-      payload,
+      nextbase,
     })
 
     await expect(
-      payload.validateGlobal({
+      nextbase.validateGlobal({
         slug: settingsSlug,
         data: {
           title: 'denied',
@@ -155,12 +155,12 @@ test.suite('baseAccess', { config: './config.ts' }, () => {
     ).rejects.toThrow(Forbidden)
   })
 
-  test('should enforce base access for generated collections', async ({ payload }) => {
+  test('should enforce base access for generated collections', async ({ nextbase }) => {
     const req = await createRequest({
       headers: {
         [denyHeader]: 'true',
       },
-      payload,
+      nextbase,
     })
     req.user = {
       id: 'admin-user',
@@ -171,7 +171,7 @@ test.suite('baseAccess', { config: './config.ts' }, () => {
     }
 
     await expect(
-      payload.create({
+      nextbase.create({
         collection: 'users',
         data: {
           email: 'denied@example.com',
@@ -183,8 +183,8 @@ test.suite('baseAccess', { config: './config.ts' }, () => {
     ).rejects.toThrow(Forbidden)
   })
 
-  test('should enforce base admin access in access results', async ({ payload }) => {
-    const allowedReq = await createRequest({ headers: {}, payload })
+  test('should enforce base admin access in access results', async ({ nextbase }) => {
+    const allowedReq = await createRequest({ headers: {}, nextbase })
     allowedReq.user = {
       id: 'admin-user',
       collection: 'users',
@@ -201,7 +201,7 @@ test.suite('baseAccess', { config: './config.ts' }, () => {
       headers: {
         [denyHeader]: 'true',
       },
-      payload,
+      nextbase,
     })
     deniedReq.user = allowedReq.user
 

@@ -1,6 +1,6 @@
 'use client'
 
-import type { TypeWithVersion } from 'payload'
+import type { TypeWithVersion } from 'nextbase'
 
 import React from 'react'
 

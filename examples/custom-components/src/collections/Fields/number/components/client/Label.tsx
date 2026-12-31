@@ -1,7 +1,7 @@
 'use client'
-import type { NumberFieldLabelClientProps } from 'payload'
+import type { NumberFieldLabelClientProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomNumberFieldLabelClient: React.FC<NumberFieldLabelClientProps> = ({

@@ -1,6 +1,6 @@
 'use client'
 
-import type { CollectionSlug } from 'payload'
+import type { CollectionSlug } from 'nextbase'
 
 import { $isNodeSelection } from 'lexical'
 

@@ -1,4 +1,4 @@
-import type { UploadEdits, UploadSessionSaveOptions } from 'payload'
+import type { UploadEdits, UploadSessionSaveOptions } from 'nextbase'
 
 import * as qs from 'qs-esm'
 

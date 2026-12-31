@@ -2,27 +2,27 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 
-import type { Config } from './payload-types.js'
+import type { Config } from './nextbase-types.js'
 
 const { beforeAll, beforeEach, describe } = test
 
 import path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
 
 import { assertNetworkRequests } from '../__helpers/e2e/assertNetworkRequests.js'
 import { getColumnSelectorItem } from '../__helpers/e2e/columns/index.js'
 import { openListFilters } from '../__helpers/e2e/filters/index.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -37,7 +37,7 @@ describe('i18n', () => {
     const prebuild = false // Boolean(process.env.CI)
 
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({
       dirname,
       prebuild,
     }))
@@ -72,7 +72,7 @@ describe('i18n', () => {
         },
       }[language]
       await page.goto(serverURL + '/admin/account')
-      await page.locator('.payload-settings__language .react-select').click()
+      await page.locator('.nextbase-settings__language .react-select').click()
 
       // Wait for the server action response after selecting the language
       const responsePromise = page.waitForResponse((response) => {
@@ -87,7 +87,7 @@ describe('i18n', () => {
       // Wait for the language field label to update with the translated text
       // This confirms router.refresh() has completed and re-rendered the page
       await expect(
-        page.locator('.payload-settings__language', { hasText: LanguageLabel.fieldLabel }),
+        page.locator('.nextbase-settings__language', { hasText: LanguageLabel.fieldLabel }),
       ).toBeVisible()
     }
   }
@@ -135,7 +135,7 @@ describe('i18n', () => {
     // set language to English
     await setUserLanguage('en')
 
-    await expect(page.locator('div.payload-settings h3')).toHaveText('Payload Settings')
+    await expect(page.locator('div.nextbase-settings h3')).toHaveText('Nextbase Settings')
 
     await page.goto(serverURL + '/admin/collections/collection1/create')
     await expect(page.locator('label[for="field-fieldDefaultI18nValid"]')).toHaveText(
@@ -144,7 +144,7 @@ describe('i18n', () => {
 
     // set language to Spanish
     await setUserLanguage('es')
-    await expect(page.locator('div.payload-settings h3')).toHaveText('Configuración de Payload')
+    await expect(page.locator('div.nextbase-settings h3')).toHaveText('Configuración de Nextbase')
 
     await page.goto(serverURL + '/admin/collections/collection1/create')
     await expect(page.locator('label[for="field-fieldDefaultI18nValid"]')).toHaveText(
@@ -198,7 +198,7 @@ describe('i18n', () => {
     })
 
     test('should show translated field label in where builder', async () => {
-      await payload.create({
+      await nextbase.create({
         collection: 'collection1',
         data: {
           i18nFieldLabel: 'Test',
@@ -224,7 +224,7 @@ describe('i18n', () => {
     })
 
     test('should show translated field label in the sort button labels', async () => {
-      await payload.create({
+      await nextbase.create({
         collection: 'collection1',
         data: {
           i18nFieldLabel: 'Test',

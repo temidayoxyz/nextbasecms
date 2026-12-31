@@ -1,10 +1,10 @@
-import type { DrizzleAdapter } from '@payloadcms/drizzle'
-import type { Payload } from 'payload'
+import type { DrizzleAdapter } from '@nextbasecms/drizzle'
+import type { Nextbase } from 'nextbase'
 
 import { isMongoose } from '../isMongoose.js'
 
-export async function resetDB(_payload: Payload, collectionSlugs: string[]) {
-  if (isMongoose(_payload) && 'collections' in _payload.db && collectionSlugs.length > 0) {
+export async function resetDB(_nextbase: Nextbase, collectionSlugs: string[]) {
+  if (isMongoose(_nextbase) && 'collections' in _nextbase.db && collectionSlugs.length > 0) {
     const firstCollectionSlug = collectionSlugs?.[0]
 
     if (!firstCollectionSlug?.length) {
@@ -13,7 +13,7 @@ export async function resetDB(_payload: Payload, collectionSlugs: string[]) {
 
     // Delete all documents from each collection instead of dropping the database.
     // This preserves indexes and is much faster for consecutive test runs.
-    const mongooseCollections = _payload.db.collections[firstCollectionSlug]?.db.collections
+    const mongooseCollections = _nextbase.db.collections[firstCollectionSlug]?.db.collections
     if (mongooseCollections) {
       await Promise.all(
         Object.values(mongooseCollections).map(async (collection: any) => {
@@ -21,8 +21,8 @@ export async function resetDB(_payload: Payload, collectionSlugs: string[]) {
         }),
       )
     }
-  } else if ('drizzle' in _payload.db) {
-    const db = _payload.db as unknown as DrizzleAdapter
+  } else if ('drizzle' in _nextbase.db) {
+    const db = _nextbase.db as unknown as DrizzleAdapter
     // Fixture writes must target the primary when the adapter has read replicas.
     const drizzle = db.primaryDrizzle ?? db.drizzle
 
@@ -61,11 +61,11 @@ export async function resetDB(_payload: Payload, collectionSlugs: string[]) {
       db.lastWriteTimestamp = Date.now()
     }
   } else if (
-    'clearDatabase' in _payload.db &&
-    typeof (_payload.db as any).clearDatabase === 'function'
+    'clearDatabase' in _nextbase.db &&
+    typeof (_nextbase.db as any).clearDatabase === 'function'
   ) {
     console.log('[resetDB] using clearDatabase method')
-    await (_payload.db as any).clearDatabase()
+    await (_nextbase.db as any).clearDatabase()
   } else {
     // Fallback for other unknown adapters
     console.warn(

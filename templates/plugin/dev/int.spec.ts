@@ -1,19 +1,19 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-import config from '@payload-config'
-import { createPayloadRequestFromWebRequest, getPayload } from 'payload'
+import config from '@nextbase-config'
+import { createNextbaseRequestFromWebRequest, getNextbase } from 'nextbase'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
 import { customEndpointHandler } from '../src/endpoints/customEndpointHandler.js'
 
-let payload: Payload
+let nextbase: Nextbase
 
 afterAll(async () => {
-  await payload.destroy()
+  await nextbase.destroy()
 })
 
 beforeAll(async () => {
-  payload = await getPayload({ config })
+  nextbase = await getNextbase({ config })
 })
 
 describe('Plugin integration tests', () => {
@@ -22,8 +22,8 @@ describe('Plugin integration tests', () => {
       method: 'GET',
     })
 
-    const payloadRequest = await createPayloadRequestFromWebRequest({ config, request })
-    const response = await customEndpointHandler(payloadRequest)
+    const nextbaseRequest = await createNextbaseRequestFromWebRequest({ config, request })
+    const response = await customEndpointHandler(nextbaseRequest)
     expect(response.status).toBe(200)
 
     const data = await response.json()
@@ -33,7 +33,7 @@ describe('Plugin integration tests', () => {
   })
 
   test('can create post with custom text field added by plugin', async () => {
-    const post = await payload.create({
+    const post = await nextbase.create({
       collection: 'posts',
       data: {
         addedByPlugin: 'added by plugin',
@@ -44,9 +44,9 @@ describe('Plugin integration tests', () => {
   })
 
   test('plugin creates and seeds plugin-collection', async () => {
-    expect(payload.collections['plugin-collection']).toBeDefined()
+    expect(nextbase.collections['plugin-collection']).toBeDefined()
 
-    const { docs } = await payload.find({ collection: 'plugin-collection', overrideAccess: true })
+    const { docs } = await nextbase.find({ collection: 'plugin-collection', overrideAccess: true })
 
     expect(docs).toHaveLength(1)
   })

@@ -1,4 +1,4 @@
-import type { CollectionConfig, PayloadRequest } from 'payload'
+import type { CollectionConfig, NextbaseRequest } from 'nextbase'
 
 import { describe, expect, it, vi } from 'vitest'
 
@@ -6,10 +6,10 @@ import { getFilePrefix } from './getFilePrefix.js'
 
 const makeReq = (docs: unknown[] = []) =>
   ({
-    payload: {
+    nextbase: {
       findOne: vi.fn().mockResolvedValue(docs[0] ?? null),
     },
-  }) as unknown as PayloadRequest
+  }) as unknown as NextbaseRequest
 
 const makeCollection = ({
   hasPrefixField = false,
@@ -20,9 +20,9 @@ const makeCollection = ({
     upload: {},
   }) as unknown as CollectionConfig
 
-const whereOf = (req: PayloadRequest) =>
+const whereOf = (req: NextbaseRequest) =>
   JSON.stringify(
-    (req.payload.findOne as unknown as { mock: { calls: [{ where: unknown }][] } }).mock.calls[0][0]
+    (req.nextbase.findOne as unknown as { mock: { calls: [{ where: unknown }][] } }).mock.calls[0][0]
       .where,
   )
 
@@ -42,7 +42,7 @@ describe('getFilePrefix', () => {
     })
 
     expect(result).toBe('invoices')
-    expect(req.payload.findOne).not.toHaveBeenCalled()
+    expect(req.nextbase.findOne).not.toHaveBeenCalled()
   })
 
   describe('original sharing the main filename', () => {
@@ -90,7 +90,7 @@ describe('getFilePrefix', () => {
     })
 
     expect(result).toBe('')
-    expect(req.payload.findOne).not.toHaveBeenCalled()
+    expect(req.nextbase.findOne).not.toHaveBeenCalled()
   })
 
   it('contains an upload reference prefix beneath the collection prefix', async () => {
@@ -105,7 +105,7 @@ describe('getFilePrefix', () => {
     })
 
     expect(result).toBe('media/invoices')
-    expect(req.payload.findOne).not.toHaveBeenCalled()
+    expect(req.nextbase.findOne).not.toHaveBeenCalled()
   })
 
   describe('verified upload reference (trusted)', () => {
@@ -120,7 +120,7 @@ describe('getFilePrefix', () => {
       })
 
       expect(result).toBe('documents/abc123')
-      expect(req.payload.findOne).not.toHaveBeenCalled()
+      expect(req.nextbase.findOne).not.toHaveBeenCalled()
     })
 
     it('returns the prefix alone when the reference has no object key', async () => {
@@ -149,7 +149,7 @@ describe('getFilePrefix', () => {
       })
 
       expect(result).toBe('doc-prefix/abc123')
-      expect(req.payload.findOne).not.toHaveBeenCalled()
+      expect(req.nextbase.findOne).not.toHaveBeenCalled()
     })
 
     it('returns the document prefix alone when it has no object key', async () => {
@@ -190,7 +190,7 @@ describe('getFilePrefix', () => {
         req,
       })
 
-      expect(req.payload.findOne).toHaveBeenCalledOnce()
+      expect(req.nextbase.findOne).toHaveBeenCalledOnce()
     })
 
     it('queries with access control enabled and hidden fields', async () => {
@@ -202,7 +202,7 @@ describe('getFilePrefix', () => {
         req,
       })
 
-      expect(req.payload.findOne).toHaveBeenCalledWith(
+      expect(req.nextbase.findOne).toHaveBeenCalledWith(
         expect.objectContaining({ overrideAccess: false, req, showHiddenFields: true }),
       )
     })

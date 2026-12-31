@@ -5,17 +5,17 @@ import type {
   ListQuery,
   ListViewGroup,
   PaginatedDocs,
-  PayloadRequest,
+  NextbaseRequest,
   PopulateType,
   SanitizedCollectionConfig,
   SanitizedFieldsPermissions,
   SelectType,
   ViewTypes,
   Where,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { flattenAllFields } from 'payload'
+import { getTranslation } from '@nextbasecms/translations'
+import { flattenAllFields } from 'nextbase'
 
 import { formatDate } from '../../utilities/formatDocTitle/formatDateTitle.js'
 import { renderTable } from '../../utilities/renderTable.js'
@@ -55,7 +55,7 @@ export const handleGroupBy = async ({
   fieldPermissions?: SanitizedFieldsPermissions
   hierarchyParentFieldName?: string
   query?: ListQuery
-  req: PayloadRequest
+  req: NextbaseRequest
   select?: SelectType
   thumbnailFieldName?: string
   thumbnailPopulate?: PopulateType
@@ -96,7 +96,7 @@ export const handleGroupBy = async ({
     })
   }
 
-  const distinct = await req.payload.findDistinct({
+  const distinct = await req.nextbase.findDistinct({
     collection: collectionSlug,
     depth: 1,
     field: groupByFieldPath,
@@ -124,7 +124,7 @@ export const handleGroupBy = async ({
       // Extract value or relationship ID for database query
       const valueOrRelationshipID = extractValueOrRelationshipID(potentiallyPopulatedRelationship)
 
-      const groupData = await req.payload.find({
+      const groupData = await req.nextbase.find({
         collection: collectionSlug,
         depth: thumbnailFieldName ? 1 : 0,
         draft: true,
@@ -215,7 +215,7 @@ export const handleGroupBy = async ({
           i18n: req.i18n,
           key: `table-${serializableValue}`,
           orderableFieldName: collectionConfig.orderable === true ? '_order' : undefined,
-          payload: req.payload,
+          nextbase: req.nextbase,
           query,
           useAsTitle: collectionConfig.admin.useAsTitle,
           viewType,

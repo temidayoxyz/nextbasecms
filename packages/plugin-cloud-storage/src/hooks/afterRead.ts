@@ -1,6 +1,6 @@
-import type { CollectionConfig, FieldHook, ImageSize } from 'payload'
+import type { CollectionConfig, FieldHook, ImageSize } from 'nextbase'
 
-import { isRequestTimeFile } from 'payload/internal'
+import { isRequestTimeFile } from 'nextbase/internal'
 
 import type { GeneratedAdapter, GenerateFileURL } from '../types.js'
 
@@ -9,7 +9,7 @@ import { sanitizePrefix } from '../utilities/sanitizePrefix.js'
 interface Args {
   adapter: GeneratedAdapter
   collection: CollectionConfig
-  disablePayloadAccessControl?: boolean
+  disableNextbaseAccessControl?: boolean
   generateFileURL?: GenerateFileURL
   isOriginal?: boolean
   size?: ImageSize
@@ -34,7 +34,7 @@ export const getAfterReadHook =
   ({
     adapter,
     collection,
-    disablePayloadAccessControl,
+    disableNextbaseAccessControl,
     generateFileURL,
     isOriginal,
     size,
@@ -51,7 +51,7 @@ export const getAfterReadHook =
     })
     let url = value
 
-    // An entry with no stored object is built when it is requested, so it keeps the Payload route.
+    // An entry with no stored object is built when it is requested, so it keeps the Nextbase route.
     // The route still needs the folder, so a file with the same name in another folder is not served.
     const isStored = !isRequestTimeFile({ entry: representation })
 
@@ -63,7 +63,7 @@ export const getAfterReadHook =
           prefix: objectFolder,
           size,
         })
-      } else if (isStored && disablePayloadAccessControl && adapter.generateURL) {
+      } else if (isStored && disableNextbaseAccessControl && adapter.generateURL) {
         url = await adapter.generateURL({
           collection,
           data,
@@ -79,7 +79,7 @@ export const getAfterReadHook =
   }
 
 export const appendProxyPrefix = ({ prefix, url }: { prefix: string; url: string }): string => {
-  if (new URL(url, 'http://payload.local').searchParams.has('prefix')) {
+  if (new URL(url, 'http://nextbase.local').searchParams.has('prefix')) {
     return url
   }
   const separator = url.includes('?') ? '&' : '?'

@@ -31,7 +31,7 @@ describe('runDecidePrSteps', () => {
     const github = { paginate: vi.fn(), rest: { pulls: { get: vi.fn(), list: vi.fn() } } }
 
     await runDecidePrSteps({
-      context: { repo: { owner: 'payloadcms', repo: 'payload' } },
+      context: { repo: { owner: 'nextbasecms', repo: 'nextbase' } },
       core,
       env: { IS_DEFAULT_INPUTS: 'false', PLAN_FILE: planFile, REF: 'main' },
       github,

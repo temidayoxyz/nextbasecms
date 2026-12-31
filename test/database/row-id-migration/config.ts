@@ -1,5 +1,5 @@
-import type { PostgresAdapter } from '@payloadcms/db-postgres'
-import type { SQLiteAdapter } from '@payloadcms/db-sqlite'
+import type { PostgresAdapter } from '@nextbasecms/db-postgres'
+import type { SQLiteAdapter } from '@nextbasecms/db-sqlite'
 
 import * as pg from 'drizzle-orm/pg-core'
 import * as sqlite from 'drizzle-orm/sqlite-core'
@@ -16,8 +16,8 @@ export default buildConfigWithDefaults({
     ...getConfig(),
     db: {
       ...databaseAdapter,
-      init: ({ payload }) => {
-        const adapter = databaseAdapter.init({ payload })
+      init: ({ nextbase }) => {
+        const adapter = databaseAdapter.init({ nextbase })
 
         if (adapter.name === 'sqlite') {
           const sqliteAdapter = adapter as SQLiteAdapter

@@ -1,4 +1,4 @@
-import type { ClientField, SanitizedFieldPermissions } from 'payload'
+import type { ClientField, SanitizedFieldPermissions } from 'nextbase'
 
 import React from 'react'
 
@@ -11,8 +11,8 @@ import React from 'react'
  * ```tsx
  * 'use client'
  * import React from 'react'
- * import { TextField, FieldPathContext } from '@payloadcms/ui'
- * import type { TextFieldClientProps } from 'payload'
+ * import { TextField, FieldPathContext } from '@nextbasecms/ui'
+ * import type { TextFieldClientProps } from 'nextbase'
  *
  * export const MyCustomField: React.FC<TextFieldClientProps> = (props) => {
  *   return (

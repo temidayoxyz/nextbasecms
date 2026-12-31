@@ -3,10 +3,10 @@ title: UI Components
 label: Overview
 order: 10
 desc: Use the React components that power the Nextbase CMS Admin Panel in your own Custom Components.
-keywords: ui, components, react, admin panel, custom components, payload ui
+keywords: ui, components, react, admin panel, custom components, nextbase ui
 ---
 
-The `@payloadcms/ui` package contains the React components used throughout the Nextbase CMS Admin Panel. You can use these components to build Custom Components that match the surrounding Admin Panel interface and behavior.
+The `@nextbasecms/ui` package contains the React components used throughout the Nextbase CMS Admin Panel. You can use these components to build Custom Components that match the surrounding Admin Panel interface and behavior.
 
 Each component guide includes working examples for the selected version of Nextbase CMS, common props, accessibility guidance, and any providers or setup the component requires.
 
@@ -163,12 +163,12 @@ Each component guide includes working examples for the selected version of Nextb
 
 ## Using UI components
 
-Inside a Nextbase CMS Admin Panel Custom Component, import components from `@payloadcms/ui`:
+Inside a Nextbase CMS Admin Panel Custom Component, import components from `@nextbasecms/ui`:
 
 ```tsx
 'use client'
 
-import { Button } from '@payloadcms/ui'
+import { Button } from '@nextbasecms/ui'
 
 export function SaveButton() {
   return <Button>Save changes</Button>
@@ -183,8 +183,8 @@ The Design tab in each component example provides CSS you can use as a starting 
 
 <CodeTabs>
 ```css label="Next.js"
-/* app/(payload)/custom.css */
-@layer payload {
+/* app/(nextbase)/custom.css */
+@layer nextbase {
   .btn--style-primary {
     --color-bg-brand: #6d5dfc;
   }
@@ -192,9 +192,9 @@ The Design tab in each component example provides CSS you can use as a starting 
 ```
 
 ```css label="TanStack Start"
-/* src/routes/_payload/custom.css */
+/* src/routes/_nextbase/custom.css */
 
-@layer payload {
+@layer nextbase {
   .btn--style-primary {
     --color-bg-brand: #6d5dfc;
   }

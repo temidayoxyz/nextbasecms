@@ -3,14 +3,14 @@ import type {
   Field,
   SanitizedFieldPermissions,
   SanitizedFieldsPermissions,
-} from 'payload'
+} from 'nextbase'
 
 import {
   fieldAffectsData,
   fieldIsHiddenOrDisabled,
   fieldIsID,
   isFieldDisabled,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 const shouldSkipField = (field: ClientField | Field): boolean =>
   (field.type !== 'ui' && fieldIsHiddenOrDisabled(field) && !fieldIsID(field)) ||

@@ -1,5 +1,5 @@
 'use client'
-import type { FormState } from 'payload'
+import type { FormState } from 'nextbase'
 
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
 import {
@@ -10,8 +10,8 @@ import {
   useEffectEvent,
   useOperation,
   useServerFunctions,
-} from '@payloadcms/ui'
-import { abortAndIgnore } from '@payloadcms/ui/shared'
+} from '@nextbasecms/ui'
+import { abortAndIgnore } from '@nextbasecms/ui/shared'
 import React, { useEffect, useState } from 'react'
 import { v4 as uuid } from 'uuid'
 

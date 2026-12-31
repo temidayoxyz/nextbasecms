@@ -1,5 +1,5 @@
 'use client'
-import type { FormState } from 'payload'
+import type { FormState } from 'nextbase'
 
 import { dequal } from 'dequal/lite' // lite: no need for Map and Set support
 import { serialize } from 'object-to-formdata'
@@ -8,7 +8,7 @@ import {
   getDataFromFormState,
   getSiblingDataFromFormState,
   uploadRequiresServerValidation,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type {
@@ -211,7 +211,7 @@ export const Form: React.FC<FormProps> = (props) => {
       }
 
       const dataToSerialize: Record<string, unknown> = {
-        _payload: JSON.stringify(data),
+        _nextbase: JSON.stringify(data),
       }
 
       if (docConfig && 'upload' in docConfig && docConfig.upload && file) {

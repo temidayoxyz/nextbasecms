@@ -1,4 +1,4 @@
-import type { TaskConfig } from 'payload'
+import type { TaskConfig } from 'nextbase'
 
 import path from 'path'
 import { fileURLToPath } from 'url'

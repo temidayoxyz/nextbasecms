@@ -63,7 +63,7 @@ export const Banner: React.FC<Props> = ({
   return (
     <RenderedType
       className={classes}
-      data-test="payload-ui-barrel-sentinel"
+      data-test="nextbase-ui-barrel-sentinel"
       href={to || null}
       onClick={onClick}
     >

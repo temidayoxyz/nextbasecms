@@ -1,19 +1,19 @@
 'use client'
-import type { DefaultNodeTypes, SerializedBlockNode } from '@payloadcms/richtext-lexical'
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
+import type { DefaultNodeTypes, SerializedBlockNode } from '@nextbasecms/richtext-lexical'
+import type { SerializedEditorState } from '@nextbasecms/richtext-lexical/lexical'
 
-import { getRestPopulateFn } from '@payloadcms/richtext-lexical/client'
+import { getRestPopulateFn } from '@nextbasecms/richtext-lexical/client'
 import {
   convertLexicalToHTML,
   type HTMLConvertersFunction,
-} from '@payloadcms/richtext-lexical/html'
+} from '@nextbasecms/richtext-lexical/html'
 import {
   convertLexicalToHTMLAsync,
   type HTMLConvertersFunctionAsync,
-} from '@payloadcms/richtext-lexical/html-async'
-import { type JSXConvertersFunction, RichText } from '@payloadcms/richtext-lexical/react'
-import { useConfig, useDocumentInfo, usePayloadAPI } from '@payloadcms/ui'
-import { formatAdminURL } from 'payload/shared'
+} from '@nextbasecms/richtext-lexical/html-async'
+import { type JSXConvertersFunction, RichText } from '@nextbasecms/richtext-lexical/react'
+import { useConfig, useDocumentInfo, useNextbaseAPI } from '@nextbasecms/ui'
+import { formatAdminURL } from 'nextbase/shared'
 import React, { useEffect, useMemo, useState } from 'react'
 
 const jsxConverters: JSXConvertersFunction<DefaultNodeTypes | SerializedBlockNode<any>> = ({
@@ -62,7 +62,7 @@ export const LexicalRendered: React.FC = () => {
     },
   } = useConfig()
 
-  const [{ data }] = usePayloadAPI(
+  const [{ data }] = useNextbaseAPI(
     formatAdminURL({ apiRoute: api, path: `/${collectionSlug}/${id}`, serverURL }),
     {
       initialParams: {
@@ -71,7 +71,7 @@ export const LexicalRendered: React.FC = () => {
     },
   )
 
-  const [{ data: unpopulatedData }] = usePayloadAPI(
+  const [{ data: unpopulatedData }] = useNextbaseAPI(
     formatAdminURL({ apiRoute: api, path: `/${collectionSlug}/${id}`, serverURL }),
     {
       initialParams: {

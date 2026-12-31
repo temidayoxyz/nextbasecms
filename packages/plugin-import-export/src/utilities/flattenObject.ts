@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import type { ExportFieldHookEntry } from '../types.js'
 
@@ -12,7 +12,7 @@ type Args = {
   fields?: string[]
   format: 'csv' | 'json' | ({} & string)
   path?: string
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 
 export const flattenObject = ({
@@ -105,7 +105,7 @@ export const flattenObject = ({
               return
             }
           } catch (error) {
-            req.payload.logger.error({
+            req.nextbase.logger.error({
               err: error,
               msg: `[plugin-import-export] Field-level beforeExport hook for "${fieldPath}" threw — falling back to default flattening`,
             })
@@ -137,7 +137,7 @@ export const flattenObject = ({
               row[fieldPath] = result
             }
           } catch (error) {
-            req.payload.logger.error({
+            req.nextbase.logger.error({
               err: error,
               msg: `[plugin-import-export] Field-level beforeExport hook for "${fieldPath}" threw — falling back to default flattening`,
             })
@@ -152,7 +152,7 @@ export const flattenObject = ({
               row[fieldPath] = result
             }
           } catch (error) {
-            req.payload.logger.error({
+            req.nextbase.logger.error({
               err: error,
               msg: `[plugin-import-export] Field-level beforeExport hook for "${fieldPath}" threw — falling back to original value`,
             })

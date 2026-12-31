@@ -1,6 +1,6 @@
-import type { NumberFieldLabelServerProps } from 'payload'
+import type { NumberFieldLabelServerProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomNumberFieldLabelServer: React.FC<NumberFieldLabelServerProps> = ({

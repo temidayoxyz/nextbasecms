@@ -1,5 +1,5 @@
 'use client'
-import type { ClientUploadSession } from 'payload'
+import type { ClientUploadSession } from 'nextbase'
 
 import { useCallback, useEffect, useRef } from 'react'
 import { toast } from 'sonner'

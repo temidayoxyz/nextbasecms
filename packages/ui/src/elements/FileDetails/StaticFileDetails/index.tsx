@@ -10,7 +10,7 @@ import './index.css'
 
 const baseClass = 'file-details'
 
-import type { Data, FileSizes, SanitizedCollectionConfig } from 'payload'
+import type { Data, FileSizes, SanitizedCollectionConfig } from 'nextbase'
 
 export type StaticFileDetailsProps = {
   customUploadActions?: React.ReactNode[]

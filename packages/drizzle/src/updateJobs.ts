@@ -1,5 +1,5 @@
 import type { LibSQLDatabase } from 'drizzle-orm/libsql'
-import type { UpdateJobs, Where } from 'payload'
+import type { UpdateJobs, Where } from 'nextbase'
 
 import { and, isNull, lte, or } from 'drizzle-orm'
 import toSnakeCase from 'to-snake-case'
@@ -35,7 +35,7 @@ export const updateJobs: UpdateJobs = async function updateMany(
   const whereToUse: Where = id ? { id: { equals: id } } : whereArg
   const limit = id ? 1 : limitArg
 
-  const collection = this.payload.collections['payload-jobs'].config
+  const collection = this.nextbase.collections['nextbase-jobs'].config
   const tableName = this.tableNameMap.get(toSnakeCase(collection.slug))
   const sort = sortArg !== undefined && sortArg !== null ? sortArg : collection.defaultSort
 
@@ -50,7 +50,7 @@ export const updateJobs: UpdateJobs = async function updateMany(
     const result = await upsertRow({
       id,
       adapter: this,
-      collectionSlug: 'payload-jobs',
+      collectionSlug: 'nextbase-jobs',
       data,
       db,
       fields: collection.flattenedFields,
@@ -65,7 +65,7 @@ export const updateJobs: UpdateJobs = async function updateMany(
 
   const jobs = await findMany({
     adapter: this,
-    collectionSlug: 'payload-jobs',
+    collectionSlug: 'nextbase-jobs',
     fields: collection.flattenedFields,
     limit: id ? 1 : limit,
     pagination: false,
@@ -137,7 +137,7 @@ export const updateJobs: UpdateJobs = async function updateMany(
     const result = await upsertRow({
       id: job.id,
       adapter: this,
-      collectionSlug: 'payload-jobs',
+      collectionSlug: 'nextbase-jobs',
       data: updateData,
       db,
       fields: collection.flattenedFields,

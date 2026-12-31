@@ -1,6 +1,6 @@
 'use client'
 
-import { NavGroup, SidebarRow, useNav } from '@payloadcms/ui'
+import { NavGroup, SidebarRow, useNav } from '@nextbasecms/ui'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import React from 'react'

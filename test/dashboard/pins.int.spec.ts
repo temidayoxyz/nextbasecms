@@ -1,39 +1,39 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test"] }] -- Tests use the shared fixture wrapper. */
-import { createPayloadRequest } from 'payload'
-import { PREFERENCE_KEYS } from 'payload/shared'
+import { createNextbaseRequest } from 'nextbase'
+import { PREFERENCE_KEYS } from 'nextbase/shared'
 import { expect } from 'vitest'
 
-// eslint-disable-next-line payload/no-relative-monorepo-imports -- Exercise the existing preference endpoint operations.
-import { findOne } from '../../packages/payload/src/preferences/operations/findOne.js'
-// eslint-disable-next-line payload/no-relative-monorepo-imports -- Exercise the existing preference endpoint operations.
-import { update } from '../../packages/payload/src/preferences/operations/update.js'
-// eslint-disable-next-line payload/no-relative-monorepo-imports -- Exercise the real document handler.
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports -- Exercise the existing preference endpoint operations.
+import { findOne } from '../../packages/nextbase/src/preferences/operations/findOne.js'
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports -- Exercise the existing preference endpoint operations.
+import { update } from '../../packages/nextbase/src/preferences/operations/update.js'
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports -- Exercise the real document handler.
 import { getActivityWidgetDocs } from '../../packages/ui/src/widgets/Activity/utils/getActivityWidgetDocs.js'
 import { test } from '../__helpers/int/vitest.js'
 
 test.suite('Pinned document preferences', { config: './config.ts' }, () => {
-  test('should isolate pin reads and writes between authenticated users', async ({ payload }) => {
-    const owner = await payload.create({
+  test('should isolate pin reads and writes between authenticated users', async ({ nextbase }) => {
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'pin-owner@payloadcms.com', password: 'test' },
+      data: { email: 'pin-owner@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
-    const other = await payload.create({
+    const other = await nextbase.create({
       collection: 'users',
-      data: { email: 'pin-other@payloadcms.com', password: 'test' },
+      data: { email: 'pin-other@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
-    const ticket = await payload.create({
+    const ticket = await nextbase.create({
       collection: 'tickets',
       data: { title: 'Personal pin' },
       overrideAccess: true,
     })
-    const ownerReq = await createPayloadRequest({
-      payload,
+    const ownerReq = await createNextbaseRequest({
+      nextbase,
       req: { user: { ...owner, collection: 'users' } },
     })
-    const otherReq = await createPayloadRequest({
-      payload,
+    const otherReq = await createNextbaseRequest({
+      nextbase,
       req: { user: { ...other, collection: 'users' } },
     })
     const value = { items: [{ id: ticket.id, collectionSlug: 'tickets' }] }
@@ -47,8 +47,8 @@ test.suite('Pinned document preferences', { config: './config.ts' }, () => {
     expect((await findOne({ key, req: otherReq, user: otherReq.user })).value).toEqual({
       items: [],
     })
-    const preferences = await payload.find({
-      collection: 'payload-preferences',
+    const preferences = await nextbase.find({
+      collection: 'nextbase-preferences',
       depth: 0,
       overrideAccess: false,
       user: otherReq.user,
@@ -59,27 +59,27 @@ test.suite('Pinned document preferences', { config: './config.ts' }, () => {
     expect(preferences.docs[0].user).toEqual({ relationTo: 'users', value: other.id })
   })
 
-  test('should reject unauthenticated preference writes', async ({ payload }) => {
-    const req = await createPayloadRequest({ payload })
+  test('should reject unauthenticated preference writes', async ({ nextbase }) => {
+    const req = await createNextbaseRequest({ nextbase })
     const key = PREFERENCE_KEYS.PINNED_DOCUMENTS
 
     await expect(update({ key, req, user: null, value: { items: [] } })).rejects.toThrow()
     expect(await findOne({ key, req, user: null })).toBeNull()
   })
 
-  test('should respect document read access when displaying stored pins', async ({ payload }) => {
-    const owner = await payload.create({
+  test('should respect document read access when displaying stored pins', async ({ nextbase }) => {
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'pins-restricted@payloadcms.com', password: 'test' },
+      data: { email: 'pins-restricted@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
-    const ticket = await payload.create({
+    const ticket = await nextbase.create({
       collection: 'tickets',
       data: { title: 'Restricted target' },
       overrideAccess: true,
     })
-    const req = await createPayloadRequest({
-      payload,
+    const req = await createNextbaseRequest({
+      nextbase,
       req: { user: { ...owner, collection: 'users' } },
     })
 
@@ -96,20 +96,20 @@ test.suite('Pinned document preferences', { config: './config.ts' }, () => {
   })
 
   test('should deduplicate references and tolerate stale or malformed preference items', async ({
-    payload,
+    nextbase,
   }) => {
-    const owner = await payload.create({
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'pin-values@payloadcms.com', password: 'test' },
+      data: { email: 'pin-values@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
-    const ticket = await payload.create({
+    const ticket = await nextbase.create({
       collection: 'tickets',
       data: { title: 'Valid target' },
       overrideAccess: true,
     })
-    const req = await createPayloadRequest({
-      payload,
+    const req = await createNextbaseRequest({
+      nextbase,
       req: { user: { ...owner, collection: 'users' } },
     })
     const item = { id: ticket.id, collectionSlug: 'tickets' }
@@ -132,6 +132,6 @@ test.suite('Pinned document preferences', { config: './config.ts' }, () => {
 
     expect(result.totalDocs).toBe(1)
     expect(result.items.map(({ id }) => id)).toEqual([ticket.id])
-    expect(payload.collections).not.toHaveProperty('payload-pinned-documents')
+    expect(nextbase.collections).not.toHaveProperty('nextbase-pinned-documents')
   })
 })

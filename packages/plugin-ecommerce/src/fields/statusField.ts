@@ -1,4 +1,4 @@
-import type { SelectField } from 'payload'
+import type { SelectField } from 'nextbase'
 
 export const statusOptions: SelectField['options'] = [
   {
@@ -45,7 +45,7 @@ type Props = {
 export const statusField: (props?: Props) => SelectField = (props) => {
   const { overrides } = props || {}
 
-  // @ts-expect-error - issue with payload types
+  // @ts-expect-error - issue with nextbase types
   const field: SelectField = {
     name: 'status',
     type: 'select',

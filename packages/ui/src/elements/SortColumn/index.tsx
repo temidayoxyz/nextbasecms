@@ -1,7 +1,7 @@
 'use client'
-import type { StaticLabel } from 'payload'
+import type { StaticLabel } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { useId, useRef } from 'react'
 
 import { FieldLabel } from '../../fields/FieldLabel/index.js'

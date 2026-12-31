@@ -1,4 +1,4 @@
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
 import * as fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
@@ -42,11 +42,11 @@ export default buildConfigWithDefaults({
     editor: lexicalEditor({}),
     globals: [],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -55,7 +55,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.delete({
+    await nextbase.delete({
       collection: 'posts',
       overrideAccess: true,
       where: {},
@@ -76,7 +76,7 @@ export default buildConfigWithDefaults({
       .map((file) => file.replace(docsBasePath, ''))
 
     for (const file of mdxFiles) {
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         context: {
           seed: true,

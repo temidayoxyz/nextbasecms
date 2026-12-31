@@ -2,11 +2,11 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config, Post } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config, Post } from './nextbase-types.js'
 
 import { sortColumn, toggleColumn } from '../__helpers/e2e/columns/index.js'
 import { addListFilter } from '../__helpers/e2e/filters/index.js'
@@ -23,7 +23,7 @@ import { getSelectMenu } from '../__helpers/e2e/selectInput.js'
 import { openNav } from '../__helpers/e2e/toggleNav.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { devUser } from '../credentials.js'
@@ -47,19 +47,19 @@ test.describe('Group By', () => {
   let url: AdminUrlUtil
   let noGroupableUrl: AdminUrlUtil
   let serverURL: string
-  let payload: PayloadTestSDK<Config>
+  let nextbase: NextbaseTestSDK<Config>
   let user: any
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
     url = new AdminUrlUtil(serverURL, 'posts')
     noGroupableUrl = new AdminUrlUtil(serverURL, noGroupableSlug)
 
     const context = await browser.newContext()
     ;({ page } = await initPage({ context, serverURL }))
 
-    user = await payload.login({
+    user = await nextbase.login({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -261,7 +261,7 @@ test.describe('Group By', () => {
   test('should load group-by from user preferences', async () => {
     await deletePreferences({
       key: `${postsSlug}.list`,
-      payload,
+      nextbase,
       user,
     })
 
@@ -352,7 +352,7 @@ test.describe('Group By', () => {
   })
 
   test('should group by relationships even when their values are null', async () => {
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         category: null,
@@ -373,7 +373,7 @@ test.describe('Group By', () => {
   })
 
   test('should group by date fields even when their values are null', async () => {
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         date: null,
@@ -395,7 +395,7 @@ test.describe('Group By', () => {
 
   test('should group by boolean values', async () => {
     await Promise.all([
-      await payload.create({
+      await nextbase.create({
         collection: postsSlug,
         data: {
           checkbox: null,
@@ -403,7 +403,7 @@ test.describe('Group By', () => {
         },
         overrideAccess: true,
       }),
-      await payload.create({
+      await nextbase.create({
         collection: postsSlug,
         data: {
           checkbox: true,
@@ -411,7 +411,7 @@ test.describe('Group By', () => {
         },
         overrideAccess: true,
       }),
-      await payload.create({
+      await nextbase.create({
         collection: postsSlug,
         data: {
           checkbox: false,
@@ -707,7 +707,7 @@ test.describe('Group By', () => {
 
   test('should not render per table pagination controls when group-by is not active', async () => {
     // delete user prefs to ensure that group-by isn't populated after loading the page
-    await deletePreferences({ key: `${postsSlug}.list`, payload, user })
+    await deletePreferences({ key: `${postsSlug}.list`, nextbase, user })
     await page.goto(url.list)
     await expect(page.locator('.page-controls')).toHaveCount(1)
   })
@@ -1056,7 +1056,7 @@ test.describe('Group By', () => {
 
       // Confirm trash (skip permanent delete)
       await page.locator(`${modalId} [data-dialog-action="confirm"]`).click()
-      await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+      await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
         '1 Post moved to trash.',
       )
 
@@ -1102,7 +1102,7 @@ test.describe('Group By', () => {
   })
 
   async function createTrashedPostDoc(data: Partial<Post>): Promise<Post> {
-    return payload.create({
+    return nextbase.create({
       collection: postsSlug,
       data: {
         ...data,
@@ -1133,7 +1133,7 @@ test.describe('Group By', () => {
 
       // Create a new preset with this groupBy
       await openCreatePreset({ page })
-      const modal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+      const modal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
       await expect(modal).toBeVisible()
 
       const presetTitle = 'Virtual Field Preset'
@@ -1163,8 +1163,8 @@ test.describe('Group By', () => {
     })
 
     test('should display virtual field label in preset list cell', async () => {
-      await payload.create({
-        collection: 'payload-query-presets',
+      await nextbase.create({
+        collection: 'nextbase-query-presets',
         data: {
           access: {
             delete: { constraint: 'onlyMe' },
@@ -1203,8 +1203,8 @@ test.describe('Group By', () => {
 
     test('should display virtual field label when editing a preset', async () => {
       const presetTitle = 'Virtual Field Edit Test'
-      await payload.create({
-        collection: 'payload-query-presets',
+      await nextbase.create({
+        collection: 'nextbase-query-presets',
         data: {
           access: {
             delete: { constraint: 'onlyMe' },
@@ -1229,7 +1229,7 @@ test.describe('Group By', () => {
 
       // Now open the edit preset drawer
       await openEditPreset({ page })
-      const editModal = page.locator('[id^=doc-drawer_payload-query-presets_0_]')
+      const editModal = page.locator('[id^=doc-drawer_nextbase-query-presets_0_]')
       await expect(editModal).toBeVisible()
 
       // The collapsed control shows the resolved virtual field label (not "page.title")

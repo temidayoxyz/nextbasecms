@@ -1,27 +1,27 @@
-import type { SanitizedMCPPluginConfig } from '@payloadcms/plugin-mcp'
+import type { SanitizedMCPPluginConfig } from '@nextbasecms/plugin-mcp'
 import type {
   CollectionBeforeOperationHook,
   Config,
   GlobalBeforeOperationHook,
   Plugin,
-} from 'payload'
+} from 'nextbase'
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { definePlugin } from 'payload'
+import { definePlugin } from 'nextbase'
 
-export const AUDIT_LOG_PATH_ENV = 'PAYLOAD_AUDIT_LOG_PATH'
+export const AUDIT_LOG_PATH_ENV = 'NEXTBASE_AUDIT_LOG_PATH'
 
-export type PayloadOperation = {
+export type NextbaseOperation = {
   entityType: 'collection' | 'global'
   operation: string
-  payloadAPI: string
+  nextbaseAPI: string
   slug: string
 }
 
-export type AuditedPayloadOperation = {
+export type AuditedNextbaseOperation = {
   blocked: boolean
-} & PayloadOperation
+} & NextbaseOperation
 
 export type AuditedMCPToolCall = {
   input: unknown
@@ -36,11 +36,11 @@ export type AuditedMCPToolCall = {
 
 export type AuditEvent =
   | ({ type: 'mcp-tool-call' } & AuditedMCPToolCall)
-  | ({ type: 'payload-operation' } & AuditedPayloadOperation)
+  | ({ type: 'nextbase-operation' } & AuditedNextbaseOperation)
 
 export type AuditPluginOptions = {
-  /** Runs before each Payload operation. Throw to record and block the operation. */
-  beforeOperation?: (operation: PayloadOperation) => Promise<void> | void
+  /** Runs before each Nextbase operation. Throw to record and block the operation. */
+  beforeOperation?: (operation: NextbaseOperation) => Promise<void> | void
   path?: string
 }
 
@@ -77,16 +77,16 @@ export const auditPlugin = definePlugin<AuditPluginOptions>({
 
     addMCPAuditHook({
       auditPath,
-      mcpPlugin: plugins['@payloadcms/plugin-mcp'],
+      mcpPlugin: plugins['@nextbasecms/plugin-mcp'],
     })
 
-    const auditOperation = async (operation: PayloadOperation): Promise<void> => {
+    const auditOperation = async (operation: NextbaseOperation): Promise<void> => {
       const recordOperation = (blocked: boolean): void => {
         appendAuditEvent({
           event: {
             ...operation,
             blocked,
-            type: 'payload-operation',
+            type: 'nextbase-operation',
           },
           path: auditPath,
         })
@@ -110,7 +110,7 @@ export const auditPlugin = definePlugin<AuditPluginOptions>({
         slug: collection.slug,
         entityType: 'collection',
         operation,
-        payloadAPI: req.payloadAPI,
+        nextbaseAPI: req.nextbaseAPI,
       })
 
     const auditGlobalOperation: GlobalBeforeOperationHook = ({ global, operation, req }) =>
@@ -118,7 +118,7 @@ export const auditPlugin = definePlugin<AuditPluginOptions>({
         slug: global.slug,
         entityType: 'global',
         operation,
-        payloadAPI: req.payloadAPI,
+        nextbaseAPI: req.nextbaseAPI,
       })
 
     return addAuditHooks({
@@ -191,7 +191,7 @@ function addMCPAuditHook({
 
   if (!pluginConfig) {
     throw new Error(
-      'auditPlugin found @payloadcms/plugin-mcp before its configuration was initialized',
+      'auditPlugin found @nextbasecms/plugin-mcp before its configuration was initialized',
     )
   }
 

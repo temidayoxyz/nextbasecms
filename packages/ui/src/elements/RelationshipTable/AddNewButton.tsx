@@ -1,8 +1,8 @@
 'use client'
-import type { I18nClient } from '@payloadcms/translations'
-import type { ClientCollectionConfig, SanitizedPermissions } from 'payload'
+import type { I18nClient } from '@nextbasecms/translations'
+import type { ClientCollectionConfig, SanitizedPermissions } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 
 import type { Props as ButtonProps } from '../../elements/Button/types.js'
 

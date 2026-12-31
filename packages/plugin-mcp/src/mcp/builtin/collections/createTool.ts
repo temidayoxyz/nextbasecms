@@ -3,9 +3,9 @@ import {
   getCollectionVirtualFieldNames,
   hasDraftValidationEnabled,
   stripVirtualFields,
-  transformPointDataToPayload,
+  transformPointDataToNextbase,
   validateCollectionData,
-} from 'payload'
+} from 'nextbase'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineCollectionTool } from '../../../defineTool.js'
@@ -29,9 +29,9 @@ export const createDocumentsTool = defineCollectionTool({
   description: DEFAULT_DESCRIPTION,
   input: createDocumentsInputSchema({ file: fileInputSchema }),
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const payload = req.payload
-  const collectionConfig = payload.collections[slug]?.config
-  const logger = getLogger({ payload })
+  const nextbase = req.nextbase
+  const collectionConfig = nextbase.collections[slug]?.config
+  const logger = getLogger({ nextbase })
   const {
     depth,
     documents,
@@ -49,7 +49,7 @@ export const createDocumentsTool = defineCollectionTool({
   logger.info(`Creating ${documents.length} documents in collection: ${slug}`)
 
   try {
-    const virtualFieldNames = getCollectionVirtualFieldNames(payload.config, slug)
+    const virtualFieldNames = getCollectionVirtualFieldNames(nextbase.config, slug)
     const docs: Array<
       { doc: Record<string, unknown>; index: number } | { id: number | string; index: number }
     > = []
@@ -66,9 +66,9 @@ export const createDocumentsTool = defineCollectionTool({
           req,
         })
 
-        const parsedData = transformPointDataToPayload(inputData)
+        const parsedData = transformPointDataToNextbase(inputData)
         const file = await resolveFile({ slug, input: document.file, req })
-        const result = await payload.create({
+        const result = await nextbase.create({
           collection: slug,
           data: parsedData,
           depth,

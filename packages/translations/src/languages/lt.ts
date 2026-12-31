@@ -481,7 +481,7 @@ export const ltTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Įklijuokite žemiau',
     pasteField: 'Įklijuoti lauką',
     pasteRow: 'Įklijuoti eilutę',
-    payloadSettings: 'Nextbase nustatymai',
+    nextbaseSettings: 'Nextbase nustatymai',
     permanentlyDelete: 'Visam laikui pašalinti',
     permanentlyDeletedCountSuccessfully: 'Sėkmingai visam laikui ištrinta {{count}} {{label}}.',
     perPage: 'Puslapyje: {{limit}}',

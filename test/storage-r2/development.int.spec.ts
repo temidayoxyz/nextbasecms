@@ -15,7 +15,7 @@ afterAll(() => {
 })
 
 test.suite(
-  '@payloadcms/storage-r2 with NODE_ENV=development',
+  '@nextbasecms/storage-r2 with NODE_ENV=development',
   { config: './config.ts' },
   storageR2Tests,
 )

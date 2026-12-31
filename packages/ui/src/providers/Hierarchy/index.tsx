@@ -1,13 +1,13 @@
 'use client'
 
-import type { TypeWithID, Where } from 'payload'
+import type { TypeWithID, Where } from 'nextbase'
 
 import {
   DEFAULT_HIERARCHY_TREE_LIMIT,
   formatAdminURL,
   HIERARCHY_CONTENTS_FIELD,
   PREFERENCE_KEYS,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { createContext, use, useCallback, useState } from 'react'
 

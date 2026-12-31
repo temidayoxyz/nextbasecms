@@ -1,6 +1,6 @@
-const imports = `import { migrateLocalizeStatus } from '@payloadcms/db-mongodb/migration-utils'`
+const imports = `import { migrateLocalizeStatus } from '@nextbasecms/db-mongodb/migration-utils'`
 const upSQL = `   await migrateLocalizeStatus({
-        payload,
+        nextbase,
         req,
         })
 `

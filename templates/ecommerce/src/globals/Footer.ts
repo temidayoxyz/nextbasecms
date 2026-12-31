@@ -1,4 +1,4 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 import { adminOnly } from '@/access/adminOnly'
 import { link } from '@/fields/link'

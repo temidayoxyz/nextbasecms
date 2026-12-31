@@ -1,11 +1,11 @@
-import type { LexicalInlineBlockServerProps } from '@payloadcms/richtext-lexical'
+import type { LexicalInlineBlockServerProps } from '@nextbasecms/richtext-lexical'
 
 import {
   InlineBlockContainer,
   InlineBlockEditButton,
   InlineBlockLabel,
   InlineBlockRemoveButton,
-} from '@payloadcms/richtext-lexical/client'
+} from '@nextbasecms/richtext-lexical/client'
 import React from 'react'
 
 export const BlockComponent: React.FC<LexicalInlineBlockServerProps> = () => {

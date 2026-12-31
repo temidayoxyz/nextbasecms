@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 // Resolve the skill source relative to this file so behavior is independent of cwd.
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const skillDir = path.resolve(__dirname, '../../packages/payload/skills/nextbase')
+const skillDir = path.resolve(__dirname, '../../packages/nextbase/skills/nextbase')
 const referenceDir = path.join(skillDir, 'reference')
 
 let cached: null | string = null

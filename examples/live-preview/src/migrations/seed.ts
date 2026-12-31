@@ -1,7 +1,7 @@
-import type { MigrateUpArgs } from '@payloadcms/db-mongodb'
+import type { MigrateUpArgs } from '@nextbasecms/db-mongodb'
 
-import type { Page } from '../payload-types'
-import { DefaultDocumentIDType } from 'payload'
+import type { Page } from '../nextbase-types'
+import { DefaultDocumentIDType } from 'nextbase'
 
 export const home = (id: DefaultDocumentIDType): Partial<Page> => ({
   slug: 'home',
@@ -10,7 +10,7 @@ export const home = (id: DefaultDocumentIDType): Partial<Page> => ({
       type: 'h1',
       children: [
         {
-          text: 'Payload Live Preview Example',
+          text: 'Nextbase Live Preview Example',
         },
       ],
     },
@@ -24,20 +24,20 @@ export const home = (id: DefaultDocumentIDType): Partial<Page> => ({
           newTab: true,
           url: 'https://nextjs.org',
         },
-        { text: " app made explicitly for Payload's " },
+        { text: " app made explicitly for Nextbase's " },
         {
           type: 'link',
           children: [{ text: 'Live Preview Example' }],
           linkType: 'custom',
           newTab: true,
-          url: 'https://github.com/payloadcms/payload/tree/master/examples/live-preview/payload',
+          url: 'https://example.invalid/nextbase/tree/master/examples/live-preview/nextbase',
         },
         { text: '. With ' },
         {
           type: 'link',
           children: [{ text: 'Live Preview' }],
           newTab: true,
-          url: 'https://payloadcms.com/docs/live-preview/overview',
+          url: '/docs/live-preview/overview',
         },
         {
           text: ' you can edit this page in the admin panel and see the changes reflected here in real time.',
@@ -85,23 +85,23 @@ export const examplePage: Partial<Page> = {
   title: 'Example Page',
 }
 
-export async function up({ payload }: MigrateUpArgs): Promise<void> {
-  await payload.create({
+export async function up({ nextbase }: MigrateUpArgs): Promise<void> {
+  await nextbase.create({
     collection: 'users',
     data: {
-      email: 'demo@payloadcms.com',
+      email: 'demo@nextbasecms.com',
       password: 'demo',
     },
     overrideAccess: true,
   })
 
-  const { id: examplePageID } = await payload.create({
+  const { id: examplePageID } = await nextbase.create({
     collection: 'pages',
     data: examplePage as any, // eslint-disable-line
     overrideAccess: true,
   })
 
-  const { id: ogHomePageID } = await payload.create({
+  const { id: ogHomePageID } = await nextbase.create({
     collection: 'pages',
     data: {
       title: 'Home',
@@ -110,14 +110,14 @@ export async function up({ payload }: MigrateUpArgs): Promise<void> {
     overrideAccess: true,
   })
 
-  const { id: homePageID } = await payload.update({
+  const { id: homePageID } = await nextbase.update({
     id: ogHomePageID,
     collection: 'pages',
     data: home(ogHomePageID),
     overrideAccess: true,
   })
 
-  await payload.updateGlobal({
+  await nextbase.updateGlobal({
     slug: 'main-menu',
     data: {
       navItems: [

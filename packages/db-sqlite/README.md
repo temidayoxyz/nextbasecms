@@ -2,20 +2,20 @@
 
 Official SQLite adapter for Nextbase CMS.
 
-- [Main Repository](https://github.com/payloadcms/payload)
+- [Main Repository](https://example.invalid/nextbase)
 - Nextbase CMS Docs
 
 ## Installation
 
 ```bash
-npm install @payloadcms/db-sqlite
+npm install @nextbasecms/db-sqlite
 ```
 
 ## Usage
 
 ```ts
-import { buildConfig } from 'payload/config'
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { buildConfig } from 'nextbase/config'
+import { sqliteAdapter } from '@nextbasecms/db-sqlite'
 
 export default buildConfig({
   db: sqliteAdapter({

@@ -1,8 +1,8 @@
-import type { Endpoint } from 'payload'
+import type { Endpoint } from 'nextbase'
 
 import { createServerEntry, getResponseHeaders } from '@tanstack/react-start/server'
 import assert from 'node:assert/strict'
-import { createPayloadRequest } from 'payload'
+import { createNextbaseRequest } from 'nextbase'
 
 import { tanstackServerAdapter } from '../../packages/tanstack-start/src/adapters/server.js'
 import { test } from '../__helpers/int/vitest.js'
@@ -19,8 +19,8 @@ const endpoint: Endpoint = {
 }
 
 test.suite('TanStack server adapter', { config: './config.ts' }, () => {
-  test('should preserve multiple cookies in one response', async ({ payload }) => {
-    const req = await createPayloadRequest({ payload })
+  test('should preserve multiple cookies in one response', async ({ nextbase }) => {
+    const req = await createNextbaseRequest({ nextbase })
     const serverEntry = createServerEntry({
       fetch: async () => {
         const response = await endpoint.handler(req)

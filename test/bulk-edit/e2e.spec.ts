@@ -1,13 +1,13 @@
 import type { BrowserContext, Locator, Page } from '@playwright/test'
-import type { RequiredDataFromCollectionSlug } from 'payload'
+import type { RequiredDataFromCollectionSlug } from 'nextbase'
 
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config, Post } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config, Post } from './nextbase-types.js'
 
 import { addArrayRow } from '../__helpers/e2e/fields/array/index.js'
 import { addListFilter } from '../__helpers/e2e/filters/index.js'
@@ -21,7 +21,7 @@ import { getSelectMenu, selectInput } from '../__helpers/e2e/selectInput.js'
 import { toggleBlockOrArrayRow } from '../__helpers/e2e/toggleCollapsible.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { postsSlug, restrictedTabsSlug, tabsSlug } from './shared.js'
@@ -30,7 +30,7 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 let context: BrowserContext
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 
 test.describe('Bulk Edit', () => {
@@ -41,7 +41,7 @@ test.describe('Bulk Edit', () => {
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
     postsUrl = new AdminUrlUtil(serverURL, postsSlug)
     tabsUrl = new AdminUrlUtil(serverURL, tabsSlug)
     restrictedTabsUrl = new AdminUrlUtil(serverURL, restrictedTabsSlug)
@@ -116,7 +116,7 @@ test.describe('Bulk Edit', () => {
     await expect(confirmation).toHaveAccessibleDescription('You are about to delete 2 Posts')
     await confirmation.locator('[data-dialog-action="confirm"]').click()
 
-    await expect(page.locator('.payload-toast-container .toast-success')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toContainText(
       'Deleted 2 Posts successfully.',
     )
 
@@ -148,7 +148,7 @@ test.describe('Bulk Edit', () => {
     await page.locator('.list-selection__button[aria-label="Publish"]').click()
     await page.locator('#publish-posts [data-dialog-action="confirm"]').click()
 
-    await expect(page.locator('.payload-toast-container .toast-success')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toContainText(
       'Updated 2 Posts successfully.',
     )
 
@@ -223,7 +223,7 @@ test.describe('Bulk Edit', () => {
     await field.fill(updatedPostTitle)
     await modal.locator('.form-submit button[type="submit"].edit-many__publish').click()
 
-    await expect(page.locator('.payload-toast-container .toast-success')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toContainText(
       'Updated 3 Posts successfully.',
     )
 
@@ -270,7 +270,7 @@ test.describe('Bulk Edit', () => {
     // Bulk edit the selected rows to `published` status
     await modal.locator('.form-submit .edit-many__publish').click()
 
-    await expect(page.locator('.payload-toast-container .toast-success')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toContainText(
       'Updated 2 Posts successfully.',
     )
 
@@ -314,7 +314,7 @@ test.describe('Bulk Edit', () => {
     // Bulk edit the selected rows to `draft` status
     await modal.locator('.form-submit .edit-many__draft').click()
 
-    await expect(page.locator('.payload-toast-container .toast-success')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toContainText(
       'Updated 2 Posts successfully.',
     )
 
@@ -340,7 +340,7 @@ test.describe('Bulk Edit', () => {
     await page.locator('.list-selection__button[aria-label="Delete"]').click()
     await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
 
-    await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
       'Deleted 3 Posts successfully.',
     )
 
@@ -370,7 +370,7 @@ test.describe('Bulk Edit', () => {
     await page.locator('.list-selection__button[aria-label="Delete"]').click()
     await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
 
-    await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
       'Deleted 6 Posts successfully.',
     )
 
@@ -407,7 +407,7 @@ test.describe('Bulk Edit', () => {
     await field.fill(updatedTitle)
 
     await page.locator('.form-submit button[type="submit"].edit-many__publish').click()
-    await expect(page.locator('.payload-toast-container .toast-success')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toContainText(
       'Updated 6 Posts successfully.',
     )
 
@@ -461,11 +461,11 @@ test.describe('Bulk Edit', () => {
     await field.fill(updatedPostTitle)
     await modal.locator('.form-submit button[type="submit"].edit-many__publish').click()
 
-    await expect(page.locator('.payload-toast-container .toast-success')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toContainText(
       'Updated 1 Post successfully.',
     )
 
-    const updatedPost = await payload.find({
+    const updatedPost = await nextbase.find({
       collection: postsSlug,
       depth: 0,
       limit: 1,
@@ -502,11 +502,11 @@ test.describe('Bulk Edit', () => {
     await field.fill('New Group Title')
     await modal.locator('.form-submit button[type="submit"].edit-many__publish').click()
 
-    await expect(page.locator('.payload-toast-container .toast-success')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toContainText(
       'Updated 1 Post successfully.',
     )
 
-    const updatedPost = await payload
+    const updatedPost = await nextbase
       .find({
         collection: 'posts',
         limit: 1,
@@ -590,7 +590,7 @@ test.describe('Bulk Edit', () => {
     await page.locator('.list-selection__button[aria-label="Publish"]').click()
     await page.locator('#publish-posts [data-dialog-action="confirm"]').click()
 
-    await expect(page.locator('.payload-toast-container .toast-success')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toContainText(
       `Updated ${postCount} Posts successfully.`,
     )
 
@@ -621,7 +621,7 @@ test.describe('Bulk Edit', () => {
     await page.locator('.list-selection__button[aria-label="Unpublish"]').click()
     await page.locator('#unpublish-posts [data-dialog-action="confirm"]').click()
 
-    await expect(page.locator('.payload-toast-container .toast-success')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toContainText(
       `Updated ${postCount} Posts successfully.`,
     )
 
@@ -670,7 +670,7 @@ test.describe('Bulk Edit', () => {
 
     await editDrawer.locator('button[type="submit"]:has-text("Publish changes")').click()
 
-    await expect(page.locator('.payload-toast-container .toast-success')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toContainText(
       `Updated ${postCount} Posts successfully.`,
     )
 
@@ -684,7 +684,7 @@ test.describe('Bulk Edit', () => {
   })
 
   test('should not delete nested un-named tab array data', async () => {
-    const originalDoc = await payload.create({
+    const originalDoc = await nextbase.create({
       collection: tabsSlug,
       data: {
         tabTab: {
@@ -733,7 +733,7 @@ test.describe('Bulk Edit', () => {
 
     await expect(bulkEditForm).toBeHidden()
 
-    const updatedDocQuery = await payload.find({
+    const updatedDocQuery = await nextbase.find({
       collection: tabsSlug,
       overrideAccess: true,
       where: {
@@ -752,7 +752,7 @@ test.describe('Bulk Edit', () => {
   })
 
   test('should bulk edit a field inside a named tab', async () => {
-    const originalDoc = await payload.create({
+    const originalDoc = await nextbase.create({
       collection: tabsSlug,
       data: {
         tabTab: {
@@ -795,7 +795,7 @@ test.describe('Bulk Edit', () => {
 
     await expect(bulkEditForm).toBeHidden()
 
-    const updatedDocQuery = await payload.find({
+    const updatedDocQuery = await nextbase.find({
       collection: tabsSlug,
       overrideAccess: true,
       where: {
@@ -810,11 +810,11 @@ test.describe('Bulk Edit', () => {
       .poll(() => updatedDoc?.tabTab?.tabText, { timeout: POLL_TOPASS_TIMEOUT })
       .toEqual('updated value')
 
-    await payload.delete({ id: originalDoc.id, collection: tabsSlug, overrideAccess: true })
+    await nextbase.delete({ id: originalDoc.id, collection: tabsSlug, overrideAccess: true })
   })
 
   test('should include named-tab fields in bulk edit when a collection has a restricted field', async () => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: restrictedTabsSlug,
       data: { title: 'Restricted Tabs Doc' },
       overrideAccess: true,
@@ -852,11 +852,11 @@ test.describe('Bulk Edit', () => {
       selectMenu.locator('.rs__option', { hasText: exactText('Named Tab No Update') }),
     ).toBeHidden()
 
-    await payload.delete({ id: doc.id, collection: restrictedTabsSlug, overrideAccess: true })
+    await nextbase.delete({ id: doc.id, collection: restrictedTabsSlug, overrideAccess: true })
   })
 
   test('should show clean labels for fields inside label-false groups and rows', async () => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: tabsSlug,
       data: { title: 'Label Test Doc' },
       overrideAccess: true,
@@ -890,11 +890,11 @@ test.describe('Bulk Edit', () => {
     })
     await expect(option).toBeVisible()
 
-    await payload.delete({ id: doc.id, collection: tabsSlug, overrideAccess: true })
+    await nextbase.delete({ id: doc.id, collection: tabsSlug, overrideAccess: true })
   })
 
   test('should fall back to the field name for fields with label: false', async () => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: tabsSlug,
       data: { title: 'No Label Doc' },
       overrideAccess: true,
@@ -931,7 +931,7 @@ test.describe('Bulk Edit', () => {
     const optionTexts = await menu.locator('.rs__option').allInnerTexts()
     expect(optionTexts.every((text) => text.trim().length > 0)).toBe(true)
 
-    await payload.delete({ id: doc.id, collection: tabsSlug, overrideAccess: true })
+    await nextbase.delete({ id: doc.id, collection: tabsSlug, overrideAccess: true })
   })
 
   test('should preserve beforeInput components when selecting multiple fields', async () => {
@@ -1075,7 +1075,7 @@ async function selectAllAndEditMany(page: Page): Promise<{ modal: Locator }> {
 }
 
 async function deleteAllPosts() {
-  await payload.delete({
+  await nextbase.delete({
     collection: postsSlug,
     overrideAccess: true,
     where: { id: { exists: true } },
@@ -1086,7 +1086,7 @@ async function createPost(
   dataOverrides?: RequiredDataFromCollectionSlug<'posts'>,
   overrides?: Record<string, unknown>,
 ): Promise<Post> {
-  return payload.create({
+  return nextbase.create({
     collection: postsSlug,
     overrideAccess: true,
     ...(overrides || {}),

@@ -474,7 +474,7 @@ export const skTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Vložte nižšie',
     pasteField: 'Prilepiť pole',
     pasteRow: 'Prilepiť riadok',
-    payloadSettings: 'Nastavenia dátového záznamu',
+    nextbaseSettings: 'Nastavenia dátového záznamu',
     permanentlyDelete: 'Trvalo odstrániť',
     permanentlyDeletedCountSuccessfully: 'Úspešne ste natrvalo odstránili {{count}} {{label}}.',
     perPage: 'Na stránku: {{limit}}',

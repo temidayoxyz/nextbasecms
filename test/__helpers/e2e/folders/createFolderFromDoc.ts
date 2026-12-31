@@ -16,7 +16,7 @@ export async function createFolderFromDoc({
   const addFolderButton = page.locator('.create-new-doc-in-folder__button', {
     hasText: 'Create folder',
   })
-  const drawer = page.locator('dialog .collection-edit--payload-folders')
+  const drawer = page.locator('dialog .collection-edit--nextbase-folders')
 
   await expect(async () => {
     if (await drawer.isHidden()) {

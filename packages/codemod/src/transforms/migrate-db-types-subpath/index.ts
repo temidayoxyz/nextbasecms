@@ -1,11 +1,11 @@
 import type { Transform } from '../../types.js'
 
 const SUBPATH_TO_MAIN: Record<string, string> = {
-  '@payloadcms/db-d1-sqlite/types': '@payloadcms/db-d1-sqlite',
-  '@payloadcms/db-postgres/types': '@payloadcms/db-postgres',
-  '@payloadcms/db-sqlite/types': '@payloadcms/db-sqlite',
-  '@payloadcms/db-vercel-postgres/types': '@payloadcms/db-vercel-postgres',
-  '@payloadcms/drizzle/types': '@payloadcms/drizzle',
+  '@nextbasecms/db-d1-sqlite/types': '@nextbasecms/db-d1-sqlite',
+  '@nextbasecms/db-postgres/types': '@nextbasecms/db-postgres',
+  '@nextbasecms/db-sqlite/types': '@nextbasecms/db-sqlite',
+  '@nextbasecms/db-vercel-postgres/types': '@nextbasecms/db-vercel-postgres',
+  '@nextbasecms/drizzle/types': '@nextbasecms/drizzle',
 }
 
 export const migrateDbTypesSubpath: Transform = {
@@ -36,7 +36,7 @@ export const migrateDbTypesSubpath: Transform = {
         }
       }
 
-      // Handle `declare module '@payloadcms/.../types' { }` augmentations.
+      // Handle `declare module '@nextbasecms/.../types' { }` augmentations.
       // getName() on an ambient module declaration includes the surrounding quotes.
       for (const moduleDecl of file.getModules()) {
         const rawName = moduleDecl.getName()
@@ -56,5 +56,5 @@ export const migrateDbTypesSubpath: Transform = {
     return { filesChanged: [...filesChanged] }
   },
   description:
-    'Rewrites imports from the removed `/types` subpath exports of `@payloadcms/drizzle` and database adapter packages to their main entry point. Also handles re-export declarations and `declare module` augmentations for the same paths.',
+    'Rewrites imports from the removed `/types` subpath exports of `@nextbasecms/drizzle` and database adapter packages to their main entry point. Also handles re-export declarations and `declare module` augmentations for the same paths.',
 }

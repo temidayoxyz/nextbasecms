@@ -1,8 +1,8 @@
 'use client'
-import type { OptionLabel } from 'payload'
+import type { OptionLabel } from 'nextbase'
 import type { MultiValueGenericProps, MultiValueProps } from 'react-select'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { use } from 'react'
 import { components as SelectComponents } from 'react-select'
 

@@ -1,7 +1,7 @@
 'use client'
-import type { GroupFieldDiffClientProps } from 'payload'
+import type { GroupFieldDiffClientProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 
 import './index.css'
 

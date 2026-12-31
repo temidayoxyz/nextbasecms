@@ -1,8 +1,8 @@
 'use client'
 
-import type { DefaultCellComponentProps, TypedCollection } from 'payload'
+import type { DefaultCellComponentProps, TypedCollection } from 'nextbase'
 
-import { useTranslation } from '@payloadcms/ui'
+import { useTranslation } from '@nextbasecms/ui'
 
 import type { CurrenciesConfig, Currency } from '../../types/index.js'
 

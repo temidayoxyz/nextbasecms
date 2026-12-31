@@ -8,20 +8,20 @@ import type {
   ListViewGroup,
   ListViewServerPropsOnly,
   PaginatedDocs,
-  PayloadComponent,
-} from 'payload'
+  NextbaseComponent,
+} from 'nextbase'
 
-import { docAccessOperation } from 'payload'
+import { docAccessOperation } from 'nextbase'
 import {
   appendDateTimezoneSelectFields,
   combineWhereConstraints,
   isNumber,
   mergeListSearchAndWhere,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import React, { Fragment } from 'react'
 
 import { RenderServerComponent } from '../../elements/RenderServerComponent/index.js'
-/* eslint-disable payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
+/* eslint-disable nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
 import {
   DefaultListView,
   HierarchyListView,
@@ -30,7 +30,7 @@ import {
   HydratePreferences,
   ListQueryProvider,
 } from '../../exports/client/index.js'
-/* eslint-enable payload/no-imports-from-exports-dir */
+/* eslint-enable nextbase/no-imports-from-exports-dir */
 import { getColumns } from '../../utilities/getColumns.js'
 import { getDocumentThumbnailPopulate } from '../../utilities/getDocumentThumbnailPopulate.js'
 import { getDocumentThumbnailSelect } from '../../utilities/getDocumentThumbnailSelect.js'
@@ -55,7 +55,7 @@ export type RenderListViewArgs = {
    * the collection's configured list view component (if any).
    */
   ComponentOverride?:
-    | PayloadComponent
+    | NextbaseComponent
     | React.ComponentType<ListViewClientProps | (ListViewClientProps & ListViewServerPropsOnly)>
   customCellProps?: Record<string, any>
   disableBulkDelete?: boolean
@@ -102,7 +102,7 @@ export const renderListView = async (
   } = args
 
   const { collectionConfig, permissions, req } = initPageResult
-  const { i18n, payload, user } = req
+  const { i18n, nextbase, user } = req
 
   const {
     baseFilter: baseFilterConstraint,
@@ -194,7 +194,7 @@ export const renderListView = async (
       ? collectionConfig.admin.useAsThumbnail
       : undefined
   const thumbnailPopulate = thumbnailFieldName
-    ? getDocumentThumbnailPopulate({ collectionConfig, collections: payload.config.collections })
+    ? getDocumentThumbnailPopulate({ collectionConfig, collections: nextbase.config.collections })
     : undefined
 
   if (thumbnailFieldName) {
@@ -232,7 +232,7 @@ export const renderListView = async (
       hierarchyParentId = null
     } else if (typeof parentParam === 'string') {
       hierarchyParentId =
-        payload.db.defaultIDType === 'number' && isNumber(parentParam)
+        nextbase.db.defaultIDType === 'number' && isNumber(parentParam)
           ? Number(parentParam)
           : parentParam
     }
@@ -242,7 +242,7 @@ export const renderListView = async (
 
   if (isHierarchyCollection && hierarchyParentId !== null) {
     try {
-      const currentHierarchyDoc = await payload.findByID({
+      const currentHierarchyDoc = await nextbase.findByID({
         id: hierarchyParentId,
         collection: collectionSlug,
         depth: 0,
@@ -268,7 +268,7 @@ export const renderListView = async (
         }
       }
     } catch (err) {
-      payload.logger.warn({ err, msg: `Could not resolve hierarchy item: ${hierarchyParentId}` })
+      nextbase.logger.warn({ err, msg: `Could not resolve hierarchy item: ${hierarchyParentId}` })
     }
   }
 
@@ -309,7 +309,7 @@ export const renderListView = async (
         req,
       })
     } else {
-      data = await req.payload.find({
+      data = await req.nextbase.find({
         collection: collectionSlug,
         depth: thumbnailFieldName ? 1 : 0,
         draft: true,
@@ -349,7 +349,7 @@ export const renderListView = async (
             : undefined,
         i18n: req.i18n,
         orderableFieldName: collectionConfig.orderable === true ? '_order' : undefined,
-        payload: req.payload,
+        nextbase: req.nextbase,
         query,
         req,
         useAsTitle: collectionConfig.admin.useAsTitle,
@@ -359,7 +359,7 @@ export const renderListView = async (
   } catch (err) {
     if (err.name !== 'QueryError') {
       // QueryErrors are expected when a user filters by a field they do not have access to
-      req.payload.logger.error({
+      req.nextbase.logger.error({
         err,
         msg: `There was an error fetching the list view data for collection ${collectionSlug}`,
       })
@@ -391,7 +391,7 @@ export const renderListView = async (
     data = hierarchyData.childrenData
   }
 
-  const renderedFilters = renderFilters(collectionConfig.fields, req.payload.importMap)
+  const renderedFilters = renderFilters(collectionConfig.fields, req.nextbase.importMap)
 
   const resolvedFilterOptions = await resolveAllFilterOptions({
     fields: collectionConfig.fields,
@@ -447,7 +447,7 @@ export const renderListView = async (
     } satisfies ListViewClientProps,
     Component: ComponentOverride ?? collectionConfig?.admin?.components?.views?.list?.Component,
     Fallback: viewType === 'hierarchy' ? HierarchyListView : DefaultListView,
-    importMap: payload.importMap,
+    importMap: nextbase.importMap,
     key: `list-view-${collectionSlug}-${viewType}`,
     serverProps,
   })

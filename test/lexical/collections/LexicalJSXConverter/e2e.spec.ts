@@ -6,7 +6,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
 import { lexicalJSXConverterSlug } from '../../slugs.js'
@@ -23,7 +23,7 @@ const { beforeAll, beforeEach, describe } = test
 // it runs multiple times in parallel, for each single test, which causes the tests to fail occasionally in CI.
 // test.describe.configure({ mode: 'parallel' })
 
-const { serverURL } = await initPayloadE2ENoConfig({
+const { serverURL } = await initNextbaseE2ENoConfig({
   dirname,
 })
 
@@ -42,7 +42,7 @@ describe('Lexical JSX Converter', () => {
     await lexical.editor.first().focus()
   })
 
-  // See rationale in https://github.com/payloadcms/payload/issues/13130#issuecomment-3058348085
+  // See rationale in https://example.invalid/nextbase/issues/13130#issuecomment-3058348085
   test('indents should be 40px in the editor and in the jsx converter', async ({ page }) => {
     const lexical = new LexicalHelpers(page)
     // 40px
@@ -87,7 +87,7 @@ describe('Lexical JSX Converter', () => {
 
     // HTML in JSX converter should contain as few inline styles as possible
     await expect(async () => {
-      const innerHTML = await page.locator('.payload-richtext').innerHTML()
+      const innerHTML = await page.locator('.nextbase-richtext').innerHTML()
       const normalized = normalizeCheckboxUUIDs(innerHTML)
       expect(normalized).toBe(
         `<ol class="list-number"><li class="" value="1">HelloA0</li></ol><p style="padding-inline-start: 40px;">HelloA1</p><ul class="list-bullet"><li class="" value="1">HelloA2</li></ul><h1 style="padding-inline-start: 40px;">HelloA3</h1><ol class="list-number"><li class="" value="1">HelloA4</li><li class="nestedListItem" value="2" style="list-style-type: none;"><ol class="list-number"><li class="" value="1">HelloB0</li></ol></li></ol><p style="padding-inline-start: 80px;">HelloB1</p><ul class="list-bullet"><li class="nestedListItem" value="1" style="list-style-type: none;"><ul class="list-bullet"><li class="" value="1">HelloB2</li></ul></li></ul><h1 style="padding-inline-start: 80px;">HelloB3</h1><ul class="list-check"><li aria-checked="false" class="list-item-checkbox list-item-checkbox-unchecked nestedListItem" role="checkbox" tabindex="-1" value="1" style="list-style-type: none;"><ul class="list-check"><li aria-checked="false" class="list-item-checkbox list-item-checkbox-unchecked" role="checkbox" tabindex="-1" value="1" style="list-style-type: none;"><input id="DETERMINISTIC_UUID" readonly="" type="checkbox"><label for="DETERMINISTIC_UUID">HelloB4</label><br></li></ul></li></ul>`,

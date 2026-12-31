@@ -1,7 +1,7 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
-import type { Product } from '@/payload-types'
+import type { Product } from '@/nextbase-types'
 
 import { createUrl } from '@/utilities/createUrl'
 import clsx from 'clsx'

@@ -12,7 +12,7 @@ export default buildConfigWithDefaults({
   config: {
     collections: [Posts, LocalizedPosts, ArrayFilteredPosts],
     localization: { defaultLocale: 'en', locales: ['en', 'de'] },
-    typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+    typescript: { outputFile: path.resolve(dirname, 'nextbase-types.ts') },
   },
   disableMCP: true,
   suite: 'compound-index-require-exists',

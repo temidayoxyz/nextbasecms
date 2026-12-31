@@ -1,6 +1,6 @@
 import { onboarding } from '@/components/GettingStarted/i18n'
 import { siteName } from '@/utilities/siteName'
-import type { RequiredDataFromCollectionSlug } from 'payload'
+import type { RequiredDataFromCollectionSlug } from 'nextbase'
 
 // Used for pre-seeded content so that the homepage is not empty
 export const homeStatic: RequiredDataFromCollectionSlug<'pages'> = {

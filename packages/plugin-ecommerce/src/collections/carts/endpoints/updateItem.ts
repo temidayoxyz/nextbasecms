@@ -1,6 +1,6 @@
-import type { CollectionSlug, Endpoint } from 'payload'
+import type { CollectionSlug, Endpoint } from 'nextbase'
 
-import { addDataAndFileToRequest } from 'payload'
+import { addDataAndFileToRequest } from 'nextbase'
 
 import type { FieldWithOperator } from '../operations/types.js'
 
@@ -89,7 +89,7 @@ export const updateItemEndpoint = ({ cartsSlug }: Args): Endpoint => ({
       cartID,
       cartsSlug,
       itemID: data.itemID,
-      payload: req.payload,
+      nextbase: req.nextbase,
       quantity: data.quantity,
       removeOnZero: data.removeOnZero,
       req,

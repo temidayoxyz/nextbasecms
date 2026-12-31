@@ -9,15 +9,15 @@ import type {
   ImportMap,
   ListQuery,
   PaginatedDocs,
-  Payload,
-  PayloadRequest,
+  Nextbase,
+  NextbaseRequest,
   SanitizedCollectionConfig,
   SanitizedFieldsPermissions,
   ViewTypes,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation, type I18nClient } from '@payloadcms/translations'
-import { fieldAffectsData, fieldIsHiddenOrDisabled } from 'payload/shared'
+import { getTranslation, type I18nClient } from '@nextbasecms/translations'
+import { fieldAffectsData, fieldIsHiddenOrDisabled } from 'nextbase/shared'
 import React from 'react'
 
 import type { BuildColumnStateArgs } from '../providers/TableColumns/buildColumnState/index.js'
@@ -39,7 +39,7 @@ import {
   SortHeader,
   SortRow,
   Table,
-  // eslint-disable-next-line payload/no-imports-from-exports-dir -- these MUST reference the exports dir: https://github.com/payloadcms/payload/issues/12002#issuecomment-2791493587
+  // eslint-disable-next-line nextbase/no-imports-from-exports-dir -- these MUST reference the exports dir: https://example.invalid/nextbase/issues/12002#issuecomment-2791493587
 } from '../exports/client/index.js'
 import { filterFieldsWithPermissions } from '../providers/TableColumns/buildColumnState/filterFieldsWithPermissions.js'
 import { buildColumnState } from '../providers/TableColumns/buildColumnState/index.js'
@@ -86,7 +86,7 @@ export const renderTable = ({
   i18n,
   key = 'table',
   orderableFieldName,
-  payload,
+  nextbase,
   query,
   renderRowTypes,
   req,
@@ -112,10 +112,10 @@ export const renderTable = ({
   i18n: I18nClient
   key?: string
   orderableFieldName: string
-  payload: Payload
+  nextbase: Nextbase
   query?: ListQuery
   renderRowTypes?: boolean
-  req?: PayloadRequest
+  req?: NextbaseRequest
   /** Show heading without requiring full groupBy context */
   showHeading?: boolean
   tableAppearance?: 'condensed' | 'default'
@@ -134,7 +134,7 @@ export const renderTable = ({
 
   const isGroupingBy = Boolean(query?.groupBy)
   const tableId = [
-    'payload-table',
+    'nextbase-table',
     clientCollectionConfig?.slug || 'results',
     isGroupingBy ? encodeURIComponent(String(groupByValue ?? key)) : undefined,
   ]
@@ -163,7 +163,7 @@ export const renderTable = ({
         clientFields.push(field)
       }
 
-      const serverCollectionConfig = payload.collections[collection].config
+      const serverCollectionConfig = nextbase.collections[collection].config
 
       for (const field of filterFieldsWithPermissions<Field>({
         fieldPermissions,
@@ -189,7 +189,7 @@ export const renderTable = ({
     | 'fieldPermissions'
     | 'hierarchyParentFieldName'
     | 'i18n'
-    | 'payload'
+    | 'nextbase'
     | 'req'
     | 'serverFields'
     | 'useAsTitle'
@@ -203,7 +203,7 @@ export const renderTable = ({
     i18n,
     // sortColumnProps,
     customCellProps,
-    payload,
+    nextbase,
     req,
     serverFields,
     useAsTitle,
@@ -243,7 +243,7 @@ export const renderTable = ({
         <Pill key={i} size="small">
           {getTranslation(
             collections
-              ? payload.collections[doc.relationTo].config.labels.singular
+              ? nextbase.collections[doc.relationTo].config.labels.singular
               : clientCollectionConfig.labels.singular,
             i18n,
           )}

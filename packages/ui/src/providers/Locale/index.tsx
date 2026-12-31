@@ -1,6 +1,6 @@
 'use client'
 
-import type { Locale } from 'payload'
+import type { Locale } from 'nextbase'
 
 import React, { createContext, use, useCallback, useEffect, useRef, useState } from 'react'
 

@@ -1,1 +1,1 @@
-export { payloadApiHandlers } from '../routes/rest/index.js'
+export { nextbaseApiHandlers } from '../routes/rest/index.js'

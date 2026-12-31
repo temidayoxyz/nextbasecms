@@ -76,9 +76,9 @@ export default buildConfigWithDefaults({
       useTempFiles: true,
     },
   },
-  seed: async (payload) => {
+  seed: async (nextbase) => {
     if (process.env.NODE_ENV !== 'test') {
-      await payload.create({
+      await nextbase.create({
         collection: 'users',
         data: {
           email: devUser.email,
@@ -88,7 +88,7 @@ export default buildConfigWithDefaults({
       })
     }
 
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: validationGlobalSlug,
       data: {
         location: [-0.12, 51.5],
@@ -101,7 +101,7 @@ export default buildConfigWithDefaults({
       locale: 'en',
       overrideAccess: true,
     })
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: validationDraftSourceGlobalSlug,
       data: {
         _status: 'draft',
@@ -112,7 +112,7 @@ export default buildConfigWithDefaults({
       locale: 'en',
       overrideAccess: true,
     })
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: validationAccessSourceGlobalSlug,
       data: {
         scope: 'stored-private',

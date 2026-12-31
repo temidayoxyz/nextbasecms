@@ -1,9 +1,9 @@
 /**
- * Warns about Lexical markdown imports and calls that conflict with Payload's editor.
+ * Warns about Lexical markdown imports and calls that conflict with Nextbase's editor.
  *
- * Payload ships its own code block and link features (with dedicated node types) and a
+ * Nextbase ships its own code block and link features (with dedicated node types) and a
  * config-aware heading transformer, so Lexical's `CODE` / `LINK` / `HEADING` transformers
- * and the default transformer groups (which bundle them) do not match a Payload editor.
+ * and the default transformer groups (which bundle them) do not match a Nextbase editor.
  * Lexical's `HEADING` in particular matches every level (h1-h6), ignoring the levels
  * enabled in config. Build the transformer list from enabled features instead, or use the
  * `convertMarkdownToLexical` / `convertLexicalToMarkdown` converters.
@@ -36,13 +36,13 @@ const DEFAULT_TRANSFORMER_FUNCTIONS = new Map([
 ])
 
 /**
- * Matches `@lexical/markdown`, Payload's public passthrough export, and the relative
+ * Matches `@lexical/markdown`, Nextbase's public passthrough export, and the relative
  * proxy module inside the monorepo.
  */
 function isLexicalMarkdownSource(source) {
   return (
     source === '@lexical/markdown' ||
-    source === '@payloadcms/richtext-lexical/lexical/markdown' ||
+    source === '@nextbasecms/richtext-lexical/lexical/markdown' ||
     /lexical-proxy\/@lexical-markdown(\.js)?$/.test(source)
   )
 }
@@ -62,19 +62,19 @@ export const rule = {
     type: 'suggestion',
     docs: {
       description:
-        'Disallow Lexical markdown transformers and default-transformer calls that conflict with Payload features',
+        'Disallow Lexical markdown transformers and default-transformer calls that conflict with Nextbase features',
       category: 'Best Practices',
       recommended: true,
     },
     messages: {
       replacedTransformer:
-        "Avoid importing '{{name}}' from '{{source}}'. Payload ships its own {{feature}} feature with a dedicated node type, so Lexical's built-in transformer does not match a Payload editor. Use the transformer from Payload's feature instead.",
+        "Avoid importing '{{name}}' from '{{source}}'. Nextbase ships its own {{feature}} feature with a dedicated node type, so Lexical's built-in transformer does not match a Nextbase editor. Use the transformer from Nextbase's feature instead.",
       headingTransformer:
-        "Avoid importing 'HEADING' from '{{source}}'. Lexical's HEADING transformer matches every level (h1-h6), so it ignores the heading levels enabled in a Payload editor's config. Use the heading feature's PAYLOAD_HEADING transformer instead.",
+        "Avoid importing 'HEADING' from '{{source}}'. Lexical's HEADING transformer matches every level (h1-h6), so it ignores the heading levels enabled in a Nextbase editor's config. Use the heading feature's NEXTBASE_HEADING transformer instead.",
       transformerGroup:
-        "Avoid importing '{{name}}' from '{{source}}'. These default groups bundle Lexical's CODE, LINK and heading transformers, which conflict with Payload's features. Build the transformer list from enabled features, or use convertMarkdownToLexical / convertLexicalToMarkdown.",
+        "Avoid importing '{{name}}' from '{{source}}'. These default groups bundle Lexical's CODE, LINK and heading transformers, which conflict with Nextbase's features. Build the transformer list from enabled features, or use convertMarkdownToLexical / convertLexicalToMarkdown.",
       defaultTransformerCall:
-        "'{{name}}' falls back to Lexical's default TRANSFORMERS when called without a transformer list, and those bundle the CODE, LINK and heading transformers that conflict with Payload. Pass a transformer list built from enabled features, or use convertMarkdownToLexical / convertLexicalToMarkdown.",
+        "'{{name}}' falls back to Lexical's default TRANSFORMERS when called without a transformer list, and those bundle the CODE, LINK and heading transformers that conflict with Nextbase. Pass a transformer list built from enabled features, or use convertMarkdownToLexical / convertLexicalToMarkdown.",
     },
     schema: [],
   },

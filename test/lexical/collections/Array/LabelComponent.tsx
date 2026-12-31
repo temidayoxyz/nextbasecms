@@ -1,11 +1,11 @@
 'use client'
 
-import type { PayloadClientReactComponent, RowLabelComponent } from 'payload'
+import type { NextbaseClientReactComponent, RowLabelComponent } from 'nextbase'
 
-import { useRowLabel } from '@payloadcms/ui'
+import { useRowLabel } from '@nextbasecms/ui'
 import React from 'react'
 
-export const ArrayRowLabel: PayloadClientReactComponent<RowLabelComponent> = () => {
+export const ArrayRowLabel: NextbaseClientReactComponent<RowLabelComponent> = () => {
   const { data } = useRowLabel<{ title: string }>()
   return (
     <div id="custom-array-row-label" style={{ color: 'coral', textTransform: 'uppercase' }}>

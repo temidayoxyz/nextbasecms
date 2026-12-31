@@ -44,7 +44,7 @@ describe('remove-seo-generate-url', () => {
   })
 
   it('notes options passed through a spread', async () => {
-    const result = await apply(`import { seoPlugin } from '@payloadcms/plugin-seo'
+    const result = await apply(`import { seoPlugin } from '@nextbasecms/plugin-seo'
 
 const options = { generateURL: () => '/' }
 
@@ -56,15 +56,15 @@ export const seo = seoPlugin({ ...options })
   })
 
   it('moves the TODO comment to its own line when the options fit on one line', async () => {
-    const result = await apply(`import { seoPlugin } from '@payloadcms/plugin-seo'
+    const result = await apply(`import { seoPlugin } from '@nextbasecms/plugin-seo'
 
 export const plugins = [seoPlugin({ generateURL: () => '/' })]
 `)
 
-    expect(result.output).toBe(`import { seoPlugin } from '@payloadcms/plugin-seo'
+    expect(result.output).toBe(`import { seoPlugin } from '@nextbasecms/plugin-seo'
 
 export const plugins = [seoPlugin({
-  // TODO: seoPlugin no longer accepts generateURL. Add generateFrontendURL to your collections and globals instead: https://payloadcms.com/docs/configuration/collections#frontend-url
+  // TODO: seoPlugin no longer accepts generateURL. Add generateFrontendURL to your collections and globals instead: /docs/configuration/collections#frontend-url
 })]
 `)
   })

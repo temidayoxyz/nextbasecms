@@ -1,9 +1,9 @@
 'use client'
 
-import type { PublishButtonClientProps } from 'payload'
+import type { PublishButtonClientProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { formatAdminURL, hasAutosaveEnabled, hasLocalizeStatusEnabled } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatAdminURL, hasAutosaveEnabled, hasLocalizeStatusEnabled } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useCallback, useState } from 'react'
 import { toast } from 'sonner'

@@ -3,10 +3,10 @@
 import * as qs from 'qs-esm'
 import React, { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 
-import type { Post } from '../../../../../../payload-types.js'
+import type { Post } from '../../../../../../nextbase-types.js'
 import type { ArchiveBlockProps } from '../../../_blocks/ArchiveBlock/types.js'
 
-import { PAYLOAD_SERVER_URL } from '../../../_api/serverURL.js'
+import { NEXTBASE_SERVER_URL } from '../../../_api/serverURL.js'
 import { Card } from '../../Card/index.js'
 import { Gutter } from '../../Gutter/index.js'
 import { PageRange } from '../../PageRange/index.js'
@@ -112,7 +112,7 @@ export const CollectionArchiveByCollection: React.FC<Props> = (props) => {
 
     const makeRequest = async () => {
       try {
-        const req = await fetch(`${PAYLOAD_SERVER_URL}/api/${relationTo}?${searchQuery}`)
+        const req = await fetch(`${NEXTBASE_SERVER_URL}/api/${relationTo}?${searchQuery}`)
         const json = await req.json()
         clearTimeout(timer)
         hasHydrated.current = true

@@ -6,7 +6,7 @@
     "noEmit": true,
     "rootDir": "..",
     "paths": {
-      "@payload-config": ["../test/_community/config.ts"]
+      "@nextbase-config": ["../test/_community/config.ts"]
     }
   },
   "include": [

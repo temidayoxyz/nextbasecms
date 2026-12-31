@@ -1,8 +1,8 @@
 import type { GraphQLType } from 'graphql'
-import type { FieldAffectingData } from 'payload'
+import type { FieldAffectingData } from 'nextbase'
 
 import { GraphQLNonNull } from 'graphql'
-import { fieldIsVirtual } from 'payload/shared'
+import { fieldIsVirtual } from 'nextbase/shared'
 
 export const withNullableType = ({
   type,

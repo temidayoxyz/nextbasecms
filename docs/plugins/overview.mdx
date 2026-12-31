@@ -6,14 +6,14 @@ desc: Plugins provide a great way to modularize Nextbase CMS functionalities int
 keywords: plugins, config, configuration, extensions, custom, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-Nextbase CMS Plugins take full advantage of the modularity of the [Nextbase CMS Config](../configuration/overview), allowing developers to easily inject custom—sometimes complex—functionality into Nextbase CMS apps from a very small touch-point. This is especially useful for sharing your work across multiple projects or with the greater Payload community.
+Nextbase CMS Plugins take full advantage of the modularity of the [Nextbase CMS Config](../configuration/overview), allowing developers to easily inject custom—sometimes complex—functionality into Nextbase CMS apps from a very small touch-point. This is especially useful for sharing your work across multiple projects or with the greater Nextbase community.
 
 There are many [Official Plugins](#official-plugins) available that solve for some of the most common use cases, such as the [Form Builder Plugin](./form-builder) or [SEO Plugin](./seo). There are also [Community Plugins](#community-plugins) available, maintained entirely by contributing members. To extend Nextbase CMS's functionality in some other way, you can easily [build your own plugin](./build-your-own).
 
 To configure Plugins, use the `plugins` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -46,7 +46,7 @@ Writing Plugins is no more complex than writing regular JavaScript. If you know 
 
 ## Official Plugins
 
-Nextbase CMS maintains a set of Official Plugins that solve for some of the common use cases. These plugins are maintained by the Payload team and its contributors and are guaranteed to be stable and up-to-date.
+Nextbase CMS maintains a set of Official Plugins that solve for some of the common use cases. These plugins are maintained by the Nextbase team and its contributors and are guaranteed to be stable and up-to-date.
 
 - [Form Builder](./form-builder)
 - [MCP](./mcp)
@@ -62,23 +62,23 @@ Nextbase CMS maintains a set of Official Plugins that solve for some of the comm
 
 You can also [build your own plugin](./build-your-own) to easily extend Nextbase CMS's functionality in some other way. Once your plugin is ready, consider [sharing it with the community](#community-plugins).
 
-Plugins are changing every day, so be sure to check back often to see what new plugins may have been added. If you have a specific plugin you would like to see, please feel free to start a new [Discussion](https://github.com/payloadcms/payload/discussions).
+Plugins are changing every day, so be sure to check back often to see what new plugins may have been added. If you have a specific plugin you would like to see, please feel free to start a new [Discussion](https://example.invalid/nextbase/discussions).
 
 <Banner type="warning">
   For a complete list of Official Plugins, visit the [Packages
-  Directory](https://github.com/payloadcms/payload/tree/main/packages) of the
-  [Nextbase CMS Monorepo](https://github.com/payloadcms/payload).
+  Directory](/packages) of the
+  [Nextbase CMS Monorepo](https://example.invalid/nextbase).
 </Banner>
 
 ## Community Plugins
 
-Community Plugins are those that are maintained entirely by outside contributors. They are a great way to share your work across the ecosystem for others to use. You can discover Community Plugins by browsing the `payload-plugin` topic on [GitHub](https://github.com/topics/payload-plugin).
+Community Plugins are those that are maintained entirely by outside contributors. They are a great way to share your work across the ecosystem for others to use. You can discover Community Plugins by browsing the `nextbase-plugin` topic on [GitHub](https://github.com/topics/nextbase-plugin).
 
-Some plugins have become so widely used that they are adopted as an [Official Plugin](#official-plugins), such as the [Lexical Plugin](https://github.com/AlessioGr/payload-plugin-lexical). If you have a plugin that you think should be an Official Plugin, please feel free to start a new [Discussion](https://github.com/payloadcms/payload/discussions).
+Some plugins have become so widely used that they are adopted as an [Official Plugin](#official-plugins), such as the [Lexical Plugin](https://github.com/AlessioGr/nextbase-plugin-lexical). If you have a plugin that you think should be an Official Plugin, please feel free to start a new [Discussion](https://example.invalid/nextbase/discussions).
 
 <Banner type="warning">
   For maintainers building plugins for others to use, please add the
-  `payload-plugin` topic on [GitHub](https://github.com/topics/payload-plugin)
+  `nextbase-plugin` topic on [GitHub](https://github.com/topics/nextbase-plugin)
   to help others find it.
 </Banner>
 
@@ -87,7 +87,7 @@ Some plugins have become so widely used that they are adopted as an [Official Pl
 The base [Nextbase CMS Config](../configuration/overview) allows for a `plugins` property which takes an `array` of [Plugin Configs](./build-your-own).
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 import { addLastModified } from './addLastModified.ts'
 
 const config = buildConfig({
@@ -107,7 +107,7 @@ const config = buildConfig({
 Here is an example what the `addLastModified` plugin from above might look like. It adds a `lastModifiedBy` field to all Nextbase CMS collections. For full details, see [how to build your own plugin](./build-your-own).
 
 ```ts
-import { Config, Plugin } from 'payload'
+import { Config, Plugin } from 'nextbase'
 
 export const addLastModified: Plugin = (incomingConfig: Config): Config => {
   // Find all incoming auth-enabled collections

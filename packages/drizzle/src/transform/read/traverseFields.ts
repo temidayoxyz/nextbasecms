@@ -1,6 +1,6 @@
-import type { FlattenedBlock, FlattenedField, JoinQuery, SanitizedConfig } from 'payload'
+import type { FlattenedBlock, FlattenedField, JoinQuery, SanitizedConfig } from 'nextbase'
 
-import { fieldIsVirtual, fieldShouldBeLocalized } from 'payload/shared'
+import { fieldIsVirtual, fieldShouldBeLocalized } from 'nextbase/shared'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter } from '../../types.js'
@@ -22,7 +22,7 @@ type TraverseFieldsArgs = {
    */
   blocks: BlocksMap
   /**
-   * The full Payload config
+   * The full Nextbase config
    */
   config: SanitizedConfig
   currentTableName: string
@@ -39,7 +39,7 @@ type TraverseFieldsArgs = {
    */
   fieldPrefix: string
   /**
-   * An array of Payload fields to traverse
+   * An array of Nextbase fields to traverse
    */
   fields: FlattenedField[]
   /**
@@ -76,7 +76,7 @@ type TraverseFieldsArgs = {
 }
 
 // Traverse fields recursively, transforming data
-// for each field type into required Payload shape
+// for each field type into required Nextbase shape
 export const traverseFields = <T extends Record<string, unknown>>({
   adapter,
   blocks,
@@ -99,7 +99,7 @@ export const traverseFields = <T extends Record<string, unknown>>({
 }: TraverseFieldsArgs): T => {
   const sanitizedPath = path ? `${path}.` : path
   const localeCodes =
-    adapter.payload.config.localization && adapter.payload.config.localization.localeCodes
+    adapter.nextbase.config.localization && adapter.nextbase.config.localization.localeCodes
 
   const formatted = fields.reduce((result, field) => {
     if (fieldIsVirtual(field)) {
@@ -249,7 +249,7 @@ export const traverseFields = <T extends Record<string, unknown>>({
                 typeof block === 'string' ? block === row.blockType : block.slug === row.blockType,
               )
               const registeredBlocks: Record<string, FlattenedBlock | undefined> =
-                adapter.payload.blocks
+                adapter.nextbase.blocks
               const block: FlattenedBlock | undefined =
                 typeof fieldBlock === 'string' ? registeredBlocks[fieldBlock] : fieldBlock
 
@@ -321,7 +321,7 @@ export const traverseFields = <T extends Record<string, unknown>>({
               typeof block === 'string' ? block === row.blockType : block.slug === row.blockType,
             )
             const registeredBlocks: Record<string, FlattenedBlock | undefined> =
-              adapter.payload.blocks
+              adapter.nextbase.blocks
             const block: FlattenedBlock | undefined =
               typeof fieldBlock === 'string' ? registeredBlocks[fieldBlock] : fieldBlock
 
@@ -446,7 +446,7 @@ export const traverseFields = <T extends Record<string, unknown>>({
         | { docs: unknown[]; hasNextPage: boolean; totalDocs?: number }
         | Record<string, { docs: unknown[]; hasNextPage: boolean; totalDocs?: number }>
       if (Array.isArray(fieldData)) {
-        if (isLocalized && adapter.payload.config.localization) {
+        if (isLocalized && adapter.nextbase.config.localization) {
           fieldResult = fieldData.reduce(
             (joinResult, row) => {
               if (typeof row.locale === 'string') {
@@ -457,7 +457,7 @@ export const traverseFields = <T extends Record<string, unknown>>({
             },
 
             // initialize with defaults so empty won't be undefined
-            adapter.payload.config.localization.localeCodes.reduce((acc, code) => {
+            adapter.nextbase.config.localization.localeCodes.reduce((acc, code) => {
               acc[code] = {
                 docs: [],
                 hasNextPage: false,
@@ -697,7 +697,7 @@ export const traverseFields = <T extends Record<string, unknown>>({
           if (
             val &&
             typeof field.relationTo === 'string' &&
-            adapter.payload.collections[field.relationTo].customIDType === 'number'
+            adapter.nextbase.collections[field.relationTo].customIDType === 'number'
           ) {
             val = Number(val)
           }

@@ -1,9 +1,9 @@
 /**
  * Audience taxonomy for eval results.
  *
- * - users       — developers who build applications with Payload
- * - admins      — content editors / end-users of the Payload admin panel
- * - maintainers — contributors who maintain or extend Payload itself
+ * - users       — developers who build applications with Nextbase
+ * - admins      — content editors / end-users of the Nextbase admin panel
+ * - maintainers — contributors who maintain or extend Nextbase itself
  */
 export type Audience = 'admins' | 'maintainers' | 'users'
 

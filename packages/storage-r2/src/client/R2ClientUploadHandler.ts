@@ -1,5 +1,5 @@
 'use client'
-import { createClientUploadHandler } from '@payloadcms/plugin-cloud-storage/client'
+import { createClientUploadHandler } from '@nextbasecms/plugin-cloud-storage/client'
 
 import type { R2StorageClientUploadHandlerParams } from '../types.js'
 

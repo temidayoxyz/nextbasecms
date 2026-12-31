@@ -1,4 +1,4 @@
-import { withPayload } from '@payloadcms/next/withPayload'
+import { withNextbase } from '@nextbasecms/next/withNextbase'
 import createNextIntlPlugin from 'next-intl/plugin'
 
 const withNextIntl = createNextIntlPlugin()
@@ -25,4 +25,4 @@ const nextConfig = {
   redirects,
 }
 
-export default withNextIntl(withPayload(nextConfig))
+export default withNextIntl(withNextbase(nextConfig))

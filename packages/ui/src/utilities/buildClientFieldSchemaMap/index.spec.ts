@@ -1,21 +1,21 @@
-import type { I18n } from '@payloadcms/translations'
+import type { I18n } from '@nextbasecms/translations'
 import type {
   ClientConfig,
   ClientField,
   FieldSchemaMap,
-  Payload,
+  Nextbase,
   RichTextAdapter,
   RichTextFieldClient,
-} from 'payload'
+} from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 
 import { buildClientFieldSchemaMap } from './index.js'
 
-const payload = {
+const nextbase = {
   config: { db: { defaultIDType: 'number' } },
   importMap: {},
-} as unknown as Payload
+} as unknown as Nextbase
 
 const i18n = {
   language: 'en',
@@ -73,7 +73,7 @@ const countSchemaMapIterations = (richTextFieldCount: number): number => {
     collectionSlug: 'pages',
     config: createConfig(fields),
     i18n,
-    payload,
+    nextbase,
     schemaMap,
   })
 
@@ -98,7 +98,7 @@ describe('buildClientFieldSchemaMap', () => {
       collectionSlug: 'pages',
       config: createConfig(fields),
       i18n,
-      payload,
+      nextbase,
       schemaMap,
     })
 

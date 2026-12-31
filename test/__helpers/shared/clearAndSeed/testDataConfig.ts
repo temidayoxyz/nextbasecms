@@ -1,6 +1,6 @@
-import type { Payload, SanitizedConfig } from 'payload'
+import type { Nextbase, SanitizedConfig } from 'nextbase'
 
-export type SeedFunction = (payload: Payload) => Promise<void> | void
+export type SeedFunction = (nextbase: Nextbase) => Promise<void> | void
 
 export type TestDataConfig = {
   seed?: SeedFunction

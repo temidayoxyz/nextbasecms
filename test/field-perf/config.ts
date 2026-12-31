@@ -73,11 +73,11 @@ export default buildConfigWithDefaults({
       },
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -86,7 +86,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'blocks-collection',
       data: {
         layout: [...Array(100)].map((row, i) => ({

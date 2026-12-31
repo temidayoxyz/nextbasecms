@@ -12,7 +12,7 @@ const fixture = (name: string) => readFile(join(here, name), 'utf8')
 
 const runTransformWithNotes = async ({ input }: { input: string }) => {
   const project = new Project({ useInMemoryFileSystem: true })
-  const file = project.createSourceFile('/payload.config.ts', input)
+  const file = project.createSourceFile('/nextbase.config.ts', input)
   const result = await migrateSharpToTransformer.apply({ packageJsons: [], project })
 
   return { notes: result.notes ?? [], source: file.getFullText() }
@@ -39,7 +39,7 @@ const splitConfig = ({
 }: {
   importPath?: string
   importStatement?: string
-} = {}) => `import { buildConfig } from 'payload'
+} = {}) => `import { buildConfig } from 'nextbase'
 import sharp from 'sharp'
 
 ${importStatement ?? `import { Media } from '${importPath}'`}
@@ -112,7 +112,7 @@ describe('migrate-sharp-to-transformer', () => {
     'leaves the config unchanged and reports why when sharpTransformer cannot be registered due to %s',
     async (_, uploadPropertyText, expectedNote) => {
       const input = `import sharp from 'sharp'
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   collections: [
@@ -140,9 +140,9 @@ export default buildConfig({
   )
 
   it('uses the local alias of an existing sharpTransformer import', async () => {
-    const input = `import { sharpTransformer as st } from '@payloadcms/transformer-sharp'
+    const input = `import { sharpTransformer as st } from '@nextbasecms/transformer-sharp'
 import sharp from 'sharp'
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   collections: [],
@@ -153,7 +153,7 @@ export default buildConfig({
 
     expect(result).toContain('transformers: [st({ sharp })]')
     expect(result).toContain(
-      "import { sharpTransformer as st } from '@payloadcms/transformer-sharp'\n",
+      "import { sharpTransformer as st } from '@nextbasecms/transformer-sharp'\n",
     )
     expect(result).not.toMatch(/\bsharpTransformer\(/)
     expect(await runTransform({ source: result, transform: migrateSharpToTransformer })).toBe(
@@ -175,7 +175,7 @@ export const transformers = [
 
   it('imports sharpTransformer under a collision-free alias when the name is already taken', async () => {
     const input = `import sharp from 'sharp'
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const sharpTransformer = (args: { collections: Record<string, unknown> }) => args
 
@@ -191,7 +191,7 @@ export default buildConfig({
     const result = await runTransform({ source: input, transform: migrateSharpToTransformer })
 
     expect(result).toContain(
-      "import { sharpTransformer as sharpTransformer2 } from '@payloadcms/transformer-sharp'\n",
+      "import { sharpTransformer as sharpTransformer2 } from '@nextbasecms/transformer-sharp'\n",
     )
     expect(result).toContain('transformers: [sharpTransformer2({ sharp })]')
     expect(result).toContain("media: { imageSizes: [{ name: 'thumbnail' }] }")
@@ -201,8 +201,8 @@ export default buildConfig({
   })
 
   it('renames imageSizes to variants in an already-migrated sharpTransformer config', async () => {
-    const input = `import { sharpTransformer } from '@payloadcms/transformer-sharp'
-import { buildConfig } from 'payload'
+    const input = `import { sharpTransformer } from '@nextbasecms/transformer-sharp'
+import { buildConfig } from 'nextbase'
 
 const imageSizes = [{ name: 'card', width: 600 }]
 
@@ -232,7 +232,7 @@ export default buildConfig({
   })
 
   it('renames imageSizes to variants in a sharpTransformer call outside buildConfig', async () => {
-    const input = `import { sharpTransformer } from '@payloadcms/transformer-sharp'
+    const input = `import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 
 export const transformers = [
   sharpTransformer({ collections: { media: { imageSizes: [{ name: 'thumbnail' }] } } }),
@@ -244,7 +244,7 @@ export const transformers = [
   })
 
   it('moves shorthand Sharp options into sharpTransformer', async () => {
-    const input = `import { buildConfig } from 'payload'
+    const input = `import { buildConfig } from 'nextbase'
 
 const imageSizes = [{ name: 'thumbnail', width: 400 }]
 const focalPoint = true
@@ -271,7 +271,7 @@ export default buildConfig({
   })
 
   it('reports a Sharp option it cannot move instead of leaving it behind silently', async () => {
-    const input = `import { buildConfig } from 'payload'
+    const input = `import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   collections: [
@@ -296,7 +296,7 @@ export default buildConfig({
 
   it('preserves an injected (non-default) sharp dependency', async () => {
     const input = `import myCustomSharp from 'sharp'
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   collections: [],
@@ -313,7 +313,7 @@ export default buildConfig({
     it('should move Sharp options out of an imported collection file into sharpTransformer', async () => {
       const { filesChanged, sources } = await runTransformOnFiles({
         files: {
-          '/collections/Media.ts': `import type { CollectionConfig } from 'payload'
+          '/collections/Media.ts': `import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -325,11 +325,11 @@ export const Media: CollectionConfig = {
   },
 }
 `,
-          '/payload.config.ts': splitConfig(),
+          '/nextbase.config.ts': splitConfig(),
         },
       })
 
-      expect(sources['/collections/Media.ts']).toBe(`import type { CollectionConfig } from 'payload'
+      expect(sources['/collections/Media.ts']).toBe(`import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -339,19 +339,19 @@ export const Media: CollectionConfig = {
   },
 }
 `)
-      expect(sources['/payload.config.ts']).toContain(
+      expect(sources['/nextbase.config.ts']).toContain(
         "sharpTransformer({ sharp, collections: { media: { variants: [{ name: 'thumbnail', width: 300 }], focalPoint: true } } })",
       )
-      expect(sources['/payload.config.ts']).not.toContain('  sharp,\n')
+      expect(sources['/nextbase.config.ts']).not.toContain('  sharp,\n')
       expect(filesChanged).toEqual(
-        expect.arrayContaining(['/collections/Media.ts', '/payload.config.ts']),
+        expect.arrayContaining(['/collections/Media.ts', '/nextbase.config.ts']),
       )
     })
 
     it.for([
       {
         name: 'a .js import of a satisfies-typed collection',
-        collectionSource: `import type { CollectionConfig } from 'payload'
+        collectionSource: `import type { CollectionConfig } from 'nextbase'
 
 export const Media = {
   slug: 'media',
@@ -375,11 +375,11 @@ export default Media
       },
     ])('should resolve $name', async ({ collectionSource, config }) => {
       const { sources } = await runTransformOnFiles({
-        files: { '/collections/Media.ts': collectionSource, '/payload.config.ts': config },
+        files: { '/collections/Media.ts': collectionSource, '/nextbase.config.ts': config },
       })
 
       expect(sources['/collections/Media.ts']).not.toContain('imageSizes')
-      expect(sources['/payload.config.ts']).toContain(
+      expect(sources['/nextbase.config.ts']).toContain(
         "collections: { media: { variants: [{ name: 'thumbnail', width: 300 }] } }",
       )
     })
@@ -395,13 +395,13 @@ export const Media = {
   upload: { crop: false },
 }
 `,
-          '/payload.config.ts': splitConfig(),
+          '/nextbase.config.ts': splitConfig(),
           '/slugs.ts': "export const mediaSlug = 'media'\n",
         },
       })
 
-      expect(sources['/payload.config.ts']).toContain('collections: { media: { crop: false } }')
-      expect(sources['/payload.config.ts']).not.toContain('mediaSlug')
+      expect(sources['/nextbase.config.ts']).toContain('collections: { media: { crop: false } }')
+      expect(sources['/nextbase.config.ts']).not.toContain('mediaSlug')
     })
 
     it("should leave an imported collection unchanged and name its file when a moved value uses that file's bindings", async () => {
@@ -414,11 +414,11 @@ export const Media = {
 }
 `
       const { notes, sources } = await runTransformOnFiles({
-        files: { '/collections/Media.ts': collectionSource, '/payload.config.ts': splitConfig() },
+        files: { '/collections/Media.ts': collectionSource, '/nextbase.config.ts': splitConfig() },
       })
 
       expect(sources['/collections/Media.ts']).toBe(collectionSource)
-      expect(sources['/payload.config.ts']).toContain('sharpTransformer({ sharp })')
+      expect(sources['/nextbase.config.ts']).toContain('sharpTransformer({ sharp })')
       expect(notes).toContainEqual(
         expect.stringContaining(
           "/collections/Media.ts: collection 'media''s `upload.imageSizes` refers to `sizes`",
@@ -429,7 +429,7 @@ export const Media = {
     it('should move Sharp options out of a collection declared as a variable in the config file', async () => {
       const { sources } = await runTransformOnFiles({
         files: {
-          '/payload.config.ts': `import { buildConfig } from 'payload'
+          '/nextbase.config.ts': `import { buildConfig } from 'nextbase'
 
 const Media = {
   slug: 'media',
@@ -444,8 +444,8 @@ export default buildConfig({
         },
       })
 
-      expect(sources['/payload.config.ts']).toContain('upload: {}')
-      expect(sources['/payload.config.ts']).toContain(
+      expect(sources['/nextbase.config.ts']).toContain('upload: {}')
+      expect(sources['/nextbase.config.ts']).toContain(
         'sharpTransformer({ collections: { media: { crop: false } } })',
       )
     })
@@ -461,11 +461,11 @@ export const Media = {
   upload: { crop: false },
 }
 `,
-          '/payload.config.ts': splitConfig(),
+          '/nextbase.config.ts': splitConfig(),
         },
       })
 
-      expect(sources['/payload.config.ts']).toContain(
+      expect(sources['/nextbase.config.ts']).toContain(
         "collections: { 'site-media': { crop: false } }",
       )
     })
@@ -473,7 +473,7 @@ export const Media = {
     it('should still report a collection it cannot resolve to an object literal', async () => {
       const { notes } = await runTransformOnFiles({
         files: {
-          '/payload.config.ts': `import { buildConfig } from 'payload'
+          '/nextbase.config.ts': `import { buildConfig } from 'nextbase'
 import sharp from 'sharp'
 
 import { createMedia } from './collections/createMedia'
@@ -501,7 +501,7 @@ export default buildConfig({
   upload: { imageSizes: [{ name: 'thumbnail', width: 300 }] },
 }
 `,
-        '/payload.config.ts': splitConfig(),
+        '/nextbase.config.ts': splitConfig(),
       }
       const { sources: migrated } = await runTransformOnFiles({ files })
       const { filesChanged, sources: rerun } = await runTransformOnFiles({ files: migrated })

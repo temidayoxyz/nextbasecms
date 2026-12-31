@@ -1,20 +1,20 @@
-import type { CreateMigration, MigrationTemplateArgs } from 'payload'
+import type { CreateMigration, MigrationTemplateArgs } from 'nextbase'
 
 import fs from 'fs'
 import path from 'path'
-import { getPredefinedMigration, writeMigrationIndex } from 'payload'
+import { getPredefinedMigration, writeMigrationIndex } from 'nextbase'
 import { fileURLToPath } from 'url'
 
 const migrationTemplate = ({ downSQL, imports, upSQL }: MigrationTemplateArgs): string => `import {
   MigrateDownArgs,
   MigrateUpArgs,
-} from '@payloadcms/db-mongodb'
+} from '@nextbasecms/db-mongodb'
 ${imports ?? ''}
-export async function up({ payload, req, session }: MigrateUpArgs): Promise<void> {
+export async function up({ nextbase, req, session }: MigrateUpArgs): Promise<void> {
 ${upSQL ?? `  // Migration code`}
 }
 
-export async function down({ payload, req, session }: MigrateDownArgs): Promise<void> {
+export async function down({ nextbase, req, session }: MigrateDownArgs): Promise<void> {
 ${downSQL ?? `  // Migration code`}
 }
 `
@@ -22,13 +22,13 @@ ${downSQL ?? `  // Migration code`}
 export const createMigration: CreateMigration = async function createMigration({
   file,
   migrationName,
-  payload,
+  nextbase,
   skipEmpty,
 }) {
   const filename = fileURLToPath(import.meta.url)
   const dirname = path.dirname(filename)
 
-  const dir = payload.db.migrationDir
+  const dir = nextbase.db.migrationDir
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir)
   }
@@ -36,7 +36,7 @@ export const createMigration: CreateMigration = async function createMigration({
     dirname,
     file,
     migrationName,
-    payload,
+    nextbase,
   })
 
   const migrationFileContent = migrationTemplate(predefinedMigration)
@@ -58,9 +58,9 @@ export const createMigration: CreateMigration = async function createMigration({
 
   fs.writeFileSync(filePath, migrationFileContent)
 
-  writeMigrationIndex({ migrationsDir: payload.db.migrationDir })
+  writeMigrationIndex({ migrationsDir: nextbase.db.migrationDir })
 
-  payload.logger.info({ msg: `Migration created at ${filePath}` })
+  nextbase.logger.info({ msg: `Migration created at ${filePath}` })
 
   return { created: true, path: filePath }
 }

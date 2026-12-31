@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { getRequest, initPayloadAdminContext, tanstackServerAdapter } = vi.hoisted(() => ({
+const { getRequest, initNextbaseAdminContext, tanstackServerAdapter } = vi.hoisted(() => ({
   getRequest: vi.fn(),
-  initPayloadAdminContext: vi.fn(),
+  initNextbaseAdminContext: vi.fn(),
   tanstackServerAdapter: {
     getHeaders: vi.fn(),
   },
@@ -12,8 +12,8 @@ vi.mock('@tanstack/react-start/server', () => ({
   getRequest,
 }))
 
-vi.mock('payload/internal', () => ({
-  initAdminContext: initPayloadAdminContext,
+vi.mock('nextbase/internal', () => ({
+  initAdminContext: initNextbaseAdminContext,
 }))
 
 vi.mock('./devConfigReload.server.js', () => ({}))
@@ -27,7 +27,7 @@ import { initAdminContext } from './initAdminContext.server.js'
 describe('initAdminContext', () => {
   beforeEach(() => {
     getRequest.mockReset().mockReturnValue(new Request('http://localhost/admin?locale=es'))
-    initPayloadAdminContext.mockReset().mockResolvedValue({})
+    initNextbaseAdminContext.mockReset().mockResolvedValue({})
   })
 
   it('should provide the active request URL and default server adapter', async () => {
@@ -38,7 +38,7 @@ describe('initAdminContext', () => {
 
     await initAdminContext(args)
 
-    expect(initPayloadAdminContext).toHaveBeenCalledWith({
+    expect(initNextbaseAdminContext).toHaveBeenCalledWith({
       ...args,
       requestURL: 'http://localhost/admin?locale=es',
       serverAdapter: tanstackServerAdapter,
@@ -56,7 +56,7 @@ describe('initAdminContext', () => {
       serverAdapter: serverAdapter as never,
     })
 
-    expect(initPayloadAdminContext).toHaveBeenCalledWith(
+    expect(initNextbaseAdminContext).toHaveBeenCalledWith(
       expect.objectContaining({
         serverAdapter,
       }),

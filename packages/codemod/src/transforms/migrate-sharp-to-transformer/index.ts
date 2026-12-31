@@ -14,7 +14,7 @@ import { Node, SyntaxKind } from 'ts-morph'
 
 import type { Transform } from '../../types.js'
 
-const TRANSFORMER_MODULE = '@payloadcms/transformer-sharp'
+const TRANSFORMER_MODULE = '@nextbasecms/transformer-sharp'
 const TRANSFORMER_NAME = 'sharpTransformer'
 const VARIANTS_KEY = 'variants'
 
@@ -40,7 +40,7 @@ const findBuildConfigLocalNames = (file: SourceFile): Set<string> => {
   const localNames = new Set<string>()
 
   for (const importDecl of file.getImportDeclarations()) {
-    if (importDecl.getModuleSpecifierValue() !== 'payload') {
+    if (importDecl.getModuleSpecifierValue() !== 'nextbase') {
       continue
     }
     for (const spec of importDecl.getNamedImports()) {
@@ -54,7 +54,7 @@ const findBuildConfigLocalNames = (file: SourceFile): Set<string> => {
 }
 
 type SharpTransformerBinding = {
-  /** Whether `localName` is a value import of `sharpTransformer` from `@payloadcms/transformer-sharp`. */
+  /** Whether `localName` is a value import of `sharpTransformer` from `@nextbasecms/transformer-sharp`. */
   isImported: boolean
   /** The identifier `sharpTransformer` is (or will be) called through in this file. */
   localName: string
@@ -644,7 +644,7 @@ export const migrateSharpToTransformer: Transform = {
 
     if (filesChanged.size > 0) {
       notes.push(
-        `Install the new dependency this migration relies on: pnpm add @payloadcms/transformer-sharp`,
+        `Install the new dependency this migration relies on: pnpm add @nextbasecms/transformer-sharp`,
       )
     }
 

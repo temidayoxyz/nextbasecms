@@ -4,13 +4,13 @@ import type {
   AcceptedLanguages,
   GenericLanguages,
   GenericTranslationsObject,
-} from '@payloadcms/translations'
+} from '@nextbasecms/translations'
 
-import { acceptedLanguages } from '@payloadcms/translations'
+import { acceptedLanguages } from '@nextbasecms/translations'
 import fs from 'fs'
 import { format } from 'oxfmt'
 import path from 'path'
-import { deepMergeSimple } from 'payload/shared'
+import { deepMergeSimple } from 'nextbase/shared'
 
 import { applyOxlintFixes } from './applyOxlintFixes.js'
 import { findMissingKeys } from './findMissingKeys.js'

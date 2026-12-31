@@ -1,5 +1,5 @@
 import type { DraggableSyntheticListeners } from '@dnd-kit/core'
-import type { Column } from 'payload'
+import type { Column } from 'nextbase'
 import type { HTMLAttributes, KeyboardEvent, Ref } from 'react'
 
 export type Props = {

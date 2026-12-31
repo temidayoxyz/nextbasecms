@@ -11,7 +11,7 @@ import {
 } from '../__helpers/e2e/helpers.js'
 import { openNav } from '../__helpers/e2e/toggleNav.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
@@ -28,7 +28,7 @@ test.describe('Admin Panel (Root)', () => {
   // entire suite for tanstack-start until the router supports a configurable
   // admin mount point.
   test.skip(
-    process.env.PAYLOAD_FRAMEWORK === 'tanstack-start',
+    process.env.NEXTBASE_FRAMEWORK === 'tanstack-start',
     'tanstack-start does not yet support a custom admin route at the site root',
   )
 
@@ -38,7 +38,7 @@ test.describe('Admin Panel (Root)', () => {
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
 
-    const { serverURL } = await initPayloadE2ENoConfig({ dirname })
+    const { serverURL } = await initNextbaseE2ENoConfig({ dirname })
     url = new AdminUrlUtil(serverURL, 'posts', {
       admin: adminRoute,
     })
@@ -124,14 +124,14 @@ test.describe('Admin Panel (Root)', () => {
     await expect(firstRow).toBeVisible()
   })
 
-  test('ui - should render default payload favicons', async () => {
+  test('ui - should render default nextbase favicons', async () => {
     await page.goto(url.admin)
     const favicons = page.locator('link[rel="icon"][type="image/png"]')
     await expect(favicons).toHaveCount(2)
     await expect(favicons.nth(0)).toHaveAttribute('sizes', '32x32')
     await expect(favicons.nth(1)).toHaveAttribute('sizes', '32x32')
     await expect(favicons.nth(1)).toHaveAttribute('media', '(prefers-color-scheme: dark)')
-    await expect(favicons.nth(1)).toHaveAttribute('href', /\/payload-favicon-light\.[a-z\d_]+\.png/)
+    await expect(favicons.nth(1)).toHaveAttribute('href', /\/nextbase-favicon-light\.[a-z\d_]+\.png/)
   })
 
   test('config.admin.theme should restrict the theme', async () => {
@@ -160,7 +160,7 @@ test.describe('Admin Panel (Root)', () => {
     const profileLink = page.locator('a.user-menu__profile')
     await expect(profileLink).toBeVisible()
     await profileLink.click()
-    const modal = page.locator('div.payload__modal-container')
+    const modal = page.locator('div.nextbase__modal-container')
     await expect(modal).toBeVisible()
 
     await page.goBack()

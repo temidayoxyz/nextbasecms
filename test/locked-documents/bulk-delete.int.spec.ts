@@ -1,34 +1,34 @@
-import { NotFound } from 'payload'
+import { NotFound } from 'nextbase'
 import { expect } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
 import { postsSlug } from './slugs.js'
 
-const lockedDocumentCollection = 'payload-locked-documents'
+const lockedDocumentCollection = 'nextbase-locked-documents'
 
 test.suite('Locked documents - bulk delete', { config: './config.ts' }, () => {
   // Bulk delete resolves the lock state of the whole batch in a single query, rather than one
   // query per document like deleting a single document does
-  test('should skip locked documents but delete the unlocked ones', async ({ payload }) => {
-    const deletingUser = await payload.create({
+  test('should skip locked documents but delete the unlocked ones', async ({ nextbase }) => {
+    const deletingUser = await nextbase.create({
       collection: 'users',
       data: {
-        email: 'bulk-delete-owner@payloadcms.com',
+        email: 'bulk-delete-owner@nextbasecms.com',
         password: 'test',
       },
       overrideAccess: true,
     })
 
-    const otherUser = await payload.create({
+    const otherUser = await nextbase.create({
       collection: 'users',
       data: {
-        email: 'bulk-delete-other@payloadcms.com',
+        email: 'bulk-delete-other@nextbasecms.com',
         password: 'test',
       },
       overrideAccess: true,
     })
 
-    const lockedPost = await payload.create({
+    const lockedPost = await nextbase.create({
       collection: postsSlug,
       data: {
         text: 'bulk delete locked post',
@@ -36,7 +36,7 @@ test.suite('Locked documents - bulk delete', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const unlockedPost = await payload.create({
+    const unlockedPost = await nextbase.create({
       collection: postsSlug,
       data: {
         text: 'bulk delete unlocked post',
@@ -45,7 +45,7 @@ test.suite('Locked documents - bulk delete', { config: './config.ts' }, () => {
     })
 
     // Give locking ownership of one of the two documents to another user
-    await payload.create({
+    await nextbase.create({
       collection: lockedDocumentCollection,
       data: {
         document: {
@@ -63,7 +63,7 @@ test.suite('Locked documents - bulk delete', { config: './config.ts' }, () => {
 
     // The other document is locked by the user performing the delete, so it is not blocked. It
     // also lets us assert that its lock is released.
-    const ownLock = await payload.create({
+    const ownLock = await nextbase.create({
       collection: lockedDocumentCollection,
       data: {
         document: {
@@ -79,7 +79,7 @@ test.suite('Locked documents - bulk delete', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const { docs, errors } = await payload.delete({
+    const { docs, errors } = await nextbase.delete({
       collection: postsSlug,
       overrideLock: false, // necessary to trigger the lock check
       user: deletingUser,
@@ -97,7 +97,7 @@ test.suite('Locked documents - bulk delete', { config: './config.ts' }, () => {
     expect(errors[0]?.message).toMatch(/currently locked and cannot be deleted/)
 
     // The locked document must survive
-    const remainingPosts = await payload.find({
+    const remainingPosts = await nextbase.find({
       collection: postsSlug,
       where: {
         id: { in: [lockedPost.id, unlockedPost.id] },
@@ -110,7 +110,7 @@ test.suite('Locked documents - bulk delete', { config: './config.ts' }, () => {
 
     // The lock of the deleted document must be released
     await expect(
-      payload.findByID({
+      nextbase.findByID({
         id: ownLock.id,
         collection: lockedDocumentCollection,
         overrideAccess: true,

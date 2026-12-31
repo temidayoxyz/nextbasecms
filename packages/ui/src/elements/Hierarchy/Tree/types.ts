@@ -1,4 +1,4 @@
-import type { TypeWithID, Where } from 'payload'
+import type { TypeWithID, Where } from 'nextbase'
 import type { ReactNode, RefObject } from 'react'
 
 export type HierarchyDocument = {

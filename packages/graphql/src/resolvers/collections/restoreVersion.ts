@@ -1,6 +1,6 @@
-import type { Collection, PayloadRequest } from 'payload'
+import type { Collection, NextbaseRequest } from 'nextbase'
 
-import { isolateObjectProperty, restoreVersionOperation } from 'payload'
+import { isolateObjectProperty, restoreVersionOperation } from 'nextbase'
 
 import type { Context } from '../types.js'
 
@@ -11,7 +11,7 @@ export type Resolver = (
     id: number | string
   },
   context: {
-    req: PayloadRequest
+    req: NextbaseRequest
   },
 ) => Promise<Document>
 

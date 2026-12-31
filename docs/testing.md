@@ -13,9 +13,9 @@ On 2026-12-31 all 166 cases across 30 files passed. The R2 emulator also preserv
 
 ## Windows baseline
 
-Run `pnpm exec vitest run --project unit packages/payload/src --maxWorkers=3` from the root after building dependencies. On 2026-12-30 with Node 25.2.1 and pnpm 11.28.6, 144 of 149 files passed. There were 1,899 passing tests and nine failures. A second run with JSON reporting reproduced the failed cases.
+Run `pnpm exec vitest run --project unit packages/nextbase/src --maxWorkers=3` from the root after building dependencies. On 2026-12-30 with Node 25.2.1 and pnpm 11.28.6, 144 of 149 files passed. There were 1,899 passing tests and nine failures. A second run with JSON reporting reproduced the failed cases.
 
-| Core suite under packages/payload/src | Failures | Observation |
+| Core suite under packages/nextbase/src | Failures | Observation |
 | --- | --- | --- |
 | cli/index.spec.ts | 4 | Child processes never printed SCRIPT_STARTED. Check built CLI resolution and stderr. |
 | uploads/deleteAssociatedFiles.spec.ts | 2 | Windows denied creating file and directory symlinks. |
@@ -30,10 +30,10 @@ Retain symlink protection tests and rerun on a capable host. Compare failures by
 On Windows on 2026-12-31, Node 24.22.3 passed 1,911 of 1,912 tests across 149 files with no pending tests.
 
 ```sh
-pnpm exec vitest run --project unit packages/payload/src --maxWorkers=2 --testTimeout=30000
+pnpm exec vitest run --project unit packages/nextbase/src --maxWorkers=2 --testTimeout=30000
 ```
 
-The CLI cases passed with the longer timeout. Windows returned EPERM during file symlink creation in `uploads/deleteAssociatedFiles.spec.ts`, before deletion ran. Keep this case enabled. On a host supporting file symlinks, run `pnpm exec vitest run --project unit packages/payload/src/uploads/deleteAssociatedFiles.spec.ts` and verify the link disappears and its target survives.
+The CLI cases passed with the longer timeout. Windows returned EPERM during file symlink creation in `uploads/deleteAssociatedFiles.spec.ts`, before deletion ran. Keep this case enabled. On a host supporting file symlinks, run `pnpm exec vitest run --project unit packages/nextbase/src/uploads/deleteAssociatedFiles.spec.ts` and verify the link disappears and its target survives.
 
 ## Local preview
 
@@ -42,9 +42,9 @@ The Next development harness accepts `NEXTBASE_DEV_HOST=127.0.0.1` to bind only 
 ```powershell
 $env:NEXTBASE_DEV_HOST = '127.0.0.1'
 $env:PORT = '3179'
-$env:PAYLOAD_DATABASE = 'sqlite'
+$env:NEXTBASE_DATABASE = 'sqlite'
 $env:SQLITE_URL = 'file:./nextbase-preview.db'
-$env:PAYLOAD_DROP_DATABASE = 'false'
+$env:NEXTBASE_DROP_DATABASE = 'false'
 pnpm run dev _community --no-seed
 ```
 
@@ -69,7 +69,7 @@ This models a consuming application. It does not replace the direct source check
 Use a clean commit and Node 24.22.3. Rebuild dependencies after changing their source. The staging command verifies package entry points and copies compiled output into a new temporary local clone with release exports. It leaves manifests in your development checkout unchanged. It cannot tell if an existing dist file is stale.
 
 ```sh
-pnpm exec turbo build --filter "website^..." --filter "@payloadcms/db-sqlite"
+pnpm exec turbo build --filter "website^..." --filter "@nextbasecms/db-sqlite"
 node scripts/stage-nextbase-website.mjs sqlite --check
 node scripts/stage-nextbase-website.mjs sqlite
 ```

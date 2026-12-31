@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -48,7 +48,7 @@ export const Posts: CollectionConfig = {
   hooks: {
     beforeRead: [
       ({ doc, req }) => {
-        if (req.payloadAPI === 'MCP') {
+        if (req.nextbaseAPI === 'MCP') {
           // Handle both localized (object) and non-localized (string) title
           if (typeof doc.title === 'object' && doc.title !== null) {
             // Localized field - update all locale values

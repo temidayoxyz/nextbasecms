@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .lexical-diff .field-diff-content {
     .html-diff {
       font-size: var(--text-body-large-font-size);

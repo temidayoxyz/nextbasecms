@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -21,14 +21,14 @@ import {
   usersSlug,
 } from './slugs.js'
 
-// import type { Payload } from 'payload'
+// import type { Nextbase } from 'nextbase'
 
 import {
   buildEditorState,
   type DefaultNodeTypes,
   type RichTextNodes,
-} from '@payloadcms/richtext-lexical'
-import { getFileByPath } from 'payload'
+} from '@nextbasecms/richtext-lexical'
+import { getFileByPath } from 'nextbase'
 
 import type { LexicalViewsNodes } from './collections/LexicalViews/index.js'
 import type { LexicalViewsFrontendNodes } from './collections/LexicalViewsFrontend/index.js'
@@ -36,7 +36,7 @@ import type {
   LexicalBenchmark,
   LexicalInBlock2,
   LexicalRelationshipField,
-} from './payload-types.js'
+} from './nextbase-types.js'
 
 import { seedDB } from '../__helpers/shared/clearAndSeed/seed.js'
 import { devUser } from '../credentials.js'
@@ -100,10 +100,10 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const lexicalDir = getTestSuiteDir({ fallbackDir: dirname, suitePath: 'lexical' })
 
-export const seed = async (_payload: Payload) => {
+export const seed = async (_nextbase: Nextbase) => {
   // Create the admin user first so auto-login still works if a later seed step
   // fails. Otherwise the empty users collection redirects to "Create first user".
-  await _payload.create({
+  await _nextbase.create({
     collection: usersSlug,
     data: {
       email: devUser.email,
@@ -113,34 +113,34 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  const jpgPath = path.resolve(lexicalDir, './collections/Upload/payload.jpg')
-  const pngPath = path.resolve(lexicalDir, './uploads/payload.png')
+  const jpgPath = path.resolve(lexicalDir, './collections/Upload/nextbase.jpg')
+  const pngPath = path.resolve(lexicalDir, './uploads/nextbase.png')
 
   // Get both files in parallel
   const [jpgFile, pngFile] = await Promise.all([getFileByPath(jpgPath), getFileByPath(pngPath)])
 
-  const createdArrayDoc = await _payload.create({
+  const createdArrayDoc = await _nextbase.create({
     collection: arrayFieldsSlug,
     data: arrayDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  const createdTextDoc = await _payload.create({
+  const createdTextDoc = await _nextbase.create({
     collection: textFieldsSlug,
     data: textDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: textFieldsSlug,
     data: anotherTextDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  const createdPNGDoc = await _payload.create({
+  const createdPNGDoc = await _nextbase.create({
     collection: uploadsSlug,
     data: {},
     depth: 0,
@@ -148,7 +148,7 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  const createdPNGDoc2 = await _payload.create({
+  const createdPNGDoc2 = await _nextbase.create({
     collection: uploads2Slug,
     data: {},
     depth: 0,
@@ -156,7 +156,7 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  const createdJPGDoc = await _payload.create({
+  const createdJPGDoc = await _nextbase.create({
     collection: uploadsSlug,
     data: {
       ...uploadsDoc,
@@ -168,13 +168,13 @@ export const seed = async (_payload: Payload) => {
   })
 
   const formattedID =
-    _payload.db.defaultIDType === 'number' ? createdArrayDoc.id : `"${createdArrayDoc.id}"`
+    _nextbase.db.defaultIDType === 'number' ? createdArrayDoc.id : `"${createdArrayDoc.id}"`
 
   const formattedJPGID =
-    _payload.db.defaultIDType === 'number' ? createdJPGDoc.id : `"${createdJPGDoc.id}"`
+    _nextbase.db.defaultIDType === 'number' ? createdJPGDoc.id : `"${createdJPGDoc.id}"`
 
   const formattedTextID =
-    _payload.db.defaultIDType === 'number' ? createdTextDoc.id : `"${createdTextDoc.id}"`
+    _nextbase.db.defaultIDType === 'number' ? createdTextDoc.id : `"${createdTextDoc.id}"`
 
   const richTextDocWithRelId = JSON.parse(
     JSON.stringify(richTextDocData)
@@ -185,7 +185,7 @@ export const seed = async (_payload: Payload) => {
 
   const richTextDocWithRelationship = { ...richTextDocWithRelId }
 
-  const createdRichTextDoc = await _payload.create({
+  const createdRichTextDoc = await _nextbase.create({
     collection: richTextFieldsSlug,
     data: richTextDocWithRelationship,
     depth: 0,
@@ -193,7 +193,7 @@ export const seed = async (_payload: Payload) => {
   })
 
   const formattedRichTextDocID =
-    _payload.db.defaultIDType === 'number' ? createdRichTextDoc.id : `"${createdRichTextDoc.id}"`
+    _nextbase.db.defaultIDType === 'number' ? createdRichTextDoc.id : `"${createdRichTextDoc.id}"`
 
   const lexicalDocWithRelId = JSON.parse(
     JSON.stringify(lexicalDocData)
@@ -203,7 +203,7 @@ export const seed = async (_payload: Payload) => {
       .replace(/"\{\{RICH_TEXT_DOC_ID\}\}"/g, `${formattedRichTextDocID}`),
   )
 
-  await _payload.create({
+  await _nextbase.create({
     collection: lexicalFieldsSlug,
     data: lexicalDocWithRelId,
     depth: 0,
@@ -409,7 +409,7 @@ export const seed = async (_payload: Payload) => {
     ],
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: 'lexical-views',
     data: {
       customDefaultView: editorStateBasic,
@@ -419,7 +419,7 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: 'lexical-views-frontend',
     data: {
       customFrontendViews: editorStateFrontend,
@@ -428,7 +428,7 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  const lexicalLocalizedDoc1 = await _payload.create({
+  const lexicalLocalizedDoc1 = await _nextbase.create({
     collection: lexicalLocalizedFieldsSlug,
     data: {
       lexicalBlocksLocalized: buildEditorState<DefaultNodeTypes>({ text: 'English text' }),
@@ -443,7 +443,7 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: lexicalRelationshipFieldsSlug,
     data: {
       richText: buildEditorState<LexicalRelationshipField['richText']>({ text: 'English text' }),
@@ -459,7 +459,7 @@ export const seed = async (_payload: Payload) => {
       ? localizedBlock.fields.id
       : undefined
 
-  await _payload.update({
+  await _nextbase.update({
     id: lexicalLocalizedDoc1.id,
     collection: lexicalLocalizedFieldsSlug,
     data: {
@@ -476,7 +476,7 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  const lexicalLocalizedDoc2 = await _payload.create({
+  const lexicalLocalizedDoc2 = await _nextbase.create({
     collection: lexicalLocalizedFieldsSlug,
     data: {
       title: 'Localized Lexical en 2',
@@ -511,7 +511,7 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  await _payload.update({
+  await _nextbase.update({
     id: lexicalLocalizedDoc2.id,
     collection: lexicalLocalizedFieldsSlug,
     data: {
@@ -548,7 +548,7 @@ export const seed = async (_payload: Payload) => {
     version: 1,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: 'LexicalInBlock',
     data: {
       blocks: [
@@ -616,7 +616,7 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: 'lexical-access-control',
     data: {
       richText: {
@@ -699,7 +699,7 @@ export const seed = async (_payload: Payload) => {
     },
   })) as Extract<RichTextNodes<LexicalBenchmark['richText']>, { type: 'block' }>[]
 
-  await _payload.create({
+  await _nextbase.create({
     collection: lexicalBenchmarkSlug,
     data: {
       richText: {
@@ -730,9 +730,9 @@ export const seed = async (_payload: Payload) => {
   })
 }
 
-export async function clearAndSeedEverything(_payload: Payload) {
+export async function clearAndSeedEverything(_nextbase: Nextbase) {
   return await seedDB({
-    _payload,
+    _nextbase,
     collectionSlugs,
     seedFunction: seed,
     snapshotKey: 'lexicalTest',

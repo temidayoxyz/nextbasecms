@@ -58,7 +58,7 @@ type ReleaseBumpDeps = {
 }
 
 /** Package for the already-published guard */
-const GUARD_PACKAGE = 'payload'
+const GUARD_PACKAGE = 'nextbase'
 
 export const runReleaseBump = async ({
   bump: requestedBump,

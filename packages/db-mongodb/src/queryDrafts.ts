@@ -1,7 +1,7 @@
 import type { PaginateOptions, PipelineStage, QueryOptions } from 'mongoose'
-import type { QueryDrafts } from 'payload'
+import type { QueryDrafts } from 'nextbase'
 
-import { buildVersionCollectionFields, combineQueries, flattenWhereToOperators } from 'payload'
+import { buildVersionCollectionFields, combineQueries, flattenWhereToOperators } from 'nextbase'
 
 import type { MongooseAdapter } from './index.js'
 
@@ -44,13 +44,13 @@ export const queryDrafts: QueryDrafts = async function queryDrafts(
     hasNearConstraint = constraints.some((prop) => Object.keys(prop).some((key) => key === 'near'))
   }
 
-  const fields = buildVersionCollectionFields(this.payload.config, collectionConfig, true)
+  const fields = buildVersionCollectionFields(this.nextbase.config, collectionConfig, true)
 
   const sortAggregation: PipelineStage[] = []
   if (!hasNearConstraint) {
     sort = buildSortParam({
       adapter: this,
-      config: this.payload.config,
+      config: this.nextbase.config,
       fields,
       locale,
       sort: sortArg || collectionConfig.defaultSort,
@@ -95,7 +95,7 @@ export const queryDrafts: QueryDrafts = async function queryDrafts(
   }
 
   if (this.collation) {
-    const localizationConfig = this.payload.config.localization
+    const localizationConfig = this.nextbase.config.localization
     const defaultLocale =
       (typeof localizationConfig === 'object' && localizationConfig?.defaultLocale) || 'en'
 
@@ -179,7 +179,7 @@ export const queryDrafts: QueryDrafts = async function queryDrafts(
   transform({
     adapter: this,
     data: result.docs,
-    fields: buildVersionCollectionFields(this.payload.config, collectionConfig),
+    fields: buildVersionCollectionFields(this.nextbase.config, collectionConfig),
     operation: 'read',
   })
 

@@ -1,16 +1,16 @@
-import type { CollectionSlug, PayloadTypesShape, TypedLocale, Where } from 'payload'
+import type { CollectionSlug, NextbaseTypesShape, TypedLocale, Where } from 'nextbase'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
-export type CountOptions<T extends PayloadTypesShape, TSlug extends CollectionSlug<T>> = {
+export type CountOptions<T extends NextbaseTypesShape, TSlug extends CollectionSlug<T>> = {
   /**
    * the Collection slug to operate against.
    */
   collection: TSlug
   /**
-   *  Specify [locale](https://payloadcms.com/docs/configuration/localization) for any returned documents.
+   *  Specify [locale](/docs/configuration/localization) for any returned documents.
    */
   locale?: 'all' | TypedLocale<T>
   /**
@@ -19,13 +19,13 @@ export type CountOptions<T extends PayloadTypesShape, TSlug extends CollectionSl
    */
   trash?: boolean
   /**
-   * A filter [query](https://payloadcms.com/docs/queries/overview)
+   * A filter [query](/docs/queries/overview)
    */
   where?: Where
 }
 
-export async function count<T extends PayloadTypesShape, TSlug extends CollectionSlug<T>>(
-  sdk: PayloadSDK<T>,
+export async function count<T extends NextbaseTypesShape, TSlug extends CollectionSlug<T>>(
+  sdk: NextbaseSDK<T>,
   options: CountOptions<T, TSlug>,
   init?: RequestInit,
 ): Promise<{ totalDocs: number }> {

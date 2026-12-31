@@ -1,6 +1,6 @@
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
-import { fieldAffectsData, fieldHasSubFields, fieldShouldBeLocalized } from 'payload/shared'
+import { fieldAffectsData, fieldHasSubFields, fieldShouldBeLocalized } from 'nextbase/shared'
 
 export const hasLocalesTable = ({
   fields,

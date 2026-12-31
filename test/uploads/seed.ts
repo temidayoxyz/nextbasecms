@@ -1,7 +1,7 @@
-import type { CollectionSlug, Payload, RequiredDataFromCollectionSlug } from 'payload'
+import type { CollectionSlug, Nextbase, RequiredDataFromCollectionSlug } from 'nextbase'
 
 import path from 'path'
-import { getFileByPath } from 'payload'
+import { getFileByPath } from 'nextbase'
 import { fileURLToPath } from 'url'
 
 import { getTestSuiteDir } from '../__helpers/shared/getTestSuiteDir.js'
@@ -25,8 +25,8 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const seedDir = getTestSuiteDir({ fallbackDir: dirname, suitePath: 'uploads' })
 
-export const seed = async (payload: Payload) => {
-  const user = await payload.create({
+export const seed = async (nextbase: Nextbase) => {
+  const user = await nextbase.create({
     collection: 'users',
     data: {
       email: devUser.email,
@@ -36,9 +36,9 @@ export const seed = async (payload: Payload) => {
   })
 
   // Upload collections open in grid view by default. These tests read table cells, so save the table layout.
-  for (const { slug } of payload.config.collections.filter(({ upload }) => upload)) {
-    await payload.create({
-      collection: 'payload-preferences',
+  for (const { slug } of nextbase.config.collections.filter(({ upload }) => upload)) {
+    await nextbase.create({
+      collection: 'nextbase-preferences',
       data: {
         key: `collection-${slug}`,
         value: { documentLayout: 'table' },
@@ -53,21 +53,21 @@ export const seed = async (payload: Payload) => {
   const imageFilePath = path.resolve(seedDir, './image.png')
   const imageFile = await getFileByPath(imageFilePath)
 
-  const { id: uploadedImage } = await payload.create({
+  const { id: uploadedImage } = await nextbase.create({
     collection: mediaSlug,
     data: {},
     file: imageFile,
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: mediaWithoutDeleteAccessSlug,
     data: {},
     file: imageFile,
     overrideAccess: true,
   })
 
-  const { id: versionedImage } = await payload.create({
+  const { id: versionedImage } = await nextbase.create({
     collection: versionSlug,
     data: {
       _status: 'published',
@@ -77,7 +77,7 @@ export const seed = async (payload: Payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: relationSlug,
     data: {
       image: uploadedImage,
@@ -90,14 +90,14 @@ export const seed = async (payload: Payload) => {
   const animatedImageFilePath = path.resolve(seedDir, './animated.webp')
   const animatedImageFile = await getFileByPath(animatedImageFilePath)
 
-  await payload.create({
+  await nextbase.create({
     collection: animatedTypeMedia,
     data: {},
     file: animatedImageFile,
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: versionSlug,
     data: {
       _status: 'published',
@@ -110,14 +110,14 @@ export const seed = async (payload: Payload) => {
   const nonAnimatedImageFilePath = path.resolve(seedDir, './non-animated.webp')
   const nonAnimatedImageFile = await getFileByPath(nonAnimatedImageFilePath)
 
-  await payload.create({
+  await nextbase.create({
     collection: animatedTypeMedia,
     data: {},
     file: nonAnimatedImageFile,
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: versionSlug,
     data: {
       _status: 'published',
@@ -131,14 +131,14 @@ export const seed = async (payload: Payload) => {
   const audioFilePath = path.resolve(seedDir, './audio.mp3')
   const audioFile = await getFileByPath(audioFilePath)
 
-  const file = await payload.create({
+  const file = await nextbase.create({
     collection: mediaSlug,
     data: {},
     file: audioFile,
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: audioSlug,
     data: {
       audio: file.id,
@@ -147,7 +147,7 @@ export const seed = async (payload: Payload) => {
   })
 
   // Create admin thumbnail media
-  await payload.create({
+  await nextbase.create({
     collection: AdminThumbnailSize.slug as CollectionSlug,
     data: {},
     file: {
@@ -157,7 +157,7 @@ export const seed = async (payload: Payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: AdminThumbnailSize.slug as CollectionSlug,
     data: {},
     file: {
@@ -167,7 +167,7 @@ export const seed = async (payload: Payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'admin-thumbnail-function',
     data: {},
     file: {
@@ -177,7 +177,7 @@ export const seed = async (payload: Payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'admin-thumbnail-with-search-queries',
     data: {},
     file: {
@@ -188,14 +188,14 @@ export const seed = async (payload: Payload) => {
   })
 
   // Create media with and without relation preview
-  const { id: uploadedImageWithPreview } = await payload.create({
+  const { id: uploadedImageWithPreview } = await nextbase.create({
     collection: 'media-with-relation-preview',
     data: {},
     file: imageFile,
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'media-without-cache-tags',
     data: {},
     file: {
@@ -205,14 +205,14 @@ export const seed = async (payload: Payload) => {
     overrideAccess: true,
   })
 
-  const { id: uploadedImageWithoutPreview } = await payload.create({
+  const { id: uploadedImageWithoutPreview } = await nextbase.create({
     collection: 'media-without-relation-preview',
     data: {},
     file: imageFile,
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: relationPreviewSlug,
     data: {
       imageWithoutPreview1: uploadedImageWithPreview,
@@ -225,7 +225,7 @@ export const seed = async (payload: Payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'filename-compound-index',
     data: {
       alt: 'alt-1',
@@ -244,7 +244,7 @@ export const seed = async (payload: Payload) => {
       data.imageUpload = ''
       data.imageRelationship = ''
     }
-    await payload.create({
+    await nextbase.create({
       collection: 'list-view-preview',
       data,
       overrideAccess: true,
@@ -258,7 +258,7 @@ export const seed = async (payload: Payload) => {
   // PDF and video in the media collection (which has no custom filePreview) so the file manager's
   // built-in previews — a browser iframe for PDFs and a native player for video/audio — are
   // exercised alongside the audio doc seeded into media above.
-  await payload.create({
+  await nextbase.create({
     collection: mediaSlug,
     data: {},
     file: pdfFile,
@@ -268,7 +268,7 @@ export const seed = async (payload: Payload) => {
   const videoFilePath = path.resolve(seedDir, './christmas-mariachi-in-guadalajara.mp4')
   const videoFile = await getFileByPath(videoFilePath)
 
-  await payload.create({
+  await nextbase.create({
     collection: mediaSlug,
     data: {},
     file: videoFile,
@@ -326,7 +326,7 @@ export const seed = async (payload: Payload) => {
         caption: 'Test PDF document',
         category: 'Technology',
         colorProfile: 'CMYK',
-        credit: 'Payload',
+        credit: 'Nextbase',
         description:
           'A sample PDF document used to exercise the built-in PDF preview (browser iframe).',
         dimensions: { heightCm: 29.7, widthCm: 21 },
@@ -336,7 +336,7 @@ export const seed = async (payload: Payload) => {
         licenseUrl: 'https://example.com/licenses/test-pdf',
         location: { city: 'San Francisco', country: 'United States' },
         notes: 'Seeded from test-pdf.pdf to exercise the built-in PDF preview.',
-        photographer: 'Payload Docs Team',
+        photographer: 'Nextbase Docs Team',
         priority: 'Medium',
         published: true,
         rating: 3,
@@ -412,7 +412,7 @@ export const seed = async (payload: Payload) => {
         caption: 'Sample image',
         category: 'Technology',
         colorProfile: 'sRGB',
-        credit: 'Payload',
+        credit: 'Nextbase',
         description: 'A sample PNG image.',
         dimensions: { heightCm: 30, widthCm: 30 },
         exifData: { aperture: 'N/A', camera: 'N/A', iso: 0, lens: 'N/A', shutterSpeed: 'N/A' },
@@ -421,7 +421,7 @@ export const seed = async (payload: Payload) => {
         licenseUrl: 'https://example.com/licenses/public-domain',
         location: { city: 'Denver', country: 'United States' },
         notes: 'Seeded from image.png.',
-        photographer: 'Payload',
+        photographer: 'Nextbase',
         priority: 'Medium',
         published: true,
         rating: 3,
@@ -435,7 +435,7 @@ export const seed = async (payload: Payload) => {
   ]
 
   for (const { data, file } of mediaWithFieldsDocs) {
-    await payload.create({
+    await nextbase.create({
       collection: mediaWithFieldsSlug,
       data,
       file: { ...file, name: `with-fields-${file?.name}` } as File,
@@ -443,7 +443,7 @@ export const seed = async (payload: Payload) => {
     })
   }
 
-  await payload.create({
+  await nextbase.create({
     collection: adminUploadFilePreviewSingleSlug,
     data: {},
     file: {
@@ -453,7 +453,7 @@ export const seed = async (payload: Payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: adminUploadFilePreviewSingleSlug,
     data: {},
     file: {
@@ -465,7 +465,7 @@ export const seed = async (payload: Payload) => {
 
   // Seed filePreview map collection — one image (no match), one PDF (exact), one audio (category
   // wildcard) and one video (category wildcard)
-  await payload.create({
+  await nextbase.create({
     collection: adminUploadFilePreviewMapSlug,
     data: {},
     file: {
@@ -475,7 +475,7 @@ export const seed = async (payload: Payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: adminUploadFilePreviewMapSlug,
     data: {},
     file: {
@@ -485,7 +485,7 @@ export const seed = async (payload: Payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: adminUploadFilePreviewMapSlug,
     data: {},
     file: {
@@ -495,7 +495,7 @@ export const seed = async (payload: Payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: adminUploadFilePreviewMapSlug,
     data: {},
     file: {
@@ -506,7 +506,7 @@ export const seed = async (payload: Payload) => {
   })
 
   // Seed file-preview collection — image and audio to exercise the switch-case component
-  await payload.create({
+  await nextbase.create({
     collection: filePreviewSlug,
     data: {},
     file: {
@@ -516,7 +516,7 @@ export const seed = async (payload: Payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: filePreviewSlug,
     data: {},
     file: {

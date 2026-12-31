@@ -21,8 +21,8 @@ export default buildConfigWithDefaults({
       {
         handler: (req) =>
           Response.json({
-            afterHotReloadConfigMarker: req.payload.config.custom.afterHotReloadConfigMarker,
-            configMarker: req.payload.config.custom.configMarker,
+            afterHotReloadConfigMarker: req.nextbase.config.custom.afterHotReloadConfigMarker,
+            configMarker: req.nextbase.config.custom.configMarker,
           }),
         method: 'get',
         path: '/config-marker',
@@ -30,13 +30,13 @@ export default buildConfigWithDefaults({
     ],
     hooks: {
       afterHotReload: [
-        ({ payload }) => {
-          payload.config.custom.afterHotReloadConfigMarker = payload.config.custom.configMarker
+        ({ nextbase }) => {
+          nextbase.config.custom.afterHotReloadConfigMarker = nextbase.config.custom.configMarker
         },
       ],
     },
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
   suite: 'hmr',

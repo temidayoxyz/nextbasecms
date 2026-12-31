@@ -1,7 +1,7 @@
-import type { I18nClient } from '@payloadcms/translations'
-import type { ClientCollectionConfig, CurrentHierarchyItem, ViewTypes } from 'payload'
+import type { I18nClient } from '@nextbasecms/translations'
+import type { ClientCollectionConfig, CurrentHierarchyItem, ViewTypes } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React from 'react'
 
 import { CloseModalButton } from '../../../elements/CloseModalButton/index.js'

@@ -62,7 +62,7 @@ const createHarness = ({
   const loggerError = vi.fn()
   const finalizeOrder = vi.fn().mockResolvedValue({ accessToken: 'access-123', id: 'order-123' })
   const req = {
-    payload: {
+    nextbase: {
       findOne,
       logger: { error: loggerError },
     },

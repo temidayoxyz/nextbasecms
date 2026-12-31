@@ -4,7 +4,7 @@ import { Node } from 'ts-morph'
 
 import type { Transform } from '../../types.js'
 
-const moduleName = '@payloadcms/ui/utilities/getDisplayedFieldValue'
+const moduleName = '@nextbasecms/ui/utilities/getDisplayedFieldValue'
 const functionName = 'getDisplayedFieldValue'
 
 export const migrateDisplayedFieldValueArgs: Transform = {
@@ -69,7 +69,7 @@ export const migrateDisplayedFieldValueArgs: Transform = {
     return { filesChanged, ...(notes.length > 0 ? { notes } : {}) }
   },
   description:
-    'Migrates `getDisplayedFieldValue(cellData, field, i18n)` calls imported from `@payloadcms/ui/utilities/getDisplayedFieldValue` to object arguments.',
+    'Migrates `getDisplayedFieldValue(cellData, field, i18n)` calls imported from `@nextbasecms/ui/utilities/getDisplayedFieldValue` to object arguments.',
 }
 
 function collectCalls({

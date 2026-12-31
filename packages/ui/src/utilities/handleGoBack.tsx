@@ -1,6 +1,6 @@
-import type { RouterAdapterRouter } from 'payload'
+import type { RouterAdapterRouter } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
 type GoBackProps = {
   adminRoute: string

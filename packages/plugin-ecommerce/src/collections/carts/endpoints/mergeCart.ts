@@ -1,6 +1,6 @@
-import type { CollectionSlug, Endpoint } from 'payload'
+import type { CollectionSlug, Endpoint } from 'nextbase'
 
-import { addDataAndFileToRequest } from 'payload'
+import { addDataAndFileToRequest } from 'nextbase'
 
 import type { MergeCartArgs } from '../operations/mergeCart.js'
 
@@ -62,7 +62,7 @@ export const mergeCartEndpoint = ({ cartItemMatcher, cartsSlug }: Args): Endpoin
     const result = await mergeCart({
       cartItemMatcher,
       cartsSlug,
-      payload: req.payload,
+      nextbase: req.nextbase,
       req,
       sourceCartID: data.sourceCartID,
       sourceSecret: data.sourceSecret,

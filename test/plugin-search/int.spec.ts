@@ -1,4 +1,4 @@
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -8,7 +8,7 @@ import { pagesSlug, postsSlug, secondarySearchSlug } from './shared.js'
 
 let token: string
 
-test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
+test.suite('@nextbasecms/plugin-search', { config: './config.ts' }, () => {
   test.beforeEach(async ({ restClient }) => {
     const data = await restClient
       .POST('/users/login', {
@@ -22,8 +22,8 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     token = data.token
   })
 
-  test.beforeEach(async ({ payload }) => {
-    await payload.delete({
+  test.beforeEach(async ({ nextbase }) => {
+    await nextbase.delete({
       collection: 'search',
       depth: 0,
       where: {
@@ -34,7 +34,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
     await Promise.all([
-      payload.delete({
+      nextbase.delete({
         collection: postsSlug,
         depth: 0,
         where: {
@@ -44,7 +44,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
         },
         overrideAccess: true,
       }),
-      payload.delete({
+      nextbase.delete({
         collection: pagesSlug,
         depth: 0,
         where: {
@@ -60,8 +60,8 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
   test.describe('multiple search indexes', () => {
     test.for(['en', 'es'] as const)(
       'should sync a published document to both indexes in %s',
-      async (locale, { payload }) => {
-        const post = await payload.create({
+      async (locale, { nextbase }) => {
+        const post = await nextbase.create({
           overrideAccess: true,
           collection: postsSlug,
           data: {
@@ -73,7 +73,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
         })
 
         for (const collection of ['search', secondarySearchSlug] as const) {
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             overrideAccess: true,
             collection,
             depth: 0,
@@ -95,8 +95,8 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       },
     )
 
-    test('should update the existing document in both indexes', async ({ payload }) => {
-      const post = await payload.create({
+    test('should update the existing document in both indexes', async ({ nextbase }) => {
+      const post = await nextbase.create({
         overrideAccess: true,
         collection: postsSlug,
         data: {
@@ -110,7 +110,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       const searchDocIDs = new Map<string, number | string>()
 
       for (const collection of ['search', secondarySearchSlug] as const) {
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           overrideAccess: true,
           collection,
           depth: 0,
@@ -125,7 +125,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       }
 
       for (const locale of ['en', 'es'] as const) {
-        await payload.update({
+        await nextbase.update({
           overrideAccess: true,
           id: post.id,
           collection: postsSlug,
@@ -138,7 +138,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
         ['search', 'Updated post'],
         [secondarySearchSlug, 'Secondary: Updated post'],
       ] as const) {
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           overrideAccess: true,
           collection,
           depth: 0,
@@ -162,8 +162,8 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     })
   })
 
-  test('should add a search collection', async ({ payload }) => {
-    const search = await payload.find({
+  test('should add a search collection', async ({ nextbase }) => {
+    const search = await nextbase.find({
       collection: 'search',
       depth: 0,
       limit: 1,
@@ -173,16 +173,16 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     expect(search).toBeTruthy()
   })
 
-  test('should not inject authorship fields into the internal search collection', ({ payload }) => {
-    const fields = payload.collections['search'].config.fields
+  test('should not inject authorship fields into the internal search collection', ({ nextbase }) => {
+    const fields = nextbase.collections['search'].config.fields
     const names = fields.filter((f) => 'name' in f).map((f) => (f as { name: string }).name)
 
     expect(names).not.toContain('createdBy')
     expect(names).not.toContain('updatedBy')
   })
 
-  test('should sync published pages to the search collection', async ({ payload }) => {
-    const pageToSync = await payload.create({
+  test('should sync published pages to the search collection', async ({ nextbase }) => {
+    const pageToSync = await nextbase.create({
       collection: 'pages',
       data: {
         _status: 'published',
@@ -192,7 +192,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const { docs: results } = await payload.find({
+    const { docs: results } = await nextbase.find({
       collection: 'search',
       depth: 0,
       where: {
@@ -209,8 +209,8 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     expect(results[0].excerpt).toBe('This is a test page')
   })
 
-  test('should not sync drafts pages to the search collection', async ({ payload }) => {
-    const draftPage = await payload.create({
+  test('should not sync drafts pages to the search collection', async ({ nextbase }) => {
+    const draftPage = await nextbase.create({
       collection: 'pages',
       data: {
         _status: 'draft',
@@ -224,7 +224,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     // we do not await this within the `syncToSearch` hook
     await wait(200)
 
-    const { docs: results } = await payload.find({
+    const { docs: results } = await nextbase.find({
       collection: 'search',
       depth: 0,
       where: {
@@ -239,9 +239,9 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
   })
 
   test('should not delete a search doc if a published item has a new draft but remains published', async ({
-    payload,
+    nextbase,
   }) => {
-    const publishedPage = await payload.create({
+    const publishedPage = await nextbase.create({
       collection: 'pages',
       data: {
         _status: 'published',
@@ -254,7 +254,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     // we do not await this within the `syncToSearch` hook
     await wait(200)
 
-    const { docs: results } = await payload.find({
+    const { docs: results } = await nextbase.find({
       collection: 'search',
       depth: 0,
       where: {
@@ -268,7 +268,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     expect(results).toHaveLength(1)
 
     // Create a new draft
-    await payload.update({
+    await nextbase.update({
       collection: 'pages',
       id: publishedPage.id,
       draft: true,
@@ -280,7 +280,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     })
 
     // This should remain with the published content
-    const { docs: updatedResults } = await payload.find({
+    const { docs: updatedResults } = await nextbase.find({
       collection: 'search',
       depth: 0,
       where: {
@@ -293,7 +293,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
 
     expect(updatedResults).toHaveLength(1)
 
-    await payload.update({
+    await nextbase.update({
       collection: 'pages',
       id: publishedPage.id,
       data: {
@@ -304,7 +304,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     })
 
     // Should now be deleted given we've unpublished the page
-    const { docs: deletedResults } = await payload.find({
+    const { docs: deletedResults } = await nextbase.find({
       collection: 'search',
       depth: 0,
       where: {
@@ -318,8 +318,8 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     expect(deletedResults).toHaveLength(0)
   })
 
-  test('should sync changes made to an existing search document', async ({ payload }) => {
-    const pageToReceiveUpdates = await payload.create({
+  test('should sync changes made to an existing search document', async ({ nextbase }) => {
+    const pageToReceiveUpdates = await nextbase.create({
       collection: 'pages',
       data: {
         _status: 'published',
@@ -329,7 +329,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const { docs: results } = await payload.find({
+    const { docs: results } = await nextbase.find({
       collection: 'search',
       depth: 0,
       where: {
@@ -345,7 +345,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     expect(results[0].title).toBe('Hello, world!')
     expect(results[0].excerpt).toBe('This is a test page')
 
-    await payload.update({
+    await nextbase.update({
       id: pageToReceiveUpdates.id,
       collection: 'pages',
       data: {
@@ -360,7 +360,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     await wait(200)
 
     // Do not add `limit` to this query, this way we can test if multiple documents were created
-    const { docs: updatedResults } = await payload.find({
+    const { docs: updatedResults } = await nextbase.find({
       collection: 'search',
       depth: 0,
       where: {
@@ -378,9 +378,9 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
   })
 
   test('should clear the search document when the original document is deleted', async ({
-    payload,
+    nextbase,
   }) => {
-    const page = await payload.create({
+    const page = await nextbase.create({
       collection: 'pages',
       data: {
         _status: 'published',
@@ -394,7 +394,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     // we do not await this within the `syncToSearch` hook
     await wait(200)
 
-    const { docs: results } = await payload.find({
+    const { docs: results } = await nextbase.find({
       collection: 'search',
       depth: 0,
       where: {
@@ -408,7 +408,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     expect(results).toHaveLength(1)
     expect(results[0].doc.value).toBe(page.id)
 
-    await payload.delete({
+    await nextbase.delete({
       id: page.id,
       collection: 'pages',
       overrideAccess: true,
@@ -418,7 +418,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     // we do not await this within the `syncToSearch` hook
     await wait(200)
 
-    const { docs: deletedResults } = await payload.find({
+    const { docs: deletedResults } = await nextbase.find({
       collection: 'search',
       depth: 0,
       where: {
@@ -433,15 +433,15 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
   })
 
   test('should clear the proper search document when having the same doc.value but different doc.relationTo', async ({
-    payload,
+    nextbase,
   }) => {
-    const custom_id_1 = await payload.create({
+    const custom_id_1 = await nextbase.create({
       collection: 'custom-ids-1',
       data: { id: 'custom_id' },
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'custom-ids-2',
       data: { id: 'custom_id' },
       overrideAccess: true,
@@ -451,7 +451,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
 
     const {
       docs: [docBefore],
-    } = await payload.find({
+    } = await nextbase.find({
       collection: 'search',
       where: { 'doc.value': { equals: 'custom_id' } },
       limit: 1,
@@ -461,13 +461,13 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
 
     expect(docBefore.doc.relationTo).toBe('custom-ids-1')
 
-    await payload.delete({ collection: 'custom-ids-1', id: custom_id_1.id, overrideAccess: true })
+    await nextbase.delete({ collection: 'custom-ids-1', id: custom_id_1.id, overrideAccess: true })
 
     await wait(200)
 
     const {
       docs: [docAfter],
-    } = await payload.find({
+    } = await nextbase.find({
       collection: 'search',
       where: { 'doc.value': { equals: 'custom_id' } },
       limit: 1,
@@ -478,8 +478,8 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     expect(docAfter.doc.relationTo).toBe('custom-ids-2')
   })
 
-  test('should sync localized data', async ({ payload }) => {
-    const createdDoc = await payload.create({
+  test('should sync localized data', async ({ nextbase }) => {
+    const createdDoc = await nextbase.create({
       collection: 'posts',
       data: {
         _status: 'published',
@@ -490,7 +490,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       collection: 'posts',
       id: createdDoc.id,
       data: {
@@ -502,7 +502,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const syncedSearchData = await payload.find({
+    const syncedSearchData = await nextbase.find({
       collection: 'search',
       locale: 'es',
       where: {
@@ -521,15 +521,15 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
   })
 
   test('should respond with 401 when invalid permissions on user before reindex', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const testCreds = {
-      email: 'test@payloadcms.com',
+      email: 'test@nextbasecms.com',
       password: 'test',
     }
 
-    await payload.create({
+    await nextbase.create({
       collection: 'users',
       data: testCreds,
       overrideAccess: true,
@@ -587,10 +587,10 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
   })
 
   test('should delete existing search indexes before reindexing', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         title: 'post_1',
@@ -601,7 +601,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
 
     await wait(200)
 
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         title: 'post_2',
@@ -610,7 +610,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const { docs } = await payload.find({ collection: 'search', overrideAccess: true })
+    const { docs } = await nextbase.find({ collection: 'search', overrideAccess: true })
 
     await wait(200)
 
@@ -624,7 +624,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
 
     await wait(200)
 
-    const { docs: results } = await payload.find({
+    const { docs: results } = await nextbase.find({
       collection: 'search',
       depth: 0,
       where: {
@@ -640,9 +640,9 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     expect(results).toHaveLength(0)
   })
 
-  test('should reindex whole collections', async ({ payload, restClient }) => {
+  test('should reindex whole collections', async ({ nextbase, restClient }) => {
     await Promise.all([
-      payload.create({
+      nextbase.create({
         collection: pagesSlug,
         data: {
           title: 'Test page title',
@@ -650,7 +650,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
         },
         overrideAccess: true,
       }),
-      payload.create({
+      nextbase.create({
         collection: postsSlug,
         data: {
           title: 'Test page title',
@@ -662,7 +662,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
 
     await wait(200)
 
-    const { totalDocs: totalBeforeReindex } = await payload.count({
+    const { totalDocs: totalBeforeReindex } = await nextbase.count({
       collection: 'search',
       overrideAccess: true,
     })
@@ -678,7 +678,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
 
     expect(endpointRes.status).toBe(200)
 
-    const { totalDocs: totalAfterReindex } = await payload.count({
+    const { totalDocs: totalAfterReindex } = await nextbase.count({
       collection: 'search',
       overrideAccess: true,
     })
@@ -687,21 +687,21 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
   })
 
   test('should report correct aggregate counts when reindexing multiple collections', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     await Promise.all([
-      payload.create({
+      nextbase.create({
         collection: postsSlug,
         data: { title: 'Post one', _status: 'published' },
         overrideAccess: true,
       }),
-      payload.create({
+      nextbase.create({
         collection: postsSlug,
         data: { title: 'Post two', _status: 'published' },
         overrideAccess: true,
       }),
-      payload.create({
+      nextbase.create({
         collection: pagesSlug,
         data: { title: 'Page one', _status: 'published' },
         overrideAccess: true,
@@ -724,25 +724,25 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
   })
 
   test('should index locale-specific data for all locales when reindexing multiple collections', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     // Create a post with distinct slugs per locale — these are mapped into the search doc via beforeSync
-    const { id: postId } = await payload.create({
+    const { id: postId } = await nextbase.create({
       collection: postsSlug,
       data: { title: 'Locale test post', _status: 'published', slug: 'post-slug-en' },
       locale: 'en',
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       collection: postsSlug,
       id: postId,
       data: { slug: 'post-slug-es' },
       locale: 'es',
       overrideAccess: true,
     })
-    await payload.update({
+    await nextbase.update({
       collection: postsSlug,
       id: postId,
       data: { slug: 'post-slug-de' },
@@ -751,7 +751,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     })
 
     // Create a page so both collections are reindexed together, exercising the multi-collection path
-    await payload.create({
+    await nextbase.create({
       collection: pagesSlug,
       data: { title: 'Locale test page', _status: 'published' },
       overrideAccess: true,
@@ -764,7 +764,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
 
     expect(endpointRes.status).toBe(200)
 
-    const { docs: searchDocs } = await payload.find({
+    const { docs: searchDocs } = await nextbase.find({
       collection: 'search',
       depth: 0,
       where: {
@@ -778,19 +778,19 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     const searchDocId = searchDocs[0]!.id
 
     const [enDoc, esDoc, deDoc] = await Promise.all([
-      payload.findByID({
+      nextbase.findByID({
         collection: 'search',
         id: searchDocId,
         locale: 'en',
         overrideAccess: true,
       }),
-      payload.findByID({
+      nextbase.findByID({
         collection: 'search',
         id: searchDocId,
         locale: 'es',
         overrideAccess: true,
       }),
-      payload.findByID({
+      nextbase.findByID({
         collection: 'search',
         id: searchDocId,
         locale: 'de',
@@ -805,9 +805,9 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     expect(deDoc.slug).toBe('post-slug-de')
   })
 
-  test('should exclude drafts from reindexing by default', async ({ payload, restClient }) => {
+  test('should exclude drafts from reindexing by default', async ({ nextbase, restClient }) => {
     await Promise.all([
-      payload.create({
+      nextbase.create({
         collection: pagesSlug,
         data: {
           title: 'Test page published',
@@ -815,7 +815,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
         },
         overrideAccess: true,
       }),
-      payload.create({
+      nextbase.create({
         collection: pagesSlug,
         data: {
           title: 'Test page draft',
@@ -827,7 +827,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
 
     await wait(200)
 
-    const { totalDocs: totalBeforeReindex } = await payload.count({
+    const { totalDocs: totalBeforeReindex } = await nextbase.count({
       collection: 'search',
       overrideAccess: true,
     })
@@ -845,7 +845,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
 
     expect(endpointRes.status).toBe(200)
 
-    const { totalDocs: totalAfterReindex } = await payload.count({
+    const { totalDocs: totalAfterReindex } = await nextbase.count({
       collection: 'search',
       overrideAccess: true,
     })
@@ -861,8 +861,8 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     )
   })
 
-  test('should reindex all configured locales', async ({ payload, restClient }) => {
-    const post = await payload.create({
+  test('should reindex all configured locales', async ({ nextbase, restClient }) => {
+    const post = await nextbase.create({
       collection: postsSlug,
       locale: 'en',
       data: {
@@ -872,7 +872,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       },
       overrideAccess: true,
     })
-    await payload.update({
+    await nextbase.update({
       collection: postsSlug,
       id: post.id,
       locale: 'es',
@@ -882,7 +882,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       },
       overrideAccess: true,
     })
-    await payload.update({
+    await nextbase.update({
       collection: postsSlug,
       id: post.id,
       locale: 'de',
@@ -895,7 +895,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
 
     const {
       docs: [postBeforeReindex],
-    } = await payload.find({
+    } = await nextbase.find({
       collection: 'search',
       locale: 'all',
       where: {
@@ -927,7 +927,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
 
     const {
       docs: [postAfterReindex],
-    } = await payload.find({
+    } = await nextbase.find({
       collection: 'search',
       locale: 'all',
       where: {
@@ -948,9 +948,9 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     expect(postAfterReindex?.slug).toStrictEqual(postBeforeReindex?.slug)
   })
 
-  test('should sync trashed documents correctly with search plugin', async ({ payload }) => {
+  test('should sync trashed documents correctly with search plugin', async ({ nextbase }) => {
     // Create a published post
-    const publishedPost = await payload.create({
+    const publishedPost = await nextbase.create({
       collection: postsSlug,
       data: {
         title: 'Post to be trashed',
@@ -964,7 +964,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     await wait(200)
 
     // Verify the search document was created
-    const { docs: initialSearchResults } = await payload.find({
+    const { docs: initialSearchResults } = await nextbase.find({
       collection: 'search',
       depth: 0,
       where: {
@@ -979,7 +979,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     expect(initialSearchResults[0]?.title).toBe('Post to be trashed')
 
     // Soft delete the post (move to trash)
-    await payload.update({
+    await nextbase.update({
       collection: postsSlug,
       id: publishedPost.id,
       data: {
@@ -993,7 +993,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
 
     // Verify the search document still exists but is properly synced
     // The search document should remain and be updated correctly
-    const { docs: trashedSearchResults } = await payload.find({
+    const { docs: trashedSearchResults } = await nextbase.find({
       collection: 'search',
       depth: 0,
       where: {
@@ -1008,7 +1008,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
     expect(trashedSearchResults).toHaveLength(0)
 
     // Clean up by permanently deleting the trashed post
-    await payload.delete({
+    await nextbase.delete({
       collection: postsSlug,
       id: publishedPost.id,
       trash: true, // permanently delete
@@ -1017,12 +1017,12 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
   })
 
   test.describe('locale filtering', () => {
-    test('should filter locales when skipSync excludes them', async ({ payload }) => {
+    test('should filter locales when skipSync excludes them', async ({ nextbase }) => {
       // Test config has 3 locales: ['en', 'es', 'de']
       // For 'filtered-locales' collection with syncEnglishOnly: true, only 'en' should be indexed
 
       // Create a doc with syncEnglishOnly enabled
-      const enDoc = await payload.create({
+      const enDoc = await nextbase.create({
         collection: 'filtered-locales',
         data: {
           title: 'Filtered Doc',
@@ -1033,7 +1033,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       })
 
       // Query for ALL search docs with locale: 'all' to see total count
-      const { docs: allSearchDocs } = await payload.find({
+      const { docs: allSearchDocs } = await nextbase.find({
         collection: 'search',
         locale: 'all',
         where: {
@@ -1049,7 +1049,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       expect(allSearchDocs[0]?.doc.relationTo).toBe('filtered-locales')
 
       // Verify the search doc exists for English locale
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'search',
         locale: 'all',
         where: {
@@ -1070,19 +1070,19 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       expect(doc.title).not.toHaveProperty('de')
 
       // Clean up
-      await payload.delete({
+      await nextbase.delete({
         collection: 'filtered-locales',
         id: enDoc.id,
         overrideAccess: true,
       })
     })
 
-    test('should index all locales when skipSync allows all locales', async ({ payload }) => {
+    test('should index all locales when skipSync allows all locales', async ({ nextbase }) => {
       // Test config has 3 locales: ['en', 'es', 'de']
       // For 'posts' collection, skipSync returns false for all locales
 
       // Create a post
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsSlug,
         data: {
           _status: 'published',
@@ -1093,7 +1093,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       })
 
       // Update the post in Spanish locale
-      await payload.update({
+      await nextbase.update({
         collection: postsSlug,
         id: post.id,
         locale: 'es',
@@ -1105,7 +1105,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       })
 
       // Update the post in German locale
-      await payload.update({
+      await nextbase.update({
         collection: postsSlug,
         id: post.id,
         locale: 'de',
@@ -1117,7 +1117,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       })
 
       // Query for search doc with locale: 'all'
-      const { docs: allSearchDocs } = await payload.find({
+      const { docs: allSearchDocs } = await nextbase.find({
         collection: 'search',
         locale: 'all',
         where: {
@@ -1137,18 +1137,18 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       expect(allSearchDocs[0]?.title).toHaveProperty('de', 'Testbeitrag für alle Sprachen')
 
       // Clean up
-      await payload.delete({
+      await nextbase.delete({
         collection: postsSlug,
         id: post.id,
         overrideAccess: true,
       })
     })
 
-    test('should index all locales when syncEnglishOnly is false', async ({ payload }) => {
+    test('should index all locales when syncEnglishOnly is false', async ({ nextbase }) => {
       // For 'filtered-locales' collection with syncEnglishOnly: false, all locales should be indexed
 
       // Create a doc with syncEnglishOnly disabled
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'filtered-locales',
         data: {
           title: 'Unfiltered Doc',
@@ -1159,7 +1159,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       })
 
       // Verify search doc exists for English
-      const { docs: enSearchDocs } = await payload.find({
+      const { docs: enSearchDocs } = await nextbase.find({
         collection: 'search',
         locale: 'en',
         where: {
@@ -1172,7 +1172,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       expect(enSearchDocs).toHaveLength(1)
 
       // Verify search doc exists for Spanish
-      const { docs: esSearchDocs } = await payload.find({
+      const { docs: esSearchDocs } = await nextbase.find({
         collection: 'search',
         locale: 'es',
         where: {
@@ -1185,7 +1185,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       expect(esSearchDocs).toHaveLength(1)
 
       // Verify search doc exists for German
-      const { docs: deSearchDocs } = await payload.find({
+      const { docs: deSearchDocs } = await nextbase.find({
         collection: 'search',
         locale: 'de',
         where: {
@@ -1198,7 +1198,7 @@ test.suite('@payloadcms/plugin-search', { config: './config.ts' }, () => {
       expect(deSearchDocs).toHaveLength(1)
 
       // Clean up
-      await payload.delete({
+      await nextbase.delete({
         collection: 'filtered-locales',
         id: doc.id,
         overrideAccess: true,

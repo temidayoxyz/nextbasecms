@@ -40,7 +40,7 @@ export const migratePreviewURLArgs: Transform = {
 
         if (result === 'unsupported') {
           notes.push(
-            `${filePath}:${node.getStartLineNumber()}: could not migrate \`locale\` or \`payload\` of ${previewFunction.isLivePreview ? '`livePreview.url`' : '`admin.preview`'}. Use \`req.locale\` (a string) and \`req.payload\` instead.`,
+            `${filePath}:${node.getStartLineNumber()}: could not migrate \`locale\` or \`nextbase\` of ${previewFunction.isLivePreview ? '`livePreview.url`' : '`admin.preview`'}. Use \`req.locale\` (a string) and \`req.nextbase\` instead.`,
           )
           continue
         }
@@ -63,7 +63,7 @@ export const migratePreviewURLArgs: Transform = {
     return { filesChanged, ...(notes.length > 0 ? { notes } : {}) }
   },
   description:
-    'Replace the removed `locale` and `payload` arguments of `admin.preview` and `admin.livePreview.url` with `req.locale` and `req.payload`. `locale.code` of `livePreview.url` becomes `req.locale`. Emits a note for each function it cannot migrate, such as one that reads `locale.label`.',
+    'Replace the removed `locale` and `nextbase` arguments of `admin.preview` and `admin.livePreview.url` with `req.locale` and `req.nextbase`. `locale.code` of `livePreview.url` becomes `req.locale`. Emits a note for each function it cannot migrate, such as one that reads `locale.label`.',
 }
 
 /**
@@ -112,7 +112,7 @@ const migrateParameter = ({
   isLivePreview: boolean
   parameter: ParameterDeclaration
 }): 'unsupported' | Edit[] => {
-  const removedNames = isLivePreview ? ['locale', 'payload'] : ['locale']
+  const removedNames = isLivePreview ? ['locale', 'nextbase'] : ['locale']
   const nameNode = parameter.getNameNode()
   const fn = parameter.getParent()
 
@@ -151,7 +151,7 @@ const migrateParameter = ({
     }
 
     const isLocale = getPropertyName(element) === 'locale'
-    const replacement = `${reqName}.${isLocale ? 'locale' : 'payload'}`
+    const replacement = `${reqName}.${isLocale ? 'locale' : 'nextbase'}`
     const symbol = elementName.getSymbol()
     const references = fn
       .getDescendantsOfKind(SyntaxKind.Identifier)
@@ -241,11 +241,11 @@ const migrateArgsObject = ({
       continue
     }
 
-    if (propertyName === 'payload') {
+    if (propertyName === 'nextbase') {
       edits.push({
         end: access.getEnd(),
         start: access.getStart(),
-        text: `${argsName}.req.payload`,
+        text: `${argsName}.req.nextbase`,
       })
       continue
     }

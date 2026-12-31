@@ -1,9 +1,9 @@
 import { headers as getHeaders } from 'next/headers.js'
 import { redirect } from 'next/navigation'
-import { getPayload } from 'payload'
+import { getNextbase } from 'nextbase'
 import React from 'react'
 
-import config from '../../../payload.config'
+import config from '../../../nextbase.config'
 import { Gutter } from '../_components/Gutter'
 import { RenderParams } from '../_components/RenderParams'
 import classes from './index.module.scss'
@@ -11,8 +11,8 @@ import { LoginForm } from './LoginForm'
 
 export default async function Login() {
   const headers = await getHeaders()
-  const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers })
+  const nextbase = await getNextbase({ config })
+  const { user } = await nextbase.auth({ headers })
 
   if (user) {
     redirect(`/account?message=${encodeURIComponent('You are already logged in.')}`)

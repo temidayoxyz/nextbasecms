@@ -1,6 +1,6 @@
-import type { RequiredDataFromCollection } from 'payload/types'
+import type { RequiredDataFromCollection } from 'nextbase/types'
 
-import type { ArrayField } from '../../payload-types.js'
+import type { ArrayField } from '../../nextbase-types.js'
 
 export const arrayDoc: RequiredDataFromCollection<ArrayField> = {
   arrayWithMinRows: [

@@ -41,11 +41,11 @@ export const RelationshipPlugin: PluginComponent<RelationshipFeatureClientProps>
 
     return editor.registerCommand<RelationshipData>(
       INSERT_RELATIONSHIP_COMMAND,
-      (payload) => {
+      (nextbase) => {
         const selection = $getSelection() || $getPreviousSelection()
 
         if ($isRangeSelection(selection)) {
-          const relationshipNode = $createRelationshipNode(payload)
+          const relationshipNode = $createRelationshipNode(nextbase)
           // we need to get the focus node before inserting the block node, as $insertNodeToNearestRoot can change the focus node
           const { focus } = selection
           const focusNode = focus.getNode()

@@ -4,9 +4,9 @@ import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { createTagField } from 'payload'
+import { createTagField } from 'nextbase'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { devUser } from '../credentials.js'
@@ -144,11 +144,11 @@ export default buildConfigWithDefaults({
     collections: [Categories, Posts, Pages, Media, Tags],
     debug: true,
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -158,10 +158,10 @@ export default buildConfigWithDefaults({
     })
 
     try {
-      await seed(payload)
+      await seed(nextbase)
     } catch (error) {
-      payload.logger.error('Failed to seed taxonomy data:')
-      payload.logger.error(error)
+      nextbase.logger.error('Failed to seed taxonomy data:')
+      nextbase.logger.error(error)
     }
   },
 })

@@ -1,20 +1,20 @@
 import {
   _internal_jobSystemGlobals,
   countRunnableOrActiveJobsForQueue,
-  createPayloadRequest,
-  type Payload,
-} from 'payload'
+  createNextbaseRequest,
+  type Nextbase,
+} from 'nextbase'
 
 export async function waitUntilAutorunIsDone({
-  payload,
+  nextbase,
   queue,
   onlyScheduled = false,
 }: {
   onlyScheduled?: boolean
-  payload: Payload
+  nextbase: Nextbase
   queue: string
 }): Promise<void> {
-  const req = await createPayloadRequest({ payload })
+  const req = await createNextbaseRequest({ nextbase })
 
   return new Promise((resolve) => {
     const interval = setInterval(async () => {

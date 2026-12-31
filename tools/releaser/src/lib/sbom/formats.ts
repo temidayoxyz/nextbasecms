@@ -15,7 +15,7 @@ export type SbomFormat = {
 export type SbomPackage = {
   /** Keys of `dependencies` in the package's package.json */
   dependencyNames: string[]
-  /** npm name, e.g. `@payloadcms/db-postgres` */
+  /** npm name, e.g. `@nextbasecms/db-postgres` */
   name: string
   packagePath: `packages/${string}`
   version: string

@@ -1,5 +1,5 @@
 import path from 'path'
-import { buildConfig, getPayload } from 'payload'
+import { buildConfig, getNextbase } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -18,8 +18,8 @@ test.suite(
       const init = databaseAdapter.init
 
       // set options
-      databaseAdapter.init = ({ payload }) => {
-        const adapter = init({ payload })
+      databaseAdapter.init = ({ nextbase }) => {
+        const adapter = init({ nextbase })
         adapter.migrationDir = path.resolve(dirname, 'migrations')
         adapter.push = false
         return adapter
@@ -40,18 +40,18 @@ test.suite(
         ],
       })
 
-      const payload = await getPayload({ config })
+      const nextbase = await getNextbase({ config })
 
       let hasErr = false
 
-      await payload.db.migrate().catch(() => {
+      await nextbase.db.migrate().catch(() => {
         hasErr = true
       })
 
       expect(hasErr).toBeFalsy()
 
-      await payload.db.dropDatabase({ adapter: payload.db })
-      await payload.destroy()
+      await nextbase.db.dropDatabase({ adapter: nextbase.db })
+      await nextbase.destroy()
     })
   },
 )

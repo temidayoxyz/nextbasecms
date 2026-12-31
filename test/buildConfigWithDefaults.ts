@@ -1,6 +1,6 @@
-import type { Config, SanitizedConfig } from 'payload'
+import type { Config, SanitizedConfig } from 'nextbase'
 
-import { mcpPlugin } from '@payloadcms/plugin-mcp'
+import { mcpPlugin } from '@nextbasecms/plugin-mcp'
 import {
   AlignFeature,
   BlockquoteFeature,
@@ -24,12 +24,12 @@ import {
   UnderlineFeature,
   UnorderedListFeature,
   UploadFeature,
-} from '@payloadcms/richtext-lexical'
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
-import { buildConfig } from 'payload'
-import { de } from 'payload/i18n/de'
-import { en } from 'payload/i18n/en'
-import { es } from 'payload/i18n/es'
+} from '@nextbasecms/richtext-lexical'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
+import { buildConfig } from 'nextbase'
+import { de } from 'nextbase/i18n/de'
+import { en } from 'nextbase/i18n/en'
+import { es } from 'nextbase/i18n/es'
 import sharp from 'sharp'
 
 import { createReInitEndpoint } from './__helpers/shared/clearAndSeed/reInitEndpoint.js'
@@ -42,9 +42,9 @@ import { localAPIEndpoint } from './__helpers/shared/sdk/endpoint.js'
 import { databaseAdapter } from './databaseAdapter.js'
 import { testEmailAdapter } from './testEmailAdapter.js'
 
-// process.env.POSTGRES_URL = 'postgres://postgres:postgres@127.0.0.1:5432/payloadtests'
-// process.env.PAYLOAD_DATABASE = 'postgres'
-// process.env.PAYLOAD_DATABASE = 'sqlite'
+// process.env.POSTGRES_URL = 'postgres://postgres:postgres@127.0.0.1:5432/nextbasetests'
+// process.env.NEXTBASE_DATABASE = 'postgres'
+// process.env.NEXTBASE_DATABASE = 'sqlite'
 
 type BuildConfigWithDefaultsArgs = {
   config: Partial<Config>
@@ -179,14 +179,14 @@ export async function buildConfigWithDefaults({
 
   if (config.admin.autoLogin === undefined) {
     config.admin.autoLogin =
-      process.env.PAYLOAD_PUBLIC_DISABLE_AUTO_LOGIN === 'true' || disableAutoLogin
+      process.env.NEXTBASE_PUBLIC_DISABLE_AUTO_LOGIN === 'true' || disableAutoLogin
         ? false
         : {
             email: 'dev@nextbase.test',
           }
   }
 
-  if (process.env.PAYLOAD_DISABLE_ADMIN === 'true') {
+  if (process.env.NEXTBASE_DISABLE_ADMIN === 'true') {
     if (typeof config.admin !== 'object') {
       config.admin = {}
     }
@@ -195,7 +195,7 @@ export async function buildConfigWithDefaults({
 
   // Auto-add the MCP plugin so every test suite exercises it. Suites that need
   // to configure it explicitly add their own `mcpPlugin({...})` call.
-  const hasMcpPlugin = (config.plugins ?? []).some((p) => p.slug === '@payloadcms/plugin-mcp')
+  const hasMcpPlugin = (config.plugins ?? []).some((p) => p.slug === '@nextbasecms/plugin-mcp')
   if (!disableMCP && !hasMcpPlugin) {
     config.plugins = [...(config.plugins ?? []), mcpPlugin({})]
   }

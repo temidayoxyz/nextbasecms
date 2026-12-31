@@ -1,9 +1,9 @@
-import type { PayloadRequest, SelectType } from 'payload'
+import type { NextbaseRequest, SelectType } from 'nextbase'
 
 export type Context = {
   headers: {
     [key: string]: string
   }
-  req: PayloadRequest
+  req: NextbaseRequest
   select: SelectType
 }

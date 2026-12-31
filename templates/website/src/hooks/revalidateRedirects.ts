@@ -1,8 +1,8 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import { revalidateTag } from 'next/cache'
 
-export function revalidateRedirects<T>({ doc, req }: { doc: T; req: PayloadRequest }): T {
+export function revalidateRedirects<T>({ doc, req }: { doc: T; req: NextbaseRequest }): T {
   if (!req.context.disableRevalidate) {
     revalidateTag('redirects', 'max')
   }

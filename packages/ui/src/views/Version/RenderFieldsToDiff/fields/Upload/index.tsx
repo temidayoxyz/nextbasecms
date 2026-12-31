@@ -1,12 +1,12 @@
 import type {
   FileData,
-  PayloadRequest,
+  NextbaseRequest,
   TypeWithID,
   UploadField,
   UploadFieldDiffServerProps,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation, type I18nClient } from '@payloadcms/translations'
+import { getTranslation, type I18nClient } from '@nextbasecms/translations'
 import React from 'react'
 
 import { FieldDiffContainer } from '../../../../../elements/FieldDiffContainer/index.js'
@@ -61,7 +61,7 @@ export const HasManyUploadDiff: React.FC<{
   locale: string
   nestingLevel?: number
   polymorphic: boolean
-  req: PayloadRequest
+  req: NextbaseRequest
   valueFrom: Array<UploadDoc>
   valueTo: Array<UploadDoc>
 }> = async (args) => {
@@ -157,7 +157,7 @@ export const SingleUploadDiff: React.FC<{
   locale: string
   nestingLevel?: number
   polymorphic: boolean
-  req: PayloadRequest
+  req: NextbaseRequest
   valueFrom: UploadDoc
   valueTo: UploadDoc
 }> = async (args) => {
@@ -229,7 +229,7 @@ const UploadDocumentDiff = (args: {
   i18n: I18nClient
   polymorphic: boolean
   relationTo: string | string[]
-  req: PayloadRequest
+  req: NextbaseRequest
   showCollectionSlug?: boolean
   uploadDoc: UploadDoc
 }) => {
@@ -264,7 +264,7 @@ const UploadDocumentDiff = (args: {
     } else {
       collectionSlug = typeof relationTo === 'string' ? relationTo : relationTo[0]
     }
-    const uploadConfig = req.payload.collections[collectionSlug].config
+    const uploadConfig = req.nextbase.collections[collectionSlug].config
     pillLabel = uploadConfig.labels?.singular
       ? getTranslation(uploadConfig.labels.singular, i18n)
       : uploadConfig.slug

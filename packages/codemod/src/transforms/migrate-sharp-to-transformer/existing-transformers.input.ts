@@ -1,5 +1,5 @@
 import { customTransformer } from './customTransformer.js'
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   collections: [

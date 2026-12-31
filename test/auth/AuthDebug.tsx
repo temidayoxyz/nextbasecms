@@ -1,9 +1,9 @@
 'use client'
 
-import type { UIField, User } from 'payload'
+import type { UIField, User } from 'nextbase'
 
-import { useAuth } from '@payloadcms/ui'
-import { formatAdminURL } from 'payload/shared'
+import { useAuth } from '@nextbasecms/ui'
+import { formatAdminURL } from 'nextbase/shared'
 import React, { useEffect, useState } from 'react'
 
 export const AuthDebug: React.FC<UIField> = () => {

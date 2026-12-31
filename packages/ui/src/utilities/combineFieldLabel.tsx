@@ -1,6 +1,6 @@
-import type { ClientField } from 'payload'
+import type { ClientField } from 'nextbase'
 
-import { toWords } from 'payload/shared'
+import { toWords } from 'nextbase/shared'
 import { Fragment } from 'react'
 
 import { RenderCustomComponent } from '../elements/RenderCustomComponent/index.js'

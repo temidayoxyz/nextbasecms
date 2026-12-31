@@ -1,4 +1,4 @@
-import type { PaginatedDocs, SanitizedCollectionConfig } from 'payload'
+import type { PaginatedDocs, SanitizedCollectionConfig } from 'nextbase'
 
 import type { CompareOption } from '../Default/types.js'
 

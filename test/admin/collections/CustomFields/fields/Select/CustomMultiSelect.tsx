@@ -1,8 +1,8 @@
 'use client'
 
-import type { Option, SelectFieldClientProps } from 'payload'
+import type { Option, SelectFieldClientProps } from 'nextbase'
 
-import { SelectField, useField } from '@payloadcms/ui'
+import { SelectField, useField } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomMultiSelect: React.FC<SelectFieldClientProps> = (props) => {

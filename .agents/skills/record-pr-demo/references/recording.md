@@ -5,7 +5,7 @@ Read this reference when preparing, recording, converting, or revising a local d
 ## Prerequisites
 
 - Repository dependencies are installed, including `@playwright/test`.
-- The relevant Payload dev server is running, normally with `pnpm run dev <suite>`.
+- The relevant Nextbase dev server is running, normally with `pnpm run dev <suite>`.
 - Chromium is available to Playwright.
 - `ffmpeg` and `ffprobe` are installed for conversion.
 
@@ -51,7 +51,7 @@ Do not inject annotations into the application. Floating annotations and the old
 
 ## Scenario module
 
-Create the scenario outside the repository, for example `/tmp/payload-pr-demo-relationship-drawer.mjs`. It must export presentation metadata and default-export an async function:
+Create the scenario outside the repository, for example `/tmp/nextbase-pr-demo-relationship-drawer.mjs`. It must export presentation metadata and default-export an async function:
 
 ```js
 export const presentation = {
@@ -84,7 +84,7 @@ The `prepare-demo.mjs` command calls `setup({ request, baseURL, label })` before
 ```js
 export async function setup({ request }) {
   const login = await request.post('/api/users/login', {
-    data: { email: 'dev@payloadcms.com', password: 'test' },
+    data: { email: 'dev@nextbasecms.com', password: 'test' },
   })
   if (!login.ok()) throw new Error(`Fixture login failed: ${login.status()}`)
 
@@ -199,7 +199,7 @@ From the repository root:
 
 ```bash
 node .agents/skills/record-pr-demo/scripts/prepare-demo.mjs candidate \
-  --scenario /tmp/payload-pr-demo-relationship-drawer.mjs \
+  --scenario /tmp/nextbase-pr-demo-relationship-drawer.mjs \
   --label relationship-drawer-take-1
 ```
 
@@ -220,10 +220,10 @@ During scenario development, use the faster modes independently:
 
 ```bash
 node .agents/skills/record-pr-demo/scripts/prepare-demo.mjs validate \
-  --scenario /tmp/payload-pr-demo-relationship-drawer.mjs
+  --scenario /tmp/nextbase-pr-demo-relationship-drawer.mjs
 
 node .agents/skills/record-pr-demo/scripts/prepare-demo.mjs preview \
-  --scenario /tmp/payload-pr-demo-relationship-drawer.mjs \
+  --scenario /tmp/nextbase-pr-demo-relationship-drawer.mjs \
   --label relationship-drawer
 ```
 

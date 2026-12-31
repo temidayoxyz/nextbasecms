@@ -1,7 +1,7 @@
 'use client'
-import type { TextFieldClientProps } from 'payload'
+import type { TextFieldClientProps } from 'nextbase'
 
-import { TextField } from '@payloadcms/ui'
+import { TextField } from '@nextbasecms/ui'
 import React from 'react'
 
 const CustomFieldWithField: React.FC<TextFieldClientProps> = (props) => {

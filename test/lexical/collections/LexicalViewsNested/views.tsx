@@ -1,5 +1,5 @@
 'use client'
-import type { LexicalEditorViewMap } from '@payloadcms/richtext-lexical'
+import type { LexicalEditorViewMap } from '@nextbasecms/richtext-lexical'
 
 /**
  * View map for nested richtext field inside blocks.

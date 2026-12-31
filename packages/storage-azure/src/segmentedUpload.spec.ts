@@ -1,8 +1,8 @@
 import type { ContainerClient } from '@azure/storage-blob'
-import type { PayloadRequest, ReservedObject } from 'payload'
+import type { NextbaseRequest, ReservedObject } from 'nextbase'
 
 import { StorageSharedKeyCredential } from '@azure/storage-blob'
-import { UPLOAD_STAGING_PREFIX } from 'payload/internal'
+import { UPLOAD_STAGING_PREFIX } from 'nextbase/internal'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createSegmentedUpload } from './segmentedUpload.js'
@@ -16,7 +16,7 @@ const object: ReservedObject = {
 
 const stagingPath = `${UPLOAD_STAGING_PREFIX}key/video.mp4`
 
-const req = {} as PayloadRequest
+const req = {} as NextbaseRequest
 
 const blockID = (number: number) => Buffer.from(String(number).padStart(6, '0')).toString('base64')
 

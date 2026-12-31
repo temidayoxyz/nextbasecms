@@ -1,12 +1,12 @@
-import type { CollectionSlug, File, PayloadRequest } from 'payload'
+import type { CollectionSlug, File, NextbaseRequest } from 'nextbase'
 
-import { APIError, z } from 'payload'
+import { APIError, z } from 'nextbase'
 import {
   externalURLInputSchema,
   getFileFromUploadInstructions,
   resolveURLUploadInput,
-} from 'payload/internal'
-import { sanitizeFilename } from 'payload/shared'
+} from 'nextbase/internal'
+import { sanitizeFilename } from 'nextbase/shared'
 
 const mimeTypeSchema = z
   .string()
@@ -54,7 +54,7 @@ export async function resolveFile({
   req,
 }: {
   input?: FileInput
-  req: PayloadRequest
+  req: NextbaseRequest
   slug: CollectionSlug
 }): Promise<File | undefined> {
   if (!input) {
@@ -79,13 +79,13 @@ export async function resolveFile({
     return resolveURLUploadInput({ slug, input, req })
   }
 
-  const uploadConfig = req.payload.collections[slug]?.config.upload
+  const uploadConfig = req.nextbase.collections[slug]?.config.upload
 
   if (!uploadConfig) {
     throw new APIError(`Collection "${slug}" does not support file uploads.`, 400)
   }
 
-  const maxFileSize = req.payload.config.upload.limits?.fileSize
+  const maxFileSize = req.nextbase.config.upload.limits?.fileSize
   const data = decodeBase64({ maxFileSize, value: input.data })
   const file: File = {
     name: sanitizeFilename(input.name),

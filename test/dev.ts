@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import open from 'open'
-import { loadEnv } from 'payload/node'
+import { loadEnv } from 'nextbase/node'
 
 import type { DevServerResult } from './__setup/server/nextDevServer.js'
 
@@ -23,7 +23,7 @@ const enableTurbo = prodServer || !process.argv.includes('--no-turbo')
 
 if (prodServer) {
   process.argv = process.argv.filter((arg) => arg !== '--prod-server')
-  process.env.PAYLOAD_TEST_PROD = 'true'
+  process.env.NEXTBASE_TEST_PROD = 'true'
 }
 
 loadEnv()
@@ -57,15 +57,15 @@ if (!testSuiteArg || !fs.existsSync(path.resolve(dirname, testSuiteArg))) {
 }
 
 // Framework is selected with a --framework-<name> flag (e.g. --framework-tanstack-start),
-// falling back to the PAYLOAD_FRAMEWORK env var, then 'next'. The flag suffix is the
+// falling back to the NEXTBASE_FRAMEWORK env var, then 'next'. The flag suffix is the
 // framework name. Resolved value is written back to the env var so downstream helpers
-// and spawned child processes (which read PAYLOAD_FRAMEWORK) stay in sync.
+// and spawned child processes (which read NEXTBASE_FRAMEWORK) stay in sync.
 const frameworkFromFlag = Object.keys(args)
   .find((arg) => arg.startsWith('framework-') && args[arg] === true)
   ?.slice('framework-'.length)
 
-const framework = frameworkFromFlag || process.env.PAYLOAD_FRAMEWORK || 'next'
-process.env.PAYLOAD_FRAMEWORK = framework
+const framework = frameworkFromFlag || process.env.NEXTBASE_FRAMEWORK || 'next'
+process.env.NEXTBASE_FRAMEWORK = framework
 
 console.log(
   `Selected test suite: ${testSuiteArg} [${framework}]${framework === 'next' ? (enableTurbo ? ' [Turbopack]' : ' [Webpack]') : ''}`,
@@ -150,7 +150,7 @@ if (args.o) {
   await open(`http://localhost:${serverResult.port}${serverResult.adminRoute}`)
 }
 
-process.env.PAYLOAD_DROP_DATABASE = process.env.PAYLOAD_DROP_DATABASE === 'false' ? 'false' : 'true'
+process.env.NEXTBASE_DROP_DATABASE = process.env.NEXTBASE_DROP_DATABASE === 'false' ? 'false' : 'true'
 
 if (args.seed !== false) {
   const response = await fetch(`http://localhost:${serverResult.port}/api/re-initialize`, {

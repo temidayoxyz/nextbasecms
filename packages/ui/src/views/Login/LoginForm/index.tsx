@@ -1,8 +1,8 @@
 'use client'
 
-import type { FormState } from 'payload'
+import type { FormState } from 'nextbase'
 
-import { formatAdminURL, getLoginOptions, getSafeRedirect } from 'payload/shared'
+import { formatAdminURL, getLoginOptions, getSafeRedirect } from 'nextbase/shared'
 import React from 'react'
 
 import type { UserWithToken } from '../../../providers/Auth/index.js'

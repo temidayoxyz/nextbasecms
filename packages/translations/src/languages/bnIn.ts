@@ -477,7 +477,7 @@ export const bnInTranslations: DefaultTranslationsObject = {
     pasteBelow: 'নিচে পেস্ট করুন',
     pasteField: 'ফিল্ড পেস্ট করুন',
     pasteRow: 'সারি পেস্ট করুন',
-    payloadSettings: 'Nextbase সেটিংস',
+    nextbaseSettings: 'Nextbase সেটিংস',
     permanentlyDelete: 'স্থায়ীভাবে মুছে ফেলুন',
     permanentlyDeletedCountSuccessfully: 'স্থায়ীভাবে {{count}} টি {{label}} সফলভাবে মুছে ফেলা হয়েছে।',
     perPage: 'প্রতি পৃষ্ঠায়: {{limit}}',
@@ -501,7 +501,7 @@ export const bnInTranslations: DefaultTranslationsObject = {
     restoreAsPublished: 'প্রকাশিত সংস্করণ হিসাবে পুনরুদ্ধার করুন',
     restoredCountSuccessfully: '{{count}} {{label}} সফলভাবে পুনরুদ্ধার করা হয়েছে।',
     restoring:
-      'প্রস্থাপনার অর্থকে সম্মান করুন। এখানে Payload এর সাথে সম্পর্কিত কিছু সাধারণ পদগুলির তালিকা রয়েছে যা খুব নির্দিষ্ট অর্থ বহন করে:\n    - কালেক',
+      'প্রস্থাপনার অর্থকে সম্মান করুন। এখানে Nextbase এর সাথে সম্পর্কিত কিছু সাধারণ পদগুলির তালিকা রয়েছে যা খুব নির্দিষ্ট অর্থ বহন করে:\n    - কালেক',
     retry: 'পুনরায় চেষ্টা করুন',
     row: 'সারি',
     rows: 'সারিগুলি',

@@ -2,8 +2,8 @@ import type { CloudflareContext } from '@opennextjs/cloudflare'
 import type { GetPlatformProxyOptions } from 'wrangler'
 
 import { getCloudflareContext } from '@opennextjs/cloudflare'
-import { r2Storage } from '@payloadcms/storage-r2'
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { r2Storage } from '@nextbasecms/storage-r2'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
@@ -64,7 +64,7 @@ export default buildConfigWithDefaults({
       }),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
     upload: {
       transformers: [
@@ -77,8 +77,8 @@ export default buildConfigWithDefaults({
       ],
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -90,7 +90,7 @@ export default buildConfigWithDefaults({
 })
 
 declare global {
-  var payloadR2TestContext: Promise<CloudflareContext> | undefined
+  var nextbaseR2TestContext: Promise<CloudflareContext> | undefined
 }
 
 /**
@@ -101,7 +101,7 @@ declare global {
  * Adapted from https://github.com/opennextjs/opennextjs-cloudflare/blob/d00b3a13e42e65aad76fba41774815726422cc39/packages/cloudflare/src/api/cloudflare-context.ts#L328C36-L328C46
  */
 function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
-  globalThis.payloadR2TestContext ??= import(
+  globalThis.nextbaseR2TestContext ??= import(
     /* webpackIgnore: true */ `${'__wrangler'.replaceAll('_', '')}`
   ).then(({ getPlatformProxy }) =>
     getPlatformProxy({
@@ -112,5 +112,5 @@ function getCloudflareContextFromWrangler(): Promise<CloudflareContext> {
     } satisfies GetPlatformProxyOptions),
   )
 
-  return globalThis.payloadR2TestContext
+  return globalThis.nextbaseR2TestContext
 }

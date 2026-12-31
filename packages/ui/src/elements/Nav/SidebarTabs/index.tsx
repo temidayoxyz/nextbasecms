@@ -1,19 +1,19 @@
-import type { NavPreferences, PayloadComponent, SidebarTab } from 'payload'
+import type { NavPreferences, NextbaseComponent, SidebarTab } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React from 'react'
 
 import type { NavProps } from '../index.js'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
 import { SidebarTabsClient } from '../../../exports/client/index.js'
 import { RenderServerComponent } from '../../RenderServerComponent/index.js'
 import './index.css'
 
 type SidebarTabWithReactNode = {
   components: {
-    Content: PayloadComponent | React.ReactNode
-    Icon: PayloadComponent | React.ReactNode
+    Content: NextbaseComponent | React.ReactNode
+    Icon: NextbaseComponent | React.ReactNode
   }
 } & Omit<SidebarTab, 'components'>
 
@@ -31,7 +31,7 @@ export const SidebarTabs: React.FC<SidebarTabsProps> = (props) => {
     locale,
     navPreferences,
     params,
-    payload,
+    nextbase,
     permissions,
     req,
     searchParams,
@@ -50,8 +50,8 @@ export const SidebarTabs: React.FC<SidebarTabsProps> = (props) => {
   // and only render the initially active tab if it's a CustomComponent (can be lazy-loaded)
   const initialTabContents: Record<string, React.ReactNode> = {}
 
-  const renderComponent = (component: PayloadComponent | React.ReactNode): React.ReactNode => {
-    // Check if component is already a React node (payload provided React component)
+  const renderComponent = (component: NextbaseComponent | React.ReactNode): React.ReactNode => {
+    // Check if component is already a React node (nextbase provided React component)
     if (React.isValidElement(component)) {
       return component
     } else {
@@ -61,13 +61,13 @@ export const SidebarTabs: React.FC<SidebarTabsProps> = (props) => {
           documentSubViewType,
           viewType,
         },
-        Component: component as PayloadComponent,
-        importMap: payload.importMap,
+        Component: component as NextbaseComponent,
+        importMap: nextbase.importMap,
         serverProps: {
           i18n,
           locale,
           params,
-          payload,
+          nextbase,
           permissions,
           req,
           searchParams,

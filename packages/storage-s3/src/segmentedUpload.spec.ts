@@ -1,4 +1,4 @@
-import type { PayloadRequest, ReservedObject } from 'payload'
+import type { NextbaseRequest, ReservedObject } from 'nextbase'
 
 import { S3 } from '@aws-sdk/client-s3'
 import { Readable } from 'node:stream'
@@ -15,7 +15,7 @@ const object: ReservedObject = {
 
 const providerState = { uploadId: 'upload' }
 
-const req = {} as PayloadRequest
+const req = {} as NextbaseRequest
 
 /**
  * Runs the real S3 client against a stubbed response, so errors carry the names and metadata the

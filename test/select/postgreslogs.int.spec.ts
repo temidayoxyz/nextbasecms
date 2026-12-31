@@ -1,10 +1,10 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { expect, vitest } from 'vitest'
 
-import type { Point, Post } from './payload-types.js'
+import type { Point, Post } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 
@@ -22,28 +22,28 @@ test.suite(
       let point: Point
       let pointId: number | string
 
-      test.beforeEach(async ({ payload }) => {
-        post = await createPost({ payload })
+      test.beforeEach(async ({ nextbase }) => {
+        post = await createPost({ nextbase })
         postId = post.id
 
-        point = await createPoint({ payload })
+        point = await createPoint({ nextbase })
         pointId = point.id
       })
 
       // Clean up to safely mutate in each test
-      test.afterEach(async ({ payload }) => {
-        await payload.delete({ id: postId, collection: 'posts', overrideAccess: true })
-        await payload.delete({ id: pointId, collection: 'points', overrideAccess: true })
+      test.afterEach(async ({ nextbase }) => {
+        await nextbase.delete({ id: postId, collection: 'posts', overrideAccess: true })
+        await nextbase.delete({ id: pointId, collection: 'points', overrideAccess: true })
       })
 
-      test('ensure optimized db update is still used when using select', async ({ payload }) => {
-        const post = await createPost({ payload })
+      test('ensure optimized db update is still used when using select', async ({ nextbase }) => {
+        const post = await createPost({ nextbase })
 
         // Count every console log
         const consoleCount = vitest.spyOn(console, 'log').mockImplementation(() => {})
 
         const res = removeEmptyAndUndefined(
-          await payload.db.updateOne({
+          await nextbase.db.updateOne({
             collection: 'posts',
             id: post.id,
             data: {
@@ -65,9 +65,9 @@ test.suite(
       // This verifies that select actually improves performance of simple updates for complex collections.
       // This is possible as no `with` is returned by buildFindManyArgs for the blocks field, only if we have a select that does not select that blocks field.
       test('ensure simple update of complex collection uses optimized upsertRow with optimized returning() if only simple fields are selected', async ({
-        payload,
+        nextbase,
       }) => {
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             slug: 'test-page',
@@ -88,7 +88,7 @@ test.suite(
         const consoleCount = vitest.spyOn(console, 'log').mockImplementation(() => {})
 
         const res = removeEmptyAndUndefined(
-          await payload.db.updateOne({
+          await nextbase.db.updateOne({
             collection: 'pages',
             id: page.id,
             select: {
@@ -110,7 +110,7 @@ test.suite(
         expect(Object.keys(res)).toHaveLength(3)
 
         // Do full find without select just to ensure that the update worked
-        const fullPage: any = await payload.findByID({
+        const fullPage: any = await nextbase.findByID({
           collection: 'pages',
           id: page.id,
           overrideAccess: true,
@@ -172,22 +172,22 @@ function removeEmptyAndUndefined(obj: any): any {
 
   return obj
 }
-async function createPost({ payload }: { payload: Payload }) {
-  const upload = await payload.create({
+async function createPost({ nextbase }: { nextbase: Nextbase }) {
+  const upload = await nextbase.create({
     collection: 'upload',
     data: {},
     filePath: path.resolve(dirname, 'image.jpg'),
     overrideAccess: true,
   })
 
-  const relation = await payload.create({
+  const relation = await nextbase.create({
     depth: 0,
     collection: 'rels',
     data: {},
     overrideAccess: true,
   })
 
-  return payload.create({
+  return nextbase.create({
     collection: 'posts',
     depth: 0,
     data: {
@@ -233,8 +233,8 @@ async function createPost({ payload }: { payload: Payload }) {
   })
 }
 
-function createPoint({ payload }: { payload: Payload }) {
-  return payload.create({
+function createPoint({ nextbase }: { nextbase: Nextbase }) {
+  return nextbase.create({
     collection: 'points',
     data: { text: 'some', point: [10, 20] },
     overrideAccess: true,

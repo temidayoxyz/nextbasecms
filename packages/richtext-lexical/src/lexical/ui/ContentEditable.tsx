@@ -4,8 +4,8 @@ import type { JSX } from 'react'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { ContentEditable } from '@lexical/react/LexicalContentEditable.js'
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
-import { getTranslation } from '@payloadcms/translations'
-import { useTranslation } from '@payloadcms/ui'
+import { getTranslation } from '@nextbasecms/translations'
+import { useTranslation } from '@nextbasecms/ui'
 
 import './ContentEditable.css'
 

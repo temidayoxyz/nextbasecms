@@ -12,16 +12,16 @@ import type {
   CollectionSlug,
   DatabaseAdapterObj,
   JsonObject,
-  Payload,
+  Nextbase,
   TypeWithVersion,
   UpdateGlobalArgs,
   UpdateGlobalVersionArgs,
   UpdateOneArgs,
   UpdateVersionArgs,
-} from 'payload'
+} from 'nextbase'
 
 import mongoose from 'mongoose'
-import { createDatabaseAdapter, defaultBeginTransaction, findMigrationDir } from 'payload'
+import { createDatabaseAdapter, defaultBeginTransaction, findMigrationDir } from 'nextbase'
 
 import type {
   CollectionModel,
@@ -70,9 +70,9 @@ export interface Args {
   afterCreateConnection?: (adapter: MongooseAdapter) => Promise<void> | void
   afterOpenConnection?: (adapter: MongooseAdapter) => Promise<void> | void
   /**
-   * By default, Payload strips all additional keys from MongoDB data that don't exist
-   * in the Payload schema. If you have some data that you want to include to the result
-   * but it doesn't exist in Payload, you can enable this flag
+   * By default, Nextbase strips all additional keys from MongoDB data that don't exist
+   * in the Nextbase schema. If you have some data that you want to include to the result
+   * but it doesn't exist in Nextbase, you can enable this flag
    * @default false
    */
   allowAdditionalKeys?: boolean
@@ -82,7 +82,7 @@ export interface Args {
    * import { Types } from 'mongoose'
    *
    * const id = new Types.ObjectId().toHexString()
-   * const doc = await payload.create({ collection: 'posts', data: {id, title: "my title"}})
+   * const doc = await nextbase.create({ collection: 'posts', data: {id, title: "my title"}})
    * assertEq(doc.id, id)
    * ```
    */
@@ -137,7 +137,7 @@ export interface Args {
   disableIndexHints?: boolean
   /**
    * Set to `true` to ensure that indexes are ready before completing connection.
-   * NOTE: not recommended for production. This can slow down the initialization of Payload.
+   * NOTE: not recommended for production. This can slow down the initialization of Nextbase.
    */
   ensureIndexes?: boolean
   migrationDir?: string
@@ -149,12 +149,12 @@ export interface Args {
 
   transactionOptions?: false | TransactionOptions
 
-  /** The URL to connect to MongoDB or false to start payload and prevent connecting */
+  /** The URL to connect to MongoDB or false to start nextbase and prevent connecting */
   url: false | string
 
   /**
    * Set to `true` to use an alternative `dropDatabase` implementation that calls `collection.deleteMany({})` on every collection instead of sending a raw `dropDatabase` command.
-   * Payload only uses `dropDatabase` for testing purposes.
+   * Nextbase only uses `dropDatabase` for testing purposes.
    * @default false
    */
   useAlternativeDropDatabase?: boolean
@@ -204,7 +204,7 @@ export type MongooseAdapter = {
 } & Args &
   BaseDatabaseAdapter
 
-declare module 'payload' {
+declare module 'nextbase' {
   export interface DatabaseAdapter
     extends Omit<BaseDatabaseAdapter, 'sessions'>, Omit<Args, 'migrationDir'> {
     collections: {
@@ -265,7 +265,7 @@ export function mongooseAdapter({
   useJoinAggregations = true,
   usePipelineInSortLookup = true,
 }: Args): DatabaseAdapterObj {
-  function adapter({ payload }: { payload: Payload }) {
+  function adapter({ nextbase }: { nextbase: Nextbase }) {
     const migrationDir = findMigrationDir(migrationDirArg)
     mongoose.set('strictQuery', false)
 
@@ -324,8 +324,8 @@ export function mongooseAdapter({
       init,
       migrateFresh,
       migrationDir,
-      packageName: '@payloadcms/db-mongodb',
-      payload,
+      packageName: '@nextbasecms/db-mongodb',
+      nextbase,
       prodMigrations,
       queryDrafts,
       rollbackTransaction,

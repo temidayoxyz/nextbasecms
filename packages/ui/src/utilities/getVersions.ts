@@ -1,13 +1,13 @@
 import type {
-  Payload,
+  Nextbase,
   SanitizedCollectionConfig,
   SanitizedDocumentPermissions,
   SanitizedGlobalConfig,
   User,
-} from 'payload'
+} from 'nextbase'
 
-import { combineQueries, extractAccessFromPermission } from 'payload'
-import { hasAutosaveEnabled, hasDraftsEnabled } from 'payload/shared'
+import { combineQueries, extractAccessFromPermission } from 'nextbase'
+import { hasAutosaveEnabled, hasDraftsEnabled } from 'nextbase/shared'
 
 import { sanitizeID } from './sanitizeID.js'
 import { traverseForLocalizedFields } from './traverseForLocalizedFields.js'
@@ -25,7 +25,7 @@ type Args = {
   globalConfig?: SanitizedGlobalConfig
   id?: number | string
   locale?: string
-  payload: Payload
+  nextbase: Nextbase
   user: User
 }
 
@@ -46,7 +46,7 @@ export const getVersions = async ({
   docPermissions,
   globalConfig,
   locale,
-  payload,
+  nextbase,
   user,
 }: Args): Result => {
   const id = sanitizeID(idArg)
@@ -61,7 +61,7 @@ export const getVersions = async ({
   const hasLocalizedFields = traverseForLocalizedFields(entityConfig.fields)
   const localizedDraftsEnabled =
     hasDraftsEnabled(entityConfig) &&
-    typeof payload.config.localization === 'object' &&
+    typeof nextbase.config.localization === 'object' &&
     hasLocalizedFields
 
   const shouldFetchVersions = Boolean(versionsConfig && docPermissions?.readVersions)
@@ -95,7 +95,7 @@ export const getVersions = async ({
       if (doc?._status === 'published') {
         publishedDoc = doc
       } else {
-        publishedDoc = await payload.findOne({
+        publishedDoc = await nextbase.findOne({
           collection: collectionConfig.slug,
           depth: 0,
           locale: locale || undefined,
@@ -136,7 +136,7 @@ export const getVersions = async ({
           ],
         }
 
-        const mostRecentVersion = await payload.findVersions({
+        const mostRecentVersion = await nextbase.findVersions({
           collection: collectionConfig.slug,
           depth: 0,
           limit: 1,
@@ -159,7 +159,7 @@ export const getVersions = async ({
       }
 
       if (publishedDoc?.updatedAt) {
-        ;({ totalDocs: unpublishedVersionCount } = await payload.countVersions({
+        ;({ totalDocs: unpublishedVersionCount } = await nextbase.countVersions({
           collection: collectionConfig.slug,
           locale,
           overrideAccess: true,
@@ -200,7 +200,7 @@ export const getVersions = async ({
       ],
     }
 
-    ;({ totalDocs: versionCount } = await payload.countVersions({
+    ;({ totalDocs: versionCount } = await nextbase.countVersions({
       collection: collectionConfig.slug,
       locale,
       overrideAccess: true,
@@ -218,7 +218,7 @@ export const getVersions = async ({
       if (doc?._status === 'published') {
         publishedDoc = doc
       } else {
-        publishedDoc = await payload.findGlobal({
+        publishedDoc = await nextbase.findGlobal({
           slug: globalConfig.slug,
           depth: 0,
           locale,
@@ -236,7 +236,7 @@ export const getVersions = async ({
       }
 
       if (hasAutosaveEnabled(globalConfig)) {
-        const mostRecentVersion = await payload.findGlobalVersions({
+        const mostRecentVersion = await nextbase.findGlobalVersions({
           slug: globalConfig.slug,
           limit: 1,
           locale,
@@ -257,7 +257,7 @@ export const getVersions = async ({
       }
 
       if (publishedDoc?.updatedAt) {
-        ;({ totalDocs: unpublishedVersionCount } = await payload.countGlobalVersions({
+        ;({ totalDocs: unpublishedVersionCount } = await nextbase.countGlobalVersions({
           global: globalConfig.slug,
           locale,
           overrideAccess: true,
@@ -283,7 +283,7 @@ export const getVersions = async ({
       }
     }
 
-    ;({ totalDocs: versionCount } = await payload.countGlobalVersions({
+    ;({ totalDocs: versionCount } = await nextbase.countGlobalVersions({
       global: globalConfig.slug,
       locale,
       overrideAccess: true,

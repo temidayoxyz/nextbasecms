@@ -1,7 +1,7 @@
 import type { asc, desc, SQL } from 'drizzle-orm'
 
 import { max, sql } from 'drizzle-orm'
-import { type FindDistinct, getFieldByPath, type SanitizedCollectionConfig } from 'payload'
+import { type FindDistinct, getFieldByPath, type SanitizedCollectionConfig } from 'nextbase'
 import toSnakeCase from 'to-snake-case'
 
 import type { BuildQueryJoinAliases, DrizzleAdapter, GenericColumn } from './types.js'
@@ -33,7 +33,7 @@ const getOrderColumn = (
 
 export const findDistinct: FindDistinct = async function (this: DrizzleAdapter, args) {
   const collectionConfig: SanitizedCollectionConfig =
-    this.payload.collections[args.collection].config
+    this.nextbase.collections[args.collection].config
   const page = args.page || 1
   const offset = args.limit ? (page - 1) * args.limit : undefined
   const tableName = this.tableNameMap.get(toSnakeCase(collectionConfig.slug))
@@ -94,7 +94,7 @@ export const findDistinct: FindDistinct = async function (this: DrizzleAdapter, 
   })
 
   const field = getFieldByPath({
-    config: this.payload.config,
+    config: this.nextbase.config,
     fields: collectionConfig.flattenedFields,
     includeRelationships: true,
     path: args.field,

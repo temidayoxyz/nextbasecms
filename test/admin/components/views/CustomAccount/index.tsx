@@ -1,4 +1,4 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
 import React, { Fragment } from 'react'
 
@@ -13,7 +13,7 @@ export function CustomAccountView(props: AdminViewServerProps) {
         }}
       >
         <h1>Custom Account View</h1>
-        <p>This custom view was added through the Payload config:</p>
+        <p>This custom view was added through the Nextbase config:</p>
         <ul>
           <li>
             <code>components.views.Account</code>

@@ -1,6 +1,6 @@
 'use client'
 
-import { Tooltip } from '@payloadcms/ui'
+import { Tooltip } from '@nextbasecms/ui'
 import React, { useState } from 'react'
 
 const triggerStyle: React.CSSProperties = {

@@ -1,4 +1,4 @@
-import type { GenerateViewMetadata } from 'payload'
+import type { GenerateViewMetadata } from 'nextbase'
 
 import { formatMetadata } from '../../utilities/formatMetadata.js'
 

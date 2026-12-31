@@ -1,7 +1,7 @@
-import type { Endpoint, PayloadHandler } from 'payload'
+import type { Endpoint, NextbaseHandler } from 'nextbase'
 
 import { status as httpStatus } from 'http-status'
-import { addDataAndFileToRequest } from 'payload'
+import { addDataAndFileToRequest } from 'nextbase'
 
 /**
  * Args arrive as JSON, which turns an upload's `file.data` Buffer into `{ type: 'Buffer', data: [...] }`.
@@ -27,16 +27,16 @@ const reviveFileData = (args: Record<string, unknown>): Record<string, unknown> 
   return args
 }
 
-export const handler: PayloadHandler = async (req) => {
+export const handler: NextbaseHandler = async (req) => {
   await addDataAndFileToRequest(req)
 
-  const { data, payload, user } = req
+  const { data, nextbase, user } = req
 
   const operation = data?.operation ? String(data.operation) : undefined
 
-  if (data?.operation && typeof payload[operation] === 'function') {
+  if (data?.operation && typeof nextbase[operation] === 'function') {
     try {
-      const result = await payload[operation]({
+      const result = await nextbase[operation]({
         ...reviveFileData(typeof data.args === 'object' && data.args !== null ? data.args : {}),
         user,
       })
@@ -46,7 +46,7 @@ export const handler: PayloadHandler = async (req) => {
         status: httpStatus.OK,
       })
     } catch (err) {
-      payload.logger.error(err)
+      nextbase.logger.error(err)
       // An Error's `message` isn't enumerable, so JSON would drop it.
       return Response.json(err instanceof Error ? { ...err, message: err.message } : err, {
         status: httpStatus.BAD_REQUEST,
@@ -56,7 +56,7 @@ export const handler: PayloadHandler = async (req) => {
 
   return Response.json(
     {
-      message: 'Payload Local API method not found.',
+      message: 'Nextbase Local API method not found.',
     },
     {
       status: httpStatus.BAD_REQUEST,

@@ -1,13 +1,13 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import {
   BlocksFeature,
   type DefaultNodeTypes,
   lexicalEditor,
   type SerializedBlockNode,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
-import type { ViewsTestBlock } from '../../payload-types.js'
+import type { ViewsTestBlock } from '../../nextbase-types.js'
 
 import { lexicalViewsSlug } from '../../slugs.js'
 import { lexicalViewsBlocks } from './blocks.js'

@@ -8,9 +8,9 @@ keywords: cli, command line, commands
 
 The Nextbase CMS CLI lets you work with your project from a terminal. You can use it to generate types, run migrations, inspect your setup, run jobs, and more.
 
-The CLI loads the Nextbase CMS Config from your project. Run commands from your project directory, or use [`PAYLOAD_CONFIG_PATH`](./overview#customizing-the-config-location) if your config is somewhere else.
+The CLI loads the Nextbase CMS Config from your project. Run commands from your project directory, or use [`NEXTBASE_CONFIG_PATH`](./overview#customizing-the-config-location) if your config is somewhere else.
 
-Both commands use the same configuration, plugins and validation. Use `pnpm exec nextbase` for new scripts. Existing `payload` commands remain available and keep their original help output.
+Both commands use the same configuration, plugins and validation. Use `pnpm exec nextbase` for new scripts. Existing `nextbase` commands remain available and keep their original help output.
 
 ```sh
 pnpm exec nextbase --help
@@ -69,8 +69,8 @@ Nextbase CMS includes the following commands by default.
 Use `--help` to see the arguments and options for a command:
 
 ```sh
-pnpm payload migrate:create --help
-pnpm payload jobs:run --help
+pnpm nextbase migrate:create --help
+pnpm nextbase jobs:run --help
 ```
 
 ## JSON output, help, and input
@@ -78,14 +78,14 @@ pnpm payload jobs:run --help
 Every command accepts the global `--json` option. It returns a predictable response that scripts and coding agents can read:
 
 ```sh
-pnpm payload generate:types --json
+pnpm nextbase generate:types --json
 ```
 
 ```json
 {
   "command": "generate:types",
   "result": {
-    "outputFile": "/project/src/payload-types.ts"
+    "outputFile": "/project/src/nextbase-types.ts"
   },
   "success": true
 }
@@ -95,40 +95,40 @@ You can place `--json` before or after the command. Commands that do not return 
 
 In JSON mode, stdout contains exactly one JSON response while logs and other diagnostics stream to stderr. Parse stdout and display or store stderr separately. Do not use `2>&1`: merging the streams makes stdout invalid JSON. Stderr intentionally remains a streaming text channel rather than a second buffered JSON value.
 
-Set `PAYLOAD_CLI_JSON` to use JSON output for every command without repeatedly passing `--json`. This is useful when a script or coding agent runs several commands:
+Set `NEXTBASE_CLI_JSON` to use JSON output for every command without repeatedly passing `--json`. This is useful when a script or coding agent runs several commands:
 
 ```sh
-export PAYLOAD_CLI_JSON=1
-pnpm payload generate:types
-pnpm payload migrate:status
+export NEXTBASE_CLI_JSON=1
+pnpm nextbase generate:types
+pnpm nextbase migrate:status
 ```
 
 Unset the variable to return to regular terminal output, or use `--no-json` to override it for one command:
 
 ```sh
-PAYLOAD_CLI_JSON=1 pnpm payload info --no-json
+NEXTBASE_CLI_JSON=1 pnpm nextbase info --no-json
 ```
 
 Nextbase CMS can return help as JSON. This is useful for scripts and coding agents that need to know which commands exist and what input they accept.
 
 ```sh
 # Describe every command
-pnpm payload help --json
+pnpm nextbase help --json
 
 # Describe one command
-pnpm payload help migrate:create --json
+pnpm nextbase help migrate:create --json
 ```
 
 For example, you would normally pass the migration name as an argument:
 
 ```sh
-pnpm payload migrate:create add-authors
+pnpm nextbase migrate:create add-authors
 ```
 
 You can pass the same input as JSON with `--input`:
 
 ```sh
-pnpm payload migrate:create --input '{"migrationName":"add-authors"}'
+pnpm nextbase migrate:create --input '{"migrationName":"add-authors"}'
 ```
 
 To read the input from a file, create `migration-input.json`:
@@ -142,13 +142,13 @@ To read the input from a file, create `migration-input.json`:
 Then add `@` before the file path:
 
 ```sh
-pnpm payload migrate:create --input @migration-input.json
+pnpm nextbase migrate:create --input @migration-input.json
 ```
 
 To read the same JSON from stdin, pipe it into the command and use `-`:
 
 ```sh
-echo '{"migrationName":"add-authors"}' | pnpm payload migrate:create --input -
+echo '{"migrationName":"add-authors"}' | pnpm nextbase migrate:create --input -
 ```
 
 The JSON is validated in the same way as normal command arguments and options. Do not combine `--input` with other command input.
@@ -159,34 +159,34 @@ Use `defineCLICommand` to add your own command. Built-in and custom commands use
 
 ### Define a command
 
-The following example adds a `seed` command. Its code lives in `seed.ts` next to `payload.config.ts`:
+The following example adds a `seed` command. Its code lives in `seed.ts` next to `nextbase.config.ts`:
 
 ```ts
-import { strictObject, z } from 'payload'
-import { defineCLICommand } from 'payload/cli'
+import { strictObject, z } from 'nextbase'
+import { defineCLICommand } from 'nextbase/cli'
 
 export const seedCommand = defineCLICommand({
   description: 'Seed the database.',
-  examples: ['payload seed', 'payload seed --clear'],
+  examples: ['nextbase seed', 'nextbase seed --clear'],
   input: strictObject({
     clear: z
       ._default(z.boolean(), false)
       .check(z.describe('Delete existing documents first.')),
   }),
-  handler: async ({ args, getPayload }) => {
-    const payload = await getPayload()
+  handler: async ({ args, getNextbase }) => {
+    const nextbase = await getNextbase()
 
     if (args.clear) {
       // Delete existing documents...
     }
 
-    await payload.create({
+    await nextbase.create({
       collection: 'pages',
       overrideAccess: true,
       data: { title: 'My page' },
     })
 
-    payload.logger.info('Successfully seeded!')
+    nextbase.logger.info('Successfully seeded!')
 
     return { result: { seeded: true } }
   },
@@ -195,7 +195,7 @@ export const seedCommand = defineCLICommand({
 
 The `input` schema defines the values the command accepts. Nextbase CMS uses it to type `args`, validate input, and generate help. Add `examples` when a complete command makes the arguments easier to understand. Nextbase CMS includes them in both terminal and JSON help.
 
-The `z` export from `payload` is Zod Mini. Nextbase CMS already uses Zod Mini, so this export adds no extra schema code to the bundle. Use `strictObject` for the root input schema so Nextbase CMS can also generate JSON help.
+The `z` export from `nextbase` is Zod Mini. Nextbase CMS already uses Zod Mini, so this export adds no extra schema code to the bundle. Use `strictObject` for the root input schema so Nextbase CMS can also generate JSON help.
 
 Nextbase CMS does not export regular Zod because its larger API would increase the bundle size. If you prefer regular Zod's chaining API, add `zod` to your own project and import it directly:
 
@@ -209,9 +209,9 @@ import { z } from 'zod'
 
 You can also use another schema library. Its schema must support both [Standard Schema](https://standardschema.dev/) validation and Standard JSON Schema output.
 
-Call `getPayload()` only when the command needs the Local API. Nextbase CMS closes the instance when the command finishes.
+Call `getNextbase()` only when the command needs the Local API. Nextbase CMS closes the instance when the command finishes.
 
-Returning `{ result }` makes that value available in JSON mode through `--json` or `PAYLOAD_CLI_JSON`. Return a number to set only the process exit code, or return `{ exitCode, result }` when you need both. Nextbase CMS sends `payload.logger.*` and `console.*` output to stderr in JSON mode. Use `isJSON` only when the command should behave differently in JSON mode.
+Returning `{ result }` makes that value available in JSON mode through `--json` or `NEXTBASE_CLI_JSON`. Return a number to set only the process exit code, or return `{ exitCode, result }` when you need both. Nextbase CMS sends `nextbase.logger.*` and `console.*` output to stderr in JSON mode. Use `isJSON` only when the command should behave differently in JSON mode.
 
 ### Register the command
 
@@ -227,7 +227,7 @@ export default buildConfig({
 })
 ```
 
-Command paths use the same format as other [`PayloadComponent`](../custom-components/overview#component-paths) paths. A path without `#` uses the default export. Add `#exportName` to use a named export, or use the object form:
+Command paths use the same format as other [`NextbaseComponent`](../custom-components/overview#component-paths) paths. A path without `#` uses the default export. Add `#exportName` to use a named export, or use the object form:
 
 ```ts
 cli: {
@@ -245,9 +245,9 @@ cli: {
 You can also pass a command directly. This example defines a small command inside the Nextbase CMS Config:
 
 ```ts
-import { buildConfig } from 'payload'
-import { strictObject } from 'payload'
-import { defineCLICommand } from 'payload/cli'
+import { buildConfig } from 'nextbase'
+import { strictObject } from 'nextbase'
+import { defineCLICommand } from 'nextbase/cli'
 
 export default buildConfig({
   cli: {
@@ -268,14 +268,14 @@ export default buildConfig({
 })
 ```
 
-Both forms work, but import paths are recommended. A direct command and all of its imports are loaded with the Nextbase CMS Config, even when you are not using the CLI. An import path is only loaded when the CLI starts, so command-only dependencies stay out of the Nextbase CMS Config bundle. Relative paths start from the folder containing `payload.config.ts`.
+Both forms work, but import paths are recommended. A direct command and all of its imports are loaded with the Nextbase CMS Config, even when you are not using the CLI. An import path is only loaded when the CLI starts, so command-only dependencies stay out of the Nextbase CMS Config bundle. Relative paths start from the folder containing `nextbase.config.ts`.
 
 You can now run the `seed` command like any built-in command:
 
 ```sh
-pnpm payload seed
-pnpm payload seed --clear
-pnpm payload seed --help
+pnpm nextbase seed
+pnpm nextbase seed --clear
+pnpm nextbase seed --help
 ```
 
 ### Arguments and options
@@ -340,18 +340,18 @@ Nextbase CMS includes local commands for inspecting the config and working with 
 Start by discovering the available slugs and inspecting the input schema for a collection:
 
 ```sh
-pnpm payload getConfigInfo
-pnpm payload getCollectionSchema --slug posts
+pnpm nextbase getConfigInfo
+pnpm nextbase getCollectionSchema --slug posts
 ```
 
 You can then query and update data without starting the development server:
 
 ```sh
-pnpm payload findDocuments \
+pnpm nextbase findDocuments \
   --slug posts \
   --where '{"status":{"equals":"published"}}'
 
-pnpm payload updateDocument \
+pnpm nextbase updateDocument \
   --slug posts \
   --id 1 \
   --data '{"title":"Updated title"}'
@@ -360,13 +360,13 @@ pnpm payload updateDocument \
 To explicitly enforce access control:
 
 ```sh
-pnpm payload findDocuments --slug posts --override-access false
+pnpm nextbase findDocuments --slug posts --override-access false
 ```
 
 The same option is named `overrideAccess` in JSON input:
 
 ```sh
-pnpm payload findDocuments --input '{"slug":"posts","overrideAccess":false}'
+pnpm nextbase findDocuments --input '{"slug":"posts","overrideAccess":false}'
 ```
 
 Data commands respect [document locks](../admin/locked-documents), so they don't change a document someone has open in the Admin Panel. Pass `--override-lock` (`overrideLock: true` in JSON input) to take over a lock.
@@ -374,7 +374,7 @@ Data commands respect [document locks](../admin/locked-documents), so they don't
 `createDocuments` accepts a JSON array, keeping each document's data and optional upload file together:
 
 ```sh
-pnpm payload createDocuments \
+pnpm nextbase createDocuments \
   --slug media \
   --documents '[{"data":{"alt":"Company logo"},"file":"./images/logo.png"}]'
 ```
@@ -384,7 +384,7 @@ Upload input can also use an external URL. Nextbase CMS applies the upload colle
 The trusted local CLI does not require an explicit allow-list. If one is configured, both the initial URL and redirects must match it. `pasteURL: false` disables URL uploads.
 
 ```sh
-pnpm payload createDocuments \
+pnpm nextbase createDocuments \
   --slug media \
   --documents '[{"data":{"alt":"Company logo"},"file":{"source":"externalURL","url":"https://example.com/logo.png"}}]'
 ```
@@ -392,7 +392,7 @@ pnpm payload createDocuments \
 For `updateDocument`, pass the same object through `--file`:
 
 ```sh
-pnpm payload updateDocument \
+pnpm nextbase updateDocument \
   --slug media \
   --id 1 \
   --data '{"alt":"Updated logo"}' \
@@ -406,7 +406,7 @@ For longer input, put the array in a file:
 ```
 
 ```sh
-pnpm payload createDocuments --slug posts --documents @documents.json
+pnpm nextbase createDocuments --slug posts --documents @documents.json
 ```
 
 You can instead pass the command input through `--input`. Explicit arguments and options override values from the JSON input:
@@ -422,14 +422,14 @@ You can instead pass the command input through `--input`. Explicit arguments and
 ```
 
 ```sh
-pnpm payload createDocuments --input @create-posts.json
+pnpm nextbase createDocuments --input @create-posts.json
 ```
 
 `createDocuments` and `updateDocument` return affected document IDs by default.
 Pass `--returning` when you need the complete documents:
 
 ```sh
-pnpm payload updateDocument \
+pnpm nextbase updateDocument \
   --slug posts \
   --id 1 \
   --data '{"title":"Updated title"}' \
@@ -439,7 +439,7 @@ pnpm payload updateDocument \
 Use `--select` with `--returning` to choose which fields come back:
 
 ```sh
-pnpm payload updateDocument \
+pnpm nextbase updateDocument \
   --slug posts \
   --id 1 \
   --data '{"title":"Updated title"}' \
@@ -447,14 +447,14 @@ pnpm payload updateDocument \
   --select '{"title":true}'
 ```
 
-The built-in data commands cover collection queries, counts, distinct values, create, update, delete, duplicate, and version operations. Globals have matching schema, read, update, count-version, find-version, and restore-version commands. Use `payload help --json` to list them or `payload help <command> --json` to inspect the exact input accepted by one command.
+The built-in data commands cover collection queries, counts, distinct values, create, update, delete, duplicate, and version operations. Globals have matching schema, read, update, count-version, find-version, and restore-version commands. Use `nextbase help --json` to list them or `nextbase help <command> --json` to inspect the exact input accepted by one command.
 
 ## Running commands on a schedule
 
 Use the global `--cron` option to run a command on a cron schedule:
 
 ```sh
-pnpm payload jobs:run --cron "*/5 * * * *"
+pnpm nextbase jobs:run --cron "*/5 * * * *"
 ```
 
 This example runs queued jobs every five minutes. The CLI process stays open while the schedule is active.

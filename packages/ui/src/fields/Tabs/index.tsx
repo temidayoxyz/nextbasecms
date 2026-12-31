@@ -5,10 +5,10 @@ import type {
   SanitizedFieldPermissions,
   StaticDescription,
   TabsFieldClientProps,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { getFieldPaths, toKebabCase } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { getFieldPaths, toKebabCase } from 'nextbase/shared'
 import React, { useCallback, useId } from 'react'
 
 import { useCollapsible } from '../../elements/Collapsible/provider.js'

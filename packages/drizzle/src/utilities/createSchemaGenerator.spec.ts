@@ -1,9 +1,9 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
 import { mkdtemp, readFile, rm } from 'fs/promises'
 import { tmpdir } from 'os'
 import path from 'path'
-import { sanitizeConfig } from 'payload'
+import { sanitizeConfig } from 'nextbase'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import type { DrizzleAdapter } from '../types.js'
@@ -31,8 +31,8 @@ const createAdapter = (config: Config): DrizzleAdapter => {
     fieldConstraints: {},
     idType: 'serial',
     localesSuffix: '_locales',
-    packageName: '@payloadcms/db-postgres',
-    payload: {
+    packageName: '@nextbasecms/db-postgres',
+    nextbase: {
       blocks: {},
       collections: Object.fromEntries(
         sanitized.collections.map((collection) => [
@@ -62,7 +62,7 @@ afterEach(async () => {
 const generate = async (adapter: DrizzleAdapter): Promise<string> => {
   buildRawSchema({ adapter, setColumnID })
 
-  outputDir = await mkdtemp(path.join(tmpdir(), 'payload-schema-'))
+  outputDir = await mkdtemp(path.join(tmpdir(), 'nextbase-schema-'))
   const outputFile = path.join(outputDir, 'schema.ts')
 
   await generateSchema.call(adapter, { log: false, outputFile, prettify: false })

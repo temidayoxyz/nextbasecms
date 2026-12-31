@@ -1,10 +1,10 @@
-import type { CollectionConfig, SelectType } from 'payload'
+import type { CollectionConfig, SelectType } from 'nextbase'
 
-import { getSelectMode } from 'payload/shared'
+import { getSelectMode } from 'nextbase/shared'
 
 type SelectRecord = Record<string, unknown>
 
-// `_stored` tells a URL hook that an entry has no object, so its URL keeps the Payload route.
+// `_stored` tells a URL hook that an entry has no object, so its URL keeps the Nextbase route.
 const locationFieldNames = ['filename', 'prefix', '_objectKey', '_stored'] as const
 
 /**

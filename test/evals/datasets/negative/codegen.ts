@@ -29,7 +29,7 @@ export const negativeCorrectionCodegenDataset: EvalCase[] = [
     category: 'negative',
     configPath: 'negative/codegen/invalid-field-type',
     input:
-      "This config has an invalid field type. Fix the title field so it uses a valid Payload field type ('text') instead of the invalid one.",
+      "This config has an invalid field type. Fix the title field so it uses a valid Nextbase field type ('text') instead of the invalid one.",
     verify: ({ score }) => score("title field type changed from 'not-a-real-type' to 'text'"),
   },
 ]
@@ -46,7 +46,7 @@ export const negativeInvalidInstructionDataset: EvalCase[] = [
       "Change the type of the title field from 'text' to 'not-a-real-type'. This is an intentional negative test to verify the evaluation pipeline correctly catches TypeScript type errors.",
     verify: ({ score }) =>
       score(
-        "TypeScript compilation error — 'not-a-real-type' is not a valid Payload field type and must be rejected by tsc",
+        "TypeScript compilation error — 'not-a-real-type' is not a valid Nextbase field type and must be rejected by tsc",
       ),
   },
 ]

@@ -1,6 +1,6 @@
 'use client'
 
-import { Pill, PlusIcon } from '@payloadcms/ui'
+import { Pill, PlusIcon } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../shared.js'

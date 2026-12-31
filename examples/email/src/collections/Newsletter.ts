@@ -1,5 +1,5 @@
-import type { CollectionConfig } from 'payload'
-import { sanitizeUserDataForEmail } from 'payload/shared'
+import type { CollectionConfig } from 'nextbase'
+import { sanitizeUserDataForEmail } from 'nextbase/shared'
 
 import { generateEmailHTML } from '../email/generateEmailHTML'
 
@@ -23,7 +23,7 @@ export const Newsletter: CollectionConfig = {
     afterChange: [
       async ({ doc, operation, req }) => {
         if (operation === 'create') {
-          req.payload
+          req.nextbase
             .sendEmail({
               from: 'sender@example.com',
               html: await generateEmailHTML({

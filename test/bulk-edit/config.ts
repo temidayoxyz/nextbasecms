@@ -20,7 +20,7 @@ export default buildConfigWithDefaults({
     },
     collections: [PostsCollection, TabsCollection, RestrictedTabsCollection],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
   seed,

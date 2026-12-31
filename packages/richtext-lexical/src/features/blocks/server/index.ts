@@ -6,9 +6,9 @@ import type {
   FieldSchemaMap,
   UIFieldClientProps,
   UIFieldServerProps,
-} from 'payload'
+} from 'nextbase'
 
-import { sanitizeFields } from 'payload'
+import { sanitizeFields } from 'nextbase'
 
 import { applyBaseFilterToFields } from '../../../utilities/applyBaseFilterToFields.js'
 import { createServerFeature } from '../../../utilities/createServerFeature.js'
@@ -90,7 +90,7 @@ export const BlocksFeature = createServerFeature<BlocksFeatureProps, BlocksFeatu
     }
 
     return {
-      ClientFeature: '@payloadcms/richtext-lexical/client#BlocksFeatureClient',
+      ClientFeature: '@nextbasecms/richtext-lexical/client#BlocksFeatureClient',
       generateSchemaMap: ({ config }) => {
         /**
          * Add sub-fields to the schemaMap. E.g. if you have an array field as part of the block, and it runs addRow, it will request these

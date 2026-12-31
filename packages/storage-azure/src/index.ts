@@ -2,10 +2,10 @@ import type {
   ClientUploadsConfig,
   PluginOptions as CloudStoragePluginOptions,
   CollectionOptions,
-} from '@payloadcms/plugin-cloud-storage/types'
-import type { Config, StorageAdapter, UploadCollectionSlug } from 'payload'
+} from '@nextbasecms/plugin-cloud-storage/types'
+import type { Config, StorageAdapter, UploadCollectionSlug } from 'nextbase'
 
-import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
+import { cloudStoragePlugin } from '@nextbasecms/plugin-cloud-storage'
 
 import { createAzureAdapter } from './adapter.js'
 import { getStorageClient as getStorageClientFunc } from './utils/getStorageClient.js'
@@ -41,7 +41,7 @@ export type AzureStorageOptions = {
    * (allowed headers `*`, or at minimum `x-ms-*,content-type,content-length`).
    *
    * Files at or above the upload session threshold (64MB by default) use resumable upload
-   * sessions instead: Payload signs each block, and an interrupted upload continues from the
+   * sessions instead: Nextbase signs each block, and an interrupted upload continues from the
    * blocks Azure already has.
    */
   clientUploads?: ClientUploadsConfig
@@ -61,12 +61,12 @@ export type AzureStorageOptions = {
    * `allowContainerCreate`. Has no effect on containers that already exist.
    *
    * - `'private'` (default): no anonymous access. Blobs are reachable only
-   *   through Payload's access-controlled file route.
+   *   through Nextbase's access-controlled file route.
    * - `'blob'`: unauthenticated clients can read any blob directly from Azure.
    * - `'container'`: unauthenticated clients can read and list blobs directly.
    *
    * Only choose `'blob'` or `'container'` if you deliberately want files served
-   * publicly from Azure, bypassing Payload read access control.
+   * publicly from Azure, bypassing Nextbase read access control.
    *
    * @default 'private'
    */

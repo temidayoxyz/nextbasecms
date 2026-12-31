@@ -1,13 +1,13 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
-import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
-import { getTenantFromCookie } from '@payloadcms/plugin-multi-tenant/utilities'
+import { multiTenantPlugin } from '@nextbasecms/plugin-multi-tenant'
+import { getTenantFromCookie } from '@nextbasecms/plugin-multi-tenant/utilities'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-import type { Config as ConfigType } from './payload-types.js'
+import type { Config as ConfigType } from './nextbase-types.js'
 
 import { AutosaveGlobal } from './collections/AutosaveGlobal.js'
 import { Media } from './collections/Media.js'
@@ -87,7 +87,7 @@ export const baseConfig: Partial<Config> = {
       method: 'post',
       handler: async (req) => {
         // Bypass tenant validation to simulate content created before the multi-tenant plugin was installed.
-        await req.payload.db.updateOne({
+        await req.nextbase.db.updateOne({
           collection: menuItemsSlug,
           id: String(req.routeParams?.id),
           data: { tenant: null },
@@ -165,7 +165,7 @@ export const baseConfig: Partial<Config> = {
     filterAvailableLocales: async ({ locales, req }) => {
       const tenant = getTenantFromCookie(req.headers, 'text')
       if (tenant) {
-        const fullTenant = await req.payload.findByID({
+        const fullTenant = await req.nextbase.findByID({
           collection: 'tenants',
           id: tenant,
           overrideAccess: true,
@@ -187,7 +187,7 @@ export const baseConfig: Partial<Config> = {
     },
   },
   typescript: {
-    outputFile: path.resolve(dirname, 'payload-types.ts'),
+    outputFile: path.resolve(dirname, 'nextbase-types.ts'),
   },
 }
 

@@ -1,6 +1,6 @@
-import type { PayloadRequest, User } from 'payload'
+import type { NextbaseRequest, User } from 'nextbase'
 
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 
 import type { ImportDoc, ImportResult } from '../types.js'
 
@@ -50,7 +50,7 @@ export type Import = {
 export type CreateImportArgs = {
   defaultVersionStatus?: 'draft' | 'published'
   importDoc: ImportDoc
-  req: PayloadRequest
+  req: NextbaseRequest
 } & Import
 
 export const createImport = async ({
@@ -71,7 +71,7 @@ export const createImport = async ({
   let user: undefined | User
 
   if (userCollection && userID) {
-    user = (await req.payload.findByID({
+    user = (await req.nextbase.findByID({
       id: userID,
       collection: userCollection,
       overrideAccess: true,
@@ -90,7 +90,7 @@ export const createImport = async ({
   }
 
   if (debug) {
-    req.payload.logger.debug({
+    req.nextbase.logger.debug({
       collectionSlug,
       format,
       importMode,
@@ -109,7 +109,7 @@ export const createImport = async ({
   }
 
   if (debug) {
-    req.payload.logger.debug({
+    req.nextbase.logger.debug({
       fileName: file.name,
       fileSize: file.data.length,
       mimeType: file.mimetype,
@@ -117,7 +117,7 @@ export const createImport = async ({
     })
   }
 
-  const collectionConfig = req.payload.config.collections.find(
+  const collectionConfig = req.nextbase.config.collections.find(
     ({ slug }) => slug === collectionSlug,
   )
 
@@ -166,7 +166,7 @@ export const createImport = async ({
       .filter((doc) => doc && Object.keys(doc).length > 0)
 
     if (debug) {
-      req.payload.logger.debug({
+      req.nextbase.logger.debug({
         documentCount: documents.length,
         msg: 'After unflattening CSV',
         rawDataCount: rawData.length,
@@ -190,11 +190,11 @@ export const createImport = async ({
   }
 
   if (debug) {
-    req.payload.logger.debug({
+    req.nextbase.logger.debug({
       msg: `Parsed ${documents.length} documents from ${format} file`,
     })
     if (documents.length > 0) {
-      req.payload.logger.debug({
+      req.nextbase.logger.debug({
         doc: documents[0],
         msg: 'First document sample:',
       })
@@ -217,7 +217,7 @@ export const createImport = async ({
   }
 
   if (debug) {
-    req.payload.logger.debug({
+    req.nextbase.logger.debug({
       batchSize,
       documentCount: documents.length,
       msg: 'Processing import in batches',
@@ -248,7 +248,7 @@ export const createImport = async ({
   })
 
   if (debug) {
-    req.payload.logger.info({
+    req.nextbase.logger.info({
       errors: result.errors.length,
       imported: result.imported,
       msg: 'Import completed',

@@ -1,4 +1,4 @@
-import type { BlockRowLabelServerProps } from 'payload'
+import type { BlockRowLabelServerProps } from 'nextbase'
 import type React from 'react'
 
 const CustomBlockLabel: React.FC<BlockRowLabelServerProps> = ({ rowLabel }) => {

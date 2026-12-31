@@ -1,29 +1,16 @@
 {
-  "name": "@payloadcms/plugin-ecommerce",
+  "name": "@nextbasecms/plugin-ecommerce",
   "version": "4.0.0-beta.15",
   "description": "Ecommerce plugin for Nextbase CMS",
   "keywords": [
     "cms",
     "ecommerce",
-    "payload",
+    "nextbase",
     "plugin",
     "react",
     "typescript"
   ],
   "license": "MIT",
-  "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",
-  "maintainers": [
-    {
-      "name": "Payload",
-      "email": "info@payloadcms.com",
-      "url": "https://payloadcms.com"
-    }
-  ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/payloadcms/payload.git",
-    "directory": "packages/plugin-ecommerce"
-  },
   "files": [
     "dist"
   ],
@@ -128,23 +115,23 @@
     "copyfiles": "copyfiles -u 1 -e \"**/*.spec.*\" \"src/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,png,json}\" dist/"
   },
   "dependencies": {
-    "@payloadcms/translations": "workspace:*",
-    "@payloadcms/ui": "workspace:*",
+    "@nextbasecms/translations": "workspace:*",
+    "@nextbasecms/ui": "workspace:*",
     "qs-esm": "8.0.1"
   },
   "devDependencies": {
-    "@payloadcms/next": "workspace:*",
-    "@payloadcms/translations": "workspace:*",
+    "@nextbasecms/next": "workspace:*",
+    "@nextbasecms/translations": "workspace:*",
     "@types/json-schema": "7.0.15",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "payload": "workspace:*",
+    "nextbase": "workspace:*",
     "stripe": "18.3.0"
   },
   "peerDependencies": {
-    "payload": "workspace:*",
+    "nextbase": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
-  "homepage:": "https://payloadcms.com"
+  "homepage:": "https://cms.example.invalid"
 }

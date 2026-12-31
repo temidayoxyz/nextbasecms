@@ -1,6 +1,6 @@
 /* eslint-disable no-console */
 'use client'
-import { useRouter } from '@payloadcms/ui'
+import { useRouter } from '@nextbasecms/ui'
 
 export const Seed = () => {
   const router = useRouter()

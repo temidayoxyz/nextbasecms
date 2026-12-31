@@ -1,8 +1,8 @@
 'use client'
 
-import type { PaginatedDocs, Where } from 'payload'
+import type { PaginatedDocs, Where } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   combineWhereConstraints,
   DEFAULT_HIERARCHY_LIST_LIMIT,
@@ -10,7 +10,7 @@ import {
   getBestFitFromSizes,
   HIERARCHY_CONTENTS_FIELD,
   isImage,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useCallback, useMemo, useState } from 'react'
 

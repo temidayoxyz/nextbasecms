@@ -1,23 +1,23 @@
-import type { PostgresAdapter } from '@payloadcms/db-postgres'
+import type { PostgresAdapter } from '@nextbasecms/db-postgres'
 import type {
-  Payload,
-  PayloadRequest,
+  Nextbase,
+  NextbaseRequest,
   SanitizedCollectionConfig,
   SanitizedGlobalConfig,
-} from 'payload'
+} from 'nextbase'
 
-import { Locked, NotFound } from 'payload'
-import { wait } from 'payload/shared'
+import { Locked, NotFound } from 'nextbase'
+import { wait } from 'nextbase/shared'
 import { expect } from 'vitest'
 
-import type { Post, User } from './payload-types.js'
+import type { Post, User } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { devUser } from '../credentials.js'
 import { menuSlug } from './globals/Menu/index.js'
 import { pagesSlug, postsSlug, simpleSlug, usersSlug } from './slugs.js'
 
-const lockedDocumentCollection = 'payload-locked-documents'
+const lockedDocumentCollection = 'nextbase-locked-documents'
 
 test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false }, () => {
   let post: Post
@@ -25,12 +25,12 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
   let user2: any
   let postConfig: SanitizedCollectionConfig
 
-  test.beforeAll(async ({ payloadInstance: payload }) => {
-    postConfig = payload.config.collections.find(
+  test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+    postConfig = nextbase.config.collections.find(
       ({ slug }) => slug === postsSlug,
     ) as SanitizedCollectionConfig
 
-    const loginResult = await payload.login({
+    const loginResult = await nextbase.login({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -41,16 +41,16 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
 
     user = loginResult.user
 
-    user2 = await payload.create({
+    user2 = await nextbase.create({
       collection: 'users',
       data: {
-        email: 'test@payloadcms.com',
+        email: 'test@nextbasecms.com',
         password: 'test',
       },
       overrideAccess: true,
     })
 
-    post = await payload.create({
+    post = await nextbase.create({
       collection: postsSlug,
       data: {
         text: 'some post',
@@ -58,7 +58,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: pagesSlug,
       data: {
         text: 'some page',
@@ -66,7 +66,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
       overrideAccess: true,
     })
 
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: menuSlug,
       data: {
         globalText: 'global text',
@@ -79,8 +79,8 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     postConfig.lockDocuments = { duration: 300 }
   })
 
-  test('should update unlocked document - collection', async ({ payload }) => {
-    const updatedPost = await payload.update({
+  test('should update unlocked document - collection', async ({ nextbase }) => {
+    const updatedPost = await nextbase.update({
       collection: postsSlug,
       data: {
         text: 'updated post',
@@ -92,8 +92,8 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     expect(updatedPost.text).toEqual('updated post')
   })
 
-  test('should update unlocked document - global', async ({ payload }) => {
-    const updatedGlobalMenu = await payload.updateGlobal({
+  test('should update unlocked document - global', async ({ nextbase }) => {
+    const updatedGlobalMenu = await nextbase.updateGlobal({
       slug: menuSlug,
       data: {
         globalText: 'updated global text',
@@ -104,8 +104,8 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     expect(updatedGlobalMenu.globalText).toEqual('updated global text')
   })
 
-  test('should delete unlocked document - collection', async ({ payload }) => {
-    const { docs } = await payload.find({
+  test('should delete unlocked document - collection', async ({ nextbase }) => {
+    const { docs } = await nextbase.find({
       collection: postsSlug,
       depth: 0,
       overrideAccess: true,
@@ -113,13 +113,13 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
 
     expect(docs).toHaveLength(2)
 
-    await payload.delete({
+    await nextbase.delete({
       collection: postsSlug,
       id: post.id,
       overrideAccess: true,
     })
 
-    const { docs: deletedResults } = await payload.find({
+    const { docs: deletedResults } = await nextbase.find({
       collection: postsSlug,
       depth: 0,
       overrideAccess: true,
@@ -128,8 +128,8 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     expect(deletedResults).toHaveLength(1)
   })
 
-  test('should allow update of stale locked document - collection', async ({ payload }) => {
-    const newPost2 = await payload.create({
+  test('should allow update of stale locked document - collection', async ({ nextbase }) => {
+    const newPost2 = await nextbase.create({
       collection: postsSlug,
       data: {
         text: 'new post 2',
@@ -141,7 +141,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     postConfig.lockDocuments = { duration: 1 }
 
     // Give locking ownership to another user
-    const lockedDocInstance = await payload.create({
+    const lockedDocInstance = await nextbase.create({
       collection: lockedDocumentCollection,
       data: {
         user: {
@@ -159,7 +159,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
 
     await wait(1100)
 
-    const updateLockedDoc = await payload.update({
+    const updateLockedDoc = await nextbase.update({
       collection: postsSlug,
       data: {
         text: 'updated post 2',
@@ -174,16 +174,16 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     // Therefore the document is considered stale
     expect(updateLockedDoc.text).toEqual('updated post 2')
 
-    // Check to make sure the document does not exist in payload-locked-documents anymore
+    // Check to make sure the document does not exist in nextbase-locked-documents anymore
     await expect(
-      payload.findByID({
+      nextbase.findByID({
         collection: lockedDocumentCollection,
         id: lockedDocInstance.id,
         overrideAccess: true,
       }),
     ).rejects.toBeInstanceOf(NotFound)
 
-    const docsFromLocksCollection = await payload.find({
+    const docsFromLocksCollection = await nextbase.find({
       collection: lockedDocumentCollection,
       where: {
         id: { equals: lockedDocInstance.id },
@@ -192,18 +192,18 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     })
 
     // Updating a document with the local API should not keep a stored doc
-    // in the payload-locked-documents collection
+    // in the nextbase-locked-documents collection
     expect(docsFromLocksCollection.docs).toHaveLength(0)
   })
 
-  test('should allow update of stale locked document - global', async ({ payload }) => {
+  test('should allow update of stale locked document - global', async ({ nextbase }) => {
     // Set lock duration to 1 second for testing purposes
-    const globalConfig = payload.config.globals.find(
+    const globalConfig = nextbase.config.globals.find(
       ({ slug }) => slug === menuSlug,
     ) as SanitizedGlobalConfig
     globalConfig.lockDocuments = { duration: 1 }
     // Give locking ownership to another user
-    const lockedGlobalInstance = await payload.create({
+    const lockedGlobalInstance = await nextbase.create({
       collection: lockedDocumentCollection,
       data: {
         user: {
@@ -218,7 +218,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
 
     await wait(1100)
 
-    const updateGlobalLockedDoc = await payload.updateGlobal({
+    const updateGlobalLockedDoc = await nextbase.updateGlobal({
       data: {
         globalText: 'global text 2',
       },
@@ -232,16 +232,16 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     // Therefore the document is considered stale
     expect(updateGlobalLockedDoc.globalText).toEqual('global text 2')
 
-    // Check to make sure the document does not exist in payload-locked-documents anymore
+    // Check to make sure the document does not exist in nextbase-locked-documents anymore
     await expect(
-      payload.findByID({
+      nextbase.findByID({
         collection: lockedDocumentCollection,
         id: lockedGlobalInstance.id,
         overrideAccess: true,
       }),
     ).rejects.toBeInstanceOf(NotFound)
 
-    const docsFromLocksCollection = await payload.find({
+    const docsFromLocksCollection = await nextbase.find({
       collection: lockedDocumentCollection,
       where: {
         id: { equals: lockedGlobalInstance.id },
@@ -250,12 +250,12 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     })
 
     // Updating a document with the local API should not keep a stored doc
-    // in the payload-locked-documents collection
+    // in the nextbase-locked-documents collection
     expect(docsFromLocksCollection.docs).toHaveLength(0)
   })
 
-  test('should not allow update of locked document - collection', async ({ payload }) => {
-    const newPost = await payload.create({
+  test('should not allow update of locked document - collection', async ({ nextbase }) => {
+    const newPost = await nextbase.create({
       collection: postsSlug,
       data: {
         text: 'some post',
@@ -264,7 +264,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     })
 
     // Give locking ownership to another user
-    await payload.create({
+    await nextbase.create({
       collection: lockedDocumentCollection,
       data: {
         document: {
@@ -280,7 +280,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
       overrideAccess: true,
     })
 
-    const operation = payload.update({
+    const operation = nextbase.update({
       collection: postsSlug,
       data: {
         text: 'updated post',
@@ -295,7 +295,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
       /currently locked by another user and cannot be updated/,
     )
 
-    const updatedPost = await payload.findByID({
+    const updatedPost = await nextbase.findByID({
       collection: postsSlug,
       id: newPost.id,
       overrideAccess: true,
@@ -305,9 +305,9 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     expect(updatedPost.text).toEqual('some post')
   })
 
-  test('should not allow update of locked document - global', async ({ payload }) => {
+  test('should not allow update of locked document - global', async ({ nextbase }) => {
     // Give locking ownership to another user
-    await payload.create({
+    await nextbase.create({
       collection: lockedDocumentCollection,
       data: {
         document: undefined,
@@ -320,7 +320,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
       overrideAccess: true,
     })
 
-    const operation = payload.updateGlobal({
+    const operation = nextbase.updateGlobal({
       data: {
         globalText: 'updated global text',
       },
@@ -334,7 +334,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
       /currently locked by another user and cannot be updated/,
     )
 
-    const updatedGlobalMenu = await payload.findGlobal({
+    const updatedGlobalMenu = await nextbase.findGlobal({
       slug: menuSlug,
       overrideAccess: true,
     })
@@ -344,8 +344,8 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
   })
 
   // Try to delete locked document (collection)
-  test('should not allow delete of locked document - collection', async ({ payload }) => {
-    const newPost3 = await payload.create({
+  test('should not allow delete of locked document - collection', async ({ nextbase }) => {
+    const newPost3 = await nextbase.create({
       collection: postsSlug,
       data: {
         text: 'new post 3',
@@ -354,7 +354,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     })
 
     // Give locking ownership to another user
-    await payload.create({
+    await nextbase.create({
       collection: lockedDocumentCollection,
       data: {
         document: {
@@ -370,7 +370,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
       overrideAccess: true,
     })
 
-    const operation = payload.delete({
+    const operation = nextbase.delete({
       collection: postsSlug,
       id: newPost3.id,
       overrideLock: false,
@@ -380,7 +380,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     await expect(operation).rejects.toBeInstanceOf(Locked)
     await expect(operation).rejects.toThrow(/currently locked and cannot be deleted/)
 
-    const findPostDocs = await payload.find({
+    const findPostDocs = await nextbase.find({
       collection: postsSlug,
       where: {
         id: { equals: newPost3.id },
@@ -391,8 +391,8 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     expect(findPostDocs.docs).toHaveLength(1)
   })
 
-  test('should allow delete of stale locked document - collection', async ({ payload }) => {
-    const newPost4 = await payload.create({
+  test('should allow delete of stale locked document - collection', async ({ nextbase }) => {
+    const newPost4 = await nextbase.create({
       collection: postsSlug,
       data: {
         text: 'new post 4',
@@ -404,7 +404,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     postConfig.lockDocuments = { duration: 1 }
 
     // Give locking ownership to another user
-    const lockedDocInstance = await payload.create({
+    const lockedDocInstance = await nextbase.create({
       collection: lockedDocumentCollection,
       data: {
         user: {
@@ -422,14 +422,14 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
 
     await wait(1100)
 
-    await payload.delete({
+    await nextbase.delete({
       collection: postsSlug,
       id: newPost4.id,
       overrideLock: false,
       overrideAccess: true,
     })
 
-    const findPostDocs = await payload.find({
+    const findPostDocs = await nextbase.find({
       collection: postsSlug,
       where: {
         id: { equals: newPost4.id },
@@ -439,16 +439,16 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
 
     expect(findPostDocs.docs).toHaveLength(0)
 
-    // Check to make sure the document does not exist in payload-locked-documents anymore
+    // Check to make sure the document does not exist in nextbase-locked-documents anymore
     await expect(
-      payload.findByID({
+      nextbase.findByID({
         collection: lockedDocumentCollection,
         id: lockedDocInstance.id,
         overrideAccess: true,
       }),
     ).rejects.toBeInstanceOf(NotFound)
 
-    const docsFromLocksCollection = await payload.find({
+    const docsFromLocksCollection = await nextbase.find({
       collection: lockedDocumentCollection,
       where: {
         id: { equals: lockedDocInstance.id },
@@ -460,9 +460,9 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
   })
 
   test('should allow update of locked document w/ overrideLock flag - collection', async ({
-    payload,
+    nextbase,
   }) => {
-    const newPost5 = await payload.create({
+    const newPost5 = await nextbase.create({
       collection: postsSlug,
       data: {
         text: 'new post 5',
@@ -471,7 +471,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     })
 
     // Give locking ownership to another user
-    const lockedDocInstance = await payload.create({
+    const lockedDocInstance = await nextbase.create({
       collection: lockedDocumentCollection,
       data: {
         user: {
@@ -487,7 +487,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
       overrideAccess: true,
     })
 
-    const updateLockedDoc = await payload.update({
+    const updateLockedDoc = await nextbase.update({
       collection: postsSlug,
       data: {
         text: 'updated post 5',
@@ -500,16 +500,16 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     // Should allow update since using overrideLock flag
     expect(updateLockedDoc.text).toEqual('updated post 5')
 
-    // Check to make sure the document does not exist in payload-locked-documents anymore
+    // Check to make sure the document does not exist in nextbase-locked-documents anymore
     await expect(
-      payload.findByID({
+      nextbase.findByID({
         collection: lockedDocumentCollection,
         id: lockedDocInstance.id,
         overrideAccess: true,
       }),
     ).rejects.toBeInstanceOf(NotFound)
 
-    const docsFromLocksCollection = await payload.find({
+    const docsFromLocksCollection = await nextbase.find({
       collection: lockedDocumentCollection,
       where: {
         id: { equals: lockedDocInstance.id },
@@ -518,15 +518,15 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     })
 
     // Updating a document with the local API should not keep a stored doc
-    // in the payload-locked-documents collection
+    // in the nextbase-locked-documents collection
     expect(docsFromLocksCollection.docs).toHaveLength(0)
   })
 
   test('should allow update of locked document w/ overrideLock flag - global', async ({
-    payload,
+    nextbase,
   }) => {
     // Give locking ownership to another user
-    const lockedGlobalInstance = await payload.create({
+    const lockedGlobalInstance = await nextbase.create({
       collection: lockedDocumentCollection,
       data: {
         globalSlug: menuSlug,
@@ -539,7 +539,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
       overrideAccess: true,
     })
 
-    const updateGlobalLockedDoc = await payload.updateGlobal({
+    const updateGlobalLockedDoc = await nextbase.updateGlobal({
       data: {
         globalText: 'updated global text 2',
       },
@@ -551,16 +551,16 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     // Should allow update since using overrideLock flag
     expect(updateGlobalLockedDoc.globalText).toEqual('updated global text 2')
 
-    // Check to make sure the document does not exist in payload-locked-documents anymore
+    // Check to make sure the document does not exist in nextbase-locked-documents anymore
     await expect(
-      payload.findByID({
+      nextbase.findByID({
         collection: lockedDocumentCollection,
         id: lockedGlobalInstance.id,
         overrideAccess: true,
       }),
     ).rejects.toBeInstanceOf(NotFound)
 
-    const docsFromLocksCollection = await payload.find({
+    const docsFromLocksCollection = await nextbase.find({
       collection: lockedDocumentCollection,
       where: {
         id: { equals: lockedGlobalInstance.id },
@@ -569,14 +569,14 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     })
 
     // Updating a document with the local API should not keep a stored doc
-    // in the payload-locked-documents collection
+    // in the nextbase-locked-documents collection
     expect(docsFromLocksCollection.docs).toHaveLength(0)
   })
 
   test('should allow delete of locked document w/ overrideLock flag - collection', async ({
-    payload,
+    nextbase,
   }) => {
-    const newPost6 = await payload.create({
+    const newPost6 = await nextbase.create({
       collection: postsSlug,
       data: {
         text: 'new post 6',
@@ -585,7 +585,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     })
 
     // Give locking ownership to another user
-    const lockedDocInstance = await payload.create({
+    const lockedDocInstance = await nextbase.create({
       collection: lockedDocumentCollection,
       data: {
         user: {
@@ -601,14 +601,14 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
       overrideAccess: true,
     })
 
-    await payload.delete({
+    await nextbase.delete({
       collection: postsSlug,
       id: newPost6.id,
       overrideLock: true,
       overrideAccess: true,
     })
 
-    const findPostDocs = await payload.find({
+    const findPostDocs = await nextbase.find({
       collection: postsSlug,
       where: {
         id: { equals: newPost6.id },
@@ -618,16 +618,16 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
 
     expect(findPostDocs.docs).toHaveLength(0)
 
-    // Check to make sure the document does not exist in payload-locked-documents anymore
+    // Check to make sure the document does not exist in nextbase-locked-documents anymore
     await expect(
-      payload.findByID({
+      nextbase.findByID({
         collection: lockedDocumentCollection,
         id: lockedDocInstance.id,
         overrideAccess: true,
       }),
     ).rejects.toBeInstanceOf(NotFound)
 
-    const docsFromLocksCollection = await payload.find({
+    const docsFromLocksCollection = await nextbase.find({
       collection: lockedDocumentCollection,
       where: {
         id: { equals: lockedDocInstance.id },
@@ -639,9 +639,9 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
   })
 
   test('should allow take over on locked doc (simulates take over modal from admin ui)', async ({
-    payload,
+    nextbase,
   }) => {
-    const newPost7 = await payload.create({
+    const newPost7 = await nextbase.create({
       collection: postsSlug,
       data: {
         text: 'new post 7',
@@ -649,7 +649,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
       overrideAccess: true,
     })
 
-    const lockedDocInstance = await payload.create({
+    const lockedDocInstance = await nextbase.create({
       collection: lockedDocumentCollection,
       data: {
         user: {
@@ -666,8 +666,8 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     })
 
     // This is the take over action - changing the user to the current user
-    await payload.update({
-      collection: 'payload-locked-documents',
+    await nextbase.update({
+      collection: 'nextbase-locked-documents',
       data: {
         user: { relationTo: 'users', value: user?.id },
       },
@@ -675,7 +675,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
       overrideAccess: true,
     })
 
-    const docsFromLocksCollection = await payload.find({
+    const docsFromLocksCollection = await nextbase.find({
       collection: lockedDocumentCollection,
       where: {
         'user.value': { equals: user.id },
@@ -693,14 +693,14 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
     () => {
       for (const isolationLevel of ['read committed', 'repeatable read', 'serializable'] as const) {
         test(`should reject a save locked after the first ${isolationLevel} read`, async ({
-          payload,
+          nextbase,
         }) => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: simpleSlug,
             data: { fieldA: 'before' },
             overrideAccess: true,
           })
-          const transactionID = await payload.db.beginTransaction({ isolationLevel })
+          const transactionID = await nextbase.db.beginTransaction({ isolationLevel })
 
           if (!transactionID) {
             throw new Error('Expected a Postgres transaction')
@@ -709,13 +709,13 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
           try {
             const req = { transactionID }
 
-            await payload.findByID({
+            await nextbase.findByID({
               collection: simpleSlug,
               id: doc.id,
               overrideAccess: true,
               req,
             })
-            await payload.create({
+            await nextbase.create({
               collection: lockedDocumentCollection,
               data: {
                 document: { relationTo: simpleSlug, value: doc.id },
@@ -725,7 +725,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
             })
 
             await expect(
-              payload.update({
+              nextbase.update({
                 collection: simpleSlug,
                 id: doc.id,
                 data: { fieldA: 'after' },
@@ -736,10 +736,10 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
               }),
             ).rejects.toBeInstanceOf(Locked)
           } finally {
-            await payload.db.rollbackTransaction(transactionID)
+            await nextbase.db.rollbackTransaction(transactionID)
           }
 
-          const remaining = await payload.findByID({
+          const remaining = await nextbase.findByID({
             collection: simpleSlug,
             id: doc.id,
             overrideAccess: true,
@@ -749,14 +749,14 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
         })
 
         test(`should skip a bulk delete locked after the first ${isolationLevel} read`, async ({
-          payload,
+          nextbase,
         }) => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: simpleSlug,
             data: {},
             overrideAccess: true,
           })
-          const transactionID = await payload.db.beginTransaction({ isolationLevel })
+          const transactionID = await nextbase.db.beginTransaction({ isolationLevel })
 
           if (!transactionID) {
             throw new Error('Expected a Postgres transaction')
@@ -765,13 +765,13 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
           try {
             const req = { transactionID }
 
-            await payload.findByID({
+            await nextbase.findByID({
               collection: simpleSlug,
               id: doc.id,
               overrideAccess: true,
               req,
             })
-            await payload.create({
+            await nextbase.create({
               collection: lockedDocumentCollection,
               data: {
                 document: { relationTo: simpleSlug, value: doc.id },
@@ -780,7 +780,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
               overrideAccess: true,
             })
 
-            const result = await payload.delete({
+            const result = await nextbase.delete({
               collection: simpleSlug,
               where: { id: { equals: doc.id } },
               overrideAccess: true,
@@ -797,10 +797,10 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
               }),
             ])
           } finally {
-            await payload.db.rollbackTransaction(transactionID)
+            await nextbase.db.rollbackTransaction(transactionID)
           }
 
-          const remaining = await payload.findByID({
+          const remaining = await nextbase.findByID({
             collection: simpleSlug,
             id: doc.id,
             overrideAccess: true,
@@ -811,9 +811,9 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
       }
 
       test('should save a document using an automatically managed transaction with a full pool', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: simpleSlug,
           user,
           data: { fieldA: 'before' },
@@ -821,9 +821,9 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
 
         await withLimitedPostgresPool({
           max: 1,
-          payload,
+          nextbase,
           operation: () =>
-            payload.update({
+            nextbase.update({
               collection: simpleSlug,
               user,
               id: doc.id,
@@ -832,25 +832,25 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
             }),
         })
 
-        const persisted = await payload.findByID({ collection: simpleSlug, user, id: doc.id })
+        const persisted = await nextbase.findByID({ collection: simpleSlug, user, id: doc.id })
 
         expect(persisted.fieldA).toBe('after')
       })
 
       test('should commit a save and its nested hook update with a full pool', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: simpleSlug,
           user,
           data: { fieldA: 'before' },
         })
-        const relatedDoc = await payload.create({
+        const relatedDoc = await nextbase.create({
           collection: simpleSlug,
           user,
           data: { fieldA: 'related before' },
         })
-        const collectionConfig = payload.collections[simpleSlug].config
+        const collectionConfig = nextbase.collections[simpleSlug].config
         const originalBeforeChange = collectionConfig.hooks.beforeChange
 
         try {
@@ -858,7 +858,7 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
             ...originalBeforeChange,
             async ({ data, originalDoc, req }) => {
               if (originalDoc?.id === doc.id) {
-                await req.payload.update({
+                await req.nextbase.update({
                   collection: simpleSlug,
                   user,
                   id: relatedDoc.id,
@@ -874,9 +874,9 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
 
           await withLimitedPostgresPool({
             max: 1,
-            payload,
+            nextbase,
             operation: () =>
-              payload.update({
+              nextbase.update({
                 collection: simpleSlug,
                 user,
                 id: doc.id,
@@ -885,8 +885,8 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
               }),
           })
 
-          const persisted = await payload.findByID({ collection: simpleSlug, user, id: doc.id })
-          const persistedRelated = await payload.findByID({
+          const persisted = await nextbase.findByID({ collection: simpleSlug, user, id: doc.id })
+          const persistedRelated = await nextbase.findByID({
             collection: simpleSlug,
             user,
             id: relatedDoc.id,
@@ -899,17 +899,17 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
         }
       })
 
-      test('should save a document using its existing transaction', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should save a document using its existing transaction', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: simpleSlug,
           overrideAccess: true,
           data: { fieldA: 'before' },
         })
 
         const updated = await withFullPostgresPool({
-          payload,
+          nextbase,
           operation: ({ req }) =>
-            payload.update({
+            nextbase.update({
               collection: simpleSlug,
               overrideAccess: true,
               id: doc.id,
@@ -922,22 +922,22 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
         expect(updated.fieldA).toBe('after')
       })
 
-      test('should bulk delete documents using its existing transaction', async ({ payload }) => {
-        const first = await payload.create({
+      test('should bulk delete documents using its existing transaction', async ({ nextbase }) => {
+        const first = await nextbase.create({
           collection: simpleSlug,
           overrideAccess: true,
           data: {},
         })
-        const second = await payload.create({
+        const second = await nextbase.create({
           collection: simpleSlug,
           overrideAccess: true,
           data: {},
         })
 
         const result = await withFullPostgresPool({
-          payload,
+          nextbase,
           operation: ({ req }) =>
-            payload.delete({
+            nextbase.delete({
               collection: simpleSlug,
               overrideAccess: true,
               where: { id: { in: [first.id, second.id] } },
@@ -955,21 +955,21 @@ test.suite('Locked documents', { config: './config.ts', resetBetweenTests: false
 
 async function withFullPostgresPool<T>({
   operation,
-  payload,
+  nextbase,
 }: {
-  operation: (args: { req: Partial<PayloadRequest> }) => Promise<T>
-  payload: Payload
+  operation: (args: { req: Partial<NextbaseRequest> }) => Promise<T>
+  nextbase: Nextbase
 }): Promise<T> {
   const transactionIDs: (number | string)[] = []
 
   return withLimitedPostgresPool({
     max: 2,
-    payload,
+    nextbase,
     operation: async () => {
       try {
         // Reserve both connections so an independent lock read cannot borrow another.
         for (let index = 0; index < 2; index++) {
-          const transactionID = await payload.db.beginTransaction()
+          const transactionID = await nextbase.db.beginTransaction()
 
           if (!transactionID) {
             throw new Error('Expected Postgres to start a transaction')
@@ -980,7 +980,7 @@ async function withFullPostgresPool<T>({
 
         return await operation({ req: { transactionID: transactionIDs[0] } })
       } finally {
-        await Promise.all(transactionIDs.map((id) => payload.db.rollbackTransaction(id)))
+        await Promise.all(transactionIDs.map((id) => nextbase.db.rollbackTransaction(id)))
       }
     },
   })
@@ -989,13 +989,13 @@ async function withFullPostgresPool<T>({
 async function withLimitedPostgresPool<T>({
   max,
   operation,
-  payload,
+  nextbase,
 }: {
   max: number
   operation: () => Promise<T>
-  payload: Payload
+  nextbase: Nextbase
 }): Promise<T> {
-  const { pool } = payload.db as unknown as PostgresAdapter
+  const { pool } = nextbase.db as unknown as PostgresAdapter
   const originalConnectionTimeout = pool.options.connectionTimeoutMillis
   const originalMax = pool.options.max
 

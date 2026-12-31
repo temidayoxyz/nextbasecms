@@ -1,5 +1,5 @@
 /**
- * Lightweight DSL for structural assertions over a generated payload.config.ts.
+ * Lightweight DSL for structural assertions over a generated nextbase.config.ts.
  *
  * Assertions describe what *must* be true of the LLM's modified config in
  * structural terms (where a hook lives, whether a field has an option, etc.).

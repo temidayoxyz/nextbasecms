@@ -1,5 +1,5 @@
-import type { LinkNode } from '@payloadcms/richtext-lexical/client'
-import type { LexicalEditor } from '@payloadcms/richtext-lexical/lexical'
+import type { LinkNode } from '@nextbasecms/richtext-lexical/client'
+import type { LexicalEditor } from '@nextbasecms/richtext-lexical/lexical'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url'
 
 import { waitForFormReady } from '../../../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
 import { lexicalLinkFeatureSlug } from '../../slugs.js'
@@ -25,7 +25,7 @@ const { beforeAll, beforeEach, describe } = test
 // it runs multiple times in parallel, for each single test, which causes the tests to fail occasionally in CI.
 // test.describe.configure({ mode: 'parallel' })
 
-const { serverURL } = await initPayloadE2ENoConfig({
+const { serverURL } = await initNextbaseE2ENoConfig({
   dirname,
 })
 
@@ -468,7 +468,7 @@ describe('Lexical Link Feature', () => {
     await page.setViewportSize({ width: 1100, height: 800 })
     await expect(uploadDocumentDrawer).toBeVisible()
     await expect(assetLabelField).toHaveValue('Client asset')
-    await expect(selectedFilename).toHaveText(/payload.*\.jpg/)
+    await expect(selectedFilename).toHaveText(/nextbase.*\.jpg/)
 
     await uploadDocumentDrawer.getByRole('button', { name: 'Close' }).first().click()
     await expect(uploadDocumentDrawer).toBeHidden()
@@ -483,7 +483,7 @@ describe('Lexical Link Feature', () => {
     await createdLink.dispatchEvent('mouseover')
     await page.getByRole('button', { name: 'Edit link', exact: true }).click()
     await expect(assetLabelField).toHaveValue('Client asset')
-    await expect(selectedFilename).toHaveText(/payload.*\.jpg/)
+    await expect(selectedFilename).toHaveText(/nextbase.*\.jpg/)
     await assetLabelField.fill('Discard this edit')
     await page.keyboard.press('Escape')
     await expect(linkDrawer).toBeHidden()

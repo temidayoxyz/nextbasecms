@@ -1,4 +1,4 @@
-import type { NodemailerAdapterArgs } from '@payloadcms/email-nodemailer'
+import type { NodemailerAdapterArgs } from '@nextbasecms/email-nodemailer'
 
 import { expect, test } from 'tstyche'
 

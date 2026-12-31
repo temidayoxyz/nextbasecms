@@ -7,7 +7,7 @@ import React from 'react'
 
 import type { Props as MediaProps } from '../types.js'
 
-import { PAYLOAD_SERVER_URL } from '../../../_api/serverURL.js'
+import { NEXTBASE_SERVER_URL } from '../../../_api/serverURL.js'
 import cssVariables from '../../../cssVariables.js'
 import classes from './index.module.scss'
 

@@ -2,7 +2,7 @@ import type {
   SerializedEditorState,
   SerializedLexicalNode,
   SerializedParagraphNode,
-} from '@payloadcms/richtext-lexical/lexical'
+} from '@nextbasecms/richtext-lexical/lexical'
 import type {
   Block,
   BlocksField,
@@ -10,8 +10,8 @@ import type {
   Config,
   FormState,
   PaginatedDocs,
-  Payload,
-} from 'payload'
+  Nextbase,
+} from 'nextbase'
 
 import {
   BlocksFeature,
@@ -30,21 +30,21 @@ import {
   type SerializedRelationshipNode,
   type SerializedUploadNode,
   UploadFeature,
-} from '@payloadcms/richtext-lexical'
-import { createHeadlessEditor } from '@payloadcms/richtext-lexical/lexical/headless'
+} from '@nextbasecms/richtext-lexical'
+import { createHeadlessEditor } from '@nextbasecms/richtext-lexical/lexical/headless'
 import {
   configToJSONSchema,
-  createPayloadRequest,
+  createNextbaseRequest,
   getCollectionInputSchema,
   sanitizeConfig,
   validateCollectionData,
   ValidationError,
-} from 'payload'
-import { generateTypes } from 'payload/node'
-import { sanitizeUrl } from 'payload/shared'
+} from 'nextbase'
+import { generateTypes } from 'nextbase/node'
+import { sanitizeUrl } from 'nextbase/shared'
 import { expect } from 'vitest'
 
-import type { LexicalField, LexicalListsFeature, RichTextField } from './payload-types.js'
+import type { LexicalField, LexicalListsFeature, RichTextField } from './nextbase-types.js'
 
 // Sync converters
 import {
@@ -55,7 +55,7 @@ import {
   TableHTMLConverter,
   TextHTMLConverter,
   UploadHTMLConverter,
-} from '@payloadcms/richtext-lexical/html'
+} from '@nextbasecms/richtext-lexical/html'
 
 // Async converters
 import {
@@ -65,7 +65,7 @@ import {
   TableHTMLConverterAsync,
   TextHTMLConverterAsync,
   UploadHTMLConverterAsync,
-} from '@payloadcms/richtext-lexical/html-async'
+} from '@nextbasecms/richtext-lexical/html-async'
 
 import { convertLexicalNodesToHTMLAsync } from '../../packages/richtext-lexical/src/features/converters/lexicalToHtml/async/index.js'
 import { convertLexicalNodesToHTML } from '../../packages/richtext-lexical/src/features/converters/lexicalToHtml/sync/index.js'
@@ -103,14 +103,14 @@ let createdTextDocID: number | string = null
 let createdRichTextDocID: number | string = null
 
 test.suite('Lexical', { config: './config.ts' }, () => {
-  test.beforeEach(async ({ payload, restClient }) => {
+  test.beforeEach(async ({ nextbase, restClient }) => {
     await restClient.login({
       slug: 'users',
       credentials: devUser,
     })
 
     createdArrayDocID = (
-      await payload.find({
+      await nextbase.find({
         collection: arrayFieldsSlug,
         depth: 0,
         overrideAccess: true,
@@ -123,20 +123,20 @@ test.suite('Lexical', { config: './config.ts' }, () => {
     ).docs[0].id
 
     createdJPGDocID = (
-      await payload.find({
+      await nextbase.find({
         collection: uploadsSlug,
         depth: 0,
         overrideAccess: true,
         where: {
           filename: {
-            equals: 'payload.jpg',
+            equals: 'nextbase.jpg',
           },
         },
       })
     ).docs[0].id
 
     createdTextDocID = (
-      await payload.find({
+      await nextbase.find({
         collection: textFieldsSlug,
         depth: 0,
         overrideAccess: true,
@@ -149,7 +149,7 @@ test.suite('Lexical', { config: './config.ts' }, () => {
     ).docs[0].id
 
     createdRichTextDocID = (
-      await payload.find({
+      await nextbase.find({
         collection: richTextFieldsSlug,
         depth: 0,
         overrideAccess: true,
@@ -364,7 +364,7 @@ test.suite('Lexical', { config: './config.ts' }, () => {
     })
 
     test('should reject a REST update with a nonnumeric list item value', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const listData: NonNullable<LexicalListsFeature['onlyOrderedList']> = {
@@ -409,7 +409,7 @@ test.suite('Lexical', { config: './config.ts' }, () => {
           version: 1,
         },
       }
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: lexicalListsFeatureSlug,
         data: { onlyOrderedList: listData },
         overrideAccess: true,
@@ -433,7 +433,7 @@ test.suite('Lexical', { config: './config.ts' }, () => {
         ]),
       )
 
-      const savedDoc = await payload.findByID({
+      const savedDoc = await nextbase.findByID({
         id: doc.id,
         collection: lexicalListsFeatureSlug,
         overrideAccess: true,
@@ -442,9 +442,9 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       expect(savedDoc.onlyOrderedList).toEqual(listData)
     })
 
-    test('should allow querying on lexical content', async ({ payload }) => {
+    test('should allow querying on lexical content', async ({ nextbase }) => {
       const richTextDoc: RichTextField = (
-        await payload.find({
+        await nextbase.find({
           collection: richTextFieldsSlug,
           depth: 0,
           overrideAccess: true,
@@ -461,17 +461,17 @@ test.suite('Lexical', { config: './config.ts' }, () => {
           JSON.stringify(generateLexicalRichText())
             .replace(
               /"\{\{ARRAY_DOC_ID\}\}"/g,
-              payload.db.defaultIDType === 'number'
+              nextbase.db.defaultIDType === 'number'
                 ? `${createdArrayDocID}`
                 : `"${createdArrayDocID}"`,
             )
             .replace(
               /"\{\{UPLOAD_DOC_ID\}\}"/g,
-              payload.db.defaultIDType === 'number' ? `${createdJPGDocID}` : `"${createdJPGDocID}"`,
+              nextbase.db.defaultIDType === 'number' ? `${createdJPGDocID}` : `"${createdJPGDocID}"`,
             )
             .replace(
               /"\{\{TEXT_DOC_ID\}\}"/g,
-              payload.db.defaultIDType === 'number'
+              nextbase.db.defaultIDType === 'number'
                 ? `${createdTextDocID}`
                 : `"${createdTextDocID}"`,
             ),
@@ -480,10 +480,10 @@ test.suite('Lexical', { config: './config.ts' }, () => {
     })
 
     test('should populate respect depth parameter and populate link node relationship', async ({
-      payload,
+      nextbase,
     }) => {
       const richTextDoc: RichTextField = (
-        await payload.find({
+        await nextbase.find({
           collection: richTextFieldsSlug,
           depth: 1,
           overrideAccess: true,
@@ -499,17 +499,17 @@ test.suite('Lexical', { config: './config.ts' }, () => {
         JSON.stringify(generateLexicalRichText())
           .replace(
             /"\{\{ARRAY_DOC_ID\}\}"/g,
-            payload.db.defaultIDType === 'number'
+            nextbase.db.defaultIDType === 'number'
               ? `${createdArrayDocID}`
               : `"${createdArrayDocID}"`,
           )
           .replace(
             /"\{\{UPLOAD_DOC_ID\}\}"/g,
-            payload.db.defaultIDType === 'number' ? `${createdJPGDocID}` : `"${createdJPGDocID}"`,
+            nextbase.db.defaultIDType === 'number' ? `${createdJPGDocID}` : `"${createdJPGDocID}"`,
           )
           .replace(
             /"\{\{TEXT_DOC_ID\}\}"/g,
-            payload.db.defaultIDType === 'number' ? `${createdTextDocID}` : `"${createdTextDocID}"`,
+            nextbase.db.defaultIDType === 'number' ? `${createdTextDocID}` : `"${createdTextDocID}"`,
           ),
       )
 
@@ -522,8 +522,8 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       expect(linkNode.fields.doc.value.text).toStrictEqual(textDoc.text)
     })
 
-    test('should render populated internal links with their frontend URL', async ({ payload }) => {
-      const richTextDoc = await payload.findByID({
+    test('should render populated internal links with their frontend URL', async ({ nextbase }) => {
+      const richTextDoc = await nextbase.findByID({
         id: createdRichTextDocID,
         collection: richTextFieldsSlug,
         depth: 1,
@@ -558,8 +558,8 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       expect(linkNode.fields.doc.frontendURL).toBe(`/${textFieldsSlug}/${createdTextDocID}`)
     })
 
-    test('should not save the frontend URL of internal links', async ({ payload }) => {
-      const richTextDoc = await payload.findByID({
+    test('should not save the frontend URL of internal links', async ({ nextbase }) => {
+      const richTextDoc = await nextbase.findByID({
         id: createdRichTextDocID,
         collection: richTextFieldsSlug,
         depth: 0,
@@ -571,14 +571,14 @@ test.suite('Lexical', { config: './config.ts' }, () => {
 
       linkNodeToSave.fields.doc!.frontendURL = '/stale-path'
 
-      await payload.update({
+      await nextbase.update({
         id: createdRichTextDocID,
         collection: richTextFieldsSlug,
         data: { lexicalCustomFields: richTextDoc.lexicalCustomFields },
         overrideAccess: true,
       })
 
-      const savedDoc = await payload.findByID({
+      const savedDoc = await nextbase.findByID({
         id: createdRichTextDocID,
         collection: richTextFieldsSlug,
         depth: 0,
@@ -591,9 +591,9 @@ test.suite('Lexical', { config: './config.ts' }, () => {
     })
 
     test('should not save the frontend URL of internal links when creating a document', async ({
-      payload,
+      nextbase,
     }) => {
-      const richTextDoc = await payload.findByID({
+      const richTextDoc = await nextbase.findByID({
         id: createdRichTextDocID,
         collection: richTextFieldsSlug,
         depth: 0,
@@ -605,13 +605,13 @@ test.suite('Lexical', { config: './config.ts' }, () => {
 
       linkNodeToSave.fields.doc!.frontendURL = '/stale-path'
 
-      const createdDoc = await payload.create({
+      const createdDoc = await nextbase.create({
         collection: richTextFieldsSlug,
         data: { lexicalCustomFields: richTextDoc.lexicalCustomFields, title: 'copy' },
         overrideAccess: true,
       })
 
-      const savedDoc = await payload.findByID({
+      const savedDoc = await nextbase.findByID({
         id: createdDoc.id,
         collection: richTextFieldsSlug,
         depth: 0,
@@ -623,9 +623,9 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       expect(linkNode.fields.doc).not.toHaveProperty('frontendURL')
     })
 
-    test('should populate relationship node', async ({ payload }) => {
+    test('should populate relationship node', async ({ nextbase }) => {
       const richTextDoc: RichTextField = (
-        await payload.find({
+        await nextbase.find({
           collection: richTextFieldsSlug,
           depth: 1,
           overrideAccess: true,
@@ -646,10 +646,10 @@ test.suite('Lexical', { config: './config.ts' }, () => {
     })
 
     test('should not populate relationships to collections outside enabledCollections', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const relatedUser = await payload.create({
+      const relatedUser = await nextbase.create({
         collection: usersSlug,
         data: {
           email: 'related-user@example.com',
@@ -658,7 +658,7 @@ test.suite('Lexical', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const originalReadAccess = payload.collections[usersSlug].config.access.read
+      const originalReadAccess = nextbase.collections[usersSlug].config.access.read
       const node = {
         type: 'relationship',
         format: '',
@@ -670,7 +670,7 @@ test.suite('Lexical', { config: './config.ts' }, () => {
         nodes: [node],
       })
 
-      payload.collections[usersSlug].config.access.read = () => false
+      nextbase.collections[usersSlug].config.access.read = () => false
 
       try {
         const readResponse = await restClient.GET(`/${usersSlug}/${relatedUser.id}`)
@@ -684,21 +684,21 @@ test.suite('Lexical', { config: './config.ts' }, () => {
 
         expect(response.status).toBe(400)
 
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: lexicalRelationshipFieldsSlug,
           data: {},
           overrideAccess: true,
         })
 
         // Simulate existing content referencing a collection outside enabledCollections.
-        await payload.db.updateOne({
+        await nextbase.db.updateOne({
           id: doc.id,
           collection: lexicalRelationshipFieldsSlug,
           data: { richText },
         })
 
         // Read the stored content through the Local API.
-        const rendered = await payload.findByID({
+        const rendered = await nextbase.findByID({
           id: doc.id,
           collection: lexicalRelationshipFieldsSlug,
           depth: 2,
@@ -709,7 +709,7 @@ test.suite('Lexical', { config: './config.ts' }, () => {
 
         expect(storedNode.value).toBe(relatedUser.id)
       } finally {
-        payload.collections[usersSlug].config.access.read = originalReadAccess
+        nextbase.collections[usersSlug].config.access.read = originalReadAccess
       }
     })
 
@@ -724,10 +724,10 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       { type: 'upload', fieldName: 'richText3', relationTo: uploadsSlug },
     ] as const) {
       test(`should enforce ${fieldName} collection restrictions for ${type} nodes referencing ${relationTo}`, async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const { docs: targets } = await payload.find({
+        const { docs: targets } = await nextbase.find({
           collection: relationTo,
           depth: 0,
           limit: 1,
@@ -752,20 +752,20 @@ test.suite('Lexical', { config: './config.ts' }, () => {
 
         expect(response.status).toBe(400)
 
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: lexicalRelationshipFieldsSlug,
           data: {},
           overrideAccess: true,
         })
 
         // Simulate existing content referencing a collection not enabled for this field.
-        await payload.db.updateOne({
+        await nextbase.db.updateOne({
           id: doc.id,
           collection: lexicalRelationshipFieldsSlug,
           data: { [fieldName]: richText },
         })
 
-        const localDoc = await payload.findByID({
+        const localDoc = await nextbase.findByID({
           id: doc.id,
           collection: lexicalRelationshipFieldsSlug,
           depth: 2,
@@ -824,12 +824,12 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       const uploadNode: SerializedUploadNode = docs[0].lexicalCustomFields.root.children.find(
         (node) => node.type === 'upload',
       ) as SerializedUploadNode
-      expect((uploadNode.value.media as any).filename).toStrictEqual('payload.png')
+      expect((uploadNode.value.media as any).filename).toStrictEqual('nextbase.png')
     })
   })
 
-  test('ensure link nodes convert to markdown', async ({ payload }) => {
-    const newLexicalDoc = await payload.create({
+  test('ensure link nodes convert to markdown', async ({ nextbase }) => {
+    const newLexicalDoc = await nextbase.create({
       collection: lexicalFieldsSlug,
       data: {
         lexicalWithBlocks: {
@@ -848,14 +848,14 @@ test.suite('Lexical', { config: './config.ts' }, () => {
                         format: 0,
                         mode: 'normal',
                         style: '',
-                        text: 'link to payload',
+                        text: 'link to nextbase',
                         version: 1,
                       },
                     ],
                     direction: 'ltr',
                     fields: {
                       linkType: 'custom',
-                      url: 'https://payloadcms.com',
+                      url: 'https://cms.example.invalid',
                     },
                     format: '',
                     indent: 0,
@@ -881,12 +881,12 @@ test.suite('Lexical', { config: './config.ts' }, () => {
     })
 
     expect(newLexicalDoc.lexicalWithBlocks_markdown).toEqual(
-      '[link to payload](https://payloadcms.com)',
+      '[link to nextbase](https://cms.example.invalid)',
     )
   })
 
-  test('should encode parentheses in markdown link URLs', async ({ payload }) => {
-    const newLexicalDoc = await payload.create({
+  test('should encode parentheses in markdown link URLs', async ({ nextbase }) => {
+    const newLexicalDoc = await nextbase.create({
       collection: lexicalFieldsSlug,
       data: {
         lexicalWithBlocks: {
@@ -943,8 +943,8 @@ test.suite('Lexical', { config: './config.ts' }, () => {
   })
 
   test.describe('upload markdown: Lexical → Markdown (export)', () => {
-    test('exports upload node to markdown placeholder when unpopulated', async ({ payload }) => {
-      const newLexicalDoc = await payload.create({
+    test('exports upload node to markdown placeholder when unpopulated', async ({ nextbase }) => {
+      const newLexicalDoc = await nextbase.create({
         collection: lexicalFieldsSlug,
         data: {
           lexicalWithBlocks: {
@@ -975,8 +975,8 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       expect(newLexicalDoc.lexicalWithBlocks_markdown).toEqual(`![uploads:${createdJPGDocID}]()`)
     })
 
-    test('exported markdown contains upload placeholder in seeded doc', async ({ payload }) => {
-      const lexicalDoc = await payload.find({
+    test('exported markdown contains upload placeholder in seeded doc', async ({ nextbase }) => {
+      const lexicalDoc = await nextbase.find({
         collection: lexicalFieldsSlug,
         depth: 0,
         overrideAccess: true,
@@ -990,9 +990,9 @@ test.suite('Lexical', { config: './config.ts' }, () => {
   })
 
   test.describe('advanced - blocks', () => {
-    test('should not populate relationships in blocks if depth is 0', async ({ payload }) => {
+    test('should not populate relationships in blocks if depth is 0', async ({ nextbase }) => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 0,
           overrideAccess: true,
@@ -1015,9 +1015,9 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       expect(relationshipBlockNode.fields.rel).toStrictEqual(createdJPGDocID)
     })
 
-    test('should populate relationships in blocks with depth=1', async ({ payload }) => {
+    test('should populate relationships in blocks with depth=1', async ({ nextbase }) => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 1,
           overrideAccess: true,
@@ -1037,14 +1037,14 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       /**
        * Depth 1 population:
        */
-      expect(relationshipBlockNode.fields.rel.filename).toStrictEqual('payload.jpg')
+      expect(relationshipBlockNode.fields.rel.filename).toStrictEqual('nextbase.jpg')
     })
 
     test('should correctly populate polymorphic hasMany relationships in blocks with depth=0', async ({
-      payload,
+      nextbase,
     }) => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 0,
           overrideAccess: true,
@@ -1074,11 +1074,11 @@ test.suite('Lexical', { config: './config.ts' }, () => {
     })
 
     test('should correctly populate polymorphic hasMany relationships in blocks with depth=1', async ({
-      payload,
+      nextbase,
     }) => {
-      // Related issue: https://github.com/payloadcms/payload/issues/4277
+      // Related issue: https://example.invalid/nextbase/issues/4277
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 1,
           overrideAccess: true,
@@ -1110,14 +1110,14 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       expect(relationshipBlockNode.fields.rel[1].relationTo).toStrictEqual('uploads')
       expect(relationshipBlockNode.fields.rel[1].value.id).toStrictEqual(createdJPGDocID)
       expect(relationshipBlockNode.fields.rel[1].value.text).toStrictEqual(uploadsDoc.text)
-      expect(relationshipBlockNode.fields.rel[1].value.filename).toStrictEqual('payload.jpg')
+      expect(relationshipBlockNode.fields.rel[1].value.filename).toStrictEqual('nextbase.jpg')
     })
 
     test('should not populate relationship nodes inside of a sub-editor from a blocks node with 0 depth', async ({
-      payload,
+      nextbase,
     }) => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 0,
           overrideAccess: true,
@@ -1149,10 +1149,10 @@ test.suite('Lexical', { config: './config.ts' }, () => {
     })
 
     test('should populate relationship nodes inside of a sub-editor from a blocks node with 1 depth', async ({
-      payload,
+      nextbase,
     }) => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 1,
           overrideAccess: true,
@@ -1199,10 +1199,10 @@ test.suite('Lexical', { config: './config.ts' }, () => {
     })
 
     test('should populate relationship nodes inside of a sub-editor from a blocks node with depth 2', async ({
-      payload,
+      nextbase,
     }) => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 2,
           overrideAccess: true,
@@ -1248,8 +1248,8 @@ test.suite('Lexical', { config: './config.ts' }, () => {
   })
 
   test.describe('Node version', () => {
-    test('should not include version in the CLI and MCP input schema', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload })
+    test('should not include version in the CLI and MCP input schema', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
       const schema = getCollectionInputSchema({
         collectionSlug: lexicalFieldsSlug,
         req,
@@ -1259,8 +1259,8 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       expect(findSchemasWithVersion({ schema })).toEqual([])
     })
 
-    test('should use discovery by default', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload })
+    test('should use discovery by default', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
       const args = { collectionSlug: lexicalFieldsSlug, req } as const
 
       expect(getCollectionInputSchema(args)).toEqual(
@@ -1268,8 +1268,8 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       )
     })
 
-    test('should include the node version in the validation schema', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload })
+    test('should include the node version in the validation schema', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
       const schema = getCollectionInputSchema({
         collectionSlug: lexicalFieldsSlug,
         req,
@@ -1279,9 +1279,9 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       expect(findSchemasWithVersion({ schema }).length).toBeGreaterThan(0)
     })
 
-    test('should accept existing rich text that still contains version', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload })
-      const lexicalDoc = await findSeededLexicalDoc({ payload })
+    test('should accept existing rich text that still contains version', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
+      const lexicalDoc = await findSeededLexicalDoc({ nextbase })
 
       expect(JSON.stringify(lexicalDoc.lexicalWithBlocks)).toContain('"version"')
       expect(() =>
@@ -1294,8 +1294,8 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       ).not.toThrow()
     })
 
-    test('should accept rich text without version', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload })
+    test('should accept rich text without version', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
 
       expect(() =>
         validateCollectionData({
@@ -1311,8 +1311,8 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       ).not.toThrow()
     })
 
-    test('should reject unknown properties on rich text nodes', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload })
+    test('should reject unknown properties on rich text nodes', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
       let validationError: unknown
 
       try {
@@ -1339,9 +1339,9 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       ])
     })
 
-    test('should still reject unknown properties inside block fields', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload })
-      const lexicalDoc = await findSeededLexicalDoc({ payload })
+    test('should still reject unknown properties inside block fields', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
+      const lexicalDoc = await findSeededLexicalDoc({ nextbase })
       const root = lexicalDoc.lexicalWithBlocks.root
       const blockNode = structuredClone(
         root.children.find((node) => node.type === 'block'),
@@ -1364,17 +1364,17 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       ).toThrow()
     })
 
-    test('should ignore the version of a node when loading it', async ({ payload }) => {
-      const lexicalDoc = await findSeededLexicalDoc({ payload })
+    test('should ignore the version of a node when loading it', async ({ nextbase }) => {
+      const lexicalDoc = await findSeededLexicalDoc({ nextbase })
       const root = lexicalDoc.lexicalWithBlocks.root
       const blockNode = structuredClone(
         root.children.find((node) => node.type === 'block'),
       ) as SerializedBlockNode
 
-      // Payload used to upgrade blocks with version 1 by unwrapping `fields.data`
+      // Nextbase used to upgrade blocks with version 1 by unwrapping `fields.data`
       blockNode.version = 1
 
-      const lexicalWithBlocksField = payload.collections[lexicalFieldsSlug].config.fields.find(
+      const lexicalWithBlocksField = nextbase.collections[lexicalFieldsSlug].config.fields.find(
         (field) => 'name' in field && field.name === 'lexicalWithBlocks',
       ) as { editor: LexicalRichTextAdapter }
       const headlessEditor = createHeadlessEditor({
@@ -1403,8 +1403,8 @@ test.suite('Lexical', { config: './config.ts' }, () => {
   })
 
   test.describe('Localization', () => {
-    test('ensure localized lexical field is different across locales', async ({ payload }) => {
-      const lexicalDocEN = await payload.find({
+    test('ensure localized lexical field is different across locales', async ({ nextbase }) => {
+      const lexicalDocEN = await nextbase.find({
         collection: 'lexical-localized-fields',
         locale: 'en',
         overrideAccess: true,
@@ -1419,7 +1419,7 @@ test.suite('Lexical', { config: './config.ts' }, () => {
         'English text',
       )
 
-      const lexicalDocES = await payload.findByID({
+      const lexicalDocES = await nextbase.findByID({
         id: lexicalDocEN.docs[0].id,
         collection: 'lexical-localized-fields',
         locale: 'es',
@@ -1432,9 +1432,9 @@ test.suite('Lexical', { config: './config.ts' }, () => {
     })
 
     test('ensure localized text field within blocks field within unlocalized lexical field is different across locales', async ({
-      payload,
+      nextbase,
     }) => {
-      const lexicalDocEN = await payload.find({
+      const lexicalDocEN = await nextbase.find({
         collection: 'lexical-localized-fields',
         locale: 'en',
         overrideAccess: true,
@@ -1454,7 +1454,7 @@ test.suite('Lexical', { config: './config.ts' }, () => {
           .textLocalized,
       ).toEqual('English text in block')
 
-      const lexicalDocES = await payload.findByID({
+      const lexicalDocES = await nextbase.findByID({
         id: lexicalDocEN.docs[0].id,
         collection: 'lexical-localized-fields',
         locale: 'es',
@@ -1471,10 +1471,10 @@ test.suite('Lexical', { config: './config.ts' }, () => {
     })
 
     test('should generate the frontend URL of internal links in each locale', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const textCollection = payload.collections[textFieldsSlug].config
+      const textCollection = nextbase.collections[textFieldsSlug].config
       const { generateFrontendURL } = textCollection
       textCollection.generateFrontendURL = ({ doc, req }) => {
         req.clone?.()
@@ -1512,13 +1512,13 @@ test.suite('Lexical', { config: './config.ts' }, () => {
         },
       })
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: lexicalLocalizedFieldsSlug,
         data: { lexicalBlocksLocalized: editorStateWithLink('English link'), title: 'Links' },
         locale: 'en',
         overrideAccess: true,
       })
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: lexicalLocalizedFieldsSlug,
         data: { lexicalBlocksLocalized: editorStateWithLink('Spanish link'), title: 'Enlaces' },
@@ -1527,7 +1527,7 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       })
 
       try {
-        const docWithAllLocales = await payload.findByID({
+        const docWithAllLocales = await nextbase.findByID({
           id: doc.id,
           collection: lexicalLocalizedFieldsSlug,
           depth: 1,
@@ -1551,7 +1551,7 @@ test.suite('Lexical', { config: './config.ts' }, () => {
         ).toBe(`/es/${textFieldsSlug}/${createdTextDocID}`)
       } finally {
         textCollection.generateFrontendURL = generateFrontendURL
-        await payload.delete({
+        await nextbase.delete({
           id: doc.id,
           collection: lexicalLocalizedFieldsSlug,
           overrideAccess: true,
@@ -1561,8 +1561,8 @@ test.suite('Lexical', { config: './config.ts' }, () => {
   })
 
   test.describe('Hooks', () => {
-    test('ensure hook within number field within lexical block runs', async ({ payload }) => {
-      const lexicalDocEN = await payload.create({
+    test('ensure hook within number field within lexical block runs', async ({ nextbase }) => {
+      const lexicalDocEN = await nextbase.create({
         collection: 'lexical-localized-fields',
         data: {
           lexicalBlocksLocalized: buildEditorState<DefaultNodeTypes>({
@@ -1583,7 +1583,7 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       ).toEqual(20) // Initial: 1. BeforeChange: +1 (2). AfterRead: *10 (20)
 
       // update document with same data
-      const lexicalDocENUpdated = await payload.update({
+      const lexicalDocENUpdated = await nextbase.update({
         id: lexicalDocEN.id,
         collection: 'lexical-localized-fields',
         data: lexicalDocEN,
@@ -1599,14 +1599,14 @@ test.suite('Lexical', { config: './config.ts' }, () => {
 
   test.describe('Autosave', () => {
     test('should populate previousValue in afterChange hooks for fields inside lexical', async ({
-      payload,
+      nextbase,
     }) => {
       const { autosaveHookLog, clearAutosaveHookLog } =
         await import('./collections/LexicalAutosave/index.js')
 
       clearAutosaveHookLog()
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'lexical-autosave',
         data: {
           cta: [
@@ -1648,7 +1648,7 @@ test.suite('Lexical', { config: './config.ts' }, () => {
       clearAutosaveHookLog()
 
       // Simulate autosave by updating the document
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: 'lexical-autosave',
         data: {
@@ -2305,7 +2305,7 @@ test.describe('Lexical block interface generation', () => {
   // A lexical block's interface is named after its slug (PascalCase) or its `interfaceName`.
   // When two differently-shaped blocks resolve to the same name, each must get its own
   // interface — the first keeps the clean name, the second gets a content-hash suffix — so
-  // neither is silently mistyped. This mirrors payload core's `registerBlockInterface`.
+  // neither is silently mistyped. This mirrors nextbase core's `registerBlockInterface`.
   test('content-hashes a colliding lexical block instead of silently overwriting it', () => {
     const heroEditor = (fieldName: string, fieldType: 'number' | 'text') =>
       lexicalEditor({
@@ -2995,7 +2995,7 @@ test.describe('Lexical editor interfaceName', () => {
       ],
     } as unknown as Config)
     const req = {
-      payload: {
+      nextbase: {
         collections: { articles: { config: config.collections[0] } },
         config,
         db: { defaultIDType: 'text' },
@@ -3041,8 +3041,8 @@ test.describe('Lexical editor interfaceName', () => {
   }, 10_000)
 })
 
-async function findSeededLexicalDoc({ payload }: { payload: Payload }): Promise<LexicalField> {
-  const { docs } = await payload.find({
+async function findSeededLexicalDoc({ nextbase }: { nextbase: Nextbase }): Promise<LexicalField> {
+  const { docs } = await nextbase.find({
     collection: lexicalFieldsSlug,
     depth: 0,
     overrideAccess: true,

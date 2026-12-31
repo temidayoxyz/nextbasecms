@@ -2,11 +2,11 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 
@@ -21,7 +21,7 @@ test.describe('Admin Bar', () => {
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
 
-    const { payload, serverURL: incomingServerURL } = await initPayloadE2ENoConfig({ dirname })
+    const { nextbase, serverURL: incomingServerURL } = await initNextbaseE2ENoConfig({ dirname })
     url = new AdminUrlUtil(incomingServerURL, 'posts')
     serverURL = incomingServerURL
 
@@ -31,6 +31,6 @@ test.describe('Admin Bar', () => {
 
   test('should render admin bar', async () => {
     await page.goto(formatAdminURL({ adminRoute: '/admin-bar', path: '', serverURL }))
-    await expect(page.locator('#payload-admin-bar')).toBeVisible()
+    await expect(page.locator('#nextbase-admin-bar')).toBeVisible()
   })
 })

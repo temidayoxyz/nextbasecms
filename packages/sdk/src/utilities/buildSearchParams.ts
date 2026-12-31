@@ -1,4 +1,4 @@
-import type { Sort, Where } from 'payload'
+import type { Sort, Where } from 'nextbase'
 
 import { stringify } from 'qs-esm'
 

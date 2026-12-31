@@ -1,4 +1,4 @@
-import { createPayloadRequest, strictObject, z } from 'payload'
+import { createNextbaseRequest, strictObject, z } from 'nextbase'
 
 import type { MCPToolResponse } from '../../../types.js'
 
@@ -13,7 +13,7 @@ import { getLogger } from '../../../utils/getLogger.js'
  * (or `{ description: '...' }`).
  *
  * `auth` (check current token) doesn't actually depend on the collection at
- * runtime — `payload.auth({ headers })` is global — but it's grouped under the
+ * runtime — `nextbase.auth({ headers })` is global — but it's grouped under the
  * users collection so all auth-shaped tools live in one place.
  */
 
@@ -47,23 +47,23 @@ export const authCollectionTool = defineCollectionTool({
       .check(z.describe('Custom headers to send with the authentication request.')),
   }),
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const logger = getLogger({ payload: req.payload })
+  const logger = getLogger({ nextbase: req.nextbase })
   try {
     let authHeaders = new Headers()
     if (input.headers) {
       authHeaders = new Headers(input.headers)
     }
-    const authReq = await createPayloadRequest({
-      payload: req.payload,
+    const authReq = await createNextbaseRequest({
+      nextbase: req.nextbase,
       req: { headers: authHeaders },
     })
-    const result = await req.payload.auth({ headers: authHeaders, req: authReq })
+    const result = await req.nextbase.auth({ headers: authHeaders, req: authReq })
 
     if (result.user) {
       const authenticatedUser = result.user
       // Auth strategies read users with trusted Local API access. Re-read the user with the MCP
       // caller's access level before returning it to the client.
-      const user = await req.payload.findByID({
+      const user = await req.nextbase.findByID({
         id: authenticatedUser.id,
         collection: authenticatedUser.collection,
         overrideAccess: authorizedMCP.overrideAccess,
@@ -105,9 +105,9 @@ export const forgotPasswordCollectionTool = defineCollectionTool({
     email: emailSchema,
   }),
 }).handler(async ({ slug, input, req }) => {
-  const logger = getLogger({ payload: req.payload })
+  const logger = getLogger({ nextbase: req.nextbase })
   try {
-    await req.payload.forgotPassword({
+    await req.nextbase.forgotPassword({
       collection: slug,
       data: { email: input.email },
       disableEmail: false,
@@ -146,9 +146,9 @@ export const loginCollectionTool = defineCollectionTool({
     password: z.string().check(z.describe('The user password.')),
   }),
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const logger = getLogger({ payload: req.payload })
+  const logger = getLogger({ nextbase: req.nextbase })
   try {
-    const result = await req.payload.login({
+    const result = await req.nextbase.login({
       collection: slug,
       data: { email: input.email, password: input.password },
       depth: input.depth,
@@ -184,9 +184,9 @@ export const resetPasswordCollectionTool = defineCollectionTool({
     token: z.string().check(z.describe('The password reset token sent to the user email.')),
   }),
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const logger = getLogger({ payload: req.payload })
+  const logger = getLogger({ nextbase: req.nextbase })
   try {
-    const result = await req.payload.resetPassword({
+    const result = await req.nextbase.resetPassword({
       collection: slug,
       data: { password: input.password, token: input.token },
       overrideAccess: authorizedMCP.overrideAccess,
@@ -220,9 +220,9 @@ export const unlockCollectionTool = defineCollectionTool({
   description: 'Unlocks a user account that has been locked due to failed login attempts.',
   input: strictObject({ email: emailSchema }),
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const logger = getLogger({ payload: req.payload })
+  const logger = getLogger({ nextbase: req.nextbase })
   try {
-    const result = await req.payload.unlock({
+    const result = await req.nextbase.unlock({
       collection: slug,
       data: { email: input.email },
       overrideAccess: authorizedMCP.overrideAccess,
@@ -257,9 +257,9 @@ export const verifyCollectionTool = defineCollectionTool({
     token: z.string().check(z.describe('The verification token sent to the user email.')),
   }),
 }).handler(async ({ slug, input, req }) => {
-  const logger = getLogger({ payload: req.payload })
+  const logger = getLogger({ nextbase: req.nextbase })
   try {
-    const result = await req.payload.verifyEmail({
+    const result = await req.nextbase.verifyEmail({
       collection: slug,
       token: input.token,
     })

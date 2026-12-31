@@ -1,9 +1,9 @@
 'use client'
 
-import type { FormState, TextFieldClientProps } from 'payload'
+import type { FormState, TextFieldClientProps } from 'nextbase'
 
-import { DocumentInfoProvider, Form, OperationProvider, TextField, useAuth } from '@payloadcms/ui'
-import { formatAdminURL } from 'payload/shared'
+import { DocumentInfoProvider, Form, OperationProvider, TextField, useAuth } from '@nextbasecms/ui'
+import { formatAdminURL } from 'nextbase/shared'
 
 import { conditionsSlug } from '../../collections/Conditions/index.js'
 import { SubmissionButton } from './SubmissionButton/index.js'

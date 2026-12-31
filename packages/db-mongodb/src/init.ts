@@ -1,5 +1,5 @@
 import type { PaginateOptions } from 'mongoose'
-import type { Init, SanitizedCollectionConfig } from 'payload'
+import type { Init, SanitizedCollectionConfig } from 'nextbase'
 
 import mongoose from 'mongoose'
 import paginate from 'mongoose-paginate-v2'
@@ -7,7 +7,7 @@ import {
   buildVersionCollectionFields,
   buildVersionCompoundIndexes,
   buildVersionGlobalFields,
-} from 'payload'
+} from 'nextbase'
 
 import type { MongooseAdapter } from './index.js'
 import type { CollectionModel, GlobalModel } from './types.js'
@@ -31,12 +31,12 @@ export const init: Init = async function init(this: MongooseAdapter) {
   const schemaBuildContext = createMongoSchemaBuildContext({ connection: this.connection })
 
   try {
-    this.payload.config.collections.forEach((collection: SanitizedCollectionConfig) => {
+    this.nextbase.config.collections.forEach((collection: SanitizedCollectionConfig) => {
       const schemaOptions = this.collectionsSchemaOptions?.[collection.slug]
 
       const schema = buildCollectionSchema({
         collection,
-        payload: this.payload,
+        nextbase: this.nextbase,
         schemaBuildContext,
         schemaOptions,
       })
@@ -44,7 +44,7 @@ export const init: Init = async function init(this: MongooseAdapter) {
         const versionModelName = getDBName({ config: collection, versions: true })
 
         const versionCollectionFields = buildVersionCollectionFields(
-          this.payload.config,
+          this.nextbase.config,
           collection,
         )
 
@@ -52,7 +52,7 @@ export const init: Init = async function init(this: MongooseAdapter) {
           buildSchemaOptions: {
             disableUnique: true,
             draftsEnabled: true,
-            indexSortableFields: this.payload.config.indexSortableFields,
+            indexSortableFields: this.nextbase.config.indexSortableFields,
             options: {
               minimize: false,
               timestamps: false,
@@ -62,7 +62,7 @@ export const init: Init = async function init(this: MongooseAdapter) {
           compoundIndexes: buildVersionCompoundIndexes({ indexes: collection.sanitizedIndexes }),
           configFields: versionCollectionFields,
           isVersion: true,
-          payload: this.payload,
+          nextbase: this.nextbase,
           schemaBuildContext,
           schemaPath: `collection:${collection.slug}`,
         })
@@ -70,7 +70,7 @@ export const init: Init = async function init(this: MongooseAdapter) {
         versionSchema.plugin<any, PaginateOptions>(paginate, { useEstimatedCount: true }).plugin(
           getBuildQueryPlugin({
             collectionSlug: collection.slug,
-            versionsFields: buildVersionCollectionFields(this.payload.config, collection, true),
+            versionsFields: buildVersionCollectionFields(this.nextbase.config, collection, true),
           }),
         )
 
@@ -97,17 +97,17 @@ export const init: Init = async function init(this: MongooseAdapter) {
 
     this.globals = buildGlobalModel({ adapter: this, schemaBuildContext }) as GlobalModel
 
-    this.payload.config.globals.forEach((global) => {
+    this.nextbase.config.globals.forEach((global) => {
       if (global.versions) {
         const versionModelName = getDBName({ config: global, versions: true })
 
-        const versionGlobalFields = buildVersionGlobalFields(this.payload.config, global)
+        const versionGlobalFields = buildVersionGlobalFields(this.nextbase.config, global)
 
         const versionSchema = buildSchema({
           buildSchemaOptions: {
             disableUnique: true,
             draftsEnabled: true,
-            indexSortableFields: this.payload.config.indexSortableFields,
+            indexSortableFields: this.nextbase.config.indexSortableFields,
             options: {
               minimize: false,
               timestamps: false,
@@ -115,14 +115,14 @@ export const init: Init = async function init(this: MongooseAdapter) {
           },
           configFields: versionGlobalFields,
           isVersion: true,
-          payload: this.payload,
+          nextbase: this.nextbase,
           schemaBuildContext,
           schemaPath: `global:${global.slug}`,
         })
 
         versionSchema.plugin<any, PaginateOptions>(paginate, { useEstimatedCount: true }).plugin(
           getBuildQueryPlugin({
-            versionsFields: buildVersionGlobalFields(this.payload.config, global, true),
+            versionsFields: buildVersionGlobalFields(this.nextbase.config, global, true),
           }),
         )
 

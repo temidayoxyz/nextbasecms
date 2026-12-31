@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { getSafeRedirect } from 'payload/shared'
+import { getSafeRedirect } from 'nextbase/shared'
 import React, { useCallback, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 
@@ -36,7 +36,7 @@ export const LoginForm: React.FC = () => {
     register,
   } = useForm<FormData>({
     defaultValues: {
-      email: 'demo@payloadcms.com',
+      email: 'demo@nextbasecms.com',
       password: 'demo',
     },
   })
@@ -57,7 +57,7 @@ export const LoginForm: React.FC = () => {
     <form className={classes.form} onSubmit={handleSubmit(onSubmit)}>
       <p>
         {'To log in, use the email '}
-        <b>demo@payloadcms.com</b>
+        <b>demo@nextbasecms.com</b>
         {' with the password '}
         <b>demo</b>
         {'. To manage your users, '}

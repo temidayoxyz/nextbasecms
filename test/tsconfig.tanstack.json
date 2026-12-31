@@ -9,13 +9,13 @@
     "moduleResolution": "Bundler",
     "noEmit": true,
     "paths": {
-      "@payload-config": ["./app-tanstack/payload-config.d.ts"],
-      "@payloadcms/tanstack-start/*": ["../packages/tanstack-start/dist/exports/*.d.ts"],
-      "@payloadcms/translations": ["../packages/translations/dist/index.d.ts"],
-      "@payloadcms/ui": ["../packages/ui/dist/exports/client/index.d.ts"],
-      "@payloadcms/ui/*": ["../packages/ui/dist/*"],
-      "payload": ["../packages/payload/dist/index.d.ts"],
-      "payload/*": ["../packages/payload/dist/exports/*.d.ts"]
+      "@nextbase-config": ["./app-tanstack/nextbase-config.d.ts"],
+      "@nextbasecms/tanstack-start/*": ["../packages/tanstack-start/dist/exports/*.d.ts"],
+      "@nextbasecms/translations": ["../packages/translations/dist/index.d.ts"],
+      "@nextbasecms/ui": ["../packages/ui/dist/exports/client/index.d.ts"],
+      "@nextbasecms/ui/*": ["../packages/ui/dist/*"],
+      "nextbase": ["../packages/nextbase/dist/index.d.ts"],
+      "nextbase/*": ["../packages/nextbase/dist/exports/*.d.ts"]
     },
     "resolveJsonModule": true,
     "skipLibCheck": true,

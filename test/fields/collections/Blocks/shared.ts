@@ -1,6 +1,6 @@
-import { buildEditorState } from '@payloadcms/richtext-lexical'
+import { buildEditorState } from '@nextbasecms/richtext-lexical'
 
-import type { BlockField } from '../../payload-types.js'
+import type { BlockField } from '../../nextbase-types.js'
 
 export const getBlocksFieldSeedData = (prefix?: string): any => [
   {

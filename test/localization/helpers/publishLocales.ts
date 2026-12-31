@@ -1,6 +1,6 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-import type { AllFieldsLocalized } from '../payload-types.js'
+import type { AllFieldsLocalized } from '../nextbase-types.js'
 
 import {
   allFieldsLocalizedSlug,
@@ -13,12 +13,12 @@ import {
 
 export async function publishSharedCollectionLocales({
   data = {},
-  payload,
+  nextbase,
 }: {
   data?: Partial<AllFieldsLocalized>
-  payload: Payload
+  nextbase: Nextbase
 }) {
-  const doc = await payload.create({
+  const doc = await nextbase.create({
     collection: allFieldsLocalizedSlug,
     data: {
       nonLocalizedGroup: { nonLocalizedText: 'shared published' },
@@ -30,7 +30,7 @@ export async function publishSharedCollectionLocales({
     overrideAccess: true,
   })
 
-  await payload.update({
+  await nextbase.update({
     id: doc.id,
     collection: allFieldsLocalizedSlug,
     data: { _status: 'published', text: 'spanish published' },
@@ -41,12 +41,12 @@ export async function publishSharedCollectionLocales({
   return doc
 }
 
-export async function publishSharedGlobalLocales({ payload }: { payload: Payload }) {
+export async function publishSharedGlobalLocales({ nextbase }: { nextbase: Nextbase }) {
   for (const [locale, localizedText] of [
     [defaultLocale, englishTitle],
     [spanishLocale, spanishTitle],
   ] as const) {
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: localizedStatusSharedGlobalSlug,
       data: { _status: 'published', localizedText, sharedText: 'shared published' },
       locale,

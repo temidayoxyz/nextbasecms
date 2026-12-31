@@ -39,8 +39,8 @@ In the following examples, we'll cover some common use cases, including:
 First, let's create our server function. Here are some key points for this process:
 
 - Begin by adding `'use server'` at the top of the file.
-- You can still use utilities such as `getPayload()`.
-- Once the function structure is in place, call the Local API operation `payload.create()` and pass in the relevant data.
+- You can still use utilities such as `getNextbase()`.
+- Once the function structure is in place, call the Local API operation `nextbase.create()` and pass in the relevant data.
 - It's good practice to wrap this in a `try...catch` block for error handling.
 - Finally, make sure to return the created document (don't just run the operation).
 
@@ -48,15 +48,15 @@ First, let's create our server function. Here are some key points for this proce
 'use server'
 
 import { headers } from 'next/headers'
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getNextbase } from 'nextbase'
+import config from '@nextbase-config'
 
 export async function createPost(data) {
-  const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const nextbase = await getNextbase({ config })
+  const { user } = await nextbase.auth({ headers: await headers() })
 
   try {
-    const post = await payload.create({
+    const post = await nextbase.create({
       collection: 'posts',
       overrideAccess: false,
       user,
@@ -103,7 +103,7 @@ export const PostForm: React.FC = () => {
 
 The key points from the previous example also apply here.
 
-To update a document instead of creating one, you would use `payload.update()` with the relevant data and **passing the document ID.**
+To update a document instead of creating one, you would use `nextbase.update()` with the relevant data and **passing the document ID.**
 
 Here's how the server function would look:
 
@@ -111,15 +111,15 @@ Here's how the server function would look:
 'use server'
 
 import { headers } from 'next/headers'
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getNextbase } from 'nextbase'
+import config from '@nextbase-config'
 
 export async function updatePost(id, data) {
-  const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const nextbase = await getNextbase({ config })
+  const { user } = await nextbase.auth({ headers: await headers() })
 
   try {
-    const post = await payload.update({
+    const post = await nextbase.update({
       collection: 'posts',
       overrideAccess: false,
       user,
@@ -169,7 +169,7 @@ export const UpdatePostForm: React.FC = () => {
 In this example, we will check if a user is authenticated using Nextbase CMS's authentication system. Here's how it works:
 
 - First, we use the headers function from `next/headers` to retrieve the request headers. On TanStack Start, get them from the request instead: `const headers = new Headers(getRequest().headers)`, where `getRequest` is imported from `@tanstack/react-start/server`.
-- Next, we pass these headers to `payload.auth()` to fetch the user's authentication details.
+- Next, we pass these headers to `nextbase.auth()` to fetch the user's authentication details.
 - If the user is authenticated, their information is returned. If not, handle the unauthenticated case accordingly.
 
 Here's the server function to authenticate a user:
@@ -178,13 +178,13 @@ Here's the server function to authenticate a user:
 'use server'
 
 import { headers as getHeaders } from 'next/headers'
-import config from '@payload-config'
-import { getPayload } from 'payload'
+import config from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 
 export const authenticateUser = async () => {
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
   const headers = await getHeaders()
-  const { user } = await payload.auth({ headers })
+  const { user } = await nextbase.auth({ headers })
 
   if (user) {
     return { hello: user.email }
@@ -232,18 +232,18 @@ This example demonstrates how to write a server function that creates a document
 
 - Pass two arguments: **data** for the document content and **upload** for the file
 - Merge the upload file into the document data as the media field
-- Use `payload.create()` to create a new post document with both the document data and file
+- Use `nextbase.create()` to create a new post document with both the document data and file
 
 ```ts
 'use server'
 
 import { headers } from 'next/headers'
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getNextbase } from 'nextbase'
+import config from '@nextbase-config'
 
 export async function createPostWithUpload(data, upload) {
-  const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const nextbase = await getNextbase({ config })
+  const { user } = await nextbase.auth({ headers: await headers() })
 
   try {
     // Prepare the data with the file
@@ -252,7 +252,7 @@ export async function createPostWithUpload(data, upload) {
       media: upload,
     }
 
-    const post = await payload.create({
+    const post = await nextbase.create({
       collection: 'posts',
       overrideAccess: false,
       user,
@@ -343,10 +343,10 @@ Example of good error handling:
 ```ts
 export async function createPost(data) {
   try {
-    const payload = await getPayload({ config })
-    const { user } = await payload.auth({ headers: await headers() })
+    const nextbase = await getNextbase({ config })
+    const { user } = await nextbase.auth({ headers: await headers() })
 
-    return await payload.create({
+    return await nextbase.create({
       collection: 'posts',
       data,
       overrideAccess: false,
@@ -373,18 +373,18 @@ Example of restricting access based on user role:
 
 ```ts
 import { headers } from 'next/headers'
-import { getPayload, UnauthorizedError } from 'payload'
-import config from '@payload-config'
+import { getNextbase, UnauthorizedError } from 'nextbase'
+import config from '@nextbase-config'
 
 export async function deletePost(postId) {
-  const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const nextbase = await getNextbase({ config })
+  const { user } = await nextbase.auth({ headers: await headers() })
 
   if (!user || user.role !== 'admin') {
     throw new UnauthorizedError()
   }
 
-  return await payload.delete({
+  return await nextbase.delete({
     collection: 'posts',
     id: postId,
     overrideAccess: false,

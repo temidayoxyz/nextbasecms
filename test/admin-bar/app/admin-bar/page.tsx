@@ -4,7 +4,7 @@ const PageTemplate = () => {
   return (
     <Fragment>
       <br />
-      <h1>Payload Admin Bar</h1>
+      <h1>Nextbase Admin Bar</h1>
     </Fragment>
   )
 }

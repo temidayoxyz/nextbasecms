@@ -1,11 +1,11 @@
-import type { PayloadRequest, WidgetServerProps } from 'payload'
+import type { NextbaseRequest, WidgetServerProps } from 'nextbase'
 
-import { formatAdminURL, PREFERENCE_KEYS } from 'payload/shared'
+import { formatAdminURL, PREFERENCE_KEYS } from 'nextbase/shared'
 import React from 'react'
 
 import type { ActivityDocumentsPage, ActivityDocumentType } from './utils/getActivityWidgetDocs.js'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
 import { ActivityWidgetClient } from '../../exports/client/index.js'
 import { getVisibleEntities } from '../../utilities/getVisibleEntities.js'
 import { isNavEntityVisible } from '../../utilities/isNavEntityVisible.js'
@@ -24,13 +24,13 @@ export async function ActivityWidget({
   req,
   widgetData,
 }: WidgetServerProps<{ data?: ActivityWidgetData }>) {
-  const { i18n, payload, user } = req
+  const { i18n, nextbase, user } = req
   if (!user) {
     return null
   }
   const excludedCollections = widgetData?.excludedCollections
   const visibleCollections = getVisibleEntities({ req }).collections
-  const pinnableCollections = payload.config.collections
+  const pinnableCollections = nextbase.config.collections
     .filter(
       ({ slug, admin }) =>
         visibleCollections.includes(slug) &&
@@ -70,9 +70,9 @@ export async function ActivityWidget({
       }}
       pinnableCollections={pinnableCollections}
       pinsURL={formatAdminURL({
-        apiRoute: payload.config.routes.api,
-        path: `/payload-preferences/${PREFERENCE_KEYS.PINNED_DOCUMENTS}`,
-        serverURL: payload.config.serverURL,
+        apiRoute: nextbase.config.routes.api,
+        path: `/nextbase-preferences/${PREFERENCE_KEYS.PINNED_DOCUMENTS}`,
+        serverURL: nextbase.config.serverURL,
       })}
     />
   )
@@ -85,7 +85,7 @@ async function getInitialPage({
   req,
 }: {
   excludedCollections?: string[]
-  req: PayloadRequest
+  req: NextbaseRequest
   type: ActivityDocumentType
 }): Promise<ActivityDocumentsPage | undefined> {
   try {
@@ -97,7 +97,7 @@ async function getInitialPage({
       req,
     })
   } catch (err) {
-    req.payload.logger.error({ err, msg: `Failed to load ${type} dashboard documents` })
+    req.nextbase.logger.error({ err, msg: `Failed to load ${type} dashboard documents` })
 
     return undefined
   }

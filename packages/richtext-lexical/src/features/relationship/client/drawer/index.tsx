@@ -1,9 +1,9 @@
 'use client'
 import type { LexicalEditor } from 'lexical'
-import type { CollectionSlug } from 'payload'
+import type { CollectionSlug } from 'nextbase'
 
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext.js'
-import { type ListDrawerProps, toast } from '@payloadcms/ui'
+import { type ListDrawerProps, toast } from '@nextbasecms/ui'
 import { $getNodeByKey, COMMAND_PRIORITY_EDITOR } from 'lexical'
 import React, { useCallback, useEffect, useState } from 'react'
 
@@ -57,8 +57,8 @@ const RelationshipDrawerComponent: React.FC<Props> = ({ enabledCollectionSlugs }
       replace: { nodeKey: string } | false
     }>(
       INSERT_RELATIONSHIP_WITH_DRAWER_COMMAND,
-      (payload) => {
-        setReplaceNodeKey(payload?.replace ? payload?.replace.nodeKey : null)
+      (nextbase) => {
+        setReplaceNodeKey(nextbase?.replace ? nextbase?.replace.nodeKey : null)
         openListDrawer()
         return true
       },

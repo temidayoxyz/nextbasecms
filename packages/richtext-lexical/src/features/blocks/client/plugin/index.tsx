@@ -2,7 +2,7 @@
 
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext.js'
 import { $insertNodeToNearestRoot, $wrapNodeInElement, mergeRegister } from '@lexical/utils'
-import { formatDrawerSlug, useEditDepth } from '@payloadcms/ui'
+import { formatDrawerSlug, useEditDepth } from '@nextbasecms/ui'
 import {
   $createParagraphNode,
   $getNodeByKey,
@@ -25,7 +25,7 @@ import { $createBlockNode, BlockNode } from '../nodes/BlocksNode.js'
 import { $createInlineBlockNode, $isInlineBlockNode } from '../nodes/InlineBlocksNode.js'
 import { INSERT_BLOCK_COMMAND, INSERT_INLINE_BLOCK_COMMAND } from './commands.js'
 
-export type InsertBlockPayload = BlockFieldsOptionalID
+export type InsertBlockNextbase = BlockFieldsOptionalID
 
 export const BlocksPlugin: PluginComponent = () => {
   const [editor] = useLexicalComposerContext()
@@ -48,14 +48,14 @@ export const BlocksPlugin: PluginComponent = () => {
     }
 
     return mergeRegister(
-      editor.registerCommand<InsertBlockPayload>(
+      editor.registerCommand<InsertBlockNextbase>(
         INSERT_BLOCK_COMMAND,
-        (payload: InsertBlockPayload) => {
+        (nextbase: InsertBlockNextbase) => {
           editor.update(() => {
             const selection = $getSelection() || $getPreviousSelection()
 
             if ($isRangeSelection(selection)) {
-              const blockNode = $createBlockNode(payload)
+              const blockNode = $createBlockNode(nextbase)
 
               // we need to get the focus node before inserting the block node, as $insertNodeToNearestRoot can change the focus node
               const { focus } = selection

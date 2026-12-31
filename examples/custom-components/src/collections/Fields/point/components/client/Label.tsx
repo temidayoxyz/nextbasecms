@@ -1,7 +1,7 @@
 'use client'
-import type { PointFieldLabelClientProps } from 'payload'
+import type { PointFieldLabelClientProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomPointFieldLabelClient: React.FC<PointFieldLabelClientProps> = ({

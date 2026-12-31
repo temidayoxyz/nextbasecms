@@ -1,4 +1,4 @@
-import type { StripePluginConfig } from '@payloadcms/plugin-stripe/types'
+import type { StripePluginConfig } from '@nextbasecms/plugin-stripe/types'
 
 import { expect, test } from 'tstyche'
 

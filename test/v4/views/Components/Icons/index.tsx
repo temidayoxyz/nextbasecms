@@ -36,7 +36,7 @@ import {
   TrashIcon,
   WriteIcon,
   XIcon,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 import Link from 'next/link'
 
 import './index.css'
@@ -172,7 +172,7 @@ export const IconsView: React.FC = () => {
         </Link>
         <h1>Icon Gallery</h1>
         <p className="icons-view__description">
-          All icons from <code>@payloadcms/ui</code>. Icons with multiple sizes show both 16px and
+          All icons from <code>@nextbasecms/ui</code>. Icons with multiple sizes show both 16px and
           24px variants.
         </p>
       </div>

@@ -1,4 +1,4 @@
-import type { TextField } from 'payload'
+import type { TextField } from 'nextbase'
 
 interface FieldFunctionProps {
   /**
@@ -20,7 +20,7 @@ export const MetaTitleField: FieldFunction = ({ hasGenerateFn = false, overrides
           clientProps: {
             hasGenerateTitleFn: hasGenerateFn,
           },
-          path: '@payloadcms/plugin-seo/client#MetaTitleComponent',
+          path: '@nextbasecms/plugin-seo/client#MetaTitleComponent',
         },
       },
     },

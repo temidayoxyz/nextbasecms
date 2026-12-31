@@ -5,7 +5,7 @@ import type {
   SanitizedCollectionConfig,
   SanitizedConfig,
   SanitizedGlobalConfig,
-} from 'payload'
+} from 'nextbase'
 
 import type {
   CollectionMCPItem,
@@ -35,7 +35,7 @@ import {
  *    tool maps into a single `items` array.
  *  - Applies built-in tools for collections and globals, respecting opt-out user overrides.
  *
- * Called once during plugin init. After that, `plugins['@payloadcms/plugin-mcp']
+ * Called once during plugin init. After that, `plugins['@nextbasecms/plugin-mcp']
  * ?.options` holds the sanitized result
  */
 export const sanitizeMCPConfig = ({
@@ -120,7 +120,7 @@ const sanitizeCollectionConfig = ({
   const collectionPluginConfig = pluginConfig.collections?.[slug]
   const items: CollectionMCPItem[] = []
   /**
-   * Payload disables duplicate for auth collections by default unless the
+   * Nextbase disables duplicate for auth collections by default unless the
    * collection explicitly opts back in with `disableDuplicate: false`.
    */
   const isDuplicateDisabled =

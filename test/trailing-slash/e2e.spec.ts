@@ -12,7 +12,7 @@ import {
   saveDocAndAssert,
 } from '../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 
 const filename = fileURLToPath(import.meta.url)
@@ -48,10 +48,10 @@ test.describe('Trailing Slash', () => {
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
 
-    const { payload } = await initPayloadE2ENoConfig({
+    const { nextbase } = await initNextbaseE2ENoConfig({
       dirname,
     })
-    serverURL = payload.serverURL
+    serverURL = nextbase.serverURL
     url = new AdminUrlUtil(serverURL, 'posts')
 
     const context = await browser.newContext()

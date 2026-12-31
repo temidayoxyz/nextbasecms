@@ -1,5 +1,5 @@
 'use client'
-import type { Product } from '@/payload-types'
+import type { Product } from '@/nextbase-types'
 
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel'
 import AutoScroll from 'embla-carousel-auto-scroll'

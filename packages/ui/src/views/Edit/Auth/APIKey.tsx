@@ -1,9 +1,9 @@
 'use client'
-import type { PayloadRequest, TextFieldClient } from 'payload'
+import type { NextbaseRequest, TextFieldClient } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
-import { formatAdminURL, text } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatAdminURL, text } from 'nextbase/shared'
 import React, { useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { v4 as uuidv4 } from 'uuid'
@@ -64,7 +64,7 @@ export const APIKey: React.FC<{ readonly readOnly?: boolean; readonly reveal?: b
       minLength: 24,
       path: ['apiKey'],
       preferences: { fields: {} },
-      req: { payload: { config }, t } as unknown as PayloadRequest,
+      req: { nextbase: { config }, t } as unknown as NextbaseRequest,
       siblingData: {},
     })
   const { setValue, value } = useField({ path, validate })

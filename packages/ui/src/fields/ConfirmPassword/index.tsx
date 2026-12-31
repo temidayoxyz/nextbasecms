@@ -1,6 +1,6 @@
 'use client'
 
-import { confirmPassword } from 'payload/shared'
+import { confirmPassword } from 'nextbase/shared'
 import React, { useState } from 'react'
 
 import { useForm } from '../../forms/Form/context.js'

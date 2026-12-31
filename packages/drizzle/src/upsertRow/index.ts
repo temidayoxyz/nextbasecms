@@ -1,7 +1,7 @@
 import type { SQL, Table } from 'drizzle-orm'
 import type { LibSQLDatabase } from 'drizzle-orm/libsql'
 import type { SelectedFields } from 'drizzle-orm/sqlite-core'
-import type { TypeWithID } from 'payload'
+import type { TypeWithID } from 'nextbase'
 
 import { and, desc, eq, getTableColumns, isNull, or } from 'drizzle-orm'
 
@@ -130,7 +130,7 @@ export const upsertRow = async <T extends Record<string, unknown> | TypeWithID>(
 
         return transform<T>({
           adapter,
-          config: adapter.payload.config,
+          config: adapter.nextbase.config,
           data: doc,
           fields,
           joinQuery: false,
@@ -159,7 +159,7 @@ export const upsertRow = async <T extends Record<string, unknown> | TypeWithID>(
 
         return transform<T>({
           adapter,
-          config: adapter.payload.config,
+          config: adapter.nextbase.config,
           data: docs[0],
           fields,
           joinQuery: false,
@@ -189,7 +189,7 @@ export const upsertRow = async <T extends Record<string, unknown> | TypeWithID>(
 
       return transform<T>({
         adapter,
-        config: adapter.payload.config,
+        config: adapter.nextbase.config,
         data: doc,
         fields,
         joinQuery: false,
@@ -740,7 +740,7 @@ export const upsertRow = async <T extends Record<string, unknown> | TypeWithID>(
 
   const result = transform<T>({
     adapter,
-    config: adapter.payload.config,
+    config: adapter.nextbase.config,
     data: doc,
     fields,
     joinQuery: false,

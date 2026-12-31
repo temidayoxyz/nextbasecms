@@ -8,21 +8,21 @@ To spin up this example locally, follow these steps:
 
 1. Run the following command to create a project from the example:
 
-- `npx create-payload-app --example email`
+- `npx create-nextbase-app --example email`
 
 2. `cp .env.example .env` to copy the example environment variables
-3. Ensure MongoDB is running and `DATABASE_URL` points to it (for example `mongodb://127.0.0.1/payload-example-email`)
+3. Ensure MongoDB is running and `DATABASE_URL` points to it (for example `mongodb://127.0.0.1/nextbase-example-email`)
 4. `pnpm install && pnpm dev` to install dependencies and start the dev server
 5. open `http://localhost:3000/admin` to access the admin panel
 6. Create your first user
 
 ## How it works
 
-Email functionality in Nextbase CMS is configured using adapters. The recommended adapter for most use cases is the [@payloadcms/email-nodemailer](https://www.npmjs.com/package/@payloadcms/email-nodemailer) package.
+Email functionality in Nextbase CMS is configured using adapters. The recommended adapter for most use cases is the [@nextbasecms/email-nodemailer](https://www.npmjs.com/package/@nextbasecms/email-nodemailer) package.
 
 To enable email, pass your adapter configuration to the `email` property in the Nextbase CMS Config. This allows Nextbase CMS to send auth-related emails for password resets, new user verifications, and other email needs.
 
-1. In the Nextbase CMS Config file, add your email adapter to the `email` property. For example, the `@payloadcms/email-nodemailer` adapter can be configured for SMTP, SendGrid, or other supported transports. During development, if no configuration is provided, Nextbase CMS will use a mock service via [ethereal.email](ethereal.email).
+1. In the Nextbase CMS Config file, add your email adapter to the `email` property. For example, the `@nextbasecms/email-nodemailer` adapter can be configured for SMTP, SendGrid, or other supported transports. During development, if no configuration is provided, Nextbase CMS will use a mock service via [ethereal.email](ethereal.email).
 
 Now we can start sending email!
 
@@ -51,7 +51,7 @@ To run Nextbase CMS in production, you need to build and start the Admin panel. 
 
 ### Deployment
 
-The easiest way to deploy your project is to use [Payload Cloud](https://payloadcms.com/new/import), a one-click hosting solution to deploy production-ready instances of your Nextbase CMS apps directly from your GitHub repo. You can also deploy your app manually, check out the [deployment documentation](https://payloadcms.com/docs/production/deployment) for full details.
+The easiest way to deploy your project is to use [Nextbase Cloud](https://cms.example.invalid/new/import), a one-click hosting solution to deploy production-ready instances of your Nextbase CMS apps directly from your GitHub repo. You can also deploy your app manually, check out the [deployment documentation](/docs/production/deployment) for full details.
 
 ## Resources
 
@@ -59,9 +59,9 @@ For more information on integrating email, check out these resources:
 
 <!-- Update with live blog post URL when published -->
 
-- [Blog Post - Email 101](https://payloadcms.com/blog)
-- [Email Documentation](https://payloadcms.com/docs/email/overview#email-functionality)
+- [Blog Post - Email 101](https://cms.example.invalid/blog)
+- [Email Documentation](/docs/email/overview#email-functionality)
 
 ## Questions
 
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/nextbase) or start a [GitHub discussion](https://example.invalid/nextbase/discussions).

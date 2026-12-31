@@ -1,7 +1,7 @@
 import { ResourceTemplate } from '@modelcontextprotocol/server'
-import { defineCollectionTool, definePrompt, defineTool, mcpPlugin } from '@payloadcms/plugin-mcp'
+import { defineCollectionTool, definePrompt, defineTool, mcpPlugin } from '@nextbasecms/plugin-mcp'
 import path from 'path'
-import { definePlugin } from 'payload'
+import { definePlugin } from 'nextbase'
 import { fileURLToPath } from 'url'
 import * as z from 'zod'
 
@@ -71,7 +71,7 @@ export default buildConfigWithDefaults({
         order: 1,
         slug: 'before-mcp',
         plugin: ({ config, plugins }) => {
-          const mcp = plugins['@payloadcms/plugin-mcp']
+          const mcp = plugins['@nextbasecms/plugin-mcp']
           if (mcp?.options) {
             const opts = mcp.options
             opts.tools ??= {}
@@ -102,15 +102,15 @@ export default buildConfigWithDefaults({
             },
           },
           'field-types': {
-            description: 'A collection covering all Payload field types for MCP schema testing.',
+            description: 'A collection covering all Nextbase field types for MCP schema testing.',
           },
           pages: {
             description: 'Pages with block-based layouts.',
           },
           posts: {
-            description: 'This is a Payload collection with Post documents.',
+            description: 'This is a Nextbase collection with Post documents.',
             overrideResponse: (response, doc, req) => {
-              req.payload.logger.info('[Override MCP response for Posts]:')
+              req.nextbase.logger.info('[Override MCP response for Posts]:')
               response.content.push({
                 type: 'text',
                 text: `Override MCP response for Posts!`,
@@ -141,7 +141,7 @@ export default buildConfigWithDefaults({
                   id: z.string().describe('The post ID to publish.'),
                 }),
               }).handler(async ({ slug, input, authorizedMCP, req }) => {
-                const result = await req.payload.update({
+                const result = await req.nextbase.update({
                   id: input.id,
                   collection: slug,
                   data: { _status: 'published' },
@@ -160,7 +160,7 @@ export default buildConfigWithDefaults({
             },
           },
           media: {
-            description: 'This is a Payload collection with Media documents.',
+            description: 'This is a Nextbase collection with Media documents.',
             // Partial-disable — all default tools except delete remain enabled.
             tools: {
               delete: false,
@@ -251,11 +251,11 @@ export default buildConfigWithDefaults({
             const sides = input.sides
             const result = Math.floor(Math.random() * sides) + 1
 
-            req.payload.logger.info(
+            req.nextbase.logger.info(
               `Dice Roll MCP Tool rolled a ${sides} sided die and got a ${result}`,
             )
 
-            await req.payload.create({
+            await req.nextbase.create({
               collection: 'rolls',
               data: {
                 sides,
@@ -299,13 +299,13 @@ export default buildConfigWithDefaults({
             description: 'Creates a prompt to process a message',
             title: 'Echo Prompt',
           }).handler(async ({ input: { message }, req }) => {
-            const { payload } = req
+            const { nextbase } = req
 
-            payload.logger.info(`Echo Prompt was sent: ${message}`)
+            nextbase.logger.info(`Echo Prompt was sent: ${message}`)
 
             const modifiedPrompt = `This prompt was sent: ${message}`
 
-            await payload.create({
+            await nextbase.create({
               collection: 'modified-prompts',
               data: {
                 original: message,
@@ -338,12 +338,12 @@ export default buildConfigWithDefaults({
           data: {
             description: 'Data is a resource that contains special data.',
             handler: async ({ req, uri }) => {
-              const payload = req.payload
+              const nextbase = req.nextbase
 
-              payload.logger.info(`Data resource was requested`)
+              nextbase.logger.info(`Data resource was requested`)
 
               const text = 'My special data.'
-              await payload.create({
+              await nextbase.create({
                 collection: 'returned-resources',
                 data: {
                   uri: uri.href,
@@ -369,12 +369,12 @@ export default buildConfigWithDefaults({
           dataByID: {
             description: 'Data is a resource that contains special data.',
             handler: async ({ params: { id }, req, uri }) => {
-              const payload = req.payload
+              const nextbase = req.nextbase
 
-              payload.logger.info(`Data by ID resource was requested`)
+              nextbase.logger.info(`Data by ID resource was requested`)
 
               const text = `My special data for ID: ${id}`
-              await payload.create({
+              await nextbase.create({
                 collection: 'returned-resources',
                 data: {
                   uri: uri.href,
@@ -404,7 +404,7 @@ export default buildConfigWithDefaults({
         order: 1,
         slug: 'after-mcp',
         plugin: ({ config, plugins }) => {
-          const mcp = plugins['@payloadcms/plugin-mcp']
+          const mcp = plugins['@nextbasecms/plugin-mcp']
           if (mcp?.options) {
             const opts = mcp.options
             opts.tools ??= {}
@@ -421,7 +421,7 @@ export default buildConfigWithDefaults({
       })(),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
   seed,

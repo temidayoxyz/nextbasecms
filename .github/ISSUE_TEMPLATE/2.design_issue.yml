@@ -20,10 +20,10 @@ body:
   - type: textarea
     attributes:
       label: Environment Info
-      description: Paste output from `pnpm payload info` _or_ Payload, Node.js, and Next.js versions. Please avoid using "latest"—specific version numbers help us accurately diagnose and resolve issues.
+      description: Paste output from `pnpm nextbase info` _or_ Nextbase, Node.js, and Next.js versions. Please avoid using "latest"—specific version numbers help us accurately diagnose and resolve issues.
       render: text
       placeholder: |
-        Payload:
+        Nextbase:
         Node.js:
         Next.js:
     validations:

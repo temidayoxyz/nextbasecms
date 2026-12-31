@@ -1,4 +1,4 @@
-import { APIError, type CollectionConfig, type TextFieldValidation } from 'payload'
+import { APIError, type CollectionConfig, type TextFieldValidation } from 'nextbase'
 
 import { errorOnUnpublishSlug } from '../slugs.js'
 

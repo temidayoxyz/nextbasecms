@@ -476,7 +476,7 @@ export const rsTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Nalepi ispod',
     pasteField: 'Залепи поље',
     pasteRow: 'Залепи ред',
-    payloadSettings: 'Nextbase поставке',
+    nextbaseSettings: 'Nextbase поставке',
     permanentlyDelete: 'Trajno Izbriši',
     permanentlyDeletedCountSuccessfully: 'Trajno obrisano {{count}} {{label}} uspešno.',
     perPage: 'По страници: {{limit}}',

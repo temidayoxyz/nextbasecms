@@ -6,7 +6,7 @@ import type {
   Operator,
   Sort,
   Where,
-} from 'payload'
+} from 'nextbase'
 
 import {
   aliasedTable,
@@ -29,13 +29,13 @@ import {
   getFieldByPath,
   getLocalizedPaths,
   QueryError,
-} from 'payload'
-import { getNestedRelationshipReadConstraint } from 'payload/internal'
+} from 'nextbase'
+import { getNestedRelationshipReadConstraint } from 'nextbase/internal'
 import {
   hasManyRelationshipOperatorSet,
   isNestedRelationshipQuery,
   validOperatorSet,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import toSnakeCase from 'to-snake-case'
 import { validate as uuidValidate } from 'uuid'
 
@@ -748,7 +748,7 @@ function comparesDocumentRows({
     locale,
     overrideAccess: true,
     parentIsLocalized,
-    payload: adapter.payload,
+    nextbase: adapter.nextbase,
   })
 
   if (pathsByCollection.length > 1) {
@@ -1038,7 +1038,7 @@ function buildHasManyRelationshipCondition({
   }
 
   const relationshipTableName = `${tableName}${adapter.relationshipsSuffix}`
-  const relatedCollection = adapter.payload.collections[relationshipField.relationTo]
+  const relatedCollection = adapter.nextbase.collections[relationshipField.relationTo]
   const relatedTableName = adapter.tableNameMap.get(toSnakeCase(relatedCollection.config.slug))
   const relationshipLocale = relationshipPath.locale
   const { newAliasTable: relationshipTable } = getTableAlias({
@@ -1464,8 +1464,8 @@ function splitPathAtRelationship({
       relationTo: string
     }
   | undefined {
-  const localeCodes = adapter.payload.config.localization
-    ? adapter.payload.config.localization.localeCodes
+  const localeCodes = adapter.nextbase.config.localization
+    ? adapter.nextbase.config.localization.localeCodes
     : []
   const segments = path.split('.')
 
@@ -1482,7 +1482,7 @@ function splitPathAtRelationship({
       const hasExplicitLocale =
         localeCodes.includes(segments[i]) &&
         !getFieldByPath({
-          fields: adapter.payload.collections[joinField.collection].config.flattenedFields,
+          fields: adapter.nextbase.collections[joinField.collection].config.flattenedFields,
           path: segments[i],
         })
       const relatedPathStart = hasExplicitLocale ? i + 1 : i
@@ -1598,7 +1598,7 @@ function buildRelatedDocumentsAllCondition({
   const relationshipColumn =
     tableName === getNameFromDrizzleTable(table) ? outerTable[columnName] : table[columnName]
 
-  const relatedCollection = adapter.payload.collections[relationTo]
+  const relatedCollection = adapter.nextbase.collections[relationTo]
   const relatedTableName = adapter.tableNameMap.get(toSnakeCase(relatedCollection.config.slug))
   const { newAliasTable: relatedTable } = getTableAlias({
     adapter,
@@ -1725,7 +1725,7 @@ function buildJoinedDocumentsAllCondition({
     joins.push(join)
   }
 
-  const joinedCollection = adapter.payload.collections[relationTo]
+  const joinedCollection = adapter.nextbase.collections[relationTo]
 
   return buildAllCondition({
     adapter,

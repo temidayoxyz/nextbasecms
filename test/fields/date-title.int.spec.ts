@@ -1,11 +1,11 @@
-import type { I18n } from '@payloadcms/translations'
+import type { I18n } from '@nextbasecms/translations'
 
-import { initI18n } from '@payloadcms/translations'
-import { formatDate, formatDocTitle } from '@payloadcms/ui/shared'
-import { createClientCollectionConfig } from 'payload/shared'
+import { initI18n } from '@nextbasecms/translations'
+import { formatDate, formatDocTitle } from '@nextbasecms/ui/shared'
+import { createClientCollectionConfig } from 'nextbase/shared'
 import { expect } from 'vitest'
 
-// eslint-disable-next-line payload/no-relative-monorepo-imports
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
 import { formatTimeToNow } from '../../packages/ui/src/utilities/formatDocTitle/formatDateTitle.js'
 import { test } from '../__helpers/int/vitest.js'
 import { dateFieldsSlug } from './slugs.js'

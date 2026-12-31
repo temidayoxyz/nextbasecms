@@ -1,6 +1,6 @@
 'use client'
 
-import { Dropzone } from '@payloadcms/ui'
+import { Dropzone } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../shared.js'

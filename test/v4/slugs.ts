@@ -81,5 +81,5 @@ export const collectionSlugs = [
   docControlsSlug,
   versionsDiffSlug,
   drawersSlug,
-  'payload-query-presets',
+  'nextbase-query-presets',
 ]

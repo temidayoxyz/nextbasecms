@@ -1,4 +1,4 @@
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 
 import type { DrizzleOperatorHandler, DrizzleOperatorReplacementHandler } from '../types.js'
 

@@ -1,18 +1,18 @@
 import type { Page } from '@playwright/test'
-import type { SanitizedConfig } from 'payload'
+import type { SanitizedConfig } from 'nextbase'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import { getRoutes } from '../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { devUser } from '../credentials.js'
@@ -21,7 +21,7 @@ import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../playwright.config.js'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 
 const { beforeAll, beforeEach, describe } = test
 
@@ -78,7 +78,7 @@ describe('Auth (Basic)', () => {
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
     url = new AdminUrlUtil(serverURL, 'users')
 
     const {
@@ -100,7 +100,7 @@ describe('Auth (Basic)', () => {
       serverURL,
     })
 
-    await payload.delete({
+    await nextbase.delete({
       collection: 'users',
       where: {
         id: {
@@ -118,7 +118,7 @@ describe('Auth (Basic)', () => {
   })
 
   beforeEach(async () => {
-    await payload.delete({
+    await nextbase.delete({
       collection: 'users',
       where: {
         id: {
@@ -142,7 +142,7 @@ describe('Auth (Basic)', () => {
 
       // use the api key in a fetch to assert that it is disabled
       await expect(async () => {
-        const users = await payload.find({
+        const users = await nextbase.find({
           collection: 'users',
           overrideAccess: true,
         })

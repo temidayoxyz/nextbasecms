@@ -1,5 +1,5 @@
 'use client'
-import type { ClientCollectionConfig, ClientGlobalConfig } from 'payload'
+import type { ClientCollectionConfig, ClientGlobalConfig } from 'nextbase'
 
 import { dequal } from 'dequal/lite'
 import {
@@ -7,7 +7,7 @@ import {
   getAutosaveInterval,
   getDataFromFormState,
   hasDraftValidationEnabled,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useDeferredValue, useEffect, useRef, useState } from 'react'
 

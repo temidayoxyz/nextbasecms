@@ -1,4 +1,4 @@
-import type { Data, DefaultDocumentIDType, Operation } from 'payload'
+import type { Data, DefaultDocumentIDType, Operation } from 'nextbase'
 import type React from 'react'
 import type { HTMLAttributes } from 'react'
 

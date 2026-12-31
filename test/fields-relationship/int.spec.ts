@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
-import type { Collection1 } from './payload-types.js'
+import type { Collection1 } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { devUser } from '../credentials.js'
@@ -27,8 +27,8 @@ test.suite('Relationship Fields', { config: './config.ts' }, () => {
     })
   })
 
-  test.afterEach(async ({ payload }) => {
-    const relationshipDocs = await payload.find({
+  test.afterEach(async ({ nextbase }) => {
+    const relationshipDocs = await nextbase.find({
       collection: slug,
       overrideAccess: true,
       pagination: false,
@@ -40,14 +40,14 @@ test.suite('Relationship Fields', { config: './config.ts' }, () => {
     })
 
     for (const doc of relationshipDocs.docs) {
-      await payload.delete({
+      await nextbase.delete({
         id: doc.id,
         collection: slug,
         overrideAccess: true,
       })
     }
 
-    const relationDocs = await payload.find({
+    const relationDocs = await nextbase.find({
       collection: relationRestrictedSlug,
       overrideAccess: true,
       pagination: false,
@@ -59,7 +59,7 @@ test.suite('Relationship Fields', { config: './config.ts' }, () => {
     })
 
     for (const doc of relationDocs.docs) {
-      await payload.delete({
+      await nextbase.delete({
         id: doc.id,
         collection: relationRestrictedSlug,
         overrideAccess: true,
@@ -68,9 +68,9 @@ test.suite('Relationship Fields', { config: './config.ts' }, () => {
   })
 
   test('should allow elevated callers to set constrained relationship values', async ({
-    payload,
+    nextbase,
   }) => {
-    const relationDoc = await payload.create({
+    const relationDoc = await nextbase.create({
       collection: relationRestrictedSlug,
       data: {
         name: constrainedRelationName,
@@ -78,7 +78,7 @@ test.suite('Relationship Fields', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: slug,
       data: {
         filter: constrainedFilterValue,
@@ -92,10 +92,10 @@ test.suite('Relationship Fields', { config: './config.ts' }, () => {
   })
 
   test('should validate constrained relationship values with read access', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const relationDoc = await payload.create({
+    const relationDoc = await nextbase.create({
       collection: relationRestrictedSlug,
       data: {
         name: constrainedRelationName,
@@ -127,8 +127,8 @@ test.suite('Relationship Fields', { config: './config.ts' }, () => {
   test.describe('Versioned Relationship Field', () => {
     let version2ID: string
     const relatedDocName = 'Related Doc'
-    test.beforeEach(async ({ payload }) => {
-      const relatedDoc = await payload.create({
+    test.beforeEach(async ({ nextbase }) => {
+      const relatedDoc = await nextbase.create({
         collection: collection1Slug,
         data: {
           name: relatedDocName,
@@ -136,7 +136,7 @@ test.suite('Relationship Fields', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const version1 = await payload.create({
+      const version1 = await nextbase.create({
         collection: versionedRelationshipFieldSlug,
         data: {
           relationshipField: {
@@ -148,7 +148,7 @@ test.suite('Relationship Fields', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const version2 = await payload.update({
+      const version2 = await nextbase.update({
         id: version1.id,
         collection: versionedRelationshipFieldSlug,
         data: {
@@ -157,7 +157,7 @@ test.suite('Relationship Fields', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const versions = await payload.findVersions({
+      const versions = await nextbase.findVersions({
         collection: versionedRelationshipFieldSlug,
         limit: 1,
         overrideAccess: true,
@@ -183,9 +183,9 @@ test.suite('Relationship Fields', { config: './config.ts' }, () => {
     })
 
     test('should return the correct versioned relationship field via LocalAPI', async ({
-      payload,
+      nextbase,
     }) => {
-      const version2Data = await payload.findVersionByID({
+      const version2Data = await nextbase.findVersionByID({
         id: version2ID,
         collection: versionedRelationshipFieldSlug,
         locale: 'all',

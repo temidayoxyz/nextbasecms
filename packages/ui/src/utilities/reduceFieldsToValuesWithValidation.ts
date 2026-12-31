@@ -1,6 +1,6 @@
-import type { Data, FormState } from 'payload'
+import type { Data, FormState } from 'nextbase'
 
-import { getDataFromFormState } from 'payload/shared'
+import { getDataFromFormState } from 'nextbase/shared'
 
 type ReturnType = {
   data: Data

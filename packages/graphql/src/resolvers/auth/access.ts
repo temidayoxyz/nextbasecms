@@ -1,6 +1,6 @@
-import type { SanitizedConfig } from 'payload'
+import type { SanitizedConfig } from 'nextbase'
 
-import { accessOperation, isolateObjectProperty } from 'payload'
+import { accessOperation, isolateObjectProperty } from 'nextbase'
 
 import type { Context } from '../types.js'
 

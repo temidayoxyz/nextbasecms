@@ -58,7 +58,7 @@ export function readProject({ projectDir }: { projectDir: string }): ProjectInfo
   try {
     originalText = readFileSync(packageJsonPath, 'utf8')
   } catch {
-    throw new Error(`No package.json found in ${directory}. Run this command in a Payload project.`)
+    throw new Error(`No package.json found in ${directory}. Run this command in a Nextbase project.`)
   }
   const data = JSON.parse(originalText) as Record<string, unknown>
   const dependencies: Dependency[] = []
@@ -74,12 +74,12 @@ export function readProject({ projectDir }: { projectDir: string }): ProjectInfo
       }
     }
   }
-  const payload = dependencies.find(({ name }) => name === 'payload')
-  if (!payload) {
-    throw new Error(`No direct payload dependency found in ${packageJsonPath}.`)
+  const nextbase = dependencies.find(({ name }) => name === 'nextbase')
+  if (!nextbase) {
+    throw new Error(`No direct nextbase dependency found in ${packageJsonPath}.`)
   }
   if (
-    !payload.currentVersion &&
+    !nextbase.currentVersion &&
     ancestorDirectories({ projectDir: directory }).some((path) =>
       existsSync(join(path, '.pnp.cjs')),
     )
@@ -88,10 +88,10 @@ export function readProject({ projectDir }: { projectDir: string }): ProjectInfo
       'Yarn Plug’n’Play resolution is not supported by this upgrade command. Use the node-modules linker, or update dependencies manually.',
     )
   }
-  const currentVersion = payload.currentVersion ?? versionFromRange({ spec: payload.spec })
+  const currentVersion = nextbase.currentVersion ?? versionFromRange({ spec: nextbase.spec })
   if (!currentVersion) {
     throw new Error(
-      `Cannot determine the current Payload release from "${payload.spec}". Install the project's dependencies first.`,
+      `Cannot determine the current Nextbase release from "${nextbase.spec}". Install the project's dependencies first.`,
     )
   }
   return {
@@ -116,12 +116,12 @@ export async function resolveTargets({
   fetchRegistry: FetchRegistry
   project: ProjectInfo
 }): Promise<{ label: string; version: string }[]> {
-  const doc = await fetchRegistry('payload')
+  const doc = await fetchRegistry('nextbase')
   const versions = Object.keys(doc.versions ?? {}).filter((version) => semver.valid(version))
   if (explicitTarget) {
     const version = semver.valid(explicitTarget) ?? doc['dist-tags']?.[explicitTarget]
     if (!version || !versions.includes(version)) {
-      throw new Error(`No published Payload release matches "${explicitTarget}".`)
+      throw new Error(`No published Nextbase release matches "${explicitTarget}".`)
     }
     return [{ label: releaseLabel({ version }), version }]
   }
@@ -151,13 +151,13 @@ export async function resolveTargets({
     (!sameMajor || semver.gt(latest, sameMajor))
   ) {
     targets.push({
-      label: `Upgrade to Payload v${semver.major(latest)}: ${releaseLabel({ version: latest })}`,
+      label: `Upgrade to Nextbase v${semver.major(latest)}: ${releaseLabel({ version: latest })}`,
       version: latest,
     })
   }
   if (targets.length === 0) {
     throw new Error(
-      `No update is available for Payload ${project.currentVersion} on the "${defaultTag}" release channel.`,
+      `No update is available for Nextbase ${project.currentVersion} on the "${defaultTag}" release channel.`,
     )
   }
   return targets
@@ -178,7 +178,7 @@ export async function createUpgradePlan({
   targetVersion: string
 }): Promise<UpgradePlan> {
   if (!semver.valid(targetVersion)) {
-    throw new Error(`Invalid Payload target version: ${targetVersion}.`)
+    throw new Error(`Invalid Nextbase target version: ${targetVersion}.`)
   }
   const currentMajor = semver.major(project.currentVersion)
   const targetMajor = semver.major(targetVersion)
@@ -194,20 +194,20 @@ export async function createUpgradePlan({
   }
   if (semver.lt(targetVersion, project.currentVersion)) {
     plan.blockers.push(
-      `Downgrading Payload ${project.currentVersion} to ${targetVersion} is not supported.`,
+      `Downgrading Nextbase ${project.currentVersion} to ${targetVersion} is not supported.`,
     )
   }
   if (plan.kind === 'migrate' && !(currentMajor === 3 && targetMajor === 4)) {
     plan.blockers.push(
-      `Automatic migration from Payload v${currentMajor} to v${targetMajor} is not supported.`,
+      `Automatic migration from Nextbase v${currentMajor} to v${targetMajor} is not supported.`,
     )
   }
-  const core = new Set(['payload', ...corePackageNames])
+  const core = new Set(['nextbase', ...corePackageNames])
   const selected = new Map<string, { manifest: RegistryVersion; version: string }>()
   const independent: Dependency[] = []
   for (const dependency of project.dependencies) {
     const { name, spec } = dependency
-    if (!core.has(name) && !name.startsWith('@payloadcms/')) {
+    if (!core.has(name) && !name.startsWith('@nextbasecms/')) {
       continue
     }
     if (!isRegistrySpec({ spec })) {
@@ -221,12 +221,12 @@ export async function createUpgradePlan({
       const declared = versionFromRange({ spec })
       if (installed && semver.major(installed) !== currentMajor) {
         plan.blockers.push(
-          `${name}@${installed} and payload@${project.currentVersion} are on different major versions. Align the project first.`,
+          `${name}@${installed} and nextbase@${project.currentVersion} are on different major versions. Align the project first.`,
         )
       }
       if (declared && semver.major(declared) !== currentMajor) {
         plan.blockers.push(
-          `${name} declares ${spec}, but the detected project is on Payload ${project.currentVersion}. Align installed and declared versions first.`,
+          `${name} declares ${spec}, but the detected project is on Nextbase ${project.currentVersion}. Align installed and declared versions first.`,
         )
       }
       const manifest = await readRegistryVersion({
@@ -239,7 +239,7 @@ export async function createUpgradePlan({
       }
       selected.set(name, { manifest, version: targetVersion })
       addChange({ dependency, plan, version: targetVersion })
-    } else if (name.startsWith('@payloadcms/eslint')) {
+    } else if (name.startsWith('@nextbasecms/eslint')) {
       plan.notices.push(
         `${name}: keeping ${spec}; this tooling package is versioned independently.`,
       )
@@ -289,7 +289,7 @@ export async function createUpgradePlan({
     if (match) {
       addChange({ dependency, plan, version: match.version })
     } else {
-      const message = `${dependency.name}: no release has published compatibility with Payload ${targetVersion}${constraints.length ? ' within the preserved override constraints' : ''}; keeping ${dependency.spec}. Check this package's upgrade instructions${constraints.length ? ' and overrides' : ''}.`
+      const message = `${dependency.name}: no release has published compatibility with Nextbase ${targetVersion}${constraints.length ? ' within the preserved override constraints' : ''}; keeping ${dependency.spec}. Check this package's upgrade instructions${constraints.length ? ' and overrides' : ''}.`
       if (plan.kind === 'migrate' || (await hasPublishedRelationship({ names: core, doc }))) {
         plan.blockers.push(message)
       } else {
@@ -343,7 +343,7 @@ export function applyUpgradePlan({ plan }: { plan: UpgradePlan }): Record<string
 
 export function formatUpgradePlan({ plan }: { plan: UpgradePlan }): string {
   return [
-    `Payload ${plan.project.currentVersion} → ${releaseLabel({ version: plan.targetVersion })}`,
+    `Nextbase ${plan.project.currentVersion} → ${releaseLabel({ version: plan.targetVersion })}`,
     ...plan.changes.map(
       ({ from, group, name, to }) =>
         `  ${name}: ${from} → ${to}${group === 'devDependencies' ? ' (dev)' : ''}`,
@@ -527,7 +527,7 @@ function addChange({
   }
   if (dependency.currentVersion && semver.lt(version, dependency.currentVersion)) {
     plan.notices.push(
-      `${dependency.name}: its compatible Payload release is ${version}, below installed package version ${dependency.currentVersion}.`,
+      `${dependency.name}: its compatible Nextbase release is ${version}, below installed package version ${dependency.currentVersion}.`,
     )
   }
 }
@@ -617,7 +617,7 @@ async function compatibleRelease({
   return undefined
 }
 
-/** Backtrack only direct Payload-owned dependencies; never solve the project's whole tree. */
+/** Backtrack only direct Nextbase-owned dependencies; never solve the project's whole tree. */
 async function selectIndependentReleases({
   core,
   entries,
@@ -676,7 +676,7 @@ async function selectIndependentReleases({
     plan.blockers.push(
       attemptsRemaining <= 0
         ? 'Compatibility checks reached the 256-candidate limit. Narrow independent package overrides or align their releases before upgrading.'
-        : 'No mutually compatible set of independent Payload package releases was found. Review their peer dependencies and preserved overrides before upgrading.',
+        : 'No mutually compatible set of independent Nextbase package releases was found. Review their peer dependencies and preserved overrides before upgrading.',
     )
   }
   return isCompatible
@@ -722,7 +722,7 @@ function checkSelectedRelationships({
       ...manifest.peerDependencies,
     })) {
       const directDependency =
-        peer.startsWith('@payloadcms/') ||
+        peer.startsWith('@nextbasecms/') ||
         (core.has(name) && ['next', 'react', 'react-dom'].includes(peer))
           ? plan.project.dependencies.find((dependency) => dependency.name === peer)
           : undefined
@@ -775,16 +775,16 @@ function inspectOverrides({
       if (
         Object.keys(overrides).some((selector) => {
           const name = selectorPackageName({ selector })
-          return core.has(name) || name.startsWith('@payloadcms/')
+          return core.has(name) || name.startsWith('@nextbasecms/')
         })
       ) {
         plan.blockers.push(
-          `Resolve Payload overrides in ${join(workspace, 'pnpm-workspace.yaml')} manually before upgrading.`,
+          `Resolve Nextbase overrides in ${join(workspace, 'pnpm-workspace.yaml')} manually before upgrading.`,
         )
       }
     } catch {
       plan.blockers.push(
-        'Could not inspect pnpm workspace overrides. Run pnpm config get overrides --json and resolve any Payload overrides before upgrading.',
+        'Could not inspect pnpm workspace overrides. Run pnpm config get overrides --json and resolve any Nextbase overrides before upgrading.',
       )
     }
   }
@@ -812,8 +812,8 @@ function inspectOverrides({
         const dependency = plan.project.dependencies.find((entry) => entry.name === name)
         if (
           dependency &&
-          name.startsWith('@payloadcms/') &&
-          !name.startsWith('@payloadcms/eslint') &&
+          name.startsWith('@nextbasecms/') &&
+          !name.startsWith('@nextbasecms/eslint') &&
           overrideTargetSelector({ selector }) !== name
         ) {
           plan.blockers.push(

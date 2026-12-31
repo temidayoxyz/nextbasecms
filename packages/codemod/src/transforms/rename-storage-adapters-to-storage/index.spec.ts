@@ -37,8 +37,8 @@ describe('rename-storage-adapters-to-storage', () => {
   })
 
   it('skips rename when storage property already exists on the same object', async () => {
-    const alreadyRenamed = `import { s3Storage } from '@payloadcms/storage-s3'
-import { buildConfig } from 'payload'
+    const alreadyRenamed = `import { s3Storage } from '@nextbasecms/storage-s3'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   collections: [],

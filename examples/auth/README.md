@@ -8,13 +8,13 @@ To spin up this example locally, follow the steps below:
 
 1. Run the following command to create a project from the example:
 
-- `npx create-payload-app --example auth`
+- `npx create-nextbase-app --example auth`
 
 2. Ensure MongoDB is running:
 
    - This example uses the MongoDB adapter and requires an accessible MongoDB instance.
    - Configure `DATABASE_URL` in your `.env` (you can start from `.env.example`), for example:
-     - `DATABASE_URL=mongodb://127.0.0.1/payload-example-auth`
+     - `DATABASE_URL=mongodb://127.0.0.1/nextbase-example-auth`
    - If your MongoDB instance requires authentication, include your credentials in `DATABASE_URL`.
 
 3. Start the server:
@@ -26,13 +26,13 @@ To spin up this example locally, follow the steps below:
 5. Login:
 
 - Use the following credentials to log into the admin panel:
-  > `Email: demo@payloadcms.com` > `Password: demo`
+  > `Email: demo@nextbasecms.com` > `Password: demo`
 
 ## How it works
 
 ### Collections
 
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
+See the [Collections](/docs/configuration/collections) docs for details on how to extend this functionality.
 
 - #### Users (Authentication)
 
@@ -44,13 +44,13 @@ See the [Collections](https://payloadcms.com/docs/configuration/collections) doc
 
   ```ts
     import { headers as getHeaders } from 'next/headers.js'
-    import { getPayload } from 'payload'
-    import config from '../../payload.config'
+    import { getNextbase } from 'nextbase'
+    import config from '../../nextbase.config'
 
     export default async function AccountPage({ searchParams }) {
       const headers = await getHeaders()
-      const payload = await getPayload({ config: configPromise })
-      const { permissions, user } = await payload.auth({ headers })
+      const nextbase = await getNextbase({ config: configPromise })
+      const { permissions, user } = await nextbase.auth({ headers })
 
       if (!user) {
         redirect(
@@ -64,7 +64,7 @@ See the [Collections](https://payloadcms.com/docs/configuration/collections) doc
 
   **HTTP**
 
-  The `users` collection also opens an http-layer to expose all [auth-related operations](https://payloadcms.com/docs/authentication/operations) through the REST and GraphQL APIs, including:
+  The `users` collection also opens an http-layer to expose all [auth-related operations](/docs/authentication/operations) through the REST and GraphQL APIs, including:
 
   - `Me`
   - `Login`
@@ -91,9 +91,9 @@ See the [Collections](https://payloadcms.com/docs/configuration/collections) doc
 
 ### Security
 
-The [`cors`](https://payloadcms.com/docs/production/preventing-abuse#cross-origin-resource-sharing-cors), [`csrf`](https://payloadcms.com/docs/production/preventing-abuse#cross-site-request-forgery-csrf), and [`cookies`](https://payloadcms.com/docs/authentication/overview#options) settings are all configured to ensure that the admin panel and front-end can communicate with each other securely.
+The [`cors`](/docs/production/preventing-abuse#cross-origin-resource-sharing-cors), [`csrf`](/docs/production/preventing-abuse#cross-site-request-forgery-csrf), and [`cookies`](/docs/authentication/overview#options) settings are all configured to ensure that the admin panel and front-end can communicate with each other securely.
 
-For additional help, see the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
+For additional help, see the [Authentication](/docs/authentication/overview#authentication-overview) docs.
 
 ### Access Control
 
@@ -110,7 +110,7 @@ To spin up this example locally, follow the [Quick Start](#quick-start).
 
 ### Seed
 
-On boot, a seed migration performed to create a user with email `demo@payloadcms.com`, password `demo`, the role `admin`.
+On boot, a seed migration performed to create a user with email `demo@nextbasecms.com`, password `demo`, the role `admin`.
 
 > NOTICE: seeding the database is destructive because it drops your current database to populate a fresh one from the seed template. Only run this command if you are starting a new project or can afford to lose your current data.
 
@@ -118,13 +118,13 @@ On boot, a seed migration performed to create a user with email `demo@payloadcms
 
 To run Nextbase CMS in production, you need to build and serve the Admin panel. To do so, follow these steps:
 
-1. First invoke the `payload build` script by running `pnpm build`, `yarn build`, or `npm run build` in your project root. This creates a `./build` directory with a production-ready admin bundle.
+1. First invoke the `nextbase build` script by running `pnpm build`, `yarn build`, or `npm run build` in your project root. This creates a `./build` directory with a production-ready admin bundle.
 1. Then run `pnpm serve`, `yarn serve`, or `npm run serve` to run Node.js in production and serve Nextbase CMS from the `./build` directory.
 
 ### Deployment
 
-If you are using an integrated Next.js setup, the easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new) from the creators of Next.js. Otherwise, easiest way to deploy your project is to use [Payload Cloud](https://payloadcms.com/new/import), a one-click hosting solution to deploy production-ready instances of your Nextbase CMS apps directly from your GitHub repo. You can also deploy your app manually, check out the [deployment documentation](https://payloadcms.com/docs/production/deployment) for full details.
+If you are using an integrated Next.js setup, the easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new) from the creators of Next.js. Otherwise, easiest way to deploy your project is to use [Nextbase Cloud](https://cms.example.invalid/new/import), a one-click hosting solution to deploy production-ready instances of your Nextbase CMS apps directly from your GitHub repo. You can also deploy your app manually, check out the [deployment documentation](/docs/production/deployment) for full details.
 
 ## Questions
 
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/nextbase) or start a [GitHub discussion](https://example.invalid/nextbase/discussions).

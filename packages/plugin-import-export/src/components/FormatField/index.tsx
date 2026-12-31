@@ -1,9 +1,9 @@
 'use client'
 
-import type { ReactSelectOption } from '@payloadcms/ui'
-import type { SelectFieldClientProps } from 'payload'
+import type { ReactSelectOption } from '@nextbasecms/ui'
+import type { SelectFieldClientProps } from 'nextbase'
 
-import { FieldLabel, ReactSelect, useConfig, useField } from '@payloadcms/ui'
+import { FieldLabel, ReactSelect, useConfig, useField } from '@nextbasecms/ui'
 import React, { useCallback, useEffect, useMemo } from 'react'
 
 const baseClass = 'field-type select'

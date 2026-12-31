@@ -1,9 +1,9 @@
-import type { FieldBeforeExportHook } from '@payloadcms/plugin-import-export/types'
-import type { CollectionConfig } from 'payload'
+import type { FieldBeforeExportHook } from '@nextbasecms/plugin-import-export/types'
+import type { CollectionConfig } from 'nextbase'
 
 import { postsWithColumnMapSlug } from '../shared.js'
 
-// Payload field name -> foreign system column name.
+// Nextbase field name -> foreign system column name.
 // Used by collection-level export.hooks.before in config.ts and mirrored
 // in import.hooks.before.
 export const exportRenameMap: Record<string, string> = {

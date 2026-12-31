@@ -1,6 +1,6 @@
 // @ts-expect-error
-import { type MongooseAdapter } from '@payloadcms/db-mongodb'
-import { buildConfig, getPayload } from 'payload'
+import { type MongooseAdapter } from '@nextbasecms/db-mongodb'
+import { buildConfig, getNextbase } from 'nextbase'
 import { expect, vi } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
@@ -11,8 +11,8 @@ test.suite(
   () => {
     const createdIDs: (number | string)[] = []
 
-    const getPayloadInstance = async () =>
-      await getPayload({
+    const getNextbaseInstance = async () =>
+      await getNextbase({
         key: '_joinsQueryPath',
         config: await buildConfig({
           secret: '______',
@@ -47,9 +47,9 @@ test.suite(
       })
 
     const seedCategory = async () => {
-      const payload = await getPayloadInstance()
+      const nextbase = await getNextbaseInstance()
 
-      const category = await payload.create({
+      const category = await nextbase.create({
         collection: 'categories',
         // @ts-expect-error not generated
         data: { title: 'a' },
@@ -58,32 +58,32 @@ test.suite(
       createdIDs.push(category.id)
 
       return {
-        adapter: payload.db as unknown as MongooseAdapter,
+        adapter: nextbase.db as unknown as MongooseAdapter,
         category,
-        payload,
+        nextbase,
       }
     }
 
     test.afterEach(async () => {
       vi.restoreAllMocks()
 
-      const payload = await getPayloadInstance()
+      const nextbase = await getNextbaseInstance()
 
       for (const id of createdIDs) {
-        await payload.delete({ collection: 'categories', id, overrideAccess: true })
+        await nextbase.delete({ collection: 'categories', id, overrideAccess: true })
       }
 
       createdIDs.length = 0
     })
 
     test('should use Model.paginate when a select excludes every join field', async () => {
-      const { adapter, payload } = await seedCategory()
+      const { adapter, nextbase } = await seedCategory()
       const Model = adapter.collections.categories!
 
       const aggregateSpy = vi.spyOn(Model, 'aggregate')
       const paginateSpy = vi.spyOn(Model, 'paginate')
 
-      await payload.find({
+      await nextbase.find({
         collection: 'categories',
         limit: 20,
         // @ts-expect-error not generated
@@ -97,13 +97,13 @@ test.suite(
     })
 
     test('should use Model.paginate when every join is disabled individually', async () => {
-      const { adapter, payload } = await seedCategory()
+      const { adapter, nextbase } = await seedCategory()
       const Model = adapter.collections.categories!
 
       const aggregateSpy = vi.spyOn(Model, 'aggregate')
       const paginateSpy = vi.spyOn(Model, 'paginate')
 
-      await payload.find({
+      await nextbase.find({
         collection: 'categories',
         // @ts-expect-error not generated
         joins: { posts: false },
@@ -117,13 +117,13 @@ test.suite(
     })
 
     test('should use Model.findOne for findByID when a select excludes every join field', async () => {
-      const { adapter, category, payload } = await seedCategory()
+      const { adapter, category, nextbase } = await seedCategory()
       const Model = adapter.collections.categories!
 
       const aggregateSpy = vi.spyOn(Model, 'aggregate')
       const findOneSpy = vi.spyOn(Model, 'findOne')
 
-      await payload.findByID({
+      await nextbase.findByID({
         collection: 'categories',
         id: category.id,
         // @ts-expect-error not generated
@@ -136,13 +136,13 @@ test.suite(
     })
 
     test('should still use Model.aggregate when a join field is actually selected', async () => {
-      const { adapter, payload } = await seedCategory()
+      const { adapter, nextbase } = await seedCategory()
       const Model = adapter.collections.categories!
 
       const aggregateSpy = vi.spyOn(Model, 'aggregate')
       const paginateSpy = vi.spyOn(Model, 'paginate')
 
-      await payload.find({
+      await nextbase.find({
         collection: 'categories',
         limit: 20,
         where: { title: { equals: 'a' } },

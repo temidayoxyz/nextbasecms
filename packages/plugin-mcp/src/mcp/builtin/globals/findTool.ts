@@ -1,10 +1,10 @@
-import { findGlobalInputSchema } from 'payload'
+import { findGlobalInputSchema } from 'nextbase'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineGlobalTool } from '../../../defineTool.js'
 import { getLogger } from '../../../utils/getLogger.js'
 
-const DEFAULT_DESCRIPTION = 'Find any Payload global by passing the global slug.'
+const DEFAULT_DESCRIPTION = 'Find any Nextbase global by passing the global slug.'
 
 export const findGlobalTool = defineGlobalTool({
   access: (args) => defaultAccess(args) && Boolean(args.permissions?.globals?.[args.slug]?.read),
@@ -18,15 +18,15 @@ export const findGlobalTool = defineGlobalTool({
   description: DEFAULT_DESCRIPTION,
   input: findGlobalInputSchema,
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const payload = req.payload
-  const logger = getLogger({ payload })
+  const nextbase = req.nextbase
+  const logger = getLogger({ nextbase })
 
   const { depth, fallbackLocale, locale, populate, select } = input
 
   logger.info(`Reading global: ${slug}, depth: ${depth}${locale ? `, locale: ${locale}` : ''}`)
 
   try {
-    const findOptions: Parameters<typeof payload.findGlobal>[0] = {
+    const findOptions: Parameters<typeof nextbase.findGlobal>[0] = {
       slug,
       depth,
       overrideAccess: authorizedMCP.overrideAccess,
@@ -45,7 +45,7 @@ export const findGlobalTool = defineGlobalTool({
     if (populate) {
       findOptions.populate = populate
     }
-    const result = await payload.findGlobal(findOptions)
+    const result = await nextbase.findGlobal(findOptions)
 
     return {
       content: [

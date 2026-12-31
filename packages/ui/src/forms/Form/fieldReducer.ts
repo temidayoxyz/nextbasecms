@@ -1,12 +1,12 @@
 'use client'
-import type { FormState, Row } from 'payload'
+import type { FormState, Row } from 'nextbase'
 
 import { dequal } from 'dequal/lite' // lite: no need for Map and Set support
 import {
   deepCopyObjectSimpleWithoutReactComponents,
   generateObjectIdHex,
   isValidObjectIdHex,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 import type { FieldAction } from './types.js'
 

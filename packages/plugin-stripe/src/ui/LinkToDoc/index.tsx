@@ -1,7 +1,7 @@
 'use client'
-import type { UIFieldClientProps } from 'payload'
+import type { UIFieldClientProps } from 'nextbase'
 
-import { CopyToClipboard, FieldLabel, useFormFields } from '@payloadcms/ui'
+import { CopyToClipboard, FieldLabel, useFormFields } from '@nextbasecms/ui'
 import React from 'react'
 
 import './index.css'

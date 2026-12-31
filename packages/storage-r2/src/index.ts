@@ -2,10 +2,10 @@ import type {
   ClientUploadsConfig,
   PluginOptions as CloudStoragePluginOptions,
   CollectionOptions,
-} from '@payloadcms/plugin-cloud-storage/types'
-import type { Config, StorageAdapter, UploadCollectionSlug } from 'payload'
+} from '@nextbasecms/plugin-cloud-storage/types'
+import type { Config, StorageAdapter, UploadCollectionSlug } from 'nextbase'
 
-import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
+import { cloudStoragePlugin } from '@nextbasecms/plugin-cloud-storage'
 
 import type { R2Bucket } from './types.js'
 
@@ -14,7 +14,7 @@ import { createR2Adapter } from './adapter.js'
 export interface R2StorageOptions {
   bucket: R2Bucket
   /**
-   * Upload files in chunks through Payload before document creation.
+   * Upload files in chunks through Nextbase before document creation.
    */
   clientUploads?: ClientUploadsConfig
   /**

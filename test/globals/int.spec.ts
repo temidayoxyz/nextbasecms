@@ -65,8 +65,8 @@ test.suite('globals', { config: './config.ts' }, () => {
   })
 
   test.describe('local', () => {
-    test('should save empty json objects', async ({ payload }) => {
-      const createdJSON: any = await payload.updateGlobal({
+    test('should save empty json objects', async ({ nextbase }) => {
+      const createdJSON: any = await nextbase.updateGlobal({
         data: {
           json: {
             state: {},
@@ -79,11 +79,11 @@ test.suite('globals', { config: './config.ts' }, () => {
       expect(createdJSON.json.state).toEqual({})
     })
 
-    test('should create', async ({ payload }) => {
+    test('should create', async ({ nextbase }) => {
       const data = {
         title: 'title',
       }
-      const doc = await payload.updateGlobal({
+      const doc = await nextbase.updateGlobal({
         data,
         slug,
         overrideAccess: true,
@@ -91,17 +91,17 @@ test.suite('globals', { config: './config.ts' }, () => {
       expect(doc).toMatchObject(data)
     })
 
-    test('should read', async ({ payload }) => {
+    test('should read', async ({ nextbase }) => {
       const title = 'read'
       const data = {
         title,
       }
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         data,
         slug,
         overrideAccess: true,
       })
-      const doc = await payload.findGlobal({
+      const doc = await nextbase.findGlobal({
         slug,
         overrideAccess: true,
       })
@@ -110,7 +110,7 @@ test.suite('globals', { config: './config.ts' }, () => {
       expect(doc).toMatchObject(data)
     })
 
-    test('should update with localization', async ({ payload }) => {
+    test('should update with localization', async ({ nextbase }) => {
       const localized = {
         en: {
           array: [
@@ -128,7 +128,7 @@ test.suite('globals', { config: './config.ts' }, () => {
         },
       }
 
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         data: {
           array: localized.en.array,
         },
@@ -137,7 +137,7 @@ test.suite('globals', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         data: {
           array: localized.es.array,
         },
@@ -146,13 +146,13 @@ test.suite('globals', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const en = await payload.findGlobal({
+      const en = await nextbase.findGlobal({
         locale: englishLocale,
         slug: arraySlug,
         overrideAccess: true,
       })
 
-      const es = await payload.findGlobal({
+      const es = await nextbase.findGlobal({
         locale: spanishLocale,
         slug: arraySlug,
         overrideAccess: true,
@@ -163,9 +163,9 @@ test.suite('globals', { config: './config.ts' }, () => {
     })
 
     test('should return null when user is unauthorised and using findGlobal with disableErrors: true', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.findGlobal({
+      const doc = await nextbase.findGlobal({
         disableErrors: true,
         overrideAccess: false,
         slug: accessControlSlug,
@@ -174,15 +174,15 @@ test.suite('globals', { config: './config.ts' }, () => {
       expect(doc).toBeNull()
     })
 
-    test('should respect valid access query constraint', async ({ payload }) => {
-      const emptyGlobal = await payload.findGlobal({
+    test('should respect valid access query constraint', async ({ nextbase }) => {
+      const emptyGlobal = await nextbase.findGlobal({
         overrideAccess: false,
         slug: accessControlSlug,
       })
 
       expect(Object.keys(emptyGlobal)).toHaveLength(0)
 
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         data: {
           enabled: true,
         },
@@ -190,7 +190,7 @@ test.suite('globals', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const hasAccess = await payload.findGlobal({
+      const hasAccess = await nextbase.findGlobal({
         overrideAccess: false,
         slug: accessControlSlug,
       })
@@ -199,9 +199,9 @@ test.suite('globals', { config: './config.ts' }, () => {
     })
 
     test('should get globals with defaultValues populated before first creation', async ({
-      payload,
+      nextbase,
     }) => {
-      const defaultValueGlobal = await payload.findGlobal({
+      const defaultValueGlobal = await nextbase.findGlobal({
         slug: defaultValueSlug,
         overrideAccess: true,
       })
@@ -230,11 +230,11 @@ test.suite('globals', { config: './config.ts' }, () => {
       expect(data.updateGlobal).toMatchObject({ title })
     })
 
-    test('should read', async ({ payload, restClient }) => {
+    test('should read', async ({ nextbase, restClient }) => {
       const data = {
         title: 'updated graphql',
       }
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         data,
         slug,
         overrideAccess: true,

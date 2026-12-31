@@ -1,7 +1,7 @@
 import type {
   TextFieldClientComponent,
   UploadFieldServerComponent,
-} from 'payload'
+} from 'nextbase'
 
 export const CustomTextField: TextFieldClientComponent = (props) => {
   return props.value

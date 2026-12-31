@@ -1,5 +1,5 @@
-import { createPayloadRequest } from 'payload'
-import { getHierarchyFieldName } from 'payload/shared'
+import { createNextbaseRequest } from 'nextbase'
+import { getHierarchyFieldName } from 'nextbase/shared'
 import { expect, vi } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
@@ -18,40 +18,40 @@ test.suite(
   },
   () => {
     test('should load generated folder contents through the standard joins option', async ({
-      payload,
+      nextbase,
     }) => {
-      const folder = await payload.create({
+      const folder = await nextbase.create({
         collection: folders,
         data: { name: 'Editorial' },
         overrideAccess: true,
       })
 
       const folderField = getHierarchyFieldName(folders)
-      const page = await payload.create({
+      const page = await nextbase.create({
         collection: pages,
         data: { [folderField]: folder.id, title: 'Editorial guide', visible: true },
         overrideAccess: true,
       })
-      const photo = await payload.create({
+      const photo = await nextbase.create({
         collection: media,
         data: { [folderField]: folder.id, title: 'Garden photos', visible: true },
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: pages,
         data: { [folderField]: folder.id, title: 'Internal planning memo', visible: false },
         overrideAccess: true,
       })
 
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: 'users',
         data: { email: devUser.email, password: devUser.password },
         overrideAccess: true,
       })
 
-      const req = await createPayloadRequest({ payload, user: { ...user, collection: 'users' } })
-      const pageReadAccess = vi.spyOn(payload.collections[pages].config.access, 'read')
+      const req = await createNextbaseRequest({ nextbase, user: { ...user, collection: 'users' } })
+      const pageReadAccess = vi.spyOn(nextbase.collections[pages].config.access, 'read')
       const folderRead = {
         id: folder.id,
         collection: folders,
@@ -60,8 +60,8 @@ test.suite(
         req,
       } as const
 
-      const ordinary = await payload.findByID(folderRead)
-      const list = await payload.find({
+      const ordinary = await nextbase.findByID(folderRead)
+      const list = await nextbase.find({
         collection: folders,
         depth: 0,
         joins: {},
@@ -71,7 +71,7 @@ test.suite(
       expect(ordinary).toHaveProperty('_h_contents')
       expect(list.docs[0]).toHaveProperty('_h_contents')
 
-      const paged = await payload.find({
+      const paged = await nextbase.find({
         collection: folders,
         depth: 0,
         joins: { _h_contents: { count: true, limit: 2, page: 1 } },
@@ -89,7 +89,7 @@ test.suite(
       })
 
       pageReadAccess.mockClear()
-      const withoutContents = await payload.findByID({
+      const withoutContents = await nextbase.findByID({
         ...folderRead,
         joins: { _h_contents: false },
       })

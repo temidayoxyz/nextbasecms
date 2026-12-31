@@ -1,9 +1,9 @@
 import type { SerializedEditorState } from 'lexical'
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 import type { HTMLConvertersAsync, HTMLConvertersFunctionAsync } from '../types.js'
 
-import { getPayloadPopulateFn } from '../../../utilities/payloadPopulateFn.js'
+import { getNextbasePopulateFn } from '../../../utilities/nextbasePopulateFn.js'
 import { convertLexicalToHTMLAsync } from '../index.js'
 
 type Args = {
@@ -63,9 +63,9 @@ export const lexicalHTMLField: (args: Args) => Field = (args) => {
             return ''
           }
 
-          const htmlPopulateFn = await getPayloadPopulateFn({
+          const htmlPopulateFn = await getNextbasePopulateFn({
             currentDepth: currentDepth ?? 0,
-            depth: depth ?? req.payload.config.defaultDepth,
+            depth: depth ?? req.nextbase.config.defaultDepth,
             draft: draft ?? false,
             overrideAccess: overrideAccess ?? false,
             req,

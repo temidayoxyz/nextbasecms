@@ -1,4 +1,4 @@
-import type { NumberField } from 'payload'
+import type { NumberField } from 'nextbase'
 
 type Args = {
   field: NumberField

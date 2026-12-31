@@ -1,8 +1,8 @@
 'use server'
 
-import type { AuthCollectionSlug, LoginResult } from 'payload'
+import type { AuthCollectionSlug, LoginResult } from 'nextbase'
 
-import { type LoginArgs, type LoginArgsWithoutServerAdapter, login as loginFn } from 'payload/auth'
+import { type LoginArgs, type LoginArgsWithoutServerAdapter, login as loginFn } from 'nextbase/auth'
 
 import { nextServerAdapter } from '../adapters/server.js'
 

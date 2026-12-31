@@ -1,29 +1,29 @@
 import type { ClientSession } from 'mongoose'
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
 import type { MongooseAdapter } from '../index.js'
 
 import { getCollection, getGlobal } from '../utilities/getEntity.js'
 import { getSession } from '../utilities/getSession.js'
 
-export async function migrateVersionsV1_V2({ req }: { req: PayloadRequest }) {
-  const { payload } = req
+export async function migrateVersionsV1_V2({ req }: { req: NextbaseRequest }) {
+  const { nextbase } = req
 
-  const adapter = payload.db as MongooseAdapter
+  const adapter = nextbase.db as MongooseAdapter
   const session = await getSession(adapter, req)
 
   // For each collection
 
-  for (const { slug, versions } of payload.config.collections) {
+  for (const { slug, versions } of nextbase.config.collections) {
     if (versions?.drafts) {
-      await migrateCollectionDocs({ slug, adapter, payload, session })
+      await migrateCollectionDocs({ slug, adapter, nextbase, session })
 
-      payload.logger.info(`Migrated the "${slug}" collection.`)
+      nextbase.logger.info(`Migrated the "${slug}" collection.`)
     }
   }
 
   // For each global
-  for (const { slug, versions } of payload.config.globals) {
+  for (const { slug, versions } of nextbase.config.globals) {
     if (versions) {
       const { Model } = getGlobal({
         adapter,
@@ -40,7 +40,7 @@ export async function migrateVersionsV1_V2({ req }: { req: PayloadRequest }) {
         },
       ).exec()
 
-      payload.logger.info(`Migrated the "${slug}" global.`)
+      nextbase.logger.info(`Migrated the "${slug}" global.`)
     }
   }
 }
@@ -49,12 +49,12 @@ async function migrateCollectionDocs({
   slug,
   adapter,
   docsAtATime = 100,
-  payload,
+  nextbase,
   session,
 }: {
   adapter: MongooseAdapter
   docsAtATime?: number
-  payload: Payload
+  nextbase: Nextbase
   session?: ClientSession
   slug: string
 }) {
@@ -110,7 +110,7 @@ async function migrateCollectionDocs({
     )
 
     if (newVersions?.length) {
-      payload.logger.info(
+      nextbase.logger.info(
         `Migrated ${newVersions.length} documents in the "${slug}" versions collection.`,
       )
     }
@@ -134,5 +134,5 @@ async function migrateCollectionDocs({
     },
   )
 
-  await migrateCollectionDocs({ slug, adapter, payload, session })
+  await migrateCollectionDocs({ slug, adapter, nextbase, session })
 }

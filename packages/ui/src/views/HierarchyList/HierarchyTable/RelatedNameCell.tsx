@@ -1,8 +1,8 @@
 'use client'
 
-import type { TextFieldClient } from 'payload'
+import type { TextFieldClient } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import type { SlotColumn } from './SlotTable.js'

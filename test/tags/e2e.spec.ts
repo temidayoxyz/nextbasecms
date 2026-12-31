@@ -4,13 +4,13 @@ import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config, Post, Tag } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config, Post, Tag } from './nextbase-types.js'
 
 import { saveDocAndAssert } from '../__helpers/e2e/helpers.js'
 import { openNav } from '../__helpers/e2e/toggleNav.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { mediaSlug, postsSlug, tagsSlug } from './config.js'
@@ -18,7 +18,7 @@ import { mediaSlug, postsSlug, tagsSlug } from './config.js'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 
 test.describe('Tags', () => {
@@ -72,7 +72,7 @@ test.describe('Tags', () => {
         data[`_h_${tagsSlug}`] = parentId
       }
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: tagsSlug,
         data: data as any,
         overrideAccess: true,
@@ -99,7 +99,7 @@ test.describe('Tags', () => {
     await drawer.getByRole('button', { name: 'Save' }).click()
     await expect(drawer).toBeHidden()
 
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection: tagsSlug,
       overrideAccess: true,
       where: { name: { equals: name } },
@@ -136,10 +136,10 @@ test.describe('Tags', () => {
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
 
-    const { payload: payloadFromInit, serverURL: serverFromInit } =
-      await initPayloadE2ENoConfig<Config>({ dirname })
+    const { nextbase: nextbaseFromInit, serverURL: serverFromInit } =
+      await initNextbaseE2ENoConfig<Config>({ dirname })
 
-    payload = payloadFromInit
+    nextbase = nextbaseFromInit
     serverURL = serverFromInit
     mediaURL = new AdminUrlUtil(serverURL, mediaSlug)
     postsURL = new AdminUrlUtil(serverURL, postsSlug)
@@ -151,11 +151,11 @@ test.describe('Tags', () => {
 
   test.afterAll(async () => {
     for (const id of createdPostIds) {
-      await payload.delete({ id, collection: postsSlug, overrideAccess: true })
+      await nextbase.delete({ id, collection: postsSlug, overrideAccess: true })
     }
     // Children first, since deleting a tag also deletes its descendants.
     for (const id of [...createdTagIds].reverse()) {
-      await payload.delete({ id, collection: tagsSlug, overrideAccess: true })
+      await nextbase.delete({ id, collection: tagsSlug, overrideAccess: true })
     }
   })
 
@@ -165,7 +165,7 @@ test.describe('Tags', () => {
 
   test.describe('hierarchy relationship field', () => {
     test('should apply, cancel, reopen, and clear Tags field selections', async () => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsSlug,
         data: { title: 'Hierarchy field E2E' },
         overrideAccess: true,
@@ -212,7 +212,7 @@ test.describe('Tags', () => {
     })
 
     test('should show ancestor paths when searching Tags field options', async () => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsSlug,
         data: { title: 'Hierarchy option label E2E' },
         overrideAccess: true,
@@ -258,7 +258,7 @@ test.describe('Tags', () => {
       // the 500ms preference-save debounce fires — so the RSC reload's getInitialTreeData
       // reads a stale preference that omits the deep parent, and its children (including
       // the new child) are never fetched into the refreshed tree.
-      await page.route('**/api/payload-preferences/hierarchy-tree-tags', async (route) => {
+      await page.route('**/api/nextbase-preferences/hierarchy-tree-tags', async (route) => {
         if (route.request().method() === 'POST') {
           await route.fulfill({ body: '{}', contentType: 'application/json', status: 200 })
           return

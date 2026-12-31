@@ -1,4 +1,4 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
 import type { SanitizedStripePluginConfig, StripePluginConfig } from './types.js'
 

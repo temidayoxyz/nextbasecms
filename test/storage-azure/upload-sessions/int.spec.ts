@@ -1,18 +1,18 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.options", "test.for", "test.each"] }] -- Tests use the shared fixture wrapper. */
 import type { ContainerClient } from '@azure/storage-blob'
-import type { ClientUploadSession, UploadInstructions } from 'payload'
+import type { ClientUploadSession, UploadInstructions } from 'nextbase'
 
 import { BlobServiceClient } from '@azure/storage-blob'
 import { randomBytes } from 'node:crypto'
-import { UPLOAD_STAGING_PREFIX, uploadSessionsCollectionSlug } from 'payload/internal'
+import { UPLOAD_STAGING_PREFIX, uploadSessionsCollectionSlug } from 'nextbase/internal'
 import { expect } from 'vitest'
 
-/* eslint-disable payload/no-relative-monorepo-imports -- Exercise the real browser uploader, which is not exported. */
+/* eslint-disable nextbase/no-relative-monorepo-imports -- Exercise the real browser uploader, which is not exported. */
 import {
   resumeUploadSession,
   uploadWithSession,
 } from '../../../packages/ui/src/utilities/uploadWithSession.js'
-/* eslint-enable payload/no-relative-monorepo-imports */
+/* eslint-enable nextbase/no-relative-monorepo-imports */
 import { createUploadSessionHelpers, withBrowserFetch } from '../../__helpers/int/uploadSessions.js'
 import { test } from '../../__helpers/int/vitest.js'
 import { videosMissingContainerSlug, videosSlug } from '../shared.js'
@@ -40,7 +40,7 @@ const {
 
 let containerClient: ContainerClient
 
-test.suite('@payloadcms/storage-azure upload sessions', { config: './config.ts' }, () => {
+test.suite('@nextbasecms/storage-azure upload sessions', { config: './config.ts' }, () => {
   test.beforeEach(async () => {
     containerClient = BlobServiceClient.fromConnectionString(
       process.env.AZURE_STORAGE_CONNECTION_STRING!,
@@ -296,7 +296,7 @@ test.suite('@payloadcms/storage-azure upload sessions', { config: './config.ts' 
   })
 
   test('should fail permanently when the container does not exist', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const response = await restClient.POST(sessionsPath, {
@@ -305,7 +305,7 @@ test.suite('@payloadcms/storage-azure upload sessions', { config: './config.ts' 
 
     expect(response.status).toBe(404)
 
-    const { docs } = await payload.db.find<ClientUploadSession>({
+    const { docs } = await nextbase.db.find<ClientUploadSession>({
       collection: uploadSessionsCollectionSlug,
     })
 

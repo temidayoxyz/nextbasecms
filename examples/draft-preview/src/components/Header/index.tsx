@@ -1,19 +1,19 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
+import { getNextbase } from 'nextbase'
+import configPromise from '@nextbase-config'
 
-import type { MainMenu } from '@payload-types'
+import type { MainMenu } from '@nextbase-types'
 
 import { CMSLink } from '../CMSLink'
 import { Gutter } from '../Gutter'
 import classes from './index.module.scss'
 
 export async function Header() {
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
 
-  const header: MainMenu = await payload.findGlobal({
+  const header: MainMenu = await nextbase.findGlobal({
     slug: 'main-menu',
     depth: 1,
     overrideAccess: true,
@@ -28,12 +28,12 @@ export async function Header() {
           <picture>
             <source
               media="(prefers-color-scheme: dark)"
-              srcSet="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-logo-light.svg"
+              srcSet="https://raw.githubusercontent.com/nextbasecms/nextbase/main/packages/ui/src/assets/nextbase-logo-light.svg"
             />
             <Image
-              alt="Payload Logo"
+              alt="Nextbase Logo"
               height={30}
-              src="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-logo-dark.svg"
+              src="https://raw.githubusercontent.com/nextbasecms/nextbase/main/packages/ui/src/assets/nextbase-logo-dark.svg"
               width={150}
             />
           </picture>

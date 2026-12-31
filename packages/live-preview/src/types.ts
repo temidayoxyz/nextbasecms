@@ -1,4 +1,4 @@
-import type { DocumentEvent } from 'payload'
+import type { DocumentEvent } from 'nextbase'
 
 export type CollectionPopulationRequestHandler = ({
   apiPath,
@@ -22,5 +22,5 @@ export type LivePreviewMessageEvent<T> = MessageEvent<{
   externallyUpdatedRelationship?: DocumentEvent
   globalSlug?: string
   locale?: string
-  type: 'payload-live-preview'
+  type: 'nextbase-live-preview'
 }>

@@ -1,5 +1,5 @@
-import { azureStorage } from '@payloadcms/storage-azure'
-import { buildConfig } from 'payload'
+import { azureStorage } from '@nextbasecms/storage-azure'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   storage: [

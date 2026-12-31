@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from 'react'
 
 import type { Props as MediaProps } from '../types.js'
 
-import { PAYLOAD_SERVER_URL } from '../../../_api/serverURL.js'
+import { NEXTBASE_SERVER_URL } from '../../../_api/serverURL.js'
 import classes from './index.module.scss'
 
 export const Video: React.FC<MediaProps> = (props) => {
@@ -37,7 +37,7 @@ export const Video: React.FC<MediaProps> = (props) => {
         playsInline
         ref={videoRef}
       >
-        <source src={`${PAYLOAD_SERVER_URL}/media/${filename}`} />
+        <source src={`${NEXTBASE_SERVER_URL}/media/${filename}`} />
       </video>
     )
   }

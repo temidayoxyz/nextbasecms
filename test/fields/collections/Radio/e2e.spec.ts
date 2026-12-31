@@ -4,14 +4,14 @@ import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
-import type { Config } from '../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { Config } from '../../nextbase-types.js'
 
 import { checkFocusIndicators } from '../../../__helpers/e2e/checkFocusIndicators.js'
 import { runAxeScan } from '../../../__helpers/e2e/runAxeScan.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../../../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../../../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
@@ -23,7 +23,7 @@ const dirname = path.resolve(currentFolder, '../../')
 
 const { beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let page: Page
 let serverURL: string
 let url: AdminUrlUtil
@@ -31,7 +31,7 @@ let url: AdminUrlUtil
 describe('Radio', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({
       dirname,
       // prebuild,
     }))
@@ -68,13 +68,13 @@ describe('Radio', () => {
 
   test('should show custom JSX label in list', async () => {
     await page.goto(url.list)
-    await expect(page.locator('.cell-radioWithJsxLabelOption svg#payload-logo')).toBeVisible()
+    await expect(page.locator('.cell-radioWithJsxLabelOption svg#nextbase-logo')).toBeVisible()
   })
 
   test('should show custom JSX label while editing', async () => {
     await page.goto(url.create)
     await expect(
-      page.locator('label[for="field-radioWithJsxLabelOption-three"] svg#payload-logo'),
+      page.locator('label[for="field-radioWithJsxLabelOption-three"] svg#nextbase-logo'),
     ).toBeVisible()
   })
 

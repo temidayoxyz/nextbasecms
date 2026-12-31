@@ -1,16 +1,16 @@
-import { FlattenedField, PayloadRequest } from 'payload'
+import { FlattenedField, NextbaseRequest } from 'nextbase'
 
 import { describe, expect, it, vi } from 'vitest'
 
 import { getImportFieldFunctions } from './getImportFieldFunctions.js'
 
 const mockReq = {
-  payload: {
+  nextbase: {
     logger: {
       error: vi.fn(),
     },
   },
-} as unknown as PayloadRequest
+} as unknown as NextbaseRequest
 
 const callHook = (
   hooks: ReturnType<typeof getImportFieldFunctions>,

@@ -1,8 +1,8 @@
 'use client'
 
-import type { ClientConfig, ClientField } from 'payload'
+import type { ClientConfig, ClientField } from 'nextbase'
 
-import { fieldIsHiddenOrDisabled } from 'payload/shared'
+import { fieldIsHiddenOrDisabled } from 'nextbase/shared'
 import React from 'react'
 
 import { InfoIcon } from '../../../icons/Info/index.js'

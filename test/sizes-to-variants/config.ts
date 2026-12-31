@@ -1,4 +1,4 @@
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 import path from 'path'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'

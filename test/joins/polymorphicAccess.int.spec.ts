@@ -1,4 +1,4 @@
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
 import { expect } from 'vitest'
 
@@ -11,31 +11,31 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
       useJoinAggregations ? 'aggregation' : 'fallback',
       useJoinAggregations ? {} : { db: 'mongo' },
       () => {
-        test.beforeEach(({ payload }) => {
-          if ('useJoinAggregations' in payload.db) {
-            payload.db.useJoinAggregations = useJoinAggregations
+        test.beforeEach(({ nextbase }) => {
+          if ('useJoinAggregations' in nextbase.db) {
+            nextbase.db.useJoinAggregations = useJoinAggregations
           }
         })
 
-        test.afterEach(({ payload }) => {
-          if ('useJoinAggregations' in payload.db) {
-            payload.db.useJoinAggregations = true
+        test.afterEach(({ nextbase }) => {
+          if ('useJoinAggregations' in nextbase.db) {
+            nextbase.db.useJoinAggregations = true
           }
         })
 
         for (const depth of [0, 1]) {
           test(`should exclude trashed join targets before pagination at depth ${depth}`, async ({
-            payload,
+            nextbase,
           }) => {
             const {
               docs: [user],
-            } = await payload.find({ collection: 'users', overrideAccess: true })
-            const parent = await payload.create({
+            } = await nextbase.find({ collection: 'users', overrideAccess: true })
+            const parent = await nextbase.create({
               collection: accessJoinParentsSlug,
               data: {},
               overrideAccess: true,
             })
-            await payload.create({
+            await nextbase.create({
               collection: accessJoinArticlesSlug,
               data: {
                 deletedAt: new Date().toISOString(),
@@ -45,12 +45,12 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
               },
               overrideAccess: true,
             })
-            const article = await payload.create({
+            const article = await nextbase.create({
               collection: accessJoinArticlesSlug,
               data: { parent: parent.id, tags: ['available'], title: 'B live article' },
               overrideAccess: true,
             })
-            const note = await payload.create({
+            const note = await nextbase.create({
               collection: accessJoinNotesSlug,
               data: { parent: parent.id, tags: ['available'], title: 'C live note' },
               overrideAccess: true,
@@ -62,7 +62,7 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
 
             for (const trash of [false, true]) {
               if (trash) {
-                await payload.update({
+                await nextbase.update({
                   collection: accessJoinParentsSlug,
                   id: parent.id,
                   data: { deletedAt: new Date().toISOString() },
@@ -70,7 +70,7 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
                 })
               }
 
-              const first = await payload.findByID({
+              const first = await nextbase.findByID({
                 collection: accessJoinParentsSlug,
                 id: parent.id,
                 depth,
@@ -79,7 +79,7 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
                 trash,
                 user,
               })
-              const second = await payload.findByID({
+              const second = await nextbase.findByID({
                 collection: accessJoinParentsSlug,
                 id: parent.id,
                 depth,
@@ -115,7 +115,7 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
                 totalDocs: 2,
               })
 
-              const list = await payload.find({
+              const list = await nextbase.find({
                 collection: accessJoinParentsSlug,
                 depth,
                 joins,
@@ -144,12 +144,12 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
 
         for (const deniedCollection of [accessJoinArticlesSlug, accessJoinNotesSlug]) {
           test(`should preserve readable targets when ${deniedCollection} denies access`, async ({
-            payload,
+            nextbase,
           }) => {
             const {
               docs: [user],
-            } = await payload.find({ collection: 'users', overrideAccess: true })
-            const parent = await payload.create({
+            } = await nextbase.find({ collection: 'users', overrideAccess: true })
+            const parent = await nextbase.create({
               collection: accessJoinParentsSlug,
               data: {},
               overrideAccess: true,
@@ -158,20 +158,20 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
               deniedCollection === accessJoinArticlesSlug
                 ? accessJoinNotesSlug
                 : accessJoinArticlesSlug
-            const readable = await payload.create({
+            const readable = await nextbase.create({
               collection: readableCollection,
               data: { parent: parent.id, title: 'Readable' },
               overrideAccess: true,
             })
 
-            await payload.create({
+            await nextbase.create({
               collection: deniedCollection,
               data: { parent: parent.id, title: 'Denied' },
               overrideAccess: true,
             })
 
-            const articleAccess = payload.collections[accessJoinArticlesSlug].config.access
-            const noteAccess = payload.collections[accessJoinNotesSlug].config.access
+            const articleAccess = nextbase.collections[accessJoinArticlesSlug].config.access
+            const noteAccess = nextbase.collections[accessJoinNotesSlug].config.access
             const originalArticleRead = articleAccess.read
             const originalNoteRead = noteAccess.read
 
@@ -179,7 +179,7 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
             noteAccess.read = () => deniedCollection !== accessJoinNotesSlug
 
             try {
-              const result = await payload.findByID({
+              const result = await nextbase.findByID({
                 collection: accessJoinParentsSlug,
                 id: parent.id,
                 depth: 0,
@@ -215,25 +215,25 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
             ],
           },
         } satisfies Record<string, Where>)) {
-          test(`should preserve caller ${operator} collection filters`, async ({ payload }) => {
-            const parent = await payload.create({
+          test(`should preserve caller ${operator} collection filters`, async ({ nextbase }) => {
+            const parent = await nextbase.create({
               collection: accessJoinParentsSlug,
               data: {},
               overrideAccess: true,
             })
-            const article = await payload.create({
+            const article = await nextbase.create({
               collection: accessJoinArticlesSlug,
               data: { parent: parent.id, title: 'Article' },
               overrideAccess: true,
             })
 
-            await payload.create({
+            await nextbase.create({
               collection: accessJoinNotesSlug,
               data: { parent: parent.id, title: 'Note' },
               overrideAccess: true,
             })
 
-            const result = await payload.findByID({
+            const result = await nextbase.findByID({
               collection: accessJoinParentsSlug,
               id: parent.id,
               depth: 0,
@@ -249,31 +249,31 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
         }
 
         test('should keep an outer document constraint when a nested OR matches the collection', async ({
-          payload,
+          nextbase,
         }) => {
-          const parent = await payload.create({
+          const parent = await nextbase.create({
             collection: accessJoinParentsSlug,
             data: {},
             overrideAccess: true,
           })
-          const article = await payload.create({
+          const article = await nextbase.create({
             collection: accessJoinArticlesSlug,
             data: { parent: parent.id, title: 'Selected article' },
             overrideAccess: true,
           })
 
-          await payload.create({
+          await nextbase.create({
             collection: accessJoinArticlesSlug,
             data: { parent: parent.id, title: 'Other article' },
             overrideAccess: true,
           })
-          await payload.create({
+          await nextbase.create({
             collection: accessJoinNotesSlug,
             data: { parent: parent.id, title: 'Public note' },
             overrideAccess: true,
           })
 
-          const result = await payload.findByID({
+          const result = await nextbase.findByID({
             collection: accessJoinParentsSlug,
             id: parent.id,
             depth: 0,
@@ -303,23 +303,23 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
         })
 
         test('should keep pagination metadata unchanged when unreadable documents are added', async ({
-          payload,
+          nextbase,
         }) => {
           const {
             docs: [user],
-          } = await payload.find({ collection: 'users', overrideAccess: true })
-          const parent = await payload.create({
+          } = await nextbase.find({ collection: 'users', overrideAccess: true })
+          const parent = await nextbase.create({
             collection: accessJoinParentsSlug,
             data: {},
             overrideAccess: true,
           })
-          const readable = await payload.create({
+          const readable = await nextbase.create({
             collection: accessJoinNotesSlug,
             data: { parent: parent.id, title: 'Readable note' },
             overrideAccess: true,
           })
-          const articleAccess = payload.collections[accessJoinArticlesSlug].config.access
-          const noteAccess = payload.collections[accessJoinNotesSlug].config.access
+          const articleAccess = nextbase.collections[accessJoinArticlesSlug].config.access
+          const noteAccess = nextbase.collections[accessJoinNotesSlug].config.access
           const originalArticleRead = articleAccess.read
           const originalNoteRead = noteAccess.read
 
@@ -331,7 +331,7 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
 
             for (const count of [true, false]) {
               for (const page of [1, 2, 3]) {
-                const result = await payload.findByID({
+                const result = await nextbase.findByID({
                   collection: accessJoinParentsSlug,
                   id: parent.id,
                   depth: 0,
@@ -358,7 +358,7 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
 
             for (const collection of [accessJoinArticlesSlug, accessJoinNotesSlug]) {
               for (const title of ['Before readable', 'Unrelated', 'Z after readable']) {
-                await payload.create({
+                await nextbase.create({
                   collection,
                   data: { parent: parent.id, title },
                   overrideAccess: true,
@@ -374,42 +374,42 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
         })
 
         test('should intersect read access on the join field with the parent restriction', async ({
-          payload,
+          nextbase,
         }) => {
           const {
             docs: [user],
-          } = await payload.find({ collection: 'users', overrideAccess: true })
-          const allowedParent = await payload.create({
+          } = await nextbase.find({ collection: 'users', overrideAccess: true })
+          const allowedParent = await nextbase.create({
             collection: accessJoinParentsSlug,
             data: {},
             overrideAccess: true,
           })
-          const otherParent = await payload.create({
+          const otherParent = await nextbase.create({
             collection: accessJoinParentsSlug,
             data: {},
             overrideAccess: true,
           })
-          const allowedArticle = await payload.create({
+          const allowedArticle = await nextbase.create({
             collection: accessJoinArticlesSlug,
             data: { parent: allowedParent.id, title: 'Allowed article' },
             overrideAccess: true,
           })
 
-          await payload.create({
+          await nextbase.create({
             collection: accessJoinArticlesSlug,
             data: { parent: otherParent.id, title: 'Other article' },
             overrideAccess: true,
           })
 
-          const articleAccess = payload.collections[accessJoinArticlesSlug].config.access
-          const noteAccess = payload.collections[accessJoinNotesSlug].config.access
+          const articleAccess = nextbase.collections[accessJoinArticlesSlug].config.access
+          const noteAccess = nextbase.collections[accessJoinNotesSlug].config.access
           const originalArticleRead = articleAccess.read
           const originalNoteRead = noteAccess.read
           articleAccess.read = () => ({ parent: { equals: allowedParent.id } })
           noteAccess.read = () => false
 
           const readParent = ({ id }: { id: typeof allowedParent.id }) =>
-            payload.findByID({
+            nextbase.findByID({
               collection: accessJoinParentsSlug,
               id,
               depth: 0,
@@ -434,12 +434,12 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
         })
 
         test('should scope each target access constraint before counting and pagination', async ({
-          payload,
+          nextbase,
         }) => {
           const {
             docs: [user],
-          } = await payload.find({ collection: 'users', overrideAccess: true })
-          const parent = await payload.create({
+          } = await nextbase.find({ collection: 'users', overrideAccess: true })
+          const parent = await nextbase.create({
             collection: accessJoinParentsSlug,
             data: {},
             overrideAccess: true,
@@ -447,14 +447,14 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
           const expected = []
 
           for (const collection of [accessJoinArticlesSlug, accessJoinNotesSlug]) {
-            const readable = await payload.create({
+            const readable = await nextbase.create({
               collection,
               data: { parent: parent.id, title: collection },
               overrideAccess: true,
             })
 
             expected.push({ relationTo: collection, value: readable.id })
-            await payload.create({
+            await nextbase.create({
               collection,
               data: {
                 parent: parent.id,
@@ -467,8 +467,8 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
             })
           }
 
-          const articleAccess = payload.collections[accessJoinArticlesSlug].config.access
-          const noteAccess = payload.collections[accessJoinNotesSlug].config.access
+          const articleAccess = nextbase.collections[accessJoinArticlesSlug].config.access
+          const noteAccess = nextbase.collections[accessJoinNotesSlug].config.access
           const originalArticleRead = articleAccess.read
           const originalNoteRead = noteAccess.read
           articleAccess.read = () => ({ id: { in: [expected[0].value] } })
@@ -476,7 +476,7 @@ test.suite('Polymorphic join collection access', { config: './config.ts' }, () =
 
           try {
             for (const page of [1, 2]) {
-              const result = await payload.findByID({
+              const result = await nextbase.findByID({
                 collection: accessJoinParentsSlug,
                 id: parent.id,
                 depth: 0,

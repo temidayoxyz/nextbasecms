@@ -1,7 +1,7 @@
 'use client'
-import type { RadioFieldLabelClientProps } from 'payload'
+import type { RadioFieldLabelClientProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomRadioFieldLabelClient: React.FC<RadioFieldLabelClientProps> = ({

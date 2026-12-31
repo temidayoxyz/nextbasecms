@@ -1,6 +1,6 @@
 'use client'
 
-import { Banner, Button } from '@payloadcms/ui'
+import { Banner, Button } from '@nextbasecms/ui'
 import { useState } from 'react'
 
 type Props = {

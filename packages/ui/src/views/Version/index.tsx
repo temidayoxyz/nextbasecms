@@ -4,21 +4,21 @@ import type {
   SanitizedCollectionPermission,
   SanitizedGlobalPermission,
   TypeWithVersion,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { hasDraftsEnabled } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { hasDraftsEnabled } from 'nextbase/shared'
 import React from 'react'
 
 import type { CompareOption } from './Default/types.js'
 
-/* eslint-disable payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
+/* eslint-disable nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
 import {
   DefaultVersionView,
   VersionFileComparison,
   VersionPillLabel,
 } from '../../exports/client/index.js'
-/* eslint-enable payload/no-imports-from-exports-dir */
+/* eslint-enable nextbase/no-imports-from-exports-dir */
 import { formatDate } from '../../utilities/formatDocTitle/formatDateTitle.js'
 import { getClientConfig } from '../../utilities/getClientConfig.js'
 import { getClientSchemaMap } from '../../utilities/getClientSchemaMap.js'
@@ -37,7 +37,7 @@ export async function VersionView(props: DocumentViewServerProps) {
     globalConfig,
     permissions,
     req,
-    req: { payload, payload: { config, config: { localization } } = {}, user } = {},
+    req: { nextbase, nextbase: { config, config: { localization } } = {}, user } = {},
   } = initPageResult
 
   const versionToID = routeSegments[routeSegments.length - 1]
@@ -229,14 +229,14 @@ export async function VersionView(props: DocumentViewServerProps) {
   const clientSchemaMap = getClientSchemaMap({
     collectionSlug,
     config: getClientConfig({
-      config: payload.config,
+      config: nextbase.config,
       i18n,
-      importMap: payload.importMap,
+      importMap: nextbase.importMap,
       user,
     }),
     globalSlug,
     i18n,
-    payload,
+    nextbase,
     schemaMap,
   })
   const RenderedDiff = RenderDiff({

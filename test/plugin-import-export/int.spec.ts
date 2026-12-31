@@ -1,9 +1,9 @@
-import type { AuthenticatedUser, ClientField, CollectionSlug, Payload } from 'payload'
+import type { AuthenticatedUser, ClientField, CollectionSlug, Nextbase } from 'nextbase'
 
 import fs from 'fs'
 import path from 'path'
-import { getFileByPath } from 'payload'
-import { extractID } from 'payload/shared'
+import { getFileByPath } from 'nextbase'
+import { extractID } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -29,9 +29,9 @@ const suiteOptions = {
   resetBetweenTests: false,
 }
 
-test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
-  test.beforeAll(async ({ payloadInstance: payload }) => {
-    const loginResult = await payload.login({
+test.suite('@nextbasecms/plugin-import-export', suiteOptions, () => {
+  test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+    const loginResult = await nextbase.login({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -41,7 +41,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     user = loginResult.user!
-    const userDocs = await payload.find({
+    const userDocs = await nextbase.find({
       collection: 'users',
       overrideAccess: true,
       where: {
@@ -55,21 +55,21 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
   })
 
   test.describe('i18n scoping', () => {
-    test('should only merge plugin translations for supportedLanguages', ({ payload }) => {
-      const supportedLangKeys = Object.keys(payload.config.i18n.supportedLanguages)
+    test('should only merge plugin translations for supportedLanguages', ({ nextbase }) => {
+      const supportedLangKeys = Object.keys(nextbase.config.i18n.supportedLanguages)
       expect(supportedLangKeys.sort()).toEqual(['en', 'es', 'he'])
 
       // German is not in supportedLanguages — plugin-import-export must not contribute keys to test.
-      const deTranslations = payload.config.i18n.translations.de as
+      const deTranslations = nextbase.config.i18n.translations.de as
         | Record<string, unknown>
         | undefined
 
       expect(deTranslations?.['plugin-import-export']).toBeUndefined()
 
       // It should be present for supportedLanguages.
-      expect(payload.config.i18n.translations.en).toHaveProperty('plugin-import-export')
-      expect(payload.config.i18n.translations.es).toHaveProperty('plugin-import-export')
-      expect(payload.config.i18n.translations.he).toHaveProperty('plugin-import-export')
+      expect(nextbase.config.i18n.translations.en).toHaveProperty('plugin-import-export')
+      expect(nextbase.config.i18n.translations.es).toHaveProperty('plugin-import-export')
+      expect(nextbase.config.i18n.translations.he).toHaveProperty('plugin-import-export')
     })
   })
 
@@ -93,8 +93,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
   })
 
   test.describe('exports', () => {
-    test('should create a file for collection csv from defined fields', async ({ payload }) => {
-      let doc = await payload.create({
+    test('should create a file for collection csv from defined fields', async ({ nextbase }) => {
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           name: 'pages.csv',
@@ -110,9 +110,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -132,9 +132,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should create a file for collection csv with all documents when limit 0', async ({
-      payload,
+      nextbase,
     }) => {
-      let doc = await payload.create({
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -145,15 +145,15 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
       })
 
-      const { totalDocs: totalNumberOfDocs } = await payload.count({
+      const { totalDocs: totalNumberOfDocs } = await nextbase.count({
         collection: 'pages',
         overrideAccess: true,
       })
@@ -166,9 +166,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should create a file for collection csv with all documents when no limit', async ({
-      payload,
+      nextbase,
     }) => {
-      let doc = await payload.create({
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -178,15 +178,15 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
       })
 
-      const { totalDocs: totalNumberOfDocs } = await payload.count({
+      const { totalDocs: totalNumberOfDocs } = await nextbase.count({
         collection: 'pages',
         overrideAccess: true,
       })
@@ -198,8 +198,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data).toHaveLength(totalNumberOfDocs)
     })
 
-    test('should create a file for collection csv from limit and page 1', async ({ payload }) => {
-      let doc = await payload.create({
+    test('should create a file for collection csv from limit and page 1', async ({ nextbase }) => {
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -211,15 +211,15 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
       })
 
-      const pages = await payload.find({
+      const pages = await nextbase.find({
         collection: 'pages',
         limit: 100,
         overrideAccess: true,
@@ -236,8 +236,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].title).toStrictEqual(firstDocOnPage1?.title)
     })
 
-    test('should create a file for collection csv from limit and page 2', async ({ payload }) => {
-      let doc = await payload.create({
+    test('should create a file for collection csv from limit and page 2', async ({ nextbase }) => {
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -249,15 +249,15 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
       })
 
-      const pages = await payload.find({
+      const pages = await nextbase.find({
         collection: 'pages',
         limit: 100,
         overrideAccess: true,
@@ -274,9 +274,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].title).toStrictEqual(firstDocOnPage2?.title)
     })
 
-    test('should not create a file for collection csv when limit < 0', async ({ payload }) => {
+    test('should not create a file for collection csv when limit < 0', async ({ nextbase }) => {
       await expect(
-        payload.create({
+        nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -290,9 +290,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should create a file for collection csv with any positive limit value', async ({
-      payload,
+      nextbase,
     }) => {
-      let doc = await payload.create({
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -303,9 +303,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -314,8 +314,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(doc.filename).toBeDefined()
     })
 
-    test('should export results sorted ASC by title when sort="title"', async ({ payload }) => {
-      let doc = await payload.create({
+    test('should export results sorted ASC by title when sort="title"', async ({ nextbase }) => {
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -329,9 +329,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -345,8 +345,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].title).toStrictEqual('Array 0')
     })
 
-    test('should export results sorted DESC by title when sort="-title"', async ({ payload }) => {
-      let doc = await payload.create({
+    test('should export results sorted DESC by title when sort="-title"', async ({ nextbase }) => {
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -360,9 +360,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -376,8 +376,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].title).toStrictEqual('Title 4')
     })
 
-    test('should create a file for collection csv with draft data', async ({ payload }) => {
-      const draftPage = await payload.create({
+    test('should create a file for collection csv with draft data', async ({ nextbase }) => {
+      const draftPage = await nextbase.create({
         collection: 'pages',
         data: {
           _status: 'published',
@@ -387,7 +387,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: draftPage.id,
         collection: 'pages',
         data: {
@@ -397,7 +397,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         overrideAccess: true,
       })
 
-      let doc = await payload.create({
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -412,9 +412,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -429,8 +429,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0]._status).toStrictEqual('draft')
     })
 
-    test('should create a file for collection csv from one locale', async ({ payload }) => {
-      let doc = await payload.create({
+    test('should create a file for collection csv from one locale', async ({ nextbase }) => {
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -445,9 +445,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -461,8 +461,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].localized).toStrictEqual('en test')
     })
 
-    test('should create a file for collection csv from multiple locales', async ({ payload }) => {
-      let doc = await payload.create({
+    test('should create a file for collection csv from multiple locales', async ({ nextbase }) => {
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -477,9 +477,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -494,8 +494,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].localized_es).toStrictEqual('es test')
     })
 
-    test('should create a file for collection csv from array', async ({ payload }) => {
-      let doc = await payload.create({
+    test('should create a file for collection csv from array', async ({ nextbase }) => {
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -509,9 +509,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -528,10 +528,10 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should create a CSV file with columns matching the order of the fields array', async ({
-      payload,
+      nextbase,
     }) => {
       const fields = ['id', 'group.value', 'group.array.field1', 'title', 'createdAt', 'updatedAt']
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -545,9 +545,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportDoc = await payload.findByID({
+      const exportDoc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -565,9 +565,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(str.indexOf('createdAt')).toBeLessThan(str.indexOf('updatedAt'))
     })
 
-    test('should create a CSV file with virtual fields', async ({ payload }) => {
+    test('should create a CSV file with virtual fields', async ({ nextbase }) => {
       const fields = ['id', 'virtual', 'virtualRelationship']
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -581,9 +581,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportDoc = await payload.findByID({
+      const exportDoc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -597,8 +597,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].virtualRelationship).toStrictEqual('name value')
     })
 
-    test('should create a file for collection csv from array.subfield', async ({ payload }) => {
-      let doc = await payload.create({
+    test('should create a file for collection csv from array.subfield', async ({ nextbase }) => {
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -612,9 +612,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -630,8 +630,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].array_1_field2).toBeUndefined()
     })
 
-    test('should create a file for collection csv from hasMany field', async ({ payload }) => {
-      let doc = await payload.create({
+    test('should create a file for collection csv from hasMany field', async ({ nextbase }) => {
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -645,9 +645,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -664,8 +664,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].hasManyNumber_4).toStrictEqual('3')
     })
 
-    test('should create a file for collection csv from blocks field', async ({ payload }) => {
-      let doc = await payload.create({
+    test('should create a file for collection csv from blocks field', async ({ nextbase }) => {
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -679,9 +679,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -695,8 +695,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].blocks_1_content_blockType).toStrictEqual('content')
     })
 
-    test('should create a csv of all fields when fields is empty', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should create a csv of all fields when fields is empty', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -710,9 +710,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportDoc = await payload.findByID({
+      const exportDoc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -728,7 +728,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].createdAt).toBeDefined()
     })
 
-    test('should run beforeExport hook on a field', async ({ payload }) => {
+    test('should run beforeExport hook on a field', async ({ nextbase }) => {
       const fields = [
         'id',
         'custom',
@@ -737,7 +737,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         'tabToCSV',
         'namedTab.tabToCSV',
       ]
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -751,9 +751,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportDoc = await payload.findByID({
+      const exportDoc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -773,8 +773,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].customRelationship).toBeUndefined()
     })
 
-    test('should create a JSON file for collection', async ({ payload }) => {
-      let doc = await payload.create({
+    test('should create a JSON file for collection', async ({ nextbase }) => {
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -789,9 +789,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -832,9 +832,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should create an export with every field when no fields are defined', async ({
-      payload,
+      nextbase,
     }) => {
-      let doc = await payload.create({
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -845,9 +845,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -863,8 +863,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].updatedAt).toBeDefined()
     })
 
-    test('should create jobs task for exports', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should create jobs task for exports', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'exports' as CollectionSlug,
         data: {
           collectionSlug: 'pages',
@@ -881,8 +881,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const {
         docs: [job],
-      } = await payload.find({
-        collection: 'payload-jobs',
+      } = await nextbase.find({
+        collection: 'nextbase-jobs',
         overrideAccess: true,
         sort: '-createdAt',
       })
@@ -903,9 +903,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(input.userID).toBeDefined()
       expect(input.userCollection).toBeDefined()
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportDoc = await payload.findByID({
+      const exportDoc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -918,8 +918,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].title).toStrictEqual('Jobs 0')
     })
 
-    test('should export a large dataset without any duplicates', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should export a large dataset without any duplicates', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'posts',
@@ -930,9 +930,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportDoc = await payload.findByID({
+      const exportDoc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -954,8 +954,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(duplicateIds).toHaveLength(0)
     })
 
-    test('should only include selected fields in CSV export, nothing else', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should only include selected fields in CSV export, nothing else', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'posts-export',
         data: {
           collectionSlug: 'posts',
@@ -967,7 +967,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      const exportDoc = await payload.findByID({
+      const exportDoc = await nextbase.findByID({
         id: doc.id,
         collection: 'posts-export',
         overrideAccess: true,
@@ -984,8 +984,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].title).toBeDefined()
     })
 
-    test('should preserve user-specified field order in CSV export', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should preserve user-specified field order in CSV export', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'posts-export',
         data: {
           collectionSlug: 'posts',
@@ -997,7 +997,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      const exportDoc = await payload.findByID({
+      const exportDoc = await nextbase.findByID({
         id: doc.id,
         collection: 'posts-export',
         overrideAccess: true,
@@ -1013,8 +1013,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(columns).toStrictEqual(['title', 'id', 'createdAt'])
     })
 
-    test('should export polymorphic relationship fields to CSV', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should export polymorphic relationship fields to CSV', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -1028,9 +1028,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportDoc = await payload.findByID({
+      const exportDoc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -1050,9 +1050,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should not produce duplicate columns for hasOne polymorphic relationship export', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -1066,9 +1066,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportDoc = await payload.findByID({
+      const exportDoc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -1090,8 +1090,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(leakedColumns).toEqual([])
     })
 
-    test('should export hasMany monomorphic relationship fields to CSV', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should export hasMany monomorphic relationship fields to CSV', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -1105,9 +1105,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportDoc = await payload.findByID({
+      const exportDoc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -1124,13 +1124,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
     // disabled so we don't always run a massive test
     test.skip('should create a file from a large set of collection documents', async ({
-      payload,
+      nextbase,
     }) => {
       const allPromises = []
       let promises = []
       for (let i = 0; i < 100000; i++) {
         promises.push(
-          await payload.create({
+          await nextbase.create({
             collection: 'pages',
             data: {
               blocks: [
@@ -1158,7 +1158,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       }
       await Promise.all(promises)
 
-      let doc = await payload.create({
+      let doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -1169,9 +1169,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -1187,9 +1187,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
     test.describe('schema-based column inference', () => {
       test('should generate columns from schema without scanning documents', async ({
-        payload,
+        nextbase,
       }) => {
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -1203,9 +1203,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({
+        doc = await nextbase.findByID({
           id: doc.id,
           collection: 'exports',
           overrideAccess: true,
@@ -1225,8 +1225,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(headerLine).toContain('array_0_field2')
       })
 
-      test('should include all locale columns when locale is all', async ({ payload }) => {
-        let doc = await payload.create({
+      test('should include all locale columns when locale is all', async ({ nextbase }) => {
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -1241,9 +1241,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({
+        doc = await nextbase.findByID({
           id: doc.id,
           collection: 'exports',
           overrideAccess: true,
@@ -1259,8 +1259,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(headerLine).toContain('localized_de')
       })
 
-      test('should generate correct columns for empty export', async ({ payload }) => {
-        let doc = await payload.create({
+      test('should generate correct columns for empty export', async ({ nextbase }) => {
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -1274,9 +1274,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({
+        doc = await nextbase.findByID({
           id: doc.id,
           collection: 'exports',
           overrideAccess: true,
@@ -1293,9 +1293,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should include virtual fields in export columns (they have values)', async ({
-        payload,
+        nextbase,
       }) => {
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -1308,9 +1308,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({
+        doc = await nextbase.findByID({
           id: doc.id,
           collection: 'exports',
           overrideAccess: true,
@@ -1328,9 +1328,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
     test.describe('beforeExport derived columns positioning', () => {
       test('should position derived columns at the base field position and remove the original column', async ({
-        payload,
+        nextbase,
       }) => {
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -1342,7 +1342,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         })
 
         const fields = ['id', 'title', 'customRelationship', 'excerpt']
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -1354,9 +1354,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const csvPath = path.join(dirname, './uploads', doc.filename as string)
         const data = await readCSV(csvPath)
         const columns = Object.keys(data[0])
@@ -1376,13 +1376,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(emailIdx).toBe(titleIdx + 2)
         expect(excerptIdx).toBeGreaterThan(emailIdx)
 
-        await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
       })
 
       test('should remove original column when beforeExport hook writes _name and _email (no _id)', async ({
-        payload,
+        nextbase,
       }) => {
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -1394,7 +1394,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         })
 
         const fields = ['id', 'title', 'customRelNameEmail', 'excerpt']
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -1406,9 +1406,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const csvPath = path.join(dirname, './uploads', doc.filename as string)
         const data = await readCSV(csvPath)
         const columns = Object.keys(data[0])
@@ -1430,13 +1430,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(data[0].customRelNameEmail_name).toBe('name value')
         expect(data[0].customRelNameEmail_email).toBe(user.email)
 
-        await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
       })
 
       test('should remove original column when beforeExport hook writes _id and _locationName', async ({
-        payload,
+        nextbase,
       }) => {
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -1448,7 +1448,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         })
 
         const fields = ['id', 'title', 'customRelIdName', 'excerpt']
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -1460,9 +1460,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const csvPath = path.join(dirname, './uploads', doc.filename as string)
         const data = await readCSV(csvPath)
         const columns = Object.keys(data[0])
@@ -1484,14 +1484,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(data[0].customRelIdName_id).toBe(String(user.id))
         expect(data[0].customRelIdName_locationName).toBe('name value')
 
-        await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
       })
 
       test('should keep derived columns before trailing fields and match preview column order', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -1505,7 +1505,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         const fields = ['id', 'title', 'customRelationship', 'excerpt']
 
         // Export
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -1517,9 +1517,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const csvPath = path.join(dirname, './uploads', doc.filename as string)
         const data = await readCSV(csvPath)
         const exportColumns = Object.keys(data[0])
@@ -1551,14 +1551,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         expect(previewResponse.columns).toStrictEqual(exportColumns)
 
-        await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
       })
 
       test('should respect custom field order with beforeExport field first and match preview column order', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -1573,7 +1573,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         const fields = ['customRelationship', 'id', 'title', 'excerpt']
 
         // Export
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -1585,9 +1585,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const csvPath = path.join(dirname, './uploads', doc.filename as string)
         const data = await readCSV(csvPath)
         const exportColumns = Object.keys(data[0])
@@ -1620,14 +1620,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         expect(previewResponse.columns).toStrictEqual(exportColumns)
 
-        await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
       })
     })
 
     test.describe('date field export', () => {
-      test('should export date fields as ISO strings', async ({ payload }) => {
+      test('should export date fields as ISO strings', async ({ nextbase }) => {
         const dateValue = '2026-01-22T00:00:00.000Z'
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -1637,7 +1637,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -1649,25 +1649,25 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const csvPath = path.join(dirname, './uploads', doc.filename as string)
         const data = await readCSV(csvPath)
 
         expect(data[0].date).toBe('2026-01-22T00:00:00.000Z')
 
-        await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
       })
 
-      test('should handle null date values', async ({ payload }) => {
-        const page = await payload.create({
+      test('should handle null date values', async ({ nextbase }) => {
+        const page = await nextbase.create({
           collection: 'pages',
           data: { _status: 'published', date: null, title: 'Null Date Test' },
           overrideAccess: true,
         })
 
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -1679,21 +1679,21 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const csvPath = path.join(dirname, './uploads', doc.filename as string)
         const data = await readCSV(csvPath)
 
         expect(data[0].date).toBe('')
 
-        await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
       })
 
       test('should not include timezone column when only date field is selected', async ({
-        payload,
+        nextbase,
       }) => {
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -1704,7 +1704,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -1716,9 +1716,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const csvPath = path.join(dirname, './uploads', doc.filename as string)
         const csvContent = fs.readFileSync(csvPath, 'utf-8')
         const headerLine = csvContent.split('\n')[0]
@@ -1726,13 +1726,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(headerLine).toContain('dateWithTimezone')
         expect(headerLine).not.toContain('dateWithTimezone_tz')
 
-        await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
       })
 
       test('should not create duplicate columns when selecting both date and timezone fields', async ({
-        payload,
+        nextbase,
       }) => {
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -1743,7 +1743,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -1755,9 +1755,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const csvPath = path.join(dirname, './uploads', doc.filename as string)
         const csvContent = fs.readFileSync(csvPath, 'utf-8')
         const headerLine = csvContent.split('\n')[0]
@@ -1770,23 +1770,23 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(data[0].dateWithTimezone).toBe('2026-01-25T12:00:00.000Z')
         expect(data[0].dateWithTimezone_tz).toBe('Europe/London')
 
-        await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
       })
     })
 
     test.describe('export collection config options', () => {
       test('should apply per-collection overrideCollection to create custom export collection', ({
-        payload,
+        nextbase,
       }) => {
-        const customExportCollection = payload.collections['posts-no-jobs-queue-export']
+        const customExportCollection = nextbase.collections['posts-no-jobs-queue-export']
         expect(customExportCollection).toBeDefined()
         expect(customExportCollection.config.admin?.group).toBe('Posts No Jobs Queue')
       })
 
       test('should apply format and disableSave options to custom export collection', ({
-        payload,
+        nextbase,
       }) => {
-        const customExportCollection = payload.collections['posts-no-jobs-queue-export']
+        const customExportCollection = nextbase.collections['posts-no-jobs-queue-export']
         expect(customExportCollection.config.admin?.custom?.format).toBe('csv')
         expect(customExportCollection.config.admin?.custom?.disableSave).toBe(true)
       })
@@ -1813,9 +1813,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should not replace the file of an existing export when a synchronous export is submitted with its ID', async ({
-        payload,
+        nextbase,
       }) => {
-        const firstExport = await payload.create({
+        const firstExport = await nextbase.create({
           collection: 'posts-no-jobs-queue-export',
           data: {
             name: 'first-sync-export',
@@ -1831,7 +1831,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         const firstExportPath = path.join(dirname, './uploads', firstExport.filename as string)
         const firstExportContent = fs.readFileSync(firstExportPath, 'utf-8')
 
-        const secondExport = await payload.create({
+        const secondExport = await nextbase.create({
           collection: 'posts-no-jobs-queue-export',
           data: {
             id: firstExport.id,
@@ -1845,7 +1845,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        const firstExportAfter = await payload.findByID({
+        const firstExportAfter = await nextbase.findByID({
           id: firstExport.id,
           collection: 'posts-no-jobs-queue-export',
           overrideAccess: true,
@@ -1861,8 +1861,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(fs.readFileSync(firstExportPathAfter, 'utf-8')).toBe(firstExportContent)
       })
 
-      test('should apply submitted export options in a synchronous export', async ({ payload }) => {
-        const exportDoc = await payload.create({
+      test('should apply submitted export options in a synchronous export', async ({ nextbase }) => {
+        const exportDoc = await nextbase.create({
           collection: 'posts-no-jobs-queue-export',
           data: {
             name: 'sync-export-options',
@@ -1894,7 +1894,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
     test.describe('json and richText fields CSV serialization', () => {
       test('should serialize json and richText fields as JSON strings in single columns', async ({
-        payload,
+        nextbase,
       }) => {
         const jsonData = {
           key: 'value',
@@ -1904,7 +1904,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           },
         }
 
-        const testPage = await payload.create({
+        const testPage = await nextbase.create({
           collection: 'pages',
           data: {
             blocks: [
@@ -1920,7 +1920,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        let exportDoc = await payload.create({
+        let exportDoc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -1933,9 +1933,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        exportDoc = await payload.findByID({
+        exportDoc = await nextbase.findByID({
           id: exportDoc.id,
           collection: 'exports',
           overrideAccess: true,
@@ -1977,7 +1977,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         )
         expect(flattenedRichTextKeys).toHaveLength(0)
 
-        await payload.delete({
+        await nextbase.delete({
           id: testPage.id,
           collection: 'pages',
           overrideAccess: true,
@@ -1985,7 +1985,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should roundtrip json and richText fields through CSV export/import', async ({
-        payload,
+        nextbase,
       }) => {
         const jsonData = {
           array: [{ a: 1 }, { b: 2 }],
@@ -1999,7 +1999,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           },
         }
 
-        const testPage = await payload.create({
+        const testPage = await nextbase.create({
           collection: 'pages',
           data: {
             blocks: [
@@ -2015,7 +2015,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        let exportDoc = await payload.create({
+        let exportDoc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -2028,9 +2028,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        exportDoc = await payload.findByID({
+        exportDoc = await nextbase.findByID({
           id: exportDoc.id,
           collection: 'exports',
           overrideAccess: true,
@@ -2038,13 +2038,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvPath = path.join(dirname, './uploads', exportDoc.filename as string)
 
-        await payload.delete({
+        await nextbase.delete({
           id: testPage.id,
           collection: 'pages',
           overrideAccess: true,
         })
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -2060,9 +2060,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -2071,7 +2071,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.status).toBe('completed')
         expect(importDoc.summary?.imported).toBe(1)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -2096,7 +2096,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         const blockRichText = 'richText' in (block || {}) ? (block as any).richText : null
         expect(blockRichText?.root?.type).toBe('root')
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -2106,16 +2106,16 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should roundtrip a block containing a nested array with richText through CSV export/import', async ({
-        payload,
+        nextbase,
       }) => {
-        const testPage = await payload.create({
+        const testPage = await nextbase.create({
           collection: 'pages',
           data: {
             blocks: [
               {
                 blockType: 'faqSection',
                 faqs: [
-                  { answer: richTextData, question: 'What is Payload?' },
+                  { answer: richTextData, question: 'What is Nextbase?' },
                   { answer: richTextData, question: 'Is it open source?' },
                 ],
               },
@@ -2125,7 +2125,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        let exportDoc = await payload.create({
+        let exportDoc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -2136,9 +2136,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        exportDoc = await payload.findByID({
+        exportDoc = await nextbase.findByID({
           id: exportDoc.id,
           collection: 'exports',
           overrideAccess: true,
@@ -2146,9 +2146,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvPath = path.join(dirname, './uploads', exportDoc.filename as string)
 
-        await payload.delete({ id: testPage.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: testPage.id, collection: 'pages', overrideAccess: true })
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: { collectionSlug: 'pages', importMode: 'create' },
           file: {
@@ -2161,9 +2161,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -2171,7 +2171,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.status).toBe('completed')
         expect(importDoc.summary?.imported).toBe(1)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           where: { title: { equals: 'FAQ Block Roundtrip Test' } },
@@ -2188,24 +2188,24 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(Array.isArray(faqs)).toBe(true)
         expect(faqs).toHaveLength(2)
 
-        expect(faqs[0]?.question).toBe('What is Payload?')
+        expect(faqs[0]?.question).toBe('What is Nextbase?')
         expect(typeof faqs[0]?.answer).not.toBe('string')
         expect(faqs[0]?.answer?.root?.type).toBe('root')
 
         expect(faqs[1]?.question).toBe('Is it open source?')
         expect(typeof faqs[1]?.answer).not.toBe('string')
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: { title: { equals: 'FAQ Block Roundtrip Test' } },
         })
       })
 
-      test('should handle json fields in deeply nested array structures', async ({ payload }) => {
+      test('should handle json fields in deeply nested array structures', async ({ nextbase }) => {
         const jsonData = { data: [1, 2, 3], level: 'nested' }
 
-        const testPage = await payload.create({
+        const testPage = await nextbase.create({
           collection: 'pages',
           data: {
             array: [
@@ -2226,7 +2226,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        let exportDoc = await payload.create({
+        let exportDoc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -2239,9 +2239,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        exportDoc = await payload.findByID({
+        exportDoc = await nextbase.findByID({
           id: exportDoc.id,
           collection: 'exports',
           overrideAccess: true,
@@ -2264,13 +2264,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(row.group_array_0_field1).toBe('nested-array-1')
         expect(row.group_array_1_field1).toBe('nested-array-2')
 
-        await payload.delete({
+        await nextbase.delete({
           id: testPage.id,
           collection: 'pages',
           overrideAccess: true,
         })
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -2286,9 +2286,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -2296,7 +2296,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         expect(importDoc.status).toBe('completed')
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -2318,7 +2318,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(imported?.group?.array?.[0]?.field1).toBe('nested-array-1')
         expect(imported?.group?.array?.[1]?.field1).toBe('nested-array-2')
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -2327,11 +2327,11 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         })
       })
 
-      test('should update json and richText fields in update mode', async ({ payload }) => {
+      test('should update json and richText fields in update mode', async ({ nextbase }) => {
         const initialJson = { data: 'initial', version: 1 }
         const updatedJson = { data: 'updated', extra: [1, 2, 3], version: 2 }
 
-        const existingPage = await payload.create({
+        const existingPage = await nextbase.create({
           collection: 'pages',
           data: {
             jsonField: initialJson,
@@ -2349,7 +2349,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -2366,9 +2366,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -2378,7 +2378,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.updated).toBe(1)
         expect(importDoc.summary?.issues).toBe(0)
 
-        const updatedPage = await payload.findByID({
+        const updatedPage = await nextbase.findByID({
           id: existingPage.id,
           collection: 'pages',
           overrideAccess: true,
@@ -2387,20 +2387,20 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(updatedPage.jsonField).toEqual(updatedJson)
         expect((updatedPage.richTextField as typeof richTextData)?.root?.type).toBe('root')
 
-        await payload.delete({
+        await nextbase.delete({
           id: existingPage.id,
           collection: 'pages',
           overrideAccess: true,
         })
       })
 
-      test('should handle json and richText fields in upsert mode', async ({ payload }) => {
+      test('should handle json and richText fields in upsert mode', async ({ nextbase }) => {
         const timestamp = Date.now()
         const existingJson = { id: 'existing', value: 100 }
         const newJson = { id: 'new', nested: { key: 'value' }, value: 200 }
         const updatedExistingJson = { id: 'existing', modified: true, value: 150 }
 
-        const existingPage = await payload.create({
+        const existingPage = await nextbase.create({
           collection: 'pages',
           data: {
             jsonField: existingJson,
@@ -2417,7 +2417,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -2434,9 +2434,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -2447,7 +2447,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.imported).toBe(1)
         expect(importDoc.summary?.issues).toBe(0)
 
-        const updatedPage = await payload.findByID({
+        const updatedPage = await nextbase.findByID({
           id: existingPage.id,
           collection: 'pages',
           overrideAccess: true,
@@ -2455,7 +2455,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         expect(updatedPage.jsonField).toEqual(updatedExistingJson)
 
-        const newPages = await payload.find({
+        const newPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -2467,7 +2467,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(newPages.docs[0]?.jsonField).toEqual(newJson)
         expect((newPages.docs[0]?.richTextField as typeof richTextData)?.root?.type).toBe('root')
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -2479,7 +2479,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         })
       })
 
-      test('should import json fields from manually created CSV', async ({ payload }) => {
+      test('should import json fields from manually created CSV', async ({ nextbase }) => {
         const manualJson = {
           settings: {
             notifications: true,
@@ -2494,7 +2494,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -2510,9 +2510,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -2521,7 +2521,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.status).toBe('completed')
         expect(importDoc.summary?.imported).toBe(1)
 
-        const importedPage = await payload.find({
+        const importedPage = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -2532,7 +2532,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importedPage.docs).toHaveLength(1)
         expect(importedPage.docs[0]?.jsonField).toEqual(manualJson)
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -2541,12 +2541,12 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         })
       })
 
-      test('should handle multiple imports updating the same json fields', async ({ payload }) => {
+      test('should handle multiple imports updating the same json fields', async ({ nextbase }) => {
         const jsonV1 = { items: ['a'], version: 1 }
         const jsonV2 = { items: ['a', 'b'], version: 2 }
         const jsonV3 = { items: ['a', 'b', 'c'], version: 3 }
 
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             jsonField: jsonV1,
@@ -2561,7 +2561,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         let csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -2578,9 +2578,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        let updatedPage = await payload.findByID({
+        let updatedPage = await nextbase.findByID({
           id: page.id,
           collection: 'pages',
           overrideAccess: true,
@@ -2593,7 +2593,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         csvBuffer = Buffer.from(csvContent)
 
-        importDoc = await payload.create({
+        importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -2610,16 +2610,16 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        updatedPage = await payload.findByID({
+        updatedPage = await nextbase.findByID({
           id: page.id,
           collection: 'pages',
           overrideAccess: true,
         })
         expect(updatedPage.jsonField).toEqual(jsonV3)
 
-        await payload.delete({
+        await nextbase.delete({
           id: page.id,
           collection: 'pages',
           overrideAccess: true,
@@ -2628,8 +2628,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test.describe('Excel compatibility', () => {
-      test('should include UTF-8 BOM at the start of CSV files', async ({ payload }) => {
-        const page = await payload.create({
+      test('should include UTF-8 BOM at the start of CSV files', async ({ nextbase }) => {
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -2639,7 +2639,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -2651,9 +2651,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const csvPath = path.join(dirname, './uploads', doc.filename as string)
         const buffer = fs.readFileSync(csvPath)
 
@@ -2661,14 +2661,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(buffer[1]).toBe(0xbb)
         expect(buffer[2]).toBe(0xbf)
 
-        await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
       })
 
-      test('should correctly encode UTF-8 characters for Excel', async ({ payload }) => {
+      test('should correctly encode UTF-8 characters for Excel', async ({ nextbase }) => {
         const unicodeTitle = 'Ümlauts, émojis 🎉, 日本語, and spëcial çharacters'
         const unicodeExcerpt = 'Ñoño señor • bullet points • áéíóú'
 
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -2678,7 +2678,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -2690,9 +2690,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const csvPath = path.join(dirname, './uploads', doc.filename as string)
 
         const rawContent = fs.readFileSync(csvPath, 'utf-8')
@@ -2705,16 +2705,16 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(data[0].title).toBe(unicodeTitle)
         expect(data[0].excerpt).toBe(unicodeExcerpt)
 
-        await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
       })
 
       test('should handle special CSV characters that could break Excel parsing', async ({
-        payload,
+        nextbase,
       }) => {
         const specialCharsTitle = 'Title with "quotes" and, commas'
         const specialCharsExcerpt = 'Line1\nLine2\nLine3 with\ttabs'
 
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -2724,7 +2724,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -2736,20 +2736,20 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const csvPath = path.join(dirname, './uploads', doc.filename as string)
         const data = await readCSV(csvPath)
 
         expect(data[0].title).toBe(specialCharsTitle)
         expect(data[0].excerpt).toBe(specialCharsExcerpt)
 
-        await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
       })
 
-      test('should preserve formula-prefixed values as text in CSV files', async ({ payload }) => {
-        const page = await payload.create({
+      test('should preserve formula-prefixed values as text in CSV files', async ({ nextbase }) => {
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             title: '=Quarterly total',
@@ -2764,7 +2764,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           overrideAccess: true,
           user,
@@ -2777,9 +2777,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           },
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ collection: 'exports', id: doc.id, overrideAccess: true })
+        doc = await nextbase.findByID({ collection: 'exports', id: doc.id, overrideAccess: true })
         const csvPath = path.join(dirname, './uploads', doc.filename as string)
         const data = await readCSV(csvPath)
 
@@ -2790,18 +2790,18 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           group_value: "'@Owner",
         })
 
-        await payload.delete({ collection: 'exports', id: doc.id, overrideAccess: true })
-        await payload.delete({ collection: 'pages', id: page.id, overrideAccess: true })
+        await nextbase.delete({ collection: 'exports', id: doc.id, overrideAccess: true })
+        await nextbase.delete({ collection: 'pages', id: page.id, overrideAccess: true })
       })
 
       test('should preserve Hebrew characters in CSV download via streaming endpoint', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const hebrewTitle = 'Hebrew BOM Test'
         const hebrewLocalized = 'בדיקה עברית'
 
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -2843,14 +2843,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         const content = buffer.toString('utf-8')
         expect(content).toContain(hebrewLocalized)
 
-        await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
       })
 
-      test('should preserve Hebrew characters in job-created CSV export', async ({ payload }) => {
+      test('should preserve Hebrew characters in job-created CSV export', async ({ nextbase }) => {
         const hebrewTitle = 'Hebrew Jobs Test'
         const hebrewLocalized = 'שלום עולם'
 
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -2861,7 +2861,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        let doc = await payload.create({
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -2874,9 +2874,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
 
         // Verify filename includes collection slug and csv extension
         expect(doc.filename).toContain('-pages')
@@ -2899,16 +2899,16 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         const data = await readCSV(csvPath)
         expect(data[0].localized).toBe(hebrewLocalized)
 
-        await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+        await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
       })
 
       test('should preserve Hebrew characters in hook-created CSV export (no jobs queue)', async ({
-        payload,
+        nextbase,
       }) => {
         const hebrewTitle = 'Hebrew Hooks Test'
         const hebrewContent = 'טקסט בעברית'
 
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             _status: 'published',
@@ -2918,7 +2918,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'posts-export',
           data: {
             collectionSlug: 'posts',
@@ -2930,7 +2930,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        const exportDoc = await payload.findByID({
+        const exportDoc = await nextbase.findByID({
           id: doc.id,
           collection: 'posts-export',
           overrideAccess: true,
@@ -2957,13 +2957,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         const data = await readCSV(csvPath)
         expect(data[0].title).toBe(hebrewTitle)
 
-        await payload.delete({ id: post.id, collection: 'posts', overrideAccess: true })
+        await nextbase.delete({ id: post.id, collection: 'posts', overrideAccess: true })
       })
     })
 
     test.describe('fields', () => {
-      test('should export checkbox field as true/false strings', async ({ payload }) => {
-        let doc = await payload.create({
+      test('should export checkbox field as true/false strings', async ({ nextbase }) => {
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -2975,9 +2975,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const data = await readCSV(path.join(dirname, './uploads', doc.filename as string))
 
         expect(data).toHaveLength(3)
@@ -2988,8 +2988,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(['false', '0', '']).toContain(falseDoc?.checkbox)
       })
 
-      test('should export select field values', async ({ payload }) => {
-        let doc = await payload.create({
+      test('should export select field values', async ({ nextbase }) => {
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -3001,9 +3001,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const data = await readCSV(path.join(dirname, './uploads', doc.filename as string))
 
         expect(data).toHaveLength(3)
@@ -3012,8 +3012,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(data.find((d) => d.title === 'Select 2')?.select).toBe('option3')
       })
 
-      test('should export select hasMany field values', async ({ payload }) => {
-        let doc = await payload.create({
+      test('should export select hasMany field values', async ({ nextbase }) => {
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -3025,9 +3025,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const data = await readCSV(path.join(dirname, './uploads', doc.filename as string))
 
         expect(data).toHaveLength(3)
@@ -3035,8 +3035,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(selectManyDoc).toBeDefined()
       })
 
-      test('should export radio field values', async ({ payload }) => {
-        let doc = await payload.create({
+      test('should export radio field values', async ({ nextbase }) => {
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -3048,9 +3048,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const data = await readCSV(path.join(dirname, './uploads', doc.filename as string))
 
         expect(data).toHaveLength(3)
@@ -3059,8 +3059,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(data.find((d) => d.title === 'Radio 2')?.radio).toBe('radio3')
       })
 
-      test('should export email field values', async ({ payload }) => {
-        let doc = await payload.create({
+      test('should export email field values', async ({ nextbase }) => {
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -3072,9 +3072,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const data = await readCSV(path.join(dirname, './uploads', doc.filename as string))
 
         expect(data).toHaveLength(3)
@@ -3082,8 +3082,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(data.find((d) => d.title === 'Email 1')?.email).toBe('test1@example.com')
       })
 
-      test('should export textarea field with multiline content', async ({ payload }) => {
-        let doc = await payload.create({
+      test('should export textarea field with multiline content', async ({ nextbase }) => {
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -3095,9 +3095,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const data = await readCSV(path.join(dirname, './uploads', doc.filename as string))
 
         expect(data).toHaveLength(3)
@@ -3106,8 +3106,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(textarea0?.textarea).toContain('Line 2')
       })
 
-      test('should export code field values', async ({ payload }) => {
-        let doc = await payload.create({
+      test('should export code field values', async ({ nextbase }) => {
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -3119,17 +3119,17 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const data = await readCSV(path.join(dirname, './uploads', doc.filename as string))
 
         expect(data).toHaveLength(3)
         expect(data.find((d) => d.title === 'Code 0')?.code).toContain('function test0')
       })
 
-      test('should export point field values', async ({ payload }) => {
-        let doc = await payload.create({
+      test('should export point field values', async ({ nextbase }) => {
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -3141,17 +3141,17 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const data = await readCSV(path.join(dirname, './uploads', doc.filename as string))
 
         expect(data).toHaveLength(3)
         expect(data.find((d) => d.title === 'Point 0')).toBeDefined()
       })
 
-      test('should export hasMany text field values', async ({ payload }) => {
-        let doc = await payload.create({
+      test('should export hasMany text field values', async ({ nextbase }) => {
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -3163,17 +3163,17 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const data = await readCSV(path.join(dirname, './uploads', doc.filename as string))
 
         expect(data).toHaveLength(3)
         expect(data.find((d) => d.title === 'TextMany 0')).toBeDefined()
       })
 
-      test('should export upload field values as IDs', async ({ payload }) => {
-        let doc = await payload.create({
+      test('should export upload field values as IDs', async ({ nextbase }) => {
+        let doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'pages',
@@ -3185,9 +3185,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        doc = await payload.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
+        doc = await nextbase.findByID({ id: doc.id, collection: 'exports', overrideAccess: true })
         const data = await readCSV(path.join(dirname, './uploads', doc.filename as string))
 
         expect(data).toHaveLength(3)
@@ -3201,10 +3201,10 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     test.describe('custom ID exports', () => {
       const createdCustomIdPages: string[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of createdCustomIdPages) {
           try {
-            await payload.delete({
+            await nextbase.delete({
               id,
               collection: customIdPagesSlug,
               overrideAccess: true,
@@ -3216,8 +3216,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         createdCustomIdPages.length = 0
       })
 
-      test('should export documents with custom text IDs to CSV', async ({ payload }) => {
-        await payload.create({
+      test('should export documents with custom text IDs to CSV', async ({ nextbase }) => {
+        await nextbase.create({
           collection: customIdPagesSlug as CollectionSlug,
           data: {
             id: 'export-custom-1',
@@ -3226,7 +3226,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: customIdPagesSlug as CollectionSlug,
           data: {
             id: 'export-custom-2',
@@ -3237,7 +3237,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         createdCustomIdPages.push('export-custom-1', 'export-custom-2')
 
-        let exportDoc = await payload.create({
+        let exportDoc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: customIdPagesSlug,
@@ -3251,9 +3251,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        exportDoc = await payload.findByID({
+        exportDoc = await nextbase.findByID({
           id: exportDoc.id,
           collection: 'exports',
           overrideAccess: true,
@@ -3274,8 +3274,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         )
       })
 
-      test('should export documents with custom text IDs to JSON', async ({ payload }) => {
-        await payload.create({
+      test('should export documents with custom text IDs to JSON', async ({ nextbase }) => {
+        await nextbase.create({
           collection: customIdPagesSlug as CollectionSlug,
           data: {
             id: 'export-json-1',
@@ -3284,7 +3284,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: customIdPagesSlug as CollectionSlug,
           data: {
             id: 'export-json-2',
@@ -3295,7 +3295,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         createdCustomIdPages.push('export-json-1', 'export-json-2')
 
-        let exportDoc = await payload.create({
+        let exportDoc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: customIdPagesSlug,
@@ -3309,9 +3309,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        exportDoc = await payload.findByID({
+        exportDoc = await nextbase.findByID({
           id: exportDoc.id,
           collection: 'exports',
           overrideAccess: true,
@@ -3335,8 +3335,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
   })
 
   test.describe('imports', () => {
-    test.beforeEach(async ({ payload }) => {
-      await payload.delete({
+    test.beforeEach(async ({ nextbase }) => {
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -3344,7 +3344,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         },
       })
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'imports',
         overrideAccess: true,
         where: {
@@ -3353,10 +3353,10 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
     })
 
-    test('should import collection documents from CSV with defined fields', async ({ payload }) => {
+    test('should import collection documents from CSV with defined fields', async ({ nextbase }) => {
       const createdPages = []
       for (let i = 0; i < 3; i++) {
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             group: {
@@ -3370,7 +3370,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         createdPages.push(page)
       }
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -3384,9 +3384,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportedDoc = await payload.findByID({
+      const exportedDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -3394,7 +3394,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvPath = path.join(dirname, './uploads', exportedDoc.filename as string)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -3402,7 +3402,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         },
       })
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -3418,9 +3418,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -3437,7 +3437,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(3)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         sort: 'title',
@@ -3452,7 +3452,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importedPages.docs[0]?.group?.array?.[0]?.field1).toBe('test 0')
     })
 
-    test('should import collection documents from JSON', async ({ payload }) => {
+    test('should import collection documents from JSON', async ({ nextbase }) => {
       const testData = [
         {
           group: {
@@ -3470,7 +3470,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const jsonBuffer = Buffer.from(JSON.stringify(testData))
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -3486,9 +3486,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -3498,7 +3498,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(2)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         sort: 'title',
@@ -3512,8 +3512,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importedPages.docs[0]?.group?.value).toBe('json group 1')
     })
 
-    test('should update existing documents in update mode', async ({ payload }) => {
-      const page1 = await payload.create({
+    test('should update existing documents in update mode', async ({ nextbase }) => {
+      const page1 = await nextbase.create({
         collection: 'pages',
         data: {
           group: {
@@ -3524,7 +3524,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         overrideAccess: true,
       })
 
-      const page2 = await payload.create({
+      const page2 = await nextbase.create({
         collection: 'pages',
         data: {
           group: {
@@ -3554,7 +3554,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -3571,9 +3571,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -3584,7 +3584,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(0)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const updatedPage1 = await payload.findByID({
+      const updatedPage1 = await nextbase.findByID({
         id: page1.id,
         collection: 'pages',
         overrideAccess: true,
@@ -3594,9 +3594,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(updatedPage1.group?.value).toBe('updated value 1')
     })
 
-    test('should handle upsert mode correctly', async ({ payload }) => {
+    test('should handle upsert mode correctly', async ({ nextbase }) => {
       const timestamp = Date.now()
-      const existingPage = await payload.create({
+      const existingPage = await nextbase.create({
         collection: 'pages',
         data: {
           _status: 'published',
@@ -3626,7 +3626,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvBuffer = Buffer.from(csvContent)
 
-      const initialImportDoc = await payload.create({
+      const initialImportDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -3643,9 +3643,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const importDoc = await payload.findByID({
+      const importDoc = await nextbase.findByID({
         id: initialImportDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -3656,7 +3656,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(1)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const publishedPage = await payload.findByID({
+      const publishedPage = await nextbase.findByID({
         id: existingPage.id,
         collection: 'pages',
         depth: 0,
@@ -3664,7 +3664,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         overrideAccess: true,
       })
 
-      const draftPage = await payload.findByID({
+      const draftPage = await nextbase.findByID({
         id: existingPage.id,
         collection: 'pages',
         depth: 0,
@@ -3676,7 +3676,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(draftPage.title).toBe(`Upsert Test ${timestamp} Updated`)
       expect(draftPage.excerpt).toBe('updated')
 
-      const newPages = await payload.find({
+      const newPages = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -3687,7 +3687,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(newPages.docs[0]?.excerpt).toBe('new')
     })
 
-    test('should import localized fields from CSV with single locale', async ({ payload }) => {
+    test('should import localized fields from CSV with single locale', async ({ nextbase }) => {
       const csvContent =
         'title,localized\n' +
         '"Localized Import 1","en single locale test 1"\n' +
@@ -3695,7 +3695,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -3711,9 +3711,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -3723,7 +3723,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(2)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         locale: 'en',
         overrideAccess: true,
@@ -3737,8 +3737,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importedPages.docs[0]?.localized).toBe('en single locale test 1')
     })
 
-    test('should import localized fields from CSV with multiple locales', async ({ payload }) => {
-      await payload.delete({
+    test('should import localized fields from CSV with multiple locales', async ({ nextbase }) => {
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -3753,7 +3753,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -3769,9 +3769,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -3781,7 +3781,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(2)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPagesEn = await payload.find({
+      const importedPagesEn = await nextbase.find({
         collection: 'pages',
         locale: 'en',
         overrideAccess: true,
@@ -3794,7 +3794,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importedPagesEn.docs).toHaveLength(2)
       expect(importedPagesEn.docs[0]?.localized).toBe('English text 1')
 
-      const importedPagesEs = await payload.find({
+      const importedPagesEs = await nextbase.find({
         collection: 'pages',
         locale: 'es',
         overrideAccess: true,
@@ -3809,7 +3809,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should import localized fields correctly regardless of CSV column order', async ({
-      payload,
+      nextbase,
     }) => {
       // CSV columns intentionally put 'de' before 'en' (the defaultLocale)
       // to verify the import uses defaultLocale, not CSV column order
@@ -3820,7 +3820,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -3836,9 +3836,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -3849,7 +3849,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.issues).toBe(0)
 
       // Verify English (defaultLocale) has the correct English values, not German
-      const importedPagesEn = await payload.find({
+      const importedPagesEn = await nextbase.find({
         collection: 'pages',
         locale: 'en',
         overrideAccess: true,
@@ -3864,7 +3864,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importedPagesEn.docs[1]?.localized).toBe('English text 2')
 
       // Verify German has the correct German values, not missing
-      const importedPagesDe = await payload.find({
+      const importedPagesDe = await nextbase.find({
         collection: 'pages',
         locale: 'de',
         overrideAccess: true,
@@ -3879,7 +3879,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importedPagesDe.docs[1]?.localized).toBe('German text 2')
 
       // Verify Spanish has the correct Spanish values
-      const importedPagesEs = await payload.find({
+      const importedPagesEs = await nextbase.find({
         collection: 'pages',
         locale: 'es',
         overrideAccess: true,
@@ -3894,7 +3894,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importedPagesEs.docs[1]?.localized).toBe('Spanish text 2')
 
       // Cleanup
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -3903,7 +3903,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
     })
 
-    test('should import array fields from CSV', async ({ payload }) => {
+    test('should import array fields from CSV', async ({ nextbase }) => {
       const csvContent =
         'title,array_0_field1,array_0_field2,array_1_field1,array_1_field2\n' +
         '"Array Import 1","foo1","bar1","foo2","bar2"\n' +
@@ -3911,7 +3911,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -3927,9 +3927,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -3939,7 +3939,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(2)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         sort: 'title',
@@ -3956,14 +3956,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importedPages.docs[0]?.array?.[1]?.field2).toBe('bar2')
     })
 
-    test('should import blocks fields from CSV', async ({ payload }) => {
+    test('should import blocks fields from CSV', async ({ nextbase }) => {
       const csvContent =
         'title,blocks_0_hero_blockType,blocks_0_hero_title,blocks_1_content_blockType,blocks_1_content_richText\n' +
         '"Blocks Import 1","hero","Hero Title 1","content","{""root"":{""children"":[{""children"":[{""text"":""Sample content""}],""type"":""paragraph""}],""type"":""root""}}"'
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -3979,9 +3979,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -3991,7 +3991,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(1)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -4011,7 +4011,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should import hasMany number fields from CSV with various formats', async ({
-      payload,
+      nextbase,
     }) => {
       const csvContent =
         'title,hasManyNumber\n' +
@@ -4023,7 +4023,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4040,9 +4040,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4059,7 +4059,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(5)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         sort: 'title',
@@ -4091,8 +4091,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(mixedEmpty?.hasManyNumber).toEqual([1, 3, 5])
     })
 
-    test('should import relationship fields from CSV', async ({ payload }) => {
-      const users = await payload.find({
+    test('should import relationship fields from CSV', async ({ nextbase }) => {
+      const users = await nextbase.find({
         collection: 'users',
         limit: 3,
         overrideAccess: true,
@@ -4108,7 +4108,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4124,9 +4124,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4136,7 +4136,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(2)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         depth: 1,
         overrideAccess: true,
@@ -4157,14 +4157,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should handle explicit null vs empty polymorphic relationships in import', async ({
-      payload,
+      nextbase,
     }) => {
-      const users = await payload.find({ collection: 'users', limit: 1, overrideAccess: true })
-      const posts = await payload.find({ collection: 'posts', limit: 1, overrideAccess: true })
+      const users = await nextbase.find({ collection: 'users', limit: 1, overrideAccess: true })
+      const posts = await nextbase.find({ collection: 'posts', limit: 1, overrideAccess: true })
       const userId = users.docs[0]?.id
       const postId = posts.docs[0]?.id
 
-      const existingPage = await payload.create({
+      const existingPage = await nextbase.create({
         collection: 'pages',
         data: {
           excerpt: 'Original Excerpt',
@@ -4186,7 +4186,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         `${existingPage.id},"Updated Title","Updated Excerpt","",""`,
       ].join('\n')
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4203,9 +4203,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4215,7 +4215,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.issues).toBe(0)
       expect(importDoc.summary?.updated).toBe(1)
 
-      const updatedPage = await payload.findByID({
+      const updatedPage = await nextbase.findByID({
         id: existingPage.id,
         collection: 'pages',
         overrideAccess: true,
@@ -4226,20 +4226,20 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(updatedPage.group?.value).toBe('Original Group Value')
       expect(updatedPage.hasManyPolymorphic).toHaveLength(1)
 
-      await payload.delete({
+      await nextbase.delete({
         id: existingPage.id,
         collection: 'pages',
         overrideAccess: true,
       })
     })
 
-    test('should import polymorphic relationship fields from CSV', async ({ payload }) => {
-      const users = await payload.find({
+    test('should import polymorphic relationship fields from CSV', async ({ nextbase }) => {
+      const users = await nextbase.find({
         collection: 'users',
         limit: 1,
         overrideAccess: true,
       })
-      const posts = await payload.find({
+      const posts = await nextbase.find({
         collection: 'posts',
         limit: 2,
         overrideAccess: true,
@@ -4254,7 +4254,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4270,9 +4270,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4282,7 +4282,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(1)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         depth: 0,
         overrideAccess: true,
@@ -4308,14 +4308,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
     })
 
-    test('should skip virtual fields during import', async ({ payload }) => {
+    test('should skip virtual fields during import', async ({ nextbase }) => {
       const csvContent =
         'title,virtual,virtualRelationship\n' +
         '"Virtual Import Test","ignored value","ignored relationship"'
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4331,9 +4331,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4343,7 +4343,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(1)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -4356,7 +4356,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should correctly handle draft/published status when creating documents', async ({
-      payload,
+      nextbase,
     }) => {
       const csvContent =
         'title,_status\n' +
@@ -4366,7 +4366,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4382,9 +4382,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4394,7 +4394,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(3)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const draftPages = await payload.find({
+      const draftPages = await nextbase.find({
         collection: 'pages',
         draft: true,
         overrideAccess: true,
@@ -4406,7 +4406,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(draftPages.docs).toHaveLength(2)
       expect(draftPages.docs[0]?._status).toBe('draft')
 
-      const publishedPages = await payload.find({
+      const publishedPages = await nextbase.find({
         collection: 'pages',
         draft: false,
         overrideAccess: true, // Query for published documents only
@@ -4419,9 +4419,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should default to creating published documents when no _status specified', async ({
-      payload,
+      nextbase,
     }) => {
-      payload.config.debug = true
+      nextbase.config.debug = true
 
       const csvContent =
         'title,excerpt\n' +
@@ -4430,7 +4430,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4446,9 +4446,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4458,7 +4458,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(2)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const pages = await payload.find({
+      const pages = await nextbase.find({
         collection: 'pages',
         draft: false,
         overrideAccess: true, // Query for published documents
@@ -4469,14 +4469,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       expect(pages.docs).toHaveLength(2)
 
-      payload.config.debug = false
+      nextbase.config.debug = false
     })
 
-    test('should handle error scenarios gracefully', async ({ payload }) => {
+    test('should handle error scenarios gracefully', async ({ nextbase }) => {
       const missingFieldCsv = ''
       const missingFieldBuffer = Buffer.from(missingFieldCsv)
 
-      let importDoc1 = await payload.create({
+      let importDoc1 = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4492,9 +4492,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc1 = await payload.findByID({
+      importDoc1 = await nextbase.findByID({
         id: importDoc1.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4507,7 +4507,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       const invalidTypeCsv = 'title,hasManyNumber_0\n"Invalid Type Test","not-a-number"'
       const invalidTypeBuffer = Buffer.from(invalidTypeCsv)
 
-      let importDoc2 = await payload.create({
+      let importDoc2 = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4523,9 +4523,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc2 = await payload.findByID({
+      importDoc2 = await nextbase.findByID({
         id: importDoc2.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4538,7 +4538,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       const nonExistentCsv = 'id,title\n"999999","Non-existent Update"'
       const nonExistentBuffer = Buffer.from(nonExistentCsv)
 
-      let importDoc3 = await payload.create({
+      let importDoc3 = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4555,9 +4555,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc3 = await payload.findByID({
+      importDoc3 = await nextbase.findByID({
         id: importDoc3.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4568,7 +4568,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc3.summary?.updated).toBe(0)
     })
 
-    test('should handle partial import success correctly', async ({ payload }) => {
+    test('should handle partial import success correctly', async ({ nextbase }) => {
       const timestamp = Date.now()
       const mixedCsv =
         'title,hasManyNumber_0,_status\n' +
@@ -4579,7 +4579,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const mixedBuffer = Buffer.from(mixedCsv)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4595,9 +4595,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4610,7 +4610,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       await new Promise((resolve) => setTimeout(resolve, 500))
 
-      const validPage1 = await payload.find({
+      const validPage1 = await nextbase.find({
         collection: 'pages',
         draft: true,
         overrideAccess: true,
@@ -4618,7 +4618,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           title: { equals: `Partial Valid ${timestamp}-1` },
         },
       })
-      const validPage2 = await payload.find({
+      const validPage2 = await nextbase.find({
         collection: 'pages',
         draft: true,
         overrideAccess: true,
@@ -4635,7 +4635,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         console.log('  Expected title 1:', `Partial Valid ${timestamp}-1`)
         console.log('  Expected title 2:', `Partial Valid ${timestamp}-2`)
 
-        const allPages = await payload.find({
+        const allPages = await nextbase.find({
           collection: 'pages',
           draft: true,
           limit: 100,
@@ -4655,14 +4655,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(validPage2.docs).toHaveLength(1)
     })
 
-    test('should import nested group fields correctly', async ({ payload }) => {
+    test('should import nested group fields correctly', async ({ nextbase }) => {
       const csvContent =
         'title,group_value,group_ignore,group_array_0_field1,group_array_0_field2\n' +
         '"Nested Group Import","nested value","ignore value","array field 1","array field 2"'
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4678,9 +4678,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4690,7 +4690,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(1)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -4707,14 +4707,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(page?.group?.array?.[0]?.field2).toBe('array field 2')
     })
 
-    test('should handle tabs and collapsible fields during import', async ({ payload }) => {
+    test('should handle tabs and collapsible fields during import', async ({ nextbase }) => {
       const csvContent =
         'title,tabToCSV,namedTab_tabToCSV,textFieldInCollapsible\n' +
         '"Tab Import Test","tab value 1","named tab value","collapsible value"'
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4730,9 +4730,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4742,7 +4742,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(1)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -4757,8 +4757,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(page?.textFieldInCollapsible).toBe('collapsible value')
     })
 
-    test('should skip disabled fields during import', async ({ payload }) => {
-      const pagesCollection = payload.config.collections.find((c) => c.slug === 'pages')
+    test('should skip disabled fields during import', async ({ nextbase }) => {
+      const pagesCollection = nextbase.config.collections.find((c) => c.slug === 'pages')
       if (pagesCollection && pagesCollection.admin) {
         pagesCollection.admin.custom = {
           ...pagesCollection.admin.custom,
@@ -4774,7 +4774,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4790,9 +4790,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4802,7 +4802,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(1)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -4823,13 +4823,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       }
     })
 
-    test('should create jobs task for imports', async ({ payload }) => {
+    test('should create jobs task for imports', async ({ nextbase }) => {
       const csvContent =
         'title,excerpt\n' + '"Jobs Import 1","excerpt 1"\n' + '"Jobs Import 2","excerpt 2"'
 
       const csvBuffer = Buffer.from(csvContent)
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'imports' as CollectionSlug,
         data: {
           collectionSlug: 'pages',
@@ -4845,8 +4845,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      const { docs: jobs } = await payload.find({
-        collection: 'payload-jobs',
+      const { docs: jobs } = await nextbase.find({
+        collection: 'nextbase-jobs',
         overrideAccess: true,
         where: {
           taskSlug: { equals: 'createCollectionImport' },
@@ -4871,9 +4871,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(input.importCollection).toStrictEqual('imports')
       expect(input.userCollection).toBeDefined()
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const importDoc = await payload.findByID({
+      const importDoc = await nextbase.findByID({
         id: doc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4888,7 +4888,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       }
       const typedImportDoc = importDoc as ImportDocWithStatus
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         overrideAccess: true, // Sort by title to ensure consistent order
         sort: 'title',
@@ -4903,11 +4903,11 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should successfully roundtrip export and import with beforeExport/beforeImport hooks', async ({
-      payload,
+      nextbase,
     }) => {
       const createdPages = []
       for (let i = 0; i < 3; i++) {
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             custom: 'custom value',
@@ -4926,7 +4926,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         createdPages.push(page)
       }
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -4948,9 +4948,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportedDoc = await payload.findByID({
+      const exportedDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -4962,7 +4962,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(exportedData[0].custom).toBe('custom value toCSV')
       expect(exportedData[0].group_custom).toBe('group custom value toCSV')
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -4970,7 +4970,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         },
       })
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -4986,9 +4986,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -4998,7 +4998,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(3)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         depth: 1,
         overrideAccess: true,
@@ -5014,13 +5014,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importedPages.docs[0]?.group?.custom).toBe('group custom value toCSV')
     })
 
-    test('should handle all field types in export/import roundtrip', async ({ payload }) => {
-      const testUser = await payload.find({
+    test('should handle all field types in export/import roundtrip', async ({ nextbase }) => {
+      const testUser = await nextbase.find({
         collection: 'users',
         limit: 1,
         overrideAccess: true,
       })
-      const testPost = await payload.create({
+      const testPost = await nextbase.create({
         collection: 'posts',
         data: {
           title: 'Test Post for Roundtrip',
@@ -5028,7 +5028,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         overrideAccess: true,
       })
 
-      const testPage = await payload.create({
+      const testPage = await nextbase.create({
         collection: 'pages',
         data: {
           _status: 'published',
@@ -5075,7 +5075,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         overrideAccess: true,
       })
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -5090,9 +5090,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportedDoc = await payload.findByID({
+      const exportedDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -5100,13 +5100,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvPath = path.join(dirname, './uploads', exportedDoc.filename as string)
 
-      await payload.delete({
+      await nextbase.delete({
         id: testPage.id,
         collection: 'pages',
         overrideAccess: true,
       })
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -5122,9 +5122,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -5134,7 +5134,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBe(1)
       expect(importDoc.summary?.issues).toBe(0)
 
-      const importedPages = await payload.find({
+      const importedPages = await nextbase.find({
         collection: 'pages',
         depth: 0,
         overrideAccess: true,
@@ -5164,7 +5164,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(imported?.group?.value).toBe('Group value')
       expect(imported?.group?.array).toHaveLength(1)
 
-      await payload.delete({
+      await nextbase.delete({
         id: testPost.id,
         collection: 'posts',
         overrideAccess: true,
@@ -5176,7 +5176,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         fields,
         format,
         pageID,
-        payload,
+        nextbase,
       }: {
         fields: (
           | 'hasManyMonomorphic'
@@ -5187,9 +5187,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         )[]
         format: 'csv' | 'json'
         pageID: number | string
-        payload: Payload
+        nextbase: Nextbase
       }) => {
-        const exportDoc = await payload.create({
+        const exportDoc = await nextbase.create({
           collection: 'exports',
           overrideAccess: true,
           user,
@@ -5203,9 +5203,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           },
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        const completedExport = await payload.findByID({
+        const completedExport = await nextbase.findByID({
           collection: 'exports',
           id: exportDoc.id,
           overrideAccess: true,
@@ -5218,14 +5218,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         filePath,
         format,
         name,
-        payload,
+        nextbase,
       }: {
         filePath: string
         format: 'csv' | 'json'
         name: string
-        payload: Payload
+        nextbase: Nextbase
       }) => {
-        const importDoc = await payload.create({
+        const importDoc = await nextbase.create({
           collection: 'imports',
           overrideAccess: true,
           user,
@@ -5241,9 +5241,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           },
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        return payload.findByID({
+        return nextbase.findByID({
           collection: 'imports',
           id: importDoc.id,
           overrideAccess: true,
@@ -5251,16 +5251,16 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       }
 
       test('should roundtrip a hasMany monomorphic relationship through CSV export/import', async ({
-        payload,
+        nextbase,
       }) => {
-        const post1 = await payload.create({
+        const post1 = await nextbase.create({
           collection: 'posts',
           data: {
             title: 'hasMany Monomorphic Post 1',
           },
           overrideAccess: true,
         })
-        const post2 = await payload.create({
+        const post2 = await nextbase.create({
           collection: 'posts',
           data: {
             title: 'hasMany Monomorphic Post 2',
@@ -5268,7 +5268,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        const testPage = await payload.create({
+        const testPage = await nextbase.create({
           collection: 'pages',
           data: {
             title: 'hasMany Monomorphic Roundtrip',
@@ -5282,7 +5282,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           fields: ['id', 'title', 'hasManyMonomorphic'],
           format: 'csv',
           pageID: testPage.id,
-          payload,
+          nextbase,
         })
         const exportedRows = await readCSV(csvPath)
 
@@ -5296,7 +5296,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           },
         ])
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           id: testPage.id,
           overrideAccess: true,
@@ -5306,10 +5306,10 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           filePath: csvPath,
           format: 'csv',
           name: 'hasmany-monomorphic-roundtrip.csv',
-          payload,
+          nextbase,
         })
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -5332,20 +5332,20 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should roundtrip a hasMany monomorphic relationship through JSON export/import', async ({
-        payload,
+        nextbase,
       }) => {
-        const post1 = await payload.create({
+        const post1 = await nextbase.create({
           collection: 'posts',
           data: { title: 'hasMany JSON Post 1' },
           overrideAccess: true,
         })
-        const post2 = await payload.create({
+        const post2 = await nextbase.create({
           collection: 'posts',
           data: { title: 'hasMany JSON Post 2' },
           overrideAccess: true,
         })
 
-        const testPage = await payload.create({
+        const testPage = await nextbase.create({
           collection: 'pages',
           data: {
             title: 'hasMany JSON Roundtrip',
@@ -5359,7 +5359,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           fields: ['id', 'title', 'hasManyMonomorphic'],
           format: 'json',
           pageID: testPage.id,
-          payload,
+          nextbase,
         })
         const exportedDocs = await readJSON(jsonPath)
 
@@ -5372,7 +5372,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           },
         ])
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           id: testPage.id,
           overrideAccess: true,
@@ -5382,10 +5382,10 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           filePath: jsonPath,
           format: 'json',
           name: 'hasmany-json-roundtrip.json',
-          payload,
+          nextbase,
         })
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -5405,15 +5405,15 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should roundtrip a single polymorphic relationship through JSON export/import', async ({
-        payload,
+        nextbase,
       }) => {
-        const post1 = await payload.create({
+        const post1 = await nextbase.create({
           collection: 'posts',
           data: { title: 'hasOnePolymorphic JSON Post' },
           overrideAccess: true,
         })
 
-        const testPage = await payload.create({
+        const testPage = await nextbase.create({
           collection: 'pages',
           data: {
             title: 'hasOnePolymorphic JSON Roundtrip',
@@ -5430,7 +5430,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           fields: ['id', 'title', 'hasOnePolymorphic'],
           format: 'json',
           pageID: testPage.id,
-          payload,
+          nextbase,
         })
         const exportedDocs = await readJSON(jsonPath)
 
@@ -5443,7 +5443,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           },
         ])
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           id: testPage.id,
           overrideAccess: true,
@@ -5453,10 +5453,10 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           filePath: jsonPath,
           format: 'json',
           name: 'hasone-polymorphic-json-roundtrip.json',
-          payload,
+          nextbase,
         })
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -5478,20 +5478,20 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should roundtrip a hasMany polymorphic relationship through JSON export/import', async ({
-        payload,
+        nextbase,
       }) => {
-        const testUser = await payload.find({
+        const testUser = await nextbase.find({
           collection: 'users',
           limit: 1,
           overrideAccess: true,
         })
-        const post1 = await payload.create({
+        const post1 = await nextbase.create({
           collection: 'posts',
           data: { title: 'hasManyPolymorphic JSON Post' },
           overrideAccess: true,
         })
 
-        const testPage = await payload.create({
+        const testPage = await nextbase.create({
           collection: 'pages',
           data: {
             title: 'hasManyPolymorphic JSON Roundtrip',
@@ -5508,7 +5508,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           fields: ['id', 'title', 'hasManyPolymorphic'],
           format: 'json',
           pageID: testPage.id,
-          payload,
+          nextbase,
         })
         const exportedDocs = await readJSON(jsonPath)
 
@@ -5524,7 +5524,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           },
         ])
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           id: testPage.id,
           overrideAccess: true,
@@ -5534,10 +5534,10 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           filePath: jsonPath,
           format: 'json',
           name: 'hasmany-polymorphic-json-roundtrip.json',
-          payload,
+          nextbase,
         })
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -5565,7 +5565,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test.describe('batch processing', () => {
-      test('should process large imports in batches', async ({ payload }) => {
+      test('should process large imports in batches', async ({ nextbase }) => {
         const rows = ['title,excerpt']
         for (let i = 0; i < 250; i++) {
           rows.push(`"Batch Test ${i}","Excerpt ${i}"`)
@@ -5573,7 +5573,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         const csvContent = rows.join('\n')
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -5589,9 +5589,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -5601,7 +5601,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.imported).toBe(250)
         expect(importDoc.summary?.issues).toBe(0)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           limit: 300,
           overrideAccess: true,
@@ -5612,7 +5612,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         expect(importedPages.totalDocs).toBe(250)
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -5621,7 +5621,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         })
       })
 
-      test('should handle errors in batch processing and continue', async ({ payload }) => {
+      test('should handle errors in batch processing and continue', async ({ nextbase }) => {
         const csvContent = `title,excerpt,relationship
 "Valid Doc 1","Excerpt 1",""
 "Valid Doc 2","Excerpt 2","invalid-id"
@@ -5631,7 +5631,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -5647,9 +5647,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -5659,7 +5659,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.imported).toBe(3)
         expect(importDoc.summary?.issues).toBe(2)
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -5668,8 +5668,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         })
       })
 
-      test('should report row numbers in errors correctly', async ({ payload }) => {
-        const testUser = await payload.find({
+      test('should report row numbers in errors correctly', async ({ nextbase }) => {
+        const testUser = await nextbase.find({
           collection: 'users',
           limit: 1,
           overrideAccess: true,
@@ -5684,7 +5684,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -5700,9 +5700,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -5718,7 +5718,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           expect(issues[0]?.row).toBe(3)
         }
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -5727,7 +5727,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         })
       })
 
-      test('should handle batch processing with localized fields', async ({ payload }) => {
+      test('should handle batch processing with localized fields', async ({ nextbase }) => {
         const rows = ['title,localized_en,localized_es']
         for (let i = 0; i < 150; i++) {
           rows.push(`"Batch Localized ${i}","English ${i}","Spanish ${i}"`)
@@ -5735,7 +5735,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         const csvContent = rows.join('\n')
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -5751,9 +5751,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -5763,7 +5763,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.imported).toBe(150)
         expect(importDoc.summary?.issues).toBe(0)
 
-        const importedPagesEn = await payload.find({
+        const importedPagesEn = await nextbase.find({
           collection: 'pages',
           limit: 200,
           locale: 'en',
@@ -5776,7 +5776,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importedPagesEn.totalDocs).toBe(150)
         expect(importedPagesEn.docs[0]?.localized).toContain('English')
 
-        const importedPagesEs = await payload.find({
+        const importedPagesEs = await nextbase.find({
           collection: 'pages',
           limit: 200,
           locale: 'es',
@@ -5788,7 +5788,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         expect(importedPagesEs.docs[0]?.localized).toContain('Spanish')
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -5798,13 +5798,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should respect defaultVersionStatus configuration and create published documents', async ({
-        payload,
+        nextbase,
       }) => {
         const csvContent =
           'title,excerpt\n"Default Status Test 1","Test excerpt 1"\n"Default Status Test 2","Test excerpt 2"'
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -5820,9 +5820,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -5832,7 +5832,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.imported).toBe(2)
         expect(importDoc.summary?.issues).toBe(0)
 
-        const publishedPages = await payload.find({
+        const publishedPages = await nextbase.find({
           collection: 'pages',
           draft: false,
           overrideAccess: true,
@@ -5846,7 +5846,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           expect(doc._status).toBe('published')
         })
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -5856,13 +5856,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should create draft documents when explicit _status:draft is in CSV', async ({
-        payload,
+        nextbase,
       }) => {
         const csvContent =
           'title,excerpt,_status\n"Explicit Draft Test 1","Test excerpt 1","draft"\n"Explicit Draft Test 2","Test excerpt 2","draft"'
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -5878,9 +5878,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -5890,7 +5890,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.imported).toBe(2)
         expect(importDoc.summary?.issues).toBe(0)
 
-        const draftPages = await payload.find({
+        const draftPages = await nextbase.find({
           collection: 'pages',
           draft: true,
           overrideAccess: true,
@@ -5904,7 +5904,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           expect(doc._status).toBe('draft')
         })
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -5914,13 +5914,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should create published documents in upsert mode when document does not exist', async ({
-        payload,
+        nextbase,
       }) => {
         const csvContent =
           'title,excerpt\n"Upsert New Published Test 1","Test excerpt 1"\n"Upsert New Published Test 2","Test excerpt 2"'
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -5937,9 +5937,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -5949,7 +5949,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.imported).toBe(2)
         expect(importDoc.summary?.issues).toBe(0)
 
-        const publishedPages = await payload.find({
+        const publishedPages = await nextbase.find({
           collection: 'pages',
           draft: false,
           overrideAccess: true,
@@ -5963,7 +5963,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           expect(doc._status).toBe('published')
         })
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -5973,13 +5973,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should handle manual CSV with localized fields without locale suffix', async ({
-        payload,
+        nextbase,
       }) => {
         const csvContent =
           'title,localized\n"Manual Locale Test 1","Default locale content 1"\n"Manual Locale Test 2","Default locale content 2"'
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -5995,9 +5995,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6007,7 +6007,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.imported).toBe(2)
         expect(importDoc.summary?.issues).toBe(0)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -6023,7 +6023,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(sortedDocs[0]?.localized).toBe('Default locale content 1')
         expect(sortedDocs[1]?.localized).toBe('Default locale content 2')
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: {
@@ -6034,7 +6034,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test.describe('fields', () => {
-      test('should import checkbox field from CSV', async ({ payload }) => {
+      test('should import checkbox field from CSV', async ({ nextbase }) => {
         const csvContent =
           'title,checkbox\n' +
           '"Checkbox Import True","true"\n' +
@@ -6044,7 +6044,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -6060,9 +6060,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6071,7 +6071,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.status).toBe('completed')
         expect(importDoc.summary?.imported).toBe(4)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           sort: 'title',
@@ -6090,14 +6090,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           false,
         )
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: { title: { contains: 'Checkbox Import ' } },
         })
       })
 
-      test('should import select field from CSV', async ({ payload }) => {
+      test('should import select field from CSV', async ({ nextbase }) => {
         const csvContent =
           'title,select\n' +
           '"Select Import 1","option1"\n' +
@@ -6106,7 +6106,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -6122,9 +6122,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6133,7 +6133,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.status).toBe('completed')
         expect(importDoc.summary?.imported).toBe(3)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           sort: 'title',
@@ -6151,14 +6151,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           'option3',
         )
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: { title: { contains: 'Select Import ' } },
         })
       })
 
-      test('should import radio field from CSV', async ({ payload }) => {
+      test('should import radio field from CSV', async ({ nextbase }) => {
         const csvContent =
           'title,radio\n' +
           '"Radio Import 1","radio1"\n' +
@@ -6167,7 +6167,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -6183,9 +6183,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6194,7 +6194,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.status).toBe('completed')
         expect(importDoc.summary?.imported).toBe(3)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           sort: 'title',
@@ -6206,14 +6206,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importedPages.docs.find((d) => d.title === 'Radio Import 2')?.radio).toBe('radio2')
         expect(importedPages.docs.find((d) => d.title === 'Radio Import 3')?.radio).toBe('radio3')
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: { title: { contains: 'Radio Import ' } },
         })
       })
 
-      test('should import email field from CSV', async ({ payload }) => {
+      test('should import email field from CSV', async ({ nextbase }) => {
         const csvContent =
           'title,email\n' +
           '"Email Import 1","user1@example.com"\n' +
@@ -6221,7 +6221,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -6237,9 +6237,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6248,7 +6248,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.status).toBe('completed')
         expect(importDoc.summary?.imported).toBe(2)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           sort: 'title',
@@ -6263,19 +6263,19 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           'user2@example.org',
         )
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: { title: { contains: 'Email Import ' } },
         })
       })
 
-      test('should import textarea field with multiline content from CSV', async ({ payload }) => {
+      test('should import textarea field with multiline content from CSV', async ({ nextbase }) => {
         const csvContent = 'title,textarea\n' + '"Textarea Import 1","Line 1\nLine 2\nLine 3"'
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -6291,9 +6291,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6302,7 +6302,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.status).toBe('completed')
         expect(importDoc.summary?.imported).toBe(1)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           where: { title: { equals: 'Textarea Import 1' } },
@@ -6312,19 +6312,19 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importedPages.docs[0]?.textarea).toContain('Line 1')
         expect(importedPages.docs[0]?.textarea).toContain('Line 2')
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: { title: { equals: 'Textarea Import 1' } },
         })
       })
 
-      test('should import code field from CSV', async ({ payload }) => {
+      test('should import code field from CSV', async ({ nextbase }) => {
         const csvContent = 'title,code\n' + '"Code Import 1","function hello() { return 42; }"'
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -6340,9 +6340,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6351,7 +6351,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.status).toBe('completed')
         expect(importDoc.summary?.imported).toBe(1)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           where: { title: { equals: 'Code Import 1' } },
@@ -6360,14 +6360,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importedPages.docs).toHaveLength(1)
         expect(importedPages.docs[0]?.code).toBe('function hello() { return 42; }')
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: { title: { equals: 'Code Import 1' } },
         })
       })
 
-      test('should import point field from CSV', async ({ payload }) => {
+      test('should import point field from CSV', async ({ nextbase }) => {
         const csvContent =
           'title,point_0,point_1\n' +
           '"Point Import SF","-122.4194","37.7749"\n' +
@@ -6375,7 +6375,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -6391,9 +6391,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6402,7 +6402,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.status).toBe('completed')
         expect(importDoc.summary?.imported).toBe(2)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           sort: 'title',
@@ -6417,7 +6417,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           -122.4194, 37.7749,
         ])
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: { title: { contains: 'Point Import ' } },
@@ -6425,7 +6425,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should import selectHasMany field from CSV with indexed format', async ({
-        payload,
+        nextbase,
       }) => {
         const csvContent =
           'title,selectHasMany_0,selectHasMany_1,selectHasMany_2\n' +
@@ -6435,7 +6435,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -6451,9 +6451,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6462,7 +6462,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.status).toBe('completed')
         expect(importDoc.summary?.imported).toBe(3)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           sort: 'title',
@@ -6480,14 +6480,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           importedPages.docs.find((d) => d.title === 'SelectHasMany Import 3')?.selectHasMany,
         ).toEqual(['tagA', 'tagB', 'tagC'])
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: { title: { contains: 'SelectHasMany Import ' } },
         })
       })
 
-      test('should import textHasMany field from CSV with indexed format', async ({ payload }) => {
+      test('should import textHasMany field from CSV with indexed format', async ({ nextbase }) => {
         const csvContent =
           'title,textHasMany_0,textHasMany_1,textHasMany_2\n' +
           '"TextHasMany Import 1","value1","value2",""\n' +
@@ -6496,7 +6496,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -6512,9 +6512,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6523,7 +6523,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.status).toBe('completed')
         expect(importDoc.summary?.imported).toBe(3)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           overrideAccess: true,
           sort: 'title',
@@ -6541,18 +6541,18 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           importedPages.docs.find((d) => d.title === 'TextHasMany Import 3')?.textHasMany,
         ).toEqual(['a', 'b', 'c'])
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: { title: { contains: 'TextHasMany Import ' } },
         })
       })
 
-      test('should import upload field from CSV with media ID', async ({ payload }) => {
+      test('should import upload field from CSV with media ID', async ({ nextbase }) => {
         const imageFilePath = path.resolve(dirname, './image.png')
         const imageFile = await getFileByPath(imageFilePath)
 
-        const media = await payload.create({
+        const media = await nextbase.create({
           collection: 'media',
           data: {
             alt: 'Import Test Media',
@@ -6568,7 +6568,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'pages',
@@ -6584,9 +6584,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6595,7 +6595,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.status).toBe('completed')
         expect(importDoc.summary?.imported).toBe(2)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'pages',
           depth: 0,
           overrideAccess: true,
@@ -6607,12 +6607,12 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importedPages.docs[0]?.upload).toBe(media.id)
         expect(importedPages.docs[1]?.upload).toBe(media.id)
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           overrideAccess: true,
           where: { title: { contains: 'Upload Import ' } },
         })
-        await payload.delete({
+        await nextbase.delete({
           id: media.id,
           collection: 'media',
           overrideAccess: true,
@@ -6623,10 +6623,10 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     test.describe('custom ID imports', () => {
       const createdCustomIdPages: string[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of createdCustomIdPages) {
           try {
-            await payload.delete({
+            await nextbase.delete({
               id,
               collection: customIdPagesSlug,
               overrideAccess: true,
@@ -6638,7 +6638,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         createdCustomIdPages.length = 0
       })
 
-      test('should import documents with custom text IDs in create mode', async ({ payload }) => {
+      test('should import documents with custom text IDs in create mode', async ({ nextbase }) => {
         const testData = [
           { id: 'custom-page-1', title: 'Custom ID Page 1' },
           { id: 'custom-page-2', title: 'Custom ID Page 2' },
@@ -6647,7 +6647,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const jsonBuffer = Buffer.from(JSON.stringify(testData))
 
-        const importDoc = await payload.create({
+        const importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: customIdPagesSlug,
@@ -6663,9 +6663,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        const completedImport = await payload.findByID({
+        const completedImport = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6675,7 +6675,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(completedImport.summary?.imported).toBe(3)
         expect(completedImport.summary?.issues).toBe(0)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: customIdPagesSlug,
           overrideAccess: true,
           sort: 'id',
@@ -6690,11 +6690,11 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         createdCustomIdPages.push('custom-page-1', 'custom-page-2', 'custom-page-3')
       })
 
-      test('should import documents with custom text IDs from CSV', async ({ payload }) => {
+      test('should import documents with custom text IDs from CSV', async ({ nextbase }) => {
         const csvContent = `id,title\ncustom-csv-1,CSV Custom Page 1\ncustom-csv-2,CSV Custom Page 2`
         const csvBuffer = Buffer.from(csvContent)
 
-        const importDoc = await payload.create({
+        const importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: customIdPagesSlug,
@@ -6710,9 +6710,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        const completedImport = await payload.findByID({
+        const completedImport = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6721,7 +6721,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(completedImport.status).toBe('completed')
         expect(completedImport.summary?.imported).toBe(2)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: customIdPagesSlug,
           overrideAccess: true,
           sort: 'id',
@@ -6738,7 +6738,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should preserve custom IDs in upsert mode when creating new documents', async ({
-        payload,
+        nextbase,
       }) => {
         const testData = [
           { id: 'upsert-custom-1', title: 'Upsert Custom Page 1' },
@@ -6747,7 +6747,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const jsonBuffer = Buffer.from(JSON.stringify(testData))
 
-        const importDoc = await payload.create({
+        const importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: customIdPagesSlug,
@@ -6764,9 +6764,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        const completedImport = await payload.findByID({
+        const completedImport = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6775,7 +6775,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(completedImport.status).toBe('completed')
         expect(completedImport.summary?.imported).toBe(2)
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: customIdPagesSlug,
           overrideAccess: true,
           sort: 'id',
@@ -6792,9 +6792,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should update existing documents with custom IDs in upsert mode', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.create({
+        await nextbase.create({
           collection: customIdPagesSlug,
           data: {
             id: 'existing-custom-1',
@@ -6809,7 +6809,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const jsonBuffer = Buffer.from(JSON.stringify(testData))
 
-        const importDoc = await payload.create({
+        const importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: customIdPagesSlug,
@@ -6826,9 +6826,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        const completedImport = await payload.findByID({
+        const completedImport = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6837,7 +6837,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(completedImport.status).toBe('completed')
         expect(completedImport.summary?.updated).toBe(1)
 
-        const updatedPage = await payload.findByID({
+        const updatedPage = await nextbase.findByID({
           id: 'existing-custom-1',
           collection: customIdPagesSlug,
           overrideAccess: true,
@@ -6847,9 +6847,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should update existing documents with custom IDs in update mode', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.create({
+        await nextbase.create({
           collection: customIdPagesSlug as CollectionSlug,
           data: {
             id: 'update-mode-custom-1',
@@ -6864,7 +6864,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const jsonBuffer = Buffer.from(JSON.stringify(testData))
 
-        const importDoc = await payload.create({
+        const importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: customIdPagesSlug,
@@ -6881,9 +6881,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        const completedImport = await payload.findByID({
+        const completedImport = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6892,7 +6892,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(completedImport.status).toBe('completed')
         expect(completedImport.summary?.updated).toBe(1)
 
-        const updatedPage = await payload.findByID({
+        const updatedPage = await nextbase.findByID({
           id: 'update-mode-custom-1',
           collection: customIdPagesSlug,
           overrideAccess: true,
@@ -6902,13 +6902,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should report issue for non-existing documents in update mode with custom IDs', async ({
-        payload,
+        nextbase,
       }) => {
         const testData = [{ id: 'non-existing-custom-id', title: 'This should fail' }]
 
         const jsonBuffer = Buffer.from(JSON.stringify(testData))
 
-        const importDoc = await payload.create({
+        const importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: customIdPagesSlug,
@@ -6925,9 +6925,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        const completedImport = await payload.findByID({
+        const completedImport = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -6942,9 +6942,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
   test.describe('collection configuration', () => {
     test('should exclude disabled default columns from the export field selection', ({
-      payload,
+      nextbase,
     }) => {
-      const postsConfig = payload.collections['posts-exports-only'].config
+      const postsConfig = nextbase.collections['posts-exports-only'].config
       const disabledFields =
         postsConfig.admin?.custom?.['plugin-import-export']?.disabledFields ?? []
       const fieldOptions = reduceFields({
@@ -6962,9 +6962,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should exclude collections with custom export collections from base exports', ({
-      payload,
+      nextbase,
     }) => {
-      const exportsConfig = payload.collections['exports'].config
+      const exportsConfig = nextbase.collections['exports'].config
       const validSlugs =
         exportsConfig.admin?.custom?.['plugin-import-export']?.collectionSlugs || []
 
@@ -6979,9 +6979,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should exclude collections with custom import collections from base imports', ({
-      payload,
+      nextbase,
     }) => {
-      const importsConfig = payload.collections['imports'].config
+      const importsConfig = nextbase.collections['imports'].config
       const validSlugs =
         importsConfig.admin?.custom?.['plugin-import-export']?.collectionSlugs || []
 
@@ -6994,8 +6994,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(validSlugs).toContain(customIdPagesSlug)
     })
 
-    test('custom export collection should only have its target collection slug', ({ payload }) => {
-      const postsExportConfig = payload.collections['posts-export'].config
+    test('custom export collection should only have its target collection slug', ({ nextbase }) => {
+      const postsExportConfig = nextbase.collections['posts-export'].config
       const validSlugs =
         postsExportConfig.admin?.custom?.['plugin-import-export']?.collectionSlugs || []
 
@@ -7003,8 +7003,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(validSlugs).toEqual(['posts'])
     })
 
-    test('custom import collection should only have its target collection slug', ({ payload }) => {
-      const postsImportConfig = payload.collections['posts-import'].config
+    test('custom import collection should only have its target collection slug', ({ nextbase }) => {
+      const postsImportConfig = nextbase.collections['posts-import'].config
       const validSlugs =
         postsImportConfig.admin?.custom?.['plugin-import-export']?.collectionSlugs || []
 
@@ -7016,9 +7016,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
   test.describe('posts-exports-only and posts-imports-only collections', () => {
     test.describe('posts-exports-only', () => {
       test('should export from posts-exports-only collection (no jobs queue)', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'posts-exports-only',
@@ -7028,9 +7028,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        const exportDoc = await payload.findByID({
+        const exportDoc = await nextbase.findByID({
           id: doc.id,
           collection: 'exports',
           overrideAccess: true,
@@ -7046,9 +7046,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should not allow restricted user to export from posts-exports-only (access control)', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'exports',
           data: {
             collectionSlug: 'posts-exports-only',
@@ -7060,8 +7060,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const {
           docs: [latestJob],
-        } = await payload.find({
-          collection: 'payload-jobs',
+        } = await nextbase.find({
+          collection: 'nextbase-jobs',
           limit: 1,
           overrideAccess: true,
           sort: '-createdAt',
@@ -7069,9 +7069,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         expect(latestJob).toBeDefined()
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        const exportDoc = await payload.findByID({
+        const exportDoc = await nextbase.findByID({
           id: doc.id,
           collection: 'exports',
           overrideAccess: true,
@@ -7086,12 +7086,12 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
     test.describe('posts-imports-only', () => {
       test('should import to posts-imports-only collection (no jobs queue, synchronous)', async ({
-        payload,
+        nextbase,
       }) => {
         const csvContent = 'title\n"Sync Import Test 1"\n"Sync Import Test 2"\n"Sync Import Test 3"'
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'posts-imports-only',
@@ -7107,9 +7107,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -7119,7 +7119,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.imported).toBe(3)
         expect(importDoc.summary?.issues).toBe(0)
 
-        const importedDocs = await payload.find({
+        const importedDocs = await nextbase.find({
           collection: 'posts-imports-only',
           overrideAccess: true,
           where: {
@@ -7129,7 +7129,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         expect(importedDocs.totalDocs).toBe(3)
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'posts-imports-only',
           overrideAccess: true,
           where: {
@@ -7139,7 +7139,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should import synchronously when the file is in a temp file and data is empty', async ({
-        payload,
+        nextbase,
       }) => {
         // Client uploads and useTempFiles give req.file an empty `data` buffer and the bytes in `tempFilePath`
         const csvContent = 'title\n"Temp File Import 1"\n"Temp File Import 2"\n"Temp File Import 3"'
@@ -7147,7 +7147,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         await fs.promises.writeFile(tempFilePath, csvContent)
 
         try {
-          let importDoc = await payload.create({
+          let importDoc = await nextbase.create({
             collection: 'imports',
             data: {
               collectionSlug: 'posts-imports-only',
@@ -7164,7 +7164,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
             user,
           })
 
-          importDoc = await payload.findByID({
+          importDoc = await nextbase.findByID({
             id: importDoc.id,
             collection: 'imports',
             overrideAccess: true,
@@ -7175,7 +7175,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           expect(importDoc.summary?.issues).toBe(0)
         } finally {
           await fs.promises.rm(tempFilePath, { force: true })
-          await payload.delete({
+          await nextbase.delete({
             collection: 'posts-imports-only',
             overrideAccess: true,
             where: {
@@ -7186,12 +7186,12 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should not allow restricted user to import to posts-imports-only (access control)', async ({
-        payload,
+        nextbase,
       }) => {
         const csvContent = 'title\n"Restricted Import Test 1"\n"Restricted Import Test 2"'
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'posts-imports-only',
@@ -7207,9 +7207,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user: restrictedUser,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -7219,7 +7219,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.imported).toBe(0)
         expect(importDoc.summary?.issues).toBeGreaterThan(0)
 
-        const importedDocs = await payload.find({
+        const importedDocs = await nextbase.find({
           collection: 'posts-imports-only',
           overrideAccess: true,
           where: {
@@ -7231,13 +7231,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should create draft documents when defaultVersionStatus is draft in plugin config', async ({
-        payload,
+        nextbase,
       }) => {
         const csvContent =
           'title,_status\n"Default Draft Config Test 1",""\n"Default Draft Config Test 2",""\n"Default Draft Config Override Test","published"'
         const csvBuffer = Buffer.from(csvContent)
 
-        let importDoc = await payload.create({
+        let importDoc = await nextbase.create({
           collection: 'imports',
           data: {
             collectionSlug: 'posts-imports-only',
@@ -7253,9 +7253,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           user,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
-        importDoc = await payload.findByID({
+        importDoc = await nextbase.findByID({
           id: importDoc.id,
           collection: 'imports',
           overrideAccess: true,
@@ -7265,7 +7265,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.imported).toBe(3)
         expect(importDoc.summary?.issues).toBe(0)
 
-        const draftDocs = await payload.find({
+        const draftDocs = await nextbase.find({
           collection: 'posts-imports-only',
           draft: true,
           overrideAccess: true,
@@ -7279,7 +7279,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           expect(doc._status).toBe('draft')
         })
 
-        const publishedDocs = await payload.find({
+        const publishedDocs = await nextbase.find({
           collection: 'posts-imports-only',
           draft: false,
           overrideAccess: true,
@@ -7291,7 +7291,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(publishedDocs.totalDocs).toBe(1)
         expect(publishedDocs.docs[0]?._status).toBe('published')
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'posts-imports-only',
           overrideAccess: true,
           where: {
@@ -7306,9 +7306,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
   })
 
   test.describe('access control with jobs queue', () => {
-    test('should respect access control when export uses jobs queue', async ({ payload }) => {
+    test('should respect access control when export uses jobs queue', async ({ nextbase }) => {
       for (let i = 0; i < 3; i++) {
-        await payload.create({
+        await nextbase.create({
           collection: 'pages',
           data: {
             title: `Access Control Export Test ${i}`,
@@ -7317,7 +7317,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         })
       }
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -7328,9 +7328,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportDoc = await payload.findByID({
+      const exportDoc = await nextbase.findByID({
         id: doc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -7343,11 +7343,11 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data.length).toBeGreaterThan(0)
     })
 
-    test('should respect access control when import uses jobs queue', async ({ payload }) => {
+    test('should respect access control when import uses jobs queue', async ({ nextbase }) => {
       const csvContent = 'title\n"Jobs Queue Import 1"\n"Jobs Queue Import 2"'
       const csvBuffer = Buffer.from(csvContent)
 
-      const importDoc = await payload.create({
+      const importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -7363,9 +7363,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const updatedImportDoc = await payload.findByID({
+      const updatedImportDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -7374,7 +7374,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(updatedImportDoc.status).toBe('completed')
       expect(updatedImportDoc.summary?.imported).toBe(2)
 
-      const importedDocs = await payload.find({
+      const importedDocs = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -7384,7 +7384,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       expect(importedDocs.totalDocs).toBe(2)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -7395,8 +7395,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
   })
 
   test.describe('preview endpoints', () => {
-    test('should return export preview data for CSV format', async ({ payload, restClient }) => {
-      await payload.create({
+    test('should return export preview data for CSV format', async ({ nextbase, restClient }) => {
+      await nextbase.create({
         collection: 'pages',
         data: {
           _status: 'published',
@@ -7406,7 +7406,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'pages',
         data: {
           _status: 'published',
@@ -7439,7 +7439,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(response.docs[0]).toHaveProperty('id')
       expect(response.docs[0]).toHaveProperty('title')
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -7448,8 +7448,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
     })
 
-    test('should return export preview data for JSON format', async ({ payload, restClient }) => {
-      await payload.create({
+    test('should return export preview data for JSON format', async ({ nextbase, restClient }) => {
+      await nextbase.create({
         collection: 'pages',
         data: {
           _status: 'published',
@@ -7483,7 +7483,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(response.docs[0]?.group).toBeDefined()
       expect(response.docs[0]?.group?.value).toBe('nested group value')
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -7558,10 +7558,10 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('rejects an invalid preview field path and keeps collection access unchanged', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: 'posts-imports-only',
         data: {
           title: 'Preview field validation',
@@ -7585,7 +7585,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           auth: false,
           body: JSON.stringify({ title: 'Updated preview field validation' }),
         })
-        const unchangedPost = await payload.findByID({
+        const unchangedPost = await nextbase.findByID({
           id: post.id,
           collection: 'posts-imports-only',
           overrideAccess: true,
@@ -7597,7 +7597,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(unchangedPost.title).toBe('Preview field validation')
       } finally {
         delete (Object.prototype as Record<string, unknown>).overrideAccess
-        await payload.delete({
+        await nextbase.delete({
           id: post.id,
           collection: 'posts-imports-only',
           overrideAccess: true,
@@ -7606,10 +7606,10 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should apply beforeExport hook customizations in export preview and remove replaced columns', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const page = await payload.create({
+      const page = await nextbase.create({
         collection: 'pages',
         data: {
           _status: 'published',
@@ -7671,14 +7671,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       // excerpt should still be present
       expect(doc.excerpt).toBe('preview excerpt')
 
-      await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+      await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
     })
 
     test('should remove replaced columns from preview when no fields are selected', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const page = await payload.create({
+      const page = await nextbase.create({
         collection: 'pages',
         data: {
           _status: 'published',
@@ -7727,7 +7727,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(responseColumns).not.toContain('customRelIdName')
       expect(doc).not.toHaveProperty('customRelIdName')
 
-      await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+      await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
     })
 
     test('should handle invalid collection slug in import preview', async ({ restClient }) => {
@@ -7935,9 +7935,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(response.totalPages).toBe(3)
     })
 
-    test('should respect preview limit (max 10)', async ({ payload, restClient }) => {
+    test('should respect preview limit (max 10)', async ({ nextbase, restClient }) => {
       for (let i = 0; i < 15; i++) {
-        await payload.create({
+        await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -7965,7 +7965,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       expect(response.docs.length).toBeLessThanOrEqual(10)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -7975,11 +7975,11 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should respect export limit when paginating preview (limit 11, per page 10)', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       for (let i = 0; i < 15; i++) {
-        await payload.create({
+        await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -8053,7 +8053,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(responsePage2.hasNextPage).toBe(false)
       expect(responsePage2.hasPrevPage).toBe(true)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8063,11 +8063,11 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should return empty docs when preview page exceeds export limit boundary', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       for (let i = 0; i < 5; i++) {
-        await payload.create({
+        await nextbase.create({
           collection: 'pages',
           data: {
             _status: 'published',
@@ -8107,7 +8107,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(response.totalPages).toBe(1)
       expect(response.hasNextPage).toBe(false)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8117,7 +8117,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should have matching column order between preview and export when no fields selected', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const previewResponse: { columns: string[]; docs: unknown[] } = await restClient
@@ -8136,7 +8136,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(previewResponse.columns).toBeDefined()
       expect(previewResponse.columns.length).toBeGreaterThan(0)
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'posts-export',
         data: {
           collectionSlug: 'posts',
@@ -8147,7 +8147,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      const finalExportDoc = await payload.findByID({
+      const finalExportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-export',
         overrideAccess: true,
@@ -8162,7 +8162,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should have matching column order between preview and export with selected fields', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const selectedFields = ['title', 'id', 'createdAt']
@@ -8184,7 +8184,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(previewResponse.columns).toBeDefined()
       expect(previewResponse.columns.length).toBeGreaterThan(0)
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'posts-export',
         data: {
           collectionSlug: 'posts',
@@ -8196,7 +8196,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      const finalExportDoc = await payload.findByID({
+      const finalExportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-export',
         overrideAccess: true,
@@ -8214,9 +8214,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
   test.describe('rich text field handling', () => {
     test('should preserve Lexical numeric properties on JSON export/import', async ({
-      payload,
+      nextbase,
     }) => {
-      const page = await payload.create({
+      const page = await nextbase.create({
         collection: 'pages',
         data: {
           blocks: [
@@ -8231,7 +8231,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         overrideAccess: true,
       })
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -8244,9 +8244,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportedDoc = await payload.findByID({
+      const exportedDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -8258,7 +8258,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(exportedData[0].blocks[0].richText.root.version).toBe(1)
       expect(exportedData[0].blocks[0].richText.root.children[0].version).toBe(1)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8267,7 +8267,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       const jsonBuffer = Buffer.from(JSON.stringify(exportedData))
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -8283,9 +8283,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -8293,7 +8293,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       expect(importDoc.status).toBe('completed')
 
-      const importedPage = await payload.find({
+      const importedPage = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8307,7 +8307,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(typeof richText?.root?.version).toBe('number')
       expect(richText?.root?.version).toBe(1)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8316,8 +8316,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
     })
 
-    test('should export rich text inside blocks to CSV and import back', async ({ payload }) => {
-      const page = await payload.create({
+    test('should export rich text inside blocks to CSV and import back', async ({ nextbase }) => {
+      const page = await nextbase.create({
         collection: 'pages',
         data: {
           blocks: [
@@ -8332,7 +8332,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         overrideAccess: true,
       })
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -8345,9 +8345,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportedDoc = await payload.findByID({
+      const exportedDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -8355,7 +8355,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvPath = path.join(dirname, './uploads', exportedDoc.filename as string)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8363,7 +8363,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         },
       })
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -8379,9 +8379,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -8389,7 +8389,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       expect(importDoc.status).toBe('completed')
 
-      const importedPage = await payload.find({
+      const importedPage = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8403,7 +8403,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(richText?.root?.type).toBe('root')
       expect(richText?.root?.children?.length).toBeGreaterThan(0)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8414,7 +8414,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
   })
 
   test.describe('error recovery', () => {
-    test('should continue processing after individual document errors', async ({ payload }) => {
+    test('should continue processing after individual document errors', async ({ nextbase }) => {
       const csvContent =
         'title\n' +
         '"Error Recovery Test 1"\n' +
@@ -8424,7 +8424,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -8440,9 +8440,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -8451,7 +8451,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.status).toBe('completed')
       expect(importDoc.summary?.imported).toBeGreaterThanOrEqual(1)
 
-      const importedDocs = await payload.find({
+      const importedDocs = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8461,7 +8461,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       expect(importedDocs.totalDocs).toBeGreaterThanOrEqual(1)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8470,7 +8470,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
     })
 
-    test('should report accurate error counts on partial failure', async ({ payload }) => {
+    test('should report accurate error counts on partial failure', async ({ nextbase }) => {
       const csvContent =
         'title\n' +
         '"Partial Fail Test 1"\n' +
@@ -8481,7 +8481,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvBuffer = Buffer.from(csvContent)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -8497,9 +8497,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -8509,7 +8509,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.summary?.imported).toBeGreaterThanOrEqual(1)
       expect(importDoc.summary?.total).toBeGreaterThanOrEqual(importDoc.summary?.imported || 0)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8518,11 +8518,11 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
     })
 
-    test('should handle malformed CSV gracefully', async ({ payload }) => {
+    test('should handle malformed CSV gracefully', async ({ nextbase }) => {
       const malformedCSV = 'title,excerpt\n"Unclosed quote,Value'
       const csvBuffer = Buffer.from(malformedCSV)
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -8538,9 +8538,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -8551,8 +8551,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
   })
 
   test.describe('custom field functions edge cases', () => {
-    test('should handle beforeExport hook that returns undefined', async ({ payload }) => {
-      const page = await payload.create({
+    test('should handle beforeExport hook that returns undefined', async ({ nextbase }) => {
+      const page = await nextbase.create({
         collection: 'pages',
         data: {
           custom: 'test value',
@@ -8561,7 +8561,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         overrideAccess: true,
       })
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -8575,9 +8575,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportedDoc = await payload.findByID({
+      const exportedDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -8589,7 +8589,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       expect(data[0].custom).toBe('test value toCSV')
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8598,8 +8598,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
     })
 
-    test('should apply beforeImport hook to reconstruct relationships', async ({ payload }) => {
-      const page = await payload.create({
+    test('should apply beforeImport hook to reconstruct relationships', async ({ nextbase }) => {
+      const page = await nextbase.create({
         collection: 'pages',
         data: {
           _status: 'published',
@@ -8609,7 +8609,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         overrideAccess: true,
       })
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -8623,9 +8623,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportedDoc = await payload.findByID({
+      const exportedDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -8637,7 +8637,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(exportedData).toHaveLength(1)
       expect(exportedData[0].title).toBe('FromCSV Relationship Test')
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8645,7 +8645,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         },
       })
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -8661,9 +8661,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -8671,7 +8671,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       expect(importDoc.status).toBe('completed')
 
-      const importedPage = await payload.find({
+      const importedPage = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8682,7 +8682,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importedPage.docs).toHaveLength(1)
       expect(importedPage.docs[0]?.title).toBe('FromCSV Relationship Test')
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8693,8 +8693,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
   })
 
   test.describe('disabled fields in complex structures', () => {
-    test('should exclude disabled fields from export', async ({ payload }) => {
-      const page = await payload.create({
+    test('should exclude disabled fields from export', async ({ nextbase }) => {
+      const page = await nextbase.create({
         collection: 'pages',
         data: {
           group: {
@@ -8706,7 +8706,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         overrideAccess: true,
       })
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -8720,9 +8720,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportedDoc = await payload.findByID({
+      const exportedDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -8734,7 +8734,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(data[0].group_value).toBe('include this')
       expect(data[0].group_ignore).toBeUndefined()
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8745,7 +8745,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
   })
 
   test.describe('JSON-specific tests', () => {
-    test('should import deeply nested JSON objects', async ({ payload }) => {
+    test('should import deeply nested JSON objects', async ({ nextbase }) => {
       const nestedData = [
         {
           blocks: [
@@ -8767,7 +8767,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const jsonBuffer = Buffer.from(JSON.stringify(nestedData))
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -8783,9 +8783,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -8794,7 +8794,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(importDoc.status).toBe('completed')
       expect(importDoc.summary?.imported).toBe(1)
 
-      const importedPage = await payload.find({
+      const importedPage = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8811,7 +8811,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(doc?.blocks?.[0]?.blockType).toBe('hero')
       expect((doc?.blocks?.[0] as { title?: string })?.title).toBe('Hero Block Title')
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8821,9 +8821,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test('should handle JSON export and import roundtrip with all field types', async ({
-      payload,
+      nextbase,
     }) => {
-      const page = await payload.create({
+      const page = await nextbase.create({
         collection: 'pages',
         data: {
           array: [
@@ -8843,7 +8843,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         overrideAccess: true,
       })
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -8856,9 +8856,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportedDoc = await payload.findByID({
+      const exportedDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -8871,7 +8871,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(exportedData[0].title).toBe('JSON Roundtrip Test')
       expect(exportedData[0].hasManyNumber).toEqual([1, 2, 3, 4, 5])
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8880,7 +8880,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       const jsonBuffer = Buffer.from(JSON.stringify(exportedData))
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -8896,9 +8896,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'imports',
         overrideAccess: true,
@@ -8906,7 +8906,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       expect(importDoc.status).toBe('completed')
 
-      const importedPage = await payload.find({
+      const importedPage = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8921,7 +8921,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(imported?.array).toHaveLength(2)
       expect(imported?.group?.value).toBe('group value')
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8932,19 +8932,19 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
   })
 
   test.describe('limit and pagination edge cases', () => {
-    test('should handle page exceeding total pages', async ({ payload }) => {
-      await payload.create({
+    test('should handle page exceeding total pages', async ({ nextbase }) => {
+      await nextbase.create({
         collection: 'pages',
         data: { _status: 'published', title: 'Pagination Test 1' },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: 'pages',
         data: { _status: 'published', title: 'Pagination Test 2' },
         overrideAccess: true,
       })
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -8959,9 +8959,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportedDoc = await payload.findByID({
+      const exportedDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -8973,7 +8973,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       expect(data.length).toBeLessThanOrEqual(2)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -8982,16 +8982,16 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
     })
 
-    test('should handle very large limit values', async ({ payload }) => {
+    test('should handle very large limit values', async ({ nextbase }) => {
       for (let i = 0; i < 5; i++) {
-        await payload.create({
+        await nextbase.create({
           collection: 'pages',
           data: { title: `Large Limit Test ${i}` },
           overrideAccess: true,
         })
       }
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -9005,9 +9005,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportedDoc = await payload.findByID({
+      const exportedDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -9019,7 +9019,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       expect(data).toHaveLength(5)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -9028,19 +9028,19 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
     })
 
-    test('should export correctly with limit=1', async ({ payload }) => {
-      await payload.create({
+    test('should export correctly with limit=1', async ({ nextbase }) => {
+      await nextbase.create({
         collection: 'pages',
         data: { title: 'Single Limit Test 1' },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: 'pages',
         data: { title: 'Single Limit Test 2' },
         overrideAccess: true,
       })
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -9054,9 +9054,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportedDoc = await payload.findByID({
+      const exportedDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -9067,7 +9067,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       expect(data).toHaveLength(1)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -9078,11 +9078,11 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
   })
 
   test.describe('streaming export edge cases', () => {
-    test('should stream large exports without memory issues', async ({ payload }) => {
+    test('should stream large exports without memory issues', async ({ nextbase }) => {
       const promises = []
       for (let i = 0; i < 100; i++) {
         promises.push(
-          payload.create({
+          nextbase.create({
             collection: 'pages',
             data: {
               _status: 'published',
@@ -9095,7 +9095,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       }
       await Promise.all(promises)
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -9108,9 +9108,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportedDoc = await payload.findByID({
+      const exportedDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -9122,7 +9122,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       expect(data).toHaveLength(100)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -9131,8 +9131,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
     })
 
-    test('should handle empty result set in streaming export', async ({ payload }) => {
-      const exportDoc = await payload.create({
+    test('should handle empty result set in streaming export', async ({ nextbase }) => {
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -9145,9 +9145,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const exportedDoc = await payload.findByID({
+      const exportedDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'exports',
         overrideAccess: true,
@@ -9158,13 +9158,13 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
   })
 
   test.describe('concurrent operations', () => {
-    test('should handle multiple simultaneous imports', async ({ payload }) => {
+    test('should handle multiple simultaneous imports', async ({ nextbase }) => {
       const timestamp = Date.now()
 
       const csv1 = `title\n"Concurrent Import A1 ${timestamp}"\n"Concurrent Import A2 ${timestamp}"`
       const csv2 = `title\n"Concurrent Import B1 ${timestamp}"\n"Concurrent Import B2 ${timestamp}"`
 
-      const import1 = await payload.create({
+      const import1 = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -9180,7 +9180,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      const import2 = await payload.create({
+      const import2 = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -9196,11 +9196,11 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
       const [finalImport1, finalImport2] = await Promise.all([
-        payload.findByID({ id: import1.id, collection: 'imports', overrideAccess: true }),
-        payload.findByID({ id: import2.id, collection: 'imports', overrideAccess: true }),
+        nextbase.findByID({ id: import1.id, collection: 'imports', overrideAccess: true }),
+        nextbase.findByID({ id: import2.id, collection: 'imports', overrideAccess: true }),
       ])
 
       expect(finalImport1.status).toBe('completed')
@@ -9208,7 +9208,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(finalImport1.summary?.imported).toBe(2)
       expect(finalImport2.summary?.imported).toBe(2)
 
-      const allDocs = await payload.find({
+      const allDocs = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -9221,7 +9221,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       expect(allDocs.totalDocs).toBe(4)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -9230,9 +9230,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
     })
 
-    test('should handle export during active import', async ({ payload }) => {
+    test('should handle export during active import', async ({ nextbase }) => {
       for (let i = 0; i < 5; i++) {
-        await payload.create({
+        await nextbase.create({
           collection: 'pages',
           data: { _status: 'published', title: `Concurrent Export Source ${i}` },
           overrideAccess: true,
@@ -9241,7 +9241,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       const csvData =
         'title\n"Concurrent Import During Export 1"\n"Concurrent Import During Export 2"'
-      const importDoc = await payload.create({
+      const importDoc = await nextbase.create({
         collection: 'imports',
         data: {
           collectionSlug: 'pages',
@@ -9257,7 +9257,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'exports',
         data: {
           collectionSlug: 'pages',
@@ -9270,11 +9270,11 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         user,
       })
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
       const [finalImport, finalExport] = await Promise.all([
-        payload.findByID({ id: importDoc.id, collection: 'imports', overrideAccess: true }),
-        payload.findByID({ id: exportDoc.id, collection: 'exports', overrideAccess: true }),
+        nextbase.findByID({ id: importDoc.id, collection: 'imports', overrideAccess: true }),
+        nextbase.findByID({ id: exportDoc.id, collection: 'exports', overrideAccess: true }),
       ])
 
       expect(finalImport.status).toBe('completed')
@@ -9287,7 +9287,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(exportedData).toHaveLength(5)
       }
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         overrideAccess: true,
         where: {
@@ -9303,10 +9303,10 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
   test.describe('max limit enforcement', () => {
     const createdPostIds: (number | string)[] = []
 
-    test.beforeEach(async ({ payload }) => {
+    test.beforeEach(async ({ nextbase }) => {
       // Create 10 test documents (more than the limit of 5)
       for (let i = 0; i < 10; i++) {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'posts-with-limits',
           data: { title: `Limit Test Post ${i}` },
           overrideAccess: true,
@@ -9315,12 +9315,12 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       }
     })
 
-    test.afterAll(async ({ payloadInstance }) => {
+    test.afterAll(async ({ nextbaseInstance }) => {
       // Clean up all test documents
       if (createdPostIds.length > 0) {
         for (const id of createdPostIds) {
           try {
-            await payloadInstance.delete({
+            await nextbaseInstance.delete({
               id,
               collection: 'posts-with-limits',
               overrideAccess: true,
@@ -9334,8 +9334,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test.describe('export max limit', () => {
-      test('should limit export to maxLimit when no user limit specified', async ({ payload }) => {
-        const exportDoc = await payload.create({
+      test('should limit export to maxLimit when no user limit specified', async ({ nextbase }) => {
+        const exportDoc = await nextbase.create({
           collection: 'posts-with-limits-export',
           data: {
             collectionSlug: 'posts-with-limits',
@@ -9354,9 +9354,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should clamp user limit to maxLimit when user limit exceeds maxLimit', async ({
-        payload,
+        nextbase,
       }) => {
-        const exportDoc = await payload.create({
+        const exportDoc = await nextbase.create({
           collection: 'posts-with-limits-export',
           data: {
             collectionSlug: 'posts-with-limits',
@@ -9375,8 +9375,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(data).toHaveLength(5)
       })
 
-      test('should use user limit when it is below maxLimit', async ({ payload }) => {
-        const exportDoc = await payload.create({
+      test('should use user limit when it is below maxLimit', async ({ nextbase }) => {
+        const exportDoc = await nextbase.create({
           collection: 'posts-with-limits-export',
           data: {
             collectionSlug: 'posts-with-limits',
@@ -9413,7 +9413,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should have preview match exactly what is exported', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const previewResponse = await restClient.POST(`/posts-with-limits-export/export-preview`, {
@@ -9434,7 +9434,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(preview.totalDocs).toBe(5)
         expect(preview.docs).toHaveLength(5)
 
-        const exportDoc = await payload.create({
+        const exportDoc = await nextbase.create({
           collection: 'posts-with-limits-export',
           data: {
             collectionSlug: 'posts-with-limits',
@@ -9498,14 +9498,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
     })
 
     test.describe('import max limit', () => {
-      test('should reject import when document count exceeds maxLimit', async ({ payload }) => {
+      test('should reject import when document count exceeds maxLimit', async ({ nextbase }) => {
         const csvContent = Array.from({ length: 10 }, (_, i) => `"Exceed Limit Import ${i}"`).join(
           '\n',
         )
         const csv = `title\n${csvContent}`
         const csvBuffer = Buffer.from(csv)
 
-        const importDoc = await payload.create({
+        const importDoc = await nextbase.create({
           collection: 'posts-with-limits-import',
           data: {
             collectionSlug: 'posts-with-limits',
@@ -9525,7 +9525,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.imported).toBe(0)
         expect(importDoc.summary?.issues).toBeGreaterThan(0)
 
-        const importedDocs = await payload.find({
+        const importedDocs = await nextbase.find({
           collection: 'posts-with-limits',
           overrideAccess: true,
           where: {
@@ -9536,14 +9536,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importedDocs.totalDocs).toBe(0)
       })
 
-      test('should allow import when document count equals maxLimit', async ({ payload }) => {
+      test('should allow import when document count equals maxLimit', async ({ nextbase }) => {
         const csvContent = Array.from({ length: 5 }, (_, i) => `"Exact Limit Import ${i}"`).join(
           '\n',
         )
         const csv = `title\n${csvContent}`
         const csvBuffer = Buffer.from(csv)
 
-        const importDoc = await payload.create({
+        const importDoc = await nextbase.create({
           collection: 'posts-with-limits-import',
           data: {
             collectionSlug: 'posts-with-limits',
@@ -9563,7 +9563,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.imported).toBe(5)
         expect(importDoc.summary?.issues).toBe(0)
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'posts-with-limits',
           overrideAccess: true,
           where: {
@@ -9572,14 +9572,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         })
       })
 
-      test('should allow import when document count is below maxLimit', async ({ payload }) => {
+      test('should allow import when document count is below maxLimit', async ({ nextbase }) => {
         const csvContent = Array.from({ length: 3 }, (_, i) => `"Below Limit Import ${i}"`).join(
           '\n',
         )
         const csv = `title\n${csvContent}`
         const csvBuffer = Buffer.from(csv)
 
-        const importDoc = await payload.create({
+        const importDoc = await nextbase.create({
           collection: 'posts-with-limits-import',
           data: {
             collectionSlug: 'posts-with-limits',
@@ -9599,7 +9599,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(importDoc.summary?.imported).toBe(3)
         expect(importDoc.summary?.issues).toBe(0)
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'posts-with-limits',
           overrideAccess: true,
           where: {
@@ -9636,7 +9636,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test('should have import preview accurately predict import outcome', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const exceedsLimitCsv = `title\n${Array.from({ length: 10 }, (_, i) => `"Predict Fail ${i}"`).join('\n')}`
@@ -9659,7 +9659,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(exceedsResult.maxLimit).toBe(5)
         expect(exceedsResult.totalDocs).toBe(10)
 
-        const failedImport = await payload.create({
+        const failedImport = await nextbase.create({
           collection: 'posts-with-limits-import',
           data: {
             collectionSlug: 'posts-with-limits',
@@ -9697,7 +9697,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(withinResult.maxLimit).toBe(5)
         expect(withinResult.totalDocs).toBe(5)
 
-        const successImport = await payload.create({
+        const successImport = await nextbase.create({
           collection: 'posts-with-limits-import',
           data: {
             collectionSlug: 'posts-with-limits',
@@ -9716,7 +9716,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         expect(successImport.status).toBe('completed')
         expect(successImport.summary?.imported).toBe(5)
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'posts-with-limits',
           overrideAccess: true,
           where: {
@@ -9729,9 +9729,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       const createdPostIds: (number | string)[] = []
       let userWithDynamicLimit: any
 
-      test.beforeAll(async ({ payloadInstance: payload }) => {
+      test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
         // Find the dev user and set their limit to 7
-        const devUserDocs = await payload.find({
+        const devUserDocs = await nextbase.find({
           collection: 'users',
           overrideAccess: true,
           where: { email: { equals: devUser.email } },
@@ -9739,7 +9739,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const devUserId = devUserDocs.docs[0]?.id
 
-        const updatedUserDoc = await payload.update({
+        const updatedUserDoc = await nextbase.update({
           id: devUserId,
           collection: 'users',
           data: { limit: 7 },
@@ -9751,7 +9751,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         // Create 10 test documents (more than both the dynamic export limit of 7 and static import limit of 5)
         for (let i = 0; i < 10; i++) {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: 'posts-with-limits',
             data: { title: `Dynamic Limit Post ${i}` },
             overrideAccess: true,
@@ -9761,9 +9761,9 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         }
       })
 
-      test.afterAll(async ({ payloadInstance }) => {
+      test.afterAll(async ({ nextbaseInstance }) => {
         // Reset the dev user's limit
-        const devUserDocs = await payloadInstance.find({
+        const devUserDocs = await nextbaseInstance.find({
           collection: 'users',
           overrideAccess: true,
           where: { email: { equals: devUser.email } },
@@ -9771,7 +9771,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
         const devUserId = devUserDocs.docs[0]?.id
 
-        await payloadInstance.update({
+        await nextbaseInstance.update({
           id: devUserId,
           collection: 'users',
           data: { limit: null },
@@ -9779,7 +9779,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         })
 
         // Restore the original user login state
-        const loginResult = await payloadInstance.login({
+        const loginResult = await nextbaseInstance.login({
           collection: 'users',
           data: {
             email: devUser.email,
@@ -9793,7 +9793,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         // Clean up test documents
         for (const id of createdPostIds) {
           try {
-            await payloadInstance.delete({
+            await nextbaseInstance.delete({
               id,
               collection: 'posts-with-limits',
               overrideAccess: true,
@@ -9806,8 +9806,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       })
 
       test.describe('export with dynamic user limit of 7', () => {
-        test('should export up to 7 documents when user limit is set to 7', async ({ payload }) => {
-          const exportDoc = await payload.create({
+        test('should export up to 7 documents when user limit is set to 7', async ({ nextbase }) => {
+          const exportDoc = await nextbase.create({
             collection: 'posts-with-limits-export',
             data: {
               collectionSlug: 'posts-with-limits',
@@ -9825,8 +9825,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           expect(data).toHaveLength(7)
         })
 
-        test('should clamp request limit to dynamic maxLimit of 7', async ({ payload }) => {
-          const exportDoc = await payload.create({
+        test('should clamp request limit to dynamic maxLimit of 7', async ({ nextbase }) => {
+          const exportDoc = await nextbase.create({
             collection: 'posts-with-limits-export',
             data: {
               collectionSlug: 'posts-with-limits',
@@ -9845,8 +9845,8 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           expect(data).toHaveLength(7)
         })
 
-        test('should allow export with limit below dynamic maxLimit of 7', async ({ payload }) => {
-          const exportDoc = await payload.create({
+        test('should allow export with limit below dynamic maxLimit of 7', async ({ nextbase }) => {
+          const exportDoc = await nextbase.create({
             collection: 'posts-with-limits-export',
             data: {
               collectionSlug: 'posts-with-limits',
@@ -9883,7 +9883,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         })
 
         test('should have preview match exactly what is exported with dynamic limit', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
           const previewResponse = await restClient.POST(
@@ -9905,7 +9905,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           expect(preview.maxLimit).toBe(7)
           expect(preview.exportTotalDocs).toBe(7)
 
-          const exportDoc = await payload.create({
+          const exportDoc = await nextbase.create({
             collection: 'posts-with-limits-export',
             data: {
               collectionSlug: 'posts-with-limits',
@@ -9972,7 +9972,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       test.describe('import limit remains static despite user limit change', () => {
         test('should reject import with 7 documents when static import limit is 5', async ({
-          payload,
+          nextbase,
         }) => {
           const csvContent = Array.from(
             { length: 7 },
@@ -9981,7 +9981,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           const csv = `title\n${csvContent}`
           const csvBuffer = Buffer.from(csv)
 
-          const importDoc = await payload.create({
+          const importDoc = await nextbase.create({
             collection: 'posts-with-limits-import',
             data: {
               collectionSlug: 'posts-with-limits',
@@ -10000,7 +10000,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           expect(importDoc.status).toBe('failed')
           expect(importDoc.summary?.imported).toBe(0)
 
-          await payload.delete({
+          await nextbase.delete({
             collection: 'posts-with-limits',
             overrideAccess: true,
             where: {
@@ -10010,7 +10010,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
         })
 
         test('should allow import within static limit of 5 even with user limit of 7', async ({
-          payload,
+          nextbase,
         }) => {
           const csvContent = Array.from(
             { length: 5 },
@@ -10019,7 +10019,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           const csv = `title\n${csvContent}`
           const csvBuffer = Buffer.from(csv)
 
-          const importDoc = await payload.create({
+          const importDoc = await nextbase.create({
             collection: 'posts-with-limits-import',
             data: {
               collectionSlug: 'posts-with-limits',
@@ -10038,7 +10038,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
           expect(importDoc.status).toBe('completed')
           expect(importDoc.summary?.imported).toBe(5)
 
-          await payload.delete({
+          await nextbase.delete({
             collection: 'posts-with-limits',
             overrideAccess: true,
             where: {
@@ -10090,10 +10090,10 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       await clearTestBucket()
     })
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdPostIDs) {
         try {
-          await payload.delete({
+          await nextbase.delete({
             id,
             collection: postsWithS3Slug,
             overrideAccess: true,
@@ -10106,11 +10106,11 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       await clearTestBucket()
     })
 
-    test('should import CSV file stored in S3', async ({ payload }) => {
+    test('should import CSV file stored in S3', async ({ nextbase }) => {
       const csvContent = `title\n"S3 Import Test 1"\n"S3 Import Test 2"\n"S3 Import Test 3"`
       const csvBuffer = Buffer.from(csvContent)
 
-      const importDoc = await payload.create({
+      const importDoc = await nextbase.create({
         collection: 'posts-with-s3-import' as CollectionSlug,
         data: {
           collectionSlug: postsWithS3Slug,
@@ -10130,7 +10130,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect((importDoc as any).summary?.imported).toBe(3)
       expect((importDoc as any).summary?.issues).toBe(0)
 
-      const posts = await payload.find({
+      const posts = await nextbase.find({
         collection: postsWithS3Slug,
         overrideAccess: true,
         where: {
@@ -10142,14 +10142,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       posts.docs.forEach((post) => createdPostIDs.push(post.id))
     })
 
-    test('should export to S3 and verify file is accessible', async ({ payload, restClient }) => {
+    test('should export to S3 and verify file is accessible', async ({ nextbase, restClient }) => {
       const testPosts = await Promise.all([
-        payload.create({
+        nextbase.create({
           collection: postsWithS3Slug as CollectionSlug,
           data: { title: 'S3 Export Test 1' },
           overrideAccess: true,
         }),
-        payload.create({
+        nextbase.create({
           collection: postsWithS3Slug as CollectionSlug,
           data: { title: 'S3 Export Test 2' },
           overrideAccess: true,
@@ -10158,7 +10158,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
 
       testPosts.forEach((post) => createdPostIDs.push(post.id))
 
-      const exportDoc = await payload.create({
+      const exportDoc = await nextbase.create({
         collection: 'posts-with-s3-export' as CollectionSlug,
         data: {
           collectionSlug: postsWithS3Slug,
@@ -10187,11 +10187,11 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect(exportedCSV).toContain('S3 Export Test 2')
     })
 
-    test('should handle import errors gracefully when file is in S3', async ({ payload }) => {
+    test('should handle import errors gracefully when file is in S3', async ({ nextbase }) => {
       const csvContent = `wrongfield\n"Some Value"`
       const csvBuffer = Buffer.from(csvContent)
 
-      const importDoc = await payload.create({
+      const importDoc = await nextbase.create({
         collection: 'posts-with-s3-import' as CollectionSlug,
         data: {
           collectionSlug: postsWithS3Slug,
@@ -10211,14 +10211,14 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect((importDoc as any).summary?.issues).toBeGreaterThan(0)
     })
 
-    test('should import JSON file stored in S3', async ({ payload }) => {
+    test('should import JSON file stored in S3', async ({ nextbase }) => {
       const jsonContent = JSON.stringify([
         { title: 'S3 JSON Import 1' },
         { title: 'S3 JSON Import 2' },
       ])
       const jsonBuffer = Buffer.from(jsonContent)
 
-      const importDoc = await payload.create({
+      const importDoc = await nextbase.create({
         collection: 'posts-with-s3-import' as CollectionSlug,
         data: {
           collectionSlug: postsWithS3Slug,
@@ -10237,7 +10237,7 @@ test.suite('@payloadcms/plugin-import-export', suiteOptions, () => {
       expect((importDoc as any).status).toBe('completed')
       expect((importDoc as any).summary?.imported).toBe(2)
 
-      const posts = await payload.find({
+      const posts = await nextbase.find({
         collection: postsWithS3Slug,
         overrideAccess: true,
         where: {

@@ -1,7 +1,7 @@
 'use client'
 
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
-import { useTranslation } from '@payloadcms/ui'
+import { useTranslation } from '@nextbasecms/ui'
 import { $createParagraphNode, $getRoot } from 'lexical'
 import React from 'react'
 

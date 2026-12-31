@@ -1,8 +1,8 @@
-import type { I18nClient } from '@payloadcms/translations'
-import type { ClientCollectionConfig, ClientField } from 'payload'
+import type { I18nClient } from '@nextbasecms/translations'
+import type { ClientCollectionConfig, ClientField } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { formatFilesize } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatFilesize } from 'nextbase/shared'
 
 import { isValidReactElement } from './isValidReactElement.js'
 

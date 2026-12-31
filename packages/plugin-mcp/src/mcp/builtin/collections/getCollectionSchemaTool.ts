@@ -4,8 +4,8 @@ import {
   getCollectionSchemaInputSchema,
   strictObject,
   z,
-} from 'payload'
-import { getLLMInstructions } from 'payload/internal'
+} from 'nextbase'
+import { getLLMInstructions } from 'nextbase/internal'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineCollectionTool } from '../../../defineTool.js'
@@ -73,8 +73,8 @@ export const getCollectionSchemaTool = defineCollectionTool({
     }
   }
 
-  const uploadConfig = req.payload.collections[slug]?.config.upload
-  const maxFileSize = req.payload.config.upload.limits?.fileSize
+  const uploadConfig = req.nextbase.collections[slug]?.config.upload
+  const maxFileSize = req.nextbase.config.upload.limits?.fileSize
   const upload = uploadConfig
     ? {
         enabled: true,

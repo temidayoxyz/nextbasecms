@@ -32,7 +32,7 @@ SOFTWARE.
   2. Remove default margins and padding
   3. Reset all borders.
 */
-@layer payload-default {
+@layer nextbase-default {
   *,
   ::after,
   ::before,

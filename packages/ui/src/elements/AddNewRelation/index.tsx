@@ -1,8 +1,8 @@
 'use client'
-import type { ClientCollectionConfig } from 'payload'
+import type { ClientCollectionConfig } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { hasAutosaveEnabled } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { hasAutosaveEnabled } from 'nextbase/shared'
 import React, { Fragment, useCallback, useEffect, useState } from 'react'
 
 import type { DocumentDrawerContextType } from '../DocumentDrawer/Provider.js'

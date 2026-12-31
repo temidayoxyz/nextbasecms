@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { sql } from 'drizzle-orm'
 import toSnakeCase from 'to-snake-case'
@@ -10,19 +10,19 @@ export async function migrateMainCollectionStatus({
   collectionSlug,
   db,
   locales,
-  payload,
+  nextbase,
   versionsTable,
 }: {
   collectionSlug: string
   db: any
   locales: string[]
-  payload: Payload
+  nextbase: Nextbase
   versionsTable: string
 }): Promise<void> {
   const mainTable = toSnakeCase(collectionSlug)
   const mainLocalesTable = `${mainTable}_locales`
 
-  payload.logger.info({ msg: `Migrating main collection locales for: ${mainLocalesTable}` })
+  nextbase.logger.info({ msg: `Migrating main collection locales for: ${mainLocalesTable}` })
 
   const documents: any[] = await db.all(sql`SELECT DISTINCT id FROM ${sql.identifier(mainTable)}`)
 
@@ -41,5 +41,5 @@ export async function migrateMainCollectionStatus({
     }
   }
 
-  payload.logger.info({ msg: `Migrated ${documents.length} collection documents` })
+  nextbase.logger.info({ msg: `Migrated ${documents.length} collection documents` })
 }

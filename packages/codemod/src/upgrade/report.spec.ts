@@ -7,23 +7,23 @@ describe('renderReport', () => {
     const out = renderReport({
       floorsWritten: ['typescript', '@types/node', 'engines.node'],
       nextTarget: '16.9.3',
-      overridesRemoved: ['pnpm.overrides.payload'],
-      runbookPath: '/x/dist/runbook/payload-v4-upgrade.md',
+      overridesRemoved: ['pnpm.overrides.nextbase'],
+      runbookPath: '/x/dist/runbook/nextbase-v4-upgrade.md',
       transforms: [
         { filesChanged: ['a.ts'], name: 'migrate-versions-default', notes: ['review X'] },
       ],
       versions: [
-        { name: 'payload', ok: true, resolved: '4.0.0-canary.20', wrote: '4.0.0-canary.20' },
+        { name: 'nextbase', ok: true, resolved: '4.0.0-canary.20', wrote: '4.0.0-canary.20' },
       ],
     })
 
-    expect(out).toContain('payload')
+    expect(out).toContain('nextbase')
     expect(out).toContain('4.0.0-canary.20')
-    expect(out).toContain('pnpm.overrides.payload')
+    expect(out).toContain('pnpm.overrides.nextbase')
     expect(out).toContain('migrate-versions-default')
     expect(out).toContain('review X')
     expect(out).toContain('16.9.3')
-    expect(out).toContain('payload-v4-upgrade.md')
+    expect(out).toContain('nextbase-v4-upgrade.md')
     expect(out).toContain('Floors written')
     expect(out).toContain('typescript')
   })
@@ -35,7 +35,7 @@ describe('renderReport', () => {
       overridesRemoved: [],
       runbookPath: '/x/runbook.md',
       transforms: [],
-      versions: [{ name: 'payload', ok: false, resolved: '3.40.0', wrote: '4.0.0-canary.20' }],
+      versions: [{ name: 'nextbase', ok: false, resolved: '3.40.0', wrote: '4.0.0-canary.20' }],
     })
 
     expect(out).toContain('MISMATCH')

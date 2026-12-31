@@ -1,9 +1,9 @@
 'use client'
 
-import type { ClientTab } from 'payload'
+import type { ClientTab } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { tabHasName } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { tabHasName } from 'nextbase/shared'
 import React, { useState } from 'react'
 
 import { ErrorPill } from '../../../elements/ErrorPill/index.js'

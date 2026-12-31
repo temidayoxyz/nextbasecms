@@ -1,9 +1,9 @@
 import type { DrizzleSnapshotJSON } from 'drizzle-kit/api'
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
 import { sql } from 'drizzle-orm'
 import fs from 'fs'
-import { buildVersionCollectionFields, buildVersionGlobalFields } from 'payload'
+import { buildVersionCollectionFields, buildVersionGlobalFields } from 'nextbase'
 import toSnakeCase from 'to-snake-case'
 
 import type { BasePostgresAdapter } from '../../types.js'
@@ -16,16 +16,16 @@ import { traverseFields } from './traverseFields.js'
 
 type Args = {
   debug?: boolean
-  payload: Payload
-  req?: Partial<PayloadRequest>
+  nextbase: Nextbase
+  req?: Partial<NextbaseRequest>
 }
 
 const runStatementGroup = async ({ adapter, db, debug, statements }) => {
   const addColumnsStatement = statements.join('\n')
 
   if (debug) {
-    adapter.payload.logger.info(debug)
-    adapter.payload.logger.info(addColumnsStatement)
+    adapter.nextbase.logger.info(debug)
+    adapter.nextbase.logger.info(addColumnsStatement)
   }
 
   await db.execute(sql.raw(addColumnsStatement))
@@ -42,12 +42,12 @@ const runStatementGroup = async ({ adapter, db, debug, statements }) => {
  *    DROP CONSTRAINTs
  *    DROP COLUMNs
  * @param debug
- * @param payload
+ * @param nextbase
  * @param req
  */
-export const migratePostgresV2toV3 = async ({ debug, payload, req }: Args) => {
-  const adapter = payload.db as unknown as BasePostgresAdapter
-  const dir = payload.db.migrationDir
+export const migratePostgresV2toV3 = async ({ debug, nextbase, req }: Args) => {
+  const adapter = nextbase.db as unknown as BasePostgresAdapter
+  const dir = nextbase.db.migrationDir
 
   // get the drizzle migrateUpSQL from drizzle using the last schema
   const { generateDrizzleJson, generateMigration, upSnapshot } = await adapter.requireDrizzleKit()
@@ -77,7 +77,7 @@ export const migratePostgresV2toV3 = async ({ debug, payload, req }: Args) => {
   const generatedSQL = await generateMigration(drizzleJsonBefore, drizzleJsonAfter)
 
   if (!generatedSQL.length) {
-    payload.logger.info(`No schema changes needed.`)
+    nextbase.logger.info(`No schema changes needed.`)
     return
   }
 
@@ -135,8 +135,8 @@ export const migratePostgresV2toV3 = async ({ debug, payload, req }: Args) => {
     statements: sqlUpStatements.createIndex,
   })
 
-  for (const collection of payload.config.collections) {
-    if (collection.slug === 'payload-locked-documents') {
+  for (const collection of nextbase.config.collections) {
+    if (collection.slug === 'nextbase-locked-documents') {
       continue
     }
     const tableName = adapter.tableNameMap.get(toSnakeCase(collection.slug))
@@ -154,7 +154,7 @@ export const migratePostgresV2toV3 = async ({ debug, payload, req }: Args) => {
       parentTableName: tableName,
       path: '',
       pathsToQuery,
-      payload,
+      nextbase,
       rootTableName: tableName,
     })
 
@@ -166,7 +166,7 @@ export const migratePostgresV2toV3 = async ({ debug, payload, req }: Args) => {
       fields: collection.flattenedFields,
       isVersions: false,
       pathsToQuery,
-      payload,
+      nextbase,
       req,
       tableName,
     })
@@ -175,7 +175,7 @@ export const migratePostgresV2toV3 = async ({ debug, payload, req }: Args) => {
       const versionsTableName = adapter.tableNameMap.get(
         `_${toSnakeCase(collection.slug)}${adapter.versionsSuffix}`,
       )
-      const versionFields = buildVersionCollectionFields(payload.config, collection, true)
+      const versionFields = buildVersionCollectionFields(nextbase.config, collection, true)
       const versionPathsToQuery: PathsToQuery = new Set()
 
       traverseFields({
@@ -190,7 +190,7 @@ export const migratePostgresV2toV3 = async ({ debug, payload, req }: Args) => {
         parentTableName: versionsTableName,
         path: '',
         pathsToQuery: versionPathsToQuery,
-        payload,
+        nextbase,
         rootTableName: versionsTableName,
       })
 
@@ -202,14 +202,14 @@ export const migratePostgresV2toV3 = async ({ debug, payload, req }: Args) => {
         fields: versionFields,
         isVersions: true,
         pathsToQuery: versionPathsToQuery,
-        payload,
+        nextbase,
         req,
         tableName: versionsTableName,
       })
     }
   }
 
-  for (const global of payload.config.globals) {
+  for (const global of nextbase.config.globals) {
     const tableName = adapter.tableNameMap.get(toSnakeCase(global.slug))
 
     const pathsToQuery: PathsToQuery = new Set()
@@ -226,7 +226,7 @@ export const migratePostgresV2toV3 = async ({ debug, payload, req }: Args) => {
       parentTableName: tableName,
       path: '',
       pathsToQuery,
-      payload,
+      nextbase,
       rootTableName: tableName,
     })
 
@@ -238,7 +238,7 @@ export const migratePostgresV2toV3 = async ({ debug, payload, req }: Args) => {
       globalSlug: global.slug,
       isVersions: false,
       pathsToQuery,
-      payload,
+      nextbase,
       req,
       tableName,
     })
@@ -248,7 +248,7 @@ export const migratePostgresV2toV3 = async ({ debug, payload, req }: Args) => {
         `_${toSnakeCase(global.slug)}${adapter.versionsSuffix}`,
       )
 
-      const versionFields = buildVersionGlobalFields(payload.config, global, true)
+      const versionFields = buildVersionGlobalFields(nextbase.config, global, true)
 
       const versionPathsToQuery: PathsToQuery = new Set()
 
@@ -264,7 +264,7 @@ export const migratePostgresV2toV3 = async ({ debug, payload, req }: Args) => {
         parentTableName: versionsTableName,
         path: '',
         pathsToQuery: versionPathsToQuery,
-        payload,
+        nextbase,
         rootTableName: versionsTableName,
       })
 
@@ -276,7 +276,7 @@ export const migratePostgresV2toV3 = async ({ debug, payload, req }: Args) => {
         globalSlug: global.slug,
         isVersions: true,
         pathsToQuery: versionPathsToQuery,
-        payload,
+        nextbase,
         req,
         tableName: versionsTableName,
       })

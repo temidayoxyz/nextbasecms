@@ -1,11 +1,11 @@
-import type { Block } from 'payload'
+import type { Block } from 'nextbase'
 
 import {
   FixedToolbarFeature,
   HeadingFeature,
   InlineToolbarFeature,
   lexicalEditor,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
 import { linkGroup } from '../../fields/linkGroup'
 

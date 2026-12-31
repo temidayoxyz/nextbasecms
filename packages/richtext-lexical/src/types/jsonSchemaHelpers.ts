@@ -17,7 +17,7 @@ export const directionSchema: JSONSchema4 = {
 /**
  * `version` property shared by every Lexical node. Lexical deprecated it and ignores it when it
  * loads a document. It stays optional so existing documents remain valid input, and `deprecated`
- * hides it from the schema shown to agents (see `sanitizeEntitySchema` in `payload`).
+ * hides it from the schema shown to agents (see `sanitizeEntitySchema` in `nextbase`).
  */
 export const versionSchema: JSONSchema4 = {
   type: 'integer',

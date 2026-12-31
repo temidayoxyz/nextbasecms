@@ -1,15 +1,15 @@
 'use client'
-import type { ClientTranslationKeys, I18nClient } from '@payloadcms/translations'
-import type { ClientField, SanitizedFieldPermissions, SanitizedFieldsPermissions } from 'payload'
+import type { ClientTranslationKeys, I18nClient } from '@nextbasecms/translations'
+import type { ClientField, SanitizedFieldPermissions, SanitizedFieldsPermissions } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   fieldAffectsData,
   fieldIsHiddenOrDisabled,
   fieldIsID,
   tabHasName,
   toWords,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 import type { ReducedField } from '../elements/WhereBuilder/types.js'
 

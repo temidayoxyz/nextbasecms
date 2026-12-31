@@ -1,12 +1,12 @@
-import type { PayloadHandler, UploadInstructionsAccess } from 'payload'
+import type { NextbaseHandler, UploadInstructionsAccess } from 'nextbase'
 
-import { resolveSignedURLKey } from '@payloadcms/plugin-cloud-storage/utilities'
-import { APIError, Forbidden } from 'payload'
+import { resolveSignedURLKey } from '@nextbasecms/plugin-cloud-storage/utilities'
+import { APIError, Forbidden } from 'nextbase'
 import {
   assertClientUploadAccess,
   assertClientUploadAllowed,
   verifyClientUploadReceipt,
-} from 'payload/internal'
+} from 'nextbase/internal'
 
 import type { R2StorageOptions } from './index.js'
 import type { R2Bucket, R2StorageMultipartUploadHandlerParams, R2UploadedPart } from './types.js'
@@ -22,7 +22,7 @@ type Args = {
 
 // Adapted from https://developers.cloudflare.com/r2/api/workers/workers-multipart-usage/
 export const getHandleMultiPartUpload =
-  ({ access, bucket, collections, useCompositePrefixes = false }: Args): PayloadHandler =>
+  ({ access, bucket, collections, useCompositePrefixes = false }: Args): NextbaseHandler =>
   async (req) => {
     const signedSegmentToken = req.searchParams.get(SEGMENT_TOKEN_PARAM)
 
@@ -47,7 +47,7 @@ export const getHandleMultiPartUpload =
     }
 
     assertClientUploadAllowed({
-      collection: req.payload.collections[collectionSlug]?.config,
+      collection: req.nextbase.collections[collectionSlug]?.config,
       filename: params.fileName,
       mimeType: filetype,
     })

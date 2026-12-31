@@ -39,7 +39,7 @@ export function catchConsoleErrors(page: Page, options?: { ignoreCORS?: boolean 
       !msg.text().includes('Hydration failed because the server rendered HTML') &&
       !isReactHydrationError(msg.text()) &&
       !msg.text().includes('the server responded with a status of') &&
-      !msg.text().includes('Failed to fetch RSC payload for') &&
+      !msg.text().includes('Failed to fetch RSC nextbase for') &&
       !msg.text().includes('Error loading language') &&
       !msg.text().includes('Error: NEXT_NOT_FOUND') &&
       !msg.text().includes('Error: NEXT_REDIRECT') &&
@@ -74,7 +74,7 @@ export function catchConsoleErrors(page: Page, options?: { ignoreCORS?: boolean 
       // Conditionally ignore network-related errors
       !msg.text().includes('Failed to load resource: net::ERR_FAILED')
     ) {
-      // "Failed to fetch RSC payload for" happens seemingly randomly. There are lots of issues in the next.js repository for this. Causes e2e tests to fail and flake. Will ignore for now
+      // "Failed to fetch RSC nextbase for" happens seemingly randomly. There are lots of issues in the next.js repository for this. Causes e2e tests to fail and flake. Will ignore for now
       // the the server responded with a status of error happens frequently. Will ignore it for now.
       // Most importantly, this should catch react errors.
       const { column, line, url } = msg.location() || {}

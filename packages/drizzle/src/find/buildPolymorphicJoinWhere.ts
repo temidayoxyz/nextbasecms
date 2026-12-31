@@ -1,7 +1,7 @@
 import type { Column, SQL } from 'drizzle-orm'
 
 import { and, getTableName, isNotNull, isNull, or, sql } from 'drizzle-orm'
-import { type FlattenedField, type Operator, QueryError, type Where } from 'payload'
+import { type FlattenedField, type Operator, QueryError, type Where } from 'nextbase'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleResolvedOperator } from '../queries/operatorMap.js'
@@ -48,7 +48,7 @@ type ResolvedWherePath =
 
 /**
  * A `relationTo` constraint compares the current collection slug with a constant, so it can be
- * resolved here instead of binding both sides. Payload ORs one branch per target collection into
+ * resolved here instead of binding both sides. Nextbase ORs one branch per target collection into
  * the join where, so binding them would repeat every collection's conditions in every branch.
  * Returns `undefined` when the operator has to stay in SQL.
  */
@@ -168,24 +168,24 @@ export const buildPolymorphicJoinWhere = ({
       wherePlan,
     })
 
-    for (let payloadOperator of Object.keys(where[key])) {
-      const originalOperator = payloadOperator as Operator
-      let value = where[key][payloadOperator]
+    for (let nextbaseOperator of Object.keys(where[key])) {
+      const originalOperator = nextbaseOperator as Operator
+      let value = where[key][nextbaseOperator]
 
       if (resolvedPath.type === 'invalid') {
-        throw new QueryError([{ path: `${key}.${payloadOperator}` }])
+        throw new QueryError([{ path: `${key}.${nextbaseOperator}` }])
       }
 
       if (resolvedPath.type === 'hasManySelect') {
-        if (!supportedJSONQueryOperators.has(payloadOperator)) {
-          throw new QueryError([{ path: `${key}.${payloadOperator}` }])
+        if (!supportedJSONQueryOperators.has(nextbaseOperator)) {
+          throw new QueryError([{ path: `${key}.${nextbaseOperator}` }])
         }
 
         const sanitizedQueryValue = sanitizeQueryValue({
           adapter,
           field: resolvedPath.fieldContext,
           isUUID: false,
-          operator: payloadOperator,
+          operator: nextbaseOperator,
           relationOrPath: key,
           val: value,
         })
@@ -200,13 +200,13 @@ export const buildPolymorphicJoinWhere = ({
 
         value = sanitizedQueryValue.value
 
-        if (payloadOperator === 'in' && Array.isArray(value) && value.length === 0) {
+        if (nextbaseOperator === 'in' && Array.isArray(value) && value.length === 0) {
           constraints.push(sql.raw('false'))
           continue
         }
 
         const jsonQueryOperator =
-          payloadOperator === 'exists' ? 'exists' : sanitizedQueryValue.operator
+          nextbaseOperator === 'exists' ? 'exists' : sanitizedQueryValue.operator
 
         constraints.push(
           sql.raw(
@@ -221,9 +221,9 @@ export const buildPolymorphicJoinWhere = ({
         continue
       }
 
-      if (payloadOperator === '$raw') {
+      if (nextbaseOperator === '$raw') {
         if (typeof value !== 'string') {
-          throw new QueryError([{ path: `${key}.${payloadOperator}` }])
+          throw new QueryError([{ path: `${key}.${nextbaseOperator}` }])
         }
 
         constraints.push(sql.raw(value))
@@ -233,20 +233,20 @@ export const buildPolymorphicJoinWhere = ({
       const { column, fieldContext, queryValueContext } = resolvedPath
 
       if (
-        payloadOperator === 'like' &&
+        nextbaseOperator === 'like' &&
         (queryValueContext.field.type === 'number' ||
           queryValueContext.field.type === 'relationship' ||
           queryValueContext.field.type === 'upload' ||
           queryValueContext.isUUID)
       ) {
-        payloadOperator = 'equals'
+        nextbaseOperator = 'equals'
       }
 
       const sanitizedQueryValue = sanitizeQueryValue({
         adapter,
         field: queryValueContext.field,
         isUUID: queryValueContext.isUUID,
-        operator: payloadOperator,
+        operator: nextbaseOperator,
         relationOrPath: key,
         val: value,
       })
@@ -259,10 +259,10 @@ export const buildPolymorphicJoinWhere = ({
         throw new QueryError([{ path: `${key}.${originalOperator}` }])
       }
 
-      payloadOperator = sanitizedQueryValue.operator
+      nextbaseOperator = sanitizedQueryValue.operator
       value = sanitizedQueryValue.value
 
-      if (!(payloadOperator in adapter.operators)) {
+      if (!(nextbaseOperator in adapter.operators)) {
         throw new QueryError([{ path: `${key}.${originalOperator}` }])
       }
 
@@ -275,7 +275,7 @@ export const buildPolymorphicJoinWhere = ({
         }
       }
 
-      const resolvedOperator = payloadOperator as DrizzleResolvedOperator
+      const resolvedOperator = nextbaseOperator as DrizzleResolvedOperator
       const operator = adapter.operators[resolvedOperator]
       const buildColumnConstraint = (constraintValue: unknown) => {
         if (!fieldContext) {
@@ -323,7 +323,7 @@ export const buildPolymorphicJoinWhere = ({
         continue
       }
 
-      if (payloadOperator === 'like' && typeof value === 'string') {
+      if (nextbaseOperator === 'like' && typeof value === 'string') {
         const wordConstraints = value.split(' ').map((word) => buildColumnConstraint(`%${word}%`))
         const wordCondition = and(...wordConstraints)
 

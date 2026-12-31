@@ -1,7 +1,7 @@
-import type { Field } from 'payload'
-import { Button } from '@payloadcms/ui'
+import type { Field } from 'nextbase'
+import { Button } from '@nextbasecms/ui'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
 export const Thing = (props: { field: Field }) => Button
 export const url = formatAdminURL

@@ -1,14 +1,14 @@
-import { buildDefaultEditorState, buildEditorState } from '@payloadcms/richtext-lexical'
+import { buildDefaultEditorState, buildEditorState } from '@nextbasecms/richtext-lexical'
 import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
-import type { Config } from '../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { Config } from '../../nextbase-types.js'
 import type { LexicalViewsFrontendNodes } from './index.js'
 
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
 import { lexicalViewsFrontendSlug, lexicalViewsSlug } from '../../slugs.js'
@@ -17,7 +17,7 @@ const filename = fileURLToPath(import.meta.url)
 const currentFolder = path.dirname(filename)
 const dirname = path.resolve(currentFolder, '../../')
 
-let _payload: PayloadTestSDK<Config>
+let _nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 
 const { beforeAll, beforeEach, describe } = test
@@ -31,7 +31,7 @@ const { beforeAll, beforeEach, describe } = test
 describe('Lexical Views', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload: _payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase: _nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     const page = await browser.newPage()
     await ensureCompilationIsDone({ page, serverURL })
@@ -107,7 +107,7 @@ describe('Lexical Views', () => {
     }) => {
       const url = new AdminUrlUtil(serverURL, lexicalViewsFrontendSlug)
 
-      const doc = await _payload.create({
+      const doc = await _nextbase.create({
         collection: lexicalViewsFrontendSlug,
         data: {
           customFrontendViews: buildEditorState<LexicalViewsFrontendNodes>({
@@ -164,7 +164,7 @@ describe('Lexical Views', () => {
           editor.locator('.LexicalEditorTheme__block .rich-text-lexical'),
         ).toHaveAttribute('data-lexical-view', 'frontend')
       } finally {
-        await _payload.delete({
+        await _nextbase.delete({
           id: doc.id,
           collection: lexicalViewsFrontendSlug,
           overrideAccess: true,
@@ -177,7 +177,7 @@ describe('Lexical Views', () => {
     }) => {
       const url = new AdminUrlUtil(serverURL, lexicalViewsFrontendSlug)
 
-      const doc = await _payload.create({
+      const doc = await _nextbase.create({
         collection: lexicalViewsFrontendSlug,
         data: {
           customFrontendViews: buildEditorState<LexicalViewsFrontendNodes>({
@@ -241,7 +241,7 @@ describe('Lexical Views', () => {
         await expect(toggleBlockButtonAfterSave).toHaveCount(0)
         await expect(blockDecorator.locator('.custom-banner-block-component')).toBeVisible()
       } finally {
-        await _payload.delete({
+        await _nextbase.delete({
           id: doc.id,
           collection: lexicalViewsFrontendSlug,
           overrideAccess: true,
@@ -252,7 +252,7 @@ describe('Lexical Views', () => {
     test('should update custom Block component formData after drawer save', async ({ page }) => {
       const url = new AdminUrlUtil(serverURL, lexicalViewsFrontendSlug)
 
-      const doc = await _payload.create({
+      const doc = await _nextbase.create({
         collection: lexicalViewsFrontendSlug,
         data: {
           customFrontendViews: buildEditorState<LexicalViewsFrontendNodes>({
@@ -317,7 +317,7 @@ describe('Lexical Views', () => {
         // so it still shows "normal" after saving "important" from the drawer.
         await expect(bannerBlock).toHaveAttribute('data-banner-type', 'important')
       } finally {
-        await _payload.delete({
+        await _nextbase.delete({
           id: doc.id,
           collection: lexicalViewsFrontendSlug,
           overrideAccess: true,

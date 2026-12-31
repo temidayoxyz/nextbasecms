@@ -1,6 +1,6 @@
-import type { Permissions } from 'payload/auth'
+import type { Permissions } from 'nextbase/auth'
 
-import type { User } from '../../../../payload-types'
+import type { User } from '../../../../nextbase-types'
 
 export type ResetPassword = (args: {
   password: string

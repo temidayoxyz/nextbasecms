@@ -1,7 +1,7 @@
 'use client'
 
-import { CopyToClipboard, FieldLabel, Link, useConfig, useField } from '@payloadcms/ui'
-import { formatAdminURL } from 'payload/shared'
+import { CopyToClipboard, FieldLabel, Link, useConfig, useField } from '@nextbasecms/ui'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import './index.css'

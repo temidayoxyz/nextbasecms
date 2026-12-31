@@ -1,5 +1,5 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test"] }] -- Tests use the shared fixture wrapper. */
-import type { AuthenticatedUser, Payload, Where } from 'payload'
+import type { AuthenticatedUser, Nextbase, Where } from 'nextbase'
 
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -27,9 +27,9 @@ let user: AuthenticatedUser
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts' }, () => {
-  test.beforeEach(async ({ payload }) => {
-    const loginResult = await payload.login({
+test.suite('@nextbasecms/plugin-import-export — hooks', { config: './config.ts' }, () => {
+  test.beforeEach(async ({ nextbase }) => {
+    const loginResult = await nextbase.login({
       collection: 'users',
       data: { email: devUser.email, password: devUser.password },
       overrideAccess: true,
@@ -48,15 +48,15 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
 
   test.describe('export hooks', () => {
     test('should call export.hooks.before with correct args and apply its return value to CSV output', async ({
-      payload,
+      nextbase,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithHooksSlug,
         data: { count: 1, secret: 'top-secret', title: 'Hook Test' },
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-hooks-export',
         data: {
           collectionSlug: postsWithHooksSlug,
@@ -67,7 +67,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         user,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-hooks-export',
         overrideAccess: true,
@@ -94,14 +94,14 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       expect(rows[0]!.title).toBe('Hook Test')
     })
 
-    test('should call export.hooks.after with correct args after write', async ({ payload }) => {
-      const post = await payload.create({
+    test('should call export.hooks.after with correct args after write', async ({ nextbase }) => {
+      const post = await nextbase.create({
         collection: postsWithHooksSlug,
         data: { count: 2, secret: 'hidden', title: 'After Hook Test' },
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts-with-hooks-export',
         data: {
           collectionSlug: postsWithHooksSlug,
@@ -124,15 +124,15 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
     })
 
     test('should call export.hooks.before for JSON exports with nested docs', async ({
-      payload,
+      nextbase,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithHooksSlug,
         data: { count: 3, secret: 'json-secret', title: 'JSON Hook Test' },
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-hooks-export',
         data: {
           collectionSlug: postsWithHooksSlug,
@@ -143,7 +143,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         user,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-hooks-export',
         overrideAccess: true,
@@ -161,11 +161,11 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
     })
 
     test('should call export.hooks.before once per batch when multiple batches occur', async ({
-      payload,
+      nextbase,
     }) => {
       await Promise.all(
         Array.from({ length: 5 }, (_, i) =>
-          payload.create({
+          nextbase.create({
             collection: postsWithHooksSlug,
             data: { count: i, title: `Batch Post ${i}` },
             overrideAccess: true,
@@ -174,7 +174,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       )
 
       // posts-with-hooks is configured with batchSize: 2 — 5 docs → 3 batches
-      await payload.create({
+      await nextbase.create({
         collection: 'posts-with-hooks-export',
         data: {
           collectionSlug: postsWithHooksSlug,
@@ -193,10 +193,10 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
     })
 
     test('should call export.hooks.before via streaming download', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithHooksSlug,
         data: { count: 4, secret: 'streamed-secret', title: 'Download Hook Test' },
         overrideAccess: true,
@@ -227,7 +227,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
 
   test.describe('import hooks', () => {
     test('should call import.hooks.before with correct args and apply its return value to DB write', async ({
-      payload,
+      nextbase,
     }) => {
       const csvContent = `title,secret,count\n"Original Title","secret-val","10"`
       const file = {
@@ -237,7 +237,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         size: Buffer.from(csvContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-hooks-import',
         data: { collectionSlug: postsWithHooksSlug, importMode: 'create' },
         file,
@@ -245,7 +245,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         user,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-hooks-import',
         overrideAccess: true,
@@ -266,7 +266,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       expect(beforeArgs.originalData[0]!.title).toBe('Original Title')
 
       // before hook appends '_imported' to title — verify it landed in DB
-      const importedDocs = await payload.find({
+      const importedDocs = await nextbase.find({
         collection: postsWithHooksSlug,
         overrideAccess: true,
         where: { title: { equals: 'Original Title_imported' } },
@@ -274,7 +274,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       expect(importedDocs.docs).toHaveLength(1)
     })
 
-    test('should call import.hooks.after with per-batch ImportResult', async ({ payload }) => {
+    test('should call import.hooks.after with per-batch ImportResult', async ({ nextbase }) => {
       const csvContent = `title,count\n"After Hook Post","99"`
       const file = {
         name: 'hooks-after-test.csv',
@@ -283,7 +283,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         size: Buffer.from(csvContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-hooks-import',
         data: { collectionSlug: postsWithHooksSlug, importMode: 'create' },
         file,
@@ -291,7 +291,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         user,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-hooks-import',
         overrideAccess: true,
@@ -309,7 +309,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
     })
 
     test('should pass originalData (raw pre-transform rows) to import.hooks.after', async ({
-      payload,
+      nextbase,
     }) => {
       const csvContent = `title,count\n"OriginalData Post","42"`
       const file = {
@@ -319,7 +319,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         size: Buffer.from(csvContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-hooks-import',
         data: { collectionSlug: postsWithHooksSlug, importMode: 'create' },
         file,
@@ -327,7 +327,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         user,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-hooks-import',
         overrideAccess: true,
@@ -342,7 +342,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       expect(afterArgs.originalData[0]).toMatchObject({ count: 42, title: 'OriginalData Post' })
     })
 
-    test('should call import.hooks.before for JSON imports', async ({ payload }) => {
+    test('should call import.hooks.before for JSON imports', async ({ nextbase }) => {
       const jsonContent = JSON.stringify([{ count: 5, title: 'JSON Import Hook' }])
       const file = {
         name: 'hooks-json-test.json',
@@ -351,7 +351,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         size: Buffer.from(jsonContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-hooks-import',
         data: { collectionSlug: postsWithHooksSlug, importMode: 'create' },
         file,
@@ -359,7 +359,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         user,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-hooks-import',
         overrideAccess: true,
@@ -369,7 +369,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       expect(hookCalls.importBefore).toHaveLength(1)
       expect(hookCalls.importBefore[0]!.format).toBe('json')
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithHooksSlug,
         overrideAccess: true,
         where: { title: { equals: 'JSON Import Hook_imported' } },
@@ -378,7 +378,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
     })
 
     test('should pass originalData as raw parsed JSON (before field hooks) to import hooks', async ({
-      payload,
+      nextbase,
     }) => {
       // The posts-with-hooks collection has an `email` field with a beforeImport field hook
       // that lowercases the value. This test verifies that originalData in both the before
@@ -395,7 +395,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         size: Buffer.from(jsonContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-hooks-import',
         data: { collectionSlug: postsWithHooksSlug, importMode: 'create' },
         file,
@@ -403,7 +403,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         user,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-hooks-import',
         overrideAccess: true,
@@ -426,7 +426,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       expect(afterOriginalData.email).toBe('TEST@EXAMPLE.COM')
     })
 
-    test('should call import.hooks.before once per batch', async ({ payload }) => {
+    test('should call import.hooks.before once per batch', async ({ nextbase }) => {
       const rows = Array.from({ length: 4 }, (_, i) => `"Batch Import ${i}","${i}"`).join('\n')
       const csvContent = `title,count\n${rows}`
       const file = {
@@ -437,7 +437,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       }
 
       // posts-with-hooks is configured with batchSize: 2 — 4 rows → 2 batches
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-hooks-import',
         data: {
           collectionSlug: postsWithHooksSlug,
@@ -448,7 +448,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         user,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-hooks-import',
         overrideAccess: true,
@@ -464,15 +464,15 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
 
   test.describe('column mapping — export', () => {
     test('should rename CSV columns via collection-level export.hooks.before', async ({
-      payload,
+      nextbase,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithColumnMapSlug,
         data: { count: 42, excerpt: 'Original excerpt', title: 'Rename Me' },
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-column-map-export',
         data: {
           collectionSlug: postsWithColumnMapSlug,
@@ -483,7 +483,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         user,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-column-map-export',
         overrideAccess: true,
@@ -502,15 +502,15 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
     })
 
     test('should rename a single CSV column via field-level beforeExport mutation', async ({
-      payload,
+      nextbase,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithColumnMapSlug,
         data: { count: 1, excerpt: 'x', sharedName: 'shared value', title: 'Field Rename' },
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-column-map-export',
         data: {
           collectionSlug: postsWithColumnMapSlug,
@@ -521,7 +521,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         user,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-column-map-export',
         overrideAccess: true,
@@ -535,10 +535,10 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
     })
 
     test('should reflect collection-level export.hooks.before in CSV export preview', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithColumnMapSlug,
         data: { count: 11, excerpt: 'preview excerpt', title: 'Preview Rename' },
         overrideAccess: true,
@@ -575,10 +575,10 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
     })
 
     test('should reflect collection-level export.hooks.before in JSON export preview', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithColumnMapSlug,
         data: { count: 22, excerpt: 'json preview', title: 'JSON Preview Rename' },
         overrideAccess: true,
@@ -606,15 +606,15 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
     })
 
     test('should rename JSON keys via collection-level export.hooks.before', async ({
-      payload,
+      nextbase,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithColumnMapSlug,
         data: { count: 7, excerpt: 'json excerpt', title: 'JSON Rename' },
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-column-map-export',
         data: {
           collectionSlug: postsWithColumnMapSlug,
@@ -625,7 +625,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         user,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-column-map-export',
         overrideAccess: true,
@@ -644,7 +644,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
 
   test.describe('column mapping — import', () => {
     test('should import a CSV with foreign column names via collection-level import.hooks.before', async ({
-      payload,
+      nextbase,
     }) => {
       const csv =
         '"Post Title","Summary","View Count","Ignored Column"\n' +
@@ -657,7 +657,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         size: Buffer.from(csv).length,
       }
 
-      const importDoc = await payload.create({
+      const importDoc = await nextbase.create({
         collection: 'posts-with-column-map-import',
         data: {
           collectionSlug: postsWithColumnMapSlug,
@@ -670,7 +670,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
 
       expect(importDoc.id).toBeDefined()
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithColumnMapSlug,
         overrideAccess: true,
         sort: 'title',
@@ -686,7 +686,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
     })
 
     test('should import a JSON file with foreign keys via collection-level import.hooks.before', async ({
-      payload,
+      nextbase,
     }) => {
       const content = JSON.stringify([
         {
@@ -709,7 +709,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         size: Buffer.from(content).length,
       }
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts-with-column-map-import',
         data: {
           collectionSlug: postsWithColumnMapSlug,
@@ -720,7 +720,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         user,
       })
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithColumnMapSlug,
         overrideAccess: true,
         sort: 'title',
@@ -801,7 +801,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       expect(body.docs[0]!['Post Title']).toBeUndefined()
     })
 
-    test('should drop foreign columns not present in the rename map', async ({ payload }) => {
+    test('should drop foreign columns not present in the rename map', async ({ nextbase }) => {
       const csv = '"Post Title","Ignored Column"\n' + '"Dropped Test","this should not survive"\n'
       const file = {
         name: 'column-map-drop-unknown.csv',
@@ -810,7 +810,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         size: Buffer.from(csv).length,
       }
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts-with-column-map-import',
         data: {
           collectionSlug: postsWithColumnMapSlug,
@@ -821,7 +821,7 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         user,
       })
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithColumnMapSlug,
         overrideAccess: true,
         where: { title: { equals: 'Dropped Test' } },
@@ -844,18 +844,18 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       name,
       batchRef,
       importCollection,
-      payload,
+      nextbase,
       rows,
       targetCollection,
     }: {
       batchRef: string
       importCollection: typeof postsWithHooksImportSlug | typeof postsWithHooksJobsImportSlug
       name: string
-      payload: Payload
+      nextbase: Nextbase
       rows: string[]
       targetCollection: typeof postsWithHooksJobsSlug | typeof postsWithHooksSlug
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: importCollection,
         data: {
           [batchRefFieldName]: batchRef,
@@ -873,17 +873,17 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
     const createExportDoc = async ({
       batchRef,
       exportCollection,
-      payload,
+      nextbase,
       targetCollection,
       where,
     }: {
       batchRef: string
       exportCollection: typeof postsWithHooksExportSlug | typeof postsWithHooksJobsExportSlug
-      payload: Payload
+      nextbase: Nextbase
       targetCollection: typeof postsWithHooksJobsSlug | typeof postsWithHooksSlug
       where: Where
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: exportCollection,
         data: {
           [batchRefFieldName]: batchRef,
@@ -901,13 +901,13 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
     const createTargetPost = async ({
       collection,
       data,
-      payload,
+      nextbase,
     }: {
       collection: typeof postsWithHooksJobsSlug | typeof postsWithHooksSlug
       data: { count?: number; secret?: string; title: string }
-      payload: Payload
+      nextbase: Nextbase
     }) => {
-      const post = await payload.create({ collection, data, overrideAccess: true })
+      const post = await nextbase.create({ collection, data, overrideAccess: true })
 
       return post
     }
@@ -947,14 +947,14 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
 
     const findImportedPosts = async ({
       collection,
-      payload,
+      nextbase,
       title,
     }: {
       collection: typeof postsWithHooksJobsSlug | typeof postsWithHooksSlug
-      payload: Payload
+      nextbase: Nextbase
       title: string
     }) => {
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection,
         overrideAccess: true,
         where: { title: { contains: title } },
@@ -965,13 +965,13 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
 
     test.describe('import', () => {
       test('should pass importDoc to the before hook on the synchronous path', async ({
-        payload,
+        nextbase,
       }) => {
         const importDoc = await createImportDoc({
           name: 'import-doc-sync.csv',
           batchRef: 'SYNC-REF',
           importCollection: postsWithHooksImportSlug,
-          payload,
+          nextbase,
           rows: ['"Sync ImportDoc","1"'],
           targetCollection: postsWithHooksSlug,
         })
@@ -985,13 +985,13 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       })
 
       test('should pass importDoc to the after hook on the synchronous path', async ({
-        payload,
+        nextbase,
       }) => {
         const importDoc = await createImportDoc({
           name: 'import-doc-sync-after.csv',
           batchRef: 'SYNC-AFTER-REF',
           importCollection: postsWithHooksImportSlug,
-          payload,
+          nextbase,
           rows: ['"Sync ImportDoc After","2"'],
           targetCollection: postsWithHooksSlug,
         })
@@ -1005,18 +1005,18 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       })
 
       test('should pass importDoc to the before hook when run through the jobs queue', async ({
-        payload,
+        nextbase,
       }) => {
         const importDoc = await createImportDoc({
           name: 'import-doc-jobs.csv',
           batchRef: 'JOBS-REF',
           importCollection: postsWithHooksJobsImportSlug,
-          payload,
+          nextbase,
           rows: ['"Jobs ImportDoc","3"'],
           targetCollection: postsWithHooksJobsSlug,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
         expect(hookCalls.importBefore).toHaveLength(1)
 
@@ -1027,18 +1027,18 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       })
 
       test('should pass importDoc to the after hook when run through the jobs queue', async ({
-        payload,
+        nextbase,
       }) => {
         const importDoc = await createImportDoc({
           name: 'import-doc-jobs-after.csv',
           batchRef: 'JOBS-AFTER-REF',
           importCollection: postsWithHooksJobsImportSlug,
-          payload,
+          nextbase,
           rows: ['"Jobs ImportDoc After","4"'],
           targetCollection: postsWithHooksJobsSlug,
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
         expect(hookCalls.importAfter).toHaveLength(1)
 
@@ -1048,12 +1048,12 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         expect(afterArgs.importDoc[batchRefFieldName]).toBe('JOBS-AFTER-REF')
       })
 
-      test('should pass the same importDoc to every batch', async ({ payload }) => {
+      test('should pass the same importDoc to every batch', async ({ nextbase }) => {
         const importDoc = await createImportDoc({
           name: 'import-doc-batches.csv',
           batchRef: 'BATCH-REF',
           importCollection: postsWithHooksImportSlug,
-          payload,
+          nextbase,
           rows: [
             '"Batched One","1"',
             '"Batched Two","2"',
@@ -1074,20 +1074,20 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       })
 
       test('should let the before hook apply an importDoc value to the documents it creates', async ({
-        payload,
+        nextbase,
       }) => {
         await createImportDoc({
           name: 'import-doc-applied.csv',
           batchRef: 'APPLIED-REF',
           importCollection: postsWithHooksImportSlug,
-          payload,
+          nextbase,
           rows: ['"Applied ImportDoc","1"'],
           targetCollection: postsWithHooksSlug,
         })
 
         const docs = await findImportedPosts({
           collection: postsWithHooksSlug,
-          payload,
+          nextbase,
           title: 'Applied ImportDoc',
         })
 
@@ -1098,23 +1098,23 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
 
     test.describe('export', () => {
       test('should pass exportDoc with an id to the before hook when run through the jobs queue', async ({
-        payload,
+        nextbase,
       }) => {
         const post = await createTargetPost({
           collection: postsWithHooksJobsSlug,
           data: { count: 1, title: 'Jobs ExportDoc' },
-          payload,
+          nextbase,
         })
 
         const exportDoc = await createExportDoc({
           batchRef: 'JOBS-EXPORT-REF',
           exportCollection: postsWithHooksJobsExportSlug,
-          payload,
+          nextbase,
           targetCollection: postsWithHooksJobsSlug,
           where: { id: { equals: post.id } },
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
         expect(hookCalls.exportBefore).toHaveLength(1)
 
@@ -1125,23 +1125,23 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       })
 
       test('should pass exportDoc to the after hook when run through the jobs queue', async ({
-        payload,
+        nextbase,
       }) => {
         const post = await createTargetPost({
           collection: postsWithHooksJobsSlug,
           data: { count: 2, title: 'Jobs ExportDoc After' },
-          payload,
+          nextbase,
         })
 
         const exportDoc = await createExportDoc({
           batchRef: 'JOBS-EXPORT-AFTER-REF',
           exportCollection: postsWithHooksJobsExportSlug,
-          payload,
+          nextbase,
           targetCollection: postsWithHooksJobsSlug,
           where: { id: { equals: post.id } },
         })
 
-        await payload.jobs.run({ overrideAccess: true })
+        await nextbase.jobs.run({ overrideAccess: true })
 
         expect(hookCalls.exportAfter).toHaveLength(1)
 
@@ -1152,18 +1152,18 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       })
 
       test('should pass exportDoc carrying the submitted form values, without an id, to the before hook on the synchronous path', async ({
-        payload,
+        nextbase,
       }) => {
         const post = await createTargetPost({
           collection: postsWithHooksSlug,
           data: { count: 3, secret: 'sync-secret', title: 'Sync ExportDoc' },
-          payload,
+          nextbase,
         })
 
         await createExportDoc({
           batchRef: 'SYNC-EXPORT-REF',
           exportCollection: postsWithHooksExportSlug,
-          payload,
+          nextbase,
           targetCollection: postsWithHooksSlug,
           where: { id: { equals: post.id } },
         })
@@ -1178,18 +1178,18 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       })
 
       test('should pass exportDoc carrying the submitted form values, without an id, to the after hook on the synchronous path', async ({
-        payload,
+        nextbase,
       }) => {
         const post = await createTargetPost({
           collection: postsWithHooksSlug,
           data: { count: 4, secret: 'sync-after-secret', title: 'Sync ExportDoc After' },
-          payload,
+          nextbase,
         })
 
         await createExportDoc({
           batchRef: 'SYNC-EXPORT-AFTER-REF',
           exportCollection: postsWithHooksExportSlug,
-          payload,
+          nextbase,
           targetCollection: postsWithHooksSlug,
           where: { id: { equals: post.id } },
         })
@@ -1202,21 +1202,21 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
         expect(afterArgs.exportDoc.id).toBeUndefined()
       })
 
-      test('should pass the same exportDoc to every batch', async ({ payload }) => {
+      test('should pass the same exportDoc to every batch', async ({ nextbase }) => {
         const titles = ['Batched Export One', 'Batched Export Two', 'Batched Export Three']
 
         for (const title of titles) {
           await createTargetPost({
             collection: postsWithHooksSlug,
             data: { count: 1, secret: 'batched-secret', title },
-            payload,
+            nextbase,
           })
         }
 
         await createExportDoc({
           batchRef: 'BATCH-EXPORT-REF',
           exportCollection: postsWithHooksExportSlug,
-          payload,
+          nextbase,
           targetCollection: postsWithHooksSlug,
           where: { title: { contains: 'Batched Export' } },
         })
@@ -1231,23 +1231,23 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       })
 
       test('should let the before hook apply an exportDoc value to the rows it writes', async ({
-        payload,
+        nextbase,
       }) => {
         const post = await createTargetPost({
           collection: postsWithHooksSlug,
           data: { count: 5, secret: 'applied-secret', title: 'Applied ExportDoc' },
-          payload,
+          nextbase,
         })
 
         const exportDoc = await createExportDoc({
           batchRef: 'APPLIED-EXPORT-REF',
           exportCollection: postsWithHooksExportSlug,
-          payload,
+          nextbase,
           targetCollection: postsWithHooksSlug,
           where: { id: { equals: post.id } },
         })
 
-        const savedExportDoc = await payload.findByID({
+        const savedExportDoc = await nextbase.findByID({
           id: exportDoc.id,
           collection: postsWithHooksExportSlug,
           overrideAccess: true,
@@ -1260,13 +1260,13 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       })
 
       test('should pass exportDoc carrying the submitted form values, without an id, to the before hook on the download path', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const post = await createTargetPost({
           collection: postsWithHooksSlug,
           data: { count: 6, secret: 'download-secret', title: 'Download ExportDoc' },
-          payload,
+          nextbase,
         })
 
         await requestDownload({ batchRef: 'DOWNLOAD-REF', postID: post.id, restClient })
@@ -1280,13 +1280,13 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       })
 
       test('should pass exportDoc carrying the submitted form values, without an id, to the after hook on the download path', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const post = await createTargetPost({
           collection: postsWithHooksSlug,
           data: { count: 6, secret: 'download-after-secret', title: 'Download ExportDoc After' },
-          payload,
+          nextbase,
         })
 
         await requestDownload({ batchRef: 'DOWNLOAD-AFTER-REF', postID: post.id, restClient })
@@ -1300,13 +1300,13 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       })
 
       test('should not let a submitted id make the download path look like a saved document', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const post = await createTargetPost({
           collection: postsWithHooksSlug,
           data: { count: 7, secret: 'spoofed-secret', title: 'Spoofed ExportDoc' },
-          payload,
+          nextbase,
         })
 
         await requestDownload({
@@ -1321,13 +1321,13 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       })
 
       test('should preserve submitted fields named like authentication values on download', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const post = await createTargetPost({
           collection: postsWithHooksSlug,
           data: { title: 'Download collision' },
-          payload,
+          nextbase,
         })
 
         await requestDownload({
@@ -1346,10 +1346,10 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
 
     test.describe('preview', () => {
       test('should pass exportDoc carrying the submitted form values, without an id, on the export preview path', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: postsWithHooksSlug,
           data: { count: 8, secret: 'preview-secret', title: 'Preview ExportDoc' },
           overrideAccess: true,
@@ -1405,13 +1405,13 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       })
 
       test('should keep export preview options separate from same-named form fields', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const post = await createTargetPost({
           collection: postsWithHooksSlug,
           data: { title: 'Export preview collision' },
-          payload,
+          nextbase,
         })
 
         const response = await restClient.POST(`/${postsWithHooksExportSlug}/export-preview`, {
@@ -1462,10 +1462,10 @@ test.suite('@payloadcms/plugin-import-export — hooks', { config: './config.ts'
       })
 
       test('should not let a submitted id make the export preview path look like a saved document', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: postsWithHooksSlug,
           data: { count: 10, secret: 'spoofed-preview-secret', title: 'Spoofed Preview' },
           overrideAccess: true,

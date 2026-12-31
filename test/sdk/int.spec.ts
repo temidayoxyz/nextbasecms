@@ -1,11 +1,11 @@
-import { PayloadSDKError } from '@payloadcms/sdk'
+import { NextbaseSDKError } from '@nextbasecms/sdk'
 import { randomUUID } from 'crypto'
 import { readFile } from 'node:fs/promises'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { expect, vi } from 'vitest'
 
-import type { Post } from './payload-types.js'
+import type { Post } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { createStreamableFile } from '../uploads/createStreamableFile.js'
@@ -18,49 +18,49 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 const testUserCredentials = {
-  email: 'test@payloadcms.com',
+  email: 'test@nextbasecms.com',
   password: '123456',
 }
 
-test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false }, () => {
-  test.beforeAll(async ({ payloadInstance: payload }) => {
-    post = await payload.create({
+test.suite('@nextbasecms/sdk', { config: './config.ts', resetBetweenTests: false }, () => {
+  test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+    post = await nextbase.create({
       collection: 'posts',
       data: { number: 1, number2: 3 },
       overrideAccess: true,
     })
-    postTrash = await payload.create({
+    postTrash = await nextbase.create({
       collection: 'posts',
       data: { deletedAt: new Date().toISOString(), text: 'fixture-trash' },
       overrideAccess: true,
     })
-    await payload.create({
+    await nextbase.create({
       collection: 'users',
       data: { ...testUserCredentials },
       overrideAccess: true,
     })
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: 'global',
       data: { text: 'some-global' },
       overrideAccess: true,
     })
   })
 
-  test('should execute find', async ({ payload, sdk }) => {
+  test('should execute find', async ({ nextbase, sdk }) => {
     const result = await sdk.find({ collection: 'posts', where: { id: { equals: post.id } } })
 
     expect(result.docs[0].id).toBe(post.id)
 
     const ids = []
     for (let i = 0; i < 40; i++) {
-      const post = await payload.create({ collection: 'posts', data: {}, overrideAccess: true })
+      const post = await nextbase.create({ collection: 'posts', data: {}, overrideAccess: true })
       ids.push(post.id)
     }
 
     const resultPaginationFalse = await sdk.find({ collection: 'posts', pagination: false })
     expect(resultPaginationFalse.docs).toHaveLength(41)
     expect(resultPaginationFalse.totalDocs).toBe(41)
-    await payload.delete({ collection: 'posts', overrideAccess: true, where: { id: { in: ids } } })
+    await nextbase.delete({ collection: 'posts', overrideAccess: true, where: { id: { in: ids } } })
   })
 
   test('should return no docs for an empty array in `in` condition', async ({ sdk }) => {
@@ -115,8 +115,8 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     )
   })
 
-  test('should execute findByID with fallbackLocale: false', async ({ payload, sdk }) => {
-    const localizedPost = await payload.create({
+  test('should execute findByID with fallbackLocale: false', async ({ nextbase, sdk }) => {
+    const localizedPost = await nextbase.create({
       collection: 'posts',
       data: { localizedText: 'english' },
       locale: 'en',
@@ -135,7 +135,7 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
       locale: 'es',
     })
 
-    await payload.delete({ id: localizedPost.id, collection: 'posts', overrideAccess: true })
+    await nextbase.delete({ id: localizedPost.id, collection: 'posts', overrideAccess: true })
 
     expect(withFallback.localizedText).toBe('english')
     expect(withoutFallback.localizedText).toBeUndefined()
@@ -152,26 +152,26 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
   })
 
   test.describe('findOne', () => {
-    test.afterEach(async ({ payload }) => {
-      await payload.delete({
+    test.afterEach(async ({ nextbase }) => {
+      await nextbase.delete({
         collection: 'posts',
         overrideAccess: true,
         where: { text: { contains: 'sdk-find-one' } },
       })
     })
 
-    test('should execute findOne', async ({ payload, sdk }) => {
-      await payload.create({
+    test('should execute findOne', async ({ nextbase, sdk }) => {
+      await nextbase.create({
         collection: 'posts',
         data: { number: 1, text: 'sdk-find-one-match' },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: { number: 3, text: 'sdk-find-one-match' },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: { number: 5, text: 'sdk-find-one-other' },
         overrideAccess: true,
@@ -195,9 +195,9 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
       expect(result).toBeNull()
     })
 
-    test('should execute findOne with limit 1 and no count query', async ({ payload, sdk }) => {
-      const findSpy = vi.spyOn(payload.db, 'find')
-      const countSpy = vi.spyOn(payload.db, 'count')
+    test('should execute findOne with limit 1 and no count query', async ({ nextbase, sdk }) => {
+      const findSpy = vi.spyOn(nextbase.db, 'find')
+      const countSpy = vi.spyOn(nextbase.db, 'count')
 
       await sdk.findOne({ collection: 'posts' })
 
@@ -212,10 +212,10 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     })
 
     test('should execute findOne with unique when one document matches', async ({
-      payload,
+      nextbase,
       sdk,
     }) => {
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: { text: 'sdk-find-one-only' },
         overrideAccess: true,
@@ -231,11 +231,11 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     })
 
     test('should throw from findOne with unique when more than one document matches', async ({
-      payload,
+      nextbase,
       sdk,
     }) => {
       for (let i = 0; i < 2; i++) {
-        await payload.create({
+        await nextbase.create({
           collection: 'posts',
           data: { text: 'sdk-find-one-duplicate' },
           overrideAccess: true,
@@ -252,11 +252,11 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     })
 
     test('should return null from findOne with unique and disableErrors when more than one document matches', async ({
-      payload,
+      nextbase,
       sdk,
     }) => {
       for (let i = 0; i < 2; i++) {
-        await payload.create({
+        await nextbase.create({
           collection: 'posts',
           data: { text: 'sdk-find-one-duplicate' },
           overrideAccess: true,
@@ -274,10 +274,10 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     })
   })
 
-  test('should execute findVersionByID', async ({ payload, sdk }) => {
+  test('should execute findVersionByID', async ({ nextbase, sdk }) => {
     const {
       docs: [version],
-    } = await payload.findVersions({
+    } = await nextbase.findVersions({
       collection: 'posts',
       overrideAccess: true,
       where: { parent: { equals: post.id } },
@@ -288,10 +288,10 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     expect(result.id).toBe(version.id)
   })
 
-  test('should execute findVersionByID with trash', async ({ payload, sdk }) => {
+  test('should execute findVersionByID with trash', async ({ nextbase, sdk }) => {
     const {
       docs: [trashVersion],
-    } = await payload.findVersions({
+    } = await nextbase.findVersions({
       collection: 'posts',
       overrideAccess: true,
       trash: true,
@@ -380,14 +380,14 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     expect(result.docs[0].text).toBe('updated-trash-bulk')
   })
 
-  test('should execute delete (by ID)', async ({ payload, sdk }) => {
-    const post = await payload.create({ collection: 'posts', data: {}, overrideAccess: true })
+  test('should execute delete (by ID)', async ({ nextbase, sdk }) => {
+    const post = await nextbase.create({ collection: 'posts', data: {}, overrideAccess: true })
 
     const result = await sdk.delete({ id: post.id, collection: 'posts' })
 
     expect(result.id).toBe(post.id)
     expect(
-      await payload.findByID({
+      await nextbase.findByID({
         id: post.id,
         collection: 'posts',
         disableErrors: true,
@@ -396,8 +396,8 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     ).toBeNull()
   })
 
-  test('should execute delete (by ID) with trash', async ({ payload, sdk }) => {
-    const trashed = await payload.create({
+  test('should execute delete (by ID) with trash', async ({ nextbase, sdk }) => {
+    const trashed = await nextbase.create({
       collection: 'posts',
       data: { deletedAt: new Date().toISOString() },
       overrideAccess: true,
@@ -406,7 +406,7 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     await sdk.delete({ id: trashed.id, collection: 'posts', trash: true })
 
     expect(
-      await payload.findByID({
+      await nextbase.findByID({
         id: trashed.id,
         collection: 'posts',
         disableErrors: true,
@@ -416,14 +416,14 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     ).toBeNull()
   })
 
-  test('should execute delete (bulk)', async ({ payload, sdk }) => {
-    const post = await payload.create({ collection: 'posts', data: {}, overrideAccess: true })
+  test('should execute delete (bulk)', async ({ nextbase, sdk }) => {
+    const post = await nextbase.create({ collection: 'posts', data: {}, overrideAccess: true })
 
     const result = await sdk.delete({ collection: 'posts', where: { id: { equals: post.id } } })
 
     expect(result.docs[0].id).toBe(post.id)
     expect(
-      await payload.findByID({
+      await nextbase.findByID({
         id: post.id,
         collection: 'posts',
         disableErrors: true,
@@ -432,13 +432,13 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     ).toBeNull()
   })
 
-  test('should execute delete (bulk) with trash', async ({ payload, sdk }) => {
-    const trashedA = await payload.create({
+  test('should execute delete (bulk) with trash', async ({ nextbase, sdk }) => {
+    const trashedA = await nextbase.create({
       collection: 'posts',
       data: { deletedAt: new Date().toISOString(), text: 'bulk-perma-a' },
       overrideAccess: true,
     })
-    const trashedB = await payload.create({
+    const trashedB = await nextbase.create({
       collection: 'posts',
       data: { deletedAt: new Date().toISOString(), text: 'bulk-perma-b' },
       overrideAccess: true,
@@ -451,7 +451,7 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     })
 
     expect(
-      await payload.findByID({
+      await nextbase.findByID({
         id: trashedA.id,
         collection: 'posts',
         disableErrors: true,
@@ -460,7 +460,7 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
       }),
     ).toBeNull()
     expect(
-      await payload.findByID({
+      await nextbase.findByID({
         id: trashedB.id,
         collection: 'posts',
         disableErrors: true,
@@ -470,8 +470,8 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     ).toBeNull()
   })
 
-  test('should execute restoreVersion', async ({ payload, sdk }) => {
-    const post = await payload.create({
+  test('should execute restoreVersion', async ({ nextbase, sdk }) => {
+    const post = await nextbase.create({
       collection: 'posts',
       data: { text: 'old' },
       overrideAccess: true,
@@ -479,13 +479,13 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
 
     const {
       docs: [currentVersion],
-    } = await payload.findVersions({
+    } = await nextbase.findVersions({
       collection: 'posts',
       overrideAccess: true,
       where: { parent: { equals: post.id } },
     })
 
-    await payload.update({
+    await nextbase.update({
       id: post.id,
       collection: 'posts',
       data: { text: 'new' },
@@ -499,7 +499,7 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
 
     expect(result.text).toBe('old')
 
-    const resultDB = await payload.findByID({
+    const resultDB = await nextbase.findByID({
       id: post.id,
       collection: 'posts',
       overrideAccess: true,
@@ -521,10 +521,10 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     expect(result.docs[0].version).toBeTruthy()
   })
 
-  test('should execute findGlobalVersionByID', async ({ payload, sdk }) => {
+  test('should execute findGlobalVersionByID', async ({ nextbase, sdk }) => {
     const {
       docs: [version],
-    } = await payload.findGlobalVersions({
+    } = await nextbase.findGlobalVersions({
       slug: 'global',
       overrideAccess: true,
     })
@@ -539,17 +539,17 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     expect(result.text).toBe('some-updated-global')
   })
 
-  test('should execute restoreGlobalVersion', async ({ payload, sdk }) => {
-    await payload.updateGlobal({ slug: 'global', data: { text: 'old' }, overrideAccess: true })
+  test('should execute restoreGlobalVersion', async ({ nextbase, sdk }) => {
+    await nextbase.updateGlobal({ slug: 'global', data: { text: 'old' }, overrideAccess: true })
 
     const {
       docs: [currentVersion],
-    } = await payload.findGlobalVersions({
+    } = await nextbase.findGlobalVersions({
       slug: 'global',
       overrideAccess: true,
     })
 
-    await payload.updateGlobal({ slug: 'global', data: { text: 'new' }, overrideAccess: true })
+    await nextbase.updateGlobal({ slug: 'global', data: { text: 'new' }, overrideAccess: true })
 
     const result = await sdk.restoreGlobalVersion({
       id: currentVersion.id,
@@ -558,7 +558,7 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
 
     expect(result.text).toBe('old')
 
-    const resultDB = await payload.findGlobal({ slug: 'global', overrideAccess: true })
+    const resultDB = await nextbase.findGlobal({ slug: 'global', overrideAccess: true })
 
     expect(resultDB.text).toBe('old')
   })
@@ -600,10 +600,10 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     expect(res.user.email).toBe(testUserCredentials.email)
   })
 
-  test('should execute forgotPassword and resetPassword', async ({ payload, sdk }) => {
-    const user = await payload.create({
+  test('should execute forgotPassword and resetPassword', async ({ nextbase, sdk }) => {
+    const user = await nextbase.create({
       collection: 'users',
-      data: { email: 'new@payloadcms.com', password: 'HOW TO rEmeMber this password' },
+      data: { email: 'new@nextbasecms.com', password: 'HOW TO rEmeMber this password' },
       overrideAccess: true,
     })
 
@@ -614,7 +614,7 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
 
     expect(resForgotPassword.message).toBeTruthy()
 
-    const afterForgotPassword = await payload.findByID({
+    const afterForgotPassword = await nextbase.findByID({
       id: user.id,
       collection: 'users',
       overrideAccess: true,
@@ -674,9 +674,9 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     expect((await sdk.me({ collection: 'users' }, withToken(second.token))).user).toBeNull()
   })
 
-  test('should execute unlock', async ({ payload, sdk }) => {
-    const credentials = { email: 'locked@payloadcms.com', password: 'correct-password' }
-    const user = await payload.create({
+  test('should execute unlock', async ({ nextbase, sdk }) => {
+    const credentials = { email: 'locked@nextbasecms.com', password: 'correct-password' }
+    const user = await nextbase.create({
       collection: 'users',
       data: credentials,
       overrideAccess: true,
@@ -687,10 +687,10 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
       for (let i = 0; i < 2; i++) {
         await expect(
           sdk.login({ collection: 'users', data: { ...credentials, password: 'wrong' } }),
-        ).rejects.toBeInstanceOf(PayloadSDKError)
+        ).rejects.toBeInstanceOf(NextbaseSDKError)
       }
       await expect(sdk.login({ collection: 'users', data: credentials })).rejects.toBeInstanceOf(
-        PayloadSDKError,
+        NextbaseSDKError,
       )
 
       const res = await sdk.unlock({ collection: 'users', data: { email: credentials.email } })
@@ -700,7 +700,7 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
         credentials.email,
       )
     } finally {
-      await payload.delete({ id: user.id, collection: 'users', overrideAccess: true })
+      await nextbase.delete({ id: user.id, collection: 'users', overrideAccess: true })
     }
   })
 
@@ -774,7 +774,7 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
     expect(invalid.errors.map((error) => error.path)).toStrictEqual(['shortText'])
   })
 
-  test('should execute duplicate', async ({ payload, sdk }) => {
+  test('should execute duplicate', async ({ nextbase, sdk }) => {
     const copy = await sdk.duplicate({ id: post.id, collection: 'posts', data: { text: 'copy' } })
 
     try {
@@ -782,11 +782,11 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
       expect(copy.number).toBe(post.number)
       expect(copy.text).toBe('copy')
     } finally {
-      await payload.delete({ id: copy.id, collection: 'posts', overrideAccess: true })
+      await nextbase.delete({ id: copy.id, collection: 'posts', overrideAccess: true })
     }
   })
 
-  test('should execute renameFile', async ({ payload, sdk }) => {
+  test('should execute renameFile', async ({ nextbase, sdk }) => {
     const file = new File([await readFile(path.join(dirname, './image.jpg'))], 'to-rename.jpg', {
       type: 'image/jpeg',
     })
@@ -800,17 +800,17 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
       })
 
       expect(renamed.filename).toBe('renamed.jpg')
-      expect((await payload.findByID({ id: media.id, collection: 'media' })).filename).toBe(
+      expect((await nextbase.findByID({ id: media.id, collection: 'media' })).filename).toBe(
         'renamed.jpg',
       )
     } finally {
-      await payload.delete({ id: media.id, collection: 'media', overrideAccess: true })
+      await nextbase.delete({ id: media.id, collection: 'media', overrideAccess: true })
     }
   })
 
-  test('should encode text IDs as one path segment', async ({ payload, sdk }) => {
+  test('should encode text IDs as one path segment', async ({ nextbase, sdk }) => {
     const id = 'chapter/intro#1'
-    await payload.create({ collection: 'text-ids', data: { id }, overrideAccess: true })
+    await nextbase.create({ collection: 'text-ids', data: { id }, overrideAccess: true })
 
     try {
       expect((await sdk.docAccess({ id, collection: 'text-ids' })).update).toBe(true)
@@ -818,7 +818,7 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
         (await sdk.validate({ id, collection: 'text-ids', data: { shortText: 'too long' } })).valid,
       ).toBe(false)
     } finally {
-      await payload.delete({ id, collection: 'text-ids', overrideAccess: true })
+      await nextbase.delete({ id, collection: 'text-ids', overrideAccess: true })
     }
   })
 
@@ -832,7 +832,7 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
       try {
         await expect(
           sdk.findByID({ id: '../users/me', collection: 'posts' }),
-        ).rejects.toBeInstanceOf(PayloadSDKError)
+        ).rejects.toBeInstanceOf(NextbaseSDKError)
         // Adapters with number IDs read this ID as `post.id`, so the request may succeed. What
         // matters is that `?trash=true#` stays inside the ID segment instead of becoming a query.
         await sdk
@@ -854,7 +854,7 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
       try {
         await expect(
           sdk.verifyEmail({ collection: 'users', token: '../../posts' }),
-        ).rejects.toBeInstanceOf(PayloadSDKError)
+        ).rejects.toBeInstanceOf(NextbaseSDKError)
 
         expect(getRequestedPaths(fetchSpy)).toStrictEqual(['/users/verify/..%2F..%2Fposts'])
       } finally {
@@ -908,23 +908,23 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
   })
 
   test.describe('Error Handling', () => {
-    test.afterEach(async ({ payload }) => {
-      await payload.db.deleteMany({ collection: 'emails', where: { id: { exists: true } } })
+    test.afterEach(async ({ nextbase }) => {
+      await nextbase.db.deleteMany({ collection: 'emails', where: { id: { exists: true } } })
     })
 
-    test('should throw PayloadSDKError on validation error (duplicate unique field)', async ({
-      payload,
+    test('should throw NextbaseSDKError on validation error (duplicate unique field)', async ({
+      nextbase,
       sdk,
     }) => {
       const testEmail = 'unique-test@example.com'
 
-      await payload.create({
+      await nextbase.create({
         collection: emailsSlug,
         data: { email: testEmail },
         overrideAccess: true,
       })
 
-      let thrownError: null | PayloadSDKError = null
+      let thrownError: null | NextbaseSDKError = null
 
       try {
         await sdk.create({
@@ -932,10 +932,10 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
           data: { email: testEmail },
         })
       } catch (err) {
-        thrownError = err as PayloadSDKError
+        thrownError = err as NextbaseSDKError
       }
 
-      expect(thrownError).toBeInstanceOf(PayloadSDKError)
+      expect(thrownError).toBeInstanceOf(NextbaseSDKError)
       expect(thrownError!.status).toBe(400)
       expect(thrownError!.errors).toBeDefined()
       expect(thrownError!.errors.length).toBeGreaterThan(0)
@@ -943,12 +943,12 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
       expect(thrownError!.message).toBeTruthy()
     })
 
-    test('should throw PayloadSDKError on not found (findByID with invalid id)', async ({
+    test('should throw NextbaseSDKError on not found (findByID with invalid id)', async ({
       sdk,
     }) => {
       const invalidId = typeof post.id === 'string' ? randomUUID() : 999999
 
-      let thrownError: null | PayloadSDKError = null
+      let thrownError: null | NextbaseSDKError = null
 
       try {
         await sdk.findByID({
@@ -956,10 +956,10 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
           collection: 'posts',
         })
       } catch (err) {
-        thrownError = err as PayloadSDKError
+        thrownError = err as NextbaseSDKError
       }
 
-      expect(thrownError).toBeInstanceOf(PayloadSDKError)
+      expect(thrownError).toBeInstanceOf(NextbaseSDKError)
       expect(thrownError!.status).toBe(404)
       expect(thrownError!.errors).toBeDefined()
       expect(thrownError!.message).toBeTruthy()
@@ -977,18 +977,18 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
       expect(result).toBeNull()
     })
 
-    test('should throw PayloadSDKError on update with invalid data', async ({ payload, sdk }) => {
-      let thrownError: null | PayloadSDKError = null
+    test('should throw NextbaseSDKError on update with invalid data', async ({ nextbase, sdk }) => {
+      let thrownError: null | NextbaseSDKError = null
       const testEmail = 'update-error-test@example.com'
       const testEmail2 = 'update-error-test2@example.com'
 
-      await payload.create({
+      await nextbase.create({
         collection: emailsSlug,
         data: { email: testEmail },
         overrideAccess: true,
       })
 
-      const doc2 = await payload.create({
+      const doc2 = await nextbase.create({
         collection: emailsSlug,
         data: { email: testEmail2 },
         overrideAccess: true,
@@ -1001,18 +1001,18 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
           data: { email: testEmail },
         })
       } catch (err) {
-        thrownError = err as PayloadSDKError
+        thrownError = err as NextbaseSDKError
       }
 
-      expect(thrownError).toBeInstanceOf(PayloadSDKError)
+      expect(thrownError).toBeInstanceOf(NextbaseSDKError)
       expect(thrownError!.status).toBe(400)
       expect(thrownError!.errors).toBeDefined()
     })
 
-    test('should throw PayloadSDKError on delete with invalid id', async ({ sdk }) => {
+    test('should throw NextbaseSDKError on delete with invalid id', async ({ sdk }) => {
       const invalidId = typeof post.id === 'string' ? randomUUID() : 999999
 
-      let thrownError: null | PayloadSDKError = null
+      let thrownError: null | NextbaseSDKError = null
 
       try {
         await sdk.delete({
@@ -1020,17 +1020,17 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
           collection: 'posts',
         })
       } catch (err) {
-        thrownError = err as PayloadSDKError
+        thrownError = err as NextbaseSDKError
       }
 
-      expect(thrownError).toBeInstanceOf(PayloadSDKError)
+      expect(thrownError).toBeInstanceOf(NextbaseSDKError)
       expect(thrownError!.status).toBe(404)
     })
 
-    test('should include response object in PayloadSDKError', async ({ sdk }) => {
+    test('should include response object in NextbaseSDKError', async ({ sdk }) => {
       const invalidId = typeof post.id === 'string' ? randomUUID() : 999999
 
-      let thrownError: null | PayloadSDKError = null
+      let thrownError: null | NextbaseSDKError = null
 
       try {
         await sdk.findByID({
@@ -1038,24 +1038,24 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
           collection: 'posts',
         })
       } catch (err) {
-        thrownError = err as PayloadSDKError
+        thrownError = err as NextbaseSDKError
       }
 
-      expect(thrownError).toBeInstanceOf(PayloadSDKError)
+      expect(thrownError).toBeInstanceOf(NextbaseSDKError)
       expect(thrownError!.response).toBeDefined()
       expect(thrownError!.response.status).toBe(404)
     })
 
-    test('should have error data for ValidationError', async ({ payload, sdk }) => {
+    test('should have error data for ValidationError', async ({ nextbase, sdk }) => {
       const testEmail = 'validation-data-test@example.com'
 
-      await payload.create({
+      await nextbase.create({
         collection: emailsSlug,
         data: { email: testEmail },
         overrideAccess: true,
       })
 
-      let thrownError: null | PayloadSDKError = null
+      let thrownError: null | NextbaseSDKError = null
 
       try {
         await sdk.create({
@@ -1063,10 +1063,10 @@ test.suite('@payloadcms/sdk', { config: './config.ts', resetBetweenTests: false 
           data: { email: testEmail },
         })
       } catch (err) {
-        thrownError = err as PayloadSDKError
+        thrownError = err as NextbaseSDKError
       }
 
-      expect(thrownError).toBeInstanceOf(PayloadSDKError)
+      expect(thrownError).toBeInstanceOf(NextbaseSDKError)
       const firstError = thrownError!.errors[0]!
       expect(firstError.data).toBeDefined()
       expect(firstError.data!.collection).toBe(emailsSlug)

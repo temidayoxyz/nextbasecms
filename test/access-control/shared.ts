@@ -29,7 +29,7 @@ export const inheritedReadVersionsVirtualSlug = 'inherited-read-versions-virtual
 export const inheritedReadVersionsVirtualRelatedSlug = 'inherited-read-versions-virtual-related'
 export const disabledSlug = 'disabled'
 
-export const nonAdminEmail = 'no-admin-access@payloadcms.com'
+export const nonAdminEmail = 'no-admin-access@nextbasecms.com'
 export const publicUserEmail = 'public-user@nextbase.test'
 export const publicUsersSlug = 'public-users'
 

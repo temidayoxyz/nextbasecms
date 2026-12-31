@@ -4,7 +4,7 @@ import { createServerFeature } from '../../../utilities/createServerFeature.js'
 
 export const StrikethroughFeature = createServerFeature({
   feature: {
-    ClientFeature: '@payloadcms/richtext-lexical/client#StrikethroughFeatureClient',
+    ClientFeature: '@nextbasecms/richtext-lexical/client#StrikethroughFeatureClient',
 
     markdownTransformers: [STRIKETHROUGH],
   },

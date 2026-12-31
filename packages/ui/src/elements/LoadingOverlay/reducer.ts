@@ -10,7 +10,7 @@ export const defaultLoadingOverlayState = {
 
 export const reducer = (state: State, action: Action): State => {
   const loadersCopy = [...state.loaders]
-  const { type = 'fullscreen', key = 'user', loadingText } = action.payload
+  const { type = 'fullscreen', key = 'user', loadingText } = action.nextbase
 
   if (action.type === 'add') {
     loadersCopy.push({ type, key, loadingText })

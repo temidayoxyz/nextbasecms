@@ -2,20 +2,20 @@
 
 Official Postgres adapter for Nextbase CMS.
 
-- [Main Repository](https://github.com/payloadcms/payload)
+- [Main Repository](https://example.invalid/nextbase)
 - Nextbase CMS Docs
 
 ## Installation
 
 ```bash
-npm install @payloadcms/db-postgres
+npm install @nextbasecms/db-postgres
 ```
 
 ## Usage
 
 ```ts
-import { buildConfig } from 'payload'
-import { postgresAdapter } from '@payloadcms/db-postgres'
+import { buildConfig } from 'nextbase'
+import { postgresAdapter } from '@nextbasecms/db-postgres'
 
 export default buildConfig({
   db: postgresAdapter({

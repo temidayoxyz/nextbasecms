@@ -10,7 +10,7 @@ export const encodePathSegment = ({ segment }: { segment: number | string }): st
   const value = String(segment)
 
   if (value === '' || value === '.' || value === '..') {
-    throw new Error(`Invalid path segment "${value}" passed to the Payload SDK.`)
+    throw new Error(`Invalid path segment "${value}" passed to the Nextbase SDK.`)
   }
 
   return encodeURIComponent(value)

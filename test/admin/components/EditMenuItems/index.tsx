@@ -1,6 +1,6 @@
 'use client'
 
-import { PopupList } from '@payloadcms/ui'
+import { PopupList } from '@nextbasecms/ui'
 
 import { Banner } from '../Banner/index.js'
 

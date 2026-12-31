@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button'
 import { PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
 import { useRouter } from 'next/navigation'
 import React, { useCallback, FormEvent } from 'react'
-import { useCart, usePayments } from '@payloadcms/plugin-ecommerce/client/react'
-import { Address } from '@/payload-types'
+import { useCart, usePayments } from '@nextbasecms/plugin-ecommerce/client/react'
+import { Address } from '@/nextbase-types'
 
 type Props = {
   customerEmail?: string

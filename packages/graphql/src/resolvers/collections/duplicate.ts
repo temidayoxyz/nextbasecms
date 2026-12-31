@@ -1,6 +1,6 @@
-import type { Collection, CollectionSlug, DataFromCollectionSlug, PayloadRequest } from 'payload'
+import type { Collection, CollectionSlug, DataFromCollectionSlug, NextbaseRequest } from 'nextbase'
 
-import { duplicateOperation, isolateObjectProperty } from 'payload'
+import { duplicateOperation, isolateObjectProperty } from 'nextbase'
 
 import type { Context } from '../types.js'
 
@@ -14,7 +14,7 @@ export type Resolver<TData> = (
     locale?: string
   },
   context: {
-    req: PayloadRequest
+    req: NextbaseRequest
   },
 ) => Promise<TData>
 

@@ -2,15 +2,15 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
-import type { Config } from '../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { Config } from '../../nextbase-types.js'
 
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../../../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../../../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
@@ -22,7 +22,7 @@ const dirname = path.resolve(currentFolder, '../../')
 
 const { beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let page: Page
 let serverURL: string
 let url: AdminUrlUtil
@@ -30,7 +30,7 @@ let url: AdminUrlUtil
 describe('Row', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({
       dirname,
       // prebuild,
     }))
@@ -58,7 +58,7 @@ describe('Row', () => {
     await titleInput.fill('Row 123')
     await page.locator('#action-save').click()
     await wait(200)
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
 
     // ensure the 'title' field is visible in the table header
     await page.goto(url.list)
@@ -80,7 +80,7 @@ describe('Row', () => {
     await titleInput.fill('Row 456')
     await page.locator('#action-save').click()
     await wait(200)
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
 
     // ensure there are not two ID fields in the table header
     await page.goto(url.list)

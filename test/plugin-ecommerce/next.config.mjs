@@ -9,7 +9,7 @@ const dirname = path.dirname(__filename)
 export default {
   ...nextConfig,
   env: {
-    PAYLOAD_CORE_DEV: 'true',
+    NEXTBASE_CORE_DEV: 'true',
     ROOT_DIR: path.resolve(dirname),
   },
 }

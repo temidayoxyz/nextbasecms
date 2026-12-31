@@ -1,8 +1,8 @@
 'use client'
 
-import type { FormState, PayloadRequest } from 'payload'
+import type { FormState, NextbaseRequest } from 'nextbase'
 
-import { email, formatAdminURL, text } from 'payload/shared'
+import { email, formatAdminURL, text } from 'nextbase/shared'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { FormProps } from '../../../forms/Form/index.js'
@@ -70,7 +70,7 @@ export const ForgotPasswordForm: React.FC = () => {
   const collectionConfig = getEntityConfig({ collectionSlug: userSlug })
   const loginWithUsername = collectionConfig?.auth?.loginWithUsername
   const minRequestInterval = collectionConfig?.auth?.forgotPassword?.minRequestInterval ?? 15000
-  const sessionStorageKey = `payload-forgot-password:${userSlug}`
+  const sessionStorageKey = `nextbase-forgot-password:${userSlug}`
 
   useEffect(() => {
     try {
@@ -154,11 +154,11 @@ export const ForgotPasswordForm: React.FC = () => {
         path: ['username'],
         preferences: { fields: {} },
         req: {
-          payload: {
+          nextbase: {
             config,
           },
           t,
-        } as unknown as PayloadRequest,
+        } as unknown as NextbaseRequest,
         required: true,
         siblingData: {},
       }),
@@ -175,7 +175,7 @@ export const ForgotPasswordForm: React.FC = () => {
         event: 'onChange',
         path: ['email'],
         preferences: { fields: {} },
-        req: { payload: { config }, t } as unknown as PayloadRequest,
+        req: { nextbase: { config }, t } as unknown as NextbaseRequest,
         required: true,
         siblingData: {},
       }),

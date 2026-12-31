@@ -1,5 +1,5 @@
 import type { QueryOptions } from 'mongoose'
-import type { UpdateGlobal } from 'payload'
+import type { UpdateGlobal } from 'nextbase'
 
 import type { MongooseAdapter } from './index.js'
 

@@ -22,9 +22,9 @@ import {
   createCommand,
   ElementNode,
 } from 'lexical'
-import { generateObjectIdHex } from 'payload/shared'
+import { generateObjectIdHex } from 'nextbase/shared'
 
-import type { LinkPayload } from '../client/plugins/floatingLinkEditor/types.js'
+import type { LinkNextbase } from '../client/plugins/floatingLinkEditor/types.js'
 import type { LinkFields, SerializedLinkNode } from '../server/schema.js'
 
 const SUPPORTED_URL_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'sms:', 'tel:'])
@@ -279,22 +279,22 @@ export function $isLinkNode(node: LexicalNode | null | undefined): node is LinkN
   return node instanceof LinkNode
 }
 
-export const TOGGLE_LINK_COMMAND: LexicalCommand<LinkPayload | null> =
+export const TOGGLE_LINK_COMMAND: LexicalCommand<LinkNextbase | null> =
   createCommand('TOGGLE_LINK_COMMAND')
 
-export function $toggleLink(payload: ({ fields: LinkFields } & LinkPayload) | null): void {
+export function $toggleLink(nextbase: ({ fields: LinkFields } & LinkNextbase) | null): void {
   const selection = $getSelection()
 
-  if (!$isRangeSelection(selection) && (payload === null || !payload.selectedNodes?.length)) {
+  if (!$isRangeSelection(selection) && (nextbase === null || !nextbase.selectedNodes?.length)) {
     return
   }
   const nodes = $isRangeSelection(selection)
     ? selection.extract()
-    : payload === null
+    : nextbase === null
       ? []
-      : payload.selectedNodes
+      : nextbase.selectedNodes
 
-  if (payload === null) {
+  if (nextbase === null) {
     // Remove LinkNodes
     nodes?.forEach((node) => {
       const parent = node.getParent()
@@ -321,11 +321,11 @@ export function $toggleLink(payload: ({ fields: LinkFields } & LinkPayload) | nu
       ? firstNode
       : $getLinkAncestor(firstNode)
     if (linkNode !== null) {
-      linkNode.setFields(payload.fields)
+      linkNode.setFields(nextbase.fields)
 
-      if (payload.text != null && payload.text !== linkNode.getTextContent()) {
+      if (nextbase.text != null && nextbase.text !== linkNode.getTextContent()) {
         // remove all children and add child with new textcontent:
-        linkNode.append($createTextNode(payload.text))
+        linkNode.append($createTextNode(nextbase.text))
         linkNode.getChildren().forEach((child) => {
           if (child !== linkNode.getLastChild()) {
             child.remove()
@@ -348,10 +348,10 @@ export function $toggleLink(payload: ({ fields: LinkFields } & LinkPayload) | nu
 
     if ($isLinkNode(parent)) {
       linkNode = parent
-      parent.setFields(payload.fields)
-      if (payload.text != null && payload.text !== parent.getTextContent()) {
+      parent.setFields(nextbase.fields)
+      if (nextbase.text != null && nextbase.text !== parent.getTextContent()) {
         // remove all children and add child with new textcontent:
-        parent.append($createTextNode(payload.text))
+        parent.append($createTextNode(nextbase.text))
         parent.getChildren().forEach((child) => {
           if (child !== parent.getLastChild()) {
             child.remove()
@@ -363,7 +363,7 @@ export function $toggleLink(payload: ({ fields: LinkFields } & LinkPayload) | nu
 
     if (!parent.is(prevParent)) {
       prevParent = parent
-      linkNode = $createLinkNode({ fields: payload.fields })
+      linkNode = $createLinkNode({ fields: nextbase.fields })
 
       if ($isLinkNode(parent)) {
         if (node.getPreviousSibling() === null) {

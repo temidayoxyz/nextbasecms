@@ -60,7 +60,7 @@ export default buildConfigWithDefaults({
       locales: ['en', 'es', 'de'],
     },
     typescript: {
-      outputFile: path.resolve(dirname, 'localizeStatus-payload-types.ts'),
+      outputFile: path.resolve(dirname, 'localizeStatus-nextbase-types.ts'),
     },
   },
 })

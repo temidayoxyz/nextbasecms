@@ -1,7 +1,7 @@
 'use client'
-import type { CodeFieldLabelClientProps } from 'payload'
+import type { CodeFieldLabelClientProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomCodeFieldLabelClient: React.FC<CodeFieldLabelClientProps> = ({

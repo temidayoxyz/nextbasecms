@@ -3,18 +3,18 @@ import type {
   ClientUploadsConfig,
   DeleteFile,
   GeneratedAdapter,
-} from '@payloadcms/plugin-cloud-storage/types'
+} from '@nextbasecms/plugin-cloud-storage/types'
 
 import {
   buildUploadStoragePathData,
   resolveSignedURLKey,
-} from '@payloadcms/plugin-cloud-storage/utilities'
+} from '@nextbasecms/plugin-cloud-storage/utilities'
 import { generateClientTokenFromReadWriteToken } from '@vercel/blob/client'
 import {
   assertClientUploadAllowed,
   assertUploadInstructionsAccess,
   createClientUploadReceipt,
-} from 'payload/internal'
+} from 'nextbase/internal'
 
 import type { VercelBlobCollectionSource } from './authorizeFileOverwrite.js'
 
@@ -60,7 +60,7 @@ export function createVercelBlobAdapter({
 
     uploadInstructions: {
       adminHandler: {
-        path: '@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler',
+        path: '@nextbasecms/storage-vercel-blob/client#VercelBlobClientUploadHandler',
       },
       enabled: Boolean(clientUploads),
       generate: async ({

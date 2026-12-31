@@ -1,7 +1,7 @@
-import type { PayloadHandler, PayloadRequest, ReservedObject } from 'payload'
+import type { NextbaseHandler, NextbaseRequest, ReservedObject } from 'nextbase'
 
-import { Forbidden } from 'payload'
-import { UPLOAD_STAGING_PREFIX } from 'payload/internal'
+import { Forbidden } from 'nextbase'
+import { UPLOAD_STAGING_PREFIX } from 'nextbase/internal'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { R2Bucket } from './types.js'
@@ -24,7 +24,7 @@ const markerKey = (number: number) =>
 
 const providerState = { uploadId: 'upload-1' }
 
-const endpointHandler: PayloadHandler = () => new Response()
+const endpointHandler: NextbaseHandler = () => new Response()
 
 const createReq = ({
   body,
@@ -33,9 +33,9 @@ const createReq = ({
   ({
     body: new Response(body ?? new Uint8Array()).body,
     headers: new Headers(),
-    payload: { config: { endpoints, routes: { api: '/api' }, serverURL: '' }, secret: 'secret' },
+    nextbase: { config: { endpoints, routes: { api: '/api' }, serverURL: '' }, secret: 'secret' },
     t: (key: string) => key,
-  }) as unknown as PayloadRequest
+  }) as unknown as NextbaseRequest
 
 type Marker = { etag: string; size: number }
 

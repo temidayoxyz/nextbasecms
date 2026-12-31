@@ -1,7 +1,7 @@
-import type { TextFieldServerProps } from 'payload'
+import type { TextFieldServerProps } from 'nextbase'
 import type React from 'react'
 
-import { TextField } from '@payloadcms/ui'
+import { TextField } from '@nextbasecms/ui'
 
 export const CustomTextField: React.FC<TextFieldServerProps> = ({ clientField, path }) => {
   return (

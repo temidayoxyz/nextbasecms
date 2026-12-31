@@ -4,8 +4,8 @@ import type { LexicalEditor } from 'lexical'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext.js'
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
 import { mergeRegister } from '@lexical/utils'
-import { getTranslation } from '@payloadcms/translations'
-import { useTranslation } from '@payloadcms/ui'
+import { getTranslation } from '@nextbasecms/translations'
+import { useTranslation } from '@nextbasecms/ui'
 import {
   $getSelection,
   $isRangeSelection,

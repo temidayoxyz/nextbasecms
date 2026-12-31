@@ -1,6 +1,6 @@
-import type { CollectionBeforeValidateHook, CollectionConfig } from 'payload'
+import type { CollectionBeforeValidateHook, CollectionConfig } from 'nextbase'
 
-import { ValidationError } from 'payload'
+import { ValidationError } from 'nextbase'
 
 import type { MultiTenantPluginConfig } from '../types.js'
 

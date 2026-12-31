@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import { readFileSync } from 'fs'
 import path from 'path'
@@ -13,13 +13,13 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 // 200x200, 44 frames.
 const animatedWebp = readFileSync(path.resolve(dirname, '../../../test/uploads/animated.webp'))
 
-const makeReq = ({ query = '' }: { query?: string } = {}): PayloadRequest =>
+const makeReq = ({ query = '' }: { query?: string } = {}): NextbaseRequest =>
   ({
     headers: new Headers(),
     method: 'GET',
-    payload: { logger: { error: vi.fn() } },
+    nextbase: { logger: { error: vi.fn() } },
     searchParams: new URLSearchParams(query),
-  }) as unknown as PayloadRequest
+  }) as unknown as NextbaseRequest
 
 const makeSourceImage = async ({
   background = { b: 0, g: 128, r: 255 },

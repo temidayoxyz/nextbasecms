@@ -2,7 +2,7 @@
 import type { ParagraphNode } from 'lexical'
 
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext.js'
-import { Popup, PopupList, useTranslation } from '@payloadcms/ui'
+import { Popup, PopupList, useTranslation } from '@nextbasecms/ui'
 import { $createParagraphNode, $getNodeByKey, $getRoot, $isDecoratorNode } from 'lexical'
 import { useEffect, useRef, useState } from 'react'
 import * as React from 'react'

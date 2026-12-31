@@ -1,11 +1,11 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import { FormHeader } from '../../elements/FormHeader/index.js'
 import { Translation } from '../../elements/Translation/index.js'
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
 import { Button, Link, ResetPasswordForm } from '../../exports/client/index.js'
 import './index.css'
 
@@ -20,7 +20,7 @@ export function ResetPassword({ initPageResult, params }: AdminViewServerProps) 
 
   const {
     i18n,
-    payload: { config },
+    nextbase: { config },
     user,
   } = req
 

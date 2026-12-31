@@ -1,4 +1,4 @@
-import type { ServerFunction } from 'payload'
+import type { ServerFunction } from 'nextbase'
 import type React from 'react'
 
 import { RenderServerComponent } from '../../RenderServerComponent/index.js'
@@ -16,8 +16,8 @@ export const renderTabHandler: ServerFunction<
   RenderTabServerFnArgs,
   RenderTabServerFnReturnType
 > = ({ req, searchParams, tabSlug, user }) => {
-  const { importMap } = req.payload
-  const tabConfig = req.payload.config.admin.components?.sidebar?.tabs?.items?.find(
+  const { importMap } = req.nextbase
+  const tabConfig = req.nextbase.config.admin.components?.sidebar?.tabs?.items?.find(
     (tab) => tab.slug === tabSlug,
   )
 
@@ -33,7 +33,7 @@ export const renderTabHandler: ServerFunction<
         i18n: req.i18n,
         locale: req.locale,
         params: req.routeParams,
-        payload: req.payload,
+        nextbase: req.nextbase,
         req,
         searchParams: searchParams ?? req.query,
         user,
@@ -44,7 +44,7 @@ export const renderTabHandler: ServerFunction<
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
 
-    req.payload.logger.error({
+    req.nextbase.logger.error({
       err: error,
       msg: `Error rendering tab "${tabSlug}": ${errorMessage}`,
     })

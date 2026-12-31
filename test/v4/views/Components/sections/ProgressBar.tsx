@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, ProgressBar, RouteTransitionProvider, useRouteTransition } from '@payloadcms/ui'
+import { Button, ProgressBar, RouteTransitionProvider, useRouteTransition } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../shared.js'

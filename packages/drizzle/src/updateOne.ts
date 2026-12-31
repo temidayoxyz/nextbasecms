@@ -1,6 +1,6 @@
 import type { SQL } from 'drizzle-orm'
 import type { LibSQLDatabase } from 'drizzle-orm/libsql'
-import type { UpdateOne } from 'payload'
+import type { UpdateOne } from 'nextbase'
 
 import { eq } from 'drizzle-orm'
 import toSnakeCase from 'to-snake-case'
@@ -33,7 +33,7 @@ export const updateOne: UpdateOne = async function updateOne(
     where: whereArg,
   },
 ) {
-  const collection = this.payload.collections[collectionSlug].config
+  const collection = this.nextbase.collections[collectionSlug].config
   const tableName = this.tableNameMap.get(toSnakeCase(collection.slug))
   let idToUpdate = id
   let whereToUpdate: SQL<unknown> | undefined
@@ -101,7 +101,7 @@ export const updateOne: UpdateOne = async function updateOne(
 
       return transform({
         adapter: this,
-        config: this.payload.config,
+        config: this.nextbase.config,
         data: docs[0],
         fields: collection.flattenedFields,
         joinQuery: false,

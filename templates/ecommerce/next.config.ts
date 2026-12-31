@@ -1,4 +1,4 @@
-import { withPayload } from '@payloadcms/next/withPayload'
+import { withNextbase } from '@nextbasecms/next/withNextbase'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -8,7 +8,7 @@ import { redirects } from './redirects'
 
 const NEXT_PUBLIC_SERVER_URL = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
 
-const nextConfig: Parameters<typeof withPayload>[0] = {
+const nextConfig: Parameters<typeof withNextbase>[0] = {
   images: {
     localPatterns: [
       {
@@ -43,4 +43,4 @@ const nextConfig: Parameters<typeof withPayload>[0] = {
   },
 }
 
-export default withPayload(nextConfig)
+export default withNextbase(nextConfig)

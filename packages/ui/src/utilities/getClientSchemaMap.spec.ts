@@ -1,14 +1,14 @@
-import type { I18nClient } from '@payloadcms/translations'
-import type { ClientConfig, ClientField, FieldSchemaMap, Payload } from 'payload'
+import type { I18nClient } from '@nextbasecms/translations'
+import type { ClientConfig, ClientField, FieldSchemaMap, Nextbase } from 'nextbase'
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { getClientSchemaMap } from './getClientSchemaMap.js'
 
-const payload = {
+const nextbase = {
   config: { db: { defaultIDType: 'number' } },
   importMap: {},
-} as unknown as Payload
+} as unknown as Nextbase
 
 const schemaMap: FieldSchemaMap = new Map()
 
@@ -46,12 +46,12 @@ const getLabel = (map: Map<string, unknown>, path: string) => (map.get(path) as 
 
 describe('getClientSchemaMap', () => {
   beforeEach(() => {
-    global._payload_doNotCacheClientSchemaMap = true
+    global._nextbase_doNotCacheClientSchemaMap = true
   })
 
   afterEach(() => {
-    global._payload_clientSchemaMap = null
-    global._payload_doNotCacheClientSchemaMap = true
+    global._nextbase_clientSchemaMap = null
+    global._nextbase_doNotCacheClientSchemaMap = true
   })
 
   it('should cache client schema maps per language', () => {
@@ -59,7 +59,7 @@ describe('getClientSchemaMap', () => {
       collectionSlug: 'pages',
       config: createConfig({ label: 'Titre' }),
       i18n: createI18n('fr'),
-      payload,
+      nextbase,
       schemaMap,
     })
 
@@ -67,7 +67,7 @@ describe('getClientSchemaMap', () => {
       collectionSlug: 'pages',
       config: createConfig({ label: 'Title' }),
       i18n: createI18n('en'),
-      payload,
+      nextbase,
       schemaMap,
     })
 
@@ -78,7 +78,7 @@ describe('getClientSchemaMap', () => {
       collectionSlug: 'pages',
       config: createConfig({ label: 'Title' }),
       i18n: createI18n('en'),
-      payload,
+      nextbase,
       schemaMap,
     })
 
@@ -90,7 +90,7 @@ describe('getClientSchemaMap', () => {
       collectionSlug: 'pages',
       config: createConfig({ auth: true, label: 'Title' }),
       i18n: createI18n('en'),
-      payload,
+      nextbase,
       schemaMap,
     })
 
@@ -98,7 +98,7 @@ describe('getClientSchemaMap', () => {
       collectionSlug: 'pages',
       config: createConfig({ auth: true, label: 'Titre' }),
       i18n: createI18n('fr'),
-      payload,
+      nextbase,
       schemaMap,
     })
 

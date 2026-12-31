@@ -5,7 +5,7 @@ import {
   type LexicalEditor,
   type LexicalNode,
 } from 'lexical'
-import { generateObjectIdHex } from 'payload/shared'
+import { generateObjectIdHex } from 'nextbase/shared'
 import React, { type JSX } from 'react'
 
 import type { ViewMapInlineBlockComponentProps } from '../../../../types/index.js'

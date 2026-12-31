@@ -7,7 +7,7 @@ keywords: validation, local api, rest api, localization, publishing, access cont
 ---
 
 You can validate a collection document or global without writing it to the database. Call
-`payload.validate()` for a collection or `payload.validateGlobal()` for a global.
+`nextbase.validate()` for a collection or `nextbase.validateGlobal()` for a global.
 
 ## Local API
 
@@ -17,7 +17,7 @@ with the main document as a fallback.
 
 ```ts
 // Validate collection create data in one locale
-const createResult = await payload.validate({
+const createResult = await nextbase.validate({
   collection: 'posts',
   data: {
     title: 'Launch announcement',
@@ -28,7 +28,7 @@ const createResult = await payload.validate({
 
 ```ts
 // Merge the same partial candidate into each selected locale
-const updateResult = await payload.validate({
+const updateResult = await nextbase.validate({
   collection: 'posts',
   id: postID,
   data: {
@@ -40,7 +40,7 @@ const updateResult = await payload.validate({
 
 ```ts
 // Validate every locale available to this request
-const allLocalesResult = await payload.validate({
+const allLocalesResult = await nextbase.validate({
   collection: 'posts',
   id: postID,
   draft: true,
@@ -50,7 +50,7 @@ const allLocalesResult = await payload.validate({
 
 ```ts
 // Validate a partial global candidate
-const globalResult = await payload.validateGlobal({
+const globalResult = await nextbase.validateGlobal({
   slug: 'site-settings',
   data: {
     announcement: 'Maintenance starts at 22:00',
@@ -65,7 +65,7 @@ Validation failures do not throw a `ValidationError`. Check `valid` and use the 
 message on each error:
 
 ```ts
-const result = await payload.validate({
+const result = await nextbase.validate({
   collection: 'posts',
   id: postID,
   locale: 'all',
@@ -194,7 +194,7 @@ fields. The fallback still receives `req.operation === 'validate'`. Configure `v
 validation should use a different policy:
 
 ```ts
-import type { CollectionConfig, GlobalConfig } from 'payload'
+import type { CollectionConfig, GlobalConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -234,7 +234,7 @@ Validation does not persist the candidate, but hooks can still cause side effect
 APIs or external services. You must check the operation before running side-effecting hooks:
 
 ```ts
-import type { CollectionBeforeChangeHook } from 'payload'
+import type { CollectionBeforeChangeHook } from 'nextbase'
 
 const beforeChange: CollectionBeforeChangeHook = async ({
   data,

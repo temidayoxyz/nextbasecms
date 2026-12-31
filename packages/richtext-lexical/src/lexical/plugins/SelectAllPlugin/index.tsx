@@ -5,7 +5,7 @@ import { useEffect } from 'react'
 /**
  * Allows to select inputs with `ctrl+a` or `cmd+a`.
  * Required because Lexical preventDefault the event.
- * see: https://github.com/payloadcms/payload/issues/6871
+ * see: https://example.invalid/nextbase/issues/6871
  */
 export function SelectAllPlugin() {
   const [editor] = useLexicalComposerContext()

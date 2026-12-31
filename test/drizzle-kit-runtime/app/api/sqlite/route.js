@@ -1,4 +1,4 @@
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { sqliteAdapter } from '@nextbasecms/db-sqlite'
 
 export const dynamic = 'force-dynamic'
 

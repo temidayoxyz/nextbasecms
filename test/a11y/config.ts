@@ -1,7 +1,7 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { seoPlugin } from '@payloadcms/plugin-seo'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { seoPlugin } from '@nextbasecms/plugin-seo'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
 
@@ -18,7 +18,7 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 const FolderCollection = {
-  slug: 'payload-folders',
+  slug: 'nextbase-folders',
   admin: {
     useAsTitle: 'name',
   },
@@ -137,11 +137,11 @@ export default buildConfigWithDefaults({
       }),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: usersSlug,
       data: {
         apiKey: seededAPIKey,
@@ -151,24 +151,24 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    const parentFolder = await payload.create({
-      collection: 'payload-folders',
+    const parentFolder = await nextbase.create({
+      collection: 'nextbase-folders',
       data: {
         name: 'Accessibility folder',
       },
       overrideAccess: true,
     })
 
-    await payload.create({
-      collection: 'payload-folders',
+    await nextbase.create({
+      collection: 'nextbase-folders',
       data: {
         name: 'Accessibility child folder',
-        '_h_payload-folders': parentFolder.id,
+        '_h_nextbase-folders': parentFolder.id,
       },
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         deletedAt: '2026-01-01T00:00:00.000Z',
@@ -178,23 +178,23 @@ export default buildConfigWithDefaults({
     })
 
     for (const globalText of ['Original menu text', 'Updated menu text', 'Current menu text']) {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: 'menu',
         data: { globalText },
         overrideAccess: true,
       })
     }
 
-    await payload.create({
-      collection: 'payload-folders',
+    await nextbase.create({
+      collection: 'nextbase-folders',
       data: {
         name: 'Accessibility final child folder',
-        '_h_payload-folders': parentFolder.id,
+        '_h_nextbase-folders': parentFolder.id,
       },
       overrideAccess: true,
     })
 
-    const firstPost = await payload.create({
+    const firstPost = await nextbase.create({
       collection: postsSlug,
       data: {
         accessibilitySelect: 'one',
@@ -205,7 +205,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: firstPost.id,
       collection: postsSlug,
       data: {
@@ -216,7 +216,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: firstPost.id,
       collection: postsSlug,
       data: {
@@ -227,7 +227,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         accessibilitySelect: 'two',
@@ -238,7 +238,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         accessibilitySelect: 'one',

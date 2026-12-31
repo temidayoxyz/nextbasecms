@@ -1,8 +1,8 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { randomUUID } from 'crypto'
 import path from 'path'
-import { deepCopyObject } from 'payload'
+import { deepCopyObject } from 'nextbase'
 import { assert } from 'ts-essentials'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
@@ -16,7 +16,7 @@ import type {
   Point,
   Post,
   VersionedPost,
-} from './payload-types.js'
+} from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { devUser } from '../credentials.js'
@@ -32,17 +32,17 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
     let point: Point
     let pointId: number | string
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      post = await createPost({ payload })
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      post = await createPost({ nextbase })
       postId = post.id
 
-      point = await createPoint({ payload })
+      point = await createPoint({ nextbase })
       pointId = point.id
     })
 
     test.describe('Include mode', () => {
-      test('should select only id as default', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select only id as default', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -55,10 +55,10 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('customID - should select only id as default', async ({ payload }) => {
-        const { id } = await createCustomID({ payload })
+      test('customID - should select only id as default', async ({ nextbase }) => {
+        const { id } = await createCustomID({ nextbase })
 
-        const res = await payload.findByID({
+        const res = await nextbase.findByID({
           id,
           collection: 'custom-ids',
           depth: 0,
@@ -71,8 +71,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select only number', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select only number', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -88,10 +88,10 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('customID - should select only text', async ({ payload }) => {
-        const { id, text } = await createCustomID({ payload })
+      test('customID - should select only text', async ({ nextbase }) => {
+        const { id, text } = await createCustomID({ nextbase })
 
-        const res = await payload.findByID({
+        const res = await nextbase.findByID({
           id,
           collection: 'custom-ids',
           depth: 0,
@@ -107,8 +107,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select only select', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select only select', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -124,8 +124,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select only hasMany select', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select only hasMany select', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -141,8 +141,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select number and text', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select number and text', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -160,8 +160,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select relationships', async ({ payload }) => {
-        const res_1 = await payload.findByID({
+      test('should select relationships', async ({ nextbase }) => {
+        const res_1 = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -176,7 +176,7 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
           hasManyUpload: post.hasManyUpload,
         })
 
-        const res_2 = await payload.findByID({
+        const res_2 = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -191,7 +191,7 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
           hasOne: post.hasOne,
         })
 
-        const res_3 = await payload.findByID({
+        const res_3 = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -207,8 +207,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select all the fields inside of group', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select all the fields inside of group', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -224,8 +224,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select text field inside of group', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select text field inside of group', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -245,8 +245,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select all the fields inside of named tab', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select all the fields inside of named tab', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -262,8 +262,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select text field inside of named tab', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select text field inside of named tab', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -283,8 +283,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select text field inside of unnamed tab', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select text field inside of unnamed tab', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -300,8 +300,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select id as default from array', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select id as default from array', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -317,8 +317,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select all the fields inside of array', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select all the fields inside of array', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -334,8 +334,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select text field inside of array', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select text field inside of array', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -356,8 +356,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select base fields (id, blockType) inside of blocks', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select base fields (id, blockType) inside of blocks', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -373,8 +373,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select all the fields inside of blocks', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select all the fields inside of blocks', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -390,8 +390,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select all the fields inside of specific block', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select all the fields inside of specific block', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -416,8 +416,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select a specific field inside of specific block', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select a specific field inside of specific block', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -442,12 +442,12 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select a point field', async ({ payload }) => {
-        if (payload.db.name === 'sqlite') {
+      test('should select a point field', async ({ nextbase }) => {
+        if (nextbase.db.name === 'sqlite') {
           return
         }
 
-        const res = await payload.findByID({
+        const res = await nextbase.findByID({
           id: pointId,
           collection: 'points',
           select: { point: true },
@@ -462,8 +462,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test.describe('Exclude mode', () => {
-      test('should exclude only text field', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude only text field', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -480,10 +480,10 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('customID - should exclude text', async ({ payload }) => {
-        const { id, createdAt, updatedAt } = await createCustomID({ payload })
+      test('customID - should exclude text', async ({ nextbase }) => {
+        const { id, createdAt, updatedAt } = await createCustomID({ nextbase })
 
-        const res = await payload.findByID({
+        const res = await nextbase.findByID({
           id,
           collection: 'custom-ids',
           depth: 0,
@@ -500,8 +500,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should exclude number', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude number', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -518,8 +518,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude select', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude select', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -536,8 +536,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude hasMany select', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude hasMany select', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -554,8 +554,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude number and text', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude number and text', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -574,8 +574,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude relationships', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude relationships', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -598,8 +598,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude group', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude group', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -616,8 +616,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude text field inside of group', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude text field inside of group', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -636,8 +636,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude array', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude array', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -654,8 +654,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude text field inside of array', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude text field inside of array', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -676,8 +676,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should exclude blocks', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude blocks', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -695,9 +695,9 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       test('should exclude all the fields inside of specific block while keeping base fields', async ({
-        payload,
+        nextbase,
       }) => {
-        const res = await payload.findByID({
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -717,8 +717,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should exclude a specific field inside of specific block', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude a specific field inside of specific block', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'posts',
           depth: 0,
@@ -743,11 +743,11 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should exclude a point field', async ({ payload }) => {
-        if (payload.db.name === 'sqlite') {
+      test('should exclude a point field', async ({ nextbase }) => {
+        if (nextbase.db.name === 'sqlite') {
           return
         }
-        const res = await payload.findByID({
+        const res = await nextbase.findByID({
           id: pointId,
           collection: 'points',
           select: { point: false },
@@ -767,14 +767,14 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
     let post: LocalizedPost
     let postId: number | string
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      post = await createLocalizedPost({ payload })
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      post = await createLocalizedPost({ nextbase })
       postId = post.id
     })
 
     test.describe('Include mode', () => {
-      test('should select only id as default', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select only id as default', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {},
@@ -786,8 +786,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select only number', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select only number', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -802,8 +802,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select only select', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select only select', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -818,8 +818,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select only hasMany select', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select only hasMany select', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -834,8 +834,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select number and text', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select number and text', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -852,8 +852,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select all the fields inside of group', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select all the fields inside of group', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -868,8 +868,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select text field inside of group', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select text field inside of group', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -888,8 +888,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select localized text field inside of group', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select localized text field inside of group', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -908,8 +908,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select id as default from array', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select id as default from array', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -924,8 +924,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select all the fields inside of array', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select all the fields inside of array', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -940,8 +940,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select text field inside of localized array', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select text field inside of localized array', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -961,8 +961,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select localized text field inside of array', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select localized text field inside of array', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -982,8 +982,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select base fields (id, blockType) inside of blocks', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select base fields (id, blockType) inside of blocks', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -998,8 +998,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select all the fields inside of blocks', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select all the fields inside of blocks', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1014,8 +1014,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select all the fields inside of specific block', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select all the fields inside of specific block', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1039,8 +1039,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should select a specific field inside of specific block', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should select a specific field inside of specific block', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1065,9 +1065,9 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       test('should select a specific localized field inside of specific block 1', async ({
-        payload,
+        nextbase,
       }) => {
-        const res = await payload.findByID({
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1092,9 +1092,9 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       test('should select a specific localized field inside of specific block 2', async ({
-        payload,
+        nextbase,
       }) => {
-        const res = await payload.findByID({
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1120,8 +1120,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test.describe('Exclude mode', () => {
-      test('should exclude only text field', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude only text field', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1137,8 +1137,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude number', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude number', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1154,8 +1154,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude select', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude select', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1171,8 +1171,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude hasMany select', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude hasMany select', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1188,8 +1188,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude number and text', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude number and text', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1207,8 +1207,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude group', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude group', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1224,8 +1224,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude text field inside of group', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude text field inside of group', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1243,8 +1243,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude localized text field inside of group', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude localized text field inside of group', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1262,8 +1262,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude array', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude array', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1279,8 +1279,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(res).toStrictEqual(expected)
       })
 
-      test('should exclude text field inside of array', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude text field inside of array', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1300,8 +1300,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should exclude localized text field inside of array', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude localized text field inside of array', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1321,8 +1321,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should exclude blocks', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude blocks', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1339,9 +1339,9 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       test('should exclude all the fields inside of specific block while keeping base fields', async ({
-        payload,
+        nextbase,
       }) => {
-        const res = await payload.findByID({
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1360,8 +1360,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       })
 
-      test('should exclude a specific field inside of specific block', async ({ payload }) => {
-        const res = await payload.findByID({
+      test('should exclude a specific field inside of specific block', async ({ nextbase }) => {
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1386,9 +1386,9 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       test('should exclude a specific localized field inside of specific block 1', async ({
-        payload,
+        nextbase,
       }) => {
-        const res = await payload.findByID({
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1413,9 +1413,9 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       test('should exclude a specific localized field inside of specific block 2', async ({
-        payload,
+        nextbase,
       }) => {
-        const res = await payload.findByID({
+        const res = await nextbase.findByID({
           id: postId,
           collection: 'localized-posts',
           select: {
@@ -1445,13 +1445,13 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
     let post: DeepPost
     let postId: number | string
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      post = await createDeepPost({ payload })
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      post = await createDeepPost({ nextbase })
       postId = post.id
     })
 
-    test('should select deply group.array.group.text', async ({ payload }) => {
-      const res = await payload.findByID({
+    test('should select deply group.array.group.text', async ({ nextbase }) => {
+      const res = await nextbase.findByID({
         id: postId,
         collection: 'deep-posts',
         select: { group: { array: { group: { text: true } } } },
@@ -1471,8 +1471,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should select deply group.array.group.*', async ({ payload }) => {
-      const res = await payload.findByID({
+    test('should select deply group.array.group.*', async ({ nextbase }) => {
+      const res = await nextbase.findByID({
         id: postId,
         collection: 'deep-posts',
         select: { group: { array: { group: true } } },
@@ -1490,8 +1490,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should select deply group.blocks.block.text', async ({ payload }) => {
-      const res = await payload.findByID({
+    test('should select deply group.blocks.block.text', async ({ nextbase }) => {
+      const res = await nextbase.findByID({
         id: postId,
         collection: 'deep-posts',
         select: { group: { blocks: { block: { text: true } } } },
@@ -1510,8 +1510,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should select deply array.array.text', async ({ payload }) => {
-      const res = await payload.findByID({
+    test('should select deply array.array.text', async ({ nextbase }) => {
+      const res = await nextbase.findByID({
         id: postId,
         collection: 'deep-posts',
         select: { arrayTop: { arrayNested: { text: true } } },
@@ -1535,13 +1535,13 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
     let post: VersionedPost
     let postId: number | string
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      post = await createVersionedPost({ payload })
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      post = await createVersionedPost({ nextbase })
       postId = post.id
     })
 
-    test('should select only id as default', async ({ payload }) => {
-      const res = await payload.findByID({
+    test('should select only id as default', async ({ nextbase }) => {
+      const res = await nextbase.findByID({
         id: postId,
         collection: 'versioned-posts',
         draft: true,
@@ -1554,8 +1554,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should select only number', async ({ payload }) => {
-      const res = await payload.findByID({
+    test('should select only number', async ({ nextbase }) => {
+      const res = await nextbase.findByID({
         id: postId,
         collection: 'versioned-posts',
         draft: true,
@@ -1571,8 +1571,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should exclude only number', async ({ payload }) => {
-      const res = await payload.findByID({
+    test('should exclude only number', async ({ nextbase }) => {
+      const res = await nextbase.findByID({
         id: postId,
         collection: 'versioned-posts',
         draft: true,
@@ -1588,8 +1588,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(res).toStrictEqual(expected)
     })
 
-    test('should select number and text', async ({ payload }) => {
-      const res = await payload.findByID({
+    test('should select number and text', async ({ nextbase }) => {
+      const res = await nextbase.findByID({
         id: postId,
         collection: 'versioned-posts',
         draft: true,
@@ -1607,8 +1607,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('payload.find should select number and text', async ({ payload }) => {
-      const res = await payload.find({
+    test('nextbase.find should select number and text', async ({ nextbase }) => {
+      const res = await nextbase.find({
         collection: 'versioned-posts',
         draft: true,
         select: {
@@ -1630,8 +1630,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should select base id field inside of array', async ({ payload }) => {
-      const res = await payload.find({
+    test('should select base id field inside of array', async ({ nextbase }) => {
+      const res = await nextbase.find({
         collection: 'versioned-posts',
         draft: true,
         select: {
@@ -1651,8 +1651,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should select base id field inside of blocks', async ({ payload }) => {
-      const res = await payload.find({
+    test('should select base id field inside of blocks', async ({ nextbase }) => {
+      const res = await nextbase.find({
         collection: 'versioned-posts',
         draft: true,
         select: {
@@ -1672,8 +1672,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should select with payload.findVersions', async ({ payload }) => {
-      const res = await payload.findVersions({
+    test('should select with nextbase.findVersions', async ({ nextbase }) => {
+      const res = await nextbase.findVersions({
         collection: 'versioned-posts',
         limit: 1,
         select: {
@@ -1700,15 +1700,15 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.version.text).toBe(post.text)
     })
 
-    test('should return a latest version with findByID and draft: true', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should return a latest version with findByID and draft: true', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'versioned-posts',
         data: { _status: 'draft', text: 'draft-post' },
         draft: true,
         overrideAccess: true,
       })
 
-      const res = await payload.findByID({
+      const res = await nextbase.findByID({
         id: doc.id,
         collection: 'versioned-posts',
         draft: true,
@@ -1716,14 +1716,14 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
       expect(res.text).toBe('draft-post')
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: 'versioned-posts',
         data: { _status: 'published', text: 'published' },
         overrideAccess: true,
       })
 
-      const res_2 = await payload.findByID({
+      const res_2 = await nextbase.findByID({
         id: doc.id,
         collection: 'versioned-posts',
         draft: true,
@@ -1738,10 +1738,10 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should create versions with complete data when updating with select', async ({
-      payload,
+      nextbase,
     }) => {
       // First, update the post with select to only return the id field
-      const updatedPost = await payload.update({
+      const updatedPost = await nextbase.update({
         id: postId,
         collection: 'versioned-posts',
         data: {
@@ -1758,7 +1758,7 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       // However, the created version should contain the complete document
-      const versions = await payload.findVersions({
+      const versions = await nextbase.findVersions({
         collection: 'versioned-posts',
         limit: 1,
         sort: '-updatedAt',
@@ -1779,8 +1779,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
 
   test.describe('Local API - Globals', () => {
     let globalPost: GlobalPost
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      globalPost = await payload.updateGlobal({
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      globalPost = await nextbase.updateGlobal({
         slug: 'global-post',
         data: {
           number: 2,
@@ -1790,8 +1790,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should select with find', async ({ payload }) => {
-      const res = await payload.findGlobal({
+    test('should select with find', async ({ nextbase }) => {
+      const res = await nextbase.findGlobal({
         slug: 'global-post',
         select: {
           text: true,
@@ -1805,8 +1805,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should select with update', async ({ payload }) => {
-      const res = await payload.updateGlobal({
+    test('should select with update', async ({ nextbase }) => {
+      const res = await nextbase.updateGlobal({
         slug: 'global-post',
         data: {},
         select: {
@@ -1823,8 +1823,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
   })
 
   test.describe('Local API - operations', () => {
-    test('should apply select with create', async ({ payload }) => {
-      const res = await payload.create({
+    test('should apply select with create', async ({ nextbase }) => {
+      const res = await nextbase.create({
         collection: 'posts',
         data: {
           number: 123,
@@ -1842,10 +1842,10 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should apply select with updateByID', async ({ payload }) => {
-      const post = await createPost({ payload })
+    test('should apply select with updateByID', async ({ nextbase }) => {
+      const post = await createPost({ nextbase })
 
-      const res = await payload.update({
+      const res = await nextbase.update({
         id: post.id,
         collection: 'posts',
         data: {},
@@ -1859,10 +1859,10 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should apply select with updateBulk', async ({ payload }) => {
-      const post = await createPost({ payload })
+    test('should apply select with updateBulk', async ({ nextbase }) => {
+      const post = await createPost({ nextbase })
 
-      const res = await payload.update({
+      const res = await nextbase.update({
         collection: 'posts',
         data: {},
         select: { text: true },
@@ -1882,10 +1882,10 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should apply select with deleteByID', async ({ payload }) => {
-      const post = await createPost({ payload })
+    test('should apply select with deleteByID', async ({ nextbase }) => {
+      const post = await createPost({ nextbase })
 
-      const res = await payload.delete({
+      const res = await nextbase.delete({
         id: post.id,
         collection: 'posts',
         select: { text: true },
@@ -1898,10 +1898,10 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should apply select with deleteBulk', async ({ payload }) => {
-      const post = await createPost({ payload })
+    test('should apply select with deleteBulk', async ({ nextbase }) => {
+      const post = await createPost({ nextbase })
 
-      const res = await payload.delete({
+      const res = await nextbase.delete({
         collection: 'posts',
         select: { text: true },
         where: {
@@ -1920,10 +1920,10 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should apply select with duplicate', async ({ payload }) => {
-      const post = await createPost({ payload })
+    test('should apply select with duplicate', async ({ nextbase }) => {
+      const post = await createPost({ nextbase })
 
-      const res = await payload.duplicate({
+      const res = await nextbase.duplicate({
         id: post.id,
         collection: 'posts',
         select: { text: true },
@@ -1941,8 +1941,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
     let post: Post
     let postId: number | string
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      post = await createPost({ payload })
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      post = await createPost({ nextbase })
       postId = post.id
     })
 
@@ -2184,8 +2184,8 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       slug: string
     }
     let expectedHomePageOverride: { additional: string; id: number | string }
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      homePage = await payload.create({
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      homePage = await nextbase.create({
         collection: 'pages',
         data: {
           slug: 'home',
@@ -2227,7 +2227,7 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
         ],
       }
       expectedHomePageOverride = { id: homePage.id, additional: homePage.additional! }
-      aboutPage = await payload.create({
+      aboutPage = await nextbase.create({
         collection: 'pages',
         data: {
           slug: 'about',
@@ -2277,9 +2277,9 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('local API - should populate with the defaultPopulate select shape', async ({
-      payload,
+      nextbase,
     }) => {
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: aboutPage.id,
         collection: 'pages',
         depth: 1,
@@ -2396,18 +2396,18 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('graphQL - should return relationship fields when using select flag', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       // Create a related document first
-      const rel = await payload.create({
+      const rel = await nextbase.create({
         collection: 'rels',
         data: { text: 'graphql-rel-test' },
         overrideAccess: true,
       })
 
       // Create a post with the relationship
-      const testPost = await payload.create({
+      const testPost = await nextbase.create({
         collection: 'posts',
         data: {
           hasMany: [rel.id],
@@ -2462,23 +2462,23 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.hasMany[0].text).toBe('graphql-rel-test')
 
       // Cleanup
-      await payload.delete({ id: testPost.id, collection: 'posts', overrideAccess: true })
-      await payload.delete({ id: rel.id, collection: 'rels', overrideAccess: true })
+      await nextbase.delete({ id: testPost.id, collection: 'posts', overrideAccess: true })
+      await nextbase.delete({ id: rel.id, collection: 'rels', overrideAccess: true })
     })
 
     test('graphQL - should return polymorphic relationship fields when using select flag', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       // Create a related document
-      const rel = await payload.create({
+      const rel = await nextbase.create({
         collection: 'rels',
         data: { text: 'graphql-poly-test' },
         overrideAccess: true,
       })
 
       // Create a post with polymorphic relationships
-      const testPost = await payload.create({
+      const testPost = await nextbase.create({
         collection: 'posts',
         data: {
           hasManyPoly: [{ relationTo: 'rels', value: rel.id }],
@@ -2545,14 +2545,14 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.hasManyPoly[0].value.text).toBe('graphql-poly-test')
 
       // Cleanup
-      await payload.delete({ id: testPost.id, collection: 'posts', overrideAccess: true })
-      await payload.delete({ id: rel.id, collection: 'rels', overrideAccess: true })
+      await nextbase.delete({ id: testPost.id, collection: 'posts', overrideAccess: true })
+      await nextbase.delete({ id: rel.id, collection: 'rels', overrideAccess: true })
     })
 
     test('local API - should populate and override defaultSelect select shape from the populate arg', async ({
-      payload,
+      nextbase,
     }) => {
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: aboutPage.id,
         collection: 'pages',
         depth: 1,
@@ -2566,7 +2566,7 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
 
       const {
         docs: [resultFind],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: 'pages',
         depth: 1,
         populate: {
@@ -2650,23 +2650,23 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(richTextLexicalRel.value).toMatchObject(expectedHomePageOverride)
     })
 
-    test('should apply populate on depth 2', async ({ payload }) => {
-      const page_1 = await payload.create({
+    test('should apply populate on depth 2', async ({ nextbase }) => {
+      const page_1 = await nextbase.create({
         collection: 'pages',
         data: { slug: 'page-1', blocks: [{ blockType: 'some' }], relatedPage: null },
         overrideAccess: true,
       })
-      const page_2 = await payload.create({
+      const page_2 = await nextbase.create({
         collection: 'pages',
         data: { slug: 'page-2', relatedPage: page_1.id },
         overrideAccess: true,
       })
-      const page_3 = await payload.create({
+      const page_3 = await nextbase.create({
         collection: 'pages',
         data: { slug: 'page-3', relatedPage: page_2.id },
         overrideAccess: true,
       })
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: page_3.id,
         collection: 'pages',
         depth: 3,
@@ -2686,16 +2686,16 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
   })
 
   test('should auto-select field2 when caller selects field1 on collections', async ({
-    payload,
+    nextbase,
   }) => {
-    const { id } = await payload.create({
+    const { id } = await nextbase.create({
       collection: 'force-select',
       data: { field1: 'one', field2: 'two', text: 'control' },
       overrideAccess: true,
     })
 
     // Caller selects `field1` → hook auto-selects `field2`.
-    const augmented = await payload.findByID({
+    const augmented = await nextbase.findByID({
       id,
       collection: 'force-select',
       select: { field1: true },
@@ -2709,7 +2709,7 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     // Caller selects `text` (not field1) → hook returns args unchanged, `field2` excluded.
-    const notAugmented = await payload.findByID({
+    const notAugmented = await nextbase.findByID({
       id,
       collection: 'force-select',
       select: { text: true },
@@ -2721,17 +2721,17 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       text: 'control',
     })
 
-    await payload.delete({ id, collection: 'force-select', overrideAccess: true })
+    await nextbase.delete({ id, collection: 'force-select', overrideAccess: true })
   })
 
-  test('should auto-select field2 when caller selects field1 on globals', async ({ payload }) => {
-    const { id } = await payload.updateGlobal({
+  test('should auto-select field2 when caller selects field1 on globals', async ({ nextbase }) => {
+    const { id } = await nextbase.updateGlobal({
       slug: 'force-select-global',
       data: { field1: 'one', field2: 'two', text: 'control' },
       overrideAccess: true,
     })
 
-    const augmented = await payload.findGlobal({
+    const augmented = await nextbase.findGlobal({
       slug: 'force-select-global',
       select: { field1: true },
       overrideAccess: true,
@@ -2744,10 +2744,10 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
     })
   })
 
-  test('should pass req + select context to the select function', async ({ payload }) => {
+  test('should pass req + select context to the select function', async ({ nextbase }) => {
     const calls: Array<{ operation: string; selectKeys?: string[]; userEmail?: string }> = []
 
-    const collection = payload.config.collections.find((c) => c.slug === 'force-select')!
+    const collection = nextbase.config.collections.find((c) => c.slug === 'force-select')!
     const originalSelect = collection.select
 
     collection.select = (args) => {
@@ -2760,21 +2760,21 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
     }
 
     try {
-      const created = await payload.create({
+      const created = await nextbase.create({
         collection: 'force-select',
         data: { field1: 'a', field2: 'b' },
         select: { field1: true },
         overrideAccess: true,
       })
 
-      await payload.findByID({
+      await nextbase.findByID({
         id: created.id,
         collection: 'force-select',
         select: { field1: true },
         overrideAccess: true,
       })
 
-      await payload.delete({ id: created.id, collection: 'force-select', overrideAccess: true })
+      await nextbase.delete({ id: created.id, collection: 'force-select', overrideAccess: true })
 
       const operations = calls.map((c) => c.operation)
       expect(operations).toContain('create')
@@ -2789,14 +2789,14 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
   })
 
   test('should properly return relationships when using select on block with depth 0', async ({
-    payload,
+    nextbase,
   }) => {
-    const rel_1 = await payload.create({
+    const rel_1 = await nextbase.create({
       collection: 'rels',
       data: { text: 'rel-1' },
       overrideAccess: true,
     })
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: 'relationships-blocks',
       data: {
         blocks: [
@@ -2809,7 +2809,7 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       },
       overrideAccess: true,
     })
-    const result = await payload.findByID({
+    const result = await nextbase.findByID({
       id: doc.id,
       collection: 'relationships-blocks',
       depth: 0,
@@ -2821,13 +2821,13 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
     expect(result.blocks[0]?.hasMany).toEqual([rel_1.id])
   })
 
-  test('should populate relationships when using select on block', async ({ payload }) => {
-    const rel_1 = await payload.create({
+  test('should populate relationships when using select on block', async ({ nextbase }) => {
+    const rel_1 = await nextbase.create({
       collection: 'rels',
       data: { text: 'rel-1' },
       overrideAccess: true,
     })
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: 'relationships-blocks',
       data: {
         blocks: [
@@ -2841,7 +2841,7 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
       overrideAccess: true,
     })
 
-    const result = await payload.findByID({
+    const result = await nextbase.findByID({
       id: doc.id,
       collection: 'relationships-blocks',
       depth: 1,
@@ -2854,22 +2854,22 @@ test.suite('Select', { config: './config.ts', resetBetweenTests: false }, () => 
   })
 })
 
-async function createPost({ payload }: { payload: Payload }) {
-  const upload = await payload.create({
+async function createPost({ nextbase }: { nextbase: Nextbase }) {
+  const upload = await nextbase.create({
     collection: 'upload',
     data: {},
     filePath: path.resolve(dirname, 'image.jpg'),
     overrideAccess: true,
   })
 
-  const relation = await payload.create({
+  const relation = await nextbase.create({
     collection: 'rels',
     data: {},
     depth: 0,
     overrideAccess: true,
   })
 
-  return payload.create({
+  return nextbase.create({
     collection: 'posts',
     data: {
       array: [
@@ -2915,8 +2915,8 @@ async function createPost({ payload }: { payload: Payload }) {
   })
 }
 
-function createLocalizedPost({ payload }: { payload: Payload }) {
-  return payload.create({
+function createLocalizedPost({ nextbase }: { nextbase: Nextbase }) {
+  return nextbase.create({
     collection: 'localized-posts',
     data: {
       array: [
@@ -2973,8 +2973,8 @@ function createLocalizedPost({ payload }: { payload: Payload }) {
   })
 }
 
-function createDeepPost({ payload }: { payload: Payload }) {
-  return payload.create({
+function createDeepPost({ nextbase }: { nextbase: Nextbase }) {
+  return nextbase.create({
     collection: 'deep-posts',
     data: {
       arrayTop: [{ arrayNested: [{ number: 34, text: 'text2' }], text: 'text1' }],
@@ -2987,8 +2987,8 @@ function createDeepPost({ payload }: { payload: Payload }) {
   })
 }
 
-function createVersionedPost({ payload }: { payload: Payload }) {
-  return payload.create({
+function createVersionedPost({ nextbase }: { nextbase: Nextbase }) {
+  return nextbase.create({
     collection: 'versioned-posts',
     data: {
       array: [{ text: 'hello' }],
@@ -3000,8 +3000,8 @@ function createVersionedPost({ payload }: { payload: Payload }) {
   })
 }
 
-function createPoint({ payload }: { payload: Payload }) {
-  return payload.create({
+function createPoint({ nextbase }: { nextbase: Nextbase }) {
+  return nextbase.create({
     collection: 'points',
     data: { point: [10, 20], text: 'some' },
     overrideAccess: true,
@@ -3010,8 +3010,8 @@ function createPoint({ payload }: { payload: Payload }) {
 
 let id = 1
 
-function createCustomID({ payload }: { payload: Payload }) {
-  return payload.create({
+function createCustomID({ nextbase }: { nextbase: Nextbase }) {
+  return nextbase.create({
     collection: 'custom-ids',
     data: { id: id++, text: randomUUID() },
     overrideAccess: true,

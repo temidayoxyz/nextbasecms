@@ -1,12 +1,12 @@
 import type {
-  PayloadRequest,
+  NextbaseRequest,
   SanitizedCollectionConfig,
   SanitizedGlobalConfig,
   User,
   Where,
-} from 'payload'
+} from 'nextbase'
 
-import { extractID } from 'payload/shared'
+import { extractID } from 'nextbase/shared'
 
 import { sanitizeID } from './sanitizeID.js'
 
@@ -15,7 +15,7 @@ type Args = {
   globalConfig?: SanitizedGlobalConfig
   id?: number | string
   isEditing: boolean
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 
 type Result = Promise<{
@@ -37,7 +37,7 @@ export const getIsLocked = async ({
     entityConfig?.lockDocuments !== undefined ? entityConfig?.lockDocuments : true
 
   // Check if the locked-documents collection exists
-  if (!req.payload.collections?.['payload-locked-documents']) {
+  if (!req.nextbase.collections?.['nextbase-locked-documents']) {
     // If the collection doesn't exist, locking is not available
     return {
       isLocked: false,
@@ -94,8 +94,8 @@ export const getIsLocked = async ({
     ]
   }
 
-  const lockedDocument = await req.payload.findOne({
-    collection: 'payload-locked-documents',
+  const lockedDocument = await req.nextbase.findOne({
+    collection: 'nextbase-locked-documents',
     depth: 1,
     overrideAccess: false,
     req,

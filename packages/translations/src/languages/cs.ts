@@ -473,7 +473,7 @@ export const csTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Vložit níže',
     pasteField: 'Vložit pole',
     pasteRow: 'Vložit řádek',
-    payloadSettings: 'Nextbase nastavení',
+    nextbaseSettings: 'Nextbase nastavení',
     permanentlyDelete: 'Trvale smazat',
     permanentlyDeletedCountSuccessfully: 'Trvale odstraněno {{count}} {{label}} úspěšně.',
     perPage: 'Na stránku: {{limit}}',
@@ -497,7 +497,7 @@ export const csTranslations: DefaultTranslationsObject = {
     restoreAsPublished: 'Obnovit jako publikovanou verzi',
     restoredCountSuccessfully: 'Úspěšně obnoveno {{count}} {{label}}.',
     restoring:
-      'Respektujte význam původního textu v kontextu Payload. Zde je seznam běžných termínů Payload, které nesou velmi specifické významy:\n    - Collection: Sbírka je skupina dokumentů, které sdílejí společnou strukturu a účel. Sbírky se používají k organizaci a správě obsahu v Payload.\n    - Field: Field je specifický prvek dat v dokumentu ve sbírce. Field definuje strukturu a typ dat, které mohou',
+      'Respektujte význam původního textu v kontextu Nextbase. Zde je seznam běžných termínů Nextbase, které nesou velmi specifické významy:\n    - Collection: Sbírka je skupina dokumentů, které sdílejí společnou strukturu a účel. Sbírky se používají k organizaci a správě obsahu v Nextbase.\n    - Field: Field je specifický prvek dat v dokumentu ve sbírce. Field definuje strukturu a typ dat, které mohou',
     retry: 'Opakovat',
     row: 'Řádek',
     rows: 'Řádky',

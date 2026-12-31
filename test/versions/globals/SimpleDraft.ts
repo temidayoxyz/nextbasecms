@@ -1,4 +1,4 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 import { recordDraftHook } from '../draftHookCalls.js'
 import { simpleDraftGlobalSlug } from '../slugs.js'

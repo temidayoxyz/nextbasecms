@@ -469,7 +469,7 @@ export const faTranslations: DefaultTranslationsObject = {
     pasteBelow: 'در زیر قرار دهید',
     pasteField: 'جای‌گذاری در فیلد',
     pasteRow: 'جای‌گذاری در ردیف',
-    payloadSettings: 'تنظیمات Nextbase',
+    nextbaseSettings: 'تنظیمات Nextbase',
     permanentlyDelete: 'حذف دائمی',
     permanentlyDeletedCountSuccessfully: '{{count}} {{label}} با موفقیت برای همیشه حذف شد.',
     perPage: 'تعداد در هر صفحه: {{limit}}',

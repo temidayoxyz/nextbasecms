@@ -1,5 +1,5 @@
 'use client'
-import { Button } from '@payloadcms/ui'
+import { Button } from '@nextbasecms/ui'
 import { $addUpdateTag, isDOMNode, type LexicalEditor } from 'lexical'
 import React, {
   type ReactNode,
@@ -332,7 +332,7 @@ export function DropDown({
         }}
         onMouseDown={(e) => {
           // This fixes a bug where you are unable to click the button if you are in a NESTED editor (editor in blocks field in editor).
-          // Thus only happens if you click on the SVG of the button. Clicking on the outside works. Related issue: https://github.com/payloadcms/payload/issues/4025
+          // Thus only happens if you click on the SVG of the button. Clicking on the outside works. Related issue: https://example.invalid/nextbase/issues/4025
           // TODO: Find out why exactly it happens and why e.preventDefault() on the mouseDown fixes it. Write that down here, or potentially fix a root cause, if there is any.
           e.preventDefault()
         }}

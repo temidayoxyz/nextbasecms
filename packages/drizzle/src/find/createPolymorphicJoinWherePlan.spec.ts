@@ -1,9 +1,9 @@
-import type { Field, FlattenedField, Where } from 'payload'
+import type { Field, FlattenedField, Where } from 'nextbase'
 
 import { getTableName } from 'drizzle-orm'
 import { pgEnum, pgTable, serial } from 'drizzle-orm/pg-core'
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
-import { flattenAllFields } from 'payload'
+import { flattenAllFields } from 'nextbase'
 import toSnakeCase from 'to-snake-case'
 import { describe, expect, it } from 'vitest'
 
@@ -152,7 +152,7 @@ const createAdapter = (fixtures: Record<string, CollectionFixture>): DrizzleAdap
 
   return {
     idType: 'serial',
-    payload: { collections },
+    nextbase: { collections },
     tableNameMap,
     tables,
   } as unknown as DrizzleAdapter

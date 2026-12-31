@@ -1,31 +1,31 @@
-import type { UntypedPayloadTypes, User } from 'payload'
+import type { UntypedNextbaseTypes, User } from 'nextbase'
 
-import { PayloadTestSDK } from '../shared/sdk/index.js'
+import { NextbaseTestSDK } from '../shared/sdk/index.js'
 
 /**
  * Preferences live in a collection every config has, so these helpers accept any suite's
- * PayloadTestSDK and talk to the same server without the suite's types.
+ * NextbaseTestSDK and talk to the same server without the suite's types.
  */
-type AnyPayloadTestSDK = Pick<PayloadTestSDK<UntypedPayloadTypes>, 'serverURL'>
+type AnyNextbaseTestSDK = Pick<NextbaseTestSDK<UntypedNextbaseTypes>, 'serverURL'>
 
-const untyped = ({ serverURL }: AnyPayloadTestSDK) =>
-  new PayloadTestSDK<UntypedPayloadTypes>({ serverURL })
+const untyped = ({ serverURL }: AnyNextbaseTestSDK) =>
+  new NextbaseTestSDK<UntypedNextbaseTypes>({ serverURL })
 
 export const upsertPreferences = async ({
   key,
-  payload,
+  nextbase,
   user,
   value,
 }: {
   key: string
-  payload: AnyPayloadTestSDK
+  nextbase: AnyNextbaseTestSDK
   user: User
   value: unknown
 }) => {
   try {
-    const untypedPayload = untyped(payload)
-    const { docs } = await untypedPayload.find({
-      collection: 'payload-preferences',
+    const untypedNextbase = untyped(nextbase)
+    const { docs } = await untypedNextbase.find({
+      collection: 'nextbase-preferences',
       depth: 0,
       limit: 1,
       overrideAccess: true,
@@ -41,8 +41,8 @@ export const upsertPreferences = async ({
     const userRelationship = { relationTo: user.collection, value: user.id }
 
     if (!prefs) {
-      return await untypedPayload.create({
-        collection: 'payload-preferences',
+      return await untypedNextbase.create({
+        collection: 'nextbase-preferences',
         data: { key, user: userRelationship, value },
         depth: 0,
         overrideAccess: true,
@@ -54,9 +54,9 @@ export const upsertPreferences = async ({
         ? { ...prefs.value, ...value }
         : value
 
-    return await untypedPayload.update({
+    return await untypedNextbase.update({
       id: prefs.id,
-      collection: 'payload-preferences',
+      collection: 'nextbase-preferences',
       data: { key, user: userRelationship, value: newValue },
       overrideAccess: true,
     })
@@ -67,16 +67,16 @@ export const upsertPreferences = async ({
 
 export const deletePreferences = async ({
   key,
-  payload,
+  nextbase,
   user,
 }: {
   key: string
-  payload: AnyPayloadTestSDK
+  nextbase: AnyNextbaseTestSDK
   user: User
 }): Promise<void> => {
   try {
-    await untyped(payload).delete({
-      collection: 'payload-preferences',
+    await untyped(nextbase).delete({
+      collection: 'nextbase-preferences',
       overrideAccess: true,
       where: {
         and: [

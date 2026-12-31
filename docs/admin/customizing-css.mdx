@@ -37,14 +37,14 @@ Here is an example of how you might target the Dashboard View and change the bac
 
 ### Specificity rules
 
-Nextbase CMS's default styles and design tokens are declared in `@layer payload-default`. Unlayered custom CSS takes precedence over these normal declarations, regardless of selector specificity or stylesheet load order.
+Nextbase CMS's default styles and design tokens are declared in `@layer nextbase-default`. Unlayered custom CSS takes precedence over these normal declarations, regardless of selector specificity or stylesheet load order.
 
-We have also provided a layer `@layer payload` if you want to use layers and ensure that your styles are applied after payload.
+We have also provided a layer `@layer nextbase` if you want to use layers and ensure that your styles are applied after nextbase.
 
 To override existing styles in a way that the previous rules of specificity would be respected you can use the default layer like so
 
 ```css
-@layer payload-default {
+@layer nextbase-default {
   /* my styles within the Nextbase CMS specificity */
 }
 ```
@@ -54,7 +54,7 @@ To override existing styles in a way that the previous rules of specificity woul
 Nextbase CMS defines its design tokens as [CSS Variables](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties) on both `:root` and `:host`. Custom admin components inherit these tokens without importing anything.
 
 ```css
-@layer payload-default {
+@layer nextbase-default {
   .my-component {
     padding: var(--spacer-3);
     color: var(--color-text);
@@ -76,10 +76,10 @@ Override token values on `:root` in your own unlayered CSS:
 
 ### Using tokens outside the Admin Panel
 
-Import `@payloadcms/ui/css/tokens` to use Nextbase CMS's design tokens outside the Admin Panel without loading its resets, component styles, fonts, or global element styles:
+Import `@nextbasecms/ui/css/tokens` to use Nextbase CMS's design tokens outside the Admin Panel without loading its resets, component styles, fonts, or global element styles:
 
 ```ts
-import '@payloadcms/ui/css/tokens'
+import '@nextbasecms/ui/css/tokens'
 ```
 
 For Shadow DOM, load the stylesheet into the shadow root itself. A normal CSS import may place it in the outer document instead.
@@ -94,18 +94,18 @@ You can also override Nextbase CMS's built-in [CSS Variables](https://developer.
 
 The following variables are defined and can be overridden:
 
-- [Breakpoints](https://github.com/payloadcms/payload/blob/main/packages/ui/src/css/spacing.css)
-- [Colors](https://github.com/payloadcms/payload/blob/main/packages/ui/src/css/colors.css)
+- [Breakpoints](/packages/ui/src/css/spacing.css)
+- [Colors](/packages/ui/src/css/colors.css)
   - Semantic tokens for background, text, border, and icon colors (e.g. `--color-bg`, `--color-text`, `--color-border`, `--color-icon`)
   - Success / warning / danger color tokens
-  - [The raw `--ramp-*` color palette](https://github.com/payloadcms/payload/blob/main/packages/ui/src/css/color-ramps.css)
-- [Sizing](https://github.com/payloadcms/payload/blob/main/packages/ui/src/css/app.css)
-  - [Horizontal gutter](https://github.com/payloadcms/payload/blob/main/packages/ui/src/css/spacing.css)
+  - [The raw `--ramp-*` color palette](/packages/ui/src/css/color-ramps.css)
+- [Sizing](/packages/ui/src/css/app.css)
+  - [Horizontal gutter](/packages/ui/src/css/spacing.css)
   - Navigation width
-  - [Font sizes](https://github.com/payloadcms/payload/blob/main/packages/ui/src/css/typography.css)
+  - [Font sizes](/packages/ui/src/css/typography.css)
   - Etc.
 
-For an up-to-date, comprehensive list of all available variables, please refer to the [Source Code](https://github.com/payloadcms/payload/blob/main/packages/ui/src/css).
+For an up-to-date, comprehensive list of all available variables, please refer to the [Source Code](/packages/ui/src/css).
 
 <Banner type="warning">
   **Warning:** If you're overriding colors, make sure to consider how [your

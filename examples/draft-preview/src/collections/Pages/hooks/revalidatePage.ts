@@ -1,8 +1,8 @@
-import type { CollectionAfterChangeHook } from 'payload'
+import type { CollectionAfterChangeHook } from 'nextbase'
 
 import { revalidatePath } from 'next/cache'
 
-import type { Page } from '@payload-types'
+import type { Page } from '@nextbase-types'
 
 export const revalidatePage: CollectionAfterChangeHook<Page> = ({ doc, previousDoc, req }) => {
   if (req.context.skipRevalidate) {
@@ -11,13 +11,13 @@ export const revalidatePage: CollectionAfterChangeHook<Page> = ({ doc, previousD
 
   if (doc._status === 'published') {
     const path = doc.slug === 'home' ? '/' : `/${doc.slug}`
-    req.payload.logger.info(`Revalidating page at path: ${path}`)
+    req.nextbase.logger.info(`Revalidating page at path: ${path}`)
     revalidatePath(path)
   }
 
   if (previousDoc?._status === 'published' && doc._status !== 'published') {
     const oldPath = previousDoc.slug === 'home' ? '/' : `/${previousDoc.slug}`
-    req.payload.logger.info(`Revalidating old page at path: ${oldPath}`)
+    req.nextbase.logger.info(`Revalidating old page at path: ${oldPath}`)
     revalidatePath(oldPath)
   }
 

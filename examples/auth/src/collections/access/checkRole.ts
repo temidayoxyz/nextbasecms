@@ -1,4 +1,4 @@
-import type { User } from '../../payload-types'
+import type { User } from '../../nextbase-types'
 
 export const checkRole = (allRoles: User['roles'] = [], user: User | null = null): boolean => {
   if (user) {

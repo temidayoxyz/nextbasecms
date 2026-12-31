@@ -1,10 +1,10 @@
 'use client'
-import type { ViewMapBlockComponentProps } from '@payloadcms/richtext-lexical'
-import type { BlockComponentContextType } from '@payloadcms/richtext-lexical/react'
+import type { ViewMapBlockComponentProps } from '@nextbasecms/richtext-lexical'
+import type { BlockComponentContextType } from '@nextbasecms/richtext-lexical/react'
 
-import { useLexicalEditable } from '@payloadcms/richtext-lexical/lexical/react/useLexicalEditable'
-import { RichText } from '@payloadcms/richtext-lexical/react'
-import { RenderFields } from '@payloadcms/ui'
+import { useLexicalEditable } from '@nextbasecms/richtext-lexical/lexical/react/useLexicalEditable'
+import { RichText } from '@nextbasecms/richtext-lexical/react'
+import { RenderFields } from '@nextbasecms/ui'
 import React from 'react'
 
 /**

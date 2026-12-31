@@ -11,7 +11,7 @@ Global Hooks are [Hooks](./overview) that run on [Global](../configuration/globa
 To add Hooks to a Global, use the `hooks` property in your [Global Config](../configuration/globals):
 
 ```ts
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 export const GlobalWithHooks: GlobalConfig = {
   // ...
@@ -32,7 +32,7 @@ export const GlobalWithHooks: GlobalConfig = {
 All Global Hooks accept an array of [synchronous or asynchronous functions](./overview#awaited-vs-non-blocking-hooks). Each Global Hook receives specific arguments based on its own type, and has the ability to modify specific outputs.
 
 ```ts
-import type { GlobalConfig } from 'payload';
+import type { GlobalConfig } from 'nextbase';
 
 const GlobalWithHooks: GlobalConfig = {
   // ...
@@ -54,7 +54,7 @@ const GlobalWithHooks: GlobalConfig = {
 The `beforeOperation` hook can be used to modify the arguments that operations accept or execute side-effects that run before an operation begins.
 
 ```ts
-import type { GlobalBeforeOperationHook } from 'payload'
+import type { GlobalBeforeOperationHook } from 'nextbase'
 
 const beforeOperationHook: GlobalBeforeOperationHook = async ({
   args,
@@ -89,8 +89,8 @@ Please do note that this does not run before client-side validation. If you rend
 3. `validate` runs on the server
 
 ```ts
-import type { GlobalBeforeValidateHook } from 'payload'
-import type { SiteSettings } from '@/payload-types'
+import type { GlobalBeforeValidateHook } from 'nextbase'
+import type { SiteSettings } from '@/nextbase-types'
 
 const beforeValidateHook: GlobalBeforeValidateHook<SiteSettings> = async ({
   data, // Typed as Partial<SiteSettings>
@@ -127,8 +127,8 @@ Immediately before field validation, `beforeChange` hooks run during the `update
 On-demand validation runs this hook with `operation: 'validate'` but does not run `afterChange`. Use the `operation` argument to skip external calls and other side effects that should only run when data is saved.
 
 ```ts
-import type { GlobalBeforeChangeHook } from 'payload'
-import type { SiteSettings } from '@/payload-types'
+import type { GlobalBeforeChangeHook } from 'nextbase'
+import type { SiteSettings } from '@/nextbase-types'
 
 const beforeChangeHook: GlobalBeforeChangeHook<SiteSettings> = async ({
   data, // Typed as Partial<SiteSettings>
@@ -164,8 +164,8 @@ The following arguments are provided to the `beforeChange` hook:
 After a global is updated, the `afterChange` hook runs. Use this hook to purge caches of your applications, sync site data to CRMs, and more.
 
 ```ts
-import type { GlobalAfterChangeHook } from 'payload'
-import type { SiteSettings } from '@/payload-types'
+import type { GlobalAfterChangeHook } from 'nextbase'
+import type { SiteSettings } from '@/nextbase-types'
 
 const afterChangeHook: GlobalAfterChangeHook<SiteSettings> = async ({
   doc, // Typed as SiteSettings
@@ -193,7 +193,7 @@ The following arguments are provided to the `afterChange` hook:
 Runs before `findOne` global operation is transformed for output by `afterRead`. This hook fires before hidden fields are removed and before localized fields are flattened into the requested locale. Using this Hook will provide you with all locales and all hidden fields via the `doc` argument.
 
 ```ts
-import type { GlobalBeforeReadHook } from 'payload'
+import type { GlobalBeforeReadHook } from 'nextbase'
 
 const beforeReadHook: GlobalBeforeReadHook = async ({
   doc,
@@ -215,8 +215,8 @@ The following arguments are provided to the `beforeRead` hook:
 Runs as the last step before a global is returned. Flattens locales, hides protected fields, and removes fields that users do not have access to.
 
 ```ts
-import type { GlobalAfterReadHook } from 'payload'
-import type { SiteSettings } from '@/payload-types'
+import type { GlobalAfterReadHook } from 'nextbase'
+import type { SiteSettings } from '@/nextbase-types'
 
 const afterReadHook: GlobalAfterReadHook<SiteSettings> = async ({
   doc, // Typed as SiteSettings
@@ -249,14 +249,14 @@ import type {
   GlobalAfterChangeHook,
   GlobalBeforeReadHook,
   GlobalAfterReadHook,
-} from 'payload'
+} from 'nextbase'
 ```
 
 You can also pass a generic type to each hook for strongly-typed `doc`, `previousDoc`, and `data` properties:
 
 ```ts
-import type { GlobalAfterChangeHook } from 'payload'
-import type { SiteSettings } from '@/payload-types'
+import type { GlobalAfterChangeHook } from 'nextbase'
+import type { SiteSettings } from '@/nextbase-types'
 
 const afterChangeHook: GlobalAfterChangeHook<SiteSettings> = async ({
   doc, // Typed as SiteSettings

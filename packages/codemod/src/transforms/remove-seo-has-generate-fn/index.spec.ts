@@ -27,7 +27,7 @@ describe('remove-seo-has-generate-fn', () => {
   })
 
   it('notes options passed through a spread', async () => {
-    const result = await apply(`import { PreviewField } from '@payloadcms/plugin-seo/fields'
+    const result = await apply(`import { PreviewField } from '@nextbasecms/plugin-seo/fields'
 
 const options = { hasGenerateFn: true }
 

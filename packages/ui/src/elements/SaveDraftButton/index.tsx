@@ -1,8 +1,8 @@
 'use client'
 
-import type { SaveDraftButtonClientProps } from 'payload'
+import type { SaveDraftButtonClientProps } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useCallback, useRef } from 'react'
 

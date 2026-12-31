@@ -1,4 +1,4 @@
-import type { WorkflowConfig } from 'payload'
+import type { WorkflowConfig } from 'nextbase'
 
 export const subTaskFailsWorkflow: WorkflowConfig<'subTaskFails'> = {
   slug: 'subTaskFails',
@@ -15,7 +15,7 @@ export const subTaskFailsWorkflow: WorkflowConfig<'subTaskFails'> = {
       task: async ({ input, inlineTask }) => {
         const { newSimple } = await inlineTask('create doc 1 - succeeds', {
           task: async ({ req }) => {
-            const newSimple = await req.payload.create({
+            const newSimple = await req.nextbase.create({
               collection: 'simple',
               req,
               data: {
@@ -24,8 +24,8 @@ export const subTaskFailsWorkflow: WorkflowConfig<'subTaskFails'> = {
               overrideAccess: true,
             })
 
-            const updatedJob = await req.payload.update({
-              collection: 'payload-jobs',
+            const updatedJob = await req.nextbase.update({
+              collection: 'nextbase-jobs',
               data: {
                 input: {
                   ...job.input,
@@ -52,8 +52,8 @@ export const subTaskFailsWorkflow: WorkflowConfig<'subTaskFails'> = {
 
         await inlineTask('create doc 2 - fails', {
           task: async ({ req }) => {
-            const updatedJob = await req.payload.update({
-              collection: 'payload-jobs',
+            const updatedJob = await req.nextbase.update({
+              collection: 'nextbase-jobs',
               data: {
                 input: {
                   ...job.input,

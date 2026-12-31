@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .lexical-diff .lexical-unknown-diff {
     box-shadow: var(--elevation-100-canvas);
     max-width: fit-content;

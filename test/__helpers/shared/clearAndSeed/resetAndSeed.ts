@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import type { TestDataConfig } from './testDataConfig.js'
 
@@ -8,21 +8,21 @@ import { seedDB } from './seed.js'
 export const resetAndSeed = async ({
   alwaysSeed,
   deleteOnly,
-  payload,
+  nextbase,
   seed,
   suite,
 }: {
   alwaysSeed?: boolean
   deleteOnly?: boolean
-  payload: Payload
+  nextbase: Nextbase
 } & TestDataConfig): Promise<void> => {
   await seedDB({
-    _payload: payload,
+    _nextbase: nextbase,
     alwaysSeed,
-    collectionSlugs: payload.config.collections.map(({ slug }) => slug),
+    collectionSlugs: nextbase.config.collections.map(({ slug }) => slug),
     deleteOnly,
     seedFunction: seed,
     snapshotKey: suite,
-    uploadsDir: getUploadDirectories({ payload }),
+    uploadsDir: getUploadDirectories({ nextbase }),
   })
 }

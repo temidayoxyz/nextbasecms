@@ -23,38 +23,38 @@ const select = (manifests: PackageManifest[], catalogs: Catalogs = EMPTY_CATALOG
 describe('selectConsumerPackages', () => {
   it('excludes private packages', () => {
     const result = select([
-      manifest({ name: 'payload', shortName: 'payload' }),
+      manifest({ name: 'nextbase', shortName: 'nextbase' }),
       manifest({ isPrivate: true, name: 'internal-tool', shortName: 'internal-tool' }),
     ])
 
-    expect(result.map((pkg) => pkg.name)).toEqual(['payload'])
+    expect(result.map((pkg) => pkg.name)).toEqual(['nextbase'])
   })
 
   it('excludes the dev-tooling denylist but keeps codemod and typescript-plugin', () => {
     const result = select([
-      manifest({ name: '@payloadcms/eslint-config', shortName: 'eslint-config' }),
-      manifest({ name: '@payloadcms/eslint-plugin', shortName: 'eslint-plugin' }),
-      manifest({ name: '@payloadcms/codemod', shortName: 'codemod' }),
-      manifest({ name: '@payloadcms/typescript-plugin', shortName: 'typescript-plugin' }),
+      manifest({ name: '@nextbasecms/eslint-config', shortName: 'eslint-config' }),
+      manifest({ name: '@nextbasecms/eslint-plugin', shortName: 'eslint-plugin' }),
+      manifest({ name: '@nextbasecms/codemod', shortName: 'codemod' }),
+      manifest({ name: '@nextbasecms/typescript-plugin', shortName: 'typescript-plugin' }),
     ])
 
     expect(result.map((pkg) => pkg.name).sort()).toEqual([
-      '@payloadcms/codemod',
-      '@payloadcms/typescript-plugin',
+      '@nextbasecms/codemod',
+      '@nextbasecms/typescript-plugin',
     ])
   })
 
   it('strips workspace-internal dependencies, keeping externals', () => {
     const result = select([
       manifest({
-        dependencies: { '@payloadcms/translations': 'workspace:*', undici: '7.28.0' },
-        name: '@payloadcms/ui',
+        dependencies: { '@nextbasecms/translations': 'workspace:*', undici: '7.28.0' },
+        name: '@nextbasecms/ui',
         shortName: 'ui',
       }),
-      manifest({ name: '@payloadcms/translations', shortName: 'translations' }),
+      manifest({ name: '@nextbasecms/translations', shortName: 'translations' }),
     ])
 
-    const ui = result.find((pkg) => pkg.name === '@payloadcms/ui')
+    const ui = result.find((pkg) => pkg.name === '@nextbasecms/ui')
 
     expect(ui?.dependencies).toEqual({ undici: '7.28.0' })
   })
@@ -63,7 +63,7 @@ describe('selectConsumerPackages', () => {
     const result = select([
       manifest({
         dependencies: { '@tools/constants': 'workspace:*', undici: '7.28.0' },
-        name: '@payloadcms/ui',
+        name: '@nextbasecms/ui',
         shortName: 'ui',
       }),
     ])
@@ -73,7 +73,7 @@ describe('selectConsumerPackages', () => {
 
   it('resolves catalog: specs to the concrete catalog version', () => {
     const result = select(
-      [manifest({ dependencies: { zod: 'catalog:' }, name: 'payload', shortName: 'payload' })],
+      [manifest({ dependencies: { zod: 'catalog:' }, name: 'nextbase', shortName: 'nextbase' })],
       { default: { zod: '^4.6.0' }, named: {} },
     )
 
@@ -82,7 +82,7 @@ describe('selectConsumerPackages', () => {
 
   it('leaves an unresolved catalog: spec unchanged (surfaces later as a warning)', () => {
     const result = select([
-      manifest({ dependencies: { zod: 'catalog:' }, name: 'payload', shortName: 'payload' }),
+      manifest({ dependencies: { zod: 'catalog:' }, name: 'nextbase', shortName: 'nextbase' }),
     ])
 
     expect(result[0].dependencies).toEqual({ zod: 'catalog:' })

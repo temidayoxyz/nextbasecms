@@ -1,6 +1,6 @@
 'use client'
 
-import { FieldError, TextInput } from '@payloadcms/ui'
+import { FieldError, TextInput } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../../shared.js'

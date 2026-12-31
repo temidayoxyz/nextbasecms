@@ -3,10 +3,10 @@ import {
   type PostgresOperatorHandler,
   postgresUnaccent,
   sql,
-} from '@payloadcms/db-postgres'
+} from '@nextbasecms/db-postgres'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
-import { createFolderField } from 'payload'
+import { createFolderField } from 'nextbase'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { defaultPostgresUrl } from '../dbAdapters.js'
@@ -92,7 +92,7 @@ const systemIDOperatorHandler: PostgresOperatorHandler = {
 export default buildConfigWithDefaults({
   suite: 'joins',
   config: {
-    ...(process.env.PAYLOAD_DATABASE === 'postgres'
+    ...(process.env.NEXTBASE_DATABASE === 'postgres'
       ? {
           db: postgresAdapter({
             extensions: ['unaccent'],
@@ -486,7 +486,7 @@ export default buildConfigWithDefaults({
       ],
     },
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
   seed,

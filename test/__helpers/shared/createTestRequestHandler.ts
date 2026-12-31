@@ -1,4 +1,4 @@
-import type { SanitizedConfig } from 'payload'
+import type { SanitizedConfig } from 'nextbase'
 
 import {
   GRAPHQL_POST,
@@ -8,7 +8,7 @@ import {
   REST_PATCH,
   REST_POST,
   REST_PUT,
-} from '@payloadcms/next/routes'
+} from '@nextbasecms/next/routes'
 
 type TestRequestHandler = (args: {
   isGraphQL?: boolean
@@ -21,7 +21,7 @@ export function createTestRequestHandler({
 }: {
   config: SanitizedConfig
 }): TestRequestHandler {
-  if (process.env.PAYLOAD_FRAMEWORK === 'tanstack-start') {
+  if (process.env.NEXTBASE_FRAMEWORK === 'tanstack-start') {
     // The app's single API route dispatches GraphQL and REST by path, so send both through it.
     return async ({ request }) => {
       const { handleAPIRoute } =

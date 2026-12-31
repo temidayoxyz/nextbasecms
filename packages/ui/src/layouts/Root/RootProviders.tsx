@@ -1,5 +1,5 @@
 'use client'
-import type { RouterAdapterComponent, ServerFunctionClient } from 'payload'
+import type { RouterAdapterComponent, ServerFunctionClient } from 'nextbase'
 
 import { DndContext, pointerWithin } from '@dnd-kit/core'
 import { ScrollInfoProvider } from '@faceless-ui/scroll-info'

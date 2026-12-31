@@ -1,5 +1,5 @@
-import type { TFunction } from '@payloadcms/translations'
-import type { ClientWidget, Field, WidgetServerProps } from 'payload'
+import type { TFunction } from '@nextbasecms/translations'
+import type { ClientWidget, Field, WidgetServerProps } from 'nextbase'
 
 import React from 'react'
 
@@ -7,7 +7,7 @@ import type { DashboardViewServerProps } from '../index.js'
 import type { WidgetInstanceClient } from './index.client.js'
 
 import { RenderServerComponent } from '../../../../elements/RenderServerComponent/index.js'
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
 import { ModularDashboardClient } from '../../../../exports/client/index.js'
 import { getItemsFromConfig } from './utils/getItemsFromConfig.js'
 import { getItemsFromPreferences } from './utils/getItemsFromPreferences.js'
@@ -17,14 +17,14 @@ import './index.css'
 type ServerLayout = WidgetInstanceClient[]
 
 export async function ModularDashboard(props: DashboardViewServerProps) {
-  const { defaultLayout = [], widgets = [] } = props.payload.config.admin.dashboard || {}
-  const { importMap } = props.payload
+  const { defaultLayout = [], widgets = [] } = props.nextbase.config.admin.dashboard || {}
+  const { importMap } = props.nextbase
   const { user } = props
   const { cookies, locale, permissions, req } = props.initPageResult
   const { i18n } = req
 
   const layout =
-    (await getItemsFromPreferences(props.payload, user)) ??
+    (await getItemsFromPreferences(props.nextbase, user)) ??
     (await getItemsFromConfig(defaultLayout, req, widgets))
 
   const serverLayout: ServerLayout = layout.map((layoutItem) => {

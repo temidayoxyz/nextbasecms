@@ -1,5 +1,5 @@
 'use client'
-import type { DefaultCellComponentProps, TextareaFieldClient } from 'payload'
+import type { DefaultCellComponentProps, TextareaFieldClient } from 'nextbase'
 
 import React from 'react'
 

@@ -1,7 +1,7 @@
 'use client'
-import type { FieldDescriptionClientProps } from 'payload'
+import type { FieldDescriptionClientProps } from 'nextbase'
 
-import { useFormFields } from '@payloadcms/ui'
+import { useFormFields } from '@nextbasecms/ui'
 import React from 'react'
 
 export const FieldDescriptionComponent: React.FC<FieldDescriptionClientProps> = ({ path }) => {

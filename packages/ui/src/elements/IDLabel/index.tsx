@@ -1,5 +1,5 @@
 'use client'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import { Link } from '../../elements/Link/index.js'

@@ -9,7 +9,7 @@ type ToggleLoadingOverlayOptions = {
 export type ToggleLoadingOverlay = (options: ToggleLoadingOverlayOptions) => void
 
 type Add = {
-  payload: {
+  nextbase: {
     key: string
     loadingText?: string
     type: LoadingOverlayTypes
@@ -17,7 +17,7 @@ type Add = {
   type: 'add'
 }
 type Remove = {
-  payload: {
+  nextbase: {
     key: string
     loadingText?: never
     type: LoadingOverlayTypes

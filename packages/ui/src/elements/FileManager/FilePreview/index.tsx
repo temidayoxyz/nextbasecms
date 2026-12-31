@@ -1,5 +1,5 @@
 'use client'
-import { formatFilesize, isImage } from 'payload/shared'
+import { formatFilesize, isImage } from 'nextbase/shared'
 import React from 'react'
 
 import type { FileManagerProps } from '../index.js'

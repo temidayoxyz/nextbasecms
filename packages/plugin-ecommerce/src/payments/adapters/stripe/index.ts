@@ -1,4 +1,4 @@
-import type { Field, GroupField, PayloadRequest } from 'payload'
+import type { Field, GroupField, NextbaseRequest } from 'nextbase'
 import type { Stripe } from 'stripe'
 
 import type {
@@ -14,7 +14,7 @@ import { initiatePayment } from './initiatePayment.js'
 
 type StripeWebhookHandler = (args: {
   event: Stripe.Event
-  req: PayloadRequest
+  req: NextbaseRequest
   stripe: Stripe
 }) => Promise<void> | void
 

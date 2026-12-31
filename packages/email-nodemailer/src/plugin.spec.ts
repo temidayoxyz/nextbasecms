@@ -1,5 +1,5 @@
 import type { Transporter } from 'nodemailer'
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 import { describe, beforeEach, it, expect, Mock, vitest } from 'vitest'
 
 import nodemailer from 'nodemailer'
@@ -13,7 +13,7 @@ const defaultArgs: NodemailerAdapterArgs = {
   defaultFromName: 'Test',
 }
 
-const mockPayload = {} as Payload
+const mockNextbase = {} as Nextbase
 
 describe('email-nodemailer', () => {
   it('should use the default from address when the message from address is blank', async () => {
@@ -25,7 +25,7 @@ describe('email-nodemailer', () => {
       transport,
     })
 
-    await adapter({ payload: mockPayload }).sendEmail({
+    await adapter({ nextbase: mockNextbase }).sendEmail({
       from: '',
       subject: 'Test email',
       to: 'recipient@test.com',
@@ -47,7 +47,7 @@ describe('email-nodemailer', () => {
       transport,
     })
 
-    await adapter({ payload: mockPayload }).sendEmail({
+    await adapter({ nextbase: mockNextbase }).sendEmail({
       from: 'Custom Sender <custom@test.com>',
       subject: 'Test email',
       to: 'recipient@test.com',
@@ -115,7 +115,7 @@ describe('email-nodemailer', () => {
       const sendMail = vitest.spyOn(transport, 'sendMail')
       const adapter = await nodemailerAdapter({ ...defaultArgs, skipVerify: true, transport })
 
-      await adapter({ payload: {} as never }).sendEmail({
+      await adapter({ nextbase: {} as never }).sendEmail({
         inReplyTo: { address: '<original@example.com>', name: 'Original' },
         to: 'to@example.com',
       })
@@ -130,7 +130,7 @@ describe('email-nodemailer', () => {
       )
       const adapter = await nodemailerAdapter({ ...defaultArgs, skipVerify: true, transport })
 
-      const info = (await adapter({ payload: {} as never }).sendEmail({
+      const info = (await adapter({ nextbase: {} as never }).sendEmail({
         to: 'to@example.com',
       })) as { message: string }
 

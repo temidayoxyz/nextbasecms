@@ -15,7 +15,7 @@ const suiteName = path.basename(dirname)
 const configMarkerPath = path.resolve(dirname, 'configMarker.ts')
 
 /**
- * Imported by the TanStack test app's `_payload` route but not by the Payload config, so editing it
+ * Imported by the TanStack test app's `_nextbase` route but not by the Nextbase config, so editing it
  * reloads the server runtime without a config change. Nothing imports it under Next.js.
  */
 const serverModulePath = path.resolve(dirname, 'tanstackServerFunctions.ts')
@@ -50,7 +50,7 @@ test.suite('Dev config reload', { db: (adapter) => adapter === 'mongodb' }, () =
         suite: suiteName,
         timeout: DEV_SERVER_START_TIMEOUT - 30000,
         // Next.js only tells HMR clients about server changes in compiled app pages, not route
-        // handlers, so Payload can't hear a config edit until the admin has compiled. TanStack
+        // handlers, so Nextbase can't hear a config edit until the admin has compiled. TanStack
         // Start reloads from API requests alone, so it runs without the warmup.
         warmupPaths: framework === 'next' ? ['/admin'] : [],
       })
@@ -110,7 +110,7 @@ test.suite('Dev config reload', { db: (adapter) => adapter === 'mongodb' }, () =
       async () => {
         const nextConfigMarker = `after-reload-${Date.now()}`
 
-        // Connects the cached Payload instance to the reload listener of the environment
+        // Connects the cached Nextbase instance to the reload listener of the environment
         // serving the REST API
         await fetchConfigMarker({ serverURL: devServer.serverURL })
 
@@ -121,7 +121,7 @@ test.suite('Dev config reload', { db: (adapter) => adapter === 'mongodb' }, () =
         await new Promise((resolve) => setTimeout(resolve, FILE_WATCHER_DELAY))
 
         // Re-evaluates the reloaded server runtime, replacing its reload listener, without calling
-        // `getPayload`. Until the next `getPayload` call, the cached instance is subscribed to
+        // `getNextbase`. Until the next `getNextbase` call, the cached instance is subscribed to
         // the discarded listener.
         await fetch(devServer.serverURL, { redirect: 'manual' })
 

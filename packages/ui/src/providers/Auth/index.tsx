@@ -1,8 +1,8 @@
 'use client'
-import type { AuthenticatedUser, SanitizedPermissions } from 'payload'
+import type { AuthenticatedUser, SanitizedPermissions } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { createContext, use, useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'

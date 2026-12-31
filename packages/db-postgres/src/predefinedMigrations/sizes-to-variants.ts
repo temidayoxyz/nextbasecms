@@ -1,7 +1,7 @@
-import type { DynamicMigrationTemplate } from 'payload'
+import type { DynamicMigrationTemplate } from 'nextbase'
 
-import { buildDynamicPredefinedSizesToVariantsMigration } from '@payloadcms/drizzle'
+import { buildDynamicPredefinedSizesToVariantsMigration } from '@nextbasecms/drizzle'
 
 export const dynamic: DynamicMigrationTemplate = buildDynamicPredefinedSizesToVariantsMigration({
-  packageName: '@payloadcms/db-postgres',
+  packageName: '@nextbasecms/db-postgres',
 })

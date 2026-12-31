@@ -1,14 +1,14 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { executePromises } from '../__helpers/shared/executePromises.js'
 import { devUser } from '../credentials.js'
 import { nonUniqueSortSlug } from './collections/NonUniqueSort/index.js'
 
-export async function seedSortable(payload: Payload) {
-  await payload.delete({ collection: 'orderable', where: {}, overrideAccess: true })
-  await payload.delete({ collection: 'orderable-join', where: {}, overrideAccess: true })
+export async function seedSortable(nextbase: Nextbase) {
+  await nextbase.delete({ collection: 'orderable', where: {}, overrideAccess: true })
+  await nextbase.delete({ collection: 'orderable-join', where: {}, overrideAccess: true })
 
-  const joinA = await payload.create({
+  const joinA = await nextbase.create({
     collection: 'orderable-join',
     data: { title: 'Join A' },
     overrideAccess: true,
@@ -22,7 +22,7 @@ export async function seedSortable(payload: Payload) {
       { title: 'D', orderableField: joinA.id },
     ].map(
       (data) => async () =>
-        payload.create({
+        nextbase.create({
           collection: 'orderable',
           data,
           overrideAccess: true,
@@ -30,7 +30,7 @@ export async function seedSortable(payload: Payload) {
     ),
   )
 
-  await payload.create({
+  await nextbase.create({
     collection: 'orderable-join',
     data: { title: 'Join B' },
     overrideAccess: true,
@@ -46,7 +46,7 @@ export async function seedSortable(payload: Payload) {
       order = 3
     }
 
-    await payload.create({
+    await nextbase.create({
       collection: nonUniqueSortSlug,
       data: {
         createdAt: new Date(Date.UTC(2020, 0, 1, 0, 0, i)).toISOString(),
@@ -63,10 +63,10 @@ export async function seedSortable(payload: Payload) {
   })
 }
 
-export const seed = async (_payload: Payload) => {
+export const seed = async (_nextbase: Nextbase) => {
   await executePromises([
     () =>
-      _payload.create({
+      _nextbase.create({
         collection: 'users',
         data: {
           email: devUser.email,
@@ -75,6 +75,6 @@ export const seed = async (_payload: Payload) => {
         depth: 0,
         overrideAccess: true,
       }),
-    () => seedSortable(_payload),
+    () => seedSortable(_nextbase),
   ])
 }

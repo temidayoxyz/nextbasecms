@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .sidebar-tab-error__content {
     display: flex;
     flex-direction: column;

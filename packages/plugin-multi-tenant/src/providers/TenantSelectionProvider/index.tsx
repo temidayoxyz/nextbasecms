@@ -1,4 +1,4 @@
-import type { Payload, ServerAdapter, User } from 'payload'
+import type { Nextbase, ServerAdapter, User } from 'nextbase'
 
 import type { MultiTenantPluginConfig } from '../../types.js'
 
@@ -7,7 +7,7 @@ import { TenantSelectionProviderClient } from './index.client.js'
 
 type Args = {
   children: React.ReactNode
-  payload: Payload
+  nextbase: Nextbase
   server?: ServerAdapter
   tenantsArrayFieldName: string
   tenantsArrayTenantFieldName: string
@@ -19,7 +19,7 @@ type Args = {
 
 export const TenantSelectionProvider = async ({
   children,
-  payload,
+  nextbase,
   server,
   tenantsArrayFieldName,
   tenantsArrayTenantFieldName,
@@ -30,13 +30,13 @@ export const TenantSelectionProvider = async ({
 }: Args) => {
   if (!server) {
     throw new Error(
-      'TenantSelectionProvider requires `server` in ServerProps. Ensure your framework adapter (e.g. @payloadcms/next) populates ServerProps.server.',
+      'TenantSelectionProvider requires `server` in ServerProps. Ensure your framework adapter (e.g. @nextbasecms/next) populates ServerProps.server.',
     )
   }
   const hasAccessToAllTenants = Boolean(user && userHasAccessToAllTenants(user))
   const tenantOptions = await getTenantOptions({
     hasAccessToAllTenants,
-    payload,
+    nextbase,
     tenantsArrayFieldName,
     tenantsArrayTenantFieldName,
     tenantsCollectionSlug,
@@ -45,7 +45,7 @@ export const TenantSelectionProvider = async ({
   })
 
   const cookies = await server.getCookies()
-  const tenantCookie = cookies.get('payload-tenant')?.value
+  const tenantCookie = cookies.get('nextbase-tenant')?.value
   let initialValue = undefined
 
   /**

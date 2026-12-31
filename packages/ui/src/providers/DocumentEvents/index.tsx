@@ -1,5 +1,5 @@
 'use client'
-import type { DocumentEvent } from 'payload'
+import type { DocumentEvent } from 'nextbase'
 
 import React, { createContext, use, useState } from 'react'
 
@@ -22,6 +22,6 @@ export const DocumentEventsProvider: React.FC<{ children: React.ReactNode }> = (
  * such as updates made to nested documents within a drawer.
  * This hook will report document events that are outside the scope of the document currently being edited.
  *
- * @link https://payloadcms.com/docs/admin/react-hooks#usedocumentevents
+ * @link /docs/admin/react-hooks#usedocumentevents
  */
 export const useDocumentEvents = () => use(Context)

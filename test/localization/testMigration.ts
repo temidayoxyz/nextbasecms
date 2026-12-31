@@ -4,17 +4,17 @@
  *
  * Usage:
  *   # PostgreSQL:
- *   PAYLOAD_DATABASE=postgres tsx test/localization/testMigration.ts
+ *   NEXTBASE_DATABASE=postgres tsx test/localization/testMigration.ts
  *
  *   # MongoDB:
- *   PAYLOAD_DATABASE=mongodb tsx test/localization/testMigration.ts
+ *   NEXTBASE_DATABASE=mongodb tsx test/localization/testMigration.ts
  */
 
-import { localizeStatus } from '@payloadcms/db-mongodb/migration-utils'
-import { sql } from '@payloadcms/db-postgres'
-import { migratePostgresLocalizeStatus } from '@payloadcms/db-postgres/migration-utils'
+import { localizeStatus } from '@nextbasecms/db-mongodb/migration-utils'
+import { sql } from '@nextbasecms/db-postgres'
+import { migratePostgresLocalizeStatus } from '@nextbasecms/db-postgres/migration-utils'
 import { Types } from 'mongoose'
-import { getPayload } from 'payload'
+import { getNextbase } from 'nextbase'
 
 import { resetAndSeed } from '../__helpers/shared/clearAndSeed/resetAndSeed.js'
 import { getTestDataConfig } from '../__helpers/shared/clearAndSeed/testDataConfig.js'
@@ -23,32 +23,32 @@ import testConfig from './localizeStatus.config.js'
 async function main() {
   console.log('🚀 Starting localizeStatus migration test...\n')
 
-  const dbType = process.env.PAYLOAD_DATABASE || 'mongodb'
+  const dbType = process.env.NEXTBASE_DATABASE || 'mongodb'
   console.log(`Database: ${dbType}\n`)
 
-  // Initialize Payload
+  // Initialize Nextbase
   const config = await testConfig
-  const payload = await getPayload({ config, cron: true })
+  const nextbase = await getNextbase({ config, cron: true })
   const testDataConfig = getTestDataConfig(config)
 
   if (!testDataConfig) {
     throw new Error('Test suite metadata was not registered by buildConfigWithDefaults.')
   }
 
-  await resetAndSeed({ payload, ...testDataConfig })
+  await resetAndSeed({ nextbase, ...testDataConfig })
 
-  console.log('✅ Payload initialized\n')
+  console.log('✅ Nextbase initialized\n')
 
   // Step 1: Create test data
   console.log('📝 Creating test data...')
-  const post = await payload.create({
+  const post = await nextbase.create({
     collection: 'testMigrationPosts',
     data: { title: 'Test Post' },
     overrideAccess: true,
   })
   console.log(`   Created post: ${post.id}`)
 
-  await payload.update({
+  await nextbase.update({
     id: post.id,
     collection: 'testMigrationPosts',
     data: { _status: 'published', title: 'Published Post' },
@@ -59,7 +59,7 @@ async function main() {
   // Step 2: Check "before" state
   console.log('🔍 Checking BEFORE state...')
   if (dbType === 'mongodb') {
-    const connection = (payload.db as any).connection
+    const connection = (nextbase.db as any).connection
     const versionsCollection = '_testmigrationposts_versions'
     const versions = await connection
       .collection(versionsCollection)
@@ -73,7 +73,7 @@ async function main() {
       console.log(`   Latest version._status value: ${latest.version._status}`)
     }
   } else {
-    const db = payload.db as any
+    const db = nextbase.db as any
     const result = await db.drizzle.execute(sql`
       SELECT id, version__status as _status
       FROM _test_migration_posts_v
@@ -93,13 +93,13 @@ async function main() {
   if (dbType === 'mongodb') {
     await localizeStatus({
       collectionSlug: 'testMigrationPosts',
-      payload,
+      nextbase,
     })
   } else {
     await migratePostgresLocalizeStatus({
       collectionSlug: 'testMigrationPosts',
-      db: payload.db,
-      payload,
+      db: nextbase.db,
+      nextbase,
       sql,
     })
   }
@@ -108,7 +108,7 @@ async function main() {
   // Step 4: Check "after" state
   console.log('🔍 Checking AFTER state...')
   if (dbType === 'mongodb') {
-    const connection = (payload.db as any).connection
+    const connection = (nextbase.db as any).connection
     const versionsCollection = '_testmigrationposts_versions'
     const versions = await connection
       .collection(versionsCollection)
@@ -124,7 +124,7 @@ async function main() {
       )
     }
   } else {
-    const db = payload.db as any
+    const db = nextbase.db as any
     const result = await db.drizzle.execute(sql`
       SELECT v.id as version_id, l._locale, l.version__status as _status
       FROM _test_migration_posts_v v
@@ -143,7 +143,7 @@ async function main() {
   console.log()
 
   // Cleanup
-  await payload.destroy()
+  await nextbase.destroy()
   console.log('✨ Test completed successfully!')
 }
 

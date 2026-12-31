@@ -1,4 +1,4 @@
-import type { Field, PayloadRequest } from 'payload'
+import type { Field, NextbaseRequest } from 'nextbase'
 
 type GetFieldsOptions = {
   /**
@@ -17,19 +17,19 @@ export const getFields = (options: GetFieldsOptions): Field[] => {
       type: 'text',
       admin: {
         components: {
-          Field: '@payloadcms/plugin-import-export/rsc#CollectionField',
+          Field: '@nextbasecms/plugin-import-export/rsc#CollectionField',
         },
       },
       defaultValue: collectionSlugs[0],
       // @ts-expect-error - this is not correctly typed in plugins right now
       label: ({ t }) => t('plugin-import-export:field-collectionSlug-label'),
       required: true,
-      validate: (value: null | string | undefined, { req }: { req: PayloadRequest }) => {
+      validate: (value: null | string | undefined, { req }: { req: NextbaseRequest }) => {
         if (!value) {
           return 'Collection is required'
         }
         // Validate that the collection exists
-        const collectionExists = req?.payload?.collections?.[value]
+        const collectionExists = req?.nextbase?.collections?.[value]
         if (!collectionExists) {
           return `Collection "${value}" does not exist`
         }
@@ -157,7 +157,7 @@ export const getFields = (options: GetFieldsOptions): Field[] => {
       type: 'ui',
       admin: {
         components: {
-          Field: '@payloadcms/plugin-import-export/rsc#ImportPreview',
+          Field: '@nextbasecms/plugin-import-export/rsc#ImportPreview',
         },
       },
     },

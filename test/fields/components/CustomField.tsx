@@ -1,6 +1,6 @@
 'use client'
 
-import type { TextFieldClientProps } from 'payload'
+import type { TextFieldClientProps } from 'nextbase'
 
 import React from 'react'
 

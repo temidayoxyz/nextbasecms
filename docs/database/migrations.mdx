@@ -7,14 +7,14 @@ desc: Nextbase CMS features first-party database migrations all done in TypeScri
 ---
 
 Nextbase CMS exposes a full suite of migration controls available for your use. Migration commands are accessible via
-the `npm run payload` command in your project directory.
+the `npm run nextbase` command in your project directory.
 
-Ensure you have an npm script called "payload" in your `package.json` file.
+Ensure you have an npm script called "nextbase" in your `package.json` file.
 
 ```json
 {
   "scripts": {
-    "payload": "cross-env PAYLOAD_CONFIG_PATH=src/payload.config.ts payload"
+    "nextbase": "cross-env NEXTBASE_CONFIG_PATH=src/nextbase.config.ts nextbase"
   }
 }
 ```
@@ -37,22 +37,22 @@ all changes that you attempt to make within the migration, and the `down` should
 Here is an example migration file:
 
 ```ts
-import { MigrateUpArgs, MigrateDownArgs } from '@payloadcms/your-db-adapter'
+import { MigrateUpArgs, MigrateDownArgs } from '@nextbasecms/your-db-adapter'
 
-export async function up({ payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ nextbase, req }: MigrateUpArgs): Promise<void> {
   // Perform changes to your database here.
-  // You have access to `payload` as an argument, and
+  // You have access to `nextbase` as an argument, and
   // everything is done in TypeScript.
 }
 
-export async function down({ payload, req }: MigrateDownArgs): Promise<void> {
+export async function down({ nextbase, req }: MigrateDownArgs): Promise<void> {
   // Do whatever you need to revert changes if the `up` function fails
 }
 ```
 
 ## Using Transactions
 
-When your database adapter supports transactions and they are enabled, each migration is performed in a new [transaction](/docs/database/transactions). Pass `req` to [Local API](/docs/local-api/overview) or direct database calls, such as `payload.db.updateMany()`, to include them in that transaction. The transaction is committed after your `up` or `down` function succeeds, or rolled back if it fails.
+When your database adapter supports transactions and they are enabled, each migration is performed in a new [transaction](/docs/database/transactions). Pass `req` to [Local API](/docs/local-api/overview) or direct database calls, such as `nextbase.db.updateMany()`, to include them in that transaction. The transaction is committed after your `up` or `down` function succeeds, or rolled back if it fails.
 
 With transactions disabled, migration changes are not automatically rolled back on failure. Earlier changes can persist even if a later step fails. This is the default for SQLite; keep SQLite transactions disabled because enabling them can cause locking issues.
 
@@ -63,14 +63,14 @@ Additionally, you can bypass Nextbase CMS's layer entirely and perform operation
 ### MongoDB:
 
 ```ts
-import { type MigrateUpArgs } from '@payloadcms/db-mongodb'
+import { type MigrateUpArgs } from '@nextbasecms/db-mongodb'
 
 export async function up({
   session,
-  payload,
+  nextbase,
   req,
 }: MigrateUpArgs): Promise<void> {
-  const posts = await payload.db.collections.posts.collection
+  const posts = await nextbase.db.collections.posts.collection
     .find({ session })
     .toArray()
 }
@@ -79,9 +79,9 @@ export async function up({
 ### Postgres:
 
 ```ts
-import { type MigrateUpArgs, sql } from '@payloadcms/db-postgres'
+import { type MigrateUpArgs, sql } from '@nextbasecms/db-postgres'
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
   const { rows: posts } = await db.execute(sql`SELECT * from posts`)
 }
 ```
@@ -91,9 +91,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
 SQLite transactions are disabled by default and should remain disabled because enabling them can cause locking issues. With this default, migration changes are not automatically rolled back on failure. [More about transactions](./transactions).
 
 ```ts
-import { type MigrateUpArgs, sql } from '@payloadcms/db-sqlite'
+import { type MigrateUpArgs, sql } from '@nextbasecms/db-sqlite'
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
   const { rows: posts } = await db.run(sql`SELECT * from posts`)
 }
 ```
@@ -115,7 +115,7 @@ adapter.
 The `migrate` command will run any migrations that have not yet been run.
 
 ```text
-npm run payload migrate
+npm run nextbase migrate
 ```
 
 ### Create
@@ -124,7 +124,7 @@ Create a new migration file in the migrations directory. You can optionally name
 default, migrations will be named using a timestamp.
 
 ```text
-npm run payload migrate:create optional-name-here
+npm run nextbase migrate:create optional-name-here
 ```
 
 Flags:
@@ -137,10 +137,10 @@ Flags:
 The `migrate:status` command will check the status of migrations and output a table of which migrations have been run,
 and which migrations have not yet run.
 
-`payload migrate:status`
+`nextbase migrate:status`
 
 ```text
-npm run payload migrate:status
+npm run nextbase migrate:status
 ```
 
 ### Down
@@ -148,7 +148,7 @@ npm run payload migrate:status
 Roll back the last batch of migrations.
 
 ```text
-npm run payload migrate:down
+npm run nextbase migrate:down
 ```
 
 ### Refresh
@@ -156,7 +156,7 @@ npm run payload migrate:down
 Roll back all migrations that have been run, and run them again.
 
 ```text
-npm run payload migrate:refresh
+npm run nextbase migrate:refresh
 ```
 
 ### Reset
@@ -164,7 +164,7 @@ npm run payload migrate:refresh
 Roll back all migrations.
 
 ```text
-npm run payload migrate:reset
+npm run nextbase migrate:reset
 ```
 
 ### Fresh
@@ -172,7 +172,7 @@ npm run payload migrate:reset
 Drops all entities from the database and re-runs all migrations from scratch.
 
 ```text
-npm run payload migrate:fresh
+npm run nextbase migrate:fresh
 ```
 
 ## When to run migrations
@@ -185,7 +185,7 @@ In relational databases, migrations will be **required** for non-development dat
 
 In MongoDB, you'll only ever really need to run migrations for times where you change your database shape, and you have lots of existing data that you'd like to transform from Shape A to Shape B.
 
-In this case, you can create a migration by running `pnpm payload migrate:create`, and then write the logic that you need to perform to migrate your documents to their new shape. You can then either run your migrations in CI before you build / deploy, or you can run them locally, against your production database, by using your production database connection string on your local computer and running the `pnpm payload migrate` command.
+In this case, you can create a migration by running `pnpm nextbase migrate:create`, and then write the logic that you need to perform to migrate your documents to their new shape. You can then either run your migrations in CI before you build / deploy, or you can run them locally, against your production database, by using your production database connection string on your local computer and running the `pnpm nextbase migrate` command.
 
 #### Postgres#postgres-migrations
 
@@ -220,7 +220,7 @@ But importantly, you do not need to run migrations against your development data
 
 Once you're done with working in your Nextbase CMS Config, you can create a migration. It's best practice to try and complete a specific task or fully build out a feature before you create a migration.
 
-But once you're ready, you can run `pnpm payload migrate:create`, which will perform the following steps for you:
+But once you're ready, you can run `pnpm nextbase migrate:create`, which will perform the following steps for you:
 
 - We will look for any existing migrations, and automatically generate SQL changes necessary to convert your schema from its prior state to the new state of your Nextbase CMS Config
 - We will then create a new migration file in your `/migrations` folder that contains all the SQL necessary to be run
@@ -236,7 +236,7 @@ We won't immediately run this migration for you, however.
 
 **3 - set up your build process to run migrations**
 
-Generally, you want to run migrations before you build Nextbase CMS for production. This typically happens in your CI pipeline and can usually be configured on platforms like Payload Cloud, Vercel, or Netlify by specifying your build script.
+Generally, you want to run migrations before you build Nextbase CMS for production. This typically happens in your CI pipeline and can usually be configured on platforms like Nextbase Cloud, Vercel, or Netlify by specifying your build script.
 
 A common set of scripts in a `package.json`, set up to run migrations in CI, might look like this:
 
@@ -249,20 +249,20 @@ A common set of scripts in a `package.json`, set up to run migrations in CI, mig
     "build": "next build",
 
     // A "tie-in" to Nextbase CMS's CLI for convenience
-    // this helps you run `pnpm payload migrate:create` and similar
-    "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
+    // this helps you run `pnpm nextbase migrate:create` and similar
+    "nextbase": "cross-env NODE_OPTIONS=--no-deprecation nextbase",
 
     // This command is what you'd set your `build script` to.
-    // Notice how it runs `payload migrate` and then `pnpm build`?
+    // Notice how it runs `nextbase migrate` and then `pnpm build`?
     // This will run all migrations for you before building, in your CI,
     // against your production database
-    "ci": "payload migrate && pnpm build",
+    "ci": "nextbase migrate && pnpm build",
   },
 ```
 
 In the example above, we've specified a `ci` script which we can use as our "build script" in the platform that we are deploying to production with.
 
-This will require that your build pipeline can connect to your database, and it will simply run the `payload migrate` command prior to starting the build process. By calling `payload migrate`, Nextbase CMS will automatically execute any migrations in your `/migrations` folder that have not yet been executed against your production database, in the order that they were created.
+This will require that your build pipeline can connect to your database, and it will simply run the `nextbase migrate` command prior to starting the build process. By calling `nextbase migrate`, Nextbase CMS will automatically execute any migrations in your `/migrations` folder that have not yet been executed against your production database, in the order that they were created.
 
 If it fails, the deployment will be rejected. But now, with your build script set up to run your migrations, you will be all set! Next time you deploy, your CI will execute the required migrations for you, and your database will be caught up with the shape that your Nextbase CMS Config requires.
 
@@ -278,7 +278,7 @@ In order to run migrations at runtime, on initialization, you can pass your migr
 // Import your migrations from the `index.ts` file
 // that Nextbase CMS generates for you
 import { migrations } from './migrations'
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // your config here

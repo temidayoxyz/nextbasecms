@@ -19,7 +19,7 @@ const RENAMED_PROPS = new Map([
 ])
 
 /**
- * Matches every Diff component type exported from `payload`, in both the v3 component-alias
+ * Matches every Diff component type exported from `nextbase`, in both the v3 component-alias
  * form (`TextFieldDiffClientComponent`) and the props form (`TextFieldDiffClientProps`), so this
  * transform works regardless of whether `migrate-field-component-types` has already run.
  */
@@ -76,14 +76,14 @@ export const renameDiffValueProps: Transform = {
 }
 
 /**
- * Returns the local names of Diff component types imported from `payload`, plus same-file type
+ * Returns the local names of Diff component types imported from `nextbase`, plus same-file type
  * aliases and interfaces built from them (e.g. `type Props = TextFieldDiffClientProps & { ... }`).
  */
 function collectDiffTypeNames({ sourceFile }: { sourceFile: SourceFile }): Set<string> {
   const diffTypeNames = new Set<string>()
 
   for (const importDeclaration of sourceFile.getImportDeclarations()) {
-    if (importDeclaration.getModuleSpecifierValue() !== 'payload') {
+    if (importDeclaration.getModuleSpecifierValue() !== 'nextbase') {
       continue
     }
 

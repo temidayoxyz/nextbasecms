@@ -6,7 +6,7 @@ import type {
   TextField,
   TextFieldSingleValidation,
   User,
-} from 'payload'
+} from 'nextbase'
 
 import type { LinkFields } from './schema.js'
 

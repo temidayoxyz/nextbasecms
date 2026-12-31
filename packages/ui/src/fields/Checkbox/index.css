@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .checkbox {
     position: relative;
   }
@@ -190,10 +190,10 @@
 
   .checkbox-input--changed .checkbox-input__mark,
   .checkbox-input--changed .checkbox-input__mark-halo {
-    animation: payload-checkbox-mark-draw var(--checkbox-duration) var(--checkbox-easing) forwards;
+    animation: nextbase-checkbox-mark-draw var(--checkbox-duration) var(--checkbox-easing) forwards;
   }
 
-  @keyframes payload-checkbox-mark-draw {
+  @keyframes nextbase-checkbox-mark-draw {
     from {
       stroke-dashoffset: 12;
     }

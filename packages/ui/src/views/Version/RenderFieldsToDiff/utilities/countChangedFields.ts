@@ -1,6 +1,6 @@
-import type { ArrayFieldClient, BlocksFieldClient, ClientConfig, ClientField } from 'payload'
+import type { ArrayFieldClient, BlocksFieldClient, ClientConfig, ClientField } from 'nextbase'
 
-import { fieldShouldBeLocalized, groupHasName } from 'payload/shared'
+import { fieldShouldBeLocalized, groupHasName } from 'nextbase/shared'
 
 import { fieldHasChanges } from './fieldHasChanges.js'
 import { getBlockFields, getFieldsForRowComparison } from './getFieldsForRowComparison.js'

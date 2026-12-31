@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .form-header {
     display: flex;
     flex-direction: column;

@@ -8,7 +8,7 @@ import type {
   SelectType,
   User,
   ValidationFieldError,
-} from 'payload'
+} from 'nextbase'
 import type React from 'react'
 import type { Dispatch } from 'react'
 

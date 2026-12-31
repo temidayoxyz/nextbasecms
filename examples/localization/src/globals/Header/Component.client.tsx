@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import React, { useEffect, useState, useTransition } from 'react'
 
-import type { Header } from '@/payload-types'
+import type { Header } from '@/nextbase-types'
 
 import { Logo } from '@/components/Logo/Logo'
 import { HeaderNav } from './Nav'
@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { TypedLocale } from 'payload'
+import { TypedLocale } from 'nextbase'
 import { usePathname, useRouter } from '@/i18n/routing'
 
 interface HeaderClientProps {

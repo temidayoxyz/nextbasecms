@@ -3,12 +3,12 @@ import type {
   ClientUploadsConfig,
   PluginOptions as CloudStoragePluginOptions,
   CollectionOptions,
-} from '@payloadcms/plugin-cloud-storage/types'
+} from '@nextbasecms/plugin-cloud-storage/types'
 import type { NodeHttpHandlerOptions } from '@smithy/node-http-handler'
-import type { Config, StorageAdapter, UploadCollectionSlug } from 'payload'
+import type { Config, StorageAdapter, UploadCollectionSlug } from 'nextbase'
 
 import { S3 } from '@aws-sdk/client-s3'
-import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
+import { cloudStoragePlugin } from '@nextbasecms/plugin-cloud-storage'
 
 import type { SignedDownloadsConfig } from './getFile.js'
 
@@ -37,7 +37,7 @@ export type S3StorageOptions = {
   clientCacheKey?: string
 
   /**
-   * Upload directly to S3 instead of through Payload. Large files use resumable multipart upload
+   * Upload directly to S3 instead of through Nextbase. Large files use resumable multipart upload
    * sessions. You must allow CORS PUT requests from your website.
    */
   clientUploads?: ClientUploadsConfig

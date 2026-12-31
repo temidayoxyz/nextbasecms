@@ -1,8 +1,8 @@
 'use client'
-import type { ArrayFieldClientProps, ArrayField as ArrayFieldType } from 'payload'
+import type { ArrayFieldClientProps, ArrayField as ArrayFieldType } from 'nextbase'
 
 import { verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { Fragment, useCallback, useId, useMemo } from 'react'
 import { toast } from 'sonner'
 

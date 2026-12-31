@@ -1,4 +1,4 @@
-import { JobCancelledError, type TaskConfig } from 'payload'
+import { JobCancelledError, type TaskConfig } from 'nextbase'
 
 export const SelfCancelTask: TaskConfig<'SelfCancel'> = {
   slug: 'SelfCancel',

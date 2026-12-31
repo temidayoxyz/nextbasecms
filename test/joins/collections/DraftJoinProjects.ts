@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import { draftJoinArticlesSlug, draftJoinNotesSlug, draftJoinProjectsSlug } from '../shared.js'
 

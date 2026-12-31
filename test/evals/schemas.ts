@@ -13,7 +13,7 @@ export const ModifiedConfigSchema = z.object({
   confidence: z.number().describe('Confidence score from 0 (unsure) to 1 (certain)'),
   modifiedConfig: z
     .string()
-    .describe('The complete modified payload.config.ts file content — no prose, no code fences'),
+    .describe('The complete modified nextbase.config.ts file content — no prose, no code fences'),
 })
 
 export const ScoreSchema = z.object({

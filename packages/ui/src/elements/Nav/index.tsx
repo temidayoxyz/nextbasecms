@@ -1,13 +1,13 @@
-import type { PayloadRequest, ServerProps } from 'payload'
+import type { NextbaseRequest, ServerProps } from 'nextbase'
 
-import { EntityType } from 'payload'
-import { NAV_SIDEBAR_TAB_SLUG } from 'payload/shared'
+import { EntityType } from 'nextbase'
+import { NAV_SIDEBAR_TAB_SLUG } from 'nextbase/shared'
 import React from 'react'
 
 import type { EntityToGroup } from '../../utilities/groupNavItems.js'
 import type { UserMenuSettingsGroup } from '../UserMenu/SettingsMenu/index.js'
 
-/* eslint-disable payload/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary */
+/* eslint-disable nextbase/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary */
 import {
   DefaultNavClient,
   NavSidebarToggle,
@@ -15,7 +15,7 @@ import {
   SettingsMenuButton,
   UserMenu,
 } from '../../exports/client/index.js'
-/* eslint-enable payload/no-imports-from-exports-dir */
+/* eslint-enable nextbase/no-imports-from-exports-dir */
 import { AlignJustifiedIcon } from '../../icons/AlignJustified/index.js'
 import { groupNavItems } from '../../utilities/groupNavItems.js'
 import { Logo } from '../Logo/index.js'
@@ -31,7 +31,7 @@ import { getNavPrefs } from './getNavPrefs.js'
 export type NavProps = {
   CustomAvatar?: React.ReactNode
   CustomLogoutButton?: React.ReactNode
-  req?: PayloadRequest
+  req?: NextbaseRequest
   settingsItemGroups?: UserMenuSettingsGroup[]
 } & ServerProps
 
@@ -43,7 +43,7 @@ export const DefaultNav: React.FC<NavProps> = async (props) => {
     i18n,
     locale,
     params,
-    payload,
+    nextbase,
     permissions,
     req,
     searchParams,
@@ -53,7 +53,7 @@ export const DefaultNav: React.FC<NavProps> = async (props) => {
     visibleEntities,
   } = props
 
-  if (!payload?.config) {
+  if (!nextbase?.config) {
     return null
   }
 
@@ -63,7 +63,7 @@ export const DefaultNav: React.FC<NavProps> = async (props) => {
     },
     collections,
     globals,
-  } = payload.config
+  } = nextbase.config
 
   // Group collections and globals for nav display
   // These groups are passed to SidebarTabs -> CollectionsTab to avoid recomputing
@@ -103,13 +103,13 @@ export const DefaultNav: React.FC<NavProps> = async (props) => {
               viewType,
             },
             Component: item,
-            importMap: payload.importMap,
+            importMap: nextbase.importMap,
             key: `settings-menu-item-${index}`,
             serverProps: {
               i18n,
               locale,
               params,
-              payload,
+              nextbase,
               permissions,
               searchParams,
               user,
@@ -124,12 +124,12 @@ export const DefaultNav: React.FC<NavProps> = async (props) => {
       viewType,
     },
     Component: beforeNav,
-    importMap: payload.importMap,
+    importMap: nextbase.importMap,
     serverProps: {
       i18n,
       locale,
       params,
-      payload,
+      nextbase,
       permissions,
       searchParams,
       user,
@@ -142,12 +142,12 @@ export const DefaultNav: React.FC<NavProps> = async (props) => {
       viewType,
     },
     Component: beforeNavLinks,
-    importMap: payload.importMap,
+    importMap: nextbase.importMap,
     serverProps: {
       i18n,
       locale,
       params,
-      payload,
+      nextbase,
       permissions,
       searchParams,
       user,
@@ -160,12 +160,12 @@ export const DefaultNav: React.FC<NavProps> = async (props) => {
       viewType,
     },
     Component: afterNavLinks,
-    importMap: payload.importMap,
+    importMap: nextbase.importMap,
     serverProps: {
       i18n,
       locale,
       params,
-      payload,
+      nextbase,
       permissions,
       searchParams,
       user,
@@ -178,19 +178,19 @@ export const DefaultNav: React.FC<NavProps> = async (props) => {
       viewType,
     },
     Component: afterNav,
-    importMap: payload.importMap,
+    importMap: nextbase.importMap,
     serverProps: {
       i18n,
       locale,
       params,
-      payload,
+      nextbase,
       permissions,
       searchParams,
       user,
     },
   })
 
-  const sidebarTabsConfig = payload.config.admin?.components?.sidebar?.tabs
+  const sidebarTabsConfig = nextbase.config.admin?.components?.sidebar?.tabs
 
   // The built-in Collections tab comes first, unless `order` says otherwise
   const allTabs = sortSidebarTabs({
@@ -234,7 +234,7 @@ export const DefaultNav: React.FC<NavProps> = async (props) => {
               i18n={i18n}
               locale={locale}
               params={params}
-              payload={payload}
+              nextbase={nextbase}
               permissions={permissions}
               searchParams={searchParams}
               server={req?.server}
@@ -253,7 +253,7 @@ export const DefaultNav: React.FC<NavProps> = async (props) => {
           locale={locale}
           navPreferences={navPreferences}
           params={params}
-          payload={payload}
+          nextbase={nextbase}
           permissions={permissions}
           req={req}
           searchParams={searchParams}

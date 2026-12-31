@@ -1,6 +1,6 @@
-import type { FileData, PayloadRequest, TypeWithID } from 'payload'
+import type { FileData, NextbaseRequest, TypeWithID } from 'nextbase'
 
-import { getTranslation, type I18nClient } from '@payloadcms/translations'
+import { getTranslation, type I18nClient } from '@nextbasecms/translations'
 
 import './index.css'
 
@@ -11,7 +11,7 @@ const baseClass = 'lexical-relationship-diff'
 
 export const RelationshipDiffHTMLConverterAsync: (args: {
   i18n: I18nClient
-  req: PayloadRequest
+  req: NextbaseRequest
 }) => HTMLConvertersAsync<SerializedRelationshipNode> = ({ i18n, req }) => {
   return {
     relationship: async ({ node, populate, providedCSSString }) => {
@@ -32,7 +32,7 @@ export const RelationshipDiffHTMLConverterAsync: (args: {
         data = node.value as unknown as FileData & TypeWithID
       }
 
-      const relatedCollection = req.payload.collections[node.relationTo]?.config
+      const relatedCollection = req.nextbase.collections[node.relationTo]?.config
 
       const ReactDOMServer = (await import('react-dom/server')).default
 

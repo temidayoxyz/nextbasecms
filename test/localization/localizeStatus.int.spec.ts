@@ -1,12 +1,12 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-import { localizeStatus } from '@payloadcms/db-mongodb/migration-utils'
-import { sql } from '@payloadcms/db-postgres'
-import { migratePostgresLocalizeStatus } from '@payloadcms/db-postgres/migration-utils'
-import { migrateSqliteLocalizeStatus } from '@payloadcms/db-sqlite/migration-utils'
+import { localizeStatus } from '@nextbasecms/db-mongodb/migration-utils'
+import { sql } from '@nextbasecms/db-postgres'
+import { migratePostgresLocalizeStatus } from '@nextbasecms/db-postgres/migration-utils'
+import { migrateSqliteLocalizeStatus } from '@nextbasecms/db-sqlite/migration-utils'
 import { sql as drizzleSql } from 'drizzle-orm'
 import { Types } from 'mongoose'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -14,7 +14,7 @@ import { test } from '../__helpers/int/vitest.js'
 
 test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' }, () => {
   test.beforeEach(async () => {
-    if (process.env.PAYLOAD_DATABASE === 'mongodb' || !process.env.PAYLOAD_DATABASE) {
+    if (process.env.NEXTBASE_DATABASE === 'mongodb' || !process.env.NEXTBASE_DATABASE) {
       // Wait for MongoDB to finish building indexes to avoid
       // "Unable to write to collection due to catalog changes" errors
       await wait(1000)
@@ -27,8 +27,8 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
     // will be in this pre-migration state; the runtime schema (localizeStatus auto-inferred)
     // is reverted here via raw SQL. Each scenario's migration mutates the schema, so this
     // must run before every test rather than once.
-    test.beforeEach(async ({ payload }) => {
-      const db = payload.db
+    test.beforeEach(async ({ nextbase }) => {
+      const db = nextbase.db
 
       // testMigrationPosts: title is NOT localized, so versions have no locales table.
       // Pre-migration: version__status (+ snapshot) on the versions table, _status on main.
@@ -70,23 +70,23 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
     })
 
     test.describe('Scenario 1: Creating new locales table', () => {
-      test('should migrate non-localized _status to localized', async ({ payload }) => {
-        const db = payload.db
+      test('should migrate non-localized _status to localized', async ({ nextbase }) => {
+        const db = nextbase.db
 
-        // At this point, Payload has created:
+        // At this point, Nextbase has created:
         // - test_migration_posts table
         // - _test_migration_posts_v table (versions) with _status column (because drafts: true)
         // But NO _test_migration_posts_v_locales table (no localized fields in versions)
 
         // Step 1: Create some test data
-        const post1 = await payload.create({
+        const post1 = await nextbase.create({
           collection: 'testMigrationPosts',
           data: { title: 'Post 1' },
           overrideAccess: true,
         })
 
         // Publish the post
-        await payload.update({
+        await nextbase.update({
           id: post1.id,
           collection: 'testMigrationPosts',
           data: { _status: 'published', title: 'Post 1 Updated' },
@@ -109,7 +109,7 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         await migratePostgresLocalizeStatus({
           collectionSlug: 'testMigrationPosts',
           db,
-          payload,
+          nextbase,
           sql,
         })
 
@@ -167,15 +167,15 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
     })
 
     test.describe('Scenario 2: Adding to existing locales table', () => {
-      test('should add _status column to existing locales table', async ({ payload }) => {
-        const db = payload.db
+      test('should add _status column to existing locales table', async ({ nextbase }) => {
+        const db = nextbase.db
 
         // Schema is in pre-migration state (set up in the beforeEach hook):
         // - _test_migration_articles_v has version__status in main table
         // - _test_migration_articles_v_locales has version_title but NOT version__status
         //
-        // We use raw SQL because the Payload runtime has localizeStatus auto-inferred as true,
-        // so using the Payload API would try to write to a schema that's been reverted.
+        // We use raw SQL because the Nextbase runtime has localizeStatus auto-inferred as true,
+        // so using the Nextbase API would try to write to a schema that's been reverted.
 
         // Step 1: Create test data via raw SQL
         const articleResult = await db.drizzle.execute(sql`
@@ -225,7 +225,7 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         await migratePostgresLocalizeStatus({
           collectionSlug: 'testMigrationArticles',
           db,
-          payload,
+          nextbase,
           sql,
         })
 
@@ -271,14 +271,14 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
       })
 
       test('should create localized status columns with the enum types the schema generator declares', async ({
-        payload,
+        nextbase,
       }) => {
-        const db = payload.db
+        const db = nextbase.db
 
         await migratePostgresLocalizeStatus({
           collectionSlug: 'testMigrationArticles',
           db,
-          payload,
+          nextbase,
           sql,
         })
 
@@ -308,18 +308,18 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
       })
 
       test('should migrate with the Drizzle transaction handle a migration receives', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.db.drizzle.transaction(async (transaction) => {
+        await nextbase.db.drizzle.transaction(async (transaction) => {
           await migratePostgresLocalizeStatus({
             collectionSlug: 'testMigrationArticles',
             db: transaction,
-            payload,
+            nextbase,
             sql,
           })
         })
 
-        const columnTypes = await payload.db.drizzle.execute(sql`
+        const columnTypes = await nextbase.db.drizzle.execute(sql`
           SELECT table_name, column_name, udt_name
           FROM information_schema.columns
           WHERE table_schema = 'public'
@@ -346,18 +346,18 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
     })
 
     test.describe('Scenario 3: Demonstrate version history migration', () => {
-      test('should show how version rows are transformed', async ({ payload }) => {
-        const db = payload.db
+      test('should show how version rows are transformed', async ({ nextbase }) => {
+        const db = nextbase.db
 
         // Create a complex version history
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'testMigrationPosts',
           data: { title: 'Initial Draft' },
           overrideAccess: true,
         })
 
         // Publish it
-        await payload.update({
+        await nextbase.update({
           id: post.id,
           collection: 'testMigrationPosts',
           data: { _status: 'published', title: 'Published Version' },
@@ -365,7 +365,7 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         })
 
         // Make a draft change
-        await payload.update({
+        await nextbase.update({
           id: post.id,
           collection: 'testMigrationPosts',
           data: { _status: 'draft', title: 'Draft Changes' },
@@ -373,7 +373,7 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         })
 
         // Publish again
-        await payload.update({
+        await nextbase.update({
           id: post.id,
           collection: 'testMigrationPosts',
           data: { _status: 'published', title: 'Re-published' },
@@ -405,7 +405,7 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         await migratePostgresLocalizeStatus({
           collectionSlug: 'testMigrationPosts',
           db,
-          payload,
+          nextbase,
           sql,
         })
 
@@ -445,8 +445,8 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
     })
 
     test.describe('Scenario 4: Test publishedLocale handling', () => {
-      test('should handle publishedLocale correctly', async ({ payload }) => {
-        const db = payload.db
+      test('should handle publishedLocale correctly', async ({ nextbase }) => {
+        const db = nextbase.db
 
         // Use testMigrationArticles which has localized fields and thus an existing locales table
         // This will trigger the intelligent migration path with publishedLocale handling
@@ -455,7 +455,7 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
 
         // Create a parent article document via raw SQL.
         // The articles schema is in post-migration state for the runtime, so we set up the
-        // pre-migration shape we need directly via SQL rather than through the Payload API.
+        // pre-migration shape we need directly via SQL rather than through the Nextbase API.
         const articleResult = await db.drizzle.execute(sql`
           INSERT INTO test_migration_articles (_status, created_at, updated_at)
           VALUES ('draft', NOW(), NOW())
@@ -535,7 +535,7 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         await migratePostgresLocalizeStatus({
           collectionSlug: 'testMigrationArticles',
           db,
-          payload,
+          nextbase,
           sql,
         })
 
@@ -611,10 +611,10 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
 
     test.describe('Scenario 5: Skip collections without versions', () => {
       test('should skip migration for collections without versions enabled', async ({
-        payload,
+        nextbase,
       }) => {
         // Create a document in the collection without versions
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'testNoVersions',
           data: { title: 'Test document' },
           overrideAccess: true,
@@ -626,14 +626,14 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         await expect(
           migratePostgresLocalizeStatus({
             collectionSlug: 'testNoVersions',
-            db: payload.db,
-            payload,
+            db: nextbase.db,
+            nextbase,
             sql,
           }),
         ).resolves.not.toThrow()
 
         // Verify that no versions table was created (since versions weren't enabled)
-        const tableExists = await payload.db.drizzle.execute(sql`
+        const tableExists = await nextbase.db.drizzle.execute(sql`
         SELECT EXISTS (
           SELECT FROM information_schema.tables
           WHERE table_schema = 'public'
@@ -651,11 +651,11 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
     // pre-migration shape before every scenario so each test is self-contained. SQLite has no
     // `ADD COLUMN IF NOT EXISTS` / `DROP COLUMN IF EXISTS`, so we guard with pragma_table_info.
     const columnExists = async (
-      { payload }: { payload: Payload },
+      { nextbase }: { nextbase: Nextbase },
       tableName: string,
       columnName: string,
     ): Promise<boolean> => {
-      const rows = (await payload.db.drizzle.all(
+      const rows = (await nextbase.db.drizzle.all(
         drizzleSql.raw(
           `SELECT COUNT(*) as count FROM pragma_table_info('${tableName}') WHERE name = '${columnName}'`,
         ),
@@ -664,26 +664,26 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
     }
 
     const addColumnIfMissing = async (
-      { payload }: { payload: Payload },
+      { nextbase }: { nextbase: Nextbase },
       tableName: string,
       columnName: string,
       definition: string,
     ): Promise<void> => {
-      if (!(await columnExists({ payload }, tableName, columnName))) {
-        await payload.db.drizzle.run(
+      if (!(await columnExists({ nextbase }, tableName, columnName))) {
+        await nextbase.db.drizzle.run(
           drizzleSql.raw(`ALTER TABLE "${tableName}" ADD COLUMN ${definition}`),
         )
       }
     }
 
     const dropColumnIfExists = async (
-      { payload }: { payload: Payload },
+      { nextbase }: { nextbase: Nextbase },
       tableName: string,
       columnName: string,
     ): Promise<void> => {
-      if (await columnExists({ payload }, tableName, columnName)) {
+      if (await columnExists({ nextbase }, tableName, columnName)) {
         // SQLite refuses to drop a column referenced by an index, so drop those indexes first.
-        const indexes = (await payload.db.drizzle.all(
+        const indexes = (await nextbase.db.drizzle.all(
           drizzleSql.raw(
             `SELECT name, sql FROM sqlite_master WHERE type='index' AND tbl_name='${tableName}'`,
           ),
@@ -691,35 +691,35 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
 
         for (const index of indexes) {
           if (typeof index.sql === 'string' && index.sql.includes(columnName)) {
-            await payload.db.drizzle.run(drizzleSql.raw(`DROP INDEX IF EXISTS "${index.name}"`))
+            await nextbase.db.drizzle.run(drizzleSql.raw(`DROP INDEX IF EXISTS "${index.name}"`))
           }
         }
 
-        await payload.db.drizzle.run(
+        await nextbase.db.drizzle.run(
           drizzleSql.raw(`ALTER TABLE "${tableName}" DROP COLUMN ${columnName}`),
         )
       }
     }
 
-    test.beforeEach(async ({ payload }) => {
-      const drizzle = payload.db.drizzle
+    test.beforeEach(async ({ nextbase }) => {
+      const drizzle = nextbase.db.drizzle
 
       // testMigrationPosts: title is NOT localized, so versions have no locales table pre-migration.
       await drizzle.run(drizzleSql.raw(`DROP TABLE IF EXISTS _test_migration_posts_v_locales`))
       await addColumnIfMissing(
-        { payload },
+        { nextbase },
         '_test_migration_posts_v',
         'version__status',
         `version__status TEXT DEFAULT 'draft'`,
       )
       await addColumnIfMissing(
-        { payload },
+        { nextbase },
         '_test_migration_posts_v',
         'snapshot',
         `snapshot INTEGER`,
       )
       await addColumnIfMissing(
-        { payload },
+        { nextbase },
         'test_migration_posts',
         '_status',
         `_status TEXT DEFAULT 'draft'`,
@@ -729,25 +729,25 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
 
       // testMigrationArticles: title IS localized, so locales tables exist.
       await addColumnIfMissing(
-        { payload },
+        { nextbase },
         '_test_migration_articles_v',
         'version__status',
         `version__status TEXT DEFAULT 'draft'`,
       )
       await addColumnIfMissing(
-        { payload },
+        { nextbase },
         '_test_migration_articles_v',
         'snapshot',
         `snapshot INTEGER`,
       )
-      await dropColumnIfExists({ payload }, '_test_migration_articles_v_locales', 'version__status')
+      await dropColumnIfExists({ nextbase }, '_test_migration_articles_v_locales', 'version__status')
       await addColumnIfMissing(
-        { payload },
+        { nextbase },
         'test_migration_articles',
         '_status',
         `_status TEXT DEFAULT 'draft'`,
       )
-      await dropColumnIfExists({ payload }, 'test_migration_articles_locales', '_status')
+      await dropColumnIfExists({ nextbase }, 'test_migration_articles_locales', '_status')
       await drizzle.run(drizzleSql.raw(`DELETE FROM _test_migration_articles_v_locales`))
       await drizzle.run(drizzleSql.raw(`DELETE FROM _test_migration_articles_v`))
       await drizzle.run(drizzleSql.raw(`DELETE FROM test_migration_articles_locales`))
@@ -755,16 +755,16 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
     })
 
     test.describe('Scenario 1: Creating new locales table', () => {
-      test('should migrate non-localized _status to localized on SQLite', async ({ payload }) => {
-        const drizzle = payload.db.drizzle
+      test('should migrate non-localized _status to localized on SQLite', async ({ nextbase }) => {
+        const drizzle = nextbase.db.drizzle
 
-        const post1 = await payload.create({
+        const post1 = await nextbase.create({
           collection: 'testMigrationPosts',
           data: { title: 'Post 1' },
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: post1.id,
           collection: 'testMigrationPosts',
           data: { _status: 'published', title: 'Post 1 Updated' },
@@ -782,11 +782,11 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         await migrateSqliteLocalizeStatus({
           collectionSlug: 'testMigrationPosts',
           db: drizzle,
-          payload,
+          nextbase,
         })
 
-        expect(await tableExists({ payload }, '_test_migration_posts_v_locales')).toBe(true)
-        expect(await columnExists({ payload }, '_test_migration_posts_v', 'version__status')).toBe(
+        expect(await tableExists({ nextbase }, '_test_migration_posts_v_locales')).toBe(true)
+        expect(await columnExists({ nextbase }, '_test_migration_posts_v', 'version__status')).toBe(
           false,
         )
 
@@ -814,8 +814,8 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
     })
 
     test.describe('Scenario 2: Adding to existing locales table', () => {
-      test('should add version__status column to existing locales table', async ({ payload }) => {
-        const drizzle = payload.db.drizzle
+      test('should add version__status column to existing locales table', async ({ nextbase }) => {
+        const drizzle = nextbase.db.drizzle
 
         const articleResult = (await drizzle.all(
           drizzleSql.raw(
@@ -863,11 +863,11 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         await migrateSqliteLocalizeStatus({
           collectionSlug: 'testMigrationArticles',
           db: drizzle,
-          payload,
+          nextbase,
         })
 
         expect(
-          await columnExists({ payload }, '_test_migration_articles_v_locales', 'version__status'),
+          await columnExists({ nextbase }, '_test_migration_articles_v_locales', 'version__status'),
         ).toBe(true)
 
         const localesData = (await drizzle.all(
@@ -884,8 +884,8 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
     })
 
     test.describe('Scenario 3: Test publishedLocale handling', () => {
-      test('should handle publishedLocale correctly on SQLite', async ({ payload }) => {
-        const drizzle = payload.db.drizzle
+      test('should handle publishedLocale correctly on SQLite', async ({ nextbase }) => {
+        const drizzle = nextbase.db.drizzle
 
         await drizzle.run(drizzleSql.raw(`DELETE FROM _test_migration_articles_v`))
         await drizzle.run(drizzleSql.raw(`DELETE FROM _test_migration_articles_v_locales`))
@@ -929,7 +929,7 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         await migrateSqliteLocalizeStatus({
           collectionSlug: 'testMigrationArticles',
           db: drizzle,
-          payload,
+          nextbase,
         })
 
         const afterLocales = (await drizzle.all(
@@ -975,9 +975,9 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
 
     test.describe('Scenario 4: Skip collections without versions', () => {
       test('should skip migration for collections without versions enabled on SQLite', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'testNoVersions',
           data: { title: 'Test document' },
           overrideAccess: true,
@@ -988,20 +988,20 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         await expect(
           migrateSqliteLocalizeStatus({
             collectionSlug: 'testNoVersions',
-            db: payload.db.drizzle,
-            payload,
+            db: nextbase.db.drizzle,
+            nextbase,
           }),
         ).resolves.not.toThrow()
 
-        expect(await tableExists({ payload }, '_test_no_versions_v')).toBe(false)
+        expect(await tableExists({ nextbase }, '_test_no_versions_v')).toBe(false)
       })
     })
 
     async function tableExists(
-      { payload }: { payload: Payload },
+      { nextbase }: { nextbase: Nextbase },
       tableName: string,
     ): Promise<boolean> {
-      const rows = (await payload.db.drizzle.all(
+      const rows = (await nextbase.db.drizzle.all(
         drizzleSql.raw(
           `SELECT COUNT(*) as count FROM sqlite_master WHERE type='table' AND name='${tableName}'`,
         ),
@@ -1016,8 +1016,8 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
     // collection kicks off async index builds; a subsequent write can then race
     // with that catalog change and fail with a transient "catalog changes" error.
     // Model.init() resolves once autoCreate and autoIndex have completed.
-    test.beforeEach(async ({ payload }) => {
-      const db = payload.db as any
+    test.beforeEach(async ({ nextbase }) => {
+      const db = nextbase.db as any
       const slugs = ['testMigrationPosts', 'testMigrationArticles']
 
       for (const slug of slugs) {
@@ -1028,17 +1028,17 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
 
     test.describe('MongoDB version status migration', () => {
       test('should migrate version._status from string to per-locale object', async ({
-        payload,
+        nextbase,
       }) => {
         // Step 1: Create a post with a version
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'testMigrationPosts',
           data: { title: 'MongoDB Test Post' },
           overrideAccess: true,
         })
 
         // Publish the post
-        await payload.update({
+        await nextbase.update({
           id: post.id,
           collection: 'testMigrationPosts',
           data: { _status: 'published', title: 'MongoDB Test Post Published' },
@@ -1046,7 +1046,7 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         })
 
         // Step 2: Get MongoDB connection and verify "before" state
-        const connection = (payload.db as any).connection
+        const connection = (nextbase.db as any).connection
         const versionsCollection = '_testmigrationposts_versions' // MongoDB uses lowercase
 
         // MongoDB stores parent as ObjectId, not string
@@ -1063,7 +1063,7 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         // Step 3: Run the migration
         await localizeStatus({
           collectionSlug: 'testMigrationPosts',
-          payload,
+          nextbase,
         })
 
         // Step 4: Verify "after" state - version._status should now be an object
@@ -1085,11 +1085,11 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         expect(migratedVersion.version._status.de).toBe('published')
       })
 
-      test('should handle publishedLocale when migrating', async ({ payload }) => {
+      test('should handle publishedLocale when migrating', async ({ nextbase }) => {
         // This test simulates OLD data that was created before localizeStatus existed.
         // Old data has _status as a string and publishedLocale to indicate which locale was published.
-        // We insert raw version documents to replicate what old Payload code would have written.
-        const connection = (payload.db as any).connection
+        // We insert raw version documents to replicate what old Nextbase code would have written.
+        const connection = (nextbase.db as any).connection
         const versionsCollection = '_testmigrationarticles_versions'
         const mainCollection = 'testmigrationarticles'
 
@@ -1102,7 +1102,7 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         })
 
         // Step 2: Insert an old-format version with publishedLocale: 'en'
-        // This simulates what the old Payload code would write when publishing a single locale.
+        // This simulates what the old Nextbase code would write when publishing a single locale.
         await connection.collection(versionsCollection).insertOne({
           parent: articleId,
           publishedLocale: 'en',
@@ -1118,7 +1118,7 @@ test.suite('localizeStatus migration', { config: './localizeStatus.config.ts' },
         // Step 3: Run the migration
         await localizeStatus({
           collectionSlug: 'testMigrationArticles',
-          payload,
+          nextbase,
         })
 
         // Step 4: Verify the latest version has correct per-locale statuses

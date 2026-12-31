@@ -17,7 +17,7 @@ Transform options:
 
 Upgrade options:
   --agent <name>      Coding agent to hand off to (claude, codex); skips the picker
-  --tag <target>      Exact Payload version or dist-tag (required without a terminal)
+  --tag <target>      Exact Nextbase version or dist-tag (required without a terminal)
   --package-manager <name>  Use npm, pnpm, yarn, or bun for installation
   --dry, --dry-run    Preview changes; write and install nothing
   --force             Skip the dirty-git-tree warning

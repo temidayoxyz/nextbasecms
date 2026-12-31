@@ -1,6 +1,6 @@
 'use client'
-import type { TFunction } from '@payloadcms/translations'
-import type { UploadTransferProgress } from 'payload'
+import type { TFunction } from '@nextbasecms/translations'
+import type { UploadTransferProgress } from 'nextbase'
 
 import type { SaveUploadProgress } from '../../providers/DocumentInfo/types.js'
 import type { createProgressToast } from '../../providers/UploadSessions/browser.js'

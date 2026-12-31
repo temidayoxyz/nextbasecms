@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, Link } from '@payloadcms/ui'
+import { Button, Link } from '@nextbasecms/ui'
 import React from 'react'
 
 const buttonStyles = [

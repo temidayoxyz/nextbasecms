@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 import { transforms } from '../../registry.js'
 import { runTransform } from '../../utils/test-helpers.js'
-import { migratePayloadRequestCreation } from '../migrate-payload-request-creation/index.js'
+import { migrateNextbaseRequestCreation } from '../migrate-nextbase-request-creation/index.js'
 import { migrateAdminContextProperties } from './index.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -47,7 +47,7 @@ describe('migrate-admin-context-properties', () => {
   })
 
   it('should note that languageCode reads are now typed as string', async () => {
-    const result = await apply(`import type { AdminContext } from 'payload'
+    const result = await apply(`import type { AdminContext } from 'nextbase'
 
 export const getLanguage = (context: AdminContext) => context.languageCode
 `)
@@ -57,7 +57,7 @@ export const getLanguage = (context: AdminContext) => context.languageCode
   })
 
   it('should not note languageCode when only headers are rewritten', async () => {
-    const result = await apply(`import type { AdminContext } from 'payload'
+    const result = await apply(`import type { AdminContext } from 'nextbase'
 
 export const getUserAgent = (context: AdminContext) => context.headers.get('user-agent')
 `)
@@ -67,7 +67,7 @@ export const getUserAgent = (context: AdminContext) => context.headers.get('user
   })
 
   it('should migrate PartialAdminContext languageCode to i18n.language', async () => {
-    const source = `import type { PartialAdminContext } from 'payload/internal'
+    const source = `import type { PartialAdminContext } from 'nextbase/internal'
 
 type Language = PartialAdminContext['languageCode']
 type Partial = Pick<PartialAdminContext, 'i18n' | 'languageCode'>
@@ -76,7 +76,7 @@ export const getLanguage = ({ languageCode, user }: PartialAdminContext) => ({ l
 `
 
     expect(await runTransform({ source, transform: migrateAdminContextProperties })).toBe(
-      `import type { PartialAdminContext } from 'payload/internal'
+      `import type { PartialAdminContext } from 'nextbase/internal'
 
 type Language = PartialAdminContext['i18n']['language']
 type Partial = Pick<PartialAdminContext, 'i18n'>
@@ -87,7 +87,7 @@ export const getLanguage = ({ i18n: { language: languageCode }, user }: PartialA
   })
 
   it('should follow aliased imports and preserve defaults and optional chaining', async () => {
-    const source = `import { initAdminContext as init } from 'payload/internal'
+    const source = `import { initAdminContext as init } from 'nextbase/internal'
 
 export async function read(args: never) {
   const context = await init(args)
@@ -98,7 +98,7 @@ export async function read(args: never) {
 `
 
     expect(await runTransform({ source, transform: migrateAdminContextProperties })).toBe(
-      `import { initAdminContext as init } from 'payload/internal'
+      `import { initAdminContext as init } from 'nextbase/internal'
 
 export async function read(args: never) {
   const context = await init(args)
@@ -111,40 +111,40 @@ export async function read(args: never) {
   })
 
   it('should keep an existing req binding next to the moved properties', async () => {
-    const source = `import { initAdminContext } from 'payload/internal'
+    const source = `import { initAdminContext } from 'nextbase/internal'
 
 export async function read(args: never) {
   const { headers, req } = await initAdminContext(args)
 
-  return { payload: req.payload, userAgent: headers.get('user-agent') }
+  return { nextbase: req.nextbase, userAgent: headers.get('user-agent') }
 }
 `
 
     expect(await runTransform({ source, transform: migrateAdminContextProperties })).toBe(
-      `import { initAdminContext } from 'payload/internal'
+      `import { initAdminContext } from 'nextbase/internal'
 
 export async function read(args: never) {
   const { req: { headers }, req } = await initAdminContext(args)
 
-  return { payload: req.payload, userAgent: headers.get('user-agent') }
+  return { nextbase: req.nextbase, userAgent: headers.get('user-agent') }
 }
 `,
     )
   })
 
-  it('should migrate names from before migrate-payload-request-creation', async () => {
-    const source = `import type { InitReqResult } from 'payload'
+  it('should migrate names from before migrate-nextbase-request-creation', async () => {
+    const source = `import type { InitReqResult } from 'nextbase'
 
-import { initReq } from 'payload/internal'
+import { initReq } from 'nextbase/internal'
 
 export const getUserAgent = async (args: never) => (await initReq(args)).headers.get('user-agent')
 export const getLanguage = (context: InitReqResult) => context.languageCode
 `
 
     expect(await runTransform({ source, transform: migrateAdminContextProperties })).toBe(
-      `import type { InitReqResult } from 'payload'
+      `import type { InitReqResult } from 'nextbase'
 
-import { initReq } from 'payload/internal'
+import { initReq } from 'nextbase/internal'
 
 export const getUserAgent = async (args: never) => (await initReq(args)).req.headers.get('user-agent')
 export const getLanguage = (context: InitReqResult) => context.req.i18n.language
@@ -152,16 +152,16 @@ export const getLanguage = (context: InitReqResult) => context.req.i18n.language
     )
   })
 
-  it('should run after migrate-payload-request-creation in the registry', () => {
+  it('should run after migrate-nextbase-request-creation in the registry', () => {
     const names = transforms.map(({ name }) => name)
 
     expect(names.indexOf(migrateAdminContextProperties.name)).toBeGreaterThan(
-      names.indexOf(migratePayloadRequestCreation.name),
+      names.indexOf(migrateNextbaseRequestCreation.name),
     )
   })
 
   it('should leave element access and empty Pick types unchanged and report them', async () => {
-    const source = `import type { AdminContext } from 'payload'
+    const source = `import type { AdminContext } from 'nextbase'
 
 type Headers = Pick<AdminContext, 'headers' | 'languageCode'>
 

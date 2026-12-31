@@ -1,4 +1,4 @@
-import { useCollapsible, useTranslation } from '@payloadcms/ui'
+import { useCollapsible, useTranslation } from '@nextbasecms/ui'
 import React from 'react'
 
 import { CollapseIcon } from '../../../../../../lexical/ui/icons/Collapse/index.js'

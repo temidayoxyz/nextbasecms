@@ -2,12 +2,12 @@
 
 Thank you for the PR! Please go through the checklist below and make sure you've completed all the steps.
 
-Please review the [CONTRIBUTING.md](https://github.com/payloadcms/payload/blob/main/CONTRIBUTING.md) document in this repository if you haven't already.
+Please review the [CONTRIBUTING.md](/CONTRIBUTING.md) document in this repository if you haven't already.
 
 ## Which branch should this PR target?
 
-- **`main`** — Payload v4 development. New features, enhancements, and v4 bug fixes go here.
-- **`3.x`** — Payload v3 maintenance. Bug fixes only. **New features are not accepted against v3.** If this PR adds a feature to v3, please retarget it at `main` (v4) instead.
+- **`main`** — Nextbase v4 development. New features, enhancements, and v4 bug fixes go here.
+- **`3.x`** — Nextbase v3 maintenance. Bug fixes only. **New features are not accepted against v3.** If this PR adds a feature to v3, please retarget it at `main` (v4) instead.
 
 The following items will ensure that your PR is handled as smoothly as possible:
 

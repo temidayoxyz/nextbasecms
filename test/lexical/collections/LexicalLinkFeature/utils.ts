@@ -18,13 +18,13 @@ export async function openNestedUploadDrawer({
   })
 
   await uploadListDrawer
-    .getByText(/payload.*\.jpg/)
+    .getByText(/nextbase.*\.jpg/)
     .first()
     .click()
 
   const selectedFilename = linkDrawer.locator('.upload-relationship-details__filename')
 
-  await expect(selectedFilename).toHaveText(/payload.*\.jpg/)
+  await expect(selectedFilename).toHaveText(/nextbase.*\.jpg/)
   await linkDrawer
     .locator('.upload-relationship-details')
     .getByRole('button', { name: 'Edit', exact: true })

@@ -41,7 +41,7 @@ describe('Stripe field mappings', () => {
             stripeProperty: `constructor.prototype.${marker}`,
           },
         ],
-        source: 'payload',
+        source: 'nextbase',
       })
 
       const stripeData = Object.create({

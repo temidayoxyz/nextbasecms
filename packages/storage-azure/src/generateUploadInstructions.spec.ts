@@ -1,14 +1,14 @@
 import type { ContainerClient } from '@azure/storage-blob'
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import { StorageSharedKeyCredential } from '@azure/storage-blob'
 import { describe, expect, it, vi } from 'vitest'
 
 import { generateUploadInstructions } from './generateUploadInstructions.js'
 
-const createRequest = (allowRestrictedFileTypes: boolean): PayloadRequest =>
+const createRequest = (allowRestrictedFileTypes: boolean): NextbaseRequest =>
   ({
-    payload: {
+    nextbase: {
       collections: {
         media: {
           config: {
@@ -21,7 +21,7 @@ const createRequest = (allowRestrictedFileTypes: boolean): PayloadRequest =>
       db: { findOne: () => Promise.resolve(null) },
     },
     user: { id: 'user-id' },
-  }) as unknown as PayloadRequest
+  }) as unknown as NextbaseRequest
 
 const createGenerator = (getStorageClient: () => ContainerClient) =>
   generateUploadInstructions({
@@ -31,7 +31,7 @@ const createGenerator = (getStorageClient: () => ContainerClient) =>
   })
 
 describe('generateUploadInstructions', () => {
-  it('should use Payload uploads under secure defaults', async () => {
+  it('should use Nextbase uploads under secure defaults', async () => {
     const getStorageClient = vi.fn()
 
     await expect(

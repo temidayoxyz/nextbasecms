@@ -1,5 +1,5 @@
-import { fieldSchemasToFormState } from '@payloadcms/ui/forms/fieldSchemasToFormState'
-import { isValidID } from 'payload'
+import { fieldSchemasToFormState } from '@nextbasecms/ui/forms/fieldSchemasToFormState'
+import { isValidID } from 'nextbase'
 
 import type { NodeValidation } from '../../typesServer.js'
 import type { UploadFeatureServerProps } from './index.js'
@@ -17,7 +17,7 @@ export const uploadValidation = (
         operation,
         preferences,
         req,
-        req: { payload, t },
+        req: { nextbase, t },
       },
     },
   }) => {
@@ -25,8 +25,8 @@ export const uploadValidation = (
       return t('validation:invalidSelection')
     }
 
-    const idType = payload.collections[node.relationTo]?.customIDType || payload.db.defaultIDType
-    // @ts-expect-error - Fix in Payload v4
+    const idType = nextbase.collections[node.relationTo]?.customIDType || nextbase.db.defaultIDType
+    // @ts-expect-error - Fix in Nextbase v4
     const nodeID = node?.value?.id || node?.value // for backwards-compatibility
 
     if (!isValidID(nodeID, idType)) {

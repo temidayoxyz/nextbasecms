@@ -19,10 +19,10 @@ Now let's build this example step by step.
 
 ### Step 1: Define a Task
 
-First, create a task in your `payload.config.ts`:
+First, create a task in your `nextbase.config.ts`:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ... other config
@@ -45,7 +45,7 @@ export default buildConfig({
         ],
         handler: async ({ input, req }) => {
           // Send email using your email service
-          await req.payload.sendEmail({
+          await req.nextbase.sendEmail({
             to: input.userEmail,
             subject: 'Welcome!',
             text: `Hi ${input.userName}, welcome to our platform!`,
@@ -75,7 +75,7 @@ This defines a reusable task with a unique `slug`, an `inputSchema` that validat
       async ({ req, doc, operation }) => {
         // Only send welcome email for new users
         if (operation === 'create') {
-          await req.payload.jobs.queue({
+          await req.nextbase.jobs.queue({
             task: 'sendWelcomeEmail',
             input: {
               userEmail: doc.email,
@@ -91,7 +91,7 @@ This defines a reusable task with a unique `slug`, an `inputSchema` that validat
 }
 ```
 
-This uses [`payload.jobs.queue()`](/docs/jobs-queue/jobs#queuing-a-new-job) to create a job instance from the task definition. The job is added to the queue immediately but runs asynchronously, so the API response returns right away without waiting for the email to send. Jobs are stored in the database as documents in the `payload-jobs` collection.
+This uses [`nextbase.jobs.queue()`](/docs/jobs-queue/jobs#queuing-a-new-job) to create a job instance from the task definition. The job is added to the queue immediately but runs asynchronously, so the API response returns right away without waiting for the email to send. Jobs are stored in the database as documents in the `nextbase-jobs` collection.
 
 ### Step 3: Run the Jobs
 
@@ -109,7 +109,7 @@ export default buildConfig({
 })
 ```
 
-The [`autoRun`](/docs/jobs-queue/queues#autorun-alternative-for-dedicated-servers) configuration automatically processes queued jobs on a schedule using cron syntax. In this example, Nextbase CMS checks for pending jobs every 5 minutes and executes them. Alternatively, you can [manually trigger job processing](/docs/jobs-queue/queues#local-api) with `payload.jobs.run()` or use the [API endpoint](/docs/jobs-queue/queues#endpoint) for serverless platforms.
+The [`autoRun`](/docs/jobs-queue/queues#autorun-alternative-for-dedicated-servers) configuration automatically processes queued jobs on a schedule using cron syntax. In this example, Nextbase CMS checks for pending jobs every 5 minutes and executes them. Alternatively, you can [manually trigger job processing](/docs/jobs-queue/queues#local-api) with `nextbase.jobs.run()` or use the [API endpoint](/docs/jobs-queue/queues#endpoint) for serverless platforms.
 
 That's it! Now when users sign up, a job is queued and will be processed within 5 minutes without blocking the API response.
 
@@ -128,7 +128,7 @@ We'll create a task that generates a daily analytics report every morning at 8 A
 ### Step 1: Define a Task with Schedule
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ... other config
@@ -159,7 +159,7 @@ export default buildConfig({
           const yesterday = new Date()
           yesterday.setDate(yesterday.getDate() - 1)
 
-          const analytics = await req.payload.find({
+          const analytics = await req.nextbase.find({
             collection: 'analytics',
             overrideAccess: true,
             where: {
@@ -170,7 +170,7 @@ export default buildConfig({
           })
 
           // Save the report
-          const report = await req.payload.create({
+          const report = await req.nextbase.create({
             collection: 'reports',
             overrideAccess: true,
             data: {
@@ -236,7 +236,7 @@ Here's the complete flow:
 Here's the full config with both the task and runner:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ... other config
@@ -286,7 +286,7 @@ export default buildConfig({
 
 ```ts
 // Queue a one-time job for the future
-await payload.jobs.queue({
+await nextbase.jobs.queue({
   task: 'publishPost',
   input: { postId: '123' },
   overrideAccess: true,

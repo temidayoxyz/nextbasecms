@@ -1,6 +1,6 @@
-import type { CollectionBeforeChangeHook } from 'payload'
+import type { CollectionBeforeChangeHook } from 'nextbase'
 
-import type { Page } from '../payload-types'
+import type { Page } from '../nextbase-types'
 
 export const populatePublishedAt: CollectionBeforeChangeHook<Page> = ({
   data,

@@ -89,9 +89,9 @@ export default buildConfigWithDefaults({
     custom: { name: 'Customer portal' },
     endpoints: [
       {
-        custom: { description: 'Get the sanitized payload config' },
+        custom: { description: 'Get the sanitized nextbase config' },
         handler: (req) => {
-          return Response.json(req.payload.config)
+          return Response.json(req.nextbase.config)
         },
         method: 'get',
         path: '/config',
@@ -126,14 +126,14 @@ export default buildConfigWithDefaults({
       },
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    const { totalDocs } = await payload.count({ collection: 'users', overrideAccess: true })
+  seed: async (nextbase) => {
+    const { totalDocs } = await nextbase.count({ collection: 'users', overrideAccess: true })
 
     if (totalDocs === 0) {
-      await payload.create({
+      await nextbase.create({
         collection: 'users',
         data: {
           email: devUser.email,

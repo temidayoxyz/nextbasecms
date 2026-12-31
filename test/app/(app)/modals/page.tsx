@@ -1,4 +1,4 @@
-import '@payloadcms/ui/css/tokens'
+import '@nextbasecms/ui/css/tokens'
 
 import { StandaloneModals } from '../../../a11y/components/StandaloneModals/index.js'
 

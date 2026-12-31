@@ -14,7 +14,7 @@ export const buildGlobalModel = ({
   adapter: MongooseAdapter
   schemaBuildContext: MongoSchemaBuildContext
 }): GlobalModel | null => {
-  if (adapter.payload.config.globals && adapter.payload.config.globals.length > 0) {
+  if (adapter.nextbase.config.globals && adapter.nextbase.config.globals.length > 0) {
     const globalsSchema = new mongoose.Schema(
       {},
       { discriminatorKey: 'globalType', minimize: false, timestamps: true },
@@ -28,7 +28,7 @@ export const buildGlobalModel = ({
       'globals',
     ) as unknown as GlobalModel
 
-    Object.values(adapter.payload.config.globals).forEach((globalConfig) => {
+    Object.values(adapter.nextbase.config.globals).forEach((globalConfig) => {
       const globalSchema = buildSchema({
         buildSchemaOptions: {
           options: {
@@ -36,7 +36,7 @@ export const buildGlobalModel = ({
           },
         },
         configFields: globalConfig.fields,
-        payload: adapter.payload,
+        nextbase: adapter.nextbase,
         schemaBuildContext,
         schemaPath: `global:${globalConfig.slug}`,
       })

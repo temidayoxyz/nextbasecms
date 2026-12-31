@@ -1,17 +1,17 @@
-import type { DefaultDocumentIDType, Payload } from 'payload'
+import type { DefaultDocumentIDType, Nextbase } from 'nextbase'
 
 import { cache } from 'react'
 
 export const getPreferences = cache(
   async <T>(
     key: string,
-    payload: Payload,
+    nextbase: Nextbase,
     userID: DefaultDocumentIDType,
     userSlug: string,
   ): Promise<{ id: DefaultDocumentIDType; value: T }> => {
-    const result = (await payload
+    const result = (await nextbase
       .find({
-        collection: 'payload-preferences',
+        collection: 'nextbase-preferences',
         depth: 0,
         limit: 1,
         overrideAccess: true,

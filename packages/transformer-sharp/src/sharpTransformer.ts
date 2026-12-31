@@ -1,4 +1,4 @@
-import type { Config, UploadTransformer } from 'payload'
+import type { Config, UploadTransformer } from 'nextbase'
 
 import bundledSharp from 'sharp'
 
@@ -55,7 +55,7 @@ function resolveSharpDynamicOptions(
 }
 
 /**
- * Payload's official Sharp-based file transformer. At upload, its `transformFile` stage crops and
+ * Nextbase's official Sharp-based file transformer. At upload, its `transformFile` stage crops and
  * adjusts the main file, and its `transformVariant` makes each size. With `dynamic`, it also
  * resizes at request time.
  */

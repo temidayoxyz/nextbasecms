@@ -6,5 +6,5 @@ node_modules
 .next
 .vercel
 
-# Payload default media upload directory
+# Nextbase default media upload directory
 public/media/

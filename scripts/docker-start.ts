@@ -59,7 +59,7 @@ async function main(): Promise<void> {
       process.stderr.write('Error: No arguments and not a TTY. Run `pnpm docker:start --help`.\n')
       process.exit(1)
     }
-    p.intro('Payload docker services')
+    p.intro('Nextbase docker services')
     const selection = await p.multiselect<string>({
       message: 'Select services to start \x1b[2m(space: toggle, a: all, enter: confirm)\x1b[0m',
       options: PROFILES.map((x) => ({ value: x.name, label: x.label, hint: x.hint })),

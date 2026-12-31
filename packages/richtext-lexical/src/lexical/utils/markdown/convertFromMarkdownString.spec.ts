@@ -14,7 +14,7 @@ function createEditor() {
   })
 }
 
-// Payload's editor imports markdown with shouldMergeAdjacentLines = true, so the
+// Nextbase's editor imports markdown with shouldMergeAdjacentLines = true, so the
 // specs exercise that path: hard line breaks must survive even when adjacent lines
 // are merged, while soft wraps collapse to a single space.
 function importMarkdown(markdown: string): { hasLineBreak: boolean; textContent: string } {
@@ -85,7 +85,7 @@ describe('markdown hard line break round trip', () => {
   })
 
   it('should round trip a hard break after a link', () => {
-    const md = '[foo](https://payloadcms.com)  \nbar'
+    const md = '[foo](https://cms.example.invalid)  \nbar'
     expect(roundTrip(md)).toBe(md)
   })
 })

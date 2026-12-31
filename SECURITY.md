@@ -4,7 +4,7 @@
 
 This checkout does not specify a dedicated Nextbase security mailbox. Use private vulnerability reporting on the repository hosting this fork if enabled. Otherwise contact the maintainer or operator who provided your copy through an established private channel. If no channel is available, request a private contact without describing the issue publicly.
 
-Include the affected commit, deployment mode, database adapter, impact and a minimal reproduction using synthetic data. Remove tokens, personal data, environment files and database dumps. Send reports about an independently confirmed upstream issue through [Payload's own policy](https://github.com/payloadcms/payload/security/policy).
+Include the affected commit, deployment mode, database adapter, impact and a minimal reproduction using synthetic data. Remove tokens, personal data, environment files and database dumps. Send reports about an independently confirmed upstream issue through [Nextbase's own policy](https://example.invalid/nextbase/security/policy).
 
 See the [local security assessment](docs/security.md) for outstanding checks. A verified reporting contact is still needed before public distribution.
 

@@ -4,16 +4,16 @@ import type {
   CollectionPreferences,
   CustomComponent,
   DocumentSubViewTypes,
-  Payload,
+  Nextbase,
   SanitizedCollectionConfig,
   SanitizedConfig,
   SanitizedGlobalConfig,
   ViewTypes,
-} from 'payload'
+} from 'nextbase'
 import type React from 'react'
 
-import { parseDocumentID } from 'payload'
-import { formatAdminURL, isNumber } from 'payload/shared'
+import { parseDocumentID } from 'nextbase'
+import { formatAdminURL, isNumber } from 'nextbase/shared'
 
 import type { ViewFromConfig } from './getCustomViewByRoute.js'
 
@@ -70,7 +70,7 @@ export type GetRouteDataArgs = {
   collectionPreferences?: CollectionPreferences
   currentRoute: string
   globalConfig?: SanitizedGlobalConfig
-  payload: Payload
+  nextbase: Nextbase
   searchParams: {
     [key: string]: string | string[]
   }
@@ -84,11 +84,11 @@ export const getRouteData = ({
   collectionPreferences,
   currentRoute,
   globalConfig,
-  payload,
+  nextbase,
   searchParams,
   segments,
 }: GetRouteDataArgs): GetRouteDataResult => {
-  const { config } = payload
+  const { config } = nextbase
   let ViewToRender: ViewFromConfig = null
   let templateClassName: string
   let templateType: 'default' | 'minimal' | undefined
@@ -150,7 +150,7 @@ export const getRouteData = ({
         (viewKey && getCustomViewByKey({ config, viewKey })) ||
         getCustomViewByRoute({ config, currentRoute })
 
-      if (customView?.view?.payloadComponent || customView?.view?.Component) {
+      if (customView?.view?.nextbaseComponent || customView?.view?.Component) {
         // User has configured a custom view (either overriding a built-in or a new custom view)
         ViewToRender = customView.view
 
@@ -311,7 +311,7 @@ export const getRouteData = ({
             views: collectionConfig.admin.components?.views,
           })
 
-          if (customCollectionView.viewKey && customCollectionView.view.payloadComponent) {
+          if (customCollectionView.viewKey && customCollectionView.view.nextbaseComponent) {
             // --> /collections/:collectionSlug/:customViewPath
             ViewToRender = customCollectionView.view
 
@@ -357,7 +357,7 @@ export const getRouteData = ({
           views: globalConfig.admin.components?.views,
         })
 
-        if (customGlobalView.viewKey && customGlobalView.view.payloadComponent) {
+        if (customGlobalView.viewKey && customGlobalView.view.nextbaseComponent) {
           // --> /globals/:globalSlug/:customViewPath
           ViewToRender = customGlobalView.view
 
@@ -403,7 +403,7 @@ export const getRouteData = ({
       routeParams.id = parseDocumentID({
         id: routeParams.id,
         collectionSlug: collectionConfig.slug,
-        payload,
+        nextbase,
       })
     }
 
@@ -411,14 +411,14 @@ export const getRouteData = ({
       routeParams.versionID = parseDocumentID({
         id: routeParams.versionID,
         collectionSlug: collectionConfig.slug,
-        payload,
+        nextbase,
       })
     }
   }
 
   if (globalConfig && routeParams.versionID) {
     routeParams.versionID =
-      payload.db.defaultIDType === 'number' && isNumber(routeParams.versionID)
+      nextbase.db.defaultIDType === 'number' && isNumber(routeParams.versionID)
         ? Number(routeParams.versionID)
         : routeParams.versionID
   }

@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .auth-session-debug {
     background: rgba(20, 20, 24, 0.92);
     border: 1px solid rgba(255, 255, 255, 0.2);

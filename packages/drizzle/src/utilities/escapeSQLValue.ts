@@ -1,4 +1,4 @@
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 
 export const SAFE_STRING_REGEX = /^[\w @.\-+:]*$/
 

@@ -1,32 +1,32 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test"] }] -- Tests use the shared fixture wrapper. */
 import { fileURLToPath } from 'node:url'
-import { createPayloadRequest } from 'payload'
-import { PREFERENCE_KEYS } from 'payload/shared'
+import { createNextbaseRequest } from 'nextbase'
+import { PREFERENCE_KEYS } from 'nextbase/shared'
 import { expect } from 'vitest'
 
-// eslint-disable-next-line payload/no-relative-monorepo-imports -- Exercise the internal server handler against the real database.
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports -- Exercise the internal server handler against the real database.
 import { getActivityWidgetDocs } from '../../packages/ui/src/widgets/Activity/utils/getActivityWidgetDocs.js'
 import { test } from '../__helpers/int/vitest.js'
 
 test.suite('Dashboard upload thumbnails', { config: './config.ts' }, () => {
   const uploads: Array<{ collection: 'media' | 'media-alt'; id: number | string }> = []
 
-  test.afterEach(async ({ payload }) => {
+  test.afterEach(async ({ nextbase }) => {
     for (const upload of uploads.splice(0)) {
-      await payload.delete({ ...upload, overrideAccess: true })
+      await nextbase.delete({ ...upload, overrideAccess: true })
     }
   })
 
   test('should populate thumbnail metadata despite a minimal upload defaultPopulate', async ({
-    payload,
+    nextbase,
   }) => {
-    const owner = await payload.create({
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'thumbnail-pages@payloadcms.com', password: 'test' },
+      data: { email: 'thumbnail-pages@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
     const user = { ...owner, collection: 'users' as const }
-    const media = await payload.create({
+    const media = await nextbase.create({
       collection: 'media',
       data: {},
       filePath: fileURLToPath(new URL('../select/image.jpg', import.meta.url)),
@@ -36,7 +36,7 @@ test.suite('Dashboard upload thumbnails', { config: './config.ts' }, () => {
 
     uploads.push({ id: media.id, collection: 'media' })
     expect(media.thumbnailURL || media.url).toBeTruthy()
-    const document = await payload.create({
+    const document = await nextbase.create({
       collection: 'draft-posts',
       data: { cover: media.id, title: 'Thumbnail with limited population' },
       draft: true,
@@ -45,14 +45,14 @@ test.suite('Dashboard upload thumbnails', { config: './config.ts' }, () => {
     })
 
     for (const key of [PREFERENCE_KEYS.PINNED_DOCUMENTS, PREFERENCE_KEYS.RECENTLY_VIEWED]) {
-      await payload.create({
-        collection: 'payload-preferences',
+      await nextbase.create({
+        collection: 'nextbase-preferences',
         data: { key, value: { items: [{ id: document.id, collectionSlug: 'draft-posts' }] } },
         overrideAccess: false,
         user,
       })
     }
-    const req = await createPayloadRequest({ payload, req: { user } })
+    const req = await createNextbaseRequest({ nextbase, req: { user } })
 
     for (const type of ['pinned', 'recents'] as const) {
       const result = await getActivityWidgetDocs({ type, limit: 4, page: 1, req })
@@ -62,14 +62,14 @@ test.suite('Dashboard upload thumbnails', { config: './config.ts' }, () => {
     }
   })
 
-  test('should generate upload URLs when the title is not the filename', async ({ payload }) => {
-    const owner = await payload.create({
+  test('should generate upload URLs when the title is not the filename', async ({ nextbase }) => {
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'thumbnail-filename@payloadcms.com', password: 'test' },
+      data: { email: 'thumbnail-filename@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
     const user = { ...owner, collection: 'users' as const }
-    const media = await payload.create({
+    const media = await nextbase.create({
       collection: 'media-alt',
       data: { description: 'Title from a custom field' },
       filePath: fileURLToPath(new URL('../select/image.jpg', import.meta.url)),
@@ -78,8 +78,8 @@ test.suite('Dashboard upload thumbnails', { config: './config.ts' }, () => {
     })
 
     uploads.push({ id: media.id, collection: 'media-alt' })
-    await payload.create({
-      collection: 'payload-preferences',
+    await nextbase.create({
+      collection: 'nextbase-preferences',
       data: {
         key: PREFERENCE_KEYS.PINNED_DOCUMENTS,
         value: { items: [{ id: media.id, collectionSlug: 'media-alt' }] },
@@ -87,7 +87,7 @@ test.suite('Dashboard upload thumbnails', { config: './config.ts' }, () => {
       overrideAccess: false,
       user,
     })
-    const req = await createPayloadRequest({ payload, req: { user } })
+    const req = await createNextbaseRequest({ nextbase, req: { user } })
     const result = await getActivityWidgetDocs({ type: 'pinned', limit: 4, page: 1, req })
 
     expect(result.items[0]).toMatchObject({
@@ -98,16 +98,16 @@ test.suite('Dashboard upload thumbnails', { config: './config.ts' }, () => {
   })
 
   test('should retain custom callback fields for direct and populated upload thumbnails', async ({
-    payload,
+    nextbase,
   }) => {
-    const owner = await payload.create({
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'thumbnail-callback@payloadcms.com', password: 'test' },
+      data: { email: 'thumbnail-callback@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
     const user = { ...owner, collection: 'users' as const }
     const previewURL = '/custom-document-preview.png'
-    const media = await payload.create({
+    const media = await nextbase.create({
       collection: 'media',
       data: { previewURL },
       filePath: fileURLToPath(new URL('../select/image.jpg', import.meta.url)),
@@ -116,7 +116,7 @@ test.suite('Dashboard upload thumbnails', { config: './config.ts' }, () => {
     })
 
     uploads.push({ id: media.id, collection: 'media' })
-    const document = await payload.create({
+    const document = await nextbase.create({
       collection: 'draft-posts',
       data: { cover: media.id, title: 'Custom thumbnail callback' },
       draft: true,
@@ -129,14 +129,14 @@ test.suite('Dashboard upload thumbnails', { config: './config.ts' }, () => {
     ]
 
     for (const key of [PREFERENCE_KEYS.PINNED_DOCUMENTS, PREFERENCE_KEYS.RECENTLY_VIEWED]) {
-      await payload.create({
-        collection: 'payload-preferences',
+      await nextbase.create({
+        collection: 'nextbase-preferences',
         data: { key, value: { items } },
         overrideAccess: false,
         user,
       })
     }
-    const req = await createPayloadRequest({ payload, req: { user } })
+    const req = await createNextbaseRequest({ nextbase, req: { user } })
 
     for (const type of ['pinned', 'recents'] as const) {
       const result = await getActivityWidgetDocs({ type, limit: 4, page: 1, req })

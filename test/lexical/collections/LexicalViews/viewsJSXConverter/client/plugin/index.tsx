@@ -1,9 +1,9 @@
 'use client'
 
-import type { PluginComponent } from '@payloadcms/richtext-lexical'
+import type { PluginComponent } from '@nextbasecms/richtext-lexical'
 
-import { useLexicalComposerContext } from '@payloadcms/richtext-lexical/lexical/react/LexicalComposerContext'
-import { defaultJSXConverters, RichText } from '@payloadcms/richtext-lexical/react'
+import { useLexicalComposerContext } from '@nextbasecms/richtext-lexical/lexical/react/LexicalComposerContext'
+import { defaultJSXConverters, RichText } from '@nextbasecms/richtext-lexical/react'
 
 import './style.css'
 

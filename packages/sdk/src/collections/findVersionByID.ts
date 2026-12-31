@@ -1,19 +1,19 @@
 import type {
   ApplyDisableErrors,
   CollectionSlug,
-  PayloadTypesShape,
+  NextbaseTypesShape,
   SelectType,
   TypedLocale,
   TypeWithVersion,
-} from 'payload'
+} from 'nextbase'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 import type { DataFromCollectionSlug, PopulateType } from '../types.js'
 
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
 export type FindVersionByIDOptions<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends CollectionSlug<T>,
   TDisableErrors extends boolean,
 > = {
@@ -22,7 +22,7 @@ export type FindVersionByIDOptions<
    */
   collection: TSlug
   /**
-   * [Control auto-population](https://payloadcms.com/docs/queries/depth) of nested relationship and upload fields.
+   * [Control auto-population](/docs/queries/depth) of nested relationship and upload fields.
    */
   depth?: number
   /**
@@ -31,11 +31,11 @@ export type FindVersionByIDOptions<
    */
   disableErrors?: TDisableErrors
   /**
-   * Whether the document should be queried from the versions table/collection or not. [More](https://payloadcms.com/docs/versions/drafts#draft-api)
+   * Whether the document should be queried from the versions table/collection or not. [More](/docs/versions/drafts#draft-api)
    */
   draft?: boolean
   /**
-   * Specify a [fallback locale](https://payloadcms.com/docs/configuration/localization) to use for any returned documents.
+   * Specify a [fallback locale](/docs/configuration/localization) to use for any returned documents.
    */
   fallbackLocale?: false | TypedLocale<T>
   /**
@@ -43,15 +43,15 @@ export type FindVersionByIDOptions<
    */
   id: number | string
   /**
-   * Specify [locale](https://payloadcms.com/docs/configuration/localization) for any returned documents.
+   * Specify [locale](/docs/configuration/localization) for any returned documents.
    */
   locale?: 'all' | TypedLocale<T>
   /**
-   * Specify [populate](https://payloadcms.com/docs/queries/select#populate) to control which fields to include to the result from populated documents.
+   * Specify [populate](/docs/queries/select#populate) to control which fields to include to the result from populated documents.
    */
   populate?: PopulateType<T>
   /**
-   * Specify [select](https://payloadcms.com/docs/queries/select) to control which fields to include to the result.
+   * Specify [select](/docs/queries/select) to control which fields to include to the result.
    */
   select?: SelectType
   /**
@@ -66,11 +66,11 @@ export type FindVersionByIDOptions<
 }
 
 export async function findVersionByID<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends CollectionSlug<T>,
   TDisableErrors extends boolean,
 >(
-  sdk: PayloadSDK<T>,
+  sdk: NextbaseSDK<T>,
   options: FindVersionByIDOptions<T, TSlug, TDisableErrors>,
   init?: RequestInit,
 ): Promise<ApplyDisableErrors<TypeWithVersion<DataFromCollectionSlug<T, TSlug>>, TDisableErrors>> {

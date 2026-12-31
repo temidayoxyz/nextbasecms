@@ -1,6 +1,6 @@
-import type { RequiredDataFromCollection } from 'payload'
+import type { RequiredDataFromCollection } from 'nextbase'
 
-import type { SlugField } from '../../payload-types.js'
+import type { SlugField } from '../../nextbase-types.js'
 
 export const defaultText = 'default-text'
 export const slugFieldSlug = 'slug-fields'

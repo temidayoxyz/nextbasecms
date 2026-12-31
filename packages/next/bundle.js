@@ -17,11 +17,11 @@ async function build() {
     outfile: `${directoryArg}/index.js`,
     splitting: false,
     external: [
-      '@payloadcms/ui',
-      '@payloadcms/ui/*',
-      'payload',
-      '@payloadcms/translations',
-      '@payloadcms/graphql',
+      '@nextbasecms/ui',
+      '@nextbasecms/ui/*',
+      'nextbase',
+      '@nextbasecms/translations',
+      '@nextbasecms/graphql',
     ],
     minify: true,
     metafile: true,
@@ -29,10 +29,10 @@ async function build() {
     // plugins: [commonjs()],
     sourcemap: true,
     plugins: [sassPlugin({ css: 'external' })],
-    // 24.22.3 is the lowest version of node supported by Payload
+    // 24.22.3 is the lowest version of node supported by Nextbase
     target: 'node24.22.3',
   })
-  console.log('payload server bundled successfully')
+  console.log('nextbase server bundled successfully')
 
   fs.writeFileSync('meta_index.json', JSON.stringify(resultIndex.metafile))
 }

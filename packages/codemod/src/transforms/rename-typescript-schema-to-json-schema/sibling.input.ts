@@ -1,4 +1,4 @@
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 // A sibling `jsonSchema` already exists — the transform must not clobber it,
 // and leaves the deprecated `typescriptSchema` key untouched for manual review.

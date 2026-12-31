@@ -407,7 +407,7 @@ export const clientTranslationKeys = createClientTranslationKeys([
   'general:pasteBelow',
   'general:pasteField',
   'general:pasteRow',
-  'general:payloadSettings',
+  'general:nextbaseSettings',
   'general:permanentlyDelete',
   'general:permanentlyDeletedCountSuccessfully',
   'general:perPage',

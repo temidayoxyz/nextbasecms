@@ -2,12 +2,12 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
 import { checkFocusIndicators } from '../__helpers/e2e/checkFocusIndicators.js'
 import { getRoutes } from '../__helpers/e2e/helpers.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { getFocusIndicatorStyle, hasRenderedFocusIndicator } from './helpers.js'
 
@@ -28,7 +28,7 @@ let adminRoute: string
 
 describe('Focus Indicators Test Page', () => {
   beforeAll(async ({ browser }, testInfo) => {
-    const { serverURL: url } = await initPayloadE2ENoConfig({ dirname })
+    const { serverURL: url } = await initNextbaseE2ENoConfig({ dirname })
     serverURL = url
 
     const {
@@ -62,19 +62,19 @@ describe('Focus Indicators Test Page', () => {
     })
   })
 
-  describe('Section 1: Good Payload Components', () => {
-    test('should pass for all Payload buttons', async ({}, testInfo) => {
+  describe('Section 1: Good Nextbase Components', () => {
+    test('should pass for all Nextbase buttons', async ({}, testInfo) => {
       await page.goto(formatAdminURL({ adminRoute, path: '/focus-indicators', serverURL }))
-      await page.locator('[data-testid="section-good-payload"]').waitFor()
+      await page.locator('[data-testid="section-good-nextbase"]').waitFor()
 
       const result = await checkFocusIndicators({
         page,
-        selector: '[data-testid="section-good-payload"]',
+        selector: '[data-testid="section-good-nextbase"]',
         testInfo,
         verbose: false,
       })
 
-      // Payload buttons should all have focus indicators
+      // Nextbase buttons should all have focus indicators
       expect(result.totalFocusableElements).toBeGreaterThanOrEqual(3)
       expect(result.elementsWithoutIndicators).toBe(0)
       expect(result.elementsWithIndicators).toBe(result.totalFocusableElements)

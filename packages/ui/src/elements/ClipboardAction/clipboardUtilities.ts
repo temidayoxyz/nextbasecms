@@ -8,7 +8,7 @@ import type {
 
 import { isClipboardDataValid } from './isClipboardDataValid.js'
 
-const localStorageClipboardKey = '_payloadClipboard'
+const localStorageClipboardKey = '_nextbaseClipboard'
 
 /**
  * Reads and parses the clipboard data from localStorage.

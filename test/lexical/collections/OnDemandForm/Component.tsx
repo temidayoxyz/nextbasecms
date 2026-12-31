@@ -1,10 +1,10 @@
 'use client'
 
-import type { DefaultNodeTypes } from '@payloadcms/richtext-lexical'
-import type { JSONFieldClientProps } from 'payload'
+import type { DefaultNodeTypes } from '@nextbasecms/richtext-lexical'
+import type { JSONFieldClientProps } from 'nextbase'
 import type React from 'react'
 
-import { buildEditorState, RenderLexical } from '@payloadcms/richtext-lexical/client'
+import { buildEditorState, RenderLexical } from '@nextbasecms/richtext-lexical/client'
 
 import { lexicalFullyFeaturedSlug } from '../../slugs.js'
 

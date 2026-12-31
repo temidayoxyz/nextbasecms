@@ -1,7 +1,7 @@
-import { RequiredDataFromCollectionSlug } from 'payload'
+import { RequiredDataFromCollectionSlug } from 'nextbase'
 
 export const imageHatData: RequiredDataFromCollectionSlug<'media'> = {
-  alt: 'Black hat with the Payload logo on the front',
+  alt: 'Black hat with the Nextbase logo on the front',
   caption: {
     root: {
       type: 'root',

@@ -1,4 +1,4 @@
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
 
@@ -33,7 +33,7 @@ export default buildConfigWithDefaults({
     ],
     editor: lexicalEditor({}),
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
     upload: {
       transformers: [mediaSharpTransformer({ mediaSlug })],

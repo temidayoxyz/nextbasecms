@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   /* Override default popup padding/max-height when column selector is inside */
   .popup__scroll-container:has(.column-selector) {
     padding: 0;

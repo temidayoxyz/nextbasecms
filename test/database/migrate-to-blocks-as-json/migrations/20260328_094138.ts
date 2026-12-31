@@ -1,8 +1,8 @@
-import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres'
+import type { MigrateDownArgs, MigrateUpArgs } from '@nextbasecms/db-postgres'
 
-import { sql } from '@payloadcms/db-postgres'
+import { sql } from '@nextbasecms/db-postgres'
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "public"."_locales" AS ENUM('en', 'fr');
   CREATE TYPE "public"."enum_posts_versioned_status" AS ENUM('draft', 'published');
@@ -148,7 +148,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"relation_id" integer
   );
   
-  CREATE TABLE "payload_kv" (
+  CREATE TABLE "nextbase_kv" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"key" varchar NOT NULL,
   	"data" jsonb NOT NULL
@@ -175,14 +175,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"lock_until" timestamp(3) with time zone
   );
   
-  CREATE TABLE "payload_locked_documents" (
+  CREATE TABLE "nextbase_locked_documents" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"global_slug" varchar,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
-  CREATE TABLE "payload_locked_documents_rels" (
+  CREATE TABLE "nextbase_locked_documents_rels" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"order" integer,
   	"parent_id" integer NOT NULL,
@@ -194,7 +194,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"users_id" integer
   );
   
-  CREATE TABLE "payload_preferences" (
+  CREATE TABLE "nextbase_preferences" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"key" varchar,
   	"value" jsonb,
@@ -202,7 +202,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
-  CREATE TABLE "payload_preferences_rels" (
+  CREATE TABLE "nextbase_preferences_rels" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"order" integer,
   	"parent_id" integer NOT NULL,
@@ -210,7 +210,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"users_id" integer
   );
   
-  CREATE TABLE "payload_migrations" (
+  CREATE TABLE "nextbase_migrations" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"name" varchar,
   	"batch" numeric,
@@ -289,14 +289,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "posts_rels" ADD CONSTRAINT "posts_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."posts"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "posts_rels" ADD CONSTRAINT "posts_rels_relation_fk" FOREIGN KEY ("relation_id") REFERENCES "public"."relation"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "users_sessions" ADD CONSTRAINT "users_sessions_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_locked_documents"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_relation_fk" FOREIGN KEY ("relation_id") REFERENCES "public"."relation"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_posts_versioned_fk" FOREIGN KEY ("posts_versioned_id") REFERENCES "public"."posts_versioned"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_posts_batches_fk" FOREIGN KEY ("posts_batches_id") REFERENCES "public"."posts_batches"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_posts_fk" FOREIGN KEY ("posts_id") REFERENCES "public"."posts"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_preferences"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."nextbase_locked_documents"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_relation_fk" FOREIGN KEY ("relation_id") REFERENCES "public"."relation"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_posts_versioned_fk" FOREIGN KEY ("posts_versioned_id") REFERENCES "public"."posts_versioned"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_posts_batches_fk" FOREIGN KEY ("posts_batches_id") REFERENCES "public"."posts_batches"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_posts_fk" FOREIGN KEY ("posts_id") REFERENCES "public"."posts"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_preferences_rels" ADD CONSTRAINT "nextbase_preferences_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."nextbase_preferences"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_preferences_rels" ADD CONSTRAINT "nextbase_preferences_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "global_versioned_blocks_text_block" ADD CONSTRAINT "global_versioned_blocks_text_block_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."global_versioned"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_global_versioned_v_blocks_text_block" ADD CONSTRAINT "_global_versioned_v_blocks_text_block_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_global_versioned_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "global_blocks_text_block" ADD CONSTRAINT "global_blocks_text_block_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."global"("id") ON DELETE cascade ON UPDATE no action;
@@ -355,32 +355,32 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "posts_rels_parent_idx" ON "posts_rels" USING btree ("parent_id");
   CREATE INDEX "posts_rels_path_idx" ON "posts_rels" USING btree ("path");
   CREATE INDEX "posts_rels_relation_id_idx" ON "posts_rels" USING btree ("relation_id");
-  CREATE UNIQUE INDEX "payload_kv_key_idx" ON "payload_kv" USING btree ("key");
+  CREATE UNIQUE INDEX "nextbase_kv_key_idx" ON "nextbase_kv" USING btree ("key");
   CREATE INDEX "users_sessions_order_idx" ON "users_sessions" USING btree ("_order");
   CREATE INDEX "users_sessions_parent_id_idx" ON "users_sessions" USING btree ("_parent_id");
   CREATE INDEX "users_updated_at_idx" ON "users" USING btree ("updated_at");
   CREATE INDEX "users_created_at_idx" ON "users" USING btree ("created_at");
   CREATE UNIQUE INDEX "users_email_idx" ON "users" USING btree ("email");
-  CREATE INDEX "payload_locked_documents_global_slug_idx" ON "payload_locked_documents" USING btree ("global_slug");
-  CREATE INDEX "payload_locked_documents_updated_at_idx" ON "payload_locked_documents" USING btree ("updated_at");
-  CREATE INDEX "payload_locked_documents_created_at_idx" ON "payload_locked_documents" USING btree ("created_at");
-  CREATE INDEX "payload_locked_documents_rels_order_idx" ON "payload_locked_documents_rels" USING btree ("order");
-  CREATE INDEX "payload_locked_documents_rels_parent_idx" ON "payload_locked_documents_rels" USING btree ("parent_id");
-  CREATE INDEX "payload_locked_documents_rels_path_idx" ON "payload_locked_documents_rels" USING btree ("path");
-  CREATE INDEX "payload_locked_documents_rels_relation_id_idx" ON "payload_locked_documents_rels" USING btree ("relation_id");
-  CREATE INDEX "payload_locked_documents_rels_posts_versioned_id_idx" ON "payload_locked_documents_rels" USING btree ("posts_versioned_id");
-  CREATE INDEX "payload_locked_documents_rels_posts_batches_id_idx" ON "payload_locked_documents_rels" USING btree ("posts_batches_id");
-  CREATE INDEX "payload_locked_documents_rels_posts_id_idx" ON "payload_locked_documents_rels" USING btree ("posts_id");
-  CREATE INDEX "payload_locked_documents_rels_users_id_idx" ON "payload_locked_documents_rels" USING btree ("users_id");
-  CREATE INDEX "payload_preferences_key_idx" ON "payload_preferences" USING btree ("key");
-  CREATE INDEX "payload_preferences_updated_at_idx" ON "payload_preferences" USING btree ("updated_at");
-  CREATE INDEX "payload_preferences_created_at_idx" ON "payload_preferences" USING btree ("created_at");
-  CREATE INDEX "payload_preferences_rels_order_idx" ON "payload_preferences_rels" USING btree ("order");
-  CREATE INDEX "payload_preferences_rels_parent_idx" ON "payload_preferences_rels" USING btree ("parent_id");
-  CREATE INDEX "payload_preferences_rels_path_idx" ON "payload_preferences_rels" USING btree ("path");
-  CREATE INDEX "payload_preferences_rels_users_id_idx" ON "payload_preferences_rels" USING btree ("users_id");
-  CREATE INDEX "payload_migrations_updated_at_idx" ON "payload_migrations" USING btree ("updated_at");
-  CREATE INDEX "payload_migrations_created_at_idx" ON "payload_migrations" USING btree ("created_at");
+  CREATE INDEX "nextbase_locked_documents_global_slug_idx" ON "nextbase_locked_documents" USING btree ("global_slug");
+  CREATE INDEX "nextbase_locked_documents_updated_at_idx" ON "nextbase_locked_documents" USING btree ("updated_at");
+  CREATE INDEX "nextbase_locked_documents_created_at_idx" ON "nextbase_locked_documents" USING btree ("created_at");
+  CREATE INDEX "nextbase_locked_documents_rels_order_idx" ON "nextbase_locked_documents_rels" USING btree ("order");
+  CREATE INDEX "nextbase_locked_documents_rels_parent_idx" ON "nextbase_locked_documents_rels" USING btree ("parent_id");
+  CREATE INDEX "nextbase_locked_documents_rels_path_idx" ON "nextbase_locked_documents_rels" USING btree ("path");
+  CREATE INDEX "nextbase_locked_documents_rels_relation_id_idx" ON "nextbase_locked_documents_rels" USING btree ("relation_id");
+  CREATE INDEX "nextbase_locked_documents_rels_posts_versioned_id_idx" ON "nextbase_locked_documents_rels" USING btree ("posts_versioned_id");
+  CREATE INDEX "nextbase_locked_documents_rels_posts_batches_id_idx" ON "nextbase_locked_documents_rels" USING btree ("posts_batches_id");
+  CREATE INDEX "nextbase_locked_documents_rels_posts_id_idx" ON "nextbase_locked_documents_rels" USING btree ("posts_id");
+  CREATE INDEX "nextbase_locked_documents_rels_users_id_idx" ON "nextbase_locked_documents_rels" USING btree ("users_id");
+  CREATE INDEX "nextbase_preferences_key_idx" ON "nextbase_preferences" USING btree ("key");
+  CREATE INDEX "nextbase_preferences_updated_at_idx" ON "nextbase_preferences" USING btree ("updated_at");
+  CREATE INDEX "nextbase_preferences_created_at_idx" ON "nextbase_preferences" USING btree ("created_at");
+  CREATE INDEX "nextbase_preferences_rels_order_idx" ON "nextbase_preferences_rels" USING btree ("order");
+  CREATE INDEX "nextbase_preferences_rels_parent_idx" ON "nextbase_preferences_rels" USING btree ("parent_id");
+  CREATE INDEX "nextbase_preferences_rels_path_idx" ON "nextbase_preferences_rels" USING btree ("path");
+  CREATE INDEX "nextbase_preferences_rels_users_id_idx" ON "nextbase_preferences_rels" USING btree ("users_id");
+  CREATE INDEX "nextbase_migrations_updated_at_idx" ON "nextbase_migrations" USING btree ("updated_at");
+  CREATE INDEX "nextbase_migrations_created_at_idx" ON "nextbase_migrations" USING btree ("created_at");
   CREATE INDEX "global_versioned_blocks_text_block_order_idx" ON "global_versioned_blocks_text_block" USING btree ("_order");
   CREATE INDEX "global_versioned_blocks_text_block_parent_id_idx" ON "global_versioned_blocks_text_block" USING btree ("_parent_id");
   CREATE INDEX "global_versioned_blocks_text_block_path_idx" ON "global_versioned_blocks_text_block" USING btree ("_path");
@@ -399,7 +399,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "global_blocks_text_block_path_idx" ON "global_blocks_text_block" USING btree ("_path");`)
 }
 
-export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
+export async function down({ db, nextbase, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
    DROP TABLE "relation" CASCADE;
   DROP TABLE "posts_versioned_blocks_text_block" CASCADE;
@@ -416,14 +416,14 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "posts_blocks_text_block_localized" CASCADE;
   DROP TABLE "posts" CASCADE;
   DROP TABLE "posts_rels" CASCADE;
-  DROP TABLE "payload_kv" CASCADE;
+  DROP TABLE "nextbase_kv" CASCADE;
   DROP TABLE "users_sessions" CASCADE;
   DROP TABLE "users" CASCADE;
-  DROP TABLE "payload_locked_documents" CASCADE;
-  DROP TABLE "payload_locked_documents_rels" CASCADE;
-  DROP TABLE "payload_preferences" CASCADE;
-  DROP TABLE "payload_preferences_rels" CASCADE;
-  DROP TABLE "payload_migrations" CASCADE;
+  DROP TABLE "nextbase_locked_documents" CASCADE;
+  DROP TABLE "nextbase_locked_documents_rels" CASCADE;
+  DROP TABLE "nextbase_preferences" CASCADE;
+  DROP TABLE "nextbase_preferences_rels" CASCADE;
+  DROP TABLE "nextbase_migrations" CASCADE;
   DROP TABLE "global_versioned_blocks_text_block" CASCADE;
   DROP TABLE "global_versioned" CASCADE;
   DROP TABLE "_global_versioned_v_blocks_text_block" CASCADE;

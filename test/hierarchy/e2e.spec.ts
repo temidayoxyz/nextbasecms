@@ -4,13 +4,13 @@ import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config, Organization, Product } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config, Organization, Product } from './nextbase-types.js'
 
 import { getSelectMenu } from '../__helpers/e2e/selectInput.js'
 import { openNav } from '../__helpers/e2e/toggleNav.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 
@@ -44,7 +44,7 @@ async function setHierarchyFilter({
   if (isCurrentlyChecked !== checked) {
     const preferenceUpdate = page.waitForResponse(
       (response) =>
-        response.url().includes('/api/payload-preferences/hierarchy-tree-') &&
+        response.url().includes('/api/nextbase-preferences/hierarchy-tree-') &&
         response.request().method() === 'POST' &&
         response.ok(),
     )
@@ -70,7 +70,7 @@ async function openMoveModalFromAssignedHierarchy({
   await moveAction.click()
 }
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 
 test.describe('Hierarchy Sidebar', () => {
@@ -84,10 +84,10 @@ test.describe('Hierarchy Sidebar', () => {
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
 
-    const { payload: payloadFromInit, serverURL: serverFromInit } =
-      await initPayloadE2ENoConfig<Config>({ dirname })
+    const { nextbase: nextbaseFromInit, serverURL: serverFromInit } =
+      await initNextbaseE2ENoConfig<Config>({ dirname })
 
-    payload = payloadFromInit
+    nextbase = nextbaseFromInit
     serverURL = serverFromInit
     organizationsURL = new AdminUrlUtil(serverURL, 'organizations')
 
@@ -98,12 +98,12 @@ test.describe('Hierarchy Sidebar', () => {
   test.afterAll(async () => {
     // Clean up created documents
     for (const id of createdOrgIds) {
-      await payload
+      await nextbase
         .delete({ id, collection: 'organizations', overrideAccess: true })
         .catch(() => {})
     }
     for (const id of createdDeptIds) {
-      await payload.delete({ id, collection: 'departments', overrideAccess: true }).catch(() => {})
+      await nextbase.delete({ id, collection: 'departments', overrideAccess: true }).catch(() => {})
     }
   })
 
@@ -131,7 +131,7 @@ test.describe('Hierarchy Sidebar', () => {
       if (!(await tableLayout.isChecked())) {
         const tablePreferenceSaved = page.waitForResponse(
           (response) =>
-            response.url().includes('/api/payload-preferences/collection-organizations') &&
+            response.url().includes('/api/nextbase-preferences/collection-organizations') &&
             response.request().method() === 'POST' &&
             response.ok(),
         )
@@ -156,7 +156,7 @@ test.describe('Hierarchy Sidebar', () => {
 
       const gridPreferenceSaved = page.waitForResponse(
         (response) =>
-          response.url().includes('/api/payload-preferences/collection-organizations') &&
+          response.url().includes('/api/nextbase-preferences/collection-organizations') &&
           response.request().method() === 'POST' &&
           response.ok(),
       )
@@ -221,7 +221,7 @@ test.describe('Hierarchy Sidebar', () => {
 
       const gridPreferenceSaved = page.waitForResponse(
         (response) =>
-          response.url().includes('/api/payload-preferences/collection-organizations') &&
+          response.url().includes('/api/nextbase-preferences/collection-organizations') &&
           response.request().method() === 'POST' &&
           response.ok(),
       )
@@ -248,7 +248,7 @@ test.describe('Hierarchy Sidebar', () => {
       if (!(await tableLayout.isChecked())) {
         const tablePreferenceSaved = page.waitForResponse(
           (response) =>
-            response.url().includes('/api/payload-preferences/collection-organizations') &&
+            response.url().includes('/api/nextbase-preferences/collection-organizations') &&
             response.request().method() === 'POST' &&
             response.ok(),
         )
@@ -269,7 +269,7 @@ test.describe('Hierarchy Sidebar', () => {
       if (!(await gridLayout.isChecked())) {
         const gridPreferenceSaved = page.waitForResponse(
           (response) =>
-            response.url().includes('/api/payload-preferences/collection-organizations') &&
+            response.url().includes('/api/nextbase-preferences/collection-organizations') &&
             response.request().method() === 'POST' &&
             response.ok(),
         )
@@ -291,7 +291,7 @@ test.describe('Hierarchy Sidebar', () => {
 
     test('should update the full breadcrumb trail while browsing folders', async () => {
       const findOrganization = async (title: string) => {
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'organizations',
           limit: 1,
           overrideAccess: true,
@@ -456,15 +456,15 @@ test.describe('Hierarchy Sidebar', () => {
     })
 
     test('should navigate tree via keyboard and load more with Enter without navigation', async () => {
-      const prefs = await payload.find({
-        collection: 'payload-preferences',
+      const prefs = await nextbase.find({
+        collection: 'nextbase-preferences',
         overrideAccess: true,
         where: { key: { equals: 'hierarchy-tree-divisions' } },
       })
       for (const pref of prefs.docs) {
-        await payload.delete({
+        await nextbase.delete({
           id: pref.id,
-          collection: 'payload-preferences',
+          collection: 'nextbase-preferences',
           overrideAccess: true,
         })
       }
@@ -627,7 +627,7 @@ test.describe('Hierarchy Sidebar', () => {
     const waitForLayoutPreference = () =>
       page.waitForResponse(
         (response) =>
-          response.url().includes('/api/payload-preferences/collection-folders') &&
+          response.url().includes('/api/nextbase-preferences/collection-folders') &&
           response.request().method() === 'POST' &&
           response.ok(),
       )
@@ -656,17 +656,17 @@ test.describe('Hierarchy Sidebar', () => {
 
   test.describe('Folder title edit action', () => {
     test('should keep the unfiltered default list when viewing a selected folder from All Folders', async () => {
-      const folder = await payload.create({
+      const folder = await nextbase.create({
         collection: 'folders',
         data: { name: 'Default list parent' },
         overrideAccess: true,
       })
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'folders',
         data: { name: 'Default list child', parentFolder: folder.id },
         overrideAccess: true,
       })
-      const unrelatedFolder = await payload.create({
+      const unrelatedFolder = await nextbase.create({
         collection: 'folders',
         data: { name: 'Unrelated folder' },
         overrideAccess: true,
@@ -683,24 +683,24 @@ test.describe('Hierarchy Sidebar', () => {
           page.getByRole('grid').getByText(unrelatedFolder.name, { exact: true }),
         ).toBeVisible()
       } finally {
-        await payload.delete({ id: child.id, collection: 'folders', overrideAccess: true })
-        await payload.delete({
+        await nextbase.delete({ id: child.id, collection: 'folders', overrideAccess: true })
+        await nextbase.delete({
           id: unrelatedFolder.id,
           collection: 'folders',
           overrideAccess: true,
         })
-        await payload.delete({ id: folder.id, collection: 'folders', overrideAccess: true })
+        await nextbase.delete({ id: folder.id, collection: 'folders', overrideAccess: true })
       }
     })
 
     for (const mode of ['list', 'hierarchy'] as const) {
       test(`should edit the current folder from the ${mode} title`, async () => {
-        const folder = await payload.create({
+        const folder = await nextbase.create({
           collection: 'folders',
           data: { name: `Title edit ${mode}` },
           overrideAccess: true,
         })
-        const child = await payload.create({
+        const child = await nextbase.create({
           collection: 'folders',
           data: { name: `Child ${mode}`, parentFolder: folder.id },
           overrideAccess: true,
@@ -748,13 +748,13 @@ test.describe('Hierarchy Sidebar', () => {
           await expect(updatedEdit).toBeFocused()
           await expect(page.locator('.hierarchy-tables__edit-button')).toHaveCount(0)
         } finally {
-          await payload.delete({ id: child.id, collection: 'folders', overrideAccess: true })
-          await payload.delete({ id: folder.id, collection: 'folders', overrideAccess: true })
+          await nextbase.delete({ id: child.id, collection: 'folders', overrideAccess: true })
+          await nextbase.delete({ id: folder.id, collection: 'folders', overrideAccess: true })
         }
       })
 
       test(`should return focus to the ${mode} title edit action when the drawer is closed with Escape`, async () => {
-        const folder = await payload.create({
+        const folder = await nextbase.create({
           collection: 'folders',
           data: { name: `Escape edit ${mode}` },
           overrideAccess: true,
@@ -781,12 +781,12 @@ test.describe('Hierarchy Sidebar', () => {
           await expect(drawer).toBeHidden()
           await expect(edit).toBeFocused()
         } finally {
-          await payload.delete({ id: folder.id, collection: 'folders', overrideAccess: true })
+          await nextbase.delete({ id: folder.id, collection: 'folders', overrideAccess: true })
         }
       })
 
       test(`should hide the ${mode} title edit action when the folder cannot be updated`, async () => {
-        const folder = await payload.create({
+        const folder = await nextbase.create({
           collection: 'folders',
           data: { name: `Locked folder ${mode}`, isLocked: true },
           overrideAccess: true,
@@ -801,7 +801,7 @@ test.describe('Hierarchy Sidebar', () => {
           await expect(page.getByRole('heading', { name: folder.name, level: 1 })).toBeVisible()
           await expect(page.locator('.list-header .hierarchy-edit-button')).toHaveCount(0)
         } finally {
-          await payload.delete({ id: folder.id, collection: 'folders', overrideAccess: true })
+          await nextbase.delete({ id: folder.id, collection: 'folders', overrideAccess: true })
         }
       })
     }
@@ -812,7 +812,7 @@ test.describe('Hierarchy Sidebar', () => {
 
     test.beforeAll(async () => {
       // Create a test organization for selection tests
-      testOrg = await payload.create({
+      testOrg = await nextbase.create({
         collection: 'organizations',
         data: { title: 'Selection Test Org' },
         overrideAccess: true,
@@ -881,7 +881,7 @@ test.describe('Hierarchy Sidebar', () => {
 
       const preferenceUpdate = page.waitForResponse(
         (response) =>
-          response.url().endsWith('/api/payload-preferences/nav-sidebar-active-tab') &&
+          response.url().endsWith('/api/nextbase-preferences/nav-sidebar-active-tab') &&
           response.request().method() === 'POST' &&
           response.ok(),
       )
@@ -908,7 +908,7 @@ test.describe('Hierarchy Sidebar', () => {
 
       const preferenceUpdate = page.waitForResponse(
         (response) =>
-          response.url().endsWith('/api/payload-preferences/nav-sidebar-active-tab') &&
+          response.url().endsWith('/api/nextbase-preferences/nav-sidebar-active-tab') &&
           response.request().method() === 'POST' &&
           response.ok(),
       )
@@ -943,15 +943,15 @@ test.describe('Hierarchy Sidebar', () => {
 
     test.beforeEach(async () => {
       // Clear folder tree preferences to ensure clean filter state
-      const prefs = await payload.find({
-        collection: 'payload-preferences',
+      const prefs = await nextbase.find({
+        collection: 'nextbase-preferences',
         overrideAccess: true,
         where: { key: { equals: 'hierarchy-tree-folders' } },
       })
       for (const pref of prefs.docs) {
-        await payload.delete({
+        await nextbase.delete({
           id: pref.id,
-          collection: 'payload-preferences',
+          collection: 'nextbase-preferences',
           overrideAccess: true,
         })
       }
@@ -978,7 +978,7 @@ test.describe('Hierarchy Sidebar', () => {
       let organizationTitle: string
 
       test.afterEach(async () => {
-        const createdOrganizations = await payload.find({
+        const createdOrganizations = await nextbase.find({
           collection: 'organizations',
           draft: true,
           overrideAccess: true,
@@ -986,7 +986,7 @@ test.describe('Hierarchy Sidebar', () => {
         })
 
         for (const organization of createdOrganizations.docs) {
-          await payload.delete({
+          await nextbase.delete({
             id: organization.id,
             collection: 'organizations',
             overrideAccess: true,
@@ -998,7 +998,7 @@ test.describe('Hierarchy Sidebar', () => {
         test.setTimeout(TEST_TIMEOUT_LONG)
         organizationTitle = `Autosave Organization ${Date.now()}`
 
-        const multiTypeFolders = await payload.find({
+        const multiTypeFolders = await nextbase.find({
           collection: 'folders',
           limit: 1,
           overrideAccess: true,
@@ -1029,7 +1029,7 @@ test.describe('Hierarchy Sidebar', () => {
 
         await expect
           .poll(async () => {
-            const autosavedOrganizations = await payload.find({
+            const autosavedOrganizations = await nextbase.find({
               collection: 'organizations',
               depth: 0,
               draft: true,
@@ -1082,7 +1082,7 @@ test.describe('Hierarchy Sidebar', () => {
     test('should translate the allowed types field label', async () => {
       await page.goto(`${serverURL}/admin/account`)
 
-      const languageField = page.locator('.payload-settings__language .react-select')
+      const languageField = page.locator('.nextbase-settings__language .react-select')
 
       await languageField.click()
       await page.locator('.rs__option', { hasText: 'Español' }).click()
@@ -1236,7 +1236,7 @@ test.describe('Hierarchy Sidebar', () => {
     })
 
     test('should allow an unrestricted folder beneath a destination that allows every collection type', async () => {
-      const allTypesFolder = await payload.create({
+      const allTypesFolder = await nextbase.create({
         collection: 'folders',
         data: {
           name: 'All Types',
@@ -1260,7 +1260,7 @@ test.describe('Hierarchy Sidebar', () => {
         await expect(allTypesDestination.getByRole('checkbox')).toBeEnabled()
         await expect(allTypesDestination).not.toHaveAttribute('aria-disabled')
       } finally {
-        await payload.delete({
+        await nextbase.delete({
           id: allTypesFolder.id,
           collection: 'folders',
           overrideAccess: true,
@@ -1342,13 +1342,13 @@ test.describe('Hierarchy Sidebar', () => {
       await expect(tree.getByText(newFolderName)).toBeVisible()
 
       // Clean up - delete the created folder
-      const createdFolder = await payload.find({
+      const createdFolder = await nextbase.find({
         collection: 'folders',
         overrideAccess: true,
         where: { name: { equals: newFolderName } },
       })
       if (createdFolder.docs[0]) {
-        await payload.delete({
+        await nextbase.delete({
           id: createdFolder.docs[0].id,
           collection: 'folders',
           overrideAccess: true,
@@ -1402,13 +1402,13 @@ test.describe('Hierarchy Sidebar', () => {
       await expect(tree.getByText(newFolderName)).toBeHidden({ timeout: 5000 })
 
       // Clean up
-      const createdFolder = await payload.find({
+      const createdFolder = await nextbase.find({
         collection: 'folders',
         overrideAccess: true,
         where: { name: { equals: newFolderName } },
       })
       if (createdFolder.docs[0]) {
-        await payload.delete({
+        await nextbase.delete({
           id: createdFolder.docs[0].id,
           collection: 'folders',
           overrideAccess: true,
@@ -1438,13 +1438,13 @@ test.describe('Hierarchy Sidebar', () => {
       productWithFolderName = `Product In Child Folder ${uniqueSuffix}`
 
       // Create our own test data - don't rely on seed data
-      parentFolder = await payload.create({
+      parentFolder = await nextbase.create({
         collection: 'folders',
         data: { name: parentFolderName },
         overrideAccess: true,
       })
 
-      childFolder = await payload.create({
+      childFolder = await nextbase.create({
         collection: 'folders',
         data: { name: childFolderName, parentFolder: parentFolder.id },
         overrideAccess: true,
@@ -1452,7 +1452,7 @@ test.describe('Hierarchy Sidebar', () => {
 
       // Create a product with the child folder selected
       // Field is 'parentFolder' because Folders collection overrides parentFieldName
-      productWithFolder = await payload.create({
+      productWithFolder = await nextbase.create({
         collection: 'products',
         data: {
           name: productWithFolderName,
@@ -1465,36 +1465,36 @@ test.describe('Hierarchy Sidebar', () => {
     test.afterAll(async () => {
       // Clean up in reverse order of dependencies
       if (productWithFolder?.id) {
-        await payload
+        await nextbase
           .delete({ id: productWithFolder.id, collection: 'products', overrideAccess: true })
           .catch(() => {})
       }
       if (childFolder?.id) {
-        await payload
+        await nextbase
           .delete({ id: childFolder.id, collection: 'folders', overrideAccess: true })
           .catch(() => {})
       }
       if (parentFolder?.id) {
-        await payload
+        await nextbase
           .delete({ id: parentFolder.id, collection: 'folders', overrideAccess: true })
           .catch(() => {})
       }
     })
 
     test('should show localized product names in the hierarchy picker', async () => {
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'products',
         data: { _status: 'published', name: 'Garden supplies' },
         locale: 'en',
       })
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'products',
         data: { _status: 'published', name: 'Bandejas de semillero', parent: parent.id },
         locale: 'es',
       })
 
       try {
-        await payload.update({
+        await nextbase.update({
           collection: 'products',
           data: { _status: 'published', name: 'Material de jardinería' },
           id: parent.id,
@@ -1520,12 +1520,12 @@ test.describe('Hierarchy Sidebar', () => {
         await expect(picker.locator('.dialog__footer')).toContainText(parentName)
       } finally {
         const restoredPreference = await page.request.post(
-          `${serverURL}/api/payload-preferences/locale`,
+          `${serverURL}/api/nextbase-preferences/locale`,
           { data: { value: 'en' } },
         )
 
-        await payload.delete({ collection: 'products', id: child.id })
-        await payload.delete({ collection: 'products', id: parent.id })
+        await nextbase.delete({ collection: 'products', id: child.id })
+        await nextbase.delete({ collection: 'products', id: parent.id })
         await expect(restoredPreference).toBeOK()
       }
     })
@@ -1622,7 +1622,7 @@ test.describe('Hierarchy Sidebar', () => {
     test('should translate hierarchy action accessible names', async () => {
       await page.goto(`${serverURL}/admin/account`)
 
-      const languageField = page.locator('.payload-settings__language .react-select')
+      const languageField = page.locator('.nextbase-settings__language .react-select')
 
       await languageField.click()
       await page.locator('.rs__option', { hasText: 'Español' }).click()
@@ -1809,15 +1809,15 @@ test.describe('Hierarchy Sidebar', () => {
 
       test.afterEach(async () => {
         for (const id of createdProductIds.splice(0)) {
-          await payload.delete({ id, collection: 'products', overrideAccess: true }).catch(() => {})
+          await nextbase.delete({ id, collection: 'products', overrideAccess: true }).catch(() => {})
         }
         for (const id of createdFolderIds.splice(0).reverse()) {
-          await payload.delete({ id, collection: 'folders', overrideAccess: true }).catch(() => {})
+          await nextbase.delete({ id, collection: 'folders', overrideAccess: true }).catch(() => {})
         }
       })
 
       const createProductInChildFolder = async () => {
-        const product = await payload.create({
+        const product = await nextbase.create({
           collection: 'products',
           data: {
             name: `Action Product ${Date.now()}`,
@@ -1838,7 +1838,7 @@ test.describe('Hierarchy Sidebar', () => {
         name: string
         parentFolderID?: number | string
       }) => {
-        const folder = await payload.create({
+        const folder = await nextbase.create({
           collection: 'folders',
           data: { name, parentFolder: parentFolderID as number | undefined },
           overrideAccess: true,
@@ -1856,7 +1856,7 @@ test.describe('Hierarchy Sidebar', () => {
         collection: 'folders' | 'products'
         id: number | string
       }) => {
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection,
           depth: 0,
           overrideAccess: true,
@@ -1908,7 +1908,7 @@ test.describe('Hierarchy Sidebar', () => {
         await expect(page.locator('.hierarchy-button')).toBeFocused()
 
         await page.locator('#action-save').click()
-        await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+        await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
 
         await expect
           .poll(() => findParentFolderID({ id: product.id, collection: 'products' }))
@@ -1968,7 +1968,7 @@ test.describe('Hierarchy Sidebar', () => {
         await page.getByRole('button', { name: 'Move', exact: true }).click()
         await page.getByRole('menuitem', { name: 'Remove from Folder' }).click()
 
-        await expect(page.locator('.payload-toast-container')).toContainText('moved')
+        await expect(page.locator('.nextbase-toast-container')).toContainText('moved')
         await expect
           .poll(() => findParentFolderID({ id: folderToMove.id, collection: 'folders' }))
           .toBeNull()
@@ -2047,7 +2047,7 @@ test.describe('Hierarchy Sidebar', () => {
         await drawer.getByRole('button', { name: 'Save' }).click()
         await expect(drawer).toBeHidden()
 
-        const createdFolder = await payload.find({
+        const createdFolder = await nextbase.find({
           collection: 'folders',
           overrideAccess: true,
           where: { name: { equals: newFolderName } },
@@ -2099,7 +2099,7 @@ test.describe('Hierarchy Sidebar', () => {
 
       const uniqueSuffix = Date.now()
 
-      allTypesFolder = await payload.create({
+      allTypesFolder = await nextbase.create({
         collection: 'folders',
         data: {
           name: `All Types Destination ${uniqueSuffix}`,
@@ -2108,7 +2108,7 @@ test.describe('Hierarchy Sidebar', () => {
         overrideAccess: true,
       })
 
-      unrestrictedFolder = await payload.create({
+      unrestrictedFolder = await nextbase.create({
         collection: 'folders',
         data: { name: `Unrestricted Folder ${uniqueSuffix}` },
         overrideAccess: true,
@@ -2116,13 +2116,13 @@ test.describe('Hierarchy Sidebar', () => {
 
       productsOnlyFolderName = `Products Only Folder ${uniqueSuffix}`
 
-      productsOnlyFolder = await payload.create({
+      productsOnlyFolder = await nextbase.create({
         collection: 'folders',
         data: { name: productsOnlyFolderName, allowedTypes: ['products'] },
         overrideAccess: true,
       })
 
-      product = await payload.create({
+      product = await nextbase.create({
         collection: 'products',
         data: { name: `List Cell Product ${uniqueSuffix}` },
         overrideAccess: true,
@@ -2130,19 +2130,19 @@ test.describe('Hierarchy Sidebar', () => {
     })
 
     test.afterAll(async () => {
-      await payload
+      await nextbase
         .delete({ id: product.id, collection: 'products', overrideAccess: true })
         .catch(() => {})
 
-      await payload
+      await nextbase
         .delete({ id: unrestrictedFolder.id, collection: 'folders', overrideAccess: true })
         .catch(() => {})
 
-      await payload
+      await nextbase
         .delete({ id: productsOnlyFolder.id, collection: 'folders', overrideAccess: true })
         .catch(() => {})
 
-      await payload
+      await nextbase
         .delete({ id: allTypesFolder.id, collection: 'folders', overrideAccess: true })
         .catch(() => {})
     })

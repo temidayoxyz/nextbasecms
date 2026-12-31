@@ -1,5 +1,5 @@
-import type { I18nClient } from '@payloadcms/translations'
-import type { AdminViewAdapter, AdminViewKey, MetaConfig, SanitizedConfig } from 'payload'
+import type { I18nClient } from '@nextbasecms/translations'
+import type { AdminViewAdapter, AdminViewKey, MetaConfig, SanitizedConfig } from 'nextbase'
 
 import { generateCollectionTrashMetadata } from '../CollectionTrash/generateCollectionTrashMetadata.js'
 import { getMetaBySegment } from '../Document/getMetaBySegment.js'

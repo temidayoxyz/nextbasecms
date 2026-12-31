@@ -1,9 +1,9 @@
-import type { PostgresAdapter } from '@payloadcms/db-postgres'
-import type { PostgresDB } from '@payloadcms/drizzle'
+import type { PostgresAdapter } from '@nextbasecms/db-postgres'
+import type { PostgresDB } from '@nextbasecms/drizzle'
 
 import { cosineDistance, desc, gt, jaccardDistance, l2Distance, lt, sql } from 'drizzle-orm'
 import path from 'path'
-import { BasePayload, buildConfig, type DatabaseAdapterObj } from 'payload'
+import { BaseNextbase, buildConfig, type DatabaseAdapterObj } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -12,10 +12,10 @@ import { test } from '../__helpers/int/vitest.js'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-// Read through the primary. `payload.db.drizzle` is the withReplicas() handle whose reads
+// Read through the primary. `nextbase.db.drizzle` is the withReplicas() handle whose reads
 // default to a replica, which races replication lag right after a write.
-const primaryDb = (payload: BasePayload): PostgresDB => {
-  const adapter = payload.db as PostgresAdapter
+const primaryDb = (nextbase: BaseNextbase): PostgresDB => {
+  const adapter = nextbase.db as PostgresAdapter
   return adapter.primaryDrizzle ?? adapter.drizzle
 }
 
@@ -33,8 +33,8 @@ test.suite(
       const init = databaseAdapter.init
 
       // set options
-      databaseAdapter.init = ({ payload }) => {
-        const adapter = init({ payload })
+      databaseAdapter.init = ({ nextbase }) => {
+        const adapter = init({ nextbase })
 
         adapter.extensions = {
           vector: true,
@@ -81,12 +81,12 @@ test.suite(
         ],
       })
 
-      // do not use getPayload to avoid caching and re-using payload instance from previous tests
-      const payload = await new BasePayload().init({ config })
+      // do not use getNextbase to avoid caching and re-using nextbase instance from previous tests
+      const nextbase = await new BaseNextbase().init({ config })
 
       const catEmbedding = [1.5, -0.4, 7.2, 19.6, 20.2]
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           embedding: [-5.2, 3.1, 0.2, 8.1, 3.5],
@@ -95,7 +95,7 @@ test.suite(
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           embedding: catEmbedding,
@@ -104,7 +104,7 @@ test.suite(
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           embedding: [-5.1, 2.9, 0.8, 7.9, 3.1],
@@ -113,7 +113,7 @@ test.suite(
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           embedding: [1.7, -0.3, 6.9, 19.1, 21.1],
@@ -122,13 +122,13 @@ test.suite(
         overrideAccess: true,
       })
 
-      const similarity = sql<number>`1 - (${cosineDistance(payload.db.tables.posts.embedding, catEmbedding)})`
+      const similarity = sql<number>`1 - (${cosineDistance(nextbase.db.tables.posts.embedding, catEmbedding)})`
 
-      const db = primaryDb(payload)
+      const db = primaryDb(nextbase)
 
       const res = await db
         .select()
-        .from(payload.db.tables.posts)
+        .from(nextbase.db.tables.posts)
         .where(gt(similarity, 0.9))
         .orderBy(desc(similarity))
 
@@ -157,8 +157,8 @@ test.suite(
 
       const init = databaseAdapter.init
 
-      databaseAdapter.init = ({ payload }) => {
-        const adapter = init({ payload })
+      databaseAdapter.init = ({ nextbase }) => {
+        const adapter = init({ nextbase })
 
         adapter.extensions = {
           vector: true,
@@ -207,12 +207,12 @@ test.suite(
         ],
       })
 
-      const payload = await new BasePayload().init({ config })
+      const nextbase = await new BaseNextbase().init({ config })
 
       // sparse-vector format: '{index:value,...}/dims'
       const catEmbedding = '{1:1,3:2,5:3}/5'
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           embedding: '{2:1,4:2}/5',
@@ -221,7 +221,7 @@ test.suite(
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           embedding: catEmbedding,
@@ -230,7 +230,7 @@ test.suite(
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           embedding: '{2:4,4:6}/5',
@@ -239,7 +239,7 @@ test.suite(
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           embedding: '{1:1,3:2,5:2}/5',
@@ -248,13 +248,13 @@ test.suite(
         overrideAccess: true,
       })
 
-      const distance = sql<number>`(${l2Distance(payload.db.tables.posts.embedding, catEmbedding)})`
+      const distance = sql<number>`(${l2Distance(nextbase.db.tables.posts.embedding, catEmbedding)})`
 
-      const db = primaryDb(payload)
+      const db = primaryDb(nextbase)
 
       const res = await db
         .select()
-        .from(payload.db.tables.posts)
+        .from(nextbase.db.tables.posts)
         .where(lt(distance, 1.1))
         .orderBy(distance)
         .execute()
@@ -275,8 +275,8 @@ test.suite(
       const init = databaseAdapter.init
 
       // set options
-      databaseAdapter.init = ({ payload }) => {
-        const adapter = init({ payload })
+      databaseAdapter.init = ({ nextbase }) => {
+        const adapter = init({ nextbase })
 
         adapter.extensions = {
           vector: true,
@@ -323,12 +323,12 @@ test.suite(
         ],
       })
 
-      // do not use getPayload to avoid caching and re-using payload instance from previous tests
-      const payload = await new BasePayload().init({ config })
+      // do not use getNextbase to avoid caching and re-using nextbase instance from previous tests
+      const nextbase = await new BaseNextbase().init({ config })
 
       const catEmbedding = '10101'
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           embedding: '01010',
@@ -337,7 +337,7 @@ test.suite(
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           embedding: '10101',
@@ -346,7 +346,7 @@ test.suite(
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           embedding: '11111',
@@ -355,7 +355,7 @@ test.suite(
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           embedding: '10100',
@@ -364,13 +364,13 @@ test.suite(
         overrideAccess: true,
       })
 
-      const similarity = sql<number>`1 - (${jaccardDistance(payload.db.tables.posts.embedding, catEmbedding)})`
+      const similarity = sql<number>`1 - (${jaccardDistance(nextbase.db.tables.posts.embedding, catEmbedding)})`
 
-      const db = primaryDb(payload)
+      const db = primaryDb(nextbase)
 
       const res = await db
         .select()
-        .from(payload.db.tables.posts)
+        .from(nextbase.db.tables.posts)
         .where(gt(similarity, 0.6))
         .orderBy(desc(similarity))
 

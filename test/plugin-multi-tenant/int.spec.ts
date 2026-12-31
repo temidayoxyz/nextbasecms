@@ -1,11 +1,11 @@
-import type { DefaultDocumentIDType, PaginatedDocs, ServerAdapter, User } from 'payload'
+import type { DefaultDocumentIDType, PaginatedDocs, ServerAdapter, User } from 'nextbase'
 
-import { ValidationError } from 'payload'
+import { ValidationError } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect, vi } from 'vitest'
 
 import type { RESTClient } from '../__helpers/shared/RESTClient.js'
-import type { Relationship } from './payload-types.js'
+import type { Relationship } from './nextbase-types.js'
 
 import { getGlobalViewRedirect } from '../../packages/plugin-multi-tenant/src/utilities/getGlobalViewRedirect.js'
 import { test } from '../__helpers/int/vitest.js'
@@ -27,7 +27,7 @@ const suiteOptions = {
   resetBetweenTests: false,
 }
 
-test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
+test.suite('@nextbasecms/plugin-multi-tenant', suiteOptions, () => {
   test.beforeAll(async ({ restClientInstance: restClient }) => {
     const data = await restClient
       .POST('/users/login', {
@@ -42,8 +42,8 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
   })
 
   test.describe('tenants', () => {
-    test('should create a tenant', async ({ payload }) => {
-      const tenant1 = await payload.create({
+    test('should create a tenant', async ({ nextbase }) => {
+      const tenant1 = await nextbase.create({
         collection: tenantsSlug,
         data: {
           name: 'tenant1',
@@ -61,8 +61,8 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       let anchorBarTenantID: DefaultDocumentIDType
       let blueDogTenantID: DefaultDocumentIDType
 
-      test.beforeEach(async ({ payload }) => {
-        anchorBarRelationships = await payload.find({
+      test.beforeEach(async ({ nextbase }) => {
+        anchorBarRelationships = await nextbase.find({
           collection: 'relationships',
           overrideAccess: true,
           where: {
@@ -72,7 +72,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
           },
         })
 
-        blueDogRelationships = await payload.find({
+        blueDogRelationships = await nextbase.find({
           collection: 'relationships',
           overrideAccess: true,
           where: {
@@ -90,9 +90,9 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       })
 
       test('ensure relationship document with relationship within same tenant can be created', async ({
-        payload,
+        nextbase,
       }) => {
-        const newRelationship = await payload.create({
+        const newRelationship = await nextbase.create({
           collection: 'relationships',
           data: {
             title: 'Relationship to Anchor Bar',
@@ -102,7 +102,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
           },
           overrideAccess: true,
           req: {
-            headers: new Headers([['cookie', `payload-tenant=${anchorBarTenantID}`]]),
+            headers: new Headers([['cookie', `nextbase-tenant=${anchorBarTenantID}`]]),
           },
         })
 
@@ -111,10 +111,10 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       })
 
       test('ensure relationship document with relationship to different tenant cannot be created if tenant header passed', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.create({
+          nextbase.create({
             collection: 'relationships',
             data: {
               title: 'Relationship to Blue Dog',
@@ -124,18 +124,18 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
             },
             overrideAccess: true,
             req: {
-              headers: new Headers([['cookie', `payload-tenant=${anchorBarTenantID}`]]),
+              headers: new Headers([['cookie', `nextbase-tenant=${anchorBarTenantID}`]]),
             },
           }),
         ).rejects.toThrow('The following field is invalid: Relationship')
       })
 
       test('ensure relationship document with relationship to different tenant cannot be created even if no tenant header passed', async ({
-        payload,
+        nextbase,
       }) => {
         // Should filter based on data.tenant instead of tenant cookie
         await expect(
-          payload.create({
+          nextbase.create({
             collection: 'relationships',
             data: {
               title: 'Relationship to Blue Dog',
@@ -153,10 +153,10 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
 
   test.describe('access control for users with no tenant memberships', () => {
     test('should return Forbidden error (not 500) for user with no tenants', async ({
-      payload,
+      nextbase,
     }) => {
       // Create a user with no tenant memberships
-      const noTenantUser = await payload.create({
+      const noTenantUser = await nextbase.create({
         collection: usersSlug,
         data: {
           email: 'no-tenants@test.com',
@@ -167,12 +167,12 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       })
 
       // Create a tenant and document for testing
-      const tenant = await payload.create({
+      const tenant = await nextbase.create({
         collection: tenantsSlug,
         data: { name: 'Test Tenant', domain: 'test-tenant.test' },
         overrideAccess: true,
       })
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: relationshipsSlug,
         data: { tenant: tenant.id, title: 'Test Doc' },
         overrideAccess: true,
@@ -181,7 +181,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       // User with no tenants should get a Forbidden error (clean rejection)
       // not a 500 server error (which happens with { $in: [] } on CosmosDB)
       await expect(
-        payload.find({
+        nextbase.find({
           collection: relationshipsSlug,
           overrideAccess: false,
           user: noTenantUser,
@@ -190,16 +190,16 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       ).rejects.toThrow('You are not allowed to perform this action.')
 
       // Cleanup
-      await payload.delete({ id: doc.id, collection: relationshipsSlug, overrideAccess: true })
-      await payload.delete({ id: tenant.id, collection: tenantsSlug, overrideAccess: true })
-      await payload.delete({ id: noTenantUser.id, collection: usersSlug, overrideAccess: true })
+      await nextbase.delete({ id: doc.id, collection: relationshipsSlug, overrideAccess: true })
+      await nextbase.delete({ id: tenant.id, collection: tenantsSlug, overrideAccess: true })
+      await nextbase.delete({ id: noTenantUser.id, collection: usersSlug, overrideAccess: true })
     })
 
     test('should allow user with no tenants to access their own user document', async ({
-      payload,
+      nextbase,
     }) => {
       // Create a user with no tenant memberships
-      const noTenantUser = await payload.create({
+      const noTenantUser = await nextbase.create({
         collection: usersSlug,
         data: {
           email: 'no-tenants-self@test.com',
@@ -210,7 +210,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       })
 
       // User should be able to find themselves
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: usersSlug,
         overrideAccess: false,
         user: noTenantUser,
@@ -221,14 +221,14 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       expect(result.docs[0]?.id).toBe(noTenantUser.id)
 
       // Cleanup
-      await payload.delete({ id: noTenantUser.id, collection: usersSlug, overrideAccess: true })
+      await nextbase.delete({ id: noTenantUser.id, collection: usersSlug, overrideAccess: true })
     })
 
     test('should allow admin with empty tenants array to access all documents', async ({
-      payload,
+      nextbase,
     }) => {
       // Create an admin user with empty tenants array
-      const adminUser = await payload.create({
+      const adminUser = await nextbase.create({
         collection: usersSlug,
         data: {
           email: 'admin-empty-tenants@test.com',
@@ -240,19 +240,19 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       })
 
       // Create a tenant and document
-      const tenant = await payload.create({
+      const tenant = await nextbase.create({
         collection: tenantsSlug,
         data: { name: 'Admin Test Tenant', domain: 'admin-test.test' },
         overrideAccess: true,
       })
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: relationshipsSlug,
         data: { tenant: tenant.id, title: 'Admin Test Doc' },
         overrideAccess: true,
       })
 
       // Admin should have access (userHasAccessToAllTenants returns true for super-admin)
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: relationshipsSlug,
         overrideAccess: false,
         user: adminUser,
@@ -262,30 +262,30 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       expect(result.docs).toHaveLength(1)
 
       // Cleanup
-      await payload.delete({ id: doc.id, collection: relationshipsSlug, overrideAccess: true })
-      await payload.delete({ id: tenant.id, collection: tenantsSlug, overrideAccess: true })
-      await payload.delete({ id: adminUser.id, collection: usersSlug, overrideAccess: true })
+      await nextbase.delete({ id: doc.id, collection: relationshipsSlug, overrideAccess: true })
+      await nextbase.delete({ id: tenant.id, collection: tenantsSlug, overrideAccess: true })
+      await nextbase.delete({ id: adminUser.id, collection: usersSlug, overrideAccess: true })
     })
   })
 
   test.describe('access control with user object passed directly', () => {
     test('should enforce tenant access when user object is fetched from database', async ({
-      payload,
+      nextbase,
     }) => {
       // Create two tenants
-      const tenantA = await payload.create({
+      const tenantA = await nextbase.create({
         collection: tenantsSlug,
         data: { name: 'Tenant A', domain: 'tenant-a.test' },
         overrideAccess: true,
       })
-      const tenantB = await payload.create({
+      const tenantB = await nextbase.create({
         collection: tenantsSlug,
         data: { name: 'Tenant B', domain: 'tenant-b.test' },
         overrideAccess: true,
       })
 
       // Create a user assigned ONLY to Tenant A
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: usersSlug,
         data: {
           email: 'user-tenant-a@test.com',
@@ -296,7 +296,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       })
 
       // Create a document in Tenant B (user should NOT have access)
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: relationshipsSlug,
         data: { tenant: tenantB.id, title: 'Tenant B Doc' },
         overrideAccess: true,
@@ -304,14 +304,14 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
 
       // Fetch user from database - this returns a user WITHOUT .collection property
       // Bug: when user.collection is undefined, tenant access check is bypassed
-      const fetchedUser = await payload.findByID({
+      const fetchedUser = await nextbase.findByID({
         id: user.id,
         collection: usersSlug,
         overrideAccess: true,
       })
 
       // User from Tenant A should NOT be able to access Tenant B's document
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: relationshipsSlug,
         overrideAccess: false,
         user: fetchedUser,
@@ -321,10 +321,10 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       expect(result.docs).toHaveLength(0)
 
       // Cleanup
-      await payload.delete({ id: doc.id, collection: relationshipsSlug, overrideAccess: true })
-      await payload.delete({ id: user.id, collection: usersSlug, overrideAccess: true })
-      await payload.delete({ id: tenantA.id, collection: tenantsSlug, overrideAccess: true })
-      await payload.delete({ id: tenantB.id, collection: tenantsSlug, overrideAccess: true })
+      await nextbase.delete({ id: doc.id, collection: relationshipsSlug, overrideAccess: true })
+      await nextbase.delete({ id: user.id, collection: usersSlug, overrideAccess: true })
+      await nextbase.delete({ id: tenantA.id, collection: tenantsSlug, overrideAccess: true })
+      await nextbase.delete({ id: tenantB.id, collection: tenantsSlug, overrideAccess: true })
     })
   })
 
@@ -335,19 +335,19 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
     const createdRelationshipIDs: DefaultDocumentIDType[] = []
     const createdAutosaveIDs: DefaultDocumentIDType[] = []
 
-    test.beforeEach(async ({ payload }) => {
-      tenantA = await payload.create({
+    test.beforeEach(async ({ nextbase }) => {
+      tenantA = await nextbase.create({
         collection: tenantsSlug,
         data: { name: 'Membership Tenant A', domain: 'membership-a.test' },
         overrideAccess: true,
       })
-      tenantB = await payload.create({
+      tenantB = await nextbase.create({
         collection: tenantsSlug,
         data: { name: 'Membership Tenant B', domain: 'membership-b.test' },
         overrideAccess: true,
       })
       // @ts-expect-error The generated user type contains more fields than this test needs.
-      tenantMemberUser = await payload.create({
+      tenantMemberUser = await nextbase.create({
         collection: usersSlug,
         data: {
           email: 'tenant-member@test.com',
@@ -358,20 +358,20 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       })
     })
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdRelationshipIDs) {
-        await payload.delete({ id, collection: relationshipsSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: relationshipsSlug, overrideAccess: true })
       }
       createdRelationshipIDs.length = 0
 
       for (const id of createdAutosaveIDs) {
-        await payload.delete({ id, collection: autosaveGlobalSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: autosaveGlobalSlug, overrideAccess: true })
       }
       createdAutosaveIDs.length = 0
 
-      await payload.delete({ id: tenantMemberUser.id, collection: usersSlug, overrideAccess: true })
-      await payload.delete({ id: tenantA.id, collection: tenantsSlug, overrideAccess: true })
-      await payload.delete({ id: tenantB.id, collection: tenantsSlug, overrideAccess: true })
+      await nextbase.delete({ id: tenantMemberUser.id, collection: usersSlug, overrideAccess: true })
+      await nextbase.delete({ id: tenantA.id, collection: tenantsSlug, overrideAccess: true })
+      await nextbase.delete({ id: tenantB.id, collection: tenantsSlug, overrideAccess: true })
     })
 
     const loginAsTenantMember = async (restClient: RESTClient): Promise<string> => {
@@ -385,9 +385,9 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       return result.token
     }
 
-    test('should reject creating a document with an unassigned tenant', async ({ payload }) => {
+    test('should reject creating a document with an unassigned tenant', async ({ nextbase }) => {
       await expect(
-        payload.create({
+        nextbase.create({
           collection: relationshipsSlug,
           data: { tenant: tenantB.id, title: 'Tenant B document' },
           overrideAccess: false,
@@ -396,8 +396,8 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       ).rejects.toThrow(ValidationError)
     })
 
-    test('should reject moving a document to an unassigned tenant', async ({ payload }) => {
-      const ownDocument = await payload.create({
+    test('should reject moving a document to an unassigned tenant', async ({ nextbase }) => {
+      const ownDocument = await nextbase.create({
         collection: relationshipsSlug,
         data: { tenant: tenantA.id, title: 'Tenant A document' },
         overrideAccess: false,
@@ -407,7 +407,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       createdRelationshipIDs.push(ownDocument.id)
 
       await expect(
-        payload.update({
+        nextbase.update({
           id: ownDocument.id,
           collection: relationshipsSlug,
           data: { tenant: tenantB.id },
@@ -418,7 +418,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
     })
 
     test('should reject a REST create with an unassigned tenant', async ({
-      payload,
+      nextbase,
       restClientInstance: restClient,
     }) => {
       const tenantMemberToken = await loginAsTenantMember(restClient)
@@ -431,7 +431,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
 
       expect(response.status).toBe(400)
 
-      const written = await payload.find({
+      const written = await nextbase.find({
         collection: relationshipsSlug,
         overrideAccess: true,
         where: { title: { equals: 'Tenant B REST document' } },
@@ -441,11 +441,11 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
     })
 
     test('should reject a REST update that moves a document to an unassigned tenant', async ({
-      payload,
+      nextbase,
       restClientInstance: restClient,
     }) => {
       const tenantMemberToken = await loginAsTenantMember(restClient)
-      const ownDocument = await payload.create({
+      const ownDocument = await nextbase.create({
         collection: relationshipsSlug,
         data: { tenant: tenantA.id, title: 'Tenant A document' },
         overrideAccess: false,
@@ -462,7 +462,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
 
       expect(response.status).toBe(400)
 
-      const unchangedDocument = await payload.findByID({
+      const unchangedDocument = await nextbase.findByID({
         id: ownDocument.id,
         collection: relationshipsSlug,
         depth: 0,
@@ -473,7 +473,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
     })
 
     test('should reject a REST draft create with an unassigned tenant', async ({
-      payload,
+      nextbase,
       restClientInstance: restClient,
     }) => {
       const tenantMemberToken = await loginAsTenantMember(restClient)
@@ -486,7 +486,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
 
       expect(response.status).toBe(400)
 
-      const written = await payload.find({
+      const written = await nextbase.find({
         collection: autosaveGlobalSlug,
         overrideAccess: true,
         where: { title: { equals: 'Tenant B REST draft' } },
@@ -495,9 +495,9 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       expect(written.docs).toHaveLength(0)
     })
 
-    test('should reject creating a draft with an unassigned tenant', async ({ payload }) => {
+    test('should reject creating a draft with an unassigned tenant', async ({ nextbase }) => {
       await expect(
-        payload.create({
+        nextbase.create({
           collection: autosaveGlobalSlug,
           data: { tenant: tenantB.id, title: 'Tenant B draft' },
           draft: true,
@@ -507,8 +507,8 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       ).rejects.toThrow(ValidationError)
     })
 
-    test('should reject moving a draft to an unassigned tenant', async ({ payload }) => {
-      const ownDocument = await payload.create({
+    test('should reject moving a draft to an unassigned tenant', async ({ nextbase }) => {
+      const ownDocument = await nextbase.create({
         collection: autosaveGlobalSlug,
         data: { tenant: tenantA.id, title: 'Tenant A draft' },
         overrideAccess: false,
@@ -518,7 +518,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       createdAutosaveIDs.push(ownDocument.id)
 
       await expect(
-        payload.update({
+        nextbase.update({
           id: ownDocument.id,
           collection: autosaveGlobalSlug,
           data: { tenant: tenantB.id },
@@ -529,8 +529,8 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       ).rejects.toThrow(ValidationError)
     })
 
-    test('should allow a draft write in an assigned tenant', async ({ payload }) => {
-      const ownDraft = await payload.create({
+    test('should allow a draft write in an assigned tenant', async ({ nextbase }) => {
+      const ownDraft = await nextbase.create({
         collection: autosaveGlobalSlug,
         data: { tenant: tenantA.id, title: 'Tenant A draft' },
         draft: true,
@@ -540,7 +540,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
 
       createdAutosaveIDs.push(ownDraft.id)
 
-      const updatedDocument = await payload.update({
+      const updatedDocument = await nextbase.update({
         id: ownDraft.id,
         collection: autosaveGlobalSlug,
         data: { title: 'Updated Tenant A draft' },
@@ -552,8 +552,8 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       expect(updatedDocument.title).toBe('Updated Tenant A draft')
     })
 
-    test('should preserve the tenant when a partial update omits it', async ({ payload }) => {
-      const ownDocument = await payload.create({
+    test('should preserve the tenant when a partial update omits it', async ({ nextbase }) => {
+      const ownDocument = await nextbase.create({
         collection: relationshipsSlug,
         data: { tenant: tenantA.id, title: 'Tenant A document' },
         overrideAccess: false,
@@ -562,7 +562,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
 
       createdRelationshipIDs.push(ownDocument.id)
 
-      const updatedDocument = await payload.update({
+      const updatedDocument = await nextbase.update({
         id: ownDocument.id,
         collection: relationshipsSlug,
         data: { title: 'Updated Tenant A document' },
@@ -575,8 +575,8 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       expect(updatedDocument.tenant).toBe(tenantA.id)
     })
 
-    test('should reject clearing the tenant during a draft update', async ({ payload }) => {
-      const ownDraft = await payload.create({
+    test('should reject clearing the tenant during a draft update', async ({ nextbase }) => {
+      const ownDraft = await nextbase.create({
         collection: autosaveGlobalSlug,
         data: { tenant: tenantA.id, title: 'Tenant A draft' },
         overrideAccess: false,
@@ -586,7 +586,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       createdAutosaveIDs.push(ownDraft.id)
 
       await expect(
-        payload.update({
+        nextbase.update({
           id: ownDraft.id,
           collection: autosaveGlobalSlug,
           data: { tenant: null },
@@ -609,12 +609,12 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
     let tenantA: DefaultDocumentIDType
     let tenantB: DefaultDocumentIDType
 
-    test.beforeEach(async ({ payload }) => {
-      const firstTenant = await payload.create({
+    test.beforeEach(async ({ nextbase }) => {
+      const firstTenant = await nextbase.create({
         collection: tenantsSlug,
         data: { name: 'Redirect Tenant A', domain: 'redirect-a.test' },
       })
-      const secondTenant = await payload.create({
+      const secondTenant = await nextbase.create({
         collection: tenantsSlug,
         data: { name: 'Redirect Tenant B', domain: 'redirect-b.test' },
       })
@@ -624,7 +624,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       createdIDs.push({ id: tenantA, collection: tenantsSlug })
       createdIDs.push({ id: tenantB, collection: tenantsSlug })
 
-      member = (await payload.create({
+      member = (await nextbase.create({
         collection: usersSlug,
         data: {
           email: 'redirect-member@test.com',
@@ -637,16 +637,16 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       createdIDs.push({ id: member.id, collection: usersSlug })
     })
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       vi.restoreAllMocks()
       for (const { id, collection } of createdIDs.reverse()) {
-        await payload.delete({ id, collection, overrideAccess: true })
+        await nextbase.delete({ id, collection, overrideAccess: true })
       }
       createdIDs.length = 0
     })
 
-    test('should select an available tenant for the collection list', async ({ payload }) => {
-      const secondMenu = await payload.create({
+    test('should select an available tenant for the collection list', async ({ nextbase }) => {
+      const secondMenu = await nextbase.create({
         collection: menuSlug,
         data: { tenant: tenantB, title: 'Second menu' },
         overrideAccess: true,
@@ -655,8 +655,8 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
 
       const route = await getGlobalViewRedirect({
         slug: menuSlug,
-        headers: new Headers([['cookie', `payload-tenant=${tenantB}`]]),
-        payload,
+        headers: new Headers([['cookie', `nextbase-tenant=${tenantB}`]]),
+        nextbase,
         server,
         tenantFieldName: 'tenant',
         tenantsArrayFieldName: 'tenants',
@@ -672,11 +672,11 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       expect(route).not.toContain(String(secondMenu.id))
     })
 
-    test('should create an autosave draft only for an available tenant', async ({ payload }) => {
+    test('should create an autosave draft only for an available tenant', async ({ nextbase }) => {
       const route = await getGlobalViewRedirect({
         slug: autosaveGlobalSlug,
-        headers: new Headers([['cookie', `payload-tenant=${tenantB}`]]),
-        payload,
+        headers: new Headers([['cookie', `nextbase-tenant=${tenantB}`]]),
+        nextbase,
         server,
         tenantFieldName: 'tenant',
         tenantsArrayFieldName: 'tenants',
@@ -687,7 +687,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
         userHasAccessToAllTenants: (user) => Boolean(user.roles?.includes('admin')),
         view: 'list',
       })
-      const drafts = await payload.find({
+      const drafts = await nextbase.find({
         collection: autosaveGlobalSlug,
         draft: true,
         overrideAccess: true,
@@ -702,8 +702,8 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       expect(route).toContain(String(drafts.docs[0]?.id))
     })
 
-    test('should return to Admin when the user has no available tenants', async ({ payload }) => {
-      const unassignedUser = await payload.create({
+    test('should return to Admin when the user has no available tenants', async ({ nextbase }) => {
+      const unassignedUser = await nextbase.create({
         collection: usersSlug,
         data: {
           email: 'redirect-unassigned@test.com',
@@ -717,8 +717,8 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
 
       const route = await getGlobalViewRedirect({
         slug: autosaveGlobalSlug,
-        headers: new Headers([['cookie', `payload-tenant=${tenantB}`]]),
-        payload,
+        headers: new Headers([['cookie', `nextbase-tenant=${tenantB}`]]),
+        nextbase,
         server,
         tenantFieldName: 'tenant',
         tenantsArrayFieldName: 'tenants',
@@ -729,7 +729,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
         userHasAccessToAllTenants: (user) => Boolean(user.roles?.includes('admin')),
         view: 'list',
       })
-      const drafts = await payload.find({
+      const drafts = await nextbase.find({
         collection: autosaveGlobalSlug,
         draft: true,
         overrideAccess: true,
@@ -740,8 +740,8 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       expect(drafts.docs).toHaveLength(0)
     })
 
-    test('should redirect to a document in an available tenant', async ({ payload }) => {
-      const firstMenu = await payload.create({
+    test('should redirect to a document in an available tenant', async ({ nextbase }) => {
+      const firstMenu = await nextbase.create({
         collection: menuSlug,
         data: { tenant: tenantA, title: 'First menu' },
         overrideAccess: true,
@@ -750,8 +750,8 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
 
       const route = await getGlobalViewRedirect({
         slug: menuSlug,
-        headers: new Headers([['cookie', `payload-tenant=${tenantA}`]]),
-        payload,
+        headers: new Headers([['cookie', `nextbase-tenant=${tenantA}`]]),
+        nextbase,
         server,
         tenantFieldName: 'tenant',
         tenantsArrayFieldName: 'tenants',
@@ -767,14 +767,14 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
     })
 
     test('should redirect a document route to the selected available tenant', async ({
-      payload,
+      nextbase,
     }) => {
-      const firstMenu = await payload.create({
+      const firstMenu = await nextbase.create({
         collection: menuSlug,
         data: { tenant: tenantA, title: 'First menu' },
         overrideAccess: true,
       })
-      const secondMenu = await payload.create({
+      const secondMenu = await nextbase.create({
         collection: menuSlug,
         data: { tenant: tenantB, title: 'Second menu' },
         overrideAccess: true,
@@ -785,8 +785,8 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       const route = await getGlobalViewRedirect({
         slug: menuSlug,
         docID: secondMenu.id,
-        headers: new Headers([['cookie', `payload-tenant=${tenantB}`]]),
-        payload,
+        headers: new Headers([['cookie', `nextbase-tenant=${tenantB}`]]),
+        nextbase,
         server,
         tenantFieldName: 'tenant',
         tenantsArrayFieldName: 'tenants',
@@ -802,9 +802,9 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
     })
 
     test('should allow a user with all-tenant access to select another tenant', async ({
-      payload,
+      nextbase,
     }) => {
-      const admin = await payload.create({
+      const admin = await nextbase.create({
         collection: usersSlug,
         data: {
           email: 'redirect-admin@test.com',
@@ -814,7 +814,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
         },
         overrideAccess: true,
       })
-      const secondMenu = await payload.create({
+      const secondMenu = await nextbase.create({
         collection: menuSlug,
         data: { tenant: tenantB, title: 'Second menu' },
         overrideAccess: true,
@@ -824,8 +824,8 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
 
       const route = await getGlobalViewRedirect({
         slug: menuSlug,
-        headers: new Headers([['cookie', `payload-tenant=${tenantB}`]]),
-        payload,
+        headers: new Headers([['cookie', `nextbase-tenant=${tenantB}`]]),
+        nextbase,
         server,
         tenantFieldName: 'tenant',
         tenantsArrayFieldName: 'tenants',
@@ -840,17 +840,17 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       expect(route).toContain(`/collections/${menuSlug}/${secondMenu.id}`)
     })
 
-    test('should use the configured tenant field for an autosave draft', async ({ payload }) => {
-      vi.spyOn(payload, 'find').mockResolvedValueOnce({
+    test('should use the configured tenant field for an autosave draft', async ({ nextbase }) => {
+      vi.spyOn(nextbase, 'find').mockResolvedValueOnce({
         docs: [{ id: tenantA, name: 'First tenant' }],
       } as never)
-      const findOne = vi.spyOn(payload, 'findOne').mockResolvedValueOnce(null)
-      const create = vi.spyOn(payload, 'create').mockResolvedValue({ id: 42 } as never)
+      const findOne = vi.spyOn(nextbase, 'findOne').mockResolvedValueOnce(null)
+      const create = vi.spyOn(nextbase, 'create').mockResolvedValue({ id: 42 } as never)
 
       const route = await getGlobalViewRedirect({
         slug: autosaveGlobalSlug,
-        headers: new Headers([['cookie', `payload-tenant=${tenantA}`]]),
-        payload,
+        headers: new Headers([['cookie', `nextbase-tenant=${tenantA}`]]),
+        nextbase,
         server,
         tenantFieldName: 'site',
         tenantsArrayFieldName: 'tenants',
@@ -884,21 +884,21 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
 
   test.describe('tenant cleanup on delete', () => {
     test('should delete a tenant that has a global collection document without hanging', async ({
-      payload,
+      nextbase,
     }) => {
-      const tenant = await payload.create({
+      const tenant = await nextbase.create({
         collection: tenantsSlug,
         data: { name: 'Cleanup Tenant', domain: 'cleanup-tenant.test' },
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: menuSlug,
         data: { tenant: tenant.id, title: 'Cleanup Menu' },
         overrideAccess: true,
       })
 
-      const deletedTenant = await payload.delete({
+      const deletedTenant = await nextbase.delete({
         id: tenant.id,
         collection: tenantsSlug,
         overrideAccess: true,
@@ -906,7 +906,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
 
       expect(deletedTenant.id).toBe(tenant.id)
 
-      const remainingTenants = await payload.find({
+      const remainingTenants = await nextbase.find({
         collection: tenantsSlug,
         overrideAccess: true,
         where: { id: { equals: tenant.id } },
@@ -918,9 +918,9 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
 
   test.describe('hasMany tenant field filtering', () => {
     test('should use update access for validation when an access result callback is configured', async ({
-      payload,
+      nextbase,
     }) => {
-      const adminUser = await payload
+      const adminUser = await nextbase
         .find({
           collection: usersSlug,
           limit: 1,
@@ -928,7 +928,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
           where: { email: { equals: devUser.email } },
         })
         .then(({ docs }) => docs[0])
-      const tenant = await payload
+      const tenant = await nextbase
         .find({
           collection: tenantsSlug,
           limit: 1,
@@ -939,7 +939,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       multiTenantPostsAccessResultEvents.length = 0
 
       await expect(
-        payload.validate({
+        nextbase.validate({
           collection: multiTenantPostsSlug,
           context: { allowMultiTenantPostUpdate: false },
           data: { tenant: [tenant.id], title: 'Denied candidate' },
@@ -950,7 +950,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       ).rejects.toMatchObject({ status: 403 })
 
       await expect(
-        payload.validate({
+        nextbase.validate({
           collection: multiTenantPostsSlug,
           context: { allowMultiTenantPostUpdate: true },
           data: { tenant: [tenant.id], title: 'Allowed candidate' },
@@ -966,20 +966,20 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       ])
     })
 
-    test('should not double-wrap tenant arrays in filterOptions', async ({ payload }) => {
-      const tenant1 = await payload.create({
+    test('should not double-wrap tenant arrays in filterOptions', async ({ nextbase }) => {
+      const tenant1 = await nextbase.create({
         collection: tenantsSlug,
         data: { name: 'Tenant 1', domain: 'tenant1.test' },
         overrideAccess: true,
       })
-      const tenant2 = await payload.create({
+      const tenant2 = await nextbase.create({
         collection: tenantsSlug,
         data: { name: 'Tenant 2', domain: 'tenant2.test' },
         overrideAccess: true,
       })
 
       // Create a post with multiple tenants (hasMany: true)
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: multiTenantPostsSlug,
         data: {
           tenant: [tenant1.id, tenant2.id],
@@ -989,7 +989,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       })
 
       // Get the parent relationship field
-      const parentField = payload.collections[multiTenantPostsSlug].config.fields.find(
+      const parentField = nextbase.collections[multiTenantPostsSlug].config.fields.find(
         (f) => 'name' in f && f.name === 'parent',
       ) as any
 
@@ -997,7 +997,7 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       const filter = await parentField.filterOptions({
         data: post,
         relationTo: multiTenantPostsSlug,
-        req: { payload } as any,
+        req: { nextbase } as any,
       })
 
       // Array should not be double-wrapped
@@ -1005,9 +1005,9 @@ test.suite('@payloadcms/plugin-multi-tenant', suiteOptions, () => {
       expect(Array.isArray(filter.tenant.in[1])).toBe(false)
 
       // Cleanup
-      await payload.delete({ id: post.id, collection: multiTenantPostsSlug, overrideAccess: true })
-      await payload.delete({ id: tenant1.id, collection: tenantsSlug, overrideAccess: true })
-      await payload.delete({ id: tenant2.id, collection: tenantsSlug, overrideAccess: true })
+      await nextbase.delete({ id: post.id, collection: multiTenantPostsSlug, overrideAccess: true })
+      await nextbase.delete({ id: tenant1.id, collection: tenantsSlug, overrideAccess: true })
+      await nextbase.delete({ id: tenant2.id, collection: tenantsSlug, overrideAccess: true })
     })
   })
 })

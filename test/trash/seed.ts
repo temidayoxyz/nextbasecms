@@ -1,9 +1,9 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { devUser, regularUser } from '../credentials.js'
 
-export const seed = async (payload: Payload) => {
-  await payload.create({
+export const seed = async (nextbase: Nextbase) => {
+  await nextbase.create({
     collection: 'users',
     depth: 0,
     select: {},
@@ -16,7 +16,7 @@ export const seed = async (payload: Payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'users',
     depth: 0,
     select: {},
@@ -29,7 +29,7 @@ export const seed = async (payload: Payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'pages',
     depth: 0,
     select: {},

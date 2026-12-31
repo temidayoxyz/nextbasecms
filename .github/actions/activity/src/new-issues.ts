@@ -27,8 +27,8 @@ async function getLinkedPRUrl(
   issue: SlimIssue,
 ): Promise<string | undefined> {
   const { data: events } = await octoClient.rest.issues.listEventsForTimeline({
-    owner: 'payloadcms',
-    repo: 'payload',
+    owner: 'nextbasecms',
+    repo: 'nextbase',
     issue_number: issue.number,
   })
 
@@ -51,7 +51,7 @@ export async function run() {
     const { data } = await octoClient.rest.search.issuesAndPullRequests({
       order: 'desc',
       per_page: 15,
-      q: `repo:payloadcms/payload is:issue is:open label:"${TRIAGE_LABEL}" created:>=${daysAgo(DAYS_WINDOW)}`,
+      q: `repo:nextbasecms/nextbase is:issue is:open label:"${TRIAGE_LABEL}" created:>=${daysAgo(DAYS_WINDOW)}`,
       sort: 'created',
     })
 

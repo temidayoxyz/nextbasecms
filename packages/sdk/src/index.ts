@@ -5,8 +5,8 @@ import type {
   ErrorResult,
   GlobalSlug,
   PaginatedDocs,
-  PayloadTypes,
-  PayloadTypesShape,
+  NextbaseTypes,
+  NextbaseTypesShape,
   SanitizedCollectionPermission,
   SanitizedGlobalPermission,
   SanitizedPermissions,
@@ -14,7 +14,7 @@ import type {
   TypeWithVersion,
   UploadCollectionSlug,
   ValidationResult,
-} from 'payload'
+} from 'nextbase'
 
 export type { AccessOptions } from './auth/access.js'
 export type { ForgotPasswordOptions } from './auth/forgotPassword.js'
@@ -39,7 +39,7 @@ export type { RenameFileOptions } from './collections/renameFile.js'
 export type { RestoreVersionByIDOptions } from './collections/restoreVersion.js'
 export type { UpdateByIDOptions, UpdateManyOptions, UpdateOptions } from './collections/update.js'
 export type { ValidateOptions, ValidationLocaleOption } from './collections/validate.js'
-export { PayloadSDKError } from './errors/PayloadSDKError.js'
+export { NextbaseSDKError } from './errors/NextbaseSDKError.js'
 export type { DocAccessGlobalOptions } from './globals/docAccess.js'
 export type { FindGlobalOptions } from './globals/findOne.js'
 export type { FindGlobalVersionByIDOptions } from './globals/findVersionByID.js'
@@ -127,7 +127,7 @@ import {
   type UpdateOptions,
 } from './collections/update.js'
 import { validate } from './collections/validate.js'
-import { PayloadSDKError } from './errors/PayloadSDKError.js'
+import { NextbaseSDKError } from './errors/NextbaseSDKError.js'
 import { docAccessGlobal } from './globals/docAccess.js'
 import { findGlobal, type FindGlobalOptions } from './globals/findOne.js'
 import { findGlobalVersionByID } from './globals/findVersionByID.js'
@@ -153,12 +153,12 @@ type Args = {
    * The function always receives `path` as the first parameter and `RequestInit` as the second.
    * @example For testing without needing an HTTP server:
    * ```typescript
-   * import type { GeneratedTypes, SanitizedConfig } from 'payload';
-   * import config from '@payload-config';
-   * import { REST_DELETE, REST_GET, REST_PATCH, REST_POST, REST_PUT } from '@payloadcms/next/routes';
-   * import { PayloadSDK } from '@payloadcms/sdk';
+   * import type { GeneratedTypes, SanitizedConfig } from 'nextbase';
+   * import config from '@nextbase-config';
+   * import { REST_DELETE, REST_GET, REST_PATCH, REST_POST, REST_PUT } from '@nextbasecms/next/routes';
+   * import { NextbaseSDK } from '@nextbasecms/sdk';
    *
-   * export type TypedPayloadSDK = PayloadSDK<GeneratedTypes>;
+   * export type TypedNextbaseSDK = NextbaseSDK<GeneratedTypes>;
    *
    * const api = {
    *   GET: REST_GET(config),
@@ -170,7 +170,7 @@ type Args = {
    *
    * const awaitedConfig = await config;
    *
-   * export const sdk = new PayloadSDK<GeneratedTypes>({
+   * export const sdk = new NextbaseSDK<GeneratedTypes>({
    *   baseURL: '',
    *   fetch: (path: string, init: RequestInit) => {
    *     const [slugs, search] = path.slice(1).split('?');
@@ -203,7 +203,7 @@ type Args = {
 /**
  * @experimental
  */
-export class PayloadSDK<T extends PayloadTypesShape = PayloadTypes> {
+export class NextbaseSDK<T extends NextbaseTypesShape = NextbaseTypes> {
   baseInit: RequestInit
 
   baseURL: string
@@ -463,7 +463,7 @@ export class PayloadSDK<T extends PayloadTypesShape = PayloadTypes> {
       if (file) {
         const formData = new FormData()
         formData.append('file', file)
-        formData.append('_payload', JSON.stringify(json))
+        formData.append('_nextbase', JSON.stringify(json))
         init.body = formData
       } else {
         headers.set('Content-Type', 'application/json')
@@ -473,7 +473,7 @@ export class PayloadSDK<T extends PayloadTypesShape = PayloadTypes> {
 
     // URL parsing resolves dot segments, which would send the request outside of `path`
     if (hasDotSegment({ path })) {
-      throw new Error(`Invalid request path "${path}" passed to the Payload SDK.`)
+      throw new Error(`Invalid request path "${path}" passed to the Nextbase SDK.`)
     }
 
     const response = await this.fetch(`${this.baseURL}${path}${buildSearchParams(args)}`, init)
@@ -495,7 +495,7 @@ export class PayloadSDK<T extends PayloadTypesShape = PayloadTypes> {
 
       const message = errors[0]?.message ?? response.statusText
 
-      throw new PayloadSDKError({
+      throw new NextbaseSDKError({
         errors,
         message,
         response,

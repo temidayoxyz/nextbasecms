@@ -1,4 +1,4 @@
-import type { CollectionSlug } from 'payload'
+import type { CollectionSlug } from 'nextbase'
 
 import { populate } from '../../../populateGraphQL/populate.js'
 import { withJSONSchemaHashKey } from '../../../types/jsonSchemaHashKey.js'
@@ -42,7 +42,7 @@ export type RelationshipFeatureProps = {
    * Sets a maximum population depth for this relationship, regardless of the remaining depth when the respective field is reached.
    * This behaves exactly like the maxDepth properties of relationship and upload fields.
    *
-   * {@link https://payloadcms.com/docs/getting-started/concepts#field-level-max-depth}
+   * {@link /docs/getting-started/concepts#field-level-max-depth}
    */
   maxDepth?: number
 } & ExclusiveRelationshipFeatureProps
@@ -71,7 +71,7 @@ export const RelationshipFeature = createServerFeature<
     }
 
     return {
-      ClientFeature: '@payloadcms/richtext-lexical/client#RelationshipFeatureClient',
+      ClientFeature: '@nextbasecms/richtext-lexical/client#RelationshipFeatureClient',
       clientFeatureProps: {
         enabledCollectionSlugs: props.enabledCollectionSlugs,
       },
@@ -95,7 +95,7 @@ export const RelationshipFeature = createServerFeature<
                 if (!node?.value || !props.enabledCollectionSlugs.includes(node.relationTo)) {
                   return node
                 }
-                const collection = req.payload.collections[node?.relationTo]
+                const collection = req.nextbase.collections[node?.relationTo]
 
                 if (!collection) {
                   return node

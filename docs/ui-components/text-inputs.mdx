@@ -11,7 +11,7 @@ keywords: ui, components, text input, textarea, custom field, form
 ## Import
 
 ```tsx
-import { TextareaInput, TextInput } from '@payloadcms/ui'
+import { TextareaInput, TextInput } from '@nextbasecms/ui'
 ```
 
 ## TextInput
@@ -58,7 +58,7 @@ Inside a Custom Field, connect the input to Nextbase CMS's form state with `useF
 ```tsx
 'use client'
 
-import { TextInput, useField } from '@payloadcms/ui'
+import { TextInput, useField } from '@nextbasecms/ui'
 
 export function CustomTextField({ field, path }) {
   const { setValue, showError, value } = useField<string>({ path })

@@ -1,6 +1,6 @@
-import { Button } from '@payloadcms/ui'
-import { DefaultTemplate } from '@payloadcms/ui/rsc'
-import type { CollectionConfig } from 'payload'
+import { Button } from '@nextbasecms/ui'
+import { DefaultTemplate } from '@nextbasecms/ui/rsc'
+import type { CollectionConfig } from 'nextbase'
 
 export const slug: CollectionConfig['fields'][number] = {
   name: 'slug',
@@ -8,7 +8,7 @@ export const slug: CollectionConfig['fields'][number] = {
   admin: {
     components: {
       Field: {
-        path: '@payloadcms/ui#SlugField',
+        path: '@nextbasecms/ui#SlugField',
       },
     },
   },
@@ -16,6 +16,6 @@ export const slug: CollectionConfig['fields'][number] = {
 
 // Plain prose strings that mention the old path but do not match the
 // `<package>#<export>` shape must be left untouched.
-export const description = '@payloadcms/next/rsc#CollectionCards is the old path'
+export const description = '@nextbasecms/next/rsc#CollectionCards is the old path'
 
 export const usage = { Button, DefaultTemplate }

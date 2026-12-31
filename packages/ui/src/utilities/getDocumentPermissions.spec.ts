@@ -1,4 +1,4 @@
-import type { PayloadRequest, SanitizedGlobalConfig } from 'payload'
+import type { NextbaseRequest, SanitizedGlobalConfig } from 'nextbase'
 
 import { describe, expect, it, vi } from 'vitest'
 
@@ -6,11 +6,11 @@ const mocks = vi.hoisted(() => ({
   docAccessOperationGlobal: vi.fn(),
 }))
 
-vi.mock('payload', async (importOriginal) => {
-  const payload = await importOriginal<typeof import('payload')>()
+vi.mock('nextbase', async (importOriginal) => {
+  const nextbase = await importOriginal<typeof import('nextbase')>()
 
   return {
-    ...payload,
+    ...nextbase,
     docAccessOperationGlobal: mocks.docAccessOperationGlobal,
   }
 })
@@ -29,7 +29,7 @@ describe('getDocumentPermissions', () => {
         slug: 'settings',
         versions: { drafts: true },
       } as unknown as SanitizedGlobalConfig,
-      req: {} as PayloadRequest,
+      req: {} as NextbaseRequest,
     })
 
     expect(result.hasSavePermission).toBe(true)

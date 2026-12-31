@@ -1,7 +1,7 @@
 'use client'
 
 import { useModal } from '@faceless-ui/modal'
-import { getDataFromFormState } from 'payload/shared'
+import { getDataFromFormState } from 'nextbase/shared'
 import React from 'react'
 
 import { PlusIcon } from '../../../icons/Plus/index.js'

@@ -1,8 +1,8 @@
 'use client'
-import type { Operator } from 'payload'
+import type { Operator } from 'nextbase'
 
 import { dequal } from 'dequal/lite'
-import { isFieldDisabled, transformWhereQuery, validateWhereQuery } from 'payload/shared'
+import { isFieldDisabled, transformWhereQuery, validateWhereQuery } from 'nextbase/shared'
 import React, { useMemo } from 'react'
 
 import type {

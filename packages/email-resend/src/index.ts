@@ -1,6 +1,6 @@
-import type { EmailAdapter, SendEmailOptions } from 'payload'
+import type { EmailAdapter, SendEmailOptions } from 'nextbase'
 
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 
 export type ResendAdapterArgs = {
   apiKey: string
@@ -39,8 +39,8 @@ export const resendAdapter = (args: ResendAdapterArgs): ResendAdapter => {
         ...(args.overrideRecipientAddress ? { to: args.overrideRecipientAddress } : {}),
       }
 
-      // Map the Payload email options to Resend email options
-      const sendEmailOptions = mapPayloadEmailToResendEmail(
+      // Map the Nextbase email options to Resend email options
+      const sendEmailOptions = mapNextbaseEmailToResendEmail(
         modifiedMessage,
         defaultFromAddress,
         defaultFromName,
@@ -92,7 +92,7 @@ export const resendAdapter = (args: ResendAdapterArgs): ResendAdapter => {
   return adapter
 }
 
-function mapPayloadEmailToResendEmail(
+function mapNextbaseEmailToResendEmail(
   message: SendEmailOptions,
   defaultFromAddress: string,
   defaultFromName: string,

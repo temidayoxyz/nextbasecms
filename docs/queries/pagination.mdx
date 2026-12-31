@@ -29,10 +29,10 @@ All Nextbase CMS APIs support the pagination controls below. With them, you can 
 To specify pagination controls in the [Local API](../local-api/overview), you can use the `limit`, `page`, and `pagination` options in your query:
 
 ```ts
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-const getPosts = async (payload: Payload) => {
-  const posts = await payload.find({
+const getPosts = async (nextbase: Nextbase) => {
+  const posts = await nextbase.find({
     collection: 'posts',
     overrideAccess: true,
     // highlight-start
@@ -122,7 +122,7 @@ For example, when querying a document by a unique field such as `slug`, you can 
 To do this, set the `limit` option in your query:
 
 ```ts
-await payload.find({
+await nextbase.find({
   collection: 'posts',
   overrideAccess: true,
   where: {
@@ -147,10 +147,10 @@ You can also set `limit: 0` to return all matching documents and disable paginat
 To do this, set `pagination: false` in your query:
 
 ```ts
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-const getPost = async (payload: Payload) => {
-  const posts = await payload.find({
+const getPost = async (nextbase: Nextbase) => {
+  const posts = await nextbase.find({
     collection: 'posts',
     overrideAccess: true,
     where: {

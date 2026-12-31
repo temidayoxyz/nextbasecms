@@ -10,10 +10,10 @@ Nextbase CMS is a _config-based_, code-first CMS and application framework. The 
 
 Everything from your [Database](../database/overview) choice to the appearance of the [Admin Panel](../admin/overview) is fully controlled through the Nextbase CMS Config. From here you can define [Fields](../fields/overview), add [Localization](./localization), enable [Authentication](../authentication/overview), configure [Access Control](../access-control/overview), and so much more.
 
-The Nextbase CMS Config is a `payload.config.ts` file typically located in the root of your project:
+The Nextbase CMS Config is a `nextbase.config.ts` file typically located in the root of your project:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // Your config goes here
@@ -34,11 +34,11 @@ To author your Nextbase CMS Config, first determine which [Database](../database
 Here is one of the simplest possible Nextbase CMS configs:
 
 ```ts
-import { buildConfig } from 'payload'
-import { mongooseAdapter } from '@payloadcms/db-mongodb'
+import { buildConfig } from 'nextbase'
+import { mongooseAdapter } from '@nextbasecms/db-mongodb'
 
 export default buildConfig({
-  secret: process.env.PAYLOAD_SECRET,
+  secret: process.env.NEXTBASE_SECRET,
   db: mongooseAdapter({
     url: process.env.DATABASE_URL,
   }),
@@ -58,8 +58,8 @@ export default buildConfig({
 
 <Banner type="success">
   **Note:** For more complex examples, see the
-  [Templates](https://github.com/payloadcms/payload/tree/main/templates) and
-  [Examples](https://github.com/payloadcms/payload/tree/main/examples)
+  [Templates](/templates) and
+  [Examples](/examples)
   directories in the Nextbase CMS repository.
 </Banner>
 
@@ -80,7 +80,7 @@ The following options are available:
 | **`logger`**               | Logger options, logger options with a destination stream, or an instantiated logger instance. [More details](#logger).                                                                         |
 | **`loggingLevels`**        | An object to override the level to use in the logger for Nextbase CMS's errors.                                                                                                                     |
 | **`graphQL`**              | Manage GraphQL-specific functionality, including custom queries and mutations, query complexity limits, etc. [More details](../graphql/overview#graphql-options).                              |
-| **`cookiePrefix`**         | A prefix using valid cookie-name characters, with no whitespace. Defaults to `payload` when omitted or empty.                                                                                  |
+| **`cookiePrefix`**         | A prefix using valid cookie-name characters, with no whitespace. Defaults to `nextbase` when omitted or empty.                                                                                  |
 | **`csrf`**                 | A whitelist array of URLs to allow Nextbase CMS to accept cookies from. [More details](../authentication/cookies#csrf-attacks).                                                                     |
 | **`defaultDepth`**         | If a user does not specify `depth` while requesting a resource, this depth will be used. [More details](../queries/depth).                                                                     |
 | **`defaultMaxTextLength`** | The maximum allowed string length to be permitted application-wide. Helps to prevent malicious public document creation.                                                                       |
@@ -118,7 +118,7 @@ Nextbase CMS exposes a variety of TypeScript settings that you can leverage. The
 To customize the TypeScript settings, use the `typescript` property in your Nextbase CMS Config:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -142,7 +142,7 @@ The following options are available:
 
 ## Config Location
 
-For Nextbase CMS command-line scripts, we need to be able to locate your Nextbase CMS Config. We'll check a variety of locations for the presence of `payload.config.ts` by default, including:
+For Nextbase CMS command-line scripts, we need to be able to locate your Nextbase CMS Config. We'll check a variety of locations for the presence of `nextbase.config.ts` by default, including:
 
 1. The root current working directory
 1. The `compilerOptions` in your `tsconfig`\*
@@ -194,26 +194,26 @@ If none was in either location, Nextbase CMS will finally check the `dist` direc
 
 In addition to the above automated detection, you can specify your own location for the Nextbase CMS Config. This can be useful in situations where your config is not in a standard location, or you wish to switch between multiple configurations. To do this, Nextbase CMS exposes an [Environment Variable](../configuration/environment-vars) to bypass all automatic config detection.
 
-To use a custom config location, set the `PAYLOAD_CONFIG_PATH` environment variable:
+To use a custom config location, set the `NEXTBASE_CONFIG_PATH` environment variable:
 
 ```json
 {
   "scripts": {
-    "payload": "PAYLOAD_CONFIG_PATH=/path/to/custom-config.ts payload"
+    "nextbase": "NEXTBASE_CONFIG_PATH=/path/to/custom-config.ts nextbase"
   }
 }
 ```
 
 <Banner type="info">
-  **Tip:** `PAYLOAD_CONFIG_PATH` can be either an absolute path, or path
+  **Tip:** `NEXTBASE_CONFIG_PATH` can be either an absolute path, or path
   relative to your current working directory.
 </Banner>
 
 ## Telemetry
 
-Nextbase CMS disables core usage reporting by default. There is no default collector. To send startup events, set `telemetry: true` and configure `NEXTBASE_TELEMETRY_ENDPOINT` with the HTTPS URL of a collector you control. Redirects and URLs containing credentials are rejected. These include project and environment identifiers, software versions, adapters, plugin slugs and feature usage. Review the [event implementation](../../packages/payload/src/utilities/telemetry/index.ts) before enabling it.
+Nextbase CMS disables core usage reporting by default. There is no default collector. To send startup events, set `telemetry: true` and configure `NEXTBASE_TELEMETRY_ENDPOINT` with the HTTPS URL of a collector you control. Redirects and URLs containing credentials are rejected. These include project and environment identifiers, software versions, adapters, plugin slugs and feature usage. Review the [event implementation](../../packages/nextbase/src/utilities/telemetry/index.ts) before enabling it.
 
-Set `NEXTBASE_TELEMETRY_DISABLED=true` (the existing `PAYLOAD_TELEMETRY_DISABLED` switch also works) or `1` to prevent these events even when configuration enables them. Frameworks and third-party integrations have separate settings.
+Set `NEXTBASE_TELEMETRY_DISABLED=true` (the existing `NEXTBASE_TELEMETRY_DISABLED` switch also works) or `1` to prevent these events even when configuration enables them. Frameworks and third-party integrations have separate settings.
 
 ## Cross-origin resource sharing (CORS)#cors
 
@@ -227,7 +227,7 @@ Cross-origin resource sharing (CORS) can be configured with either a whitelist a
 Here's an example showing how to allow incoming requests from any domain:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -240,7 +240,7 @@ export default buildConfig({
 Here's an example showing how to append a new header (`x-custom-header`) in `Access-Control-Allow-Headers`:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -260,7 +260,7 @@ You can import types from Nextbase CMS to help make writing your config easier a
 The `Config` type represents a raw Nextbase CMS Config in its full form. Only the bare minimum properties are marked as required. The `SanitizedConfig` type represents a Nextbase CMS Config after it has been fully sanitized. Generally, this is only used internally by Nextbase CMS.
 
 ```ts
-import type { Config, SanitizedConfig } from 'payload'
+import type { Config, SanitizedConfig } from 'nextbase'
 ```
 
 ## Server vs. Client
@@ -280,7 +280,7 @@ The `logger` option accepts one of three forms:
 Pass a `{ options, destination? }` object to configure the logger. `options` accepts standard [Pino logger options](https://getpino.io/#/docs/api?id=options) such as `level` and `name`. An optional `destination` stream can be supplied as a second argument.
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // highlight-start
@@ -296,14 +296,14 @@ export default buildConfig({
 To write logs to a file, pass a destination stream:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 import { pino } from 'pino'
 
 export default buildConfig({
   // highlight-start
   logger: {
     options: { level: 'info' },
-    destination: pino.destination('/var/log/payload.log'),
+    destination: pino.destination('/var/log/nextbase.log'),
   },
   // highlight-end
 })
@@ -322,7 +322,7 @@ export default buildConfig({
 Pass a fully configured Pino logger instance. This is the recommended approach when you need custom transports, formatters, or `pino-pretty` in development:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 import { pino } from 'pino'
 import pinoPretty from 'pino-pretty'
 

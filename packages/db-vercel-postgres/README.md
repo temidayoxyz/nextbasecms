@@ -2,13 +2,13 @@
 
 [Vercel Postgres](https://vercel.com/docs/storage/vercel-postgres) adapter for Nextbase CMS.
 
-- [Main Repository](https://github.com/payloadcms/payload)
+- [Main Repository](https://example.invalid/nextbase)
 - Nextbase CMS Docs
 
 ## Installation
 
 ```bash
-npm install @payloadcms/db-vercel-postgres
+npm install @nextbasecms/db-vercel-postgres
 ```
 
 ## Usage
@@ -16,8 +16,8 @@ npm install @payloadcms/db-vercel-postgres
 ### Explicit Connection String
 
 ```ts
-import { buildConfig } from 'payload'
-import { vercelPostgresAdapter } from '@payloadcms/db-vercel-postgres'
+import { buildConfig } from 'nextbase'
+import { vercelPostgresAdapter } from '@nextbasecms/db-vercel-postgres'
 
 export default buildConfig({
   db: vercelPostgresAdapter({

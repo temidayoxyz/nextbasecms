@@ -1,5 +1,5 @@
-import { _internal_jobSystemGlobals, _internal_resetJobSystemGlobals } from 'payload'
-import { wait } from 'payload/shared'
+import { _internal_jobSystemGlobals, _internal_resetJobSystemGlobals } from 'nextbase'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -32,7 +32,7 @@ test.suite(
       _internal_jobSystemGlobals.shouldAutoSchedule = false
     })
 
-    test.beforeEach(async ({ payload, restClient }) => {
+    test.beforeEach(async ({ nextbase, restClient }) => {
       const data = await restClient
         .POST('/users/login', {
           body: JSON.stringify({
@@ -45,13 +45,13 @@ test.suite(
       if (data.token) {
         token = data.token
       }
-      payload.config.jobs.deleteJobOnComplete = true
+      nextbase.config.jobs.deleteJobOnComplete = true
       _internal_jobSystemGlobals.shouldAutoRun = true
       _internal_jobSystemGlobals.shouldAutoSchedule = true
     })
 
-    test('can auto-schedule through automatic crons and autorun jobs', async ({ payload }) => {
-      // Do not call payload.jobs.run() or payload.jobs.handleSchedules() - payload should automatically schedule crons for auto-scheduling
+    test('can auto-schedule through automatic crons and autorun jobs', async ({ nextbase }) => {
+      // Do not call nextbase.jobs.run() or nextbase.jobs.handleSchedules() - nextbase should automatically schedule crons for auto-scheduling
 
       // Autorun and Autoschedule runs every second - so should have autorun at least twice after 3.5 seconds. Case with the lowest amount of jobs completed,
       // if autoschedule runs after the first autorun:
@@ -76,7 +76,7 @@ test.suite(
 
       await new Promise((resolve) => setTimeout(resolve, 3500)) // 3 seconds + 0.5 seconds to ensure the last job has been completed
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,

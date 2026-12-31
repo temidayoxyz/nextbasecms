@@ -1,4 +1,4 @@
-import { instructionsCollectionSlug } from 'payload/shared'
+import { instructionsCollectionSlug } from 'nextbase/shared'
 import { expect } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
@@ -33,9 +33,9 @@ test.suite('CLI LLM instructions', { config: './config.ts' }, () => {
 
   test('should include saved global instructions alongside the CLI schema', async ({
     cli,
-    payload,
+    nextbase,
   }) => {
-    await saveAdditionalInstructions({ entitySlug: 'site-settings', entityType: 'global', payload })
+    await saveAdditionalInstructions({ entitySlug: 'site-settings', entityType: 'global', nextbase })
 
     const output = await cli('getGlobalSchema --slug site-settings --json')
     const response = JSON.parse(output.stdout)
@@ -53,9 +53,9 @@ test.suite('CLI LLM instructions', { config: './config.ts' }, () => {
 
   test('should include configured and saved collection instructions alongside the CLI JSON schema', async ({
     cli,
-    payload,
+    nextbase,
   }) => {
-    await saveAdditionalInstructions({ entitySlug: 'pages', entityType: 'collection', payload })
+    await saveAdditionalInstructions({ entitySlug: 'pages', entityType: 'collection', nextbase })
 
     const output = await cli('getCollectionSchema --slug pages --json')
     const response = JSON.parse(output.stdout)
@@ -69,8 +69,8 @@ test.suite('CLI LLM instructions', { config: './config.ts' }, () => {
     expect(response).not.toHaveProperty('instructions')
   })
 
-  test('should include instructions in the normal CLI schema output', async ({ cli, payload }) => {
-    await saveAdditionalInstructions({ entitySlug: 'pages', entityType: 'collection', payload })
+  test('should include instructions in the normal CLI schema output', async ({ cli, nextbase }) => {
+    await saveAdditionalInstructions({ entitySlug: 'pages', entityType: 'collection', nextbase })
 
     const output = await cli('getCollectionSchema --slug pages --no-json')
 
@@ -100,9 +100,9 @@ test.suite('CLI LLM instructions', { config: './config.ts' }, () => {
   ] as const) {
     test(`should omit instructions from ${command.split(' ')[0]} responses`, async ({
       cli,
-      payload,
+      nextbase,
     }) => {
-      await saveAdditionalInstructions({ ...target, payload })
+      await saveAdditionalInstructions({ ...target, nextbase })
 
       const output = await cli(`${command} --json`)
       const response = JSON.parse(output.stdout)

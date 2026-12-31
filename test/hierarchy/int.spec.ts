@@ -1,8 +1,8 @@
-import { getInitialTreeData } from 'payload'
+import { getInitialTreeData } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
-import type { Organization } from './payload-types.js'
+import type { Organization } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { devUser } from '../credentials.js'
@@ -11,8 +11,8 @@ const invalidParentMessage = 'Choose a different parent. This selection would cr
 
 test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () => {
   test.describe('Collection Config Property', () => {
-    test('should add virtual path fields to collection', ({ payload }) => {
-      const organizationsCollection = payload.collections.organizations.config
+    test('should add virtual path fields to collection', ({ nextbase }) => {
+      const organizationsCollection = nextbase.collections.organizations.config
 
       // Check that virtual path fields were added
       const slugPathField = organizationsCollection.fields.find((f) => f.name === '_h_slugPath')
@@ -26,8 +26,8 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(titlePathField.virtual).toBe(true)
     })
 
-    test('should hide virtual path fields from the admin panel', ({ payload }) => {
-      const organizationsCollection = payload.collections.organizations.config
+    test('should hide virtual path fields from the admin panel', ({ nextbase }) => {
+      const organizationsCollection = nextbase.collections.organizations.config
 
       const slugPathField = organizationsCollection.fields.find((f) => f.name === '_h_slugPath')
       const titlePathField = organizationsCollection.fields.find((f) => f.name === '_h_titlePath')
@@ -36,8 +36,8 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(titlePathField.admin.hidden).toBe(true)
     })
 
-    test('should have sanitized hierarchy config', ({ payload }) => {
-      const organizationsCollection = payload.collections.organizations.config
+    test('should have sanitized hierarchy config', ({ nextbase }) => {
+      const organizationsCollection = nextbase.collections.organizations.config
 
       expect(organizationsCollection.hierarchy).not.toBe(false)
       if (organizationsCollection.hierarchy !== false) {
@@ -45,8 +45,8 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       }
     })
 
-    test('should support custom field names', ({ payload }) => {
-      const deptsCollection = payload.collections.departments.config
+    test('should support custom field names', ({ nextbase }) => {
+      const deptsCollection = nextbase.collections.departments.config
 
       expect(deptsCollection.hierarchy).not.toBe(false)
       if (deptsCollection.hierarchy !== false) {
@@ -67,18 +67,18 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
   })
 
   test.describe('Tree Data Generation', () => {
-    test.beforeEach(async ({ payload }) => {
+    test.beforeEach(async ({ nextbase }) => {
       // Clear existing data before each test
-      await payload.delete({ collection: 'organizations', where: {}, overrideAccess: true })
+      await nextbase.delete({ collection: 'organizations', where: {}, overrideAccess: true })
     })
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       // Clean up data after each test
-      await payload.delete({ collection: 'organizations', where: {}, overrideAccess: true })
+      await nextbase.delete({ collection: 'organizations', where: {}, overrideAccess: true })
     })
 
-    test('should compute correct paths for root document', async ({ payload }) => {
-      const rootPage = await payload.create({
+    test('should compute correct paths for root document', async ({ nextbase }) => {
+      const rootPage = await nextbase.create({
         collection: 'organizations',
         context: { computeHierarchyPaths: true },
         data: {
@@ -92,9 +92,9 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(rootPage._h_titlePath).toBe('Root Page')
     })
 
-    test('should compute correct paths for nested documents', async ({ payload }) => {
+    test('should compute correct paths for nested documents', async ({ nextbase }) => {
       // Create root
-      const rootPage = await payload.create({
+      const rootPage = await nextbase.create({
         collection: 'organizations',
         data: {
           parent: null,
@@ -104,7 +104,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Create child
-      const childPage = await payload.create({
+      const childPage = await nextbase.create({
         collection: 'organizations',
         context: { computeHierarchyPaths: true },
         data: {
@@ -118,7 +118,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(childPage._h_titlePath).toBe('Root/Child')
 
       // Create grandchild
-      const grandchildPage = await payload.create({
+      const grandchildPage = await nextbase.create({
         collection: 'organizations',
         context: { computeHierarchyPaths: true },
         data: {
@@ -132,34 +132,34 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(grandchildPage._h_titlePath).toBe('Root/Child/Grandchild')
     })
 
-    test('should compute updated paths when parent changes', async ({ payload }) => {
+    test('should compute updated paths when parent changes', async ({ nextbase }) => {
       // Create initial tree: Root -> Child -> Grandchild
-      const rootPage = await payload.create({
+      const rootPage = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Root' },
         overrideAccess: true,
       })
 
-      const anotherRoot = await payload.create({
+      const anotherRoot = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Another Root' },
         overrideAccess: true,
       })
 
-      const childPage = await payload.create({
+      const childPage = await nextbase.create({
         collection: 'organizations',
         data: { parent: rootPage.id, title: 'Child' },
         overrideAccess: true,
       })
 
-      const grandchildPage = await payload.create({
+      const grandchildPage = await nextbase.create({
         collection: 'organizations',
         data: { parent: childPage.id, title: 'Grandchild' },
         overrideAccess: true,
       })
 
       // Move child to another root
-      const updatedChild = await payload.update({
+      const updatedChild = await nextbase.update({
         id: childPage.id,
         collection: 'organizations',
         context: { computeHierarchyPaths: true },
@@ -172,7 +172,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(updatedChild._h_titlePath).toBe('Another Root/Child')
 
       // Check grandchild path automatically reflects change (walks up parent chain)
-      const updatedGrandchild = await payload.findByID({
+      const updatedGrandchild = await nextbase.findByID({
         id: grandchildPage.id,
         collection: 'organizations',
         context: { computeHierarchyPaths: true },
@@ -183,22 +183,22 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(updatedGrandchild._h_titlePath).toBe('Another Root/Child/Grandchild')
     })
 
-    test('should compute updated paths when ancestor title changes', async ({ payload }) => {
+    test('should compute updated paths when ancestor title changes', async ({ nextbase }) => {
       // Create tree
-      const rootPage = await payload.create({
+      const rootPage = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Root' },
         overrideAccess: true,
       })
 
-      const childPage = await payload.create({
+      const childPage = await nextbase.create({
         collection: 'organizations',
         data: { parent: rootPage.id, title: 'Child' },
         overrideAccess: true,
       })
 
       // Update root title
-      await payload.update({
+      await nextbase.update({
         id: rootPage.id,
         collection: 'organizations',
         data: { title: 'Updated Root' },
@@ -206,7 +206,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Check child paths automatically reflect change (walks up parent chain)
-      const updatedChild = await payload.findByID({
+      const updatedChild = await nextbase.findByID({
         id: childPage.id,
         collection: 'organizations',
         context: { computeHierarchyPaths: true },
@@ -217,22 +217,22 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(updatedChild._h_titlePath).toBe('Updated Root/Child')
     })
 
-    test('should handle moving to root level', async ({ payload }) => {
+    test('should handle moving to root level', async ({ nextbase }) => {
       // Create tree
-      const rootPage = await payload.create({
+      const rootPage = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Root' },
         overrideAccess: true,
       })
 
-      const childPage = await payload.create({
+      const childPage = await nextbase.create({
         collection: 'organizations',
         data: { parent: rootPage.id, title: 'Child' },
         overrideAccess: true,
       })
 
       // Move child to root
-      const updatedChild = await payload.update({
+      const updatedChild = await nextbase.update({
         id: childPage.id,
         collection: 'organizations',
         context: { computeHierarchyPaths: true },
@@ -246,23 +246,23 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
   })
 
   test.describe('Circular Reference Prevention', () => {
-    test.beforeEach(async ({ payload }) => {
-      await payload.delete({ collection: 'organizations', where: {}, overrideAccess: true })
+    test.beforeEach(async ({ nextbase }) => {
+      await nextbase.delete({ collection: 'organizations', where: {}, overrideAccess: true })
     })
 
-    test.afterEach(async ({ payload }) => {
-      await payload.delete({ collection: 'organizations', where: {}, overrideAccess: true })
+    test.afterEach(async ({ nextbase }) => {
+      await nextbase.delete({ collection: 'organizations', where: {}, overrideAccess: true })
     })
 
-    test('should prevent self-referential parent', async ({ payload }) => {
-      const page = await payload.create({
+    test('should prevent self-referential parent', async ({ nextbase }) => {
+      const page = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Test Page' },
         overrideAccess: true,
       })
 
       await expect(
-        payload.update({
+        nextbase.update({
           id: page.id,
           collection: 'organizations',
           data: { parent: page.id },
@@ -271,15 +271,15 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       ).rejects.toThrow(invalidParentMessage)
     })
 
-    test('should prevent self-referential parent during validation', async ({ payload }) => {
-      const page = await payload.create({
+    test('should prevent self-referential parent during validation', async ({ nextbase }) => {
+      const page = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Test Page' },
         overrideAccess: true,
       })
 
       await expect(
-        payload.validate({
+        nextbase.validate({
           id: page.id,
           collection: 'organizations',
           data: { parent: page.id },
@@ -293,16 +293,16 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
     })
 
     test('should return a parent field error when moving a document under its child', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const parentPage = await payload.create({
+      const parentPage = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Parent' },
         overrideAccess: true,
       })
 
-      const childPage = await payload.create({
+      const childPage = await nextbase.create({
         collection: 'organizations',
         data: { parent: parentPage.id, title: 'Child' },
         overrideAccess: true,
@@ -326,27 +326,27 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
     })
 
-    test('should prevent circular reference with grandchild', async ({ payload }) => {
-      const grandparent = await payload.create({
+    test('should prevent circular reference with grandchild', async ({ nextbase }) => {
+      const grandparent = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Grandparent' },
         overrideAccess: true,
       })
 
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'organizations',
         data: { parent: grandparent.id, title: 'Parent' },
         overrideAccess: true,
       })
 
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'organizations',
         data: { parent: parent.id, title: 'Child' },
         overrideAccess: true,
       })
 
       await expect(
-        payload.update({
+        nextbase.update({
           id: grandparent.id,
           collection: 'organizations',
           data: { parent: child.id },
@@ -355,27 +355,27 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       ).rejects.toThrow(invalidParentMessage)
     })
 
-    test('should allow moving to a non-circular parent', async ({ payload }) => {
-      const page1 = await payload.create({
+    test('should allow moving to a non-circular parent', async ({ nextbase }) => {
+      const page1 = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Page 1' },
         overrideAccess: true,
       })
 
-      const page2 = await payload.create({
+      const page2 = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Page 2' },
         overrideAccess: true,
       })
 
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'organizations',
         data: { parent: page1.id, title: 'Child' },
         overrideAccess: true,
       })
 
       // Moving child from page1 to page2 should work
-      const updated = await payload.update({
+      const updated = await nextbase.update({
         id: child.id,
         collection: 'organizations',
         context: { computeHierarchyPaths: true },
@@ -390,30 +390,30 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
   })
 
   test.describe('Query Patterns', () => {
-    test.beforeEach(async ({ payload }) => {
+    test.beforeEach(async ({ nextbase }) => {
       // Clear existing data before each test
-      await payload.delete({ collection: 'organizations', where: {}, overrideAccess: true })
+      await nextbase.delete({ collection: 'organizations', where: {}, overrideAccess: true })
     })
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       // Clean up data after each test
-      await payload.delete({ collection: 'organizations', where: {}, overrideAccess: true })
+      await nextbase.delete({ collection: 'organizations', where: {}, overrideAccess: true })
     })
 
-    test('should find root documents by querying parent field', async ({ payload }) => {
-      const root = await payload.create({
+    test('should find root documents by querying parent field', async ({ nextbase }) => {
+      const root = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Root' },
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'organizations',
         data: { parent: root.id, title: 'Child 1' },
         overrideAccess: true,
       })
 
-      const roots = await payload.find({
+      const roots = await nextbase.find({
         collection: 'organizations',
         where: {
           parent: { equals: null },
@@ -425,32 +425,32 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(roots.docs[0]!.id).toBe(root.id)
     })
 
-    test('should find direct children by querying parent field', async ({ payload }) => {
-      const root = await payload.create({
+    test('should find direct children by querying parent field', async ({ nextbase }) => {
+      const root = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Root' },
         overrideAccess: true,
       })
 
-      const child1 = await payload.create({
+      const child1 = await nextbase.create({
         collection: 'organizations',
         data: { parent: root.id, title: 'Child 1' },
         overrideAccess: true,
       })
 
-      const child2 = await payload.create({
+      const child2 = await nextbase.create({
         collection: 'organizations',
         data: { parent: root.id, title: 'Child 2' },
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'organizations',
         data: { parent: child1.id, title: 'Grandchild 1' },
         overrideAccess: true,
       })
 
-      const directChildren = await payload.find({
+      const directChildren = await nextbase.find({
         collection: 'organizations',
         where: {
           parent: { equals: root.id },
@@ -466,16 +466,16 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
   })
 
   test.describe('Custom Field Names', () => {
-    test.beforeEach(async ({ payload }) => {
-      await payload.delete({ collection: 'departments', where: {}, overrideAccess: true })
+    test.beforeEach(async ({ nextbase }) => {
+      await nextbase.delete({ collection: 'departments', where: {}, overrideAccess: true })
     })
 
-    test.afterEach(async ({ payload }) => {
-      await payload.delete({ collection: 'departments', where: {}, overrideAccess: true })
+    test.afterEach(async ({ nextbase }) => {
+      await nextbase.delete({ collection: 'departments', where: {}, overrideAccess: true })
     })
 
-    test('should use custom field names for path fields', async ({ payload }) => {
-      const parentDept = await payload.create({
+    test('should use custom field names for path fields', async ({ nextbase }) => {
+      const parentDept = await nextbase.create({
         collection: 'departments',
         context: { computeHierarchyPaths: true },
         data: { deptName: 'Engineering' },
@@ -485,7 +485,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(parentDept._breadcrumbSlug).toBe('engineering')
       expect(parentDept._breadcrumbTitle).toBe('Engineering')
 
-      const childDept = await payload.create({
+      const childDept = await nextbase.create({
         collection: 'departments',
         context: { computeHierarchyPaths: true },
         data: {
@@ -501,22 +501,22 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
   })
 
   test.describe('Deep Nesting', () => {
-    test.beforeEach(async ({ payload }) => {
+    test.beforeEach(async ({ nextbase }) => {
       // Clear existing data before each test
-      await payload.delete({ collection: 'organizations', where: {}, overrideAccess: true })
+      await nextbase.delete({ collection: 'organizations', where: {}, overrideAccess: true })
     })
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       // Clean up data after each test
-      await payload.delete({ collection: 'organizations', where: {}, overrideAccess: true })
+      await nextbase.delete({ collection: 'organizations', where: {}, overrideAccess: true })
     })
 
-    test('should handle deeply nested structures', async ({ payload }) => {
+    test('should handle deeply nested structures', async ({ nextbase }) => {
       // Create 10-level deep hierarchy
       let currentParent: null | Organization = null
 
       for (let i = 0; i < 10; i++) {
-        currentParent = await payload.create({
+        currentParent = await nextbase.create({
           collection: 'organizations',
           context: { computeHierarchyPaths: true },
           data: {
@@ -542,23 +542,23 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
   })
 
   test.describe('Draft Versions', () => {
-    test('should compute paths correctly for published and draft versions', async ({ payload }) => {
+    test('should compute paths correctly for published and draft versions', async ({ nextbase }) => {
       // Create parent and child
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Products' },
         overrideAccess: true,
       })
 
       // Publish child
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'organizations',
         data: { _status: 'published', parent: parent.id, title: 'Clothing' },
         overrideAccess: true,
       })
 
       // Create draft with different title
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'organizations',
         data: { title: 'Apparel' },
@@ -567,13 +567,13 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Move parent
-      const grandParent = await payload.create({
+      const grandParent = await nextbase.create({
         collection: 'organizations',
         data: { _status: 'published', parent: null, title: 'Categories' },
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'organizations',
         data: { _status: 'published', parent: grandParent.id },
@@ -581,7 +581,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Paths are computed on read - published version uses published title
-      const publishedChild = await payload.findByID({
+      const publishedChild = await nextbase.findByID({
         id: child.id,
         collection: 'organizations',
         context: { computeHierarchyPaths: true },
@@ -592,7 +592,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(publishedChild._h_slugPath).toBe('categories/products/clothing')
 
       // Draft version uses draft title
-      const draftChild = await payload.findByID({
+      const draftChild = await nextbase.findByID({
         id: child.id,
         collection: 'organizations',
         context: { computeHierarchyPaths: true },
@@ -603,26 +603,26 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(draftChild._h_slugPath).toBe('categories/products/apparel')
     })
 
-    test('should compute paths when no draft exists', async ({ payload }) => {
-      const parent = await payload.create({
+    test('should compute paths when no draft exists', async ({ nextbase }) => {
+      const parent = await nextbase.create({
         collection: 'organizations',
         data: { _status: 'published', parent: null, title: 'Services' },
         overrideAccess: true,
       })
 
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'organizations',
         data: { _status: 'published', parent: parent.id, title: 'Consulting' },
         overrideAccess: true,
       })
 
-      const newParent = await payload.create({
+      const newParent = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Offerings' },
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'organizations',
         data: { parent: newParent.id },
@@ -630,7 +630,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Path is computed from current parent chain
-      const publishedChild = await payload.findByID({
+      const publishedChild = await nextbase.findByID({
         id: child.id,
         collection: 'organizations',
         context: { computeHierarchyPaths: true },
@@ -641,7 +641,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(publishedChild._status).toBe('published')
 
       // When no draft exists, draft: true returns published version
-      const draftChild = await payload.findByID({
+      const draftChild = await nextbase.findByID({
         id: child.id,
         collection: 'organizations',
         context: { computeHierarchyPaths: true },
@@ -653,29 +653,29 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(draftChild._status).toBe('published')
     })
 
-    test('should compute paths for draft-only documents', async ({ payload }) => {
-      const parent1 = await payload.create({
+    test('should compute paths for draft-only documents', async ({ nextbase }) => {
+      const parent1 = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Future' },
         draft: true,
         overrideAccess: true,
       })
 
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'organizations',
         data: { parent: parent1.id, title: 'Plans' },
         draft: true,
         overrideAccess: true,
       })
 
-      const newParent = await payload.create({
+      const newParent = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Roadmap' },
         draft: true,
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: parent1.id,
         collection: 'organizations',
         data: { parent: newParent.id },
@@ -684,7 +684,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Path is computed from current draft parent chain
-      const draftChild = await payload.findByID({
+      const draftChild = await nextbase.findByID({
         id: child.id,
         collection: 'organizations',
         context: { computeHierarchyPaths: true },
@@ -696,26 +696,26 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(draftChild._status).toBe('draft')
     })
 
-    test('should compute paths for collections without versioning', async ({ payload }) => {
-      const parent = await payload.create({
+    test('should compute paths for collections without versioning', async ({ nextbase }) => {
+      const parent = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Electronics' },
         overrideAccess: true,
       })
 
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'organizations',
         data: { parent: parent.id, title: 'Phones' },
         overrideAccess: true,
       })
 
-      const newParent = await payload.create({
+      const newParent = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Tech' },
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'organizations',
         data: { parent: newParent.id },
@@ -723,7 +723,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Path is computed from current parent chain
-      const updatedChild = await payload.findByID({
+      const updatedChild = await nextbase.findByID({
         id: child.id,
         collection: 'organizations',
         context: { computeHierarchyPaths: true },
@@ -735,9 +735,9 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
   })
 
   test.describe('Localization', () => {
-    test('should generate localized paths for each locale', async ({ payload }) => {
+    test('should generate localized paths for each locale', async ({ nextbase }) => {
       // Create parent with default locale (en)
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'products',
         data: {
           name: 'Clothing',
@@ -747,7 +747,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Update parent for Spanish
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { name: 'Ropa' },
@@ -756,7 +756,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Update parent for German
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { name: 'Kleidung' },
@@ -765,7 +765,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Create child with default locale (en)
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'products',
         data: {
           name: 'Shirts',
@@ -775,7 +775,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Update child for Spanish
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'products',
         data: { name: 'Camisas' },
@@ -784,7 +784,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Update child for German
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'products',
         data: { name: 'Hemden' },
@@ -793,7 +793,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Fetch with locale: 'all' to get all locales
-      const childWithAllLocales = await payload.findByID({
+      const childWithAllLocales = await nextbase.findByID({
         id: child.id,
         collection: 'products',
         context: { computeHierarchyPaths: true },
@@ -815,9 +815,9 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
     })
 
-    test('should update localized paths when parent moves', async ({ payload }) => {
+    test('should update localized paths when parent moves', async ({ nextbase }) => {
       // Create parent with default locale (en)
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'products',
         data: {
           name: 'Clothing',
@@ -826,7 +826,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { name: 'Ropa' },
@@ -834,7 +834,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { name: 'Kleidung' },
@@ -843,7 +843,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Create child with default locale (en)
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'products',
         data: {
           name: 'Shirts',
@@ -852,7 +852,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'products',
         data: { name: 'Camisas' },
@@ -860,7 +860,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'products',
         data: { name: 'Hemden' },
@@ -869,7 +869,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Create new parent with default locale (en)
-      const newParent = await payload.create({
+      const newParent = await nextbase.create({
         collection: 'products',
         data: {
           name: 'Apparel',
@@ -878,7 +878,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: newParent.id,
         collection: 'products',
         data: { name: 'Indumentaria' },
@@ -886,7 +886,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: newParent.id,
         collection: 'products',
         data: { name: 'Bekleidung' },
@@ -895,7 +895,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Move parent under newParent
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { parent: newParent.id },
@@ -903,7 +903,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Fetch child with all locales
-      const updatedChild = await payload.findByID({
+      const updatedChild = await nextbase.findByID({
         id: child.id,
         collection: 'products',
         context: { computeHierarchyPaths: true },
@@ -924,9 +924,9 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
     })
 
-    test('should update localized paths when title changes', async ({ payload }) => {
+    test('should update localized paths when title changes', async ({ nextbase }) => {
       // Create parent with default locale (en)
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'products',
         data: {
           name: 'Clothing',
@@ -935,7 +935,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { name: 'Ropa' },
@@ -943,7 +943,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { name: 'Kleidung' },
@@ -952,7 +952,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Create child with default locale (en)
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'products',
         data: {
           name: 'Shirts',
@@ -961,7 +961,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'products',
         data: { name: 'Camisas' },
@@ -969,7 +969,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'products',
         data: { name: 'Hemden' },
@@ -978,7 +978,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Update parent title for all locales
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { name: 'Apparel' },
@@ -986,7 +986,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { name: 'Indumentaria' },
@@ -994,7 +994,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { name: 'Bekleidung' },
@@ -1003,7 +1003,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Fetch child with all locales
-      const updatedChild = await payload.findByID({
+      const updatedChild = await nextbase.findByID({
         id: child.id,
         collection: 'products',
         context: { computeHierarchyPaths: true },
@@ -1024,9 +1024,9 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
     })
 
-    test('should handle localized drafts with different titles per locale', async ({ payload }) => {
+    test('should handle localized drafts with different titles per locale', async ({ nextbase }) => {
       // Create parent with default locale (en)
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'products',
         data: {
           name: 'Clothing',
@@ -1035,7 +1035,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { name: 'Ropa' },
@@ -1043,7 +1043,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { name: 'Kleidung' },
@@ -1052,7 +1052,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Create child with default locale (en)
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'products',
         data: {
           name: 'Shirts',
@@ -1061,7 +1061,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'products',
         data: { name: 'Camisas' },
@@ -1069,7 +1069,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'products',
         data: { name: 'Hemden' },
@@ -1078,7 +1078,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Publish
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'products',
         data: { _status: 'published' },
@@ -1094,7 +1094,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
           en: 'T-Shirts',
           es: 'Playeras',
         }
-        await payload.update({
+        await nextbase.update({
           id: child.id,
           collection: 'products',
           data: {
@@ -1107,7 +1107,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       }
 
       // Create newParent with default locale (en)
-      const newParent = await payload.create({
+      const newParent = await nextbase.create({
         collection: 'products',
         data: {
           name: 'Apparel',
@@ -1116,7 +1116,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: newParent.id,
         collection: 'products',
         data: { name: 'Indumentaria' },
@@ -1124,7 +1124,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: newParent.id,
         collection: 'products',
         data: { name: 'Bekleidung' },
@@ -1133,7 +1133,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Move parent under newParent
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { parent: newParent.id },
@@ -1141,7 +1141,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Verify published version
-      const publishedChild = await payload.findByID({
+      const publishedChild = await nextbase.findByID({
         id: child.id,
         collection: 'products',
         context: { computeHierarchyPaths: true },
@@ -1156,7 +1156,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Verify draft version
-      const draftChild = await payload.findByID({
+      const draftChild = await nextbase.findByID({
         id: child.id,
         collection: 'products',
         context: { computeHierarchyPaths: true },
@@ -1172,9 +1172,9 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
     })
 
-    test('should handle draft-only documents with localized paths', async ({ payload }) => {
+    test('should handle draft-only documents with localized paths', async ({ nextbase }) => {
       // Create parent as draft for default locale first
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'products',
         data: {
           name: 'Future',
@@ -1186,7 +1186,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Update other locales for parent
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { name: 'Futuro' },
@@ -1194,7 +1194,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         locale: 'es',
         overrideAccess: true,
       })
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { name: 'Zukunft' },
@@ -1204,7 +1204,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Create child as draft
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'products',
         data: {
           name: 'Plans',
@@ -1216,7 +1216,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Update other locales for child
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'products',
         data: { name: 'Planes' },
@@ -1224,7 +1224,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         locale: 'es',
         overrideAccess: true,
       })
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'products',
         data: { name: 'Pläne' },
@@ -1234,7 +1234,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Create new parent (published) with default locale
-      const newParent = await payload.create({
+      const newParent = await nextbase.create({
         collection: 'products',
         data: {
           name: 'Roadmap',
@@ -1243,7 +1243,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: newParent.id,
         collection: 'products',
         data: { name: 'Hoja de Ruta' },
@@ -1251,7 +1251,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: newParent.id,
         collection: 'products',
         data: { name: 'Fahrplan' },
@@ -1260,7 +1260,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       })
 
       // Move parent
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'products',
         data: { parent: newParent.id },
@@ -1269,7 +1269,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         overrideAccess: true,
       })
 
-      const draftChild = await payload.findByID({
+      const draftChild = await nextbase.findByID({
         id: child.id,
         collection: 'products',
         context: { computeHierarchyPaths: true },
@@ -1293,25 +1293,25 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
   })
 
   test.describe('Ancestor Cache Performance', () => {
-    test.beforeEach(async ({ payload }) => {
-      await payload.delete({ collection: 'organizations', where: {}, overrideAccess: true })
+    test.beforeEach(async ({ nextbase }) => {
+      await nextbase.delete({ collection: 'organizations', where: {}, overrideAccess: true })
     })
 
-    test.afterEach(async ({ payload }) => {
-      await payload.delete({ collection: 'organizations', where: {}, overrideAccess: true })
+    test.afterEach(async ({ nextbase }) => {
+      await nextbase.delete({ collection: 'organizations', where: {}, overrideAccess: true })
     })
 
     test('should cache ancestors when computing paths for multiple documents', async ({
-      payload,
+      nextbase,
     }) => {
       // Create a hierarchy: Root > Category > 5 children
-      const root = await payload.create({
+      const root = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Root' },
         overrideAccess: true,
       })
 
-      const category = await payload.create({
+      const category = await nextbase.create({
         collection: 'organizations',
         data: { parent: root.id, title: 'Category' },
         overrideAccess: true,
@@ -1320,7 +1320,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       const childIds: Array<number | string> = []
 
       for (let i = 1; i <= 5; i++) {
-        const child = await payload.create({
+        const child = await nextbase.create({
           collection: 'organizations',
           data: { parent: category.id, title: `Child ${i}` },
           overrideAccess: true,
@@ -1336,7 +1336,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       }
 
       // Fetch all children - this should demonstrate caching
-      const results = await payload.find({
+      const results = await nextbase.find({
         collection: 'organizations',
         context: {
           computeHierarchyPaths: true,
@@ -1369,21 +1369,21 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       }
     })
 
-    test('should show cache benefit: 10 docs with shared ancestors', async ({ payload }) => {
+    test('should show cache benefit: 10 docs with shared ancestors', async ({ nextbase }) => {
       // Create deeper hierarchy
-      const root = await payload.create({
+      const root = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Products' },
         overrideAccess: true,
       })
 
-      const cat1 = await payload.create({
+      const cat1 = await nextbase.create({
         collection: 'organizations',
         data: { parent: root.id, title: 'Electronics' },
         overrideAccess: true,
       })
 
-      const cat2 = await payload.create({
+      const cat2 = await nextbase.create({
         collection: 'organizations',
         data: { parent: root.id, title: 'Clothing' },
         overrideAccess: true,
@@ -1393,7 +1393,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
 
       // 5 products under Electronics
       for (let i = 1; i <= 5; i++) {
-        const child = await payload.create({
+        const child = await nextbase.create({
           collection: 'organizations',
           data: { parent: cat1.id, title: `Product E${i}` },
           overrideAccess: true,
@@ -1403,7 +1403,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
 
       // 5 products under Clothing
       for (let i = 1; i <= 5; i++) {
-        const child = await payload.create({
+        const child = await nextbase.create({
           collection: 'organizations',
           data: { parent: cat2.id, title: `Product C${i}` },
           overrideAccess: true,
@@ -1417,7 +1417,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
         queries: 0,
       }
 
-      await payload.find({
+      await nextbase.find({
         collection: 'organizations',
         context: {
           computeHierarchyPaths: true,
@@ -1445,16 +1445,16 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
   test.describe('Slug Field Configuration', () => {
     const createdPageIds: (number | string)[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdPageIds) {
-        await payload.delete({ collection: 'pages', id, overrideAccess: true }).catch(() => {})
+        await nextbase.delete({ collection: 'pages', id, overrideAccess: true }).catch(() => {})
       }
       createdPageIds.length = 0
     })
 
-    test('should use slugField value directly for _h_slugPath', async ({ payload }) => {
+    test('should use slugField value directly for _h_slugPath', async ({ nextbase }) => {
       // Pages collection has slugField: 'slug' configured
-      const page = await payload.create({
+      const page = await nextbase.create({
         collection: 'pages',
         context: { computeHierarchyPaths: true },
         data: {
@@ -1471,9 +1471,9 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(page._h_titlePath).toBe('About Our Company')
     })
 
-    test('should use slugField value for nested documents', async ({ payload }) => {
+    test('should use slugField value for nested documents', async ({ nextbase }) => {
       // Create root page
-      const rootPage = await payload.create({
+      const rootPage = await nextbase.create({
         collection: 'pages',
         data: {
           parent: null,
@@ -1485,7 +1485,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       createdPageIds.push(rootPage.id)
 
       // Create child page
-      const childPage = await payload.create({
+      const childPage = await nextbase.create({
         collection: 'pages',
         context: { computeHierarchyPaths: true },
         data: {
@@ -1502,8 +1502,8 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(childPage._h_titlePath).toBe('Home Page/Our Services')
     })
 
-    test('should fall back to slugified title when slug field is empty', async ({ payload }) => {
-      const page = await payload.create({
+    test('should fall back to slugified title when slug field is empty', async ({ nextbase }) => {
+      const page = await nextbase.create({
         collection: 'pages',
         context: { computeHierarchyPaths: true },
         data: {
@@ -1524,11 +1524,11 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
   test.describe('Select-based Path Computation', () => {
     const createdOrgIds: (number | string)[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       // Delete in reverse order (children before parents)
       for (const id of [...createdOrgIds].reverse()) {
         try {
-          await payload.delete({ collection: 'organizations', id, overrideAccess: true })
+          await nextbase.delete({ collection: 'organizations', id, overrideAccess: true })
         } catch {
           // Ignore if already deleted
         }
@@ -1536,9 +1536,9 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       createdOrgIds.length = 0
     })
 
-    test('should compute full paths when selecting path fields', async ({ payload }) => {
+    test('should compute full paths when selecting path fields', async ({ nextbase }) => {
       // Create parent
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Parent Org' },
         overrideAccess: true,
@@ -1546,7 +1546,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       createdOrgIds.push(parent.id)
 
       // Create child
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'organizations',
         data: { parent: parent.id, title: 'Child Org' },
         overrideAccess: true,
@@ -1554,7 +1554,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       createdOrgIds.push(child.id)
 
       // Fetch with select including path fields - should compute full paths
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: child.id,
         collection: 'organizations',
         select: {
@@ -1569,9 +1569,9 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(result._h_titlePath).toBe('Parent Org/Child Org')
     })
 
-    test('should not expose auto-added fields in response', async ({ payload }) => {
+    test('should not expose auto-added fields in response', async ({ nextbase }) => {
       // Create parent
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Hidden Parent' },
         overrideAccess: true,
@@ -1579,7 +1579,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       createdOrgIds.push(parent.id)
 
       // Create child
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'organizations',
         data: { parent: parent.id, title: 'Hidden Child' },
         overrideAccess: true,
@@ -1587,7 +1587,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       createdOrgIds.push(child.id)
 
       // Fetch with select only including path fields (not parent or title)
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: child.id,
         collection: 'organizations',
         select: {
@@ -1605,9 +1605,9 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(result).not.toHaveProperty('title')
     })
 
-    test('should keep explicitly selected fields in response', async ({ payload }) => {
+    test('should keep explicitly selected fields in response', async ({ nextbase }) => {
       // Create parent
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Explicit Parent' },
         overrideAccess: true,
@@ -1615,7 +1615,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       createdOrgIds.push(parent.id)
 
       // Create child
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'organizations',
         data: { parent: parent.id, title: 'Explicit Child' },
         overrideAccess: true,
@@ -1623,7 +1623,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       createdOrgIds.push(child.id)
 
       // Fetch with select including both path fields AND title (explicitly requested)
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: child.id,
         collection: 'organizations',
         select: {
@@ -1643,23 +1643,23 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       expect(result).not.toHaveProperty('parent')
     })
 
-    test('should work with deeply nested hierarchy using select', async ({ payload }) => {
+    test('should work with deeply nested hierarchy using select', async ({ nextbase }) => {
       // Create 3-level hierarchy
-      const level1 = await payload.create({
+      const level1 = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Level 1' },
         overrideAccess: true,
       })
       createdOrgIds.push(level1.id)
 
-      const level2 = await payload.create({
+      const level2 = await nextbase.create({
         collection: 'organizations',
         data: { parent: level1.id, title: 'Level 2' },
         overrideAccess: true,
       })
       createdOrgIds.push(level2.id)
 
-      const level3 = await payload.create({
+      const level3 = await nextbase.create({
         collection: 'organizations',
         data: { parent: level2.id, title: 'Level 3' },
         overrideAccess: true,
@@ -1667,7 +1667,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       createdOrgIds.push(level3.id)
 
       // Fetch deepest level with select
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: level3.id,
         collection: 'organizations',
         select: {
@@ -1684,38 +1684,38 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
   })
 
   test.describe('Initial Tree Data', () => {
-    test.beforeEach(async ({ payload }) => {
+    test.beforeEach(async ({ nextbase }) => {
       // Clear existing data before each test
-      await payload.delete({ collection: 'organizations', overrideAccess: true, where: {} })
+      await nextbase.delete({ collection: 'organizations', overrideAccess: true, where: {} })
     })
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       // Clean up data after each test
-      await payload.delete({ collection: 'organizations', overrideAccess: true, where: {} })
+      await nextbase.delete({ collection: 'organizations', overrideAccess: true, where: {} })
     })
 
     test('should fetch children of an expanded parent only once when its ID arrives as string and number', async ({
-      payload,
+      nextbase,
     }) => {
-      const rootPage = await payload.create({
+      const rootPage = await nextbase.create({
         collection: 'organizations',
         data: { parent: null, title: 'Tree Root' },
         overrideAccess: true,
       })
 
-      const childA = await payload.create({
+      const childA = await nextbase.create({
         collection: 'organizations',
         data: { parent: rootPage.id, title: 'Child A' },
         overrideAccess: true,
       })
 
-      const childB = await payload.create({
+      const childB = await nextbase.create({
         collection: 'organizations',
         data: { parent: rootPage.id, title: 'Child B' },
         overrideAccess: true,
       })
 
-      const users = await payload.find({
+      const users = await nextbase.find({
         collection: 'users',
         overrideAccess: true,
         where: { email: { equals: devUser.email } },
@@ -1724,7 +1724,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       // The mixed string/number ID case requires a numeric-ID adapter: with
       // string IDs, both entries would be identical strings and the test
       // could not distinguish string-based from exact-value deduplication.
-      if (payload.db.defaultIDType !== 'number') {
+      if (nextbase.db.defaultIDType !== 'number') {
         return
       }
       expect(typeof rootPage.id).toBe('number')
@@ -1735,7 +1735,7 @@ test.suite('Hierarchy', { config: './config.ts', resetBetweenTests: false }, () 
       const tree = await getInitialTreeData({
         collectionSlug: 'organizations',
         expandedNodeIds: [String(rootPage.id), rootPage.id],
-        payload,
+        nextbase,
         user: users.docs[0],
       })
 

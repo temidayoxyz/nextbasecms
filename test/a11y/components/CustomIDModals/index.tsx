@@ -1,6 +1,6 @@
 'use client'
 
-import { DialogModal, FullscreenModal, Modal, Popup, PopupList, useModal } from '@payloadcms/ui'
+import { DialogModal, FullscreenModal, Modal, Popup, PopupList, useModal } from '@nextbasecms/ui'
 import { useState } from 'react'
 
 export function CustomIDModals() {

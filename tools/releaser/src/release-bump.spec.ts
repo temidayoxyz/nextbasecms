@@ -75,7 +75,7 @@ describe('runReleaseBump', () => {
     ).rejects.toThrow(/already published/)
 
     expect(deps.isPublished).toHaveBeenCalledWith({
-      name: 'payload',
+      name: 'nextbase',
       version: '4.0.0-beta.10',
     })
     expect(deps.run).not.toHaveBeenCalled()

@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .activity-widget__content {
     display: grid;
     grid-column: 1 / -1;

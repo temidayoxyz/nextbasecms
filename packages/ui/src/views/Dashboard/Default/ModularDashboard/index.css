@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .modular-dashboard {
     margin: calc(var(--spacer-4) / -2);
     width: calc(100% + var(--spacer-4));

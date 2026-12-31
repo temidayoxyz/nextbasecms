@@ -1,11 +1,11 @@
 'use client'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   combineWhereConstraints,
   DEFAULT_HIERARCHY_TREE_LIMIT,
   formatAdminURL,
   HIERARCHY_CONTENTS_FIELD,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
 

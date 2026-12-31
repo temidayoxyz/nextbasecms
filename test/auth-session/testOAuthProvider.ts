@@ -4,11 +4,11 @@ import type {
   Endpoint,
   CollectionMeHook as MeHook,
   CollectionRefreshHook as RefreshHook,
-} from 'payload'
+} from 'nextbase'
 
-import { Forbidden, generateCookie, parseCookies } from 'payload'
+import { Forbidden, generateCookie, parseCookies } from 'nextbase'
 
-import type { AuthSessionUser } from './payload-types.js'
+import type { AuthSessionUser } from './nextbase-types.js'
 import type { TestOAuthSession } from './testOAuthSessionStore.js'
 
 import { createProviderRefreshBarrier } from './refreshBarrier.js'
@@ -146,7 +146,7 @@ const refreshedSessionsByRequestHeaders = new WeakMap<Headers, TestOAuthSession>
 export const authenticateTestOAuthSession: AuthStrategyFunction = async ({
   canSetHeaders,
   headers,
-  payload,
+  nextbase,
 }) => {
   const { accessToken, refreshToken } = readOAuthCookies(headers)
   let lookup = testOAuthSessionStore.readAccessToken({ token: accessToken })
@@ -166,7 +166,7 @@ export const authenticateTestOAuthSession: AuthStrategyFunction = async ({
     return { user: null }
   }
 
-  const user = await payload.findByID({
+  const user = await nextbase.findByID({
     id: lookup.session.userID,
     collection: authSessionUsersSlug,
     overrideAccess: true,
@@ -271,7 +271,7 @@ const resetTestOAuthSession: Endpoint = {
 
 const loginTestOAuthSession: Endpoint = {
   handler: async (req) => {
-    const result = await req.payload.find({
+    const result = await req.nextbase.find({
       collection: authSessionUsersSlug,
       limit: 1,
       overrideAccess: true,

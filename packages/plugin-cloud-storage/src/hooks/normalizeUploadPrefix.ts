@@ -1,4 +1,4 @@
-import type { CollectionBeforeChangeHook, FieldHook } from 'payload'
+import type { CollectionBeforeChangeHook, FieldHook } from 'nextbase'
 
 import { buildUploadPrefix } from '../utilities/buildStoragePathData.js'
 

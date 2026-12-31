@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .simple-pagination {
     display: flex;
     align-items: center;

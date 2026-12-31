@@ -26,7 +26,7 @@ export const uploadPopulationPromiseHOC = (
     showHiddenFields,
   }) => {
     if (node?.value && props.enabledCollectionSlugs.includes(node.relationTo)) {
-      const collection = req.payload.collections[node?.relationTo]
+      const collection = req.nextbase.collections[node?.relationTo]
 
       if (collection) {
         // @ts-expect-error

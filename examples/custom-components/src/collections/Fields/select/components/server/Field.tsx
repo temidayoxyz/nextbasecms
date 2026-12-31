@@ -1,7 +1,7 @@
-import type { SelectFieldServerProps } from 'payload'
+import type { SelectFieldServerProps } from 'nextbase'
 import type React from 'react'
 
-import { SelectField } from '@payloadcms/ui'
+import { SelectField } from '@nextbasecms/ui'
 
 export const CustomSelectFieldServer: React.FC<SelectFieldServerProps> = ({
   clientField,

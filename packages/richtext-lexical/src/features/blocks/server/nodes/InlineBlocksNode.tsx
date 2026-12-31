@@ -11,7 +11,7 @@ import type { JSX } from 'react'
 
 import { addClassNamesToElement } from '@lexical/utils'
 import { $applyNodeReplacement, DecoratorNode } from 'lexical'
-import { generateObjectIdHex } from 'payload/shared'
+import { generateObjectIdHex } from 'nextbase/shared'
 
 import type { InlineBlockFields, SerializedInlineBlockNode } from '../schema.js'
 

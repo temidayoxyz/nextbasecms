@@ -1,6 +1,6 @@
-import type { Collection, CollectionSlug, DataFromCollectionSlug, PayloadRequest } from 'payload'
+import type { Collection, CollectionSlug, DataFromCollectionSlug, NextbaseRequest } from 'nextbase'
 
-import { deleteByIDOperation, isolateObjectProperty } from 'payload'
+import { deleteByIDOperation, isolateObjectProperty } from 'nextbase'
 
 import type { Context } from '../types.js'
 
@@ -14,7 +14,7 @@ export type Resolver<TSlug extends CollectionSlug> = (
     trash?: boolean
   },
   context: {
-    req: PayloadRequest
+    req: NextbaseRequest
   },
 ) => Promise<DataFromCollectionSlug<TSlug>>
 

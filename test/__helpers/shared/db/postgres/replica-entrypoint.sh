@@ -5,8 +5,8 @@ set -e
 
 PRIMARY_HOST="${PRIMARY_HOST:-postgres}"
 PRIMARY_PORT="${PRIMARY_PORT:-5432}"
-PRIMARY_USER="${PRIMARY_USER:-payload}"
-PRIMARY_PASSWORD="${PRIMARY_PASSWORD:-payload}"
+PRIMARY_USER="${PRIMARY_USER:-nextbase}"
+PRIMARY_PASSWORD="${PRIMARY_PASSWORD:-nextbase}"
 PGDATA="${PGDATA:-/var/lib/postgresql/data}"
 
 echo "Waiting for primary at $PRIMARY_HOST:$PRIMARY_PORT..."

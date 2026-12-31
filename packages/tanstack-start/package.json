@@ -1,22 +1,8 @@
 {
-  "name": "@payloadcms/tanstack-start",
+  "name": "@nextbasecms/tanstack-start",
   "version": "4.0.0-beta.15",
   "description": "TanStack Start framework adapter for Nextbase CMS",
-  "homepage": "https://payloadcms.com",
   "license": "MIT",
-  "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",
-  "maintainers": [
-    {
-      "name": "Payload",
-      "email": "info@payloadcms.com",
-      "url": "https://payloadcms.com"
-    }
-  ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/payloadcms/payload.git",
-    "directory": "packages/tanstack-start"
-  },
   "files": [
     "dist"
   ],
@@ -115,9 +101,9 @@
     "test:types": "tsc --project test/tsconfig.json"
   },
   "dependencies": {
-    "@payloadcms/graphql": "workspace:*",
-    "@payloadcms/translations": "workspace:*",
-    "@payloadcms/ui": "workspace:*",
+    "@nextbasecms/graphql": "workspace:*",
+    "@nextbasecms/translations": "workspace:*",
+    "@nextbasecms/ui": "workspace:*",
     "graphql-http": "1.22.4",
     "graphql-playground-html": "1.6.30",
     "qs-esm": "^7.0.2"
@@ -129,7 +115,7 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^6.0.0",
     "@vitejs/plugin-rsc": "^0.5.38",
-    "payload": "workspace:*",
+    "nextbase": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:",
     "vite": ">=8.0.0"
@@ -140,7 +126,7 @@
     "@vitejs/plugin-react": "^6.0.0",
     "@vitejs/plugin-rsc": "^0.5.38",
     "graphql": "^16.8.1",
-    "payload": "workspace:*",
+    "nextbase": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "vite": ">=8.0.0"

@@ -1,5 +1,5 @@
 'use client'
-import { Button, CopyIcon, useDocumentInfo } from '@payloadcms/ui'
+import { Button, CopyIcon, useDocumentInfo } from '@nextbasecms/ui'
 import React from 'react'
 
 export const ToolbarAction: React.FC = () => {

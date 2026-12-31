@@ -1,5 +1,5 @@
 'use client'
-import { useTabsField } from '@payloadcms/ui'
+import { useTabsField } from '@nextbasecms/ui'
 import React from 'react'
 
 export const ActiveTabButton: React.FC = () => {

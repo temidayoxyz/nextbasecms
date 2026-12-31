@@ -3,7 +3,7 @@ import type {
   EditConfig,
   SanitizedCollectionConfig,
   SanitizedGlobalConfig,
-} from 'payload'
+} from 'nextbase'
 
 export function getViewActions({
   editConfig,

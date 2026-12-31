@@ -1,6 +1,6 @@
 'use client'
 
-import { TagIcon } from '@payloadcms/ui'
+import { TagIcon } from '@nextbasecms/ui'
 import React from 'react'
 
 import './index.css'

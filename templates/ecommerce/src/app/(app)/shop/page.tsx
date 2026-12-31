@@ -1,7 +1,7 @@
 import { Grid } from '@/components/Grid'
 import { ProductGridItem } from '@/components/ProductGridItem'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import React from 'react'
 
 export const metadata = {
@@ -17,9 +17,9 @@ type Props = {
 
 export default async function ShopPage({ searchParams }: Props) {
   const { q: searchValue, sort, category } = await searchParams
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
 
-  const products = await payload.find({
+  const products = await nextbase.find({
     collection: 'products',
     draft: false,
     overrideAccess: false,

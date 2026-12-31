@@ -1,4 +1,4 @@
-import type { ArrayField } from 'payload'
+import type { ArrayField } from 'nextbase'
 
 export const getArrayRelationName = ({
   field,

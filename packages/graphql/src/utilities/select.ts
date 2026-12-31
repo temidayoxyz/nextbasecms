@@ -6,7 +6,7 @@ import type {
   SelectIncludeType,
   TypedCollectionSelect,
   UploadField,
-} from 'payload'
+} from 'nextbase'
 
 import { getNamedType, isInterfaceType, isObjectType, isUnionType, Kind } from 'graphql'
 

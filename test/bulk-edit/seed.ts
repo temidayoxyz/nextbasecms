@@ -1,10 +1,10 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { devUser } from '../credentials.js'
 import { postsSlug } from './shared.js'
 
-export const seed = async (payload: Payload) => {
-  await payload.create({
+export const seed = async (nextbase: Nextbase) => {
+  await nextbase.create({
     collection: 'users',
     data: {
       email: devUser.email,
@@ -13,7 +13,7 @@ export const seed = async (payload: Payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: postsSlug,
     data: {
       title: 'example post',

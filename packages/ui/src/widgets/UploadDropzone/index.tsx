@@ -1,9 +1,9 @@
-import type { CollectionSlug, WidgetServerProps } from 'payload'
+import type { CollectionSlug, WidgetServerProps } from 'nextbase'
 
-import { isEntityHidden } from 'payload'
+import { isEntityHidden } from 'nextbase'
 import React from 'react'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
 import { UploadDropzoneWidgetClient } from '../../exports/client/index.js'
 import '../../elements/Card/index.css'
 import './index.css'
@@ -20,8 +20,8 @@ export function UploadDropzoneWidget({
   req,
   widgetData,
 }: WidgetServerProps<{ data?: UploadDropzoneWidgetData }>) {
-  const { i18n, payload } = req
-  const uploadCollections = Object.values(payload.collections)
+  const { i18n, nextbase } = req
+  const uploadCollections = Object.values(nextbase.collections)
     .map(({ config }) => config)
     .filter(
       (collection) =>

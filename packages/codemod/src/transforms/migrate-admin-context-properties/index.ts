@@ -16,16 +16,16 @@ const PARTIAL_ADMIN_CONTEXT_PATHS: Paths = new Map([['languageCode', ['i18n', 'l
 
 type ImportKind = 'context' | 'getRootLayoutData' | 'initAdminContext'
 
-// Pre-rename names are accepted so this transform also works without `migrate-payload-request-creation`.
+// Pre-rename names are accepted so this transform also works without `migrate-nextbase-request-creation`.
 const IMPORTS: Record<string, Record<string, { kind: ImportKind; paths: Paths }>> = {
-  '@payloadcms/ui/layouts/Root/getRootLayoutData': {
+  '@nextbasecms/ui/layouts/Root/getRootLayoutData': {
     getRootLayoutData: { kind: 'getRootLayoutData', paths: ADMIN_CONTEXT_PATHS },
   },
-  payload: {
+  nextbase: {
     AdminContext: { kind: 'context', paths: ADMIN_CONTEXT_PATHS },
     InitReqResult: { kind: 'context', paths: ADMIN_CONTEXT_PATHS },
   },
-  'payload/internal': {
+  'nextbase/internal': {
     initAdminContext: { kind: 'initAdminContext', paths: ADMIN_CONTEXT_PATHS },
     initReq: { kind: 'initAdminContext', paths: ADMIN_CONTEXT_PATHS },
     InitReqPartialResult: { kind: 'context', paths: PARTIAL_ADMIN_CONTEXT_PATHS },

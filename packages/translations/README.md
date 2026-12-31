@@ -1,6 +1,6 @@
 # Nextbase CMS Translations
 
-The home of Payloads API and Admin Panel translations.
+The home of Nextbases API and Admin Panel translations.
 
 ## How to contribute
 
@@ -18,7 +18,7 @@ The home of Payloads API and Admin Panel translations.
 
 #### Adding a new translation
 
-1. Add the new translation key/value pair for **all** languages located in the `<payload-repo-root>/packages/translations/src/languages` folder
+1. Add the new translation key/value pair for **all** languages located in the `<nextbase-repo-root>/packages/translations/src/languages` folder
 2. Run one of the following:
    ```sh
    yarn build
@@ -30,7 +30,7 @@ The home of Payloads API and Admin Panel translations.
 
 #### Adding a new language
 
-1. Create a new TS file in the `<payload-repo-root>/packages/translations/src/languages` folder, use the language code as the file name (e.g. `<payload-repo-root>/packages/translations/src/languages/en.ts` for English)
+1. Create a new TS file in the `<nextbase-repo-root>/packages/translations/src/languages` folder, use the language code as the file name (e.g. `<nextbase-repo-root>/packages/translations/src/languages/en.ts` for English)
 2. Copy all translations from an existing language file and update all of the translations to match your new language. Make sure the translation object containing all the translations is type `DefaultTranslationsObject`.
 3. Run one of the following:
    ```sh
@@ -40,8 +40,8 @@ The home of Payloads API and Admin Panel translations.
    // or
    pnpm build
    ```
-4. Import and export your new language file from within `<payload-repo-root>/packages/translations/src/exports/all.ts`
-5. Re-export the file from within `<payload-repo-root>/packages/payload/src/exports/i18n/[your-new-language].ts`
+4. Import and export your new language file from within `<nextbase-repo-root>/packages/translations/src/exports/all.ts`
+5. Re-export the file from within `<nextbase-repo-root>/packages/nextbase/src/exports/i18n/[your-new-language].ts`
 
 Here is a full list of language keys. Note that these are not all implemented, but if you would like to contribute and add a new language, you can use this list as a reference:
 

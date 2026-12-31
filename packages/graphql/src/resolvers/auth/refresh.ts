@@ -1,6 +1,6 @@
-import type { Collection } from 'payload'
+import type { Collection } from 'nextbase'
 
-import { generatePayloadCookie, isolateObjectProperty, refreshOperation } from 'payload'
+import { generateNextbaseCookie, isolateObjectProperty, refreshOperation } from 'nextbase'
 
 import type { Context } from '../types.js'
 
@@ -14,9 +14,9 @@ export function refresh(collection: Collection): any {
     }
 
     const result = await refreshOperation(options)
-    const cookie = generatePayloadCookie({
+    const cookie = generateNextbaseCookie({
       collectionAuthConfig: collection.config.auth,
-      cookiePrefix: context.req.payload.config.cookiePrefix,
+      cookiePrefix: context.req.nextbase.config.cookiePrefix,
       token: result.refreshedToken,
     })
     context.headers['Set-Cookie'] = cookie

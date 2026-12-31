@@ -1,4 +1,4 @@
-import type { ClientCollectionConfig, ViewTypes } from 'payload'
+import type { ClientCollectionConfig, ViewTypes } from 'nextbase'
 
 import React from 'react'
 

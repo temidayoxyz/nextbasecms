@@ -12,8 +12,8 @@ import {
   type SelectMode,
   type SelectType,
   type Where,
-} from 'payload'
-import { fieldIsVirtual, fieldShouldBeLocalized, hasDraftsEnabled } from 'payload/shared'
+} from 'nextbase'
+import { fieldIsVirtual, fieldShouldBeLocalized, hasDraftsEnabled } from 'nextbase/shared'
 import toSnakeCase from 'to-snake-case'
 
 import type { BuildQueryJoinAliases, DrizzleAdapter } from '../types.js'
@@ -239,7 +239,7 @@ export const traverseFields = ({
         }
 
         field.blocks.forEach((_block) => {
-          const block = typeof _block === 'string' ? adapter.payload.blocks[_block] : _block
+          const block = typeof _block === 'string' ? adapter.nextbase.blocks[_block] : _block
           const blockKey = `_blocks_${block.slug}${!block[InternalBlockTableNameIndex] ? '' : `_${block[InternalBlockTableNameIndex]}`}`
 
           let blockSelect: boolean | SelectType | undefined
@@ -442,15 +442,15 @@ export const traverseFields = ({
           const db = adapter.drizzle as LibSQLDatabase
           const useDrafts =
             (versions || draftsEnabled) &&
-            hasDraftsEnabled(adapter.payload.collections[field.collection].config)
+            hasDraftsEnabled(adapter.nextbase.collections[field.collection].config)
 
           const fields = useDrafts
             ? buildVersionCollectionFields(
-                adapter.payload.config,
-                adapter.payload.collections[field.collection].config,
+                adapter.nextbase.config,
+                adapter.nextbase.collections[field.collection].config,
                 true,
               )
-            : adapter.payload.collections[field.collection].config.flattenedFields
+            : adapter.nextbase.collections[field.collection].config.flattenedFields
 
           const joinCollectionTableName = adapter.tableNameMap.get(
             useDrafts
@@ -522,7 +522,7 @@ export const traverseFields = ({
             selectLocale: true,
             sort: useDrafts
               ? getQueryDraftsSort({
-                  collectionConfig: adapter.payload.collections[field.collection].config,
+                  collectionConfig: adapter.nextbase.collections[field.collection].config,
                   sort,
                 })
               : sort,

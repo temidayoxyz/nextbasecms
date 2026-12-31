@@ -481,7 +481,7 @@ export const ruTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Вставьте ниже',
     pasteField: 'Вставить поле',
     pasteRow: 'Вставить строку',
-    payloadSettings: 'Настройки Nextbase',
+    nextbaseSettings: 'Настройки Nextbase',
     permanentlyDelete: 'Удалить Навсегда',
     permanentlyDeletedCountSuccessfully: 'Успешно удалено {{count}} {{label}} навсегда.',
     perPage: 'На странице: {{limit}}',

@@ -30,8 +30,8 @@ test.suite('_Community Tests', { config: './config.ts' }, () => {
   // use the tests below as a guide
   // --__--__--__--__--__--__--__--__--__
 
-  test('local API example', async ({ payload }) => {
-    const newPost = await payload.create({
+  test('local API example', async ({ nextbase }) => {
+    const newPost = await nextbase.create({
       collection: postsSlug,
       data: {
         title: 'LOCAL API EXAMPLE',

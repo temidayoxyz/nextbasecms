@@ -1,8 +1,8 @@
-import type { ArrayField, DataFromCollectionSlug, Payload, RelationshipField, Where } from 'payload'
+import type { ArrayField, DataFromCollectionSlug, Nextbase, RelationshipField, Where } from 'nextbase'
 
-import { getParents } from '@payloadcms/plugin-nested-docs'
-import { createPayloadRequest, ValidationError } from 'payload'
-import { wait } from 'payload/shared'
+import { getParents } from '@nextbasecms/plugin-nested-docs'
+import { createNextbaseRequest, ValidationError } from 'nextbase'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -10,11 +10,11 @@ import { populateBreadcrumbsBeforeChange } from '../../packages/plugin-nested-do
 import { test } from '../__helpers/int/vitest.js'
 import { regularUser } from '../credentials.js'
 
-test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
-  const getEditor = async ({ payload }: { payload: Payload }) => {
+test.suite('@nextbasecms/plugin-nested-docs', { config: './config.ts' }, () => {
+  const getEditor = async ({ nextbase }: { nextbase: Nextbase }) => {
     const {
       docs: [editor],
-    } = await payload.find({
+    } = await nextbase.find({
       collection: 'users',
       where: { email: { equals: regularUser.email } },
       overrideAccess: true,
@@ -23,8 +23,8 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
   }
 
   test.describe('seed', () => {
-    test('should populate two levels of breadcrumbs', async ({ payload }) => {
-      const query = await payload.find({
+    test('should populate two levels of breadcrumbs', async ({ nextbase }) => {
+      const query = await nextbase.find({
         collection: 'pages',
         where: {
           slug: {
@@ -37,8 +37,8 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       expect(query.docs[0].breadcrumbs).toHaveLength(2)
     })
 
-    test('should populate three levels of breadcrumbs', async ({ payload }) => {
-      const query = await payload.find({
+    test('should populate three levels of breadcrumbs', async ({ nextbase }) => {
+      const query = await nextbase.find({
         collection: 'pages',
         where: {
           slug: {
@@ -56,9 +56,9 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       )
     })
 
-    test('should update more than 10 (default limit) breadcrumbs', async ({ payload }) => {
+    test('should update more than 10 (default limit) breadcrumbs', async ({ nextbase }) => {
       // create a parent doc
-      const parentDoc = await payload.create({
+      const parentDoc = await nextbase.create({
         collection: 'pages',
         data: {
           title: '11 children',
@@ -69,7 +69,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
 
       // create 11 children docs
       for (let i = 0; i < 11; i++) {
-        await payload.create({
+        await nextbase.create({
           collection: 'pages',
           data: {
             title: `Child ${i + 1}`,
@@ -81,7 +81,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
         })
       }
       // update parent doc
-      await payload.update({
+      await nextbase.update({
         collection: 'pages',
         id: parentDoc.id,
         data: {
@@ -93,7 +93,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       })
 
       // read children docs
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'pages',
         limit: 0,
         where: {
@@ -116,8 +116,8 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       expect(lastUpdatedChildBreadcrumbs[0].url).toStrictEqual('/11-children-updated')
     })
 
-    test('should return breadcrumbs as an array of objects', async ({ payload }) => {
-      const parentDoc = await payload.create({
+    test('should return breadcrumbs as an array of objects', async ({ nextbase }) => {
+      const parentDoc = await nextbase.create({
         collection: 'pages',
         data: {
           title: 'parent doc',
@@ -127,7 +127,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const childDoc = await payload.create({
+      const childDoc = await nextbase.create({
         collection: 'pages',
         data: {
           title: 'child doc',
@@ -149,9 +149,9 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
     })
 
     test('should update child doc breadcrumb without affecting any other data', async ({
-      payload,
+      nextbase,
     }) => {
-      const parentDoc = await payload.create({
+      const parentDoc = await nextbase.create({
         collection: 'pages',
         data: {
           title: 'parent doc',
@@ -160,7 +160,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const childDoc = await payload.create({
+      const childDoc = await nextbase.create({
         collection: 'pages',
         data: {
           title: 'child doc',
@@ -171,7 +171,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         collection: 'pages',
         id: parentDoc.id,
         data: {
@@ -182,7 +182,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const updatedChild = await payload
+      const updatedChild = await nextbase
         .find({
           collection: 'pages',
           where: {
@@ -208,16 +208,16 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
 
   test.describe('breadcrumb access', () => {
     test('should exclude descendants after a restricted save without exposing hidden IDs', async ({
-      payload,
+      nextbase,
     }) => {
       const create = (name: string, owner?: DataFromCollectionSlug<'categories'>['id']) =>
-        payload.create({ collection: 'categories', data: { name, owner }, overrideAccess: true })
+        nextbase.create({ collection: 'categories', data: { name, owner }, overrideAccess: true })
       const root = await create('Archive')
       const section = await create('Guides', root.id)
       const article = await create('Article', section.id)
-      const user = await getEditor({ payload })
-      const req = await createPayloadRequest({ payload, user })
-      const saved = await payload.update({
+      const user = await getEditor({ nextbase })
+      const req = await createNextbaseRequest({ nextbase, user })
+      const saved = await nextbase.update({
         collection: 'categories',
         id: article.id,
         data: { name: 'Edited' },
@@ -229,7 +229,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
         article.id,
       ])
       const hidden = await create('Archive', article.id)
-      const parent = payload.collections.categories!.config.fields.find(
+      const parent = nextbase.collections.categories!.config.fields.find(
         (field) => 'name' in field && field.name === 'owner',
       ) as RelationshipField
       if (typeof parent.filterOptions !== 'function') {
@@ -245,7 +245,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
         blockData: undefined,
       }
       const filter = await parent.filterOptions(args)
-      const choices = await payload.find({
+      const choices = await nextbase.find({
         collection: 'categories',
         where: filter as Where,
         overrideAccess: true,
@@ -254,7 +254,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       expect(choices.docs.map(({ id }) => id)).not.toContain(section.id)
       expect((filter as Where).id).toEqual({ not_in: expect.not.arrayContaining([hidden.id]) })
       await expect(
-        payload.update({
+        nextbase.update({
           collection: 'categories',
           id: root.id,
           data: { owner: hidden.id },
@@ -265,25 +265,25 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
     })
 
     test('should leave unreadable descendants unchanged during an editor refresh', async ({
-      payload,
+      nextbase,
     }) => {
       const create = (name: string, owner?: DataFromCollectionSlug<'categories'>['id']) =>
-        payload.create({ collection: 'categories', data: { name, owner }, overrideAccess: true })
+        nextbase.create({ collection: 'categories', data: { name, owner }, overrideAccess: true })
       const root = await create('Archive')
       const section = await create('Guides', root.id)
       const parent = await create('Article', section.id)
       const hidden = await create('Archive', parent.id)
       const leaf = await create('Leaf', hidden.id)
       const read = (id: DataFromCollectionSlug<'categories'>['id']) =>
-        payload.findByID({ collection: 'categories', id, overrideAccess: true })
+        nextbase.findByID({ collection: 'categories', id, overrideAccess: true })
       const beforeHidden = await read(hidden.id)
       const beforeLeaf = await read(leaf.id)
-      await payload.update({
+      await nextbase.update({
         collection: 'categories',
         id: parent.id,
         data: { name: 'Edited' },
         overrideAccess: false,
-        user: await getEditor({ payload }),
+        user: await getEditor({ nextbase }),
       })
       expect((await read(hidden.id)).categorization).toEqual(beforeHidden.categorization)
       expect((await read(leaf.id)).categorization).toEqual(beforeLeaf.categorization)
@@ -293,19 +293,19 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
   test.describe('versions', () => {
     const createdPageIDs: (number | string)[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       // Clean up in reverse order (children before parents)
       for (const id of [...createdPageIDs].reverse()) {
-        await payload.delete({ collection: 'pages', id, overrideAccess: true })
+        await nextbase.delete({ collection: 'pages', id, overrideAccess: true })
       }
       createdPageIDs.length = 0
     })
 
     test('should preserve published version of child when parent is saved and child has unpublished draft', async ({
-      payload,
+      nextbase,
     }) => {
       // Step 1: Create parent page and publish it
-      const parentDoc = await payload.create({
+      const parentDoc = await nextbase.create({
         collection: 'pages',
         data: {
           title: 'Version Parent',
@@ -317,7 +317,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       createdPageIDs.push(parentDoc.id)
 
       // Step 2: Create child page and publish it
-      const childDoc = await payload.create({
+      const childDoc = await nextbase.create({
         collection: 'pages',
         data: {
           title: 'Version Child',
@@ -330,7 +330,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       createdPageIDs.push(childDoc.id)
 
       // Verify initial published state
-      const initialPublished = await payload.findByID({
+      const initialPublished = await nextbase.findByID({
         id: childDoc.id,
         collection: 'pages',
         draft: false,
@@ -340,7 +340,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       expect(initialPublished.breadcrumbs).toHaveLength(2)
 
       // Step 3: Make unpublished changes to child (creates a draft version)
-      await payload.update({
+      await nextbase.update({
         id: childDoc.id,
         collection: 'pages',
         data: {
@@ -351,7 +351,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       })
 
       // Step 4: Re-publish the parent (triggers resaveChildren)
-      await payload.update({
+      await nextbase.update({
         id: parentDoc.id,
         collection: 'pages',
         data: {
@@ -363,7 +363,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       })
 
       // Step 5: Verify the child's published version is still accessible
-      const publishedChild = await payload.findByID({
+      const publishedChild = await nextbase.findByID({
         id: childDoc.id,
         collection: 'pages',
         draft: false,
@@ -376,7 +376,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       expect(publishedChild.breadcrumbs?.[0]?.url).toBe('/version-parent-updated')
 
       // Step 6: Verify the draft version is also still accessible
-      const draftChild = await payload.findByID({
+      const draftChild = await nextbase.findByID({
         id: childDoc.id,
         collection: 'pages',
         draft: true,
@@ -388,9 +388,9 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
     })
 
     test('should update breadcrumbs for draft-only children when parent is saved', async ({
-      payload,
+      nextbase,
     }) => {
-      const parentDoc = await payload.create({
+      const parentDoc = await nextbase.create({
         collection: 'pages',
         data: {
           title: 'Draft Parent',
@@ -402,7 +402,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       createdPageIDs.push(parentDoc.id)
 
       // Create a child that is never published (draft-only)
-      const draftChild = await payload.create({
+      const draftChild = await nextbase.create({
         collection: 'pages',
         data: {
           title: 'Draft Only Child',
@@ -417,7 +417,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       expect(draftChild._status).toBe('draft')
 
       // Update the parent
-      await payload.update({
+      await nextbase.update({
         id: parentDoc.id,
         collection: 'pages',
         data: {
@@ -429,7 +429,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       })
 
       // Draft-only child should have updated breadcrumbs
-      const updatedDraftChild = await payload.findByID({
+      const updatedDraftChild = await nextbase.findByID({
         id: draftChild.id,
         collection: 'pages',
         draft: true,
@@ -441,9 +441,9 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
     })
 
     test('should update breadcrumbs for both published and draft versions when parent changes', async ({
-      payload,
+      nextbase,
     }) => {
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'pages',
         data: {
           title: 'Breadcrumb Parent',
@@ -454,7 +454,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       })
       createdPageIDs.push(parent.id)
 
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'pages',
         data: {
           title: 'Breadcrumb Child',
@@ -467,7 +467,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       createdPageIDs.push(child.id)
 
       // Create draft edit on child
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'pages',
         data: {
@@ -478,7 +478,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       })
 
       // Update parent slug
-      await payload.update({
+      await nextbase.update({
         id: parent.id,
         collection: 'pages',
         data: {
@@ -489,7 +489,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       })
 
       // Published child has updated breadcrumbs and is accessible
-      const published = await payload.findByID({
+      const published = await nextbase.findByID({
         id: child.id,
         collection: 'pages',
         draft: false,
@@ -500,7 +500,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       expect(published.breadcrumbs?.[0]?.url).toBe('/breadcrumb-parent-updated')
 
       // Draft child also has updated breadcrumbs
-      const draft = await payload.findByID({
+      const draft = await nextbase.findByID({
         id: child.id,
         collection: 'pages',
         draft: true,
@@ -515,9 +515,9 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
 
   test.describe('scheduled publish', () => {
     test('should allow scheduled publish on a collection with a nested-docs breadcrumbs field', async ({
-      payload,
+      nextbase,
     }) => {
-      const draft = await payload.create({
+      const draft = await nextbase.create({
         collection: 'pages',
         data: {
           title: 'Scheduled Page',
@@ -531,7 +531,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
 
       const currentDate = new Date()
 
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         input: {
           doc: {
             relationTo: 'pages',
@@ -550,9 +550,9 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
 
       await wait(4000)
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const retrieved = await payload.findByID({
+      const retrieved = await nextbase.findByID({
         id: draft.id,
         collection: 'pages',
         draft: false,
@@ -561,14 +561,14 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
 
       expect(retrieved._status).toBe('published')
 
-      await payload.delete({ collection: 'pages', id: draft.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'pages', id: draft.id, overrideAccess: true })
     })
   })
 
   test.describe('overrides', () => {
     let collection
-    test.beforeEach(({ payload }) => {
-      collection = payload.config.collections.find(({ slug }) => slug === 'categories')
+    test.beforeEach(({ nextbase }) => {
+      collection = nextbase.config.collections.find(({ slug }) => slug === 'categories')
     })
 
     test('should allow overriding breadcrumbs field', () => {
@@ -593,15 +593,15 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       expect(parentField.admin.description).toStrictEqual('custom')
     })
 
-    test('should allow custom breadcrumb and parent slugs', async ({ payload }) => {
-      const parent = await payload.create({
+    test('should allow custom breadcrumb and parent slugs', async ({ nextbase }) => {
+      const parent = await nextbase.create({
         collection: 'categories',
         data: {
           name: 'Archive',
         },
         overrideAccess: true,
       })
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'categories',
         data: {
           name: 'child',
@@ -609,7 +609,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
         },
         overrideAccess: true,
       })
-      const grandchild = await payload.create({
+      const grandchild = await nextbase.create({
         collection: 'categories',
         data: {
           name: 'grandchild',
@@ -623,8 +623,8 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       expect(grandchild.categorization[1].doc).toStrictEqual(child.id)
       expect(grandchild.categorization[1].label).toStrictEqual('child')
       expect(grandchild.categorization[2].label).toStrictEqual('grandchild')
-      const req = await createPayloadRequest({ payload, user: await getEditor({ payload }) })
-      const collection = payload.collections.categories!.config
+      const req = await createNextbaseRequest({ nextbase, user: await getEditor({ nextbase }) })
+      const collection = nextbase.collections.categories!.config
       const populatedChild = { ...child, owner: parent }
       const parents = await getParents(req, { parentFieldSlug: 'owner' }, collection, {
         ...grandchild,
@@ -670,13 +670,13 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
     const setOwnerWithoutHooks = async ({
       id,
       ownerID,
-      payload,
+      nextbase,
     }: {
       id: number | string
       ownerID: null | number | string
-      payload: Payload
+      nextbase: Nextbase
     }) => {
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         id,
         collection: 'categories',
         data: { owner: ownerID },
@@ -702,32 +702,32 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       })
     }
 
-    const createLoop = async ({ payload }: { payload: Payload }) => {
-      const first = await payload.create({
+    const createLoop = async ({ nextbase }: { nextbase: Nextbase }) => {
+      const first = await nextbase.create({
         collection: 'categories',
         data: { name: 'first' },
         overrideAccess: true,
       })
-      const second = await payload.create({
+      const second = await nextbase.create({
         collection: 'categories',
         data: { name: 'second', owner: first.id },
         overrideAccess: true,
       })
 
-      await setOwnerWithoutHooks({ id: first.id, ownerID: second.id, payload })
+      await setOwnerWithoutHooks({ id: first.id, ownerID: second.id, nextbase })
 
       return { first, second }
     }
 
     test('should reject a parent that closes a loop through another locale', async ({
-      payload,
+      nextbase,
     }) => {
-      const first = await payload.create({
+      const first = await nextbase.create({
         collection: 'categories',
         data: { name: 'first' },
         overrideAccess: true,
       })
-      const second = await payload.create({
+      const second = await nextbase.create({
         collection: 'categories',
         data: { name: 'second', owner: first.id },
         locale: 'de',
@@ -735,7 +735,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       })
 
       await expectLoopError({
-        operation: payload.update({
+        operation: nextbase.update({
           id: first.id,
           collection: 'categories',
           data: { owner: second.id },
@@ -745,7 +745,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
         path: 'owner',
       })
 
-      const storedFirst = await payload.findByID({
+      const storedFirst = await nextbase.findByID({
         id: first.id,
         collection: 'categories',
         overrideAccess: true,
@@ -755,12 +755,12 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
     })
 
     test('should reject saving a document that is already part of a stored loop', async ({
-      payload,
+      nextbase,
     }) => {
-      const { first } = await createLoop({ payload })
+      const { first } = await createLoop({ nextbase })
 
       await expectLoopError({
-        operation: payload.update({
+        operation: nextbase.update({
           id: first.id,
           collection: 'categories',
           data: { name: 'first updated' },
@@ -769,7 +769,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
         path: 'owner',
       })
 
-      const storedFirst = await payload.findByID({
+      const storedFirst = await nextbase.findByID({
         id: first.id,
         collection: 'categories',
         overrideAccess: true,
@@ -779,17 +779,17 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
     })
 
     test('should stop building breadcrumbs when an ancestor loop is reached', async ({
-      payload,
+      nextbase,
     }) => {
-      const { first, second } = await createLoop({ payload })
+      const { first, second } = await createLoop({ nextbase })
 
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'categories',
         data: { name: 'child', owner: first.id },
         overrideAccess: true,
       })
 
-      const storedChild = await payload.findByID({
+      const storedChild = await nextbase.findByID({
         id: child.id,
         collection: 'categories',
         overrideAccess: true,
@@ -802,17 +802,17 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       ])
     })
 
-    test('should break a stored loop when the parent is cleared', async ({ payload }) => {
-      const { first, second } = await createLoop({ payload })
+    test('should break a stored loop when the parent is cleared', async ({ nextbase }) => {
+      const { first, second } = await createLoop({ nextbase })
 
-      await payload.update({
+      await nextbase.update({
         id: first.id,
         collection: 'categories',
         data: { owner: null },
         overrideAccess: true,
       })
 
-      const storedSecond = await payload.findByID({
+      const storedSecond = await nextbase.findByID({
         id: second.id,
         collection: 'categories',
         overrideAccess: true,
@@ -824,19 +824,19 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
       ])
     })
 
-    test('should publish a parent when a child draft points back at it', async ({ payload }) => {
-      const child = await payload.create({
+    test('should publish a parent when a child draft points back at it', async ({ nextbase }) => {
+      const child = await nextbase.create({
         collection: 'pages',
         data: { slug: 'child', _status: 'published', title: 'child' },
         overrideAccess: true,
       })
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'pages',
         data: { slug: 'parent', _status: 'published', title: 'parent' },
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'pages',
         data: { _status: 'draft', parent: parent.id },
@@ -844,7 +844,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const publishedParent = await payload.update({
+      const publishedParent = await nextbase.update({
         id: parent.id,
         collection: 'pages',
         data: { _status: 'published', parent: child.id },
@@ -855,7 +855,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
 
       // Publishing the child's draft now would close the loop
       await expectLoopError({
-        operation: payload.update({
+        operation: nextbase.update({
           id: child.id,
           collection: 'pages',
           data: { _status: 'published' },
@@ -866,20 +866,20 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
     })
 
     test('should save a draft whose new parent is still published under it', async ({
-      payload,
+      nextbase,
     }) => {
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'pages',
         data: { slug: 'parent', _status: 'published', title: 'parent' },
         overrideAccess: true,
       })
-      const child = await payload.create({
+      const child = await nextbase.create({
         collection: 'pages',
         data: { slug: 'child', _status: 'published', parent: parent.id, title: 'child' },
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: 'pages',
         data: { _status: 'draft', parent: null },
@@ -887,7 +887,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const draftParent = await payload.update({
+      const draftParent = await nextbase.update({
         id: parent.id,
         collection: 'pages',
         data: { _status: 'draft', parent: child.id },
@@ -899,7 +899,7 @@ test.suite('@payloadcms/plugin-nested-docs', { config: './config.ts' }, () => {
 
       // The child is still published under the parent, so publishing the parent's draft is a loop
       await expectLoopError({
-        operation: payload.update({
+        operation: nextbase.update({
           id: parent.id,
           collection: 'pages',
           data: { _status: 'published' },

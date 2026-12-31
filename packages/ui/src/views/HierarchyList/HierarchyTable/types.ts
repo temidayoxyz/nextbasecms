@@ -1,4 +1,4 @@
-import type { PaginatedDocs, User } from 'payload'
+import type { PaginatedDocs, User } from 'nextbase'
 
 export type RelatedGroup = {
   collectionSlug: string

@@ -1,4 +1,4 @@
-import { type CollectionConfig, ValidationError } from 'payload'
+import { type CollectionConfig, ValidationError } from 'nextbase'
 
 import { categoriesSlug, hiddenPostsSlug, postsSlug, versionsSlug } from '../shared.js'
 import { singularSlug } from './Singular.js'

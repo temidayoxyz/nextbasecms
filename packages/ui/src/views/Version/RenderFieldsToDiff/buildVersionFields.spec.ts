@@ -4,9 +4,9 @@ import type {
   Field,
   SanitizedFieldsPermissions,
   VersionField,
-} from 'payload'
+} from 'nextbase'
 
-import { getFieldPaths } from 'payload/shared'
+import { getFieldPaths } from 'nextbase/shared'
 import { describe, expect, it, vi } from 'vitest'
 
 import { buildVersionFields, type BuildVersionFieldsArgs } from './buildVersionFields.js'
@@ -89,7 +89,7 @@ describe('buildVersionFields', () => {
       parentPath: '',
       parentSchemaPath: '',
       req: {
-        payload: {
+        nextbase: {
           blocks: {},
           importMap: {},
           logger: { error: vi.fn() },
@@ -174,7 +174,7 @@ describe('buildVersionFields', () => {
       parentPath: '',
       parentSchemaPath: '',
       req: {
-        payload: {
+        nextbase: {
           blocks: {},
           importMap: {},
           logger: { error: vi.fn() },
@@ -309,7 +309,7 @@ describe('version diff fields', () => {
         parentIsLocalized: false,
         parentPath: '',
         parentSchemaPath: '',
-        req: { payload: { config: {}, logger: { error: vi.fn() } } },
+        req: { nextbase: { config: {}, logger: { error: vi.fn() } } },
         selectedLocales: [],
         versionFromSiblingData: { visible: 'before' },
         versionToSiblingData: { visible: 'after' },
@@ -348,7 +348,7 @@ describe('version diff fields', () => {
       parentIsLocalized: false,
       parentPath: '',
       parentSchemaPath: '',
-      req: { payload: { config: {}, logger: { error: vi.fn() } } },
+      req: { nextbase: { config: {}, logger: { error: vi.fn() } } },
       selectedLocales: [],
       versionFromSiblingData: { visible: 'before' },
       versionToSiblingData: { visible: 'after' },

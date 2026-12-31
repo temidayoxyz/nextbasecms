@@ -1,13 +1,13 @@
-import type { I18nClient } from '@payloadcms/translations'
+import type { I18nClient } from '@nextbasecms/translations'
 import type {
   EntityType,
   SanitizedCollectionConfig,
   SanitizedGlobalConfig,
   SanitizedPermissions,
   StaticLabel,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 
 import { isNavEntityVisible } from './isNavEntityVisible.js'
 

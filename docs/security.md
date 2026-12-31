@@ -5,7 +5,7 @@ On 2026-12-30, `pnpm audit --prod --audit-level high` exited 1. The registry rep
 | Path | Registry finding | Required verification |
 | --- | --- | --- |
 | oxlint-config → Vitest ESLint plugin → Vitest → mocker → Vite | Critical GHSA-p4f5-76q4-ffq7 and high GHSA-587h-7wmj-h5pm | Check patched Vite 8.3.7 or later against test and tooling peers. Keep development servers private. |
-| create-payload-app → tar | Multiple high advisories including GHSA-7c32-79xj-j3jp | Test tar 8.0.2 or later against example and template extraction and supported Node versions. |
+| create-nextbase-app → tar | Multiple high advisories including GHSA-7c32-79xj-j3jp | Test tar 8.0.2 or later against example and template extraction and supported Node versions. |
 | UI → Monaco → DOMPurify | High GHSA-hrxw-jjj6-2g2j | Verify the installed and bundled sanitizer versions and editor compatibility with 3.5.0 or later. |
 
 Recheck the production graph and the full graph after lockfile changes. Record residual paths and test evidence before release. Never infer an application compromise from an advisory count.

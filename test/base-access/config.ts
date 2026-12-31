@@ -1,4 +1,4 @@
-import type { BaseAccess } from 'payload'
+import type { BaseAccess } from 'nextbase'
 
 import { fileURLToPath } from 'node:url'
 import path from 'path'
@@ -111,7 +111,7 @@ export default buildConfigWithDefaults({
       },
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
   suite: 'base-access',

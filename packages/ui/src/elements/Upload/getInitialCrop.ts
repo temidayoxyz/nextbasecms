@@ -1,6 +1,6 @@
-import type { UploadEdits } from 'payload'
+import type { UploadEdits } from 'nextbase'
 
-import { cropToPercent } from 'payload/shared'
+import { cropToPercent } from 'nextbase/shared'
 
 type SavedCrop = { height: number; width: number; x: number; y: number }
 

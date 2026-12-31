@@ -1,9 +1,9 @@
-import type { UploadTransformer } from 'payload'
+import type { UploadTransformer } from 'nextbase'
 
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { registerUploadVariants } from 'payload'
+import { registerUploadVariants } from 'nextbase'
 
 import {
   mediaHeaderOnlyVideoSlug,

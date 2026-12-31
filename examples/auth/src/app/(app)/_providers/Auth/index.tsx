@@ -1,10 +1,10 @@
 'use client'
 
-import type { Permissions } from 'payload/auth'
+import type { Permissions } from 'nextbase/auth'
 
 import React, { createContext, useCallback, use, useEffect, useState } from 'react'
 
-import type { User } from '../../../../payload-types'
+import type { User } from '../../../../nextbase-types'
 import type { AuthContext, Create, ForgotPassword, Login, Logout, ResetPassword } from './types'
 
 import { gql, USER } from './gql'

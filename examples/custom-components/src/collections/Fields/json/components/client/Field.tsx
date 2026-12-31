@@ -1,7 +1,7 @@
 'use client'
-import type { JSONFieldClientProps } from 'payload'
+import type { JSONFieldClientProps } from 'nextbase'
 
-import { JSONField } from '@payloadcms/ui'
+import { JSONField } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomJSONFieldClient: React.FC<JSONFieldClientProps> = (props) => {

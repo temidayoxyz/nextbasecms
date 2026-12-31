@@ -1,6 +1,6 @@
 'use client'
 
-import { flattenTopLevelFields, formatAdminURL, getFieldPermissions } from 'payload/shared'
+import { flattenTopLevelFields, formatAdminURL, getFieldPermissions } from 'nextbase/shared'
 import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 

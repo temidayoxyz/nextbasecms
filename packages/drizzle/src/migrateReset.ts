@@ -1,13 +1,13 @@
-import type { MigrationResult } from 'payload'
+import type { MigrationResult } from 'nextbase'
 
 import {
   commitTransaction,
-  createPayloadRequest,
+  createNextbaseRequest,
   getMigrations,
   initTransaction,
   killTransaction,
   readMigrationFiles,
-} from 'payload'
+} from 'nextbase'
 
 import type { DrizzleAdapter } from './types.js'
 
@@ -18,17 +18,17 @@ import { migrationTableExists } from './utilities/migrationTableExists.js'
  * Run all migrate down functions
  */
 export async function migrateReset(this: DrizzleAdapter): Promise<MigrationResult> {
-  const { payload } = this
-  const migrationFiles = await readMigrationFiles({ payload })
+  const { nextbase } = this
+  const migrationFiles = await readMigrationFiles({ nextbase })
 
-  const { existingMigrations } = await getMigrations({ payload })
+  const { existingMigrations } = await getMigrations({ nextbase })
 
   if (!existingMigrations?.length) {
-    payload.logger.info({ msg: 'No migrations to reset.' })
+    nextbase.logger.info({ msg: 'No migrations to reset.' })
     return { migrated: [], rolledBack: [] }
   }
 
-  const req = await createPayloadRequest({ payload })
+  const req = await createNextbaseRequest({ nextbase })
 
   existingMigrations.reverse()
   const rolledBack: string[] = []
@@ -42,19 +42,19 @@ export async function migrateReset(this: DrizzleAdapter): Promise<MigrationResul
       }
 
       const start = Date.now()
-      payload.logger.info({ msg: `Migrating down: ${migrationFile.name}` })
+      nextbase.logger.info({ msg: `Migrating down: ${migrationFile.name}` })
       await initTransaction(req)
       const db = await getTransaction(this, req)
-      await migrationFile.down({ db, payload, req })
-      payload.logger.info({
+      await migrationFile.down({ db, nextbase, req })
+      nextbase.logger.info({
         msg: `Migrated down:  ${migrationFile.name} (${Date.now() - start}ms)`,
       })
 
       const tableExists = await migrationTableExists(this, db)
       if (tableExists) {
-        await payload.delete({
+        await nextbase.delete({
           id: migration.id,
-          collection: 'payload-migrations',
+          collection: 'nextbase-migrations',
           overrideAccess: true,
           req,
         })
@@ -70,7 +70,7 @@ export async function migrateReset(this: DrizzleAdapter): Promise<MigrationResul
       }
 
       await killTransaction(req)
-      payload.logger.error({
+      nextbase.logger.error({
         err,
         msg,
       })
@@ -83,8 +83,8 @@ export async function migrateReset(this: DrizzleAdapter): Promise<MigrationResul
   const tableExists = await migrationTableExists(this)
   if (tableExists) {
     try {
-      await payload.delete({
-        collection: 'payload-migrations',
+      await nextbase.delete({
+        collection: 'nextbase-migrations',
         overrideAccess: true,
         where: {
           batch: {
@@ -93,7 +93,7 @@ export async function migrateReset(this: DrizzleAdapter): Promise<MigrationResul
         },
       })
     } catch (err: unknown) {
-      payload.logger.error({ err, msg: 'Error deleting dev migration' })
+      nextbase.logger.error({ err, msg: 'Error deleting dev migration' })
       throw err
     }
   }

@@ -1,4 +1,4 @@
-import { countGlobalVersionsInputSchema } from 'payload'
+import { countGlobalVersionsInputSchema } from 'nextbase'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineGlobalTool } from '../../../defineTool.js'
@@ -20,14 +20,14 @@ export const countGlobalVersionsTool = defineGlobalTool({
   description: DEFAULT_DESCRIPTION,
   input: countGlobalVersionsInputSchema,
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const payload = req.payload
-  const logger = getLogger({ payload })
+  const nextbase = req.nextbase
+  const logger = getLogger({ nextbase })
   const { locale, where } = input
 
   logger.info(`Counting versions for global: ${slug}`)
 
   try {
-    const result = await payload.countGlobalVersions({
+    const result = await nextbase.countGlobalVersions({
       global: slug,
       overrideAccess: authorizedMCP.overrideAccess,
       req,

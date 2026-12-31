@@ -1,10 +1,10 @@
-import type { CustomComponent, PayloadServerReactComponent } from 'payload'
+import type { CustomComponent, NextbaseServerReactComponent } from 'nextbase'
 
 import React from 'react'
 
 const baseClass = 'collection-list-button'
 
-export const CollectionListButton: PayloadServerReactComponent<CustomComponent> = () => {
+export const CollectionListButton: NextbaseServerReactComponent<CustomComponent> = () => {
   return (
     <div
       className={baseClass}

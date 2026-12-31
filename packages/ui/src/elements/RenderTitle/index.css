@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .render-title {
     --render-title-letter-spacing: var(--text-heading-xl-letter-spacing);
 

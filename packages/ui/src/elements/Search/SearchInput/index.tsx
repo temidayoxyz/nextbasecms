@@ -1,6 +1,6 @@
 'use client'
 
-import type { BrowserAutoComplete } from 'payload'
+import type { BrowserAutoComplete } from 'nextbase'
 
 import React, { useCallback } from 'react'
 

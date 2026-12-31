@@ -9,14 +9,14 @@ import { fileURLToPath } from 'url'
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import { runJobsQueue, saveDocAndAssert } from '../__helpers/e2e/helpers.js'
 import { getSelectMenu } from '../__helpers/e2e/selectInput.js'
 import { setPerPageLimit } from '../__helpers/e2e/setPerPageLimit.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { readCSV } from './helpers.js'
@@ -38,13 +38,13 @@ test.describe('Import Export Plugin', () => {
   let postsWithHooksURL: AdminUrlUtil
   let s3ExportsURL: AdminUrlUtil
   let s3ImportsURL: AdminUrlUtil
-  let payload: PayloadTestSDK<Config>
+  let nextbase: NextbaseTestSDK<Config>
   let serverURL: string
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
     fs.mkdirSync(path.join(__dirname, 'uploads'), { recursive: true })
-    const { payload: payloadFromInit, serverURL: url } = await initPayloadE2ENoConfig<Config>({
+    const { nextbase: nextbaseFromInit, serverURL: url } = await initNextbaseE2ENoConfig<Config>({
       dirname: __dirname,
     })
     serverURL = url
@@ -56,7 +56,7 @@ test.describe('Import Export Plugin', () => {
     s3ExportsURL = new AdminUrlUtil(serverURL, postsWithS3ExportSlug)
     s3ImportsURL = new AdminUrlUtil(serverURL, postsWithS3ImportSlug)
 
-    payload = payloadFromInit
+    nextbase = nextbaseFromInit
 
     const context = await browser.newContext()
     ;({ page } = await initPage({ context, serverURL }))
@@ -312,14 +312,14 @@ test.describe('Import Export Plugin', () => {
         const uniqueId = Date.now()
 
         // Clean up any pending jobs and old exports to avoid conflicts
-        await payload.delete({
-          collection: 'payload-jobs' as any,
+        await nextbase.delete({
+          collection: 'nextbase-jobs' as any,
           where: {
             'input.collectionSlug': { equals: 'custom-id-pages' },
           },
           overrideAccess: true,
         })
-        await payload.delete({
+        await nextbase.delete({
           collection: 'exports' as any,
           where: {
             collectionSlug: { equals: 'custom-id-pages' },
@@ -327,7 +327,7 @@ test.describe('Import Export Plugin', () => {
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: 'custom-id-pages' as any,
           data: {
             id: `e2e-export-${uniqueId}-1`,
@@ -336,7 +336,7 @@ test.describe('Import Export Plugin', () => {
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: 'custom-id-pages' as any,
           data: {
             id: `e2e-export-${uniqueId}-2`,
@@ -389,7 +389,7 @@ test.describe('Import Export Plugin', () => {
         expect(urlMatch).toBeTruthy()
         const exportId = urlMatch![1]
 
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: 'exports' as any,
           where: {
             id: {
@@ -440,7 +440,7 @@ test.describe('Import Export Plugin', () => {
 
         const createdPages: string[] = []
 
-        await payload.create({
+        await nextbase.create({
           collection: 'custom-id-pages' as any,
           data: {
             id: `preview-export-${uniqueId}-1`,
@@ -450,7 +450,7 @@ test.describe('Import Export Plugin', () => {
         })
         createdPages.push(`preview-export-${uniqueId}-1`)
 
-        await payload.create({
+        await nextbase.create({
           collection: 'custom-id-pages' as any,
           data: {
             id: `preview-export-${uniqueId}-2`,
@@ -510,7 +510,7 @@ test.describe('Import Export Plugin', () => {
 
         // Cleanup
         for (const id of createdPages) {
-          await payload.delete({
+          await nextbase.delete({
             id,
             collection: 'custom-id-pages' as any,
             overrideAccess: true,
@@ -539,7 +539,7 @@ test.describe('Import Export Plugin', () => {
         await expect(menu.locator('.rs__option:text-is("Posts")')).toBeHidden()
         await expect(menu.locator('.rs__option:text-is("Posts No Jobs Queue")')).toBeHidden()
 
-        await expect(menu.locator('.rs__option:text-is("Payload Jobs")')).toBeHidden()
+        await expect(menu.locator('.rs__option:text-is("Nextbase Jobs")')).toBeHidden()
         await expect(menu.locator('.rs__option:text-is("Users")')).toBeHidden()
         await expect(menu.locator('.rs__option:text-is("Exports")')).toBeHidden()
         await expect(menu.locator('.rs__option:text-is("Imports")')).toBeHidden()
@@ -595,7 +595,7 @@ test.describe('Import Export Plugin', () => {
         await expect(menu.locator('.rs__option:text-is("Pages")')).toBeVisible()
         await expect(menu.locator('.rs__option:text-is("Custom Id Pages")')).toBeVisible()
 
-        await expect(menu.locator('.rs__option:text-is("Payload Jobs")')).toBeHidden()
+        await expect(menu.locator('.rs__option:text-is("Nextbase Jobs")')).toBeHidden()
       })
 
       test('should show same collections after page refresh', async () => {
@@ -648,7 +648,7 @@ test.describe('Import Export Plugin', () => {
       tempFiles.length = 0
 
       for (const pattern of createdPageTitlePatterns) {
-        await payload.delete({
+        await nextbase.delete({
           collection: 'pages',
           where: {
             title: { contains: pattern },
@@ -659,7 +659,7 @@ test.describe('Import Export Plugin', () => {
       createdPageTitlePatterns.length = 0
 
       for (const id of createdPageIDs) {
-        await payload.delete({
+        await nextbase.delete({
           id,
           collection: 'pages',
           overrideAccess: true,
@@ -705,7 +705,7 @@ test.describe('Import Export Plugin', () => {
 
       await runJobsQueue({ serverURL })
 
-      const importedDocs = await payload.find({
+      const importedDocs = await nextbase.find({
         collection: 'pages',
         where: {
           title: { contains: 'E2E Import Test' },
@@ -745,7 +745,7 @@ test.describe('Import Export Plugin', () => {
 
       await runJobsQueue({ serverURL })
 
-      const importedDocs = await payload.find({
+      const importedDocs = await nextbase.find({
         collection: 'pages',
         where: {
           title: { contains: 'E2E JSON Import' },
@@ -768,7 +768,7 @@ test.describe('Import Export Plugin', () => {
 
       // `setInputFiles` fires a one-shot native change event; if it lands before
       // the upload field's React onChange is hydrated (the admin view is an async
-      // RSC/Flight payload that hydrates after the shell), the selection is
+      // RSC/Flight nextbase that hydrates after the shell), the selection is
       // dropped and the filename never appears. Unlike click/fill, setInputFiles
       // does not auto-retry, so retry the selection until it registers.
       await expect(async () => {
@@ -816,7 +816,7 @@ test.describe('Import Export Plugin', () => {
     })
 
     test('should handle import with update mode', async () => {
-      const existingDoc = await payload.create({
+      const existingDoc = await nextbase.create({
         collection: 'pages',
         data: {
           excerpt: 'Original excerpt',
@@ -863,7 +863,7 @@ test.describe('Import Export Plugin', () => {
 
       const {
         docs: [updatedDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: 'pages',
         where: {
           id: {
@@ -906,7 +906,7 @@ test.describe('Import Export Plugin', () => {
 
       await runJobsQueue({ serverURL })
 
-      const importedDocs = await payload.find({
+      const importedDocs = await nextbase.find({
         collection: 'pages',
         draft: false,
         where: {
@@ -951,7 +951,7 @@ test.describe('Import Export Plugin', () => {
 
       await runJobsQueue({ serverURL })
 
-      const draftDocs = await payload.find({
+      const draftDocs = await nextbase.find({
         collection: 'pages',
         draft: true,
         where: {
@@ -963,7 +963,7 @@ test.describe('Import Export Plugin', () => {
       expect(draftDocs.docs.length).toBe(1)
       expect(draftDocs.docs[0]?._status).toBe('draft')
 
-      const publishedDocs = await payload.find({
+      const publishedDocs = await nextbase.find({
         collection: 'pages',
         draft: false,
         where: {
@@ -1037,7 +1037,7 @@ test.describe('Import Export Plugin', () => {
           await expect(statusField).toContainText(/completed|partial/i)
         }).toPass({ timeout: POLL_TOPASS_TIMEOUT })
 
-        const importedPages = await payload.find({
+        const importedPages = await nextbase.find({
           collection: 'custom-id-pages' as any,
           where: {
             id: { contains: `e2e-custom-${uniqueId}` },
@@ -1255,7 +1255,7 @@ test.describe('Import Export Plugin', () => {
 
       await expect(async () => {
         await runJobsQueue({ serverURL })
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: postsWithS3ImportSlug as any,
           limit: 1,
           sort: '-createdAt',
@@ -1265,7 +1265,7 @@ test.describe('Import Export Plugin', () => {
         expect(docs[0]?.status).toBe('completed')
       }).toPass({ timeout: POLL_TOPASS_TIMEOUT })
 
-      const posts = await payload.find({
+      const posts = await nextbase.find({
         collection: postsWithS3Slug,
         where: {
           title: { contains: 'S3 E2E Import' },
@@ -1277,12 +1277,12 @@ test.describe('Import Export Plugin', () => {
     })
 
     test('should export to S3 via jobs queue and download file', async () => {
-      await payload.create({
+      await nextbase.create({
         collection: postsWithS3Slug,
         data: { title: 'S3 E2E Export 1' },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: postsWithS3Slug,
         data: { title: 'S3 E2E Export 2' },
         overrideAccess: true,
@@ -1402,10 +1402,10 @@ test.describe('Import Export Plugin', () => {
     test.beforeAll(async () => {
       pagesURL = new AdminUrlUtil(serverURL, 'pages')
 
-      const users = await payload.find({ collection: 'users', limit: 1, overrideAccess: true })
+      const users = await nextbase.find({ collection: 'users', limit: 1, overrideAccess: true })
       const userId = users.docs[0]!.id
 
-      await payload.create({
+      await nextbase.create({
         collection: 'pages',
         data: {
           _status: 'published',
@@ -1419,7 +1419,7 @@ test.describe('Import Export Plugin', () => {
     })
 
     test.afterAll(async () => {
-      await payload.delete({
+      await nextbase.delete({
         collection: 'pages',
         where: { title: { equals: 'E2E beforeExport Preview Test' } },
         overrideAccess: true,
@@ -1477,7 +1477,7 @@ test.describe('Import Export Plugin', () => {
 
       // Create 10 test documents (more than the limit of 5)
       for (let i = 0; i < 10; i++) {
-        await payload.create({
+        await nextbase.create({
           collection: 'posts-with-limits',
           data: { title: `E2E Limit Test Post ${i}` },
           overrideAccess: true,
@@ -1487,7 +1487,7 @@ test.describe('Import Export Plugin', () => {
 
     test.afterAll(async () => {
       // Clean up test documents
-      await payload.delete({
+      await nextbase.delete({
         collection: 'posts-with-limits',
         where: {
           title: { contains: 'E2E Limit Test Post' },
@@ -1641,13 +1641,13 @@ test.describe('Import Export Plugin', () => {
       postsWithLimitsImportURL = new AdminUrlUtil(serverURL, 'posts-with-limits-import')
 
       // Update the dev user's limit to 7
-      const devUsers = await payload.find({
+      const devUsers = await nextbase.find({
         collection: 'users',
         where: { email: { equals: 'dev@nextbase.test' } },
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: devUsers.docs[0]!.id,
         collection: 'users',
         data: { limit: 7 },
@@ -1656,7 +1656,7 @@ test.describe('Import Export Plugin', () => {
 
       // Create 10 test documents (more than both limits)
       for (let i = 0; i < 10; i++) {
-        await payload.create({
+        await nextbase.create({
           collection: 'posts-with-limits',
           data: { title: `E2E Dynamic Limit Post ${i}` },
           overrideAccess: true,
@@ -1666,13 +1666,13 @@ test.describe('Import Export Plugin', () => {
 
     test.afterAll(async () => {
       // Reset the dev user's limit
-      const devUsers = await payload.find({
+      const devUsers = await nextbase.find({
         collection: 'users',
         where: { email: { equals: 'dev@nextbase.test' } },
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: devUsers.docs[0]!.id,
         collection: 'users',
         data: { limit: null },
@@ -1680,7 +1680,7 @@ test.describe('Import Export Plugin', () => {
       })
 
       // Clean up test documents
-      await payload.delete({
+      await nextbase.delete({
         collection: 'posts-with-limits',
         where: {
           title: { contains: 'E2E Dynamic Limit Post' },
@@ -1840,7 +1840,7 @@ test.describe('Import Export Plugin', () => {
       tempFiles.length = 0
 
       for (const title of createdTitles) {
-        await payload.delete({
+        await nextbase.delete({
           collection: postsWithColumnMapSlug,
           where: { title: { equals: title } },
           overrideAccess: true,
@@ -1875,7 +1875,7 @@ test.describe('Import Export Plugin', () => {
       await saveDocAndAssert(page)
 
       await expect(async () => {
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: postsWithColumnMapSlug,
           where: { title: { in: ['E2E Foreign A', 'E2E Foreign B'] } },
           overrideAccess: true,
@@ -1883,7 +1883,7 @@ test.describe('Import Export Plugin', () => {
         expect(docs).toHaveLength(2)
       }).toPass({ timeout: POLL_TOPASS_TIMEOUT })
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithColumnMapSlug,
         sort: 'title',
         where: { title: { in: ['E2E Foreign A', 'E2E Foreign B'] } },
@@ -1898,7 +1898,7 @@ test.describe('Import Export Plugin', () => {
     })
 
     test('should export CSV with renamed column headers via admin save', async () => {
-      await payload.create({
+      await nextbase.create({
         collection: postsWithColumnMapSlug,
         data: { count: 99, excerpt: 'exported summary', title: 'E2E Export Rename' },
         overrideAccess: true,
@@ -1918,7 +1918,7 @@ test.describe('Import Export Plugin', () => {
         await expect(exportFilename).toContainText('.csv')
       }).toPass({ timeout: POLL_TOPASS_TIMEOUT })
 
-      const exports = await payload.find({
+      const exports = await nextbase.find({
         collection: 'posts-with-column-map-export',
         limit: 1,
         sort: '-createdAt',
@@ -1939,7 +1939,7 @@ test.describe('Import Export Plugin', () => {
       expect(matching!['View Count']).toBe('99')
       expect(matching!.title).toBeUndefined()
 
-      await payload.delete({
+      await nextbase.delete({
         id: exportDoc.id,
         collection: 'posts-with-column-map-export',
         overrideAccess: true,
@@ -1953,7 +1953,7 @@ test.describe('Import Export Plugin', () => {
     test.beforeAll(async () => {
       // Seed two posts so the export preview has rows to show
       for (let i = 1; i <= 2; i++) {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: postsWithHooksSlug,
           data: { count: i, secret: `secret-${i}`, title: `Hook Preview Post ${i}` },
           overrideAccess: true,
@@ -1964,7 +1964,7 @@ test.describe('Import Export Plugin', () => {
 
     test.afterAll(async () => {
       for (const id of createdPostIds) {
-        await payload
+        await nextbase
           .delete({ id, collection: postsWithHooksSlug, overrideAccess: true })
           .catch(() => null)
       }
@@ -1972,7 +1972,7 @@ test.describe('Import Export Plugin', () => {
 
     // These tests call the preview REST endpoints directly (POST to /api/.../export-preview
     // and /api/.../preview-data) rather than driving the browser UI. The preview endpoints
-    // are registered as plain Payload endpoints, not Next.js server actions, so they work
+    // are registered as plain Nextbase endpoints, not Next.js server actions, so they work
     // reliably in dev mode without triggering UnrecognizedActionError from hot-reload races.
 
     test('should apply export.hooks.before in CSV export preview (secret field masked)', async () => {
@@ -2085,7 +2085,7 @@ test.describe('Import Export Plugin', () => {
     const tempFiles: string[] = []
 
     test.beforeAll(async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: postsWithHooksSlug,
         data: { count: 1, secret: 'custom-field-secret', title: 'Custom Field Preview Post' },
       })
@@ -2100,7 +2100,7 @@ test.describe('Import Export Plugin', () => {
       tempFiles.length = 0
 
       for (const id of createdPostIDs) {
-        await payload.delete({ id, collection: postsWithHooksSlug })
+        await nextbase.delete({ id, collection: postsWithHooksSlug })
       }
       createdPostIDs.length = 0
     })

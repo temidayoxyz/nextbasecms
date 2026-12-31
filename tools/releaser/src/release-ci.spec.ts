@@ -93,9 +93,9 @@ describe('runReleaseCi', () => {
     await runReleaseCi({ deps, dryRun: false })
 
     expect(deps.addDistTag.mock.calls.map(([args]) => args)).toEqual([
-      { name: '@payloadcms/codemod', tag: 'latest', version: betaVersion },
-      { name: '@payloadcms/tanstack-start', tag: 'latest', version: betaVersion },
-      { name: '@payloadcms/transformer-sharp', tag: 'latest', version: betaVersion },
+      { name: '@nextbasecms/codemod', tag: 'latest', version: betaVersion },
+      { name: '@nextbasecms/tanstack-start', tag: 'latest', version: betaVersion },
+      { name: '@nextbasecms/transformer-sharp', tag: 'latest', version: betaVersion },
     ])
 
     const publishOrder = deps.workspace.publish.mock.invocationCallOrder[0]
@@ -127,10 +127,10 @@ describe('runReleaseCi', () => {
     await runReleaseCi({ deps, dryRun: false })
 
     expect(
-      addDistTag.mock.calls.filter(([args]) => args.name === '@payloadcms/codemod'),
+      addDistTag.mock.calls.filter(([args]) => args.name === '@nextbasecms/codemod'),
     ).toHaveLength(2)
     expect(deps.log).toHaveBeenCalledWith(
-      `Pointed dist-tag 'latest' at @payloadcms/codemod@${betaVersion}`,
+      `Pointed dist-tag 'latest' at @nextbasecms/codemod@${betaVersion}`,
     )
   })
 
@@ -144,11 +144,11 @@ describe('runReleaseCi', () => {
 
     expect(addDistTag).toHaveBeenCalledTimes(6)
     expect(deps.log).toHaveBeenCalledWith(
-      `::warning title=dist-tag latest failed::Could not point 'latest' at @payloadcms/codemod@${betaVersion} (E401). Run manually: npm dist-tag add @payloadcms/codemod@${betaVersion} latest`,
+      `::warning title=dist-tag latest failed::Could not point 'latest' at @nextbasecms/codemod@${betaVersion} (E401). Run manually: npm dist-tag add @nextbasecms/codemod@${betaVersion} latest`,
     )
     expect(deps.log).toHaveBeenCalledWith(
       expect.stringContaining(
-        `npm dist-tag add @payloadcms/transformer-sharp@${betaVersion} latest`,
+        `npm dist-tag add @nextbasecms/transformer-sharp@${betaVersion} latest`,
       ),
     )
     expect(deps.publishGitHubRelease).toHaveBeenCalledOnce()
@@ -308,7 +308,7 @@ describe('runReleaseCi', () => {
 
     expect(deps.addDistTag).not.toHaveBeenCalled()
     expect(deps.log).toHaveBeenCalledWith(
-      `[dry-run] would point dist-tag 'latest' at @payloadcms/tanstack-start@${betaVersion}`,
+      `[dry-run] would point dist-tag 'latest' at @nextbasecms/tanstack-start@${betaVersion}`,
     )
   })
 })

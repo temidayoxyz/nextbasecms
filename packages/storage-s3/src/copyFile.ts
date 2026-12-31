@@ -1,12 +1,12 @@
 import type { S3 } from '@aws-sdk/client-s3'
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 type CopyS3FileArgs = {
   acl?: 'private' | 'public-read'
   bucket: string
   client: S3
   from: string
-  req?: PayloadRequest
+  req?: NextbaseRequest
   to: string
 }
 
@@ -122,7 +122,7 @@ export const copyS3File = async ({
         try {
           await client.abortMultipartUpload({ Bucket: bucket, Key: to, UploadId: upload.UploadId })
         } catch (cleanupError) {
-          req?.payload.logger.error({
+          req?.nextbase.logger.error({
             err: cleanupError,
             msg: `Failed to abort S3 multipart copy at ${bucket}/${to} (upload ${upload.UploadId})`,
           })
@@ -149,7 +149,7 @@ export const copyS3File = async ({
           VersionId: destinationVersion,
         })
       } catch (cleanupError) {
-        req?.payload.logger.error({
+        req?.nextbase.logger.error({
           err: cleanupError,
           msg: `Failed to remove unsuccessful S3 copy at ${bucket}/${to}`,
         })

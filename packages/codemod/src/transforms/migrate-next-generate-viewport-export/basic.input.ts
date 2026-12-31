@@ -1,9 +1,9 @@
 /* THIS FILE WAS GENERATED AUTOMATICALLY BY NEXTBASE CMS. */
 /* DO NOT MODIFY IT BECAUSE IT COULD BE REWRITTEN AT ANY TIME. */
-import config from '@payload-config'
-import '@payloadcms/next/css'
-import type { ServerFunctionClient } from 'payload'
-import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
+import config from '@nextbase-config'
+import '@nextbasecms/next/css'
+import type { ServerFunctionClient } from 'nextbase'
+import { handleServerFunctions, RootLayout } from '@nextbasecms/next/layouts'
 import React from 'react'
 
 import { importMap } from './admin/importMap.js'

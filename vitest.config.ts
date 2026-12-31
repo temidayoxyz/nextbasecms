@@ -11,8 +11,8 @@ prepareUpgradeSources()
 // Use process.cwd() to be safe in both CJS and ESM contexts within Vitest
 const ROOT_DIR = process.cwd()
 const figmaPath =
-  process.env.PAYLOAD_FIGMA_PLUGIN_PATH ??
-  path.resolve(ROOT_DIR, '../figma/payload/payload-plugin/src/index.ts')
+  process.env.NEXTBASE_FIGMA_PLUGIN_PATH ??
+  path.resolve(ROOT_DIR, '../figma/nextbase/nextbase-plugin/src/index.ts')
 const hasFigma = fs.existsSync(figmaPath)
 const evalFixturesDir = path.resolve(ROOT_DIR, 'test/evals/fixtures')
 const shouldWriteEvalReport = process.env.VITEST_EVAL_REPORT === 'true'
@@ -26,7 +26,7 @@ const graphqlDir = path.dirname(_require.resolve('graphql/package.json'))
 
 console.log('[Dev Setup] Checking for local Figma plugin at:', figmaPath)
 if (hasFigma) {
-  console.log('[Dev Setup] Using local @payloadcms/figma source')
+  console.log('[Dev Setup] Using local @nextbasecms/figma source')
 } else {
   console.log('[Dev Setup] Local Figma plugin NOT found, using node_modules')
 }
@@ -42,7 +42,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      ...(hasFigma ? { '@payloadcms/figma': figmaPath } : {}),
+      ...(hasFigma ? { '@nextbasecms/figma': figmaPath } : {}),
     },
   },
   test: {
@@ -62,11 +62,11 @@ export default defineConfig({
     // Retry failed tests up to 2 times in CI to handle flaky tests (e.g. due to timing-sensitive int tests like job queues, installation failures due to temporary network issues)
     retry: process.env.CI ? 2 : 0,
     server: {
-      // Without this, @payloadcms/figma (used by PAYLOAD_DATABASE=content-api) is
-      // externalized, and its static `import ... from 'payload'` falls to
-      // Node's loader, which cannot read payload's .ts source exports.
+      // Without this, @nextbasecms/figma (used by NEXTBASE_DATABASE=content-api) is
+      // externalized, and its static `import ... from 'nextbase'` falls to
+      // Node's loader, which cannot read nextbase's .ts source exports.
       deps: {
-        inline: [/@payloadcms\/figma/],
+        inline: [/@nextbasecms\/figma/],
       },
     },
     projects: [

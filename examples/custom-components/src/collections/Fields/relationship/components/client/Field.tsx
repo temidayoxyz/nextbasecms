@@ -1,7 +1,7 @@
 'use client'
-import type { RelationshipFieldClientProps } from 'payload'
+import type { RelationshipFieldClientProps } from 'nextbase'
 
-import { RelationshipField } from '@payloadcms/ui'
+import { RelationshipField } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomRelationshipFieldClient: React.FC<RelationshipFieldClientProps> = (props) => {

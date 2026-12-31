@@ -27,7 +27,7 @@ const findSlugFieldLocalNames = (
   const localNames = new Map<string, ReturnType<SourceFile['getImportDeclarations']>[number]>()
 
   for (const importDecl of file.getImportDeclarations()) {
-    if (importDecl.getModuleSpecifierValue() !== 'payload') {
+    if (importDecl.getModuleSpecifierValue() !== 'nextbase') {
       continue
     }
     for (const spec of importDecl.getNamedImports()) {

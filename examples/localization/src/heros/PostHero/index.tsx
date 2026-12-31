@@ -1,7 +1,7 @@
 import { formatDateTime } from '@/utilities/formatDateTime'
 import React from 'react'
 
-import type { Post } from '@/payload-types'
+import type { Post } from '@/nextbase-types'
 
 import { Media } from '@/components/Media'
 import { useTranslations } from 'next-intl'

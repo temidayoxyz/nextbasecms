@@ -9094,8 +9094,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "payload_kv": {
-      "name": "payload_kv",
+    "nextbase_kv": {
+      "name": "nextbase_kv",
       "columns": {
         "id": {
           "name": "id",
@@ -9120,8 +9120,8 @@
         }
       },
       "indexes": {
-        "payload_kv_key_idx": {
-          "name": "payload_kv_key_idx",
+        "nextbase_kv_key_idx": {
+          "name": "nextbase_kv_key_idx",
           "columns": ["key"],
           "isUnique": true
         }
@@ -9303,8 +9303,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "payload_locked_documents": {
-      "name": "payload_locked_documents",
+    "nextbase_locked_documents": {
+      "name": "nextbase_locked_documents",
       "columns": {
         "id": {
           "name": "id",
@@ -9338,18 +9338,18 @@
         }
       },
       "indexes": {
-        "payload_locked_documents_global_slug_idx": {
-          "name": "payload_locked_documents_global_slug_idx",
+        "nextbase_locked_documents_global_slug_idx": {
+          "name": "nextbase_locked_documents_global_slug_idx",
           "columns": ["global_slug"],
           "isUnique": false
         },
-        "payload_locked_documents_updated_at_idx": {
-          "name": "payload_locked_documents_updated_at_idx",
+        "nextbase_locked_documents_updated_at_idx": {
+          "name": "nextbase_locked_documents_updated_at_idx",
           "columns": ["updated_at"],
           "isUnique": false
         },
-        "payload_locked_documents_created_at_idx": {
-          "name": "payload_locked_documents_created_at_idx",
+        "nextbase_locked_documents_created_at_idx": {
+          "name": "nextbase_locked_documents_created_at_idx",
           "columns": ["created_at"],
           "isUnique": false
         }
@@ -9359,8 +9359,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "payload_locked_documents_rels": {
-      "name": "payload_locked_documents_rels",
+    "nextbase_locked_documents_rels": {
+      "name": "nextbase_locked_documents_rels",
       "columns": {
         "id": {
           "name": "id",
@@ -9623,488 +9623,488 @@
         }
       },
       "indexes": {
-        "payload_locked_documents_rels_order_idx": {
-          "name": "payload_locked_documents_rels_order_idx",
+        "nextbase_locked_documents_rels_order_idx": {
+          "name": "nextbase_locked_documents_rels_order_idx",
           "columns": ["order"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_parent_idx": {
-          "name": "payload_locked_documents_rels_parent_idx",
+        "nextbase_locked_documents_rels_parent_idx": {
+          "name": "nextbase_locked_documents_rels_parent_idx",
           "columns": ["parent_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_path_idx": {
-          "name": "payload_locked_documents_rels_path_idx",
+        "nextbase_locked_documents_rels_path_idx": {
+          "name": "nextbase_locked_documents_rels_path_idx",
           "columns": ["path"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_row_id_storage_id_idx": {
-          "name": "payload_locked_documents_rels_row_id_storage_id_idx",
+        "nextbase_locked_documents_rels_row_id_storage_id_idx": {
+          "name": "nextbase_locked_documents_rels_row_id_storage_id_idx",
           "columns": ["row_id_storage_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_versioned_row_id_storage_i_idx": {
-          "name": "payload_locked_documents_rels_versioned_row_id_storage_i_idx",
+        "nextbase_locked_documents_rels_versioned_row_id_storage_i_idx": {
+          "name": "nextbase_locked_documents_rels_versioned_row_id_storage_i_idx",
           "columns": ["versioned_row_id_storage_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_write_input_id_idx": {
-          "name": "payload_locked_documents_rels_write_input_id_idx",
+        "nextbase_locked_documents_rels_write_input_id_idx": {
+          "name": "nextbase_locked_documents_rels_write_input_id_idx",
           "columns": ["write_input_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_no_time_stamps_id_idx": {
-          "name": "payload_locked_documents_rels_no_time_stamps_id_idx",
+        "nextbase_locked_documents_rels_no_time_stamps_id_idx": {
+          "name": "nextbase_locked_documents_rels_no_time_stamps_id_idx",
           "columns": ["no_time_stamps_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_categories_id_idx": {
-          "name": "payload_locked_documents_rels_categories_id_idx",
+        "nextbase_locked_documents_rels_categories_id_idx": {
+          "name": "nextbase_locked_documents_rels_categories_id_idx",
           "columns": ["categories_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_simple_id_idx": {
-          "name": "payload_locked_documents_rels_simple_id_idx",
+        "nextbase_locked_documents_rels_simple_id_idx": {
+          "name": "nextbase_locked_documents_rels_simple_id_idx",
           "columns": ["simple_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_draft_with_array_id_idx": {
-          "name": "payload_locked_documents_rels_draft_with_array_id_idx",
+        "nextbase_locked_documents_rels_draft_with_array_id_idx": {
+          "name": "nextbase_locked_documents_rels_draft_with_array_id_idx",
           "columns": ["draft_with_array_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_simple_localized_id_idx": {
-          "name": "payload_locked_documents_rels_simple_localized_id_idx",
+        "nextbase_locked_documents_rels_simple_localized_id_idx": {
+          "name": "nextbase_locked_documents_rels_simple_localized_id_idx",
           "columns": ["simple_localized_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_categories_custom_id_id_idx": {
-          "name": "payload_locked_documents_rels_categories_custom_id_id_idx",
+        "nextbase_locked_documents_rels_categories_custom_id_id_idx": {
+          "name": "nextbase_locked_documents_rels_categories_custom_id_id_idx",
           "columns": ["categories_custom_id_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_posts_id_idx": {
-          "name": "payload_locked_documents_rels_posts_id_idx",
+        "nextbase_locked_documents_rels_posts_id_idx": {
+          "name": "nextbase_locked_documents_rels_posts_id_idx",
           "columns": ["posts_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_error_on_unnamed_fields_id_idx": {
-          "name": "payload_locked_documents_rels_error_on_unnamed_fields_id_idx",
+        "nextbase_locked_documents_rels_error_on_unnamed_fields_id_idx": {
+          "name": "nextbase_locked_documents_rels_error_on_unnamed_fields_id_idx",
           "columns": ["error_on_unnamed_fields_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_default_values_id_idx": {
-          "name": "payload_locked_documents_rels_default_values_id_idx",
+        "nextbase_locked_documents_rels_default_values_id_idx": {
+          "name": "nextbase_locked_documents_rels_default_values_id_idx",
           "columns": ["default_values_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_relation_a_id_idx": {
-          "name": "payload_locked_documents_rels_relation_a_id_idx",
+        "nextbase_locked_documents_rels_relation_a_id_idx": {
+          "name": "nextbase_locked_documents_rels_relation_a_id_idx",
           "columns": ["relation_a_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_relation_b_id_idx": {
-          "name": "payload_locked_documents_rels_relation_b_id_idx",
+        "nextbase_locked_documents_rels_relation_b_id_idx": {
+          "name": "nextbase_locked_documents_rels_relation_b_id_idx",
           "columns": ["relation_b_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_pg_migrations_id_idx": {
-          "name": "payload_locked_documents_rels_pg_migrations_id_idx",
+        "nextbase_locked_documents_rels_pg_migrations_id_idx": {
+          "name": "nextbase_locked_documents_rels_pg_migrations_id_idx",
           "columns": ["pg_migrations_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_customs_id_idx": {
-          "name": "payload_locked_documents_rels_customs_id_idx",
+        "nextbase_locked_documents_rels_customs_id_idx": {
+          "name": "nextbase_locked_documents_rels_customs_id_idx",
           "columns": ["customs_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_places_id_idx": {
-          "name": "payload_locked_documents_rels_places_id_idx",
+        "nextbase_locked_documents_rels_places_id_idx": {
+          "name": "nextbase_locked_documents_rels_places_id_idx",
           "columns": ["places_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_virtual_relations_id_idx": {
-          "name": "payload_locked_documents_rels_virtual_relations_id_idx",
+        "nextbase_locked_documents_rels_virtual_relations_id_idx": {
+          "name": "nextbase_locked_documents_rels_virtual_relations_id_idx",
           "columns": ["virtual_relations_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_fields_persistance_id_idx": {
-          "name": "payload_locked_documents_rels_fields_persistance_id_idx",
+        "nextbase_locked_documents_rels_fields_persistance_id_idx": {
+          "name": "nextbase_locked_documents_rels_fields_persistance_id_idx",
           "columns": ["fields_persistance_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_custom_ids_id_idx": {
-          "name": "payload_locked_documents_rels_custom_ids_id_idx",
+        "nextbase_locked_documents_rels_custom_ids_id_idx": {
+          "name": "nextbase_locked_documents_rels_custom_ids_id_idx",
           "columns": ["custom_ids_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_fake_custom_ids_id_idx": {
-          "name": "payload_locked_documents_rels_fake_custom_ids_id_idx",
+        "nextbase_locked_documents_rels_fake_custom_ids_id_idx": {
+          "name": "nextbase_locked_documents_rels_fake_custom_ids_id_idx",
           "columns": ["fake_custom_ids_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_relationships_migration_id_idx": {
-          "name": "payload_locked_documents_rels_relationships_migration_id_idx",
+        "nextbase_locked_documents_rels_relationships_migration_id_idx": {
+          "name": "nextbase_locked_documents_rels_relationships_migration_id_idx",
           "columns": ["relationships_migration_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_compound_indexes_id_idx": {
-          "name": "payload_locked_documents_rels_compound_indexes_id_idx",
+        "nextbase_locked_documents_rels_compound_indexes_id_idx": {
+          "name": "nextbase_locked_documents_rels_compound_indexes_id_idx",
           "columns": ["compound_indexes_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_aliases_id_idx": {
-          "name": "payload_locked_documents_rels_aliases_id_idx",
+        "nextbase_locked_documents_rels_aliases_id_idx": {
+          "name": "nextbase_locked_documents_rels_aliases_id_idx",
           "columns": ["aliases_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_blocks_docs_id_idx": {
-          "name": "payload_locked_documents_rels_blocks_docs_id_idx",
+        "nextbase_locked_documents_rels_blocks_docs_id_idx": {
+          "name": "nextbase_locked_documents_rels_blocks_docs_id_idx",
           "columns": ["blocks_docs_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_unique_fields_id_idx": {
-          "name": "payload_locked_documents_rels_unique_fields_id_idx",
+        "nextbase_locked_documents_rels_unique_fields_id_idx": {
+          "name": "nextbase_locked_documents_rels_unique_fields_id_idx",
           "columns": ["unique_fields_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_select_has_many_id_idx": {
-          "name": "payload_locked_documents_rels_select_has_many_id_idx",
+        "nextbase_locked_documents_rels_select_has_many_id_idx": {
+          "name": "nextbase_locked_documents_rels_select_has_many_id_idx",
           "columns": ["select_has_many_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_reserved_field_names_id_idx": {
-          "name": "payload_locked_documents_rels_reserved_field_names_id_idx",
+        "nextbase_locked_documents_rels_reserved_field_names_id_idx": {
+          "name": "nextbase_locked_documents_rels_reserved_field_names_id_idx",
           "columns": ["reserved_field_names_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_reserved_field_name_clashe_idx": {
-          "name": "payload_locked_documents_rels_reserved_field_name_clashe_idx",
+        "nextbase_locked_documents_rels_reserved_field_name_clashe_idx": {
+          "name": "nextbase_locked_documents_rels_reserved_field_name_clashe_idx",
           "columns": ["reserved_field_name_clashes_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_virtual_linked_tenants_id_idx": {
-          "name": "payload_locked_documents_rels_virtual_linked_tenants_id_idx",
+        "nextbase_locked_documents_rels_virtual_linked_tenants_id_idx": {
+          "name": "nextbase_locked_documents_rels_virtual_linked_tenants_id_idx",
           "columns": ["virtual_linked_tenants_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_virtual_linked_roles_id_idx": {
-          "name": "payload_locked_documents_rels_virtual_linked_roles_id_idx",
+        "nextbase_locked_documents_rels_virtual_linked_roles_id_idx": {
+          "name": "nextbase_locked_documents_rels_virtual_linked_roles_id_idx",
           "columns": ["virtual_linked_roles_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_virtual_linked_projects_id_idx": {
-          "name": "payload_locked_documents_rels_virtual_linked_projects_id_idx",
+        "nextbase_locked_documents_rels_virtual_linked_projects_id_idx": {
+          "name": "nextbase_locked_documents_rels_virtual_linked_projects_id_idx",
           "columns": ["virtual_linked_projects_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_users_id_idx": {
-          "name": "payload_locked_documents_rels_users_id_idx",
+        "nextbase_locked_documents_rels_users_id_idx": {
+          "name": "nextbase_locked_documents_rels_users_id_idx",
           "columns": ["users_id"],
           "isUnique": false
         }
       },
       "foreignKeys": {
-        "payload_locked_documents_rels_parent_fk": {
-          "name": "payload_locked_documents_rels_parent_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "payload_locked_documents",
+        "nextbase_locked_documents_rels_parent_fk": {
+          "name": "nextbase_locked_documents_rels_parent_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
+          "tableTo": "nextbase_locked_documents",
           "columnsFrom": ["parent_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_row_id_storage_fk": {
-          "name": "payload_locked_documents_rels_row_id_storage_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_row_id_storage_fk": {
+          "name": "nextbase_locked_documents_rels_row_id_storage_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "row_id_storage",
           "columnsFrom": ["row_id_storage_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_versioned_row_id_storage_fk": {
-          "name": "payload_locked_documents_rels_versioned_row_id_storage_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_versioned_row_id_storage_fk": {
+          "name": "nextbase_locked_documents_rels_versioned_row_id_storage_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "versioned_row_id_storage",
           "columnsFrom": ["versioned_row_id_storage_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_write_input_fk": {
-          "name": "payload_locked_documents_rels_write_input_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_write_input_fk": {
+          "name": "nextbase_locked_documents_rels_write_input_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "write_input",
           "columnsFrom": ["write_input_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_no_time_stamps_fk": {
-          "name": "payload_locked_documents_rels_no_time_stamps_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_no_time_stamps_fk": {
+          "name": "nextbase_locked_documents_rels_no_time_stamps_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "no_time_stamps",
           "columnsFrom": ["no_time_stamps_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_categories_fk": {
-          "name": "payload_locked_documents_rels_categories_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_categories_fk": {
+          "name": "nextbase_locked_documents_rels_categories_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "categories",
           "columnsFrom": ["categories_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_simple_fk": {
-          "name": "payload_locked_documents_rels_simple_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_simple_fk": {
+          "name": "nextbase_locked_documents_rels_simple_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "simple",
           "columnsFrom": ["simple_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_draft_with_array_fk": {
-          "name": "payload_locked_documents_rels_draft_with_array_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_draft_with_array_fk": {
+          "name": "nextbase_locked_documents_rels_draft_with_array_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "draft_with_array",
           "columnsFrom": ["draft_with_array_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_simple_localized_fk": {
-          "name": "payload_locked_documents_rels_simple_localized_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_simple_localized_fk": {
+          "name": "nextbase_locked_documents_rels_simple_localized_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "simple_localized",
           "columnsFrom": ["simple_localized_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_categories_custom_id_fk": {
-          "name": "payload_locked_documents_rels_categories_custom_id_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_categories_custom_id_fk": {
+          "name": "nextbase_locked_documents_rels_categories_custom_id_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "categories_custom_id",
           "columnsFrom": ["categories_custom_id_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_posts_fk": {
-          "name": "payload_locked_documents_rels_posts_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_posts_fk": {
+          "name": "nextbase_locked_documents_rels_posts_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "posts",
           "columnsFrom": ["posts_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_error_on_unnamed_fields_fk": {
-          "name": "payload_locked_documents_rels_error_on_unnamed_fields_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_error_on_unnamed_fields_fk": {
+          "name": "nextbase_locked_documents_rels_error_on_unnamed_fields_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "error_on_unnamed_fields",
           "columnsFrom": ["error_on_unnamed_fields_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_default_values_fk": {
-          "name": "payload_locked_documents_rels_default_values_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_default_values_fk": {
+          "name": "nextbase_locked_documents_rels_default_values_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "default_values",
           "columnsFrom": ["default_values_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_relation_a_fk": {
-          "name": "payload_locked_documents_rels_relation_a_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_relation_a_fk": {
+          "name": "nextbase_locked_documents_rels_relation_a_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "relation_a",
           "columnsFrom": ["relation_a_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_relation_b_fk": {
-          "name": "payload_locked_documents_rels_relation_b_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_relation_b_fk": {
+          "name": "nextbase_locked_documents_rels_relation_b_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "relation_b",
           "columnsFrom": ["relation_b_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_pg_migrations_fk": {
-          "name": "payload_locked_documents_rels_pg_migrations_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_pg_migrations_fk": {
+          "name": "nextbase_locked_documents_rels_pg_migrations_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "pg_migrations",
           "columnsFrom": ["pg_migrations_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_custom_schema_fk": {
-          "name": "payload_locked_documents_rels_custom_schema_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_custom_schema_fk": {
+          "name": "nextbase_locked_documents_rels_custom_schema_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "customs",
           "columnsFrom": ["customs_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_places_fk": {
-          "name": "payload_locked_documents_rels_places_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_places_fk": {
+          "name": "nextbase_locked_documents_rels_places_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "places",
           "columnsFrom": ["places_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_virtual_relations_fk": {
-          "name": "payload_locked_documents_rels_virtual_relations_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_virtual_relations_fk": {
+          "name": "nextbase_locked_documents_rels_virtual_relations_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "virtual_relations",
           "columnsFrom": ["virtual_relations_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_fields_persistance_fk": {
-          "name": "payload_locked_documents_rels_fields_persistance_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_fields_persistance_fk": {
+          "name": "nextbase_locked_documents_rels_fields_persistance_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "fields_persistance",
           "columnsFrom": ["fields_persistance_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_custom_ids_fk": {
-          "name": "payload_locked_documents_rels_custom_ids_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_custom_ids_fk": {
+          "name": "nextbase_locked_documents_rels_custom_ids_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "custom_ids",
           "columnsFrom": ["custom_ids_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_fake_custom_ids_fk": {
-          "name": "payload_locked_documents_rels_fake_custom_ids_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_fake_custom_ids_fk": {
+          "name": "nextbase_locked_documents_rels_fake_custom_ids_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "fake_custom_ids",
           "columnsFrom": ["fake_custom_ids_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_relationships_migration_fk": {
-          "name": "payload_locked_documents_rels_relationships_migration_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_relationships_migration_fk": {
+          "name": "nextbase_locked_documents_rels_relationships_migration_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "relationships_migration",
           "columnsFrom": ["relationships_migration_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_compound_indexes_fk": {
-          "name": "payload_locked_documents_rels_compound_indexes_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_compound_indexes_fk": {
+          "name": "nextbase_locked_documents_rels_compound_indexes_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "compound_indexes",
           "columnsFrom": ["compound_indexes_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_aliases_fk": {
-          "name": "payload_locked_documents_rels_aliases_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_aliases_fk": {
+          "name": "nextbase_locked_documents_rels_aliases_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "aliases",
           "columnsFrom": ["aliases_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_blocks_docs_fk": {
-          "name": "payload_locked_documents_rels_blocks_docs_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_blocks_docs_fk": {
+          "name": "nextbase_locked_documents_rels_blocks_docs_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "blocks_docs",
           "columnsFrom": ["blocks_docs_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_unique_fields_fk": {
-          "name": "payload_locked_documents_rels_unique_fields_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_unique_fields_fk": {
+          "name": "nextbase_locked_documents_rels_unique_fields_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "unique_fields",
           "columnsFrom": ["unique_fields_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_select_has_many_fk": {
-          "name": "payload_locked_documents_rels_select_has_many_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_select_has_many_fk": {
+          "name": "nextbase_locked_documents_rels_select_has_many_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "select_has_many",
           "columnsFrom": ["select_has_many_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_reserved_field_names_fk": {
-          "name": "payload_locked_documents_rels_reserved_field_names_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_reserved_field_names_fk": {
+          "name": "nextbase_locked_documents_rels_reserved_field_names_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "reserved_field_names",
           "columnsFrom": ["reserved_field_names_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_reserved_field_name_clashes_fk": {
-          "name": "payload_locked_documents_rels_reserved_field_name_clashes_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_reserved_field_name_clashes_fk": {
+          "name": "nextbase_locked_documents_rels_reserved_field_name_clashes_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "reserved_field_name_clashes",
           "columnsFrom": ["reserved_field_name_clashes_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_virtual_linked_tenants_fk": {
-          "name": "payload_locked_documents_rels_virtual_linked_tenants_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_virtual_linked_tenants_fk": {
+          "name": "nextbase_locked_documents_rels_virtual_linked_tenants_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "virtual_linked_tenants",
           "columnsFrom": ["virtual_linked_tenants_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_virtual_linked_roles_fk": {
-          "name": "payload_locked_documents_rels_virtual_linked_roles_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_virtual_linked_roles_fk": {
+          "name": "nextbase_locked_documents_rels_virtual_linked_roles_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "virtual_linked_roles",
           "columnsFrom": ["virtual_linked_roles_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_virtual_linked_projects_fk": {
-          "name": "payload_locked_documents_rels_virtual_linked_projects_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_virtual_linked_projects_fk": {
+          "name": "nextbase_locked_documents_rels_virtual_linked_projects_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "virtual_linked_projects",
           "columnsFrom": ["virtual_linked_projects_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_users_fk": {
-          "name": "payload_locked_documents_rels_users_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_users_fk": {
+          "name": "nextbase_locked_documents_rels_users_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "users",
           "columnsFrom": ["users_id"],
           "columnsTo": ["id"],
@@ -10116,8 +10116,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "payload_preferences": {
-      "name": "payload_preferences",
+    "nextbase_preferences": {
+      "name": "nextbase_preferences",
       "columns": {
         "id": {
           "name": "id",
@@ -10158,18 +10158,18 @@
         }
       },
       "indexes": {
-        "payload_preferences_key_idx": {
-          "name": "payload_preferences_key_idx",
+        "nextbase_preferences_key_idx": {
+          "name": "nextbase_preferences_key_idx",
           "columns": ["key"],
           "isUnique": false
         },
-        "payload_preferences_updated_at_idx": {
-          "name": "payload_preferences_updated_at_idx",
+        "nextbase_preferences_updated_at_idx": {
+          "name": "nextbase_preferences_updated_at_idx",
           "columns": ["updated_at"],
           "isUnique": false
         },
-        "payload_preferences_created_at_idx": {
-          "name": "payload_preferences_created_at_idx",
+        "nextbase_preferences_created_at_idx": {
+          "name": "nextbase_preferences_created_at_idx",
           "columns": ["created_at"],
           "isUnique": false
         }
@@ -10179,8 +10179,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "payload_preferences_rels": {
-      "name": "payload_preferences_rels",
+    "nextbase_preferences_rels": {
+      "name": "nextbase_preferences_rels",
       "columns": {
         "id": {
           "name": "id",
@@ -10219,40 +10219,40 @@
         }
       },
       "indexes": {
-        "payload_preferences_rels_order_idx": {
-          "name": "payload_preferences_rels_order_idx",
+        "nextbase_preferences_rels_order_idx": {
+          "name": "nextbase_preferences_rels_order_idx",
           "columns": ["order"],
           "isUnique": false
         },
-        "payload_preferences_rels_parent_idx": {
-          "name": "payload_preferences_rels_parent_idx",
+        "nextbase_preferences_rels_parent_idx": {
+          "name": "nextbase_preferences_rels_parent_idx",
           "columns": ["parent_id"],
           "isUnique": false
         },
-        "payload_preferences_rels_path_idx": {
-          "name": "payload_preferences_rels_path_idx",
+        "nextbase_preferences_rels_path_idx": {
+          "name": "nextbase_preferences_rels_path_idx",
           "columns": ["path"],
           "isUnique": false
         },
-        "payload_preferences_rels_users_id_idx": {
-          "name": "payload_preferences_rels_users_id_idx",
+        "nextbase_preferences_rels_users_id_idx": {
+          "name": "nextbase_preferences_rels_users_id_idx",
           "columns": ["users_id"],
           "isUnique": false
         }
       },
       "foreignKeys": {
-        "payload_preferences_rels_parent_fk": {
-          "name": "payload_preferences_rels_parent_fk",
-          "tableFrom": "payload_preferences_rels",
-          "tableTo": "payload_preferences",
+        "nextbase_preferences_rels_parent_fk": {
+          "name": "nextbase_preferences_rels_parent_fk",
+          "tableFrom": "nextbase_preferences_rels",
+          "tableTo": "nextbase_preferences",
           "columnsFrom": ["parent_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_preferences_rels_users_fk": {
-          "name": "payload_preferences_rels_users_fk",
-          "tableFrom": "payload_preferences_rels",
+        "nextbase_preferences_rels_users_fk": {
+          "name": "nextbase_preferences_rels_users_fk",
+          "tableFrom": "nextbase_preferences_rels",
           "tableTo": "users",
           "columnsFrom": ["users_id"],
           "columnsTo": ["id"],
@@ -10264,8 +10264,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "payload_migrations": {
-      "name": "payload_migrations",
+    "nextbase_migrations": {
+      "name": "nextbase_migrations",
       "columns": {
         "id": {
           "name": "id",
@@ -10306,13 +10306,13 @@
         }
       },
       "indexes": {
-        "payload_migrations_updated_at_idx": {
-          "name": "payload_migrations_updated_at_idx",
+        "nextbase_migrations_updated_at_idx": {
+          "name": "nextbase_migrations_updated_at_idx",
           "columns": ["updated_at"],
           "isUnique": false
         },
-        "payload_migrations_created_at_idx": {
-          "name": "payload_migrations_created_at_idx",
+        "nextbase_migrations_created_at_idx": {
+          "name": "nextbase_migrations_created_at_idx",
           "columns": ["created_at"],
           "isUnique": false
         }

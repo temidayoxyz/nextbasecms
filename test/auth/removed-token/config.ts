@@ -1,4 +1,4 @@
-import type { CollectionRefreshHook } from 'payload'
+import type { CollectionRefreshHook } from 'nextbase'
 
 import { fileURLToPath } from 'node:url'
 import path from 'path'

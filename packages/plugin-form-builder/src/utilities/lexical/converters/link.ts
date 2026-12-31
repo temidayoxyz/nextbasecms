@@ -1,5 +1,5 @@
 import escapeHTML from 'escape-html'
-import { sanitizeUrl } from 'payload/shared'
+import { sanitizeUrl } from 'nextbase/shared'
 
 import type { HTMLConverter } from '../types.js'
 

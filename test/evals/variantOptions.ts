@@ -18,7 +18,7 @@ export type ResolvedVariant = {
 /**
  * Reads the three orthogonal eval knobs:
  * - `EVAL_RUNNER` — `llm` (default) | `claude-code` — the harness
- * - `EVAL_SKILL`  — `on` (default) | `off` — whether the Payload skill is provided
+ * - `EVAL_SKILL`  — `on` (default) | `off` — whether the Nextbase skill is provided
  * - `EVAL_MODEL`  — optional model override, interpreted per-runner (see ResolvedVariant)
  */
 export function resolveVariant(): ResolvedVariant {

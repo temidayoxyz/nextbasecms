@@ -1,4 +1,4 @@
-import type { FindArgs, FlattenedField, TypeWithID } from 'payload'
+import type { FindArgs, FlattenedField, TypeWithID } from 'nextbase'
 
 import { asc, desc, max, min } from 'drizzle-orm'
 
@@ -215,7 +215,7 @@ export const findMany = async function find({
   const docs = rawDocs.map((data: TypeWithID) => {
     return transform({
       adapter,
-      config: adapter.payload.config,
+      config: adapter.nextbase.config,
       data,
       fields,
       joinQuery,

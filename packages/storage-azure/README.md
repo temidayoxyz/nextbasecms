@@ -2,12 +2,12 @@
 
 This package provides a simple way to use [Azure Blob Storage](https://azure.microsoft.com/en-us/products/storage/blobs) with Nextbase CMS.
 
-**NOTE:** This package removes the need to use `@payloadcms/plugin-cloud-storage` as was needed in upstream v2.x.
+**NOTE:** This package removes the need to use `@nextbasecms/plugin-cloud-storage` as was needed in upstream v2.x.
 
 ## Installation
 
 ```sh
-pnpm add @payloadcms/storage-azure
+pnpm add @nextbasecms/storage-azure
 ```
 
 ## Usage
@@ -33,7 +33,7 @@ Configure a CORS rule on the Blob service (Storage account → **Resource sharin
 > If you previously configured CORS for the older single-`PUT` upload flow, broaden `Allowed headers` to include the `x-ms-*` headers when upgrading.
 
 ```ts
-import { azureStorage } from '@payloadcms/storage-azure'
+import { azureStorage } from '@nextbasecms/storage-azure'
 import { Media } from './collections/Media'
 import { MediaWithPrefix } from './collections/MediaWithPrefix'
 
@@ -69,4 +69,4 @@ export default buildConfig({
 | `containerName`        | Azure Blob storage container name                                                                                                                                                                                                                                         |             |
 | `clientUploads`        | Upload directly to Azure instead of through Nextbase CMS.                                                                                                                                                                                                                      |             |
 
-> **Breaking change (private by default):** When `allowContainerCreate: true`, the plugin now creates containers with **private** access. Previously it created them with public `blob` access. If you relied on files being served directly from the anonymous Azure blob URL (typically alongside `disablePayloadAccessControl: true`), set `containerAccess: 'blob'` to restore the old behaviour. This only affects **newly created** containers — existing containers keep their current access level, so you must flip their ACL manually if needed.
+> **Breaking change (private by default):** When `allowContainerCreate: true`, the plugin now creates containers with **private** access. Previously it created them with public `blob` access. If you relied on files being served directly from the anonymous Azure blob URL (typically alongside `disableNextbaseAccessControl: true`), set `containerAccess: 'blob'` to restore the old behaviour. This only affects **newly created** containers — existing containers keep their current access level, so you must flip their ACL manually if needed.

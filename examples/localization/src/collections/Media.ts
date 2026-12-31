@@ -1,10 +1,10 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import {
   FixedToolbarFeature,
   InlineToolbarFeature,
   lexicalEditor,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -41,7 +41,7 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
-    // Upload to the public/media directory in Next.js making them publicly accessible even outside of Payload
+    // Upload to the public/media directory in Next.js making them publicly accessible even outside of Nextbase
     staticDir: path.resolve(dirname, '../../public/media'),
   },
 }

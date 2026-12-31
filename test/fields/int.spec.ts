@@ -1,13 +1,13 @@
-import type { MongooseAdapter } from '@payloadcms/db-mongodb'
+import type { MongooseAdapter } from '@nextbasecms/db-mongodb'
 import type { IndexDirection, IndexOptions } from 'mongoose'
-import type { FlattenedField, ValidationError } from 'payload'
+import type { FlattenedField, ValidationError } from 'nextbase'
 
-import { createPayloadRequest, reload } from 'payload'
-import { getDateOnlyComparison } from 'payload/shared'
+import { createNextbaseRequest, reload } from 'nextbase'
+import { getDateOnlyComparison } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
-import type { BlockField, GroupField } from './payload-types.js'
+import type { BlockField, GroupField } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { devUser } from '../credentials.js'
@@ -46,12 +46,12 @@ import {
 let user: any
 
 test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => {
-  test.beforeAll(async ({ payloadInstance: payload, restClientInstance: restClient }) => {
+  test.beforeAll(async ({ nextbaseInstance: nextbase, restClientInstance: restClient }) => {
     await restClient.login({
       slug: 'users',
       credentials: devUser,
     })
-    user = await payload.login({
+    user = await nextbase.login({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -66,23 +66,23 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     let doc
     const text = 'text field'
 
-    test.beforeEach(async ({ payload }) => {
-      doc = await payload.create({
+    test.beforeEach(async ({ nextbase }) => {
+      doc = await nextbase.create({
         collection: 'text-fields',
         data: { text },
         overrideAccess: true,
       })
     })
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdDuplicateIDs) {
-        await payload.delete({ id, collection: duplicateFieldsSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: duplicateFieldsSlug, overrideAccess: true })
       }
       createdDuplicateIDs.length = 0
     })
 
-    test('should use the default for a field disabled during duplication', async ({ payload }) => {
-      const source = await payload.create({
+    test('should use the default for a field disabled during duplication', async ({ nextbase }) => {
+      const source = await nextbase.create({
         collection: duplicateFieldsSlug,
         data: {
           disabledText: 'source-value',
@@ -92,7 +92,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
       createdDuplicateIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: duplicateFieldsSlug,
         overrideAccess: true,
@@ -103,9 +103,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should apply nested defaults when a group is disabled during duplication', async ({
-      payload,
+      nextbase,
     }) => {
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: duplicateFieldsSlug,
         data: {
           disabledGroup: {
@@ -117,7 +117,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
       createdDuplicateIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: duplicateFieldsSlug,
         context: {
@@ -133,9 +133,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should apply nested defaults when an array is disabled during duplication', async ({
-      payload,
+      nextbase,
     }) => {
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: duplicateFieldsSlug,
         data: {
           disabledArray: [
@@ -149,7 +149,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
       createdDuplicateIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: duplicateFieldsSlug,
         overrideAccess: true,
@@ -161,9 +161,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should apply nested defaults when blocks are disabled during duplication', async ({
-      payload,
+      nextbase,
     }) => {
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: duplicateFieldsSlug,
         data: {
           disabledBlocks: [
@@ -178,7 +178,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
       createdDuplicateIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: duplicateFieldsSlug,
         overrideAccess: true,
@@ -190,9 +190,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should apply a nested field default without discarding its array row', async ({
-      payload,
+      nextbase,
     }) => {
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: duplicateFieldsSlug,
         data: {
           childDisabledArray: [
@@ -207,7 +207,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
       createdDuplicateIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: duplicateFieldsSlug,
         overrideAccess: true,
@@ -222,9 +222,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should accept request data for a field disabled during duplication', async ({
-      payload,
+      nextbase,
     }) => {
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: duplicateFieldsSlug,
         data: {
           disabledText: 'source-value',
@@ -234,7 +234,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
       createdDuplicateIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: duplicateFieldsSlug,
         data: {
@@ -248,9 +248,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should skip beforeDuplicate hooks for a field disabled during duplication', async ({
-      payload,
+      nextbase,
     }) => {
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: duplicateFieldsSlug,
         data: {
           disabledHookText: 'source-value',
@@ -260,7 +260,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
       createdDuplicateIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: duplicateFieldsSlug,
         context: {
@@ -274,9 +274,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should use the localized default for a localized field disabled during duplication', async ({
-      payload,
+      nextbase,
     }) => {
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: duplicateFieldsSlug,
         data: {
           disabledLocalizedText: 'localized-source-value',
@@ -287,7 +287,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
       createdDuplicateIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: duplicateFieldsSlug,
         locale: 'en',
@@ -306,8 +306,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.defaultAsync).toStrictEqual(defaultText)
     })
 
-    test('should populate default values in beforeValidate hook', async ({ payload }) => {
-      const { dependentOnFieldWithDefaultValue, fieldWithDefaultValue } = await payload.create({
+    test('should populate default values in beforeValidate hook', async ({ nextbase }) => {
+      const { dependentOnFieldWithDefaultValue, fieldWithDefaultValue } = await nextbase.create({
         collection: 'text-fields',
         data: { text },
         overrideAccess: true,
@@ -316,8 +316,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(fieldWithDefaultValue).toEqual(dependentOnFieldWithDefaultValue)
     })
 
-    test('should populate function default values from req', async ({ payload }) => {
-      const text = await payload.create({
+    test('should populate function default values from req', async ({ nextbase }) => {
+      const text = await nextbase.create({
         req: {
           context: {
             defaultValue: 'from-context',
@@ -331,9 +331,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(text.defaultValueFromReq).toBe('from-context')
     })
 
-    test('should localize an array of strings using hasMany', async ({ payload }) => {
+    test('should localize an array of strings using hasMany', async ({ nextbase }) => {
       const localizedHasMany = ['hello', 'world']
-      const { id } = await payload.create({
+      const { id } = await nextbase.create({
         collection: 'text-fields',
         data: {
           localizedHasMany,
@@ -342,7 +342,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         locale: 'en',
         overrideAccess: true,
       })
-      const localizedDoc = await payload.findByID({
+      const localizedDoc = await nextbase.findByID({
         id,
         collection: 'text-fields',
         locale: 'all',
@@ -353,8 +353,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(localizedDoc.localizedHasMany.en).toEqual(localizedHasMany)
     })
 
-    test('should validate localized required text field with locale all', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should validate localized required text field with locale all', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'required',
@@ -368,7 +368,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const allLocales = await payload.findByID({
+      const allLocales = await nextbase.findByID({
         id: doc.id,
         collection: 'text-fields',
         locale: 'all',
@@ -380,12 +380,12 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       // @ts-expect-error
       expect(allLocales.localizedRequiredText.es).toEqual('Spanish text')
 
-      await payload.delete({ collection: 'text-fields', id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'text-fields', id: doc.id, overrideAccess: true })
     })
 
-    test('should enforce localized text length validation with locale all', async ({ payload }) => {
+    test('should enforce localized text length validation with locale all', async ({ nextbase }) => {
       await expect(
-        payload.create({
+        nextbase.create({
           collection: 'text-fields',
           data: {
             text: 'required',
@@ -402,9 +402,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should skip validation for locales omitted from a locale all write', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'required',
@@ -417,7 +417,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const allLocales = await payload.findByID({
+      const allLocales = await nextbase.findByID({
         id: doc.id,
         collection: 'text-fields',
         locale: 'all',
@@ -427,14 +427,14 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       // @ts-expect-error locale 'all' returns locale-keyed object for localized fields
       expect(allLocales.localizedRequiredText.en).toEqual('English text')
 
-      await payload.delete({ collection: 'text-fields', id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'text-fields', id: doc.id, overrideAccess: true })
     })
 
     test('should enforce maxLength per locale and name the failing locale with locale all', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.create({
+        nextbase.create({
           collection: 'text-fields',
           data: {
             text: 'required',
@@ -451,10 +451,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should treat an empty locale map as missing for a required field with locale all', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.create({
+        nextbase.create({
           collection: 'text-fields',
           data: {
             text: 'required',
@@ -468,9 +468,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should enforce localized length validation on update with locale all', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'required',
@@ -486,7 +486,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       await expect(
         // @ts-expect-error locale 'all' accepts object values for localized fields
-        payload.update({
+        nextbase.update({
           id: doc.id,
           collection: 'text-fields',
           data: {
@@ -500,11 +500,11 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         }),
       ).rejects.toThrow('The following field is invalid: Localized Required Text')
 
-      await payload.delete({ collection: 'text-fields', id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'text-fields', id: doc.id, overrideAccess: true })
     })
 
-    test('should persist updated values on a locale all update', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should persist updated values on a locale all update', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'required',
@@ -516,7 +516,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       // @ts-expect-error locale 'all' accepts object values for localized fields
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: 'text-fields',
         data: {
@@ -526,7 +526,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const refetched: any = await payload.findByID({
+      const refetched: any = await nextbase.findByID({
         id: doc.id,
         collection: 'text-fields',
         locale: 'all',
@@ -536,13 +536,13 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(refetched.localizedRequiredText.en).toStrictEqual('English two')
       expect(refetched.localizedRequiredText.es).toStrictEqual('Spanish two')
 
-      await payload.delete({ collection: 'text-fields', id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'text-fields', id: doc.id, overrideAccess: true })
     })
 
     test('should only update submitted locales on a partial locale all update', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'required',
@@ -554,7 +554,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       // @ts-expect-error locale 'all' accepts object values for localized fields
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: 'text-fields',
         data: {
@@ -564,7 +564,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const refetched: any = await payload.findByID({
+      const refetched: any = await nextbase.findByID({
         id: doc.id,
         collection: 'text-fields',
         locale: 'all',
@@ -574,16 +574,16 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(refetched.localizedRequiredText.en).toStrictEqual('English two')
       expect(refetched.localizedRequiredText.es).toStrictEqual('Spanish one')
 
-      await payload.delete({ collection: 'text-fields', id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'text-fields', id: doc.id, overrideAccess: true })
     })
 
     test('should scope req.locale per locale for a custom validator with locale all', async ({
-      payload,
+      nextbase,
     }) => {
       // Same sentinel in both locales; the validator only rejects it for `es`. If `req.locale` leaked as
       // `'all'` (or `'en'`), neither would reject - so a rejection attributed to `(es)` proves the scoping.
       await expect(
-        payload.create({
+        nextbase.create({
           collection: 'text-fields',
           data: {
             text: 'required',
@@ -599,9 +599,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should pass the locale previousValue to a custom validator on a locale all update', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'required',
@@ -617,7 +617,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       // The validator asserts the en previousValue is 'prev-en' (the locale's own prior value, not the
       // whole `{ en, es }` object). A wrong previousValue returns an error naming the received value.
       // @ts-expect-error locale all
-      const updated: any = await payload.update({
+      const updated: any = await nextbase.update({
         id: doc.id,
         collection: 'text-fields',
         data: {
@@ -630,11 +630,11 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(updated.localizedCustomValidate.en).toStrictEqual('assert-previous')
       expect(updated.localizedCustomValidate.es).toStrictEqual('prev-es')
 
-      await payload.delete({ collection: 'text-fields', id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'text-fields', id: doc.id, overrideAccess: true })
     })
 
-    test('should query hasMany in', async ({ payload }) => {
-      const hit = await payload.create({
+    test('should query hasMany in', async ({ nextbase }) => {
+      const hit = await nextbase.create({
         collection: 'text-fields',
         data: {
           hasMany: ['one', 'five'],
@@ -643,7 +643,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const miss = await payload.create({
+      const miss = await nextbase.create({
         collection: 'text-fields',
         data: {
           hasMany: ['two'],
@@ -652,7 +652,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'text-fields',
         where: {
           hasMany: {
@@ -669,9 +669,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(missResult).toBeFalsy()
     })
 
-    test('should query multiple hasMany fields', async ({ payload }) => {
-      await payload.delete({ collection: 'text-fields', where: {}, overrideAccess: true })
-      const hit = await payload.create({
+    test('should query multiple hasMany fields', async ({ nextbase }) => {
+      await nextbase.delete({ collection: 'text-fields', where: {}, overrideAccess: true })
+      const hit = await nextbase.create({
         collection: 'text-fields',
         data: {
           hasMany: ['1', '2', '3'],
@@ -681,7 +681,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const miss = await payload.create({
+      const miss = await nextbase.create({
         collection: 'text-fields',
         data: {
           hasMany: ['6'],
@@ -691,7 +691,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'text-fields',
         where: {
           hasMany: { equals: '3' },
@@ -709,8 +709,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(missResult).toBeFalsy()
     })
 
-    test('should query hasMany with contains operator - string value', async ({ payload }) => {
-      const hit = await payload.create({
+    test('should query hasMany with contains operator - string value', async ({ nextbase }) => {
+      const hit = await nextbase.create({
         collection: 'text-fields',
         data: {
           hasMany: ['apple pie', 'banana bread', 'cherry tart'],
@@ -719,7 +719,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const miss = await payload.create({
+      const miss = await nextbase.create({
         collection: 'text-fields',
         data: {
           hasMany: ['orange juice', 'grape soda'],
@@ -728,7 +728,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'text-fields',
         where: {
           hasMany: {
@@ -744,12 +744,12 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(hitResult).toBeDefined()
       expect(missResult).toBeFalsy()
 
-      await payload.delete({ collection: 'text-fields', id: hit.id, overrideAccess: true })
-      await payload.delete({ collection: 'text-fields', id: miss.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'text-fields', id: hit.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'text-fields', id: miss.id, overrideAccess: true })
     })
 
-    test('should query hasMany with contains operator - array value', async ({ payload }) => {
-      const hit1 = await payload.create({
+    test('should query hasMany with contains operator - array value', async ({ nextbase }) => {
+      const hit1 = await nextbase.create({
         collection: 'text-fields',
         data: {
           hasMany: ['apple pie', 'banana bread'],
@@ -758,7 +758,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const hit2 = await payload.create({
+      const hit2 = await nextbase.create({
         collection: 'text-fields',
         data: {
           hasMany: ['cherry tart', 'grape soda'],
@@ -767,7 +767,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const miss = await payload.create({
+      const miss = await nextbase.create({
         collection: 'text-fields',
         data: {
           hasMany: ['orange juice', 'lemon water'],
@@ -776,7 +776,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'text-fields',
         where: {
           hasMany: {
@@ -794,12 +794,12 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(hit2Result).toBeDefined()
       expect(missResult).toBeFalsy()
 
-      await payload.delete({ collection: 'text-fields', id: hit1.id, overrideAccess: true })
-      await payload.delete({ collection: 'text-fields', id: hit2.id, overrideAccess: true })
-      await payload.delete({ collection: 'text-fields', id: miss.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'text-fields', id: hit1.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'text-fields', id: hit2.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'text-fields', id: miss.id, overrideAccess: true })
     })
 
-    test('should query hasMany fields with all operator', async ({ payload }) => {
+    test('should query hasMany fields with all operator', async ({ nextbase }) => {
       // Each hasMany field type stores its values as rows in its own table.
       const cases = [
         {
@@ -841,10 +841,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       for (const { all, collection, field, hit, miss } of cases) {
         const [hitDoc, missDoc] = await Promise.all(
-          [hit, miss].map((data) => payload.create({ collection, data, overrideAccess: true })),
+          [hit, miss].map((data) => nextbase.create({ collection, data, overrideAccess: true })),
         )
 
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection,
           overrideAccess: true,
           pagination: false,
@@ -854,22 +854,22 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(docs.map(({ id }) => id)).toContain(hitDoc.id)
         expect(docs.map(({ id }) => id)).not.toContain(missDoc.id)
 
-        await payload.delete({ collection, id: hitDoc.id, overrideAccess: true })
-        await payload.delete({ collection, id: missDoc.id, overrideAccess: true })
+        await nextbase.delete({ collection, id: hitDoc.id, overrideAccess: true })
+        await nextbase.delete({ collection, id: missDoc.id, overrideAccess: true })
       }
     })
 
     test('should query with all operator on a field storing a single value', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'text-fields',
         data: { text: 'single value' },
         overrideAccess: true,
       })
 
       const findIDs = async (all: string[]) => {
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: 'text-fields',
           overrideAccess: true,
           where: { text: { all } },
@@ -883,11 +883,11 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       // MongoDB's `$all` matches no documents when given an empty list.
       expect(await findIDs([])).toHaveLength(0)
 
-      await payload.delete({ collection: 'text-fields', id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'text-fields', id: doc.id, overrideAccess: true })
     })
 
-    test('should query hasMany text inside array rows with all operator', async ({ payload }) => {
-      const acrossRows = await payload.create({
+    test('should query hasMany text inside array rows with all operator', async ({ nextbase }) => {
+      const acrossRows = await nextbase.create({
         collection: 'text-fields',
         data: {
           array: [{ texts: ['all-row-one'] }, { texts: ['all-row-two'] }],
@@ -896,7 +896,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const miss = await payload.create({
+      const miss = await nextbase.create({
         collection: 'text-fields',
         data: {
           array: [{ texts: ['all-row-one'] }],
@@ -905,7 +905,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'text-fields',
         overrideAccess: true,
         where: {
@@ -917,23 +917,23 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(docs.map(({ id }) => id)).toEqual([acrossRows.id])
 
-      await payload.delete({ collection: 'text-fields', id: acrossRows.id, overrideAccess: true })
-      await payload.delete({ collection: 'text-fields', id: miss.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'text-fields', id: acrossRows.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'text-fields', id: miss.id, overrideAccess: true })
     })
 
     // MongoDB rejects a value it cannot cast instead.
     test.options(
       'should match no documents with an all value the field cannot hold',
       { db: 'drizzle' },
-      async ({ payload }) => {
+      async ({ nextbase }) => {
         // `equals` would compare 'not-a-number' as `NULL`, which matches this document.
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'number-fields',
           data: {},
           overrideAccess: true,
         })
 
-        const { totalDocs } = await payload.find({
+        const { totalDocs } = await nextbase.find({
           collection: 'number-fields',
           overrideAccess: true,
           where: {
@@ -944,7 +944,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         })
 
         // A number is not a UUID, which Postgres would reject for a UUID ID column.
-        const numberID = await payload.find({
+        const numberID = await nextbase.find({
           collection: 'number-fields',
           overrideAccess: true,
           where: {
@@ -957,13 +957,13 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(totalDocs).toBe(0)
         expect(numberID.totalDocs).toBe(0)
 
-        await payload.delete({ collection: 'number-fields', id: doc.id, overrideAccess: true })
+        await nextbase.delete({ collection: 'number-fields', id: doc.id, overrideAccess: true })
       },
     )
 
-    test('should reject an all value that is not a list', async ({ payload }) => {
+    test('should reject an all value that is not a list', async ({ nextbase }) => {
       await expect(
-        payload.find({
+        nextbase.find({
           collection: 'text-fields',
           overrideAccess: true,
           where: {
@@ -978,9 +978,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     // MongoDB's `$all` accepts `null`, so only the SQL adapters reject it.
-    test.options('should reject null in an all list', { db: 'drizzle' }, async ({ payload }) => {
+    test.options('should reject null in an all list', { db: 'drizzle' }, async ({ nextbase }) => {
       await expect(
-        payload.find({
+        nextbase.find({
           collection: 'text-fields',
           overrideAccess: true,
           where: {
@@ -992,8 +992,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       ).rejects.toThrow(/hasMany\.all/)
     })
 
-    test('should query like on value', async ({ payload }) => {
-      const miss = await payload.create({
+    test('should query like on value', async ({ nextbase }) => {
+      const miss = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'dog',
@@ -1001,7 +1001,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const hit = await payload.create({
+      const hit = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'cat',
@@ -1009,7 +1009,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'text-fields',
         where: {
           text: {
@@ -1026,8 +1026,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(missResult).toBeFalsy()
     })
 
-    test('should query not_like on value', async ({ payload }) => {
-      const hit = await payload.create({
+    test('should query not_like on value', async ({ nextbase }) => {
+      const hit = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'dog-unique-test',
@@ -1035,7 +1035,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const miss = await payload.create({
+      const miss = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'cat-unique-test',
@@ -1043,7 +1043,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'text-fields',
         // `not_like` matches almost every document this suite leaves behind, so `hit` can be
         // past the first page.
@@ -1063,8 +1063,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(missResult).toBeFalsy()
     })
 
-    test('should query hasMany within an array', async ({ payload }) => {
-      const docFirst = await payload.create({
+    test('should query hasMany within an array', async ({ nextbase }) => {
+      const docFirst = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'required',
@@ -1077,7 +1077,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const docSecond = await payload.create({
+      const docSecond = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'required',
@@ -1090,7 +1090,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const resEqualsFull = await payload.find({
+      const resEqualsFull = await nextbase.find({
         collection: 'text-fields',
         where: {
           'array.texts': {
@@ -1106,7 +1106,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(resEqualsFull.totalDocs).toBe(2)
 
-      const resEqualsFirst = await payload.find({
+      const resEqualsFirst = await nextbase.find({
         collection: 'text-fields',
         where: {
           'array.texts': {
@@ -1122,7 +1122,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(resEqualsFirst.totalDocs).toBe(1)
 
-      const resContainsSecond = await payload.find({
+      const resContainsSecond = await nextbase.find({
         collection: 'text-fields',
         where: {
           'array.texts': {
@@ -1138,7 +1138,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(resContainsSecond.totalDocs).toBe(1)
 
-      const resInSecond = await payload.find({
+      const resInSecond = await nextbase.find({
         collection: 'text-fields',
         where: {
           'array.texts': {
@@ -1155,8 +1155,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(resInSecond.totalDocs).toBe(1)
     })
 
-    test('should query hasMany within blocks', async ({ payload }) => {
-      const docFirst = await payload.create({
+    test('should query hasMany within blocks', async ({ nextbase }) => {
+      const docFirst = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'required',
@@ -1170,7 +1170,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const docSecond = await payload.create({
+      const docSecond = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: 'required',
@@ -1184,7 +1184,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const resEqualsFull = await payload.find({
+      const resEqualsFull = await nextbase.find({
         collection: 'text-fields',
         where: {
           'blocks.texts': {
@@ -1200,7 +1200,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(resEqualsFull.totalDocs).toBe(2)
 
-      const resEqualsFirst = await payload.find({
+      const resEqualsFirst = await nextbase.find({
         collection: 'text-fields',
         where: {
           'blocks.texts': {
@@ -1216,7 +1216,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(resEqualsFirst.totalDocs).toBe(1)
 
-      const resContainsSecond = await payload.find({
+      const resContainsSecond = await nextbase.find({
         collection: 'text-fields',
         where: {
           'blocks.texts': {
@@ -1232,7 +1232,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(resContainsSecond.totalDocs).toBe(1)
 
-      const resInSecond = await payload.find({
+      const resInSecond = await nextbase.find({
         collection: 'text-fields',
         where: {
           'blocks.texts': {
@@ -1249,8 +1249,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(resInSecond.totalDocs).toBe(1)
     })
 
-    test('should delete rows when updating hasMany with empty array', async ({ payload }) => {
-      const { id: createdDocId } = await payload.create({
+    test('should delete rows when updating hasMany with empty array', async ({ nextbase }) => {
+      const { id: createdDocId } = await nextbase.create({
         collection: textFieldsSlug,
         data: {
           text: 'hasMany deletion test',
@@ -1259,7 +1259,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         collection: textFieldsSlug,
         id: createdDocId,
         data: {
@@ -1268,7 +1268,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const resultingDoc = await payload.findByID({
+      const resultingDoc = await nextbase.findByID({
         collection: textFieldsSlug,
         id: createdDocId,
         overrideAccess: true,
@@ -1290,15 +1290,15 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     const otherTextDocText = 'alt text'
     const relationshipText = 'relationship text'
 
-    test.beforeEach(async ({ payload }) => {
-      textDoc = await payload.create({
+    test.beforeEach(async ({ nextbase }) => {
+      textDoc = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: textDocText,
         },
         overrideAccess: true,
       })
-      otherTextDoc = await payload.create({
+      otherTextDoc = await nextbase.create({
         collection: 'text-fields',
         data: {
           text: otherTextDocText,
@@ -1306,7 +1306,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
       const relationship = { relationTo: 'text-fields', value: textDoc.id }
-      parent = await payload.create({
+      parent = await nextbase.create({
         collection: relationshipFieldsSlug,
         data: {
           relationship,
@@ -1315,7 +1315,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      child = await payload.create({
+      child = await nextbase.create({
         collection: relationshipFieldsSlug,
         data: {
           relationToSelf: parent.id,
@@ -1325,7 +1325,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      grandChild = await payload.create({
+      grandChild = await nextbase.create({
         collection: relationshipFieldsSlug,
         data: {
           relationToSelf: child.id,
@@ -1335,7 +1335,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      selfReferencing = await payload.create({
+      selfReferencing = await nextbase.create({
         collection: relationshipFieldsSlug,
         data: {
           relationship,
@@ -1344,7 +1344,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      relationshipInArray = await payload.create({
+      relationshipInArray = await nextbase.create({
         collection: relationshipFieldsSlug,
         data: {
           array: [
@@ -1358,8 +1358,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should query parent self-reference', async ({ payload }) => {
-      const childResult = await payload.find({
+    test('should query parent self-reference', async ({ nextbase }) => {
+      const childResult = await nextbase.find({
         collection: relationshipFieldsSlug,
         where: {
           relationToSelf: { equals: parent.id },
@@ -1367,7 +1367,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const grandChildResult = await payload.find({
+      const grandChildResult = await nextbase.find({
         collection: relationshipFieldsSlug,
         where: {
           relationToSelf: { equals: child.id },
@@ -1375,11 +1375,11 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const anyChildren = await payload.find({
+      const anyChildren = await nextbase.find({
         collection: relationshipFieldsSlug,
         overrideAccess: true,
       })
-      const allChildren = await payload.find({
+      const allChildren = await nextbase.find({
         collection: relationshipFieldsSlug,
         where: {
           'relationToSelf.text': { equals: relationshipText },
@@ -1392,8 +1392,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(allChildren.docs).toHaveLength(2)
     })
 
-    test('should query relationship inside array', async ({ payload }) => {
-      const result = await payload.find({
+    test('should query relationship inside array', async ({ nextbase }) => {
+      const result = await nextbase.find({
         collection: relationshipFieldsSlug,
         where: {
           and: [
@@ -1412,19 +1412,19 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(result.docs[0]).toMatchObject(relationshipInArray)
     })
 
-    test('should query text in row after relationship', async ({ payload }) => {
-      const row = await payload.create({
+    test('should query text in row after relationship', async ({ nextbase }) => {
+      const row = await nextbase.create({
         collection: 'row-fields',
         data: { title: 'some-title', id: 'custom-row-id' },
         overrideAccess: true,
       })
-      const textDoc = await payload.create({
+      const textDoc = await nextbase.create({
         collection: 'text-fields',
         data: { text: 'asd' },
         overrideAccess: true,
       })
 
-      const rel = await payload.create({
+      const rel = await nextbase.create({
         collection: 'relationship-fields',
         data: {
           relationship: { relationTo: 'text-fields', value: textDoc },
@@ -1434,7 +1434,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: 'relationship-fields',
         where: {
           'relationToRow.title': { equals: 'some-title' },
@@ -1450,10 +1450,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
   test.describe('rows', () => {
     test('should show proper validation error message on text field within row field', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection: 'row-fields',
           data: {
             id: 'some-id',
@@ -1469,16 +1469,16 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     const tenMinutesAgo = new Date(Date.now() - 1000 * 60 * 10)
     const tenMinutesLater = new Date(Date.now() + 1000 * 60 * 10)
     let doc
-    test.beforeEach(async ({ payload }) => {
-      doc = await payload.create({
+    test.beforeEach(async ({ nextbase }) => {
+      doc = await nextbase.create({
         collection: 'date-fields',
         data: dateDoc,
         overrideAccess: true,
       })
     })
 
-    test('should query updatedAt', async ({ payload }) => {
-      const { docs } = await payload.find({
+    test('should query updatedAt', async ({ nextbase }) => {
+      const { docs } = await nextbase.find({
         collection: 'date-fields',
         depth: 0,
         where: {
@@ -1492,8 +1492,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(docs.map(({ id }) => id)).toContain(doc.id)
     })
 
-    test('should query createdAt (greater_than_equal with results)', async ({ payload }) => {
-      const result = await payload.find({
+    test('should query createdAt (greater_than_equal with results)', async ({ nextbase }) => {
+      const result = await nextbase.find({
         collection: 'date-fields',
         depth: 0,
         where: {
@@ -1507,8 +1507,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(result.docs[0].id).toEqual(doc.id)
     })
 
-    test('should query createdAt (greater_than_equal with no results)', async ({ payload }) => {
-      const result = await payload.find({
+    test('should query createdAt (greater_than_equal with no results)', async ({ nextbase }) => {
+      const result = await nextbase.find({
         collection: 'date-fields',
         depth: 0,
         where: {
@@ -1522,8 +1522,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(result.totalDocs).toBe(0)
     })
 
-    test('should query createdAt (less_than with results)', async ({ payload }) => {
-      const result = await payload.find({
+    test('should query createdAt (less_than with results)', async ({ nextbase }) => {
+      const result = await nextbase.find({
         collection: 'date-fields',
         depth: 0,
         where: {
@@ -1537,8 +1537,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(result.docs[0].id).toEqual(doc.id)
     })
 
-    test('should query createdAt (less_than with no results)', async ({ payload }) => {
-      const result = await payload.find({
+    test('should query createdAt (less_than with no results)', async ({ nextbase }) => {
+      const result = await nextbase.find({
         collection: 'date-fields',
         depth: 0,
         where: {
@@ -1552,8 +1552,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(result.totalDocs).toBe(0)
     })
 
-    test('should query createdAt (in with results)', async ({ payload }) => {
-      const result = await payload.find({
+    test('should query createdAt (in with results)', async ({ nextbase }) => {
+      const result = await nextbase.find({
         collection: 'date-fields',
         depth: 0,
         where: {
@@ -1567,8 +1567,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(result.docs[0].id).toBe(doc.id)
     })
 
-    test('should query createdAt (in without results)', async ({ payload }) => {
-      const result = await payload.find({
+    test('should query createdAt (in without results)', async ({ nextbase }) => {
+      const result = await nextbase.find({
         collection: 'date-fields',
         depth: 0,
         where: {
@@ -1603,17 +1603,17 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       }
     })
 
-    test('should query a date field inside an array field', async ({ payload }) => {
-      await payload.delete({ collection: 'date-fields', where: {}, overrideAccess: true })
+    test('should query a date field inside an array field', async ({ nextbase }) => {
+      await nextbase.delete({ collection: 'date-fields', where: {}, overrideAccess: true })
       for (const doc of dataSample) {
-        await payload.create({
+        await nextbase.create({
           collection: 'date-fields',
           data: doc,
           overrideAccess: true,
         })
       }
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'date-fields',
         where: { 'array.date': { greater_than: new Date('2025-06-01').toISOString() } },
         overrideAccess: true,
@@ -1637,8 +1637,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
   test.describe('select', () => {
     let doc
-    test.beforeEach(async ({ payload }) => {
-      const { id } = await payload.create({
+    test.beforeEach(async ({ nextbase }) => {
+      const { id } = await nextbase.create({
         collection: 'select-fields',
         data: {
           selectHasManyLocalized: ['one', 'two'],
@@ -1646,7 +1646,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         locale: 'en',
         overrideAccess: true,
       })
-      doc = await payload.findByID({
+      doc = await nextbase.findByID({
         id,
         collection: 'select-fields',
         locale: 'all',
@@ -1659,7 +1659,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should combine the all operator with another condition on the same field', async ({
-      payload,
+      nextbase,
     }) => {
       const values: ('one' | 'three' | 'two')[][] = [
         ['one', 'two', 'three'],
@@ -1668,7 +1668,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       ]
       const [hit, missingThird, missingSecond] = await Promise.all(
         values.map((selectHasMany) =>
-          payload.create({
+          nextbase.create({
             collection: 'select-fields',
             data: { selectHasMany },
             overrideAccess: true,
@@ -1676,7 +1676,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         ),
       )
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'select-fields',
         overrideAccess: true,
         pagination: false,
@@ -1691,12 +1691,12 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(ids).not.toContain(missingSecond.id)
 
       for (const { id } of [hit, missingThird, missingSecond]) {
-        await payload.delete({ collection: 'select-fields', id, overrideAccess: true })
+        await nextbase.delete({ collection: 'select-fields', id, overrideAccess: true })
       }
     })
 
-    test('retains hasMany updates', async ({ payload }) => {
-      const { id } = await payload.create({
+    test('retains hasMany updates', async ({ nextbase }) => {
+      const { id } = await nextbase.create({
         collection: 'select-fields',
         data: {
           selectHasMany: ['one', 'two'],
@@ -1704,7 +1704,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const updatedDoc = await payload.update({
+      const updatedDoc = await nextbase.update({
         id,
         collection: 'select-fields',
         data: {
@@ -1717,8 +1717,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(updatedDoc.selectHasMany).toEqual(['one', 'two'])
     })
 
-    test('should clear select hasMany field', async ({ payload }) => {
-      const { id } = await payload.create({
+    test('should clear select hasMany field', async ({ nextbase }) => {
+      const { id } = await nextbase.create({
         collection: 'select-fields',
         data: {
           selectHasMany: ['one', 'two'],
@@ -1726,7 +1726,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const updatedDoc = await payload.update({
+      const updatedDoc = await nextbase.update({
         id,
         collection: 'select-fields',
         data: {
@@ -1738,8 +1738,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(updatedDoc.selectHasMany).toHaveLength(0)
     })
 
-    test('should query hasMany in', async ({ payload }) => {
-      const hit = await payload.create({
+    test('should query hasMany in', async ({ nextbase }) => {
+      const hit = await nextbase.create({
         collection: 'select-fields',
         data: {
           selectHasMany: ['one', 'four'],
@@ -1747,7 +1747,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const miss = await payload.create({
+      const miss = await nextbase.create({
         collection: 'select-fields',
         data: {
           selectHasMany: ['three'],
@@ -1755,7 +1755,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'select-fields',
         where: {
           selectHasMany: {
@@ -1772,8 +1772,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(missResult).toBeFalsy()
     })
 
-    test('should CRUD within array hasMany', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should CRUD within array hasMany', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'select-fields',
         data: { array: [{ selectHasMany: ['one', 'two'] }] },
         overrideAccess: true,
@@ -1781,7 +1781,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(doc.array[0].selectHasMany).toStrictEqual(['one', 'two'])
 
-      const upd = await payload.update({
+      const upd = await nextbase.update({
         collection: 'select-fields',
         id: doc.id,
         data: {
@@ -1798,8 +1798,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(upd.array[0].selectHasMany).toStrictEqual(['six'])
     })
 
-    test('should CRUD within array + group hasMany', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should CRUD within array + group hasMany', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'select-fields',
         data: { array: [{ group: { selectHasMany: ['one', 'two'] } }] },
         overrideAccess: true,
@@ -1807,7 +1807,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(doc.array[0].group.selectHasMany).toStrictEqual(['one', 'two'])
 
-      const upd = await payload.update({
+      const upd = await nextbase.update({
         collection: 'select-fields',
         id: doc.id,
         data: {
@@ -1824,8 +1824,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(upd.array[0].group.selectHasMany).toStrictEqual(['six'])
     })
 
-    test('should work with versions', async ({ payload }) => {
-      const base = await payload.create({
+    test('should work with versions', async ({ nextbase }) => {
+      const base = await nextbase.create({
         collection: 'select-versions-fields',
         data: { hasMany: ['a', 'b'] },
         overrideAccess: true,
@@ -1833,7 +1833,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(base.hasMany).toStrictEqual(['a', 'b'])
 
-      const array = await payload.create({
+      const array = await nextbase.create({
         collection: 'select-versions-fields',
         data: { array: [{ hasManyArr: ['a', 'b'] }] },
         draft: true,
@@ -1842,7 +1842,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(array.array[0]?.hasManyArr).toStrictEqual(['a', 'b'])
 
-      const block = await payload.create({
+      const block = await nextbase.create({
         collection: 'select-versions-fields',
         data: { blocks: [{ blockType: 'block', hasManyBlocks: ['a', 'b'] }] },
         overrideAccess: true,
@@ -1851,15 +1851,15 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(block.blocks[0]?.hasManyBlocks).toStrictEqual(['a', 'b'])
     })
 
-    test('should work with autosave', async ({ payload }) => {
-      let data = await payload.create({
+    test('should work with autosave', async ({ nextbase }) => {
+      let data = await nextbase.create({
         collection: 'select-versions-fields',
         data: { hasMany: ['a', 'b', 'c'] },
         overrideAccess: true,
       })
       expect(data.hasMany).toStrictEqual(['a', 'b', 'c'])
 
-      data = await payload.update({
+      data = await nextbase.update({
         id: data.id,
         collection: 'select-versions-fields',
         data: { hasMany: ['a'] },
@@ -1868,7 +1868,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
       expect(data.hasMany).toStrictEqual(['a'])
 
-      data = await payload.update({
+      data = await nextbase.update({
         id: data.id,
         collection: 'select-versions-fields',
         data: { hasMany: ['a', 'b', 'c', 'd'] },
@@ -1878,7 +1878,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
       expect(data.hasMany).toStrictEqual(['a', 'b', 'c', 'd'])
 
-      data = await payload.update({
+      data = await nextbase.update({
         id: data.id,
         collection: 'select-versions-fields',
         data: { hasMany: ['a'] },
@@ -1890,10 +1890,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should prevent against saving a value excluded by `filterOptions`', async ({
-      payload,
+      nextbase,
     }) => {
       try {
-        const result = await payload.create({
+        const result = await nextbase.create({
           collection: 'select-fields',
           data: {
             disallowOption1: true,
@@ -1909,7 +1909,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         )
       }
 
-      const result = await payload.create({
+      const result = await nextbase.create({
         collection: 'select-fields',
         data: {
           disallowOption1: true,
@@ -1922,10 +1922,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should prevent against saving a value excluded by an async `filterOptions`', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.create({
+        nextbase.create({
           collection: 'select-fields',
           data: {
             disallowOption2: true,
@@ -1935,7 +1935,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         }),
       ).rejects.toThrow('The following field is invalid: Select with async filtered options')
 
-      const result = await payload.create({
+      const result = await nextbase.create({
         collection: 'select-fields',
         data: {
           disallowOption2: true,
@@ -1948,12 +1948,12 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should throw field error when duplicate values in hasMany select field', async ({
-      payload,
+      nextbase,
     }) => {
       let error: undefined | ValidationError
 
       try {
-        await payload.create({
+        await nextbase.create({
           collection: 'select-fields',
           data: {
             selectHasMany: ['one', 'two', 'one', 'two', 'one'],
@@ -1972,8 +1972,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
   test.describe('number', () => {
     let doc
-    test.beforeEach(async ({ payload }) => {
-      doc = await payload.create({
+    test.beforeEach(async ({ nextbase }) => {
+      doc = await nextbase.create({
         collection: 'number-fields',
         data: numberDoc,
         overrideAccess: true,
@@ -1991,9 +1991,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.defaultNumber).toEqual(defaultNumber)
     })
 
-    test('should not create number below minimum', async ({ payload }) => {
+    test('should not create number below minimum', async ({ nextbase }) => {
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection: 'number-fields',
           data: {
             min: 5,
@@ -2002,9 +2002,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         }),
       ).rejects.toThrow('The following field is invalid: Min')
     })
-    test('should not create number above max', async ({ payload }) => {
+    test('should not create number above max', async ({ nextbase }) => {
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection: 'number-fields',
           data: {
             max: 15,
@@ -2014,9 +2014,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       ).rejects.toThrow('The following field is invalid: Max')
     })
 
-    test('should not create number below 0', async ({ payload }) => {
+    test('should not create number below 0', async ({ nextbase }) => {
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection: 'number-fields',
           data: {
             positiveNumber: -5,
@@ -2026,9 +2026,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       ).rejects.toThrow('The following field is invalid: Positive Number')
     })
 
-    test('should not create number above 0', async ({ payload }) => {
+    test('should not create number above 0', async ({ nextbase }) => {
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection: 'number-fields',
           data: {
             negativeNumber: 5,
@@ -2037,9 +2037,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         }),
       ).rejects.toThrow('The following field is invalid: Negative Number')
     })
-    test('should not create a decimal number below min', async ({ payload }) => {
+    test('should not create a decimal number below min', async ({ nextbase }) => {
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection: 'number-fields',
           data: {
             decimalMin: -0.25,
@@ -2049,9 +2049,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       ).rejects.toThrow('The following field is invalid: Decimal Min')
     })
 
-    test('should not create a decimal number above max', async ({ payload }) => {
+    test('should not create a decimal number above max', async ({ nextbase }) => {
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection: 'number-fields',
           data: {
             decimalMax: 1.5,
@@ -2060,9 +2060,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         }),
       ).rejects.toThrow('The following field is invalid: Decimal Max')
     })
-    test('should localize an array of numbers using hasMany', async ({ payload }) => {
+    test('should localize an array of numbers using hasMany', async ({ nextbase }) => {
       const localizedHasMany = [5, 10]
-      const { id } = await payload.create({
+      const { id } = await nextbase.create({
         collection: 'number-fields',
         data: {
           localizedHasMany,
@@ -2070,7 +2070,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         locale: 'en',
         overrideAccess: true,
       })
-      const localizedDoc = await payload.findByID({
+      const localizedDoc = await nextbase.findByID({
         id,
         collection: 'number-fields',
         locale: 'all',
@@ -2081,8 +2081,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(localizedDoc.localizedHasMany.en).toEqual(localizedHasMany)
     })
 
-    test('should query hasMany in', async ({ payload }) => {
-      const hit = await payload.create({
+    test('should query hasMany in', async ({ nextbase }) => {
+      const hit = await nextbase.create({
         collection: 'number-fields',
         data: {
           hasMany: [5, 10],
@@ -2090,7 +2090,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const miss = await payload.create({
+      const miss = await nextbase.create({
         collection: 'number-fields',
         data: {
           hasMany: [13],
@@ -2098,7 +2098,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'number-fields',
         where: {
           hasMany: {
@@ -2115,8 +2115,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(missResult).toBeFalsy()
     })
 
-    test('should properly query numbers with exists operator', async ({ payload }) => {
-      const docWithNull = await payload.create({
+    test('should properly query numbers with exists operator', async ({ nextbase }) => {
+      const docWithNull = await nextbase.create({
         collection: 'number-fields',
         data: {
           number: null,
@@ -2124,7 +2124,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const numbersExist = await payload.find({
+      const numbersExist = await nextbase.find({
         collection: 'number-fields',
         where: {
           number: {
@@ -2137,7 +2137,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       // Verify that documents with number field are found (at least the seeded ones)
       expect(numbersExist.totalDocs).toBeGreaterThanOrEqual(4)
 
-      const numbersNotExists = await payload.find({
+      const numbersNotExists = await nextbase.find({
         collection: 'number-fields',
         where: {
           number: {
@@ -2152,8 +2152,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(numbersNotExists.docs.find((doc) => doc.id === docWithNull.id)).toBeDefined()
     })
 
-    test('should delete rows when updating hasMany with empty array', async ({ payload }) => {
-      const { id: createdDocId } = await payload.create({
+    test('should delete rows when updating hasMany with empty array', async ({ nextbase }) => {
+      const { id: createdDocId } = await nextbase.create({
         collection: numberFieldsSlug,
         data: {
           localizedHasMany: [1, 2, 3],
@@ -2161,7 +2161,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         collection: numberFieldsSlug,
         id: createdDocId,
         data: {
@@ -2170,7 +2170,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const resultingDoc = await payload.findByID({
+      const resultingDoc = await nextbase.findByID({
         collection: numberFieldsSlug,
         id: createdDocId,
         overrideAccess: true,
@@ -2180,8 +2180,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
   })
 
-  test('should query hasMany within an array', async ({ payload }) => {
-    const docFirst = await payload.create({
+  test('should query hasMany within an array', async ({ nextbase }) => {
+    const docFirst = await nextbase.create({
       collection: 'number-fields',
       data: {
         array: [
@@ -2193,7 +2193,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       overrideAccess: true,
     })
 
-    const docSecond = await payload.create({
+    const docSecond = await nextbase.create({
       collection: 'number-fields',
       data: {
         array: [
@@ -2205,7 +2205,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       overrideAccess: true,
     })
 
-    const resEqualsFull = await payload.find({
+    const resEqualsFull = await nextbase.find({
       collection: 'number-fields',
       where: {
         'array.numbers': {
@@ -2220,7 +2220,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
     expect(resEqualsFull.totalDocs).toBe(2)
 
-    const resEqualsFirst = await payload.find({
+    const resEqualsFirst = await nextbase.find({
       collection: 'number-fields',
       where: {
         'array.numbers': {
@@ -2235,7 +2235,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
     expect(resEqualsFirst.totalDocs).toBe(1)
 
-    const resInSecond = await payload.find({
+    const resInSecond = await nextbase.find({
       collection: 'number-fields',
       where: {
         'array.numbers': {
@@ -2251,8 +2251,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     expect(resInSecond.totalDocs).toBe(1)
   })
 
-  test('should query hasMany within blocks', async ({ payload }) => {
-    const docFirst = await payload.create({
+  test('should query hasMany within blocks', async ({ nextbase }) => {
+    const docFirst = await nextbase.create({
       collection: 'number-fields',
       data: {
         blocks: [
@@ -2265,7 +2265,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       overrideAccess: true,
     })
 
-    const docSecond = await payload.create({
+    const docSecond = await nextbase.create({
       collection: 'number-fields',
       data: {
         blocks: [
@@ -2278,7 +2278,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       overrideAccess: true,
     })
 
-    const resEqualsFull = await payload.find({
+    const resEqualsFull = await nextbase.find({
       collection: 'number-fields',
       where: {
         'blocks.numbers': {
@@ -2293,7 +2293,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
     expect(resEqualsFull.totalDocs).toBe(2)
 
-    const resEqualsFirst = await payload.find({
+    const resEqualsFirst = await nextbase.find({
       collection: 'number-fields',
       where: {
         'blocks.numbers': {
@@ -2308,7 +2308,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
     expect(resEqualsFirst.totalDocs).toBe(1)
 
-    const resInSecond = await payload.find({
+    const resInSecond = await nextbase.find({
       collection: 'number-fields',
       where: {
         'blocks.numbers': {
@@ -2329,8 +2329,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     const definitions: Record<string, IndexDirection> = {}
     const options: Record<string, IndexOptions> = {}
 
-    test.beforeAll(({ payloadInstance: payload }) => {
-      indexes = (payload.db as MongooseAdapter).collections['indexed-fields'].schema.indexes() as [
+    test.beforeAll(({ nextbaseInstance: nextbase }) => {
+      indexes = (nextbase.db as MongooseAdapter).collections['indexed-fields'].schema.indexes() as [
         Record<string, IndexDirection>,
         IndexOptions,
       ]
@@ -2388,8 +2388,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     const definitions: Record<string, IndexDirection> = {}
     const options: Record<string, IndexOptions> = {}
 
-    test.beforeEach(({ payload }) => {
-      indexes = (payload.db as MongooseAdapter).versions['indexed-fields'].schema.indexes() as [
+    test.beforeEach(({ nextbase }) => {
+      indexes = (nextbase.db as MongooseAdapter).versions['indexed-fields'].schema.indexes() as [
         Record<string, IndexDirection>,
         IndexOptions,
       ]
@@ -2412,8 +2412,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     const localized = [5, -2]
     const group = { point: [1, 9] }
 
-    test.beforeEach(async ({ payload }) => {
-      const findDoc = await payload.find({
+    test.beforeEach(async ({ nextbase }) => {
+      const findDoc = await nextbase.find({
         collection: 'point-fields',
         pagination: false,
         overrideAccess: true,
@@ -2421,11 +2421,11 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       ;[doc] = findDoc.docs
     })
 
-    test('should read', async ({ payload }) => {
-      if (payload.db.name === 'sqlite') {
+    test('should read', async ({ nextbase }) => {
+      if (nextbase.db.name === 'sqlite') {
         return
       }
-      const find = await payload.find({
+      const find = await nextbase.find({
         collection: 'point-fields',
         pagination: false,
         overrideAccess: true,
@@ -2438,11 +2438,11 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.group).toMatchObject(pointDoc.group)
     })
 
-    test('should create', async ({ payload }) => {
-      if (payload.db.name === 'sqlite') {
+    test('should create', async ({ nextbase }) => {
+      if (nextbase.db.name === 'sqlite') {
         return
       }
-      doc = await payload.create({
+      doc = await nextbase.create({
         collection: 'point-fields',
         data: {
           group,
@@ -2457,8 +2457,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.group).toMatchObject(group)
     })
 
-    test('should not create duplicate point when unique', async ({ payload }) => {
-      if (payload.db.name === 'sqlite') {
+    test('should not create duplicate point when unique', async ({ nextbase }) => {
+      if (nextbase.db.name === 'sqlite') {
         return
       }
       // Use unique values for this test to avoid collisions with other tests
@@ -2467,7 +2467,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       const uniqueGroup = { point: [55.333, 44.444] }
 
       // first create the point field
-      doc = await payload.create({
+      doc = await nextbase.create({
         collection: 'point-fields',
         data: {
           group: uniqueGroup,
@@ -2479,7 +2479,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       // Now make sure we can't create a duplicate (since 'localized' is a unique field)
       await expect(() =>
-        payload.create({
+        nextbase.create({
           collection: 'point-fields',
           data: {
             group: uniqueGroup,
@@ -2491,7 +2491,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       ).rejects.toThrow(Error)
 
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection: 'number-fields',
           data: {
             min: 5,
@@ -2506,9 +2506,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should throw validation error when "required" field is set to null', async ({
-      payload,
+      nextbase,
     }) => {
-      if (payload.db.name === 'sqlite') {
+      if (nextbase.db.name === 'sqlite') {
         return
       }
       // Use unique values to avoid collisions
@@ -2516,7 +2516,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       const uniquePoint = [66.333, -55.444]
 
       // first create the point field
-      doc = await payload.create({
+      doc = await nextbase.create({
         collection: 'point-fields',
         data: {
           localized: uniqueLocalized,
@@ -2527,7 +2527,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       // try to update the required field to null
       await expect(() =>
-        payload.update({
+        nextbase.update({
           collection: 'point-fields',
           data: {
             point: null,
@@ -2539,9 +2539,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should not throw validation error when non-"required" field is set to null', async ({
-      payload,
+      nextbase,
     }) => {
-      if (payload.db.name === 'sqlite') {
+      if (nextbase.db.name === 'sqlite') {
         return
       }
       // Use unique values to avoid collisions
@@ -2549,7 +2549,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       const uniquePoint = [22.777, -11.888]
 
       // first create the point field
-      doc = await payload.create({
+      doc = await nextbase.create({
         collection: 'point-fields',
         data: {
           localized: uniqueLocalized,
@@ -2561,7 +2561,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.localized).toEqual(uniqueLocalized)
 
       // try to update the non-required field to null
-      const updatedDoc = await payload.update({
+      const updatedDoc = await nextbase.update({
         collection: 'point-fields',
         data: {
           localized: null,
@@ -2573,12 +2573,12 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(updatedDoc.localized).toEqual(undefined)
     })
 
-    test('should not error with camel case name point field', async ({ payload }) => {
-      if (payload.db.name === 'sqlite') {
+    test('should not error with camel case name point field', async ({ nextbase }) => {
+      if (nextbase.db.name === 'sqlite') {
         return
       }
 
-      const res = await payload.create({
+      const res = await nextbase.create({
         collection: 'point-fields',
         data: { point, camelCasePoint: [7, -7] },
         overrideAccess: true,
@@ -2588,8 +2588,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
   })
 
   test.describe('checkbox', () => {
-    test.beforeEach(async ({ payload }) => {
-      await payload.delete({
+    test.beforeEach(async ({ nextbase }) => {
+      await nextbase.delete({
         collection: checkboxFieldsSlug,
         where: {
           id: {
@@ -2600,8 +2600,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should query checkbox fields with exists operator', async ({ payload }) => {
-      const existsTrueDoc = await payload.create({
+    test('should query checkbox fields with exists operator', async ({ nextbase }) => {
+      const existsTrueDoc = await nextbase.create({
         collection: checkboxFieldsSlug,
         data: {
           checkbox: true,
@@ -2610,7 +2610,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const existsFalseDoc = await payload.create({
+      const existsFalseDoc = await nextbase.create({
         collection: checkboxFieldsSlug,
         data: {
           checkbox: true,
@@ -2618,7 +2618,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const existsFalse = await payload.find({
+      const existsFalse = await nextbase.find({
         collection: checkboxFieldsSlug,
         where: {
           checkboxNotRequired: {
@@ -2630,7 +2630,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(existsFalse.totalDocs).toBe(1)
       expect(existsFalse.docs[0]?.id).toEqual(existsFalseDoc.id)
 
-      const existsTrue = await payload.find({
+      const existsTrue = await nextbase.find({
         collection: checkboxFieldsSlug,
         where: {
           checkboxNotRequired: {
@@ -2645,10 +2645,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
   })
 
   test.describe('unique indexes', () => {
-    test.beforeEach(async ({ payload }) => {
+    test.beforeEach(async ({ nextbase }) => {
       // Clean up indexed-fields to avoid unique constraint violations
       // This ensures each test starts with a clean slate
-      await payload.delete({
+      await nextbase.delete({
         collection: 'indexed-fields',
         where: {
           id: {
@@ -2659,19 +2659,19 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should throw validation error saving on unique fields', async ({ payload }) => {
+    test('should throw validation error saving on unique fields', async ({ nextbase }) => {
       const timestamp = Date.now() + Math.random()
       const data = {
         text: 'a-' + timestamp,
         uniqueText: 'a-' + timestamp,
       }
-      await payload.create({
+      await nextbase.create({
         collection: 'indexed-fields',
         data,
         overrideAccess: true,
       })
       expect(async () => {
-        const result = await payload.create({
+        const result = await nextbase.create({
           collection: 'indexed-fields',
           data,
           overrideAccess: true,
@@ -2681,15 +2681,15 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should throw validation error saving on unique relationship fields hasMany: false non polymorphic', async ({
-      payload,
+      nextbase,
     }) => {
-      const textDoc = await payload.create({
+      const textDoc = await nextbase.create({
         collection: 'text-fields',
         data: { text: 'unique-test-hasMany-false-' + Date.now() },
         overrideAccess: true,
       })
 
-      const firstDoc = await payload
+      const firstDoc = await nextbase
         .create({
           collection: 'indexed-fields',
           data: {
@@ -2702,7 +2702,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         })
         // Skip mongodb unique error because it threats localizedUniqueRequriedText.es as undefined
         .then((doc) =>
-          payload.update({
+          nextbase.update({
             locale: 'es',
             collection: 'indexed-fields',
             data: { localizedUniqueRequiredText: 'unique-20-' + Date.now() },
@@ -2712,7 +2712,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         )
 
       await expect(
-        payload.create({
+        nextbase.create({
           collection: 'indexed-fields',
           data: {
             localizedUniqueRequiredText: 'unique-4-' + Date.now(),
@@ -2726,15 +2726,15 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should throw validation error saving on unique relationship fields hasMany: true', async ({
-      payload,
+      nextbase,
     }) => {
-      const textDoc = await payload.create({
+      const textDoc = await nextbase.create({
         collection: 'text-fields',
         data: { text: 'unique-test-hasMany-true-' + Date.now() },
         overrideAccess: true,
       })
 
-      const firstDoc = await payload
+      const firstDoc = await nextbase
         .create({
           collection: 'indexed-fields',
           data: {
@@ -2747,7 +2747,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         })
         // Skip mongodb unique error because it threats localizedUniqueRequriedText.es as undefined
         .then((doc) =>
-          payload.update({
+          nextbase.update({
             locale: 'es',
             collection: 'indexed-fields',
             data: { localizedUniqueRequiredText: 'unique-hasMany40-' + Date.now() },
@@ -2757,7 +2757,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         )
 
       // Should allow the same relationship on a diferrent field!
-      const secondDoc = await payload
+      const secondDoc = await nextbase
         .create({
           collection: 'indexed-fields',
           data: {
@@ -2770,7 +2770,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         })
         // Skip mongodb unique error because it threats localizedUniqueRequriedText.es as undefined
         .then((doc) =>
-          payload.update({
+          nextbase.update({
             locale: 'es',
             collection: 'indexed-fields',
             data: { localizedUniqueRequiredText: 'unique-hasMany30-' + Date.now() },
@@ -2780,7 +2780,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         )
 
       await expect(
-        payload.create({
+        nextbase.create({
           collection: 'indexed-fields',
           data: {
             localizedUniqueRequiredText: 'unique-hasMany4-' + Date.now(),
@@ -2794,15 +2794,15 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should throw validation error saving on unique relationship fields polymorphic not hasMany', async ({
-      payload,
+      nextbase,
     }) => {
-      const textDoc = await payload.create({
+      const textDoc = await nextbase.create({
         collection: 'text-fields',
         data: { text: 'unique-test-poly-' + Date.now() },
         overrideAccess: true,
       })
 
-      const firstDoc = await payload
+      const firstDoc = await nextbase
         .create({
           collection: 'indexed-fields',
           data: {
@@ -2815,7 +2815,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         })
         // Skip mongodb unique error because it threats localizedUniqueRequriedText.es as undefined
         .then((doc) =>
-          payload.update({
+          nextbase.update({
             locale: 'es',
             collection: 'indexed-fields',
             data: { localizedUniqueRequiredText: 'unique-poly20-' + Date.now() },
@@ -2825,7 +2825,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         )
 
       // Should allow the same relationship on a diferrent field!
-      const secondDoc = await payload
+      const secondDoc = await nextbase
         .create({
           collection: 'indexed-fields',
           data: {
@@ -2838,7 +2838,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         })
         // Skip mongodb unique error because it threats localizedUniqueRequriedText.es as undefined
         .then((doc) =>
-          payload.update({
+          nextbase.update({
             locale: 'es',
             collection: 'indexed-fields',
             data: { localizedUniqueRequiredText: 'unique-poly100-' + Date.now() },
@@ -2848,7 +2848,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         )
 
       await expect(
-        payload.create({
+        nextbase.create({
           collection: 'indexed-fields',
           data: {
             localizedUniqueRequiredText: 'unique-poly4-' + Date.now(),
@@ -2862,15 +2862,15 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should throw validation error saving on unique relationship fields polymorphic hasMany: true', async ({
-      payload,
+      nextbase,
     }) => {
-      const textDoc = await payload.create({
+      const textDoc = await nextbase.create({
         collection: 'text-fields',
         data: { text: 'unique-test-poly-hasMany-' + Date.now() },
         overrideAccess: true,
       })
 
-      const firstDoc = await payload
+      const firstDoc = await nextbase
         .create({
           collection: 'indexed-fields',
           data: {
@@ -2884,7 +2884,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           overrideAccess: true,
         })
         .then((doc) =>
-          payload.update({
+          nextbase.update({
             locale: 'es',
             collection: 'indexed-fields',
             data: { localizedUniqueRequiredText: 'unique-polyMany100-' + Date.now() },
@@ -2894,7 +2894,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         )
 
       // Should allow the same relationship on a diferrent field!
-      const secondDoc = await payload
+      const secondDoc = await nextbase
         .create({
           collection: 'indexed-fields',
           data: {
@@ -2909,7 +2909,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         })
         // Skip mongodb unique error because it threats localizedUniqueRequriedText.es as undefined
         .then((doc) =>
-          payload.update({
+          nextbase.update({
             locale: 'es',
             collection: 'indexed-fields',
             data: { localizedUniqueRequiredText: 'unique-polyMany300-' + Date.now() },
@@ -2919,7 +2919,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         )
 
       await expect(
-        payload.create({
+        nextbase.create({
           collection: 'indexed-fields',
           data: {
             localizedUniqueRequiredText: 'unique-polyMany4-' + Date.now(),
@@ -2935,7 +2935,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should not throw validation error saving multiple null values for unique fields', async ({
-      payload,
+      nextbase,
     }) => {
       const timestamp = Date.now()
       const data = {
@@ -2944,13 +2944,13 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         uniqueRequiredText: 'a-' + timestamp,
         // uniqueText omitted on purpose
       }
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'indexed-fields',
         data,
         overrideAccess: true,
       })
       // Update spanish so we do not run into the unique constraint for other locales
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: 'indexed-fields',
         data: {
@@ -2960,7 +2960,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
       data.uniqueRequiredText = 'b-' + timestamp
-      const result = await payload.create({
+      const result = await nextbase.create({
         collection: 'indexed-fields',
         data: { ...data, localizedUniqueRequiredText: 'en2-' + timestamp },
         overrideAccess: true,
@@ -2969,18 +2969,18 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(result.id).toBeDefined()
     })
 
-    test('should duplicate with unique fields', async ({ payload }) => {
+    test('should duplicate with unique fields', async ({ nextbase }) => {
       const timestamp = Date.now()
       const data = {
         text: 'duplicate-' + timestamp,
         uniqueRequiredText: 'uniqueRequired-' + timestamp,
       }
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'indexed-fields',
         data,
         overrideAccess: true,
       })
-      const result = await payload.duplicate({
+      const result = await nextbase.duplicate({
         id: doc.id,
         collection: 'indexed-fields',
         overrideAccess: true,
@@ -2995,16 +2995,16 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     let doc
     const collection = arrayFieldsSlug
 
-    test.beforeEach(async ({ payload }) => {
-      doc = await payload.create({
+    test.beforeEach(async ({ nextbase }) => {
+      doc = await nextbase.create({
         collection,
         data: {},
         overrideAccess: true,
       })
     })
 
-    test('should create with ids and nested ids', async ({ payload }) => {
-      const docWithIDs = (await payload.create({
+    test('should create with ids and nested ids', async ({ nextbase }) => {
+      const docWithIDs = (await nextbase.create({
         collection: groupFieldsSlug,
         data: namedGroupDoc,
         overrideAccess: true,
@@ -3018,9 +3018,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should keep nested array rows under their parent row when an earlier row has none', async ({
-      payload,
+      nextbase,
     }) => {
-      const created = await payload.create({
+      const created = await nextbase.create({
         collection,
         data: {
           items: [{ text: 'first' }, { subArray: [{ text: 'P' }, { text: 'U' }], text: 'second' }],
@@ -3028,7 +3028,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: created.id,
         collection,
         overrideAccess: true,
@@ -3037,15 +3037,15 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(created.items[1].subArray.map(({ text }) => text)).toStrictEqual(['P', 'U'])
       expect(result.items[1].subArray.map(({ text }) => text)).toStrictEqual(['P', 'U'])
 
-      await payload.delete({
+      await nextbase.delete({
         id: created.id,
         collection,
         overrideAccess: true,
       })
     })
 
-    test('should create and update localized subfields with versions', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should create and update localized subfields with versions', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection,
         data: {
           items: [
@@ -3063,7 +3063,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const spanish = await payload.update({
+      const spanish = await nextbase.update({
         id: doc.id,
         collection,
         data: {
@@ -3079,7 +3079,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: doc.id,
         collection,
         locale: 'all',
@@ -3093,9 +3093,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should create and append localized items to nested array with versions', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection,
         data: {
           items: [{ text: 'req' }],
@@ -3113,7 +3113,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const res = await payload.update({
+      const res = await nextbase.update({
         id: doc.id,
         collection,
         data: {
@@ -3151,9 +3151,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(res.nestedArrayLocalized[2].array[0].text).toBe('amigo')
     })
 
-    test('should create with nested array', async ({ payload }) => {
+    test('should create with nested array', async ({ nextbase }) => {
       const subArrayText = 'something expected'
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection,
         data: {
           items: [
@@ -3170,7 +3170,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: doc.id,
         collection,
         overrideAccess: true,
@@ -3188,12 +3188,12 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should update without overwriting other locales with defaultValue', async ({
-      payload,
+      nextbase,
     }) => {
       const localized = [{ text: 'unique' }]
       const enText = 'english'
       const esText = 'spanish'
-      const { id } = await payload.create({
+      const { id } = await nextbase.create({
         collection,
         data: {
           localized,
@@ -3201,7 +3201,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const enDoc = await payload.update({
+      const enDoc = await nextbase.update({
         id,
         collection,
         data: {
@@ -3211,7 +3211,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const esDoc = await payload.update({
+      const esDoc = await nextbase.update({
         id,
         collection,
         data: {
@@ -3221,7 +3221,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const allLocales = (await payload.findByID({
+      const allLocales = (await nextbase.findByID({
         id,
         collection,
         locale: 'all',
@@ -3239,8 +3239,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(allLocales.localized.es[0].text).toStrictEqual(esText)
     })
 
-    test('should query by the same array', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should query by the same array', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection,
         data: {
           items: [
@@ -3258,7 +3258,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       // left join collection_items + left join collection_items_locales
       const {
         docs: [res],
-      } = await payload.find({
+      } = await nextbase.find({
         collection,
         where: {
           and: [
@@ -3286,10 +3286,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should show proper validation error on text field in nested array', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection,
           data: {
             items: [
@@ -3309,10 +3309,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should show proper validation error on text field in row field in nested array', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection,
           data: {
             items: [
@@ -3332,9 +3332,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should not have multiple instances of the id field in an array with a nested custom id field', ({
-      payload,
+      nextbase,
     }) => {
-      const arraysCollection = payload.config.collections.find(
+      const arraysCollection = nextbase.config.collections.find(
         (collection) => collection.slug === arrayFieldsSlug,
       )
 
@@ -3348,10 +3348,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect((idFields[0].admin?.disabled as { filter?: boolean })?.filter).toBe(true)
     })
 
-    test.options('should query exists true', { db: 'mongo' }, async ({ payload }) => {
-      await payload.delete({ collection: 'array-fields', where: {}, overrideAccess: true })
+    test.options('should query exists true', { db: 'mongo' }, async ({ nextbase }) => {
+      await nextbase.delete({ collection: 'array-fields', where: {}, overrideAccess: true })
 
-      const withoutCollapsed = await payload.create({
+      const withoutCollapsed = await nextbase.create({
         collection: 'array-fields',
         data: {
           localized: [
@@ -3367,7 +3367,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         },
         overrideAccess: true,
       })
-      const withCollapsed = await payload.create({
+      const withCollapsed = await nextbase.create({
         collection: 'array-fields',
         data: {
           localized: [
@@ -3385,7 +3385,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'array-fields',
         where: {
           collapsedArray: {
@@ -3399,10 +3399,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(res.docs[0].id).toBe(withCollapsed.id)
     })
 
-    test.options('should query exists false', { db: 'mongo' }, async ({ payload }) => {
-      await payload.delete({ collection: 'array-fields', where: {}, overrideAccess: true })
+    test.options('should query exists false', { db: 'mongo' }, async ({ nextbase }) => {
+      await nextbase.delete({ collection: 'array-fields', where: {}, overrideAccess: true })
 
-      const withoutCollapsed = await payload.create({
+      const withoutCollapsed = await nextbase.create({
         collection: 'array-fields',
         data: {
           localized: [
@@ -3418,7 +3418,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         },
         overrideAccess: true,
       })
-      const withCollapsed = await payload.create({
+      const withCollapsed = await nextbase.create({
         collection: 'array-fields',
         data: {
           localized: [
@@ -3436,7 +3436,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'array-fields',
         where: {
           collapsedArray: {
@@ -3450,7 +3450,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(res.docs[0].id).toBe(withoutCollapsed.id)
     })
 
-    test('should properly handle richText inside array', async ({ payload }) => {
+    test('should properly handle richText inside array', async ({ nextbase }) => {
       const richTextValue = {
         root: {
           type: 'root',
@@ -3463,7 +3463,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         },
       }
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection,
         data: {
           items: [
@@ -3483,7 +3483,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.items[0].richTextField).toEqual(richTextValue)
 
       // Also verify on read
-      const found = await payload.findByID({
+      const found = await nextbase.findByID({
         collection,
         id: doc.id,
         overrideAccess: true,
@@ -3494,8 +3494,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(found.items[0].richTextField).toEqual(richTextValue)
     })
 
-    test('should not crash when array contains a null element', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should not crash when array contains a null element', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection,
         data: {
           // @ts-expect-error testing null in array
@@ -3513,8 +3513,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
   test.describe('group', () => {
     let document
 
-    test.beforeEach(async ({ payload }) => {
-      document = await payload.create({
+    test.beforeEach(async ({ nextbase }) => {
+      document = await nextbase.create({
         collection: groupFieldsSlug,
         data: {},
         overrideAccess: true,
@@ -3535,8 +3535,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should work with unnamed group', async ({ payload }) => {
-      const groupDoc = await payload.create({
+    test('should work with unnamed group', async ({ nextbase }) => {
+      const groupDoc = await nextbase.create({
         collection: groupFieldsSlug,
         data: {
           insideUnnamedGroup: 'Hello world',
@@ -3583,9 +3583,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should query a subfield within a localized group', async ({ payload }) => {
+    test('should query a subfield within a localized group', async ({ nextbase }) => {
       const text = 'find this'
-      const hit = await payload.create({
+      const hit = await nextbase.create({
         collection: groupFieldsSlug,
         data: {
           localizedGroup: {
@@ -3594,7 +3594,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         },
         overrideAccess: true,
       })
-      const miss = await payload.create({
+      const miss = await nextbase.create({
         collection: groupFieldsSlug,
         data: {
           localizedGroup: {
@@ -3603,7 +3603,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         },
         overrideAccess: true,
       })
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: groupFieldsSlug,
         where: {
           'localizedGroup.text': { equals: text },
@@ -3618,9 +3618,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should insert/read camelCase group with nested arrays + localized', async ({
-      payload,
+      nextbase,
     }) => {
-      const res = await payload.create({
+      const res = await nextbase.create({
         collection: 'group-fields',
         data: {
           group: { text: 'required' },
@@ -3644,8 +3644,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(res.camelCaseGroup.array[0].array[0].text).toBe('nested')
     })
 
-    test('should insert/update/read localized group with array inside', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should insert/update/read localized group with array inside', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'group-fields',
         locale: 'en',
         data: {
@@ -3659,7 +3659,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(doc.localizedGroupArr.array[0].text).toBe('text-en')
 
-      const esDoc = await payload.update({
+      const esDoc = await nextbase.update({
         collection: 'group-fields',
         locale: 'es',
         id: doc.id,
@@ -3673,7 +3673,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(esDoc.localizedGroupArr.array[0].text).toBe('text-es')
 
-      const allDoc = await payload.findByID({
+      const allDoc = await nextbase.findByID({
         collection: 'group-fields',
         id: doc.id,
         locale: 'all',
@@ -3685,9 +3685,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should insert/update/read localized group with select hasMany inside', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'group-fields',
         locale: 'en',
         data: {
@@ -3701,7 +3701,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(doc.localizedGroupSelect.select).toStrictEqual(['one', 'two'])
 
-      const esDoc = await payload.update({
+      const esDoc = await nextbase.update({
         collection: 'group-fields',
         locale: 'es',
         id: doc.id,
@@ -3715,7 +3715,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(esDoc.localizedGroupSelect.select).toStrictEqual(['one'])
 
-      const allDoc = await payload.findByID({
+      const allDoc = await nextbase.findByID({
         collection: 'group-fields',
         id: doc.id,
         locale: 'all',
@@ -3727,21 +3727,21 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should insert/update/read localized group with relationship inside', async ({
-      payload,
+      nextbase,
     }) => {
-      const rel_1 = await payload.create({
+      const rel_1 = await nextbase.create({
         collection: 'email-fields',
         data: { email: 'pro123@gmail.com' },
         overrideAccess: true,
       })
 
-      const rel_2 = await payload.create({
+      const rel_2 = await nextbase.create({
         collection: 'email-fields',
         data: { email: 'frank@gmail.com' },
         overrideAccess: true,
       })
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'group-fields',
         depth: 0,
         data: {
@@ -3755,7 +3755,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(doc.localizedGroupRel.email).toBe(rel_1.id)
 
-      const upd = await payload.update({
+      const upd = await nextbase.update({
         collection: 'group-fields',
         depth: 0,
         id: doc.id,
@@ -3770,7 +3770,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(upd.localizedGroupRel.email).toBe(rel_2.id)
 
-      const docAll = await payload.findByID({
+      const docAll = await nextbase.findByID({
         collection: 'group-fields',
         id: doc.id,
         locale: 'all',
@@ -3783,21 +3783,21 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should insert/update/read localized group with hasMany relationship inside', async ({
-      payload,
+      nextbase,
     }) => {
-      const rel_1 = await payload.create({
+      const rel_1 = await nextbase.create({
         collection: 'email-fields',
         data: { email: 'pro123@gmail.com' },
         overrideAccess: true,
       })
 
-      const rel_2 = await payload.create({
+      const rel_2 = await nextbase.create({
         collection: 'email-fields',
         data: { email: 'frank@gmail.com' },
         overrideAccess: true,
       })
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'group-fields',
         depth: 0,
         data: {
@@ -3811,7 +3811,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(doc.localizedGroupManyRel.email).toStrictEqual([rel_1.id])
 
-      const upd = await payload.update({
+      const upd = await nextbase.update({
         collection: 'group-fields',
         depth: 0,
         id: doc.id,
@@ -3826,7 +3826,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(upd.localizedGroupManyRel.email).toStrictEqual([rel_2.id])
 
-      const docAll = await payload.findByID({
+      const docAll = await nextbase.findByID({
         collection: 'group-fields',
         id: doc.id,
         locale: 'all',
@@ -3839,21 +3839,21 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should insert/update/read localized group with poly relationship inside', async ({
-      payload,
+      nextbase,
     }) => {
-      const rel_1 = await payload.create({
+      const rel_1 = await nextbase.create({
         collection: 'email-fields',
         data: { email: 'pro123@gmail.com' },
         overrideAccess: true,
       })
 
-      const rel_2 = await payload.create({
+      const rel_2 = await nextbase.create({
         collection: 'email-fields',
         data: { email: 'frank@gmail.com' },
         overrideAccess: true,
       })
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'group-fields',
         depth: 0,
         data: {
@@ -3873,7 +3873,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         value: rel_1.id,
       })
 
-      const upd = await payload.update({
+      const upd = await nextbase.update({
         collection: 'group-fields',
         depth: 0,
         id: doc.id,
@@ -3894,7 +3894,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         relationTo: 'email-fields',
       })
 
-      const docAll = await payload.findByID({
+      const docAll = await nextbase.findByID({
         collection: 'group-fields',
         id: doc.id,
         locale: 'all',
@@ -3913,21 +3913,21 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should insert/update/read localized group with poly hasMany relationship inside', async ({
-      payload,
+      nextbase,
     }) => {
-      const rel_1 = await payload.create({
+      const rel_1 = await nextbase.create({
         collection: 'email-fields',
         data: { email: 'pro123@gmail.com' },
         overrideAccess: true,
       })
 
-      const rel_2 = await payload.create({
+      const rel_2 = await nextbase.create({
         collection: 'email-fields',
         data: { email: 'frank@gmail.com' },
         overrideAccess: true,
       })
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'group-fields',
         depth: 0,
         data: {
@@ -3951,7 +3951,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         },
       ])
 
-      const upd = await payload.update({
+      const upd = await nextbase.update({
         collection: 'group-fields',
         depth: 0,
         id: doc.id,
@@ -3976,7 +3976,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         },
       ])
 
-      const docAll = await payload.findByID({
+      const docAll = await nextbase.findByID({
         collection: 'group-fields',
         id: doc.id,
         locale: 'all',
@@ -4002,24 +4002,24 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
   test.describe('tabs', () => {
     let document
 
-    test.beforeEach(async ({ payload }) => {
-      document = await payload.create({
+    test.beforeEach(async ({ nextbase }) => {
+      document = await nextbase.create({
         collection: tabsFieldsSlug,
         data: tabsDoc,
         overrideAccess: true,
       })
     })
 
-    test('should hot module reload and still be able to create', async ({ payload }) => {
-      const testDoc1 = await payload.findByID({
+    test('should hot module reload and still be able to create', async ({ nextbase }) => {
+      const testDoc1 = await nextbase.findByID({
         id: document.id,
         collection: tabsFieldsSlug,
         overrideAccess: true,
       })
 
-      await reload(payload.config, payload, true)
+      await reload(nextbase.config, nextbase, true)
 
-      const testDoc2 = await payload.findByID({
+      const testDoc2 = await nextbase.findByID({
         id: document.id,
         collection: tabsFieldsSlug,
         overrideAccess: true,
@@ -4040,8 +4040,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(document.namedTabWithDefaultValue.defaultValue).toStrictEqual(namedTabDefaultValue)
     })
 
-    test('should create with localized text inside a named tab', async ({ payload }) => {
-      document = await payload.findByID({
+    test('should create with localized text inside a named tab', async ({ nextbase }) => {
+      document = await nextbase.findByID({
         id: document.id,
         collection: tabsFieldsSlug,
         locale: 'all',
@@ -4050,8 +4050,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(document.localizedTab.en.text).toStrictEqual(localizedTextValue)
     })
 
-    test('should allow access control on a named tab', async ({ payload }) => {
-      document = await payload.findByID({
+    test('should allow access control on a named tab', async ({ nextbase }) => {
+      document = await nextbase.findByID({
         id: document.id,
         collection: tabsFieldsSlug,
         overrideAccess: false,
@@ -4059,8 +4059,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(document.accessControlTab).toBeUndefined()
     })
 
-    test('should allow hooks on a named tab', async ({ payload }) => {
-      const newDocument = await payload.create({
+    test('should allow hooks on a named tab', async ({ nextbase }) => {
+      const newDocument = await nextbase.create({
         collection: tabsFieldsSlug,
         data: tabsDoc,
         overrideAccess: true,
@@ -4071,8 +4071,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(newDocument.hooksTab.afterRead).toBe(true)
     })
 
-    test('should return empty object for groups when no data present', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should return empty object for groups when no data present', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: groupFieldsSlug,
         data: namedGroupDoc,
         overrideAccess: true,
@@ -4081,8 +4081,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.potentiallyEmptyGroup).toBeDefined()
     })
 
-    test('should insert/read camelCase tab with nested arrays + localized', async ({ payload }) => {
-      const res = await payload.create({
+    test('should insert/read camelCase tab with nested arrays + localized', async ({ nextbase }) => {
+      const res = await nextbase.create({
         collection: 'tabs-fields',
         data: {
           anotherText: 'req',
@@ -4114,10 +4114,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should show proper validation error message on text field within array within tab', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(async () =>
-        payload.update({
+        nextbase.update({
           id: document.id,
           collection: tabsFieldsSlug,
           data: {
@@ -4141,9 +4141,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
   test.describe('blocks', () => {
     test('should use the inline block configuration for matching block types', async ({
-      payload,
+      nextbase,
     }) => {
-      const req = await createPayloadRequest({ payload, user: user.user })
+      const req = await createNextbaseRequest({ nextbase, user: user.user })
       req.context.globalBlockVisited = false
       req.context.inlineBlockVisited = false
       req.context.globalBlockBeforeChange = false
@@ -4151,7 +4151,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       req.context.globalBlockAfterChange = false
       req.context.inlineBlockAfterChange = false
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: blockFieldsSlug,
         data: {
           // @ts-expect-error - Runtime coverage for a fixture absent from generated types.
@@ -4173,7 +4173,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       req.context.globalBlockRead = false
       req.context.inlineBlockRead = false
-      const found = await payload.findByID({
+      const found = await nextbase.findByID({
         id: doc.id,
         collection: blockFieldsSlug,
         overrideAccess: true,
@@ -4187,7 +4187,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           .inlineText,
       ).toBe('example')
 
-      const matches = await payload.find({
+      const matches = await nextbase.find({
         collection: blockFieldsSlug,
         overrideAccess: true,
         where: { 'sharedBlocks.blockType': { equals: 'sharedBlock' } },
@@ -4195,12 +4195,12 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(matches.docs.some((match) => match.id === doc.id)).toBe(true)
     })
 
-    test('should validate block types against the field options on create', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload, user: user.user })
+    test('should validate block types against the field options on create', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase, user: user.user })
       req.context.configBlockVisited = false
 
       await expect(
-        payload.create({
+        nextbase.create({
           collection: blockFieldsSlug,
           data: {
             // @ts-expect-error - Runtime validation covers values outside the generated field type.
@@ -4217,17 +4217,17 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(req.context.configBlockVisited).toBe(false)
     })
 
-    test('should validate block types against the field options on update', async ({ payload }) => {
-      const { docs } = await payload.find({
+    test('should validate block types against the field options on update', async ({ nextbase }) => {
+      const { docs } = await nextbase.find({
         collection: blockFieldsSlug,
         limit: 1,
         overrideAccess: true,
       })
-      const req = await createPayloadRequest({ payload, user: user.user })
+      const req = await createNextbaseRequest({ nextbase, user: user.user })
       req.context.configBlockVisited = false
 
       await expect(
-        payload.update({
+        nextbase.update({
           id: docs[0]!.id,
           collection: blockFieldsSlug,
           data: {
@@ -4257,12 +4257,12 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(response.status).toBe(400)
     })
 
-    test('should validate block types in a conditionally hidden field', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload, user: user.user })
+    test('should validate block types in a conditionally hidden field', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase, user: user.user })
       req.context.configBlockVisited = false
 
       await expect(
-        payload.create({
+        nextbase.create({
           collection: blockFieldsSlug,
           data: {
             conditionalGroup: {
@@ -4287,8 +4287,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(req.context.configBlockVisited).toBe(false)
     })
 
-    test('should retrieve doc with blocks', async ({ payload }) => {
-      const blockFields = await payload.find({
+    test('should retrieve doc with blocks', async ({ nextbase }) => {
+      const blockFields = await nextbase.find({
         collection: 'block-fields',
         overrideAccess: true,
       })
@@ -4311,8 +4311,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     test.options(
       'should query based on richtext data within a block',
       { db: (adapter) => !adapter.startsWith('sqlite') && adapter !== 'd1' },
-      async ({ payload }) => {
-        const blockFieldsSuccess = await payload.find({
+      async ({ nextbase }) => {
+        const blockFieldsSuccess = await nextbase.find({
           collection: 'block-fields',
           where: {
             'blocks.richText.root.children.children.text': {
@@ -4324,7 +4324,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
         expect(blockFieldsSuccess.docs).toHaveLength(1)
 
-        const blockFieldsFail = await payload.find({
+        const blockFieldsFail = await nextbase.find({
           collection: 'block-fields',
           where: {
             'blocks.richText.root.children.children.text': {
@@ -4342,8 +4342,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     test.options(
       'should query based on richtext data within a localized block, specifying locale',
       { db: (adapter) => !adapter.startsWith('sqlite') && adapter !== 'd1' },
-      async ({ payload }) => {
-        const blockFieldsSuccess = await payload.find({
+      async ({ nextbase }) => {
+        const blockFieldsSuccess = await nextbase.find({
           collection: 'block-fields',
           where: {
             'localizedBlocks.en.richText.root.children.children.text': {
@@ -4355,7 +4355,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
         expect(blockFieldsSuccess.docs).toHaveLength(1)
 
-        const blockFieldsFail = await payload.find({
+        const blockFieldsFail = await nextbase.find({
           collection: 'block-fields',
           where: {
             'localizedBlocks.en.richText.root.children.children.text': {
@@ -4373,8 +4373,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     test.options(
       'should query based on richtext data within a localized block, without specifying locale',
       { db: (adapter) => !adapter.startsWith('sqlite') && adapter !== 'd1' },
-      async ({ payload }) => {
-        const blockFieldsSuccess = await payload.find({
+      async ({ nextbase }) => {
+        const blockFieldsSuccess = await nextbase.find({
           collection: 'block-fields',
           where: {
             'localizedBlocks.richText.root.children.children.text': {
@@ -4386,7 +4386,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
         expect(blockFieldsSuccess.docs).toHaveLength(1)
 
-        const blockFieldsFail = await payload.find({
+        const blockFieldsFail = await nextbase.find({
           collection: 'block-fields',
           where: {
             'localizedBlocks.richText.root.children.children.text': {
@@ -4400,8 +4400,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       },
     )
 
-    test('should filter based on nested block fields', async ({ payload }) => {
-      await payload.create({
+    test('should filter based on nested block fields', async ({ nextbase }) => {
+      await nextbase.create({
         collection: 'block-fields',
         data: {
           blocks: [
@@ -4413,7 +4413,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: 'block-fields',
         data: {
           blocks: [
@@ -4425,7 +4425,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: 'block-fields',
         data: {
           blocks: [
@@ -4438,7 +4438,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const blockFields = await payload.find({
+      const blockFields = await nextbase.find({
         collection: 'block-fields',
         overrideAccess: false,
         user,
@@ -4457,15 +4457,15 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(docs).toHaveLength(2)
     })
 
-    test('should query blocks with nested relationship', async ({ payload }) => {
-      const textDoc = await payload.create({
+    test('should query blocks with nested relationship', async ({ nextbase }) => {
+      const textDoc = await nextbase.create({
         collection: textFieldsSlug,
         data: {
           text: 'test',
         },
         overrideAccess: true,
       })
-      const blockDoc = await payload.create({
+      const blockDoc = await nextbase.create({
         collection: blockFieldsSlug,
         data: {
           relationshipBlocks: [
@@ -4477,7 +4477,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         },
         overrideAccess: true,
       })
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: blockFieldsSlug,
         where: {
           'relationshipBlocks.relationship': { equals: textDoc.id },
@@ -4489,10 +4489,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(result.docs[0]).toMatchObject(blockDoc)
     })
 
-    test('should query by blockType', async ({ payload }) => {
+    test('should query by blockType', async ({ nextbase }) => {
       const text = 'blockType query test'
 
-      const hit = await payload.create({
+      const hit = await nextbase.create({
         collection: blockFieldsSlug,
         data: {
           blocks: [
@@ -4504,7 +4504,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         },
         overrideAccess: true,
       })
-      const miss = await payload.create({
+      const miss = await nextbase.create({
         collection: blockFieldsSlug,
         data: {
           blocks: [
@@ -4523,7 +4523,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const { docs: equalsDocs } = await payload.find({
+      const { docs: equalsDocs } = await nextbase.find({
         collection: blockFieldsSlug,
         where: {
           and: [
@@ -4538,7 +4538,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const { docs: inDocs } = await payload.find({
+      const { docs: inDocs } = await nextbase.find({
         collection: blockFieldsSlug,
         where: {
           'blocks.blockType': { in: ['content'] },
@@ -4557,8 +4557,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(inMissResult).toBeUndefined()
     })
 
-    test('should allow localized array of blocks', async ({ payload }) => {
-      const result = await payload.create({
+    test('should allow localized array of blocks', async ({ nextbase }) => {
+      const result = await nextbase.create({
         collection: blockFieldsSlug,
         data: {
           blocksWithLocalizedArray: [
@@ -4579,9 +4579,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('ensure localized field within block reference is saved correctly', async ({
-      payload,
+      nextbase,
     }) => {
-      const blockFields = await payload.find({
+      const blockFields = await nextbase.find({
         collection: 'block-fields',
         locale: 'all',
         overrideAccess: true,
@@ -4599,9 +4599,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('ensure localized property is stripped from localized field within localized block reference', async ({
-      payload,
+      nextbase,
     }) => {
-      const blockFields = await payload.find({
+      const blockFields = await nextbase.find({
         collection: 'block-fields',
         locale: 'all',
         overrideAccess: true,
@@ -4620,8 +4620,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc?.localizedReferencesLocalizedBlock?.en?.[0]?.text).toEqual('localized text')
     })
 
-    test('should not crash when blocks array contains a null element', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should not crash when blocks array contains a null element', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: blockFieldsSlug,
         data: {
           // @ts-expect-error - intentionally injecting null
@@ -4645,10 +4645,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
   test.describe('collapsible', () => {
     test('should show proper validation error message for fields nested in collapsible', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection: collapsibleFieldsSlug,
           data: {
             text: 'required',
@@ -4673,9 +4673,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         id: number | string
       }[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const doc of createdDocs) {
-          await payload.delete({ ...doc, overrideAccess: true })
+          await nextbase.delete({ ...doc, overrideAccess: true })
         }
         createdDocs.length = 0
       })
@@ -4684,8 +4684,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         const operation = draft ? 'draft save' : 'partial update'
         const collection = draft ? selectVersionsFieldsSlug : jsonFieldsSlug
 
-        test(`should preserve omitted JSON tuples after a ${operation}`, async ({ payload }) => {
-          const doc = await payload.create({
+        test(`should preserve omitted JSON tuples after a ${operation}`, async ({ nextbase }) => {
+          const doc = await nextbase.create({
             collection,
             data: {
               customJSON: [
@@ -4698,7 +4698,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           })
           createdDocs.push({ collection, id: doc.id })
 
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection,
             data: draft ? { hasMany: ['a'] } : { json: { foo: 'bar' } },
@@ -4706,7 +4706,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
             overrideAccess: true,
           })
 
-          const stored = await payload.findByID({
+          const stored = await nextbase.findByID({
             id: doc.id,
             collection,
             draft,
@@ -4721,9 +4721,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       }
     })
 
-    test('should save json data', async ({ payload }) => {
+    test('should save json data', async ({ nextbase }) => {
       const json = { foo: 'bar' }
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'json-fields',
         data: {
           json,
@@ -4734,9 +4734,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.json).toStrictEqual({ foo: 'bar' })
     })
 
-    test('should validate json', async ({ payload }) => {
+    test('should validate json', async ({ nextbase }) => {
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection: 'json-fields',
           data: {
             json: '{ bad input: true }',
@@ -4746,9 +4746,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       ).rejects.toThrow('The following field is invalid: Json')
     })
 
-    test('should validate json schema', async ({ payload }) => {
+    test('should validate json schema', async ({ nextbase }) => {
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection: 'json-fields',
           data: {
             json: { foo: 'bad' },
@@ -4758,8 +4758,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       ).rejects.toThrow('The following field is invalid: Json')
     })
 
-    test('should save empty json objects', async ({ payload }) => {
-      const jsonFieldsDoc = await payload.create({
+    test('should save empty json objects', async ({ nextbase }) => {
+      const jsonFieldsDoc = await nextbase.create({
         collection: 'json-fields',
         data: {
           json: {
@@ -4771,7 +4771,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(jsonFieldsDoc.json.state).toEqual({})
 
-      const updatedJsonFieldsDoc = await payload.update({
+      const updatedJsonFieldsDoc = await nextbase.update({
         id: jsonFieldsDoc.id,
         collection: 'json-fields',
         data: {
@@ -4789,10 +4789,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       let fooBar
       let bazBar
 
-      test.beforeEach(async ({ payload }) => {
+      test.beforeEach(async ({ nextbase }) => {
         // Clean up all json-fields documents to have a clean slate
         // This ensures each test has predictable data and query results
-        await payload.delete({
+        await nextbase.delete({
           collection: 'json-fields',
           where: {
             id: {
@@ -4802,7 +4802,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           overrideAccess: true,
         })
 
-        fooBar = await payload.create({
+        fooBar = await nextbase.create({
           collection: 'json-fields',
           data: {
             json: { foo: 'foobar', number: 5 },
@@ -4810,7 +4810,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           overrideAccess: true,
         })
 
-        bazBar = await payload.create({
+        bazBar = await nextbase.create({
           collection: 'json-fields',
           data: {
             json: { baz: 'bar', number: 10 },
@@ -4820,7 +4820,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
         // Create content for array 'in' and 'not_in' queries
         for (let i = 1; i < 6; i++) {
-          await payload.create({
+          await nextbase.create({
             collection: 'json-fields',
             data: {
               json: {
@@ -4833,8 +4833,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         }
       })
 
-      test('should query nested properties - like', async ({ payload }) => {
-        const { docs } = await payload.find({
+      test('should query nested properties - like', async ({ nextbase }) => {
+        const { docs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             'json.foo': { like: 'bar' },
@@ -4848,8 +4848,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(docIDs).not.toContain(bazBar.id)
       })
 
-      test('should query nested properties - not_like', async ({ payload }) => {
-        const { docs } = await payload.find({
+      test('should query nested properties - not_like', async ({ nextbase }) => {
+        const { docs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             'json.baz': { not_like: 'bar' },
@@ -4863,8 +4863,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(docIDs).not.toContain(bazBar.id)
       })
 
-      test('should query nested properties - equals', async ({ payload }) => {
-        const { docs } = await payload.find({
+      test('should query nested properties - equals', async ({ nextbase }) => {
+        const { docs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             'json.foo': { equals: 'foobar' },
@@ -4872,7 +4872,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           overrideAccess: true,
         })
 
-        const notEquals = await payload.find({
+        const notEquals = await nextbase.find({
           collection: 'json-fields',
           where: {
             'json.foo': { equals: 'bar' },
@@ -4892,17 +4892,17 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         { structuredValue: [1, 2], text: '[1,2]' },
       ]) {
         test(`should only match the string ${text} with nested JSON equals`, async ({
-          payload,
+          nextbase,
         }) => {
           for (const value of [text, structuredValue]) {
-            await payload.create({
+            await nextbase.create({
               collection: 'json-fields',
               data: { json: { value } },
               overrideAccess: true,
             })
           }
 
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: 'json-fields',
             where: { 'json.value': { equals: text } },
             overrideAccess: true,
@@ -4912,8 +4912,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         })
       }
 
-      test('should query nested numbers - equals', async ({ payload }) => {
-        const { docs } = await payload.find({
+      test('should query nested numbers - equals', async ({ nextbase }) => {
+        const { docs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             'json.number': { equals: 5 },
@@ -4927,8 +4927,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(docIDs).not.toContain(bazBar.id)
       })
 
-      test('should query nested properties - exists', async ({ payload }) => {
-        const { docs } = await payload.find({
+      test('should query nested properties - exists', async ({ nextbase }) => {
+        const { docs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             'json.foo': { exists: true },
@@ -4942,13 +4942,13 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(docIDs).not.toContain(bazBar.id)
       })
 
-      test('should query - exists', async ({ payload }) => {
-        const nullJSON = await payload.create({
+      test('should query - exists', async ({ nextbase }) => {
+        const nullJSON = await nextbase.create({
           collection: 'json-fields',
           data: {},
           overrideAccess: true,
         })
-        const hasJSON = await payload.create({
+        const hasJSON = await nextbase.create({
           collection: 'json-fields',
           data: {
             json: [],
@@ -4956,14 +4956,14 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           overrideAccess: true,
         })
 
-        const docsExistsFalse = await payload.find({
+        const docsExistsFalse = await nextbase.find({
           collection: 'json-fields',
           where: {
             json: { exists: false },
           },
           overrideAccess: true,
         })
-        const docsExistsTrue = await payload.find({
+        const docsExistsTrue = await nextbase.find({
           collection: 'json-fields',
           where: {
             json: { exists: true },
@@ -4981,8 +4981,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(existFalseIDs).not.toContain(hasJSON.id)
       })
 
-      test('exists should not return null values', async ({ payload }) => {
-        const { id } = await payload.create({
+      test('exists should not return null values', async ({ nextbase }) => {
+        const { id } = await nextbase.create({
           collection: 'select-fields',
           data: {
             select: 'one',
@@ -4990,7 +4990,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           overrideAccess: true,
         })
 
-        const existsResult = await payload.find({
+        const existsResult = await nextbase.find({
           collection: 'select-fields',
           where: {
             id: { equals: id },
@@ -5001,7 +5001,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
         expect(existsResult.docs).toHaveLength(1)
 
-        const existsFalseResult = await payload.find({
+        const existsFalseResult = await nextbase.find({
           collection: 'select-fields',
           where: {
             id: { equals: id },
@@ -5012,7 +5012,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
         expect(existsFalseResult.docs).toHaveLength(0)
 
-        await payload.update({
+        await nextbase.update({
           id,
           collection: 'select-fields',
           data: {
@@ -5021,7 +5021,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           overrideAccess: true,
         })
 
-        const existsTrueResult = await payload.find({
+        const existsTrueResult = await nextbase.find({
           collection: 'select-fields',
           where: {
             id: { equals: id },
@@ -5032,7 +5032,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
         expect(existsTrueResult.docs).toHaveLength(0)
 
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'select-fields',
           where: {
             id: { equals: id },
@@ -5044,8 +5044,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(result.docs).toHaveLength(1)
       })
 
-      test('should query nested numbers - in', async ({ payload }) => {
-        const { docs } = await payload.find({
+      test('should query nested numbers - in', async ({ nextbase }) => {
+        const { docs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             'json.value': { in: [1, 3] },
@@ -5060,8 +5060,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(docIDs).not.toContain(2)
       })
 
-      test('should query nested numbers - not_in', async ({ payload }) => {
-        const { docs } = await payload.find({
+      test('should query nested numbers - not_in', async ({ nextbase }) => {
+        const { docs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             'json.value': { not_in: [1, 3] },
@@ -5076,8 +5076,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(docIDs).toContain(2)
       })
 
-      test('should query nested strings as literals - in', async ({ payload }) => {
-        const { docs } = await payload.find({
+      test('should query nested strings as literals - in', async ({ nextbase }) => {
+        const { docs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             'json.foo': { in: ['foobar'] },
@@ -5091,8 +5091,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(docIDs).not.toContain(bazBar.id)
       })
 
-      test('should query nested strings as literals - not_in', async ({ payload }) => {
-        const otherFoo = await payload.create({
+      test('should query nested strings as literals - not_in', async ({ nextbase }) => {
+        const otherFoo = await nextbase.create({
           collection: 'json-fields',
           data: {
             json: { foo: 'bar', number: 10 },
@@ -5100,7 +5100,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           overrideAccess: true,
         })
 
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             'json.foo': { not_in: ['foobar'] },
@@ -5114,8 +5114,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(docIDs).toContain(otherFoo.id)
       })
 
-      test('should query nested mixed arrays with null literals - in', async ({ payload }) => {
-        const stringValue = await payload.create({
+      test('should query nested mixed arrays with null literals - in', async ({ nextbase }) => {
+        const stringValue = await nextbase.create({
           collection: 'json-fields',
           data: {
             json: { value: 'literal-value' },
@@ -5123,7 +5123,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           overrideAccess: true,
         })
 
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             'json.value': { in: [null, 1, 'literal-value'] },
@@ -5139,24 +5139,24 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(docValues).not.toContain(2)
       })
 
-      test('should query top-level values - in and not_in', async ({ payload }) => {
-        const isTrue = await payload.create({
+      test('should query top-level values - in and not_in', async ({ nextbase }) => {
+        const isTrue = await nextbase.create({
           collection: 'json-fields',
           data: { customJSON: true },
           overrideAccess: true,
         })
-        const isFalse = await payload.create({
+        const isFalse = await nextbase.create({
           collection: 'json-fields',
           data: { customJSON: false },
           overrideAccess: true,
         })
-        const isNumber = await payload.create({
+        const isNumber = await nextbase.create({
           collection: 'json-fields',
           data: { customJSON: 7 },
           overrideAccess: true,
         })
 
-        const inResult = await payload.find({
+        const inResult = await nextbase.find({
           collection: 'json-fields',
           overrideAccess: true,
           where: { customJSON: { in: [true, 7] } },
@@ -5164,7 +5164,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
         expect(inResult.docs.map(({ id }) => id).sort()).toEqual([isTrue.id, isNumber.id].sort())
 
-        const notInResult = await payload.find({
+        const notInResult = await nextbase.find({
           collection: 'json-fields',
           overrideAccess: true,
           where: { customJSON: { not_in: [true, 7] } },
@@ -5177,9 +5177,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       test('should query nested numbers with multiple clauses - equals_and_in', async ({
-        payload,
+        nextbase,
       }) => {
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             and: [
@@ -5203,12 +5203,12 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(docIDs).toContain(4)
       })
 
-      test('should query deeply', async ({ payload }) => {
-        if (payload.db.name === 'sqlite') {
+      test('should query deeply', async ({ nextbase }) => {
+        if (nextbase.db.name === 'sqlite') {
           return
         }
 
-        const json_1 = await payload.create({
+        const json_1 = await nextbase.create({
           collection: 'json-fields',
           data: {
             json: {
@@ -5226,7 +5226,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           overrideAccess: true,
         })
 
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             and: [
@@ -5264,11 +5264,11 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(docs[0].id).toBe(json_1.id)
       })
 
-      test('should query 2-level nested object properties', async ({ payload }) => {
+      test('should query 2-level nested object properties', async ({ nextbase }) => {
         const docId = '42'
         const collectionSlug = 'posts'
 
-        const matchingDoc = await payload.create({
+        const matchingDoc = await nextbase.create({
           collection: 'json-fields',
           data: {
             json: { doc: { value: docId, relationTo: collectionSlug } },
@@ -5277,7 +5277,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         })
 
         // different ID, same relationTo — should NOT match the and query
-        await payload.create({
+        await nextbase.create({
           collection: 'json-fields',
           data: {
             json: { doc: { value: '99', relationTo: collectionSlug } },
@@ -5286,7 +5286,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         })
 
         // same ID, different relationTo — should NOT match the and query
-        await payload.create({
+        await nextbase.create({
           collection: 'json-fields',
           data: {
             json: { doc: { value: docId, relationTo: 'other' } },
@@ -5294,7 +5294,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           overrideAccess: true,
         })
 
-        const { docs: equalsDocs } = await payload.find({
+        const { docs: equalsDocs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             'json.doc.value': { equals: docId },
@@ -5304,7 +5304,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
         expect(equalsDocs.map(({ id }) => id)).toContain(matchingDoc.id)
 
-        const { docs: existsDocs } = await payload.find({
+        const { docs: existsDocs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             'json.doc.value': { exists: true },
@@ -5317,7 +5317,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         // mirrors the pattern from scheduled jobs frontend query:
         // where[and][2][input.doc.value][equals] = id
         // where[and][3][input.doc.relationTo][equals] = collectionSlug
-        const { docs: andDocs } = await payload.find({
+        const { docs: andDocs } = await nextbase.find({
           collection: 'json-fields',
           where: {
             and: [
@@ -5332,9 +5332,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(andDocs[0]?.id).toBe(matchingDoc.id)
       })
 
-      test('should disallow unsafe query paths', async ({ payload }) => {
+      test('should disallow unsafe query paths', async ({ nextbase }) => {
         await expect(
-          payload.find({
+          nextbase.find({
             collection: 'json-fields',
             where: {
               'json.select from': { equals: 5 },
@@ -5344,7 +5344,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         ).rejects.toBeTruthy()
 
         await expect(
-          payload.find({
+          nextbase.find({
             collection: 'json-fields',
             where: {
               'json."unsafe"': { equals: 5 },
@@ -5354,7 +5354,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         ).rejects.toBeTruthy()
 
         await expect(
-          payload.find({
+          nextbase.find({
             collection: 'json-fields',
             where: {
               'json.(unsafe"': { equals: 5 },
@@ -5364,7 +5364,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         ).rejects.toBeTruthy()
 
         await expect(
-          payload.find({
+          nextbase.find({
             collection: 'json-fields',
             where: {
               'json.unsafe="': { equals: 5 },
@@ -5384,19 +5384,19 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         'path\\file',
         'discount=50%',
       ]) {
-        test(`should match the exact nested JSON string ${value}`, async ({ payload }) => {
-          const match = await payload.create({
+        test(`should match the exact nested JSON string ${value}`, async ({ nextbase }) => {
+          const match = await nextbase.create({
             collection: 'json-fields',
             data: { json: { value } },
             overrideAccess: true,
           })
-          await payload.create({
+          await nextbase.create({
             collection: 'json-fields',
             data: { json: { value: `${value} 2` } },
             overrideAccess: true,
           })
 
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: 'json-fields',
             where: { 'json.value': { equals: value } },
             overrideAccess: true,
@@ -5407,7 +5407,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       }
 
       test('should reject disallowed characters in JSON field path segments', async ({
-        payload,
+        nextbase,
       }) => {
         // Path segments in JSON queries must only contain word characters.
         const badPaths = [
@@ -5420,7 +5420,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
         for (const path of badPaths) {
           await expect(
-            payload.find({
+            nextbase.find({
               collection: 'json-fields',
               where: {
                 [path]: { equals: 'test' },
@@ -5431,8 +5431,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         }
       })
 
-      test('should accept valid path segments in JSON field queries', async ({ payload }) => {
-        const result = await payload.find({
+      test('should accept valid path segments in JSON field queries', async ({ nextbase }) => {
+        const result = await nextbase.find({
           collection: 'json-fields',
           where: {
             'json.valid_key': { equals: 'test' },
@@ -5446,8 +5446,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
   })
 
   test.describe('relationships', () => {
-    test('should not crash if querying with empty in operator', async ({ payload }) => {
-      const query = await payload.find({
+    test('should not crash if querying with empty in operator', async ({ nextbase }) => {
+      const query = await nextbase.find({
         collection: 'relationship-fields',
         where: {
           'relationship.value': {
@@ -5463,33 +5463,33 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     test.describe('querying', () => {
       const createdIDs: (number | string)[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of createdIDs) {
-          await payload.delete({ collection: 'relationship-fields', id, overrideAccess: true })
+          await nextbase.delete({ collection: 'relationship-fields', id, overrideAccess: true })
         }
         createdIDs.length = 0
       })
 
-      test('should query non-polymorphic hasMany - equals', async ({ payload }) => {
+      test('should query non-polymorphic hasMany - equals', async ({ nextbase }) => {
         // TODO: Remove this check once we implement exact array equality for SQL adapters
         // Currently only MongoDB supports array equals/not_equals on hasMany relationships
-        if (payload.db.name !== 'mongoose') {
+        if (nextbase.db.name !== 'mongoose') {
           return
         }
 
-        const text1 = await payload.create({
+        const text1 = await nextbase.create({
           collection: 'text-fields',
           data: { text: 'Text 1' },
           overrideAccess: true,
         })
 
-        const text2 = await payload.create({
+        const text2 = await nextbase.create({
           collection: 'text-fields',
           data: { text: 'Text 2' },
           overrideAccess: true,
         })
 
-        const relDoc = await payload.create({
+        const relDoc = await nextbase.create({
           collection: 'relationship-fields',
           data: {
             relationshipHasMany: [text1.id, text2.id],
@@ -5500,7 +5500,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         createdIDs.push(relDoc.id)
 
         // Query with exact array match [text1.id, text2.id]
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'relationship-fields',
           where: {
             relationshipHasMany: {
@@ -5514,7 +5514,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(result.docs[0]?.id).toBe(relDoc.id)
 
         // Verify that querying with subset [text1.id] returns no results (not exact match)
-        const noMatchResult = await payload.find({
+        const noMatchResult = await nextbase.find({
           collection: 'relationship-fields',
           where: {
             relationshipHasMany: {
@@ -5527,27 +5527,27 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(noMatchResult.docs).toHaveLength(0)
       })
 
-      test('should query polymorphic hasMany - equals', async ({ payload }) => {
+      test('should query polymorphic hasMany - equals', async ({ nextbase }) => {
         // TODO: Remove this check once we implement exact array equality for SQL adapters
         // Currently only MongoDB supports array equals/not_equals on hasMany relationships
-        if (payload.db.name !== 'mongoose') {
+        if (nextbase.db.name !== 'mongoose') {
           return
         }
 
-        const text1 = await payload.create({
+        const text1 = await nextbase.create({
           collection: 'text-fields',
           data: { text: 'Text 1' },
           overrideAccess: true,
         })
 
         // @ts-expect-error - items field typing issue
-        const array1 = await payload.create({
+        const array1 = await nextbase.create({
           collection: 'array-fields',
           data: { items: [{ text: 'Array 1' }] },
           overrideAccess: true,
         })
 
-        const relDoc = await payload.create({
+        const relDoc = await nextbase.create({
           collection: 'relationship-fields',
           data: {
             relationHasManyPolymorphic: [
@@ -5561,7 +5561,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         createdIDs.push(relDoc.id)
 
         // Query with exact array match [text-fields:text1, array-fields:array1]
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'relationship-fields',
           where: {
             relationHasManyPolymorphic: {
@@ -5578,7 +5578,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(result.docs[0]?.id).toBe(relDoc.id)
 
         // Verify that querying with subset [text-fields:text1] returns no results (not exact match)
-        const noMatchResult = await payload.find({
+        const noMatchResult = await nextbase.find({
           collection: 'relationship-fields',
           where: {
             relationHasManyPolymorphic: {
@@ -5591,32 +5591,32 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(noMatchResult.docs).toHaveLength(0)
       })
 
-      test('should query non-polymorphic hasMany - not_equals', async ({ payload }) => {
+      test('should query non-polymorphic hasMany - not_equals', async ({ nextbase }) => {
         // TODO: Remove this check once we implement exact array equality for SQL adapters
         // Currently only MongoDB supports array equals/not_equals on hasMany relationships
-        if (payload.db.name !== 'mongoose') {
+        if (nextbase.db.name !== 'mongoose') {
           return
         }
 
-        const text1 = await payload.create({
+        const text1 = await nextbase.create({
           collection: 'text-fields',
           data: { text: 'Text 1' },
           overrideAccess: true,
         })
 
-        const text2 = await payload.create({
+        const text2 = await nextbase.create({
           collection: 'text-fields',
           data: { text: 'Text 2' },
           overrideAccess: true,
         })
 
-        const text3 = await payload.create({
+        const text3 = await nextbase.create({
           collection: 'text-fields',
           data: { text: 'Text 3' },
           overrideAccess: true,
         })
 
-        const relDoc1 = await payload.create({
+        const relDoc1 = await nextbase.create({
           collection: 'relationship-fields',
           data: {
             relationshipHasMany: [text1.id, text2.id],
@@ -5626,7 +5626,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         })
         createdIDs.push(relDoc1.id)
 
-        const relDoc2 = await payload.create({
+        const relDoc2 = await nextbase.create({
           collection: 'relationship-fields',
           data: {
             relationshipHasMany: [text3.id],
@@ -5637,7 +5637,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         createdIDs.push(relDoc2.id)
 
         // Query with not_equals [text1.id, text2.id] should exclude relDoc1 and include relDoc2
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'relationship-fields',
           where: {
             relationshipHasMany: {
@@ -5653,7 +5653,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(docIDs).not.toContain(relDoc1.id)
 
         // Query with not_equals [text3.id] should exclude relDoc2 and include relDoc1
-        const noMatchResult = await payload.find({
+        const noMatchResult = await nextbase.find({
           collection: 'relationship-fields',
           where: {
             relationshipHasMany: {
@@ -5669,33 +5669,33 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(noMatchDocIDs).not.toContain(relDoc2.id)
       })
 
-      test('should query polymorphic hasMany - not_equals', async ({ payload }) => {
+      test('should query polymorphic hasMany - not_equals', async ({ nextbase }) => {
         // TODO: Remove this check once we implement exact array equality for SQL adapters
         // Currently only MongoDB supports array equals/not_equals on hasMany relationships
-        if (payload.db.name !== 'mongoose') {
+        if (nextbase.db.name !== 'mongoose') {
           return
         }
 
-        const text1 = await payload.create({
+        const text1 = await nextbase.create({
           collection: 'text-fields',
           data: { text: 'Text 1' },
           overrideAccess: true,
         })
 
         // @ts-expect-error - items field typing issue
-        const array1 = await payload.create({
+        const array1 = await nextbase.create({
           collection: 'array-fields',
           data: { items: [{ text: 'Array 1' }] },
           overrideAccess: true,
         })
 
-        const text2 = await payload.create({
+        const text2 = await nextbase.create({
           collection: 'text-fields',
           data: { text: 'Text 2' },
           overrideAccess: true,
         })
 
-        const relDoc1 = await payload.create({
+        const relDoc1 = await nextbase.create({
           collection: 'relationship-fields',
           data: {
             relationHasManyPolymorphic: [
@@ -5708,7 +5708,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         })
         createdIDs.push(relDoc1.id)
 
-        const relDoc2 = await payload.create({
+        const relDoc2 = await nextbase.create({
           collection: 'relationship-fields',
           data: {
             relationHasManyPolymorphic: [{ relationTo: 'text-fields', value: text2.id }],
@@ -5719,7 +5719,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         createdIDs.push(relDoc2.id)
 
         // Query with not_equals [text-fields:text1, array-fields:array1] should exclude relDoc1 and include relDoc2
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'relationship-fields',
           where: {
             relationHasManyPolymorphic: {
@@ -5738,7 +5738,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         expect(docIDs).not.toContain(relDoc1.id)
 
         // Query with not_equals [text-fields:text2] should exclude relDoc2 and include relDoc1
-        const noMatchResult = await payload.find({
+        const noMatchResult = await nextbase.find({
           collection: 'relationship-fields',
           where: {
             relationHasManyPolymorphic: {
@@ -5755,15 +5755,15 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       test('should not throw when querying hasMany relationship with equals array', async ({
-        payload,
+        nextbase,
       }) => {
-        const text1 = await payload.create({
+        const text1 = await nextbase.create({
           collection: 'text-fields',
           data: { text: 'Text 1' },
           overrideAccess: true,
         })
 
-        const relDoc = await payload.create({
+        const relDoc = await nextbase.create({
           collection: 'relationship-fields',
           data: {
             relationshipHasMany: [text1.id],
@@ -5774,7 +5774,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         createdIDs.push(relDoc.id)
 
         try {
-          const equalsResult = await payload.find({
+          const equalsResult = await nextbase.find({
             collection: 'relationship-fields',
             where: {
               relationshipHasMany: {
@@ -5786,7 +5786,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
           expect(equalsResult.docs.some((doc) => doc.id === relDoc.id)).toBe(true)
 
-          const notEqualsResult = await payload.find({
+          const notEqualsResult = await nextbase.find({
             collection: 'relationship-fields',
             where: {
               relationshipHasMany: {
@@ -5798,32 +5798,32 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
           expect(notEqualsResult.docs.some((doc) => doc.id === relDoc.id)).toBe(false)
         } finally {
-          await payload.delete({ collection: 'text-fields', id: text1.id, overrideAccess: true })
+          await nextbase.delete({ collection: 'text-fields', id: text1.id, overrideAccess: true })
         }
       })
 
       test('should include docs with null relationship when using not_equals with array on non-hasMany field', async ({
-        payload,
+        nextbase,
       }) => {
         // Only SQL adapters are affected - MongoDB handles NOT IN / NULL differently
-        if (payload.db.name === 'mongoose') {
+        if (nextbase.db.name === 'mongoose') {
           return
         }
 
-        const text1 = await payload.create({
+        const text1 = await nextbase.create({
           collection: 'text-fields',
           data: { text: 'Text 1' },
           overrideAccess: true,
         })
 
-        const text2 = await payload.create({
+        const text2 = await nextbase.create({
           collection: 'text-fields',
           data: { text: 'Text 2' },
           overrideAccess: true,
         })
 
         // relDocWithNull has no relationshipDrawer set (null)
-        const relDocWithNull = await payload.create({
+        const relDocWithNull = await nextbase.create({
           collection: 'relationship-fields',
           data: {
             relationship: { relationTo: 'text-fields', value: text1.id },
@@ -5837,7 +5837,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           // its relationshipDrawer is null, which is "not equal to text2.id".
           // Without OR IS NULL in the SQL, NULL NOT IN (text2.id) evaluates to NULL
           // (not TRUE), so the document is incorrectly excluded.
-          const result = await payload.find({
+          const result = await nextbase.find({
             collection: 'relationship-fields',
             where: {
               relationshipDrawer: {
@@ -5849,16 +5849,16 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
           expect(result.docs.some((doc) => doc.id === relDocWithNull.id)).toBe(true)
         } finally {
-          await payload.delete({ collection: 'text-fields', id: text1.id, overrideAccess: true })
-          await payload.delete({ collection: 'text-fields', id: text2.id, overrideAccess: true })
+          await nextbase.delete({ collection: 'text-fields', id: text1.id, overrideAccess: true })
+          await nextbase.delete({ collection: 'text-fields', id: text2.id, overrideAccess: true })
         }
       })
     })
   })
 
   test.describe('clearable fields - exists', () => {
-    test('exists should not return null values', async ({ payload }) => {
-      const { id } = await payload.create({
+    test('exists should not return null values', async ({ nextbase }) => {
+      const { id } = await nextbase.create({
         collection: 'select-fields',
         data: {
           select: 'one',
@@ -5866,7 +5866,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const existsResult = await payload.find({
+      const existsResult = await nextbase.find({
         collection: 'select-fields',
         where: {
           id: { equals: id },
@@ -5877,7 +5877,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(existsResult.docs).toHaveLength(1)
 
-      const existsFalseResult = await payload.find({
+      const existsFalseResult = await nextbase.find({
         collection: 'select-fields',
         where: {
           id: { equals: id },
@@ -5888,7 +5888,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(existsFalseResult.docs).toHaveLength(0)
 
-      await payload.update({
+      await nextbase.update({
         id,
         collection: 'select-fields',
         data: {
@@ -5897,7 +5897,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const existsTrueResult = await payload.find({
+      const existsTrueResult = await nextbase.find({
         collection: 'select-fields',
         where: {
           id: { equals: id },
@@ -5908,7 +5908,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(existsTrueResult.docs).toHaveLength(0)
 
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: 'select-fields',
         where: {
           id: { equals: id },
@@ -5924,9 +5924,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
   test.describe('Custom ID Nested', () => {
     const createdIDs: number[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdIDs) {
-        await payload.delete({
+        await nextbase.delete({
           collection: customIDNestedSlug,
           id,
           overrideAccess: true,
@@ -5935,11 +5935,11 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       createdIDs.length = 0
     })
 
-    test('should create document with numeric custom ID nested in tabs', async ({ payload }) => {
+    test('should create document with numeric custom ID nested in tabs', async ({ nextbase }) => {
       const customID = 12345
       createdIDs.push(customID)
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: customIDNestedSlug,
         data: {
           id: customID,
@@ -5953,11 +5953,11 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.title).toBe('Test Document')
     })
 
-    test('should retrieve document by numeric custom ID', async ({ payload }) => {
+    test('should retrieve document by numeric custom ID', async ({ nextbase }) => {
       const customID = 67890
       createdIDs.push(customID)
 
-      await payload.create({
+      await nextbase.create({
         collection: customIDNestedSlug,
         data: {
           id: customID,
@@ -5966,7 +5966,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const retrieved = await payload.findByID({
+      const retrieved = await nextbase.findByID({
         collection: customIDNestedSlug,
         id: customID,
         overrideAccess: true,
@@ -5976,11 +5976,11 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(retrieved.title).toBe('Another Test')
     })
 
-    test('should update document with numeric custom ID', async ({ payload }) => {
+    test('should update document with numeric custom ID', async ({ nextbase }) => {
       const customID = 99999
       createdIDs.push(customID)
 
-      await payload.create({
+      await nextbase.create({
         collection: customIDNestedSlug,
         data: {
           id: customID,
@@ -5989,7 +5989,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const updated = await payload.update({
+      const updated = await nextbase.update({
         collection: customIDNestedSlug,
         id: customID,
         data: {
@@ -6005,7 +6005,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
   test.describe('date fields with timezones', () => {
     test('should filter configured calendar-day boundaries across databases', async ({
-      payload,
+      nextbase,
     }) => {
       const documents = await Promise.all(
         [
@@ -6015,7 +6015,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           '2026-03-29T23:00:00.000Z',
           null,
         ].map((defaultWithTimezone) =>
-          payload.create({
+          nextbase.create({
             collection: dateFieldsSlug,
             data: { ...dateDoc, defaultWithTimezone },
             overrideAccess: true,
@@ -6038,7 +6038,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
             | 'not_equals'
           value: string
         }) => {
-          const result = await payload.find({
+          const result = await nextbase.find({
             collection: dateFieldsSlug,
             overrideAccess: true,
             where: { defaultWithTimezone: { [operator]: value } },
@@ -6087,15 +6087,15 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       } finally {
         await Promise.all(
           documents.map(({ id }) =>
-            payload.delete({ collection: dateFieldsSlug, id, overrideAccess: true }),
+            nextbase.delete({ collection: dateFieldsSlug, id, overrideAccess: true }),
           ),
         )
       }
     })
 
-    test('should use the sole supported timezone for calendar-day boundaries', ({ payload }) => {
+    test('should use the sole supported timezone for calendar-day boundaries', ({ nextbase }) => {
       const comparison = getDateOnlyComparison({
-        config: payload.config,
+        config: nextbase.config,
         field: {
           name: 'singletonTimezone',
           type: 'date',
@@ -6114,7 +6114,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       ])
 
       const earlyDateComparison = getDateOnlyComparison({
-        config: payload.config,
+        config: nextbase.config,
         field: { name: 'earlyDate', type: 'date' } as FlattenedField,
         operator: 'equals',
         value: '0001-01-01',
@@ -6126,8 +6126,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       ])
     })
 
-    test('should create document with UTC offset timezone', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should create document with UTC offset timezone', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: dateFieldsSlug,
         data: {
           ...dateDoc,
@@ -6142,8 +6142,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.dateWithOffsetTimezone_tz).toEqual('+05:30')
     })
 
-    test('should update timezone from IANA to offset', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should update timezone from IANA to offset', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: dateFieldsSlug,
         data: {
           ...dateDoc,
@@ -6156,7 +6156,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
 
       expect(doc.dateWithMixedTimezones_tz).toEqual('America/New_York')
 
-      const updated = await payload.update({
+      const updated = await nextbase.update({
         id: doc.id,
         collection: dateFieldsSlug,
         data: {
@@ -6168,8 +6168,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(updated.dateWithMixedTimezones_tz).toEqual('+05:30')
     })
 
-    test('should query documents by timezone field', async ({ payload }) => {
-      await payload.create({
+    test('should query documents by timezone field', async ({ nextbase }) => {
+      await nextbase.create({
         collection: dateFieldsSlug,
         data: {
           ...dateDoc,
@@ -6180,7 +6180,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: dateFieldsSlug,
         data: {
           ...dateDoc,
@@ -6191,7 +6191,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
         overrideAccess: true,
       })
 
-      const indiaTimezoneResults = await payload.find({
+      const indiaTimezoneResults = await nextbase.find({
         collection: dateFieldsSlug,
         where: {
           dateWithOffsetTimezone_tz: {
@@ -6207,8 +6207,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       ).toBe(true)
     })
 
-    test('should store mixed IANA and offset timezones correctly', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should store mixed IANA and offset timezones correctly', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: dateFieldsSlug,
         data: {
           ...dateDoc,
@@ -6222,7 +6222,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.dateWithMixedTimezones_tz).toEqual('America/New_York')
 
       // Create another doc with offset timezone
-      const doc2 = await payload.create({
+      const doc2 = await nextbase.create({
         collection: dateFieldsSlug,
         data: {
           ...dateDoc,
@@ -6236,9 +6236,9 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc2.dateWithMixedTimezones_tz).toEqual('+05:30')
     })
 
-    test('should handle different offset formats consistently', async ({ payload }) => {
+    test('should handle different offset formats consistently', async ({ nextbase }) => {
       // Test HH:mm format
-      const doc1 = await payload.create({
+      const doc1 = await nextbase.create({
         collection: dateFieldsSlug,
         data: {
           ...dateDoc,
@@ -6252,7 +6252,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc1.dateWithOffsetTimezone_tz).toEqual('+05:30')
 
       // Test negative offset
-      const doc2 = await payload.create({
+      const doc2 = await nextbase.create({
         collection: dateFieldsSlug,
         data: {
           ...dateDoc,
@@ -6266,7 +6266,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc2.dateWithOffsetTimezone_tz).toEqual('-08:00')
 
       // Test zero offset
-      const doc3 = await payload.create({
+      const doc3 = await nextbase.create({
         collection: dateFieldsSlug,
         data: {
           ...dateDoc,
@@ -6285,8 +6285,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       // This is standard GraphQL behavior. UTC offsets are transformed to GraphQL-safe names:
       // +05:30 → _TZOFFSET_PLUS_05_30, -08:00 → _TZOFFSET_MINUS_08_00, America/New_York → America_New_York
 
-      test('should read UTC offset timezone via GraphQL query', async ({ payload, restClient }) => {
-        const doc = await payload.create({
+      test('should read UTC offset timezone via GraphQL query', async ({ nextbase, restClient }) => {
+        const doc = await nextbase.create({
           collection: dateFieldsSlug,
           data: {
             ...dateDoc,
@@ -6319,10 +6319,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       test('should read negative UTC offset timezone via GraphQL query', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: dateFieldsSlug,
           data: {
             ...dateDoc,
@@ -6349,10 +6349,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       test('should read mixed IANA and offset timezones via GraphQL query', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: dateFieldsSlug,
           data: {
             ...dateDoc,
@@ -6452,10 +6452,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       test('should update timezone from one offset to another via GraphQL mutation', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: dateFieldsSlug,
           data: {
             ...dateDoc,
@@ -6491,10 +6491,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       test('should update mixed timezone field from IANA to offset via GraphQL mutation', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: dateFieldsSlug,
           data: {
             ...dateDoc,
@@ -6529,10 +6529,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       test('should update mixed timezone field from offset to IANA via GraphQL mutation', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: dateFieldsSlug,
           data: {
             ...dateDoc,
@@ -6566,11 +6566,11 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
 
       test('should query documents by offset timezone field via GraphQL', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         // Create documents with different timezones
-        await payload.create({
+        await nextbase.create({
           collection: dateFieldsSlug,
           data: {
             ...dateDoc,
@@ -6581,7 +6581,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: dateFieldsSlug,
           data: {
             ...dateDoc,
@@ -6649,10 +6649,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       })
     })
 
-    test('should apply timezone override function to customize the field', async ({ payload }) => {
+    test('should apply timezone override function to customize the field', async ({ nextbase }) => {
       // The dateWithTimezoneWithDisabledColumns field has an override that sets disabled.column: true
       // We can verify this by checking the collection config has the modified field
-      const dateCollection = payload.collections[dateFieldsSlug]
+      const dateCollection = nextbase.collections[dateFieldsSlug]
       const fields = dateCollection.config.flattenedFields
 
       const timezoneField = fields.find((f) => f.name === 'dateWithTimezoneWithDisabledColumns_tz')
@@ -6664,7 +6664,7 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       )
 
       // Also verify it still works for creating/storing data
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: dateFieldsSlug,
         data: {
           ...dateDoc,
@@ -6678,8 +6678,8 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.dateWithTimezoneWithDisabledColumns_tz).toEqual('America/New_York')
     })
 
-    test('should generate timezone field label from parent date field label', ({ payload }) => {
-      const dateCollection = payload.collections[dateFieldsSlug]
+    test('should generate timezone field label from parent date field label', ({ nextbase }) => {
+      const dateCollection = nextbase.collections[dateFieldsSlug]
       const fields = dateCollection.config.flattenedFields
 
       // Field with no explicit label - should use toWords(name) for timezone label
@@ -6694,11 +6694,11 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
     })
 
     test('should not silently default timezone to UTC when no defaultTimezone is configured', async ({
-      payload,
+      nextbase,
     }) => {
       const { dateWithTimezoneNoDefault_tz: _, ...dataWithoutNoDefaultTz } = dateDoc
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: dateFieldsSlug,
         data: {
           ...dataWithoutNoDefaultTz,
@@ -6711,10 +6711,10 @@ test.suite('Fields', { config: './config.ts', resetBetweenTests: false }, () => 
       expect(doc.dateWithTimezoneNoDefault_tz).toBeFalsy()
     })
 
-    test('should use configured defaultTimezone when set', async ({ payload }) => {
+    test('should use configured defaultTimezone when set', async ({ nextbase }) => {
       const { dateWithMixedTimezones_tz: _, ...dataWithoutMixedTz } = dateDoc
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: dateFieldsSlug,
         data: {
           ...dataWithoutMixedTz,

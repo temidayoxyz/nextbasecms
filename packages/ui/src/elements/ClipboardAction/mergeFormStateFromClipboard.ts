@@ -1,6 +1,6 @@
-import type { FieldState, FormState, Row } from 'payload'
+import type { FieldState, FormState, Row } from 'nextbase'
 
-import { generateObjectIdHex, isValidObjectIdHex } from 'payload/shared'
+import { generateObjectIdHex, isValidObjectIdHex } from 'nextbase/shared'
 
 import type { ClipboardPasteData } from './types.js'
 

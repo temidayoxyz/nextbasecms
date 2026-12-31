@@ -4,13 +4,13 @@ import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-import type { AuthStrategyFunction } from 'payload'
+import type { AuthStrategyFunction } from 'nextbase'
 
 import { buildConfigWithDefaults } from '../../buildConfigWithDefaults.js'
 import { strategyName, usersSlug } from './shared.js'
 
-const customAuthenticationStrategy: AuthStrategyFunction = async ({ headers, payload }) => {
-  const usersQuery = await payload.find({
+const customAuthenticationStrategy: AuthStrategyFunction = async ({ headers, nextbase }) => {
+  const usersQuery = await nextbase.find({
     collection: usersSlug,
     where: {
       code: {
@@ -96,7 +96,7 @@ export default buildConfigWithDefaults({
       },
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
 })

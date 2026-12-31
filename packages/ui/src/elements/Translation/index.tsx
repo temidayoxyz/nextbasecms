@@ -1,4 +1,4 @@
-import type { ClientTranslationKeys, TFunction } from '@payloadcms/translations'
+import type { ClientTranslationKeys, TFunction } from '@nextbasecms/translations'
 
 import * as React from 'react'
 

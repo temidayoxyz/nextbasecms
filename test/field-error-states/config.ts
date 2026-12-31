@@ -34,7 +34,7 @@ export default buildConfigWithDefaults({
     ],
     globals: [GlobalValidateDraftsOn],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
   seed,

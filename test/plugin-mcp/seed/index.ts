@@ -1,9 +1,9 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { devUser } from '../../credentials.js'
 
-export const seed = async (payload: Payload) => {
-  const { totalDocs } = await payload.count({
+export const seed = async (nextbase: Nextbase) => {
+  const { totalDocs } = await nextbase.count({
     collection: 'users',
     where: {
       email: {
@@ -14,7 +14,7 @@ export const seed = async (payload: Payload) => {
   })
 
   if (!totalDocs) {
-    await payload.create({
+    await nextbase.create({
       collection: 'users',
       data: devUser,
       overrideAccess: true,

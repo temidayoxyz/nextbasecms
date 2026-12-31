@@ -1,5 +1,5 @@
-import { BlockCollapsible } from '@payloadcms/richtext-lexical/client'
-import { Collapsible } from '@payloadcms/ui'
+import { BlockCollapsible } from '@nextbasecms/richtext-lexical/client'
+import { Collapsible } from '@nextbasecms/ui'
 import React from 'react'
 
 export const NoDragHandleBlock = () => (

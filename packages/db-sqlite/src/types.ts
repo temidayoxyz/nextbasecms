@@ -4,8 +4,8 @@ import type {
   DrizzleAdapter,
   extendDrizzleTable,
   Operators,
-} from '@payloadcms/drizzle'
-import type { BaseSQLiteAdapter, BaseSQLiteArgs } from '@payloadcms/drizzle/sqlite'
+} from '@nextbasecms/drizzle'
+import type { BaseSQLiteAdapter, BaseSQLiteArgs } from '@nextbasecms/drizzle/sqlite'
 import type { DrizzleConfig, Relation, Relations, SQL } from 'drizzle-orm'
 import type { LibSQLDatabase } from 'drizzle-orm/libsql'
 import type {
@@ -16,7 +16,7 @@ import type {
   SQLiteTransactionConfig,
 } from 'drizzle-orm/sqlite-core'
 import type { SQLiteRaw } from 'drizzle-orm/sqlite-core/query-builders/raw'
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
 type SQLiteSchema = {
   relations: Record<string, GenericRelation>
@@ -33,7 +33,7 @@ export type SQLiteSchemaHook = (args: SQLiteSchemaHookArgs) => Promise<SQLiteSch
 export type Args = {
   /**
    * Transform the schema after it's built.
-   * You can use it to customize the schema with features that aren't supported by Payload.
+   * You can use it to customize the schema with features that aren't supported by Nextbase.
    * Examples may include: composite indices, generated columns, vectors
    */
   afterSchemaInit?: SQLiteSchemaHook[]
@@ -41,7 +41,7 @@ export type Args = {
    * Enable this flag if you want to thread your own ID to create operation data, for example:
    * ```ts
    * // doc created with id 1
-   * const doc = await payload.create({ collection: 'posts', data: {id: 1, title: "my title"}})
+   * const doc = await nextbase.create({ collection: 'posts', data: {id: 1, title: "my title"}})
    * ```
    */
   allowIDOnCreate?: boolean
@@ -52,7 +52,7 @@ export type Args = {
   autoIncrement?: boolean
   /**
    * Transform the schema before it's built.
-   * You can use it to preserve an existing database schema and if there are any collissions Payload will override them.
+   * You can use it to preserve an existing database schema and if there are any collissions Nextbase will override them.
    * To generate Drizzle schema from the database, see [Drizzle Kit introspection](https://orm.drizzle.team/kit-docs/commands#introspect--pull)
    */
   beforeSchemaInit?: SQLiteSchemaHook[]
@@ -170,65 +170,65 @@ export type MigrateUpArgs = {
    * The SQLite Drizzle instance that you can use to execute SQL directly within the current transaction.
    * @example
    * ```ts
-   * import { type MigrateUpArgs, sql } from '@payloadcms/db-sqlite'
+   * import { type MigrateUpArgs, sql } from '@nextbasecms/db-sqlite'
    *
-   * export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+   * export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
    *   const { rows: posts } = await db.run(sql`SELECT * FROM posts`)
    * }
    * ```
    */
   db: Drizzle
   /**
-   * The Payload instance that you can use to execute Local API methods
+   * The Nextbase instance that you can use to execute Local API methods
    * To use the current transaction you must pass `req` to arguments
    * @example
    * ```ts
-   * import { type MigrateUpArgs } from '@payloadcms/db-sqlite'
+   * import { type MigrateUpArgs } from '@nextbasecms/db-sqlite'
    *
-   * export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
-   *   const posts = await payload.find({ collection: 'posts', req })
+   * export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
+   *   const posts = await nextbase.find({ collection: 'posts', req })
    * }
    * ```
    */
-  payload: Payload
+  nextbase: Nextbase
   /**
-   * The `PayloadRequest` object that contains the current transaction
+   * The `NextbaseRequest` object that contains the current transaction
    */
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 export type MigrateDownArgs = {
   /**
    * The SQLite Drizzle instance that you can use to execute SQL directly within the current transaction.
    * @example
    * ```ts
-   * import { type MigrateDownArgs, sql } from '@payloadcms/db-sqlite'
+   * import { type MigrateDownArgs, sql } from '@nextbasecms/db-sqlite'
    *
-   * export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
+   * export async function down({ db, nextbase, req }: MigrateDownArgs): Promise<void> {
    *   const { rows: posts } = await db.run(sql`SELECT * FROM posts`)
    * }
    * ```
    */
   db: Drizzle
   /**
-   * The Payload instance that you can use to execute Local API methods
+   * The Nextbase instance that you can use to execute Local API methods
    * To use the current transaction you must pass `req` to arguments
    * @example
    * ```ts
-   * import { type MigrateDownArgs } from '@payloadcms/db-sqlite'
+   * import { type MigrateDownArgs } from '@nextbasecms/db-sqlite'
    *
-   * export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
-   *   const posts = await payload.find({ collection: 'posts', req })
+   * export async function down({ db, nextbase, req }: MigrateDownArgs): Promise<void> {
+   *   const posts = await nextbase.find({ collection: 'posts', req })
    * }
    * ```
    */
-  payload: Payload
+  nextbase: Nextbase
   /**
-   * The `PayloadRequest` object that contains the current transaction
+   * The `NextbaseRequest` object that contains the current transaction
    */
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 
-declare module 'payload' {
+declare module 'nextbase' {
   export interface DatabaseAdapter
     extends
       Omit<Args, 'idType' | 'logger' | 'migrationDir' | 'pool' | 'prodMigrations'>,

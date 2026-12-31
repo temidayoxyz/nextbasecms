@@ -1,28 +1,28 @@
-import type { JsonObject, Payload } from 'payload'
+import type { JsonObject, Nextbase } from 'nextbase'
 
 import {
   getUpcomingScheduledPublishHandler,
   schedulePublishHandler,
-} from '@payloadcms/ui/utilities/schedulePublishHandler'
+} from '@nextbasecms/ui/utilities/schedulePublishHandler'
 import fs from 'fs'
 import path from 'path'
 import {
-  createPayloadRequest,
+  createNextbaseRequest,
   Forbidden,
   getFileByPath,
   NotFound,
   restoreVersionOperationGlobal,
   saveVersion,
   ValidationError,
-} from 'payload'
-import { wait } from 'payload/shared'
+} from 'nextbase'
+import { wait } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import { fileURLToPath } from 'url'
 import { expect, onTestFinished, vi } from 'vitest'
 
 import type { RESTClient } from '../__helpers/shared/RESTClient.js'
 import type { DraftHookCall } from './draftHookCalls.js'
-import type { AutosaveMultiSelectPost, DraftPost } from './payload-types.js'
+import type { AutosaveMultiSelectPost, DraftPost } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { devUser } from '../credentials.js'
@@ -60,8 +60,8 @@ const globalGraphQLOriginalTitle = 'updated global title'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-const formatGraphQLID = ({ payload }: { payload: Payload }, id: number | string) =>
-  payload.db.defaultIDType === 'number' ? id : `"${id}"`
+const formatGraphQLID = ({ nextbase }: { nextbase: Nextbase }, id: number | string) =>
+  nextbase.db.defaultIDType === 'number' ? id : `"${id}"`
 
 const expectDraftHookCalls = ({
   calls,
@@ -78,15 +78,15 @@ const expectDraftHookCalls = ({
 
 const seedGlobalSiblingLocales = async ({
   slug,
-  payload,
+  nextbase,
   title,
 }: {
-  payload: Payload
+  nextbase: Nextbase
   slug: typeof autoSaveGlobalSlug | typeof draftGlobalSlug
   title: string
 }) => {
   for (const locale of ['es', 'de']) {
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug,
       data: { title: `${title} ${locale}` },
       draft: true,
@@ -98,15 +98,15 @@ const seedGlobalSiblingLocales = async ({
 
 const seedDraftCollectionSiblingLocales = async ({
   id,
-  payload,
+  nextbase,
   title,
 }: {
   id: number | string
-  payload: Payload
+  nextbase: Nextbase
   title: string
 }) => {
   for (const locale of ['es', 'de']) {
-    await payload.update({
+    await nextbase.update({
       id,
       collection: draftCollectionSlug,
       data: { title: `${title} ${locale}` },
@@ -121,7 +121,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
   let secondaryAdminUser: JsonObject
   let user: JsonObject
 
-  test.beforeAll(async ({ payloadInstance: payload, restClientInstance: restClient }) => {
+  test.beforeAll(async ({ nextbaseInstance: nextbase, restClientInstance: restClient }) => {
     const { user: loggedInUser } = await restClient.login({
       slug: 'users',
       credentials: devUser,
@@ -131,10 +131,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       collection: 'users',
     }
 
-    const newSecondaryAdminUser = await payload.create({
+    const newSecondaryAdminUser = await nextbase.create({
       collection: secondaryAdminUserCollectionSlug,
       data: {
-        email: 'secondary-admin@payloadcms.com',
+        email: 'secondary-admin@nextbasecms.com',
         password: devUser.password,
       },
       depth: 0,
@@ -147,9 +147,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     }
   })
 
-  test.afterEach(async ({ payload }) => {
-    await payload.delete({
-      collection: 'payload-jobs',
+  test.afterEach(async ({ nextbase }) => {
+    await nextbase.delete({
+      collection: 'nextbase-jobs',
       overrideAccess: true,
       where: {},
     })
@@ -157,7 +157,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
   test.describe('Collections - Local', () => {
     test('passes the effective draft save mode to collection and nested field hooks', async ({
-      payload,
+      nextbase,
     }) => {
       const stages = [
         'collection.beforeValidate',
@@ -169,7 +169,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       ]
       const title = `draft hook mode ${Date.now()}`
       const createCalls: DraftHookCall[] = []
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: draftCollectionSlug,
         context: { draftHookCalls: createCalls },
         data: { description: 'description', title },
@@ -182,7 +182,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         // Draft creation still inserts an initial main document.
         expect(
           (
-            await payload.findByID({
+            await nextbase.findByID({
               id: doc.id,
               collection: draftCollectionSlug,
               overrideAccess: true,
@@ -191,7 +191,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         ).toBe(doc.id)
 
         const draftCalls: DraftHookCall[] = []
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: draftCollectionSlug,
           context: { draftHookCalls: draftCalls },
@@ -202,7 +202,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expectDraftHookCalls({ calls: draftCalls, draft: true, stages })
         expect(
           (
-            await payload.findByID({
+            await nextbase.findByID({
               id: doc.id,
               collection: draftCollectionSlug,
               overrideAccess: true,
@@ -211,7 +211,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         ).toBe(title)
 
         const mainCalls: DraftHookCall[] = []
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: draftCollectionSlug,
           context: { draftHookCalls: mainCalls },
@@ -222,7 +222,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expectDraftHookCalls({ calls: mainCalls, draft: false, stages })
         expect(
           (
-            await payload.findByID({
+            await nextbase.findByID({
               id: doc.id,
               collection: draftCollectionSlug,
               overrideAccess: true,
@@ -231,7 +231,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         ).toBe(`${title} main`)
 
         const publishCalls: DraftHookCall[] = []
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: draftCollectionSlug,
           context: { draftHookCalls: publishCalls },
@@ -245,7 +245,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         const token = `${title} validation`
         const unregister = registerValidationDraftHookCalls({ calls: validationCalls, token })
         try {
-          const validation = await payload.validate({
+          const validation = await nextbase.validate({
             id: doc.id,
             collection: draftCollectionSlug,
             context: { draftHookToken: token },
@@ -263,12 +263,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           stages: stages.filter((stage) => !stage.endsWith('afterChange')),
         })
       } finally {
-        await payload.delete({ id: doc.id, collection: draftCollectionSlug, overrideAccess: true })
+        await nextbase.delete({ id: doc.id, collection: draftCollectionSlug, overrideAccess: true })
       }
     })
 
     test('passes the restore destination to collection and nested field hooks', async ({
-      payload,
+      nextbase,
     }) => {
       const stages = [
         'collection.beforeValidate',
@@ -279,20 +279,20 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         'field.afterChange',
       ]
       const title = `restore hook mode ${Date.now()}`
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: draftCollectionSlug,
         data: { _status: 'published', description: 'description', title },
         overrideAccess: true,
       })
 
       try {
-        const { docs } = await payload.findVersions({
+        const { docs } = await nextbase.findVersions({
           collection: draftCollectionSlug,
           overrideAccess: true,
           where: { parent: { equals: doc.id } },
         })
         const versionID = docs[0]!.id
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: draftCollectionSlug,
           data: { _status: 'published', title: `${title} current` },
@@ -300,7 +300,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         const draftCalls: DraftHookCall[] = []
-        await payload.restoreVersion({
+        await nextbase.restoreVersion({
           id: versionID,
           collection: draftCollectionSlug,
           context: { draftHookCalls: draftCalls },
@@ -310,7 +310,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expectDraftHookCalls({ calls: draftCalls, draft: true, stages })
         expect(
           (
-            await payload.findByID({
+            await nextbase.findByID({
               id: doc.id,
               collection: draftCollectionSlug,
               overrideAccess: true,
@@ -319,7 +319,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         ).toBe(`${title} current`)
 
         const mainCalls: DraftHookCall[] = []
-        await payload.restoreVersion({
+        await nextbase.restoreVersion({
           id: versionID,
           collection: draftCollectionSlug,
           context: { draftHookCalls: mainCalls },
@@ -329,7 +329,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expectDraftHookCalls({ calls: mainCalls, draft: false, stages })
         expect(
           (
-            await payload.findByID({
+            await nextbase.findByID({
               id: doc.id,
               collection: draftCollectionSlug,
               overrideAccess: true,
@@ -337,17 +337,17 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           ).title,
         ).toBe(title)
       } finally {
-        await payload.delete({ id: doc.id, collection: draftCollectionSlug, overrideAccess: true })
+        await nextbase.delete({ id: doc.id, collection: draftCollectionSlug, overrideAccess: true })
       }
     })
     test('should reject invalid IDs before finding a draft collection document', async ({
-      payload,
+      nextbase,
     }) => {
       const invalidIDs: unknown[] = [undefined, null, '', Number.NaN, Number.POSITIVE_INFINITY, {}]
 
       for (const invalidID of invalidIDs) {
         await expect(
-          payload.findByID({
+          nextbase.findByID({
             id: invalidID as string,
             collection: draftCollectionSlug,
             draft: true,
@@ -358,9 +358,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
     test.describe('Create', () => {
       test('should allow creating a draft with missing required field data', async ({
-        payload,
+        nextbase,
       }) => {
-        const draft = await payload.create({
+        const draft = await nextbase.create({
           collection: autosaveCollectionSlug,
           data: {
             description: undefined,
@@ -373,11 +373,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(draft.id).toBeDefined()
       })
 
-      test('should allow a new version to be created and updated', async ({ payload }) => {
+      test('should allow a new version to be created and updated', async ({ nextbase }) => {
         const updatedTitle = 'Here is an updated post title in EN'
 
         // Create initial post
-        const autosavePost = await payload.create({
+        const autosavePost = await nextbase.create({
           collection: autosaveCollectionSlug,
           data: {
             description: '345j23o4ifj34jf54g',
@@ -387,7 +387,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // Update to create a version
-        await payload.update({
+        await nextbase.update({
           id: autosavePost.id,
           collection: autosaveCollectionSlug,
           data: {
@@ -397,7 +397,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // Get versions
-        const versions = await payload.findVersions({
+        const versions = await nextbase.findVersions({
           collection: autosaveCollectionSlug,
           overrideAccess: true,
           where: {
@@ -407,7 +407,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           },
         })
 
-        const updatedPost = await payload.findByID({
+        const updatedPost = await nextbase.findByID({
           id: autosavePost.id,
           collection: autosaveCollectionSlug,
           overrideAccess: true,
@@ -418,9 +418,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should allow saving multiple versions of models with unique fields', async ({
-        payload,
+        nextbase,
       }) => {
-        const autosavePost = await payload.create({
+        const autosavePost = await nextbase.create({
           collection: autosaveCollectionSlug,
           data: {
             description: 'description 1',
@@ -429,7 +429,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: autosavePost.id,
           collection: autosaveCollectionSlug,
           data: {
@@ -440,7 +440,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         const finalDescription = 'final description'
 
-        const secondUpdate = await payload.update({
+        const secondUpdate = await nextbase.update({
           id: autosavePost.id,
           collection: autosaveCollectionSlug,
           data: {
@@ -452,9 +452,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(secondUpdate.description).toBe(finalDescription)
       })
 
-      test('should allow a version to be retrieved by ID', async ({ payload }) => {
+      test('should allow a version to be retrieved by ID', async ({ nextbase }) => {
         // Create a post and update it to generate a version
-        const autosavePost = await payload.create({
+        const autosavePost = await nextbase.create({
           collection: autosaveCollectionSlug,
           data: {
             description: 'test description',
@@ -463,7 +463,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: autosavePost.id,
           collection: autosaveCollectionSlug,
           data: {
@@ -473,7 +473,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // Get the version ID
-        const versions = await payload.findVersions({
+        const versions = await nextbase.findVersions({
           collection: autosaveCollectionSlug,
           overrideAccess: true,
           where: {
@@ -486,7 +486,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         const versionID = versions.docs[0].id
 
         // Retrieve version by ID
-        const version = await payload.findVersionByID({
+        const version = await nextbase.findVersionByID({
           id: versionID,
           collection: autosaveCollectionSlug,
           overrideAccess: true,
@@ -495,12 +495,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(version.id).toStrictEqual(versionID)
       })
 
-      test('should allow a version to save locales properly', async ({ payload }) => {
+      test('should allow a version to save locales properly', async ({ nextbase }) => {
         const englishTitle = 'Title in EN'
         const spanishTitle = 'Title in ES'
 
         // Create initial post
-        const autosavePost = await payload.create({
+        const autosavePost = await nextbase.create({
           collection: autosaveCollectionSlug,
           data: {
             description: 'test description',
@@ -509,7 +509,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: autosavePost.id,
           collection: autosaveCollectionSlug,
           data: {
@@ -518,7 +518,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const updatedPostES = await payload.update({
+        const updatedPostES = await nextbase.update({
           id: autosavePost.id,
           collection: autosaveCollectionSlug,
           data: {
@@ -532,7 +532,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         const newEnglishTitle = 'New title in EN'
 
-        await payload.update({
+        await nextbase.update({
           id: autosavePost.id,
           collection: autosaveCollectionSlug,
           data: {
@@ -541,7 +541,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const versions = await payload.findVersions({
+        const versions = await nextbase.findVersions({
           collection: autosaveCollectionSlug,
           locale: 'all',
           overrideAccess: true,
@@ -556,9 +556,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(versions.docs[0].version.title.es).toStrictEqual(spanishTitle)
       })
 
-      // https://github.com/payloadcms/payload/issues/4827
-      test('should query drafts with relation', async ({ payload }) => {
-        const draftPost = await payload.create({
+      // https://example.invalid/nextbase/issues/4827
+      test('should query drafts with relation', async ({ nextbase }) => {
+        const draftPost = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             description: 'Description',
@@ -567,7 +567,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             description: 'Description',
@@ -586,17 +586,17 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
             },
           },
         }
-        const all = await payload.find(query)
-        const drafts = await payload.find({ ...query, draft: true })
+        const all = await nextbase.find(query)
+        const drafts = await nextbase.find({ ...query, draft: true })
 
         expect(all.docs).toHaveLength(1)
         expect(drafts.docs).toHaveLength(1)
       })
 
       test('should have different createdAt in a new version while the same version.createdAt', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: autosaveCollectionSlug,
           data: { description: 'descr', title: 'title' },
           overrideAccess: true,
@@ -604,7 +604,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await wait(10)
 
-        const upd = await payload.update({
+        const upd = await nextbase.update({
           id: doc.id,
           collection: autosaveCollectionSlug,
           data: {},
@@ -615,7 +615,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         const {
           docs: [latestVersionData],
-        } = await payload.findVersions({
+        } = await nextbase.findVersions({
           collection: autosaveCollectionSlug,
           overrideAccess: true,
           where: {
@@ -637,7 +637,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         // But the same createdAt in version data!
         expect(latestVersionData.version.createdAt).toBe(doc.createdAt)
 
-        const fromNonVersionsTable = await payload.findByID({
+        const fromNonVersionsTable = await nextbase.findByID({
           id: doc.id,
           collection: autosaveCollectionSlug,
           draft: false,
@@ -651,10 +651,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should allow to create with a localized relationships inside a localized array and a block', async ({
-        payload,
+        nextbase,
       }) => {
-        const post = await payload.create({ collection: 'posts', data: {}, overrideAccess: true })
-        const res = await payload.create({
+        const post = await nextbase.create({ collection: 'posts', data: {}, overrideAccess: true })
+        const res = await nextbase.create({
           collection: 'localized-posts',
           data: {
             blocks: [
@@ -675,7 +675,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(res.blocks[0]?.array[0]?.relationship).toEqual(post.id)
         const {
           docs: [resFromVersions],
-        } = await payload.findVersions({
+        } = await nextbase.findVersions({
           collection: 'localized-posts',
           depth: 0,
           overrideAccess: true,
@@ -684,15 +684,15 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(resFromVersions?.version.blocks[0]?.array[0]?.relationship).toEqual(post.id)
       })
 
-      test('should not create new versions with autosave:true', async ({ payload }) => {
-        const post = await payload.create({
+      test('should not create new versions with autosave:true', async ({ nextbase }) => {
+        const post = await nextbase.create({
           collection: 'autosave-posts',
           data: { _status: 'draft', description: 'description', title: 'post' },
           draft: true,
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: post.id,
           autosave: true,
           collection: 'autosave-posts',
@@ -702,7 +702,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         const getVersionsCount = async () => {
-          const { totalDocs: versionsCount } = await payload.countVersions({
+          const { totalDocs: versionsCount } = await nextbase.countVersions({
             collection: 'autosave-posts',
             overrideAccess: true,
             where: {
@@ -716,7 +716,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(await getVersionsCount()).toBe(2)
 
         // id
-        await payload.update({
+        await nextbase.update({
           id: post.id,
           autosave: true,
           collection: 'autosave-posts',
@@ -728,7 +728,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(await getVersionsCount()).toBe(2)
 
         // where
-        await payload.update({
+        await nextbase.update({
           autosave: true,
           collection: 'autosave-posts',
           data: { title: 'post-updated-2' },
@@ -740,19 +740,19 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should show autosave changes after reload on a published document', async ({
-        payload,
+        nextbase,
       }) => {
         // Bug: When autosave is enabled, editing a published document and then reloading
         // should show the draft changes ("Changed" status). Previously, reload showed
         // "Published" status with the button disabled, even though draft content persisted.
-        const published = await payload.create({
+        const published = await nextbase.create({
           collection: autosaveCollectionSlug,
           data: { _status: 'published', description: 'original', title: 'Published Post' },
           overrideAccess: true,
         })
 
         // Autosave a change on the published document
-        await payload.update({
+        await nextbase.update({
           id: published.id,
           autosave: true,
           collection: autosaveCollectionSlug,
@@ -762,7 +762,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // Simulate page reload: read the latest draft version (what getLatestCollectionVersion does)
-        const { docs: latestVersions } = await payload.findVersions({
+        const { docs: latestVersions } = await nextbase.findVersions({
           collection: autosaveCollectionSlug,
           limit: 1,
           overrideAccess: true,
@@ -778,18 +778,18 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should update existing draft version during repeated autosaves instead of creating new ones', async ({
-        payload,
+        nextbase,
       }) => {
         // Bug: Auto Save when changing content kept adding a new version EVERY time
         // instead of updating the existing draft one.
-        const published = await payload.create({
+        const published = await nextbase.create({
           collection: autosaveCollectionSlug,
           data: { _status: 'published', description: 'desc', title: 'Original' },
           overrideAccess: true,
         })
 
         // First autosave creates a draft version
-        await payload.update({
+        await nextbase.update({
           id: published.id,
           autosave: true,
           collection: autosaveCollectionSlug,
@@ -798,14 +798,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const countAfterFirst = await payload.countVersions({
+        const countAfterFirst = await nextbase.countVersions({
           collection: autosaveCollectionSlug,
           overrideAccess: true,
           where: { parent: { equals: published.id } },
         })
 
         // Second autosave should update the existing draft, NOT create a new one
-        await payload.update({
+        await nextbase.update({
           id: published.id,
           autosave: true,
           collection: autosaveCollectionSlug,
@@ -814,7 +814,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const countAfterSecond = await payload.countVersions({
+        const countAfterSecond = await nextbase.countVersions({
           collection: autosaveCollectionSlug,
           overrideAccess: true,
           where: { parent: { equals: published.id } },
@@ -823,7 +823,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(countAfterSecond.totalDocs).toBe(countAfterFirst.totalDocs)
 
         // Third autosave — still same count
-        await payload.update({
+        await nextbase.update({
           id: published.id,
           autosave: true,
           collection: autosaveCollectionSlug,
@@ -832,7 +832,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const countAfterThird = await payload.countVersions({
+        const countAfterThird = await nextbase.countVersions({
           collection: autosaveCollectionSlug,
           overrideAccess: true,
           where: { parent: { equals: published.id } },
@@ -841,7 +841,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(countAfterThird.totalDocs).toBe(countAfterFirst.totalDocs)
 
         // Verify the latest version has the most recent content
-        const { docs } = await payload.findVersions({
+        const { docs } = await nextbase.findVersions({
           collection: autosaveCollectionSlug,
           limit: 1,
           overrideAccess: true,
@@ -852,18 +852,18 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(docs[0].version.title).toBe('Change 3')
       })
 
-      test('should return null when saving a version with returning:false', async ({ payload }) => {
+      test('should return null when saving a version with returning:false', async ({ nextbase }) => {
         const collection = autosaveCollectionSlug
-        const collectionConfig = payload.collections[autosaveCollectionSlug].config
+        const collectionConfig = nextbase.collections[autosaveCollectionSlug].config
 
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection,
           data: { description: 'description' },
           draft: true,
           overrideAccess: true,
         })
 
-        const docWithLocales = await payload.findByID({
+        const docWithLocales = await nextbase.findByID({
           id: post.id,
           collection,
           locale: 'all',
@@ -875,7 +875,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           collection: collectionConfig,
           docWithLocales,
           operation: 'create',
-          payload,
+          nextbase,
           returning: false,
         })
 
@@ -884,8 +884,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test.describe('Duplicate', () => {
-      test('should duplicate a versioned document as a draft', async ({ payload }) => {
-        const originalDoc = await payload.create({
+      test('should duplicate a versioned document as a draft', async ({ nextbase }) => {
+        const originalDoc = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             _status: 'published',
@@ -896,7 +896,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const duplicatedDoc = await payload.create({
+        const duplicatedDoc = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             _status: 'draft',
@@ -908,12 +908,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         expect(duplicatedDoc._status).toBe('draft')
 
-        await payload.delete({
+        await nextbase.delete({
           id: originalDoc.id,
           collection: draftCollectionSlug,
           overrideAccess: true,
         })
-        await payload.delete({
+        await nextbase.delete({
           id: duplicatedDoc.id,
           collection: draftCollectionSlug,
           overrideAccess: true,
@@ -921,9 +921,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should duplicate a draft document with empty required fields via local API', async ({
-        payload,
+        nextbase,
       }) => {
-        const originalDoc = await payload.create({
+        const originalDoc = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             _status: 'draft',
@@ -934,7 +934,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // description is required but missing — duplicate should still succeed as a draft
-        const duplicatedDoc = await payload.duplicate({
+        const duplicatedDoc = await nextbase.duplicate({
           id: originalDoc.id,
           collection: draftCollectionSlug,
           draft: true,
@@ -945,12 +945,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(duplicatedDoc.id).not.toEqual(originalDoc.id)
         expect(duplicatedDoc.title).toContain('Draft with partial data')
 
-        await payload.delete({
+        await nextbase.delete({
           id: originalDoc.id,
           collection: draftCollectionSlug,
           overrideAccess: true,
         })
-        await payload.delete({
+        await nextbase.delete({
           id: duplicatedDoc.id,
           collection: draftCollectionSlug,
           overrideAccess: true,
@@ -958,10 +958,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should duplicate a draft document with empty required fields via REST API without explicit draft param', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const originalDoc = await payload.create({
+        const originalDoc = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             _status: 'draft',
@@ -986,23 +986,23 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(doc._status).toBe('draft')
         expect(doc.id).not.toEqual(originalDoc.id)
 
-        await payload.delete({
+        await nextbase.delete({
           id: originalDoc.id,
           collection: draftCollectionSlug,
           overrideAccess: true,
         })
-        await payload.delete({ id: doc.id, collection: draftCollectionSlug, overrideAccess: true })
+        await nextbase.delete({ id: doc.id, collection: draftCollectionSlug, overrideAccess: true })
       })
     })
 
     test.describe('Query operations', () => {
-      test('should paginate versions', async ({ payload }) => {
-        const versions = await payload.findVersions({
+      test('should paginate versions', async ({ nextbase }) => {
+        const versions = await nextbase.findVersions({
           collection: draftCollectionSlug,
           limit: 5,
           overrideAccess: true,
         })
-        const versionsPage2 = await payload.findVersions({
+        const versionsPage2 = await nextbase.findVersions({
           collection: draftCollectionSlug,
           limit: 5,
           overrideAccess: true,
@@ -1017,15 +1017,15 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(versions.docs[0]!.id).not.toBe(versionsPage2.docs[0]!.id)
       })
 
-      test('should query drafts with sort', async ({ payload }) => {
-        const draftsAscending = await payload.find({
+      test('should query drafts with sort', async ({ nextbase }) => {
+        const draftsAscending = await nextbase.find({
           collection: draftCollectionSlug,
           draft: true,
           overrideAccess: true,
           sort: 'title',
         })
 
-        const draftsDescending = await payload.find({
+        const draftsDescending = await nextbase.find({
           collection: draftCollectionSlug,
           draft: true,
           overrideAccess: true,
@@ -1039,8 +1039,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         )
       })
 
-      test('should `findVersions` with sort', async ({ payload }) => {
-        const draftsAscending = await payload.findVersions({
+      test('should `findVersions` with sort', async ({ nextbase }) => {
+        const draftsAscending = await nextbase.findVersions({
           collection: draftCollectionSlug,
           draft: true,
           limit: 100,
@@ -1048,7 +1048,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           sort: 'createdAt',
         })
 
-        const draftsDescending = await payload.findVersions({
+        const draftsDescending = await nextbase.findVersions({
           collection: draftCollectionSlug,
           draft: true,
           limit: 100,
@@ -1063,22 +1063,22 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         )
       })
 
-      test('should findVersions with limit: 0', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should findVersions with limit: 0', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: draftCollectionSlug,
           data: { description: 'a', title: 'test-doc' },
           overrideAccess: true,
         })
 
         for (let i = 0; i < 100; i++) {
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: draftCollectionSlug,
             data: {},
             overrideAccess: true,
           })
         }
-        const res = await payload.findVersions({
+        const res = await nextbase.findVersions({
           collection: draftCollectionSlug,
           limit: 0,
           overrideAccess: true,
@@ -1091,17 +1091,17 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     test.describe('Draft read access', () => {
       const createdDocumentIDs: (number | string)[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of createdDocumentIDs) {
-          await payload.delete({ id, collection: draftCollectionSlug, overrideAccess: true })
+          await nextbase.delete({ id, collection: draftCollectionSlug, overrideAccess: true })
         }
         createdDocumentIDs.length = 0
       })
 
       test('should return a base document without versions when reading drafts', async ({
-        payload,
+        nextbase,
       }) => {
-        const document = await payload.db.create({
+        const document = await nextbase.db.create({
           collection: draftCollectionSlug,
           data: {
             description: 'Document created before drafts were enabled',
@@ -1109,7 +1109,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
         createdDocumentIDs.push(document.id)
 
-        const result = await payload.findByID({
+        const result = await nextbase.findByID({
           id: document.id,
           collection: draftCollectionSlug,
           draft: true,
@@ -1123,9 +1123,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should evaluate findByID access against the latest draft when the base document is denied', async ({
-        payload,
+        nextbase,
       }) => {
-        const document = await payload.create({
+        const document = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             description: 'base denied',
@@ -1136,7 +1136,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
         createdDocumentIDs.push(document.id)
 
-        await payload.update({
+        await nextbase.update({
           id: document.id,
           collection: draftCollectionSlug,
           data: {
@@ -1146,7 +1146,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const result = await payload.findByID({
+        const result = await nextbase.findByID({
           id: document.id,
           collection: draftCollectionSlug,
           context: {
@@ -1161,9 +1161,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should deny findByID access when only the base document matches', async ({
-        payload,
+        nextbase,
       }) => {
-        const document = await payload.create({
+        const document = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             description: 'base allowed',
@@ -1174,7 +1174,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
         createdDocumentIDs.push(document.id)
 
-        await payload.update({
+        await nextbase.update({
           id: document.id,
           collection: draftCollectionSlug,
           data: {
@@ -1184,7 +1184,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const result = await payload.findByID({
+        const result = await nextbase.findByID({
           id: document.id,
           collection: draftCollectionSlug,
           context: {
@@ -1200,34 +1200,34 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test.describe('Restore', () => {
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         await cleanupDocuments({
           collectionSlugs: [draftCollectionSlug],
-          payload,
+          nextbase,
         })
       })
 
       test('should save the full document as the new version when a restore has select', async ({
-        payload,
+        nextbase,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: draftCollectionSlug,
           data: { _status: 'published', description: 'description', title: 'restore with select' },
           overrideAccess: true,
         })
-        const { docs } = await payload.findVersions({
+        const { docs } = await nextbase.findVersions({
           collection: draftCollectionSlug,
           overrideAccess: true,
           where: { parent: { equals: post.id } },
         })
 
-        const restored = await payload.restoreVersion({
+        const restored = await nextbase.restoreVersion({
           id: docs[0]!.id,
           collection: draftCollectionSlug,
           overrideAccess: true,
           select: { title: true },
         })
-        const { docs: latest } = await payload.findVersions({
+        const { docs: latest } = await nextbase.findVersions({
           collection: draftCollectionSlug,
           overrideAccess: true,
           where: { and: [{ parent: { equals: post.id } }, { latest: { equals: true } }] },
@@ -1240,8 +1240,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
       })
 
-      test('should return `findVersions` in correct order', async ({ payload }) => {
-        const somePost = await payload.create({
+      test('should return `findVersions` in correct order', async ({ nextbase }) => {
+        const somePost = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             description: 'description 1',
@@ -1250,7 +1250,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const updatedPost = await payload.update({
+        const updatedPost = await nextbase.update({
           id: somePost.id,
           collection: draftCollectionSlug,
           data: {
@@ -1259,7 +1259,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const versions = await payload.findVersions({
+        const versions = await nextbase.findVersions({
           collection: draftCollectionSlug,
           overrideAccess: true,
           where: {
@@ -1269,11 +1269,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         expect(versions.docs[0]!.version.title).toBe(updatedPost.title)
       })
-      test('should allow a version to be restored', async ({ payload }) => {
+      test('should allow a version to be restored', async ({ nextbase }) => {
         const title2 = 'Another updated post title in EN'
         const updated = 'updated'
 
-        const versionedPost = await payload.create({
+        const versionedPost = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             description: 'version description',
@@ -1283,7 +1283,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        let updatedPost = await payload.update({
+        let updatedPost = await nextbase.update({
           id: versionedPost.id,
           collection: draftCollectionSlug,
           data: {
@@ -1300,7 +1300,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        updatedPost = await payload.update({
+        updatedPost = await nextbase.update({
           id: versionedPost.id,
           collection: draftCollectionSlug,
           data: {
@@ -1324,7 +1324,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(updatedPost.blocksField?.[0]!.localized).toBe(updated)
 
         // Make sure it was updated correctly
-        const draftFromUpdatedPost = await payload.findByID({
+        const draftFromUpdatedPost = await nextbase.findByID({
           id: versionedPost.id,
           collection: draftCollectionSlug,
           draft: true,
@@ -1334,7 +1334,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(draftFromUpdatedPost.blocksField).toHaveLength(1)
         expect(draftFromUpdatedPost.blocksField?.[0]!.localized).toStrictEqual(updated)
 
-        const versions = await payload.findVersions({
+        const versions = await nextbase.findVersions({
           collection: draftCollectionSlug,
           overrideAccess: true,
           where: {
@@ -1346,7 +1346,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         const versionToRestore = versions.docs[versions.docs.length - 1]
         // restore to previous version
-        const restoredVersion = await payload.restoreVersion({
+        const restoredVersion = await nextbase.restoreVersion({
           id: versionToRestore!.id,
           collection: draftCollectionSlug,
           overrideAccess: true,
@@ -1357,7 +1357,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           updatedAt: restoredVersion.updatedAt,
         })
 
-        const latestDraft = await payload.findByID({
+        const latestDraft = await nextbase.findByID({
           id: versionedPost.id,
           collection: draftCollectionSlug,
           draft: true,
@@ -1374,17 +1374,17 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should restore a version via REST when a relationship field with filterOptions is set', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const target = await payload.create({
+        const target = await nextbase.create({
           collection: draftCollectionSlug,
           data: { description: 'target', title: 'filter-options target' },
           draft: true,
           overrideAccess: true,
         })
 
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             description: 'has relation',
@@ -1395,7 +1395,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: draftCollectionSlug,
           data: {
@@ -1406,7 +1406,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const versions = await payload.findVersions({
+        const versions = await nextbase.findVersions({
           collection: draftCollectionSlug,
           overrideAccess: true,
           where: { parent: { equals: doc.id } },
@@ -1424,7 +1424,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(response.status).toBe(200)
         expect(body.errors).toBeUndefined()
 
-        const restored = await payload.findByID({
+        const restored = await nextbase.findByID({
           id: doc.id,
           collection: draftCollectionSlug,
           depth: 0,
@@ -1433,17 +1433,17 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
         expect(restored.relationWithFilterOptions).toStrictEqual([target.id])
 
-        await payload.delete({ id: doc.id, collection: draftCollectionSlug, overrideAccess: true })
-        await payload.delete({
+        await nextbase.delete({ id: doc.id, collection: draftCollectionSlug, overrideAccess: true })
+        await nextbase.delete({
           id: target.id,
           collection: draftCollectionSlug,
           overrideAccess: true,
         })
       })
 
-      test('should not copy current document fields into restored version', async ({ payload }) => {
+      test('should not copy current document fields into restored version', async ({ nextbase }) => {
         // Create doc with a block (only text set), leaving radio/select/localized unset
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             blocksField: [
@@ -1462,7 +1462,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         const blockId = doc.blocksField?.[0]!.id
 
         // Update doc to set radio, select, and block localized field
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: draftCollectionSlug,
           data: {
@@ -1484,7 +1484,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // Find versions and restore the original (oldest) version
-        const versions = await payload.findVersions({
+        const versions = await nextbase.findVersions({
           collection: draftCollectionSlug,
           overrideAccess: true,
           where: { parent: { equals: doc.id } },
@@ -1492,13 +1492,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         const originalVersion = versions.docs[versions.docs.length - 1]
 
-        await payload.restoreVersion({
+        await nextbase.restoreVersion({
           id: originalVersion!.id,
           collection: draftCollectionSlug,
           overrideAccess: true,
         })
 
-        const restored = await payload.findByID({
+        const restored = await nextbase.findByID({
           id: doc.id,
           collection: draftCollectionSlug,
           draft: true,
@@ -1515,9 +1515,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
     })
 
-    test('should restore published version with correct data', async ({ payload }) => {
+    test('should restore published version with correct data', async ({ nextbase }) => {
       // create a post
-      const originalPost = await payload.create({
+      const originalPost = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           _status: 'published',
@@ -1528,7 +1528,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       // update the post
-      await payload.update({
+      await nextbase.update({
         id: originalPost.id,
         collection: draftCollectionSlug,
         data: {
@@ -1540,7 +1540,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       // get the version id of the original draft
-      const versions = await payload.findVersions({
+      const versions = await nextbase.findVersions({
         collection: draftCollectionSlug,
         overrideAccess: true,
         where: {
@@ -1552,14 +1552,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       // restore the version
       const versionToRestore = versions.docs[versions.docs.length - 1]
-      const restoredVersion = await payload.restoreVersion({
+      const restoredVersion = await nextbase.restoreVersion({
         id: versionToRestore!.id,
         collection: draftCollectionSlug,
         overrideAccess: true,
       })
 
       // get the latest draft
-      const latestDraft = await payload.findByID({
+      const latestDraft = await nextbase.findByID({
         id: originalPost.id,
         collection: draftCollectionSlug,
         draft: true,
@@ -1572,9 +1572,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should restore a published version when required localized fields are empty in a non-default locale', async ({
-      payload,
+      nextbase,
     }) => {
-      const originalPost = await payload.create({
+      const originalPost = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           _status: 'published',
@@ -1584,7 +1584,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: originalPost.id,
         collection: draftCollectionSlug,
         data: {
@@ -1596,7 +1596,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         overrideAccess: true,
       })
 
-      const versions = await payload.findVersions({
+      const versions = await nextbase.findVersions({
         collection: draftCollectionSlug,
         overrideAccess: true,
         where: {
@@ -1608,7 +1608,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       const oldestVersion = versions.docs[versions.docs.length - 1]
 
-      const restoredVersion = await payload.restoreVersion({
+      const restoredVersion = await nextbase.restoreVersion({
         id: oldestVersion!.id,
         collection: draftCollectionSlug,
         fallbackLocale: false,
@@ -1619,28 +1619,28 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(restoredVersion.id).toStrictEqual(originalPost.id)
     })
 
-    test('findVersions - pagination should work correctly', async ({ payload }) => {
-      const post = await payload.create({
+    test('findVersions - pagination should work correctly', async ({ nextbase }) => {
+      const post = await nextbase.create({
         collection: draftCollectionSlug,
         data: { description: 'a', title: 'title' },
         overrideAccess: true,
       })
       for (let i = 0; i < 100; i++) {
-        await payload.update({
+        await nextbase.update({
           id: post.id,
           collection: draftCollectionSlug,
           data: {},
           overrideAccess: true,
         })
       }
-      const res = await payload.findVersions({
+      const res = await nextbase.findVersions({
         collection: draftCollectionSlug,
         overrideAccess: true,
         where: { parent: { equals: post.id } },
       })
       expect(res.totalDocs).toBe(101)
       expect(res.docs).toHaveLength(10)
-      const resPaginationFalse = await payload.findVersions({
+      const resPaginationFalse = await nextbase.findVersions({
         collection: draftCollectionSlug,
         overrideAccess: true,
         pagination: false,
@@ -1650,7 +1650,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(resPaginationFalse.docs).toHaveLength(101)
       expect(resPaginationFalse.totalDocs).toBe(101)
 
-      const resPaginationFalseLimit0 = await payload.findVersions({
+      const resPaginationFalseLimit0 = await nextbase.findVersions({
         collection: draftCollectionSlug,
         limit: 0,
         overrideAccess: true,
@@ -1662,17 +1662,17 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test.describe('Update', () => {
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         await cleanupDocuments({
           collectionSlugs: [draftCollectionSlug, autosaveCollectionSlug],
-          payload,
+          nextbase,
         })
       })
 
-      test('should allow a draft to be patched', async ({ payload }) => {
+      test('should allow a draft to be patched', async ({ nextbase }) => {
         const originalTitle = 'Here is a published post'
 
-        const originalPublishedPost = await payload.create({
+        const originalPublishedPost = await nextbase.create({
           collection: autosaveCollectionSlug,
           data: {
             _status: 'published',
@@ -1684,7 +1684,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         const patchedTitle = 'Here is a draft post with a patched title'
 
-        await payload.update({
+        await nextbase.update({
           id: originalPublishedPost.id,
           collection: autosaveCollectionSlug,
           data: {
@@ -1699,7 +1699,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         const spanishTitle = 'es title'
 
         // second update to existing draft
-        await payload.update({
+        await nextbase.update({
           id: originalPublishedPost.id,
           collection: autosaveCollectionSlug,
           data: {
@@ -1711,13 +1711,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const publishedPost = await payload.findByID({
+        const publishedPost = await nextbase.findByID({
           id: originalPublishedPost.id,
           collection: autosaveCollectionSlug,
           overrideAccess: true,
         })
 
-        const draftPost = await payload.findByID({
+        const draftPost = await nextbase.findByID({
           id: originalPublishedPost.id,
           collection: autosaveCollectionSlug,
           draft: true,
@@ -1730,8 +1730,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(draftPost.title.es).toBe(spanishTitle)
       })
 
-      test('should have correct updatedAt timestamps when saving drafts', async ({ payload }) => {
-        const created = await payload.create({
+      test('should have correct updatedAt timestamps when saving drafts', async ({ nextbase }) => {
+        const created = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             description: 'desc',
@@ -1743,7 +1743,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await wait(10)
 
-        const updated = await payload.update({
+        const updated = await nextbase.update({
           id: created.id,
           collection: draftCollectionSlug,
           data: {
@@ -1760,9 +1760,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should have correct updatedAt timestamps when saving drafts with autosave', async ({
-        payload,
+        nextbase,
       }) => {
-        const created = await payload.create({
+        const created = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             description: 'desc',
@@ -1774,7 +1774,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await wait(10)
 
-        const updated = await payload.update({
+        const updated = await nextbase.update({
           id: created.id,
           autosave: true,
           collection: draftCollectionSlug,
@@ -1792,10 +1792,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should update correct version at doc that has hasMany field when saving with autosave', async ({
-        payload,
+        nextbase,
       }) => {
         const firstDocTag: AutosaveMultiSelectPost['tag'] = ['blog', 'essay']
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: autosaveWithMultiSelectCollectionSlug,
           data: {
             _status: 'published',
@@ -1805,7 +1805,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           draft: false,
           overrideAccess: true,
         })
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           autosave: true,
           collection: autosaveWithMultiSelectCollectionSlug,
@@ -1817,7 +1817,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const doc2 = await payload.create({
+        const doc2 = await nextbase.create({
           collection: autosaveWithMultiSelectCollectionSlug,
           data: {
             _status: 'published',
@@ -1828,7 +1828,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: doc2.id,
           autosave: true,
           collection: autosaveWithMultiSelectCollectionSlug,
@@ -1839,7 +1839,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           draft: true,
           overrideAccess: true,
         })
-        await payload.update({
+        await nextbase.update({
           id: doc2.id,
           autosave: true,
           collection: autosaveWithMultiSelectCollectionSlug,
@@ -1851,7 +1851,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const lastDocVersion = await payload.findVersions({
+        const lastDocVersion = await nextbase.findVersions({
           collection: autosaveWithMultiSelectCollectionSlug,
           limit: 1,
           overrideAccess: true,
@@ -1865,20 +1865,20 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await cleanupDocuments({
           collectionSlugs: [autosaveWithMultiSelectCollectionSlug],
-          payload,
+          nextbase,
         })
       })
 
       test('should save draft with hasMany select nested two array levels deep', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: nestedArraySelectCollectionSlug,
           data: {},
           overrideAccess: true,
         })
 
-        const updated = await payload.update({
+        const updated = await nextbase.update({
           id: doc.id,
           collection: nestedArraySelectCollectionSlug,
           data: {
@@ -1892,13 +1892,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await cleanupDocuments({
           collectionSlugs: [nestedArraySelectCollectionSlug],
-          payload,
+          nextbase,
         })
       })
 
-      test('should validate when publishing with the draft arg', async ({ payload }) => {
+      test('should validate when publishing with the draft arg', async ({ nextbase }) => {
         // no title (not valid for publishing)
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             description: 'desc',
@@ -1908,7 +1908,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         await expect(
-          payload.update({
+          nextbase.update({
             id: doc.id,
             collection: draftCollectionSlug,
             data: { _status: 'published' },
@@ -1918,7 +1918,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         ).rejects.toThrow(ValidationError)
 
         // succeeds but returns zero docs updated, with an error
-        const updateManyResult = await payload.update({
+        const updateManyResult = await nextbase.update({
           collection: draftCollectionSlug,
           data: { _status: 'published' },
           draft: true,
@@ -1934,9 +1934,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         ])
       })
 
-      test('should update with autosave: true', async ({ payload }) => {
+      test('should update with autosave: true', async ({ nextbase }) => {
         // Save a draft
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection: autosaveCollectionSlug,
           data: { _status: 'draft', description: 'some-description', title: 'my-title' },
           draft: true,
@@ -1944,7 +1944,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // Autosave the same draft, calls db.updateVersion
-        const updated1 = await payload.update({
+        const updated1 = await nextbase.update({
           id,
           autosave: true,
           collection: autosaveCollectionSlug,
@@ -1955,7 +1955,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const versionsCount = await payload.countVersions({
+        const versionsCount = await nextbase.countVersions({
           collection: autosaveCollectionSlug,
           overrideAccess: true,
           where: {
@@ -1966,7 +1966,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // This should not create a new version
-        const updated2 = await payload.update({
+        const updated2 = await nextbase.update({
           id,
           autosave: true,
           collection: autosaveCollectionSlug,
@@ -1977,7 +1977,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const versionsCountAfter = await payload.countVersions({
+        const versionsCountAfter = await nextbase.countVersions({
           collection: autosaveCollectionSlug,
           overrideAccess: true,
           where: {
@@ -1996,21 +1996,21 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await cleanupDocuments({
           collectionSlugs: [autosaveCollectionSlug],
-          payload,
+          nextbase,
         })
       })
     })
 
     test.describe('Update Many', () => {
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         await cleanupDocuments({
           collectionSlugs: [draftCollectionSlug],
-          payload,
+          nextbase,
         })
       })
 
-      test('should update many using drafts', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should update many using drafts', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             _status: 'published',
@@ -2020,7 +2020,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: draftCollectionSlug,
           data: {
@@ -2031,7 +2031,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // bulk publish
-        const updated = await payload.update({
+        const updated = await nextbase.update({
           collection: draftCollectionSlug,
           data: {
             _status: 'published',
@@ -2049,7 +2049,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         const updatedDoc = updated.docs?.[0]
 
         // get the published doc
-        const findResult = await payload.find({
+        const findResult = await nextbase.find({
           collection: draftCollectionSlug,
           overrideAccess: true,
           where: {
@@ -2067,8 +2067,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test.describe('Delete', () => {
-      test('should delete drafts', async ({ payload }) => {
-        const postToDelete = await payload.create({
+      test('should delete drafts', async ({ nextbase }) => {
+        const postToDelete = await nextbase.create({
           collection: autosaveCollectionSlug,
           data: {
             _status: 'draft',
@@ -2078,7 +2078,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const drafts = await payload.db.queryDrafts({
+        const drafts = await nextbase.db.queryDrafts({
           collection: autosaveCollectionSlug,
           where: {
             parent: {
@@ -2087,7 +2087,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           },
         })
 
-        await payload.delete({
+        await nextbase.delete({
           collection: autosaveCollectionSlug,
           overrideAccess: true,
           where: {
@@ -2095,7 +2095,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           },
         })
 
-        const result = await payload.db.queryDrafts({
+        const result = await nextbase.db.queryDrafts({
           collection: autosaveCollectionSlug,
           where: {
             parent: {
@@ -2109,21 +2109,21 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await cleanupDocuments({
           collectionSlugs: [autosaveCollectionSlug],
-          payload,
+          nextbase,
         })
       })
     })
 
     test.describe('Draft Count', () => {
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         await cleanupDocuments({
           collectionSlugs: [draftCollectionSlug],
-          payload,
+          nextbase,
         })
       })
 
-      test('creates proper number of drafts', async ({ payload }) => {
-        const originalDraft = await payload.create({
+      test('creates proper number of drafts', async ({ nextbase }) => {
+        const originalDraft = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             _status: 'draft',
@@ -2134,7 +2134,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: originalDraft.id,
           collection: draftCollectionSlug,
           data: {
@@ -2146,7 +2146,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: originalDraft.id,
           collection: draftCollectionSlug,
           data: {
@@ -2158,7 +2158,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const mostRecentDraft = await payload.findByID({
+        const mostRecentDraft = await nextbase.findByID({
           id: originalDraft.id,
           collection: draftCollectionSlug,
           draft: true,
@@ -2167,7 +2167,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         expect(mostRecentDraft.title).toStrictEqual('C')
 
-        const versions = await payload.findVersions({
+        const versions = await nextbase.findVersions({
           collection: draftCollectionSlug,
           overrideAccess: true,
           where: {
@@ -2182,17 +2182,17 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test.describe('Unpublish', () => {
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         await cleanupDocuments({
           collectionSlugs: [draftCollectionSlug],
-          payload,
+          nextbase,
         })
       })
 
       test('should not create a new version when unpublishing a collection document', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             _status: 'published',
@@ -2202,7 +2202,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const initialVersions = await payload.findVersions({
+        const initialVersions = await nextbase.findVersions({
           collection: draftCollectionSlug,
           overrideAccess: true,
           where: { parent: { equals: doc.id } },
@@ -2211,7 +2211,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(initialVersions.docs).toHaveLength(1)
         expect(initialVersions.docs[0].version._status).toBe('published')
 
-        const unpublished = await payload.update({
+        const unpublished = await nextbase.update({
           id: doc.id,
           collection: draftCollectionSlug,
           data: { _status: 'draft' },
@@ -2221,7 +2221,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         expect(unpublished._status).toBe('draft')
 
-        const afterVersions = await payload.findVersions({
+        const afterVersions = await nextbase.findVersions({
           collection: draftCollectionSlug,
           overrideAccess: true,
           where: { parent: { equals: doc.id } },
@@ -2231,28 +2231,28 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(afterVersions.docs[0].version._status).toBe('draft')
       })
 
-      test('should not create a new version when unpublishing a global', async ({ payload }) => {
-        await payload.updateGlobal({
+      test('should not create a new version when unpublishing a global', async ({ nextbase }) => {
+        await nextbase.updateGlobal({
           slug: draftGlobalSlug,
           data: { _status: 'published', title: 'unpublish global test' },
           overrideAccess: true,
         })
 
-        const initialVersions = await payload.findGlobalVersions({
+        const initialVersions = await nextbase.findGlobalVersions({
           slug: draftGlobalSlug,
           overrideAccess: true,
         })
 
         const initialCount = initialVersions.docs.length
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: draftGlobalSlug,
           data: { _status: 'draft' },
           overrideAccess: true,
           unpublishAllLocales: true,
         })
 
-        const afterVersions = await payload.findGlobalVersions({
+        const afterVersions = await nextbase.findGlobalVersions({
           slug: draftGlobalSlug,
           overrideAccess: true,
         })
@@ -2260,11 +2260,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(afterVersions.docs).toHaveLength(initialCount)
         expect(afterVersions.docs[0].version._status).toBe('draft')
 
-        await cleanupGlobal({ globalSlug: draftGlobalSlug, payload })
+        await cleanupGlobal({ globalSlug: draftGlobalSlug, nextbase })
       })
 
-      test('should update main table _status to draft when unpublishing', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should update main table _status to draft when unpublishing', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             _status: 'published',
@@ -2274,7 +2274,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: draftCollectionSlug,
           data: { _status: 'draft' },
@@ -2282,7 +2282,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           unpublishAllLocales: true,
         })
 
-        const found = await payload.findByID({
+        const found = await nextbase.findByID({
           id: doc.id,
           collection: draftCollectionSlug,
           draft: false,
@@ -2293,9 +2293,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should unpublish a collection document with localized required fields from a non-default locale', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             _status: 'published',
@@ -2306,7 +2306,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const unpublished = await payload.update({
+        const unpublished = await nextbase.update({
           id: doc.id,
           collection: draftCollectionSlug,
           data: { _status: 'draft' },
@@ -2317,20 +2317,20 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         expect(unpublished._status).toBe('draft')
 
-        await payload.delete({ id: doc.id, collection: draftCollectionSlug, overrideAccess: true })
+        await nextbase.delete({ id: doc.id, collection: draftCollectionSlug, overrideAccess: true })
       })
 
       test('should unpublish a global with localized required fields from a non-default locale', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: draftGlobalSlug,
           data: { _status: 'published', title: 'unpublish global localized test' },
           locale: 'en',
           overrideAccess: true,
         })
 
-        const unpublished = await payload.updateGlobal({
+        const unpublished = await nextbase.updateGlobal({
           slug: draftGlobalSlug,
           data: { _status: 'draft' },
           fallbackLocale: false,
@@ -2341,11 +2341,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         expect(unpublished._status).toBe('draft')
 
-        await cleanupGlobal({ globalSlug: draftGlobalSlug, payload })
+        await cleanupGlobal({ globalSlug: draftGlobalSlug, nextbase })
       })
 
-      test('should validate submitted collection fields when unpublishing', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should validate submitted collection fields when unpublishing', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             _status: 'published',
@@ -2357,7 +2357,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         try {
           await expect(
-            payload.update({
+            nextbase.update({
               id: doc.id,
               collection: draftCollectionSlug,
               data: {
@@ -2369,7 +2369,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
             }),
           ).rejects.toThrow(ValidationError)
         } finally {
-          await payload.delete({
+          await nextbase.delete({
             id: doc.id,
             collection: draftCollectionSlug,
             overrideAccess: true,
@@ -2378,9 +2378,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should validate submitted dotted field paths when unpublishing', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: errorOnUnpublishSlug,
           data: {
             _status: 'published',
@@ -2394,7 +2394,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         try {
           await expect(
-            payload.update({
+            nextbase.update({
               id: doc.id,
               collection: errorOnUnpublishSlug,
               data: {
@@ -2407,7 +2407,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
             }),
           ).rejects.toThrow(ValidationError)
         } finally {
-          await payload.delete({
+          await nextbase.delete({
             id: doc.id,
             collection: errorOnUnpublishSlug,
             overrideAccess: true,
@@ -2415,8 +2415,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         }
       })
 
-      test('should validate submitted global fields when unpublishing', async ({ payload }) => {
-        await payload.updateGlobal({
+      test('should validate submitted global fields when unpublishing', async ({ nextbase }) => {
+        await nextbase.updateGlobal({
           slug: draftGlobalSlug,
           data: {
             _status: 'published',
@@ -2427,7 +2427,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         try {
           await expect(
-            payload.updateGlobal({
+            nextbase.updateGlobal({
               slug: draftGlobalSlug,
               data: {
                 _status: 'draft',
@@ -2438,23 +2438,23 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
             }),
           ).rejects.toThrow(ValidationError)
         } finally {
-          await cleanupGlobal({ globalSlug: draftGlobalSlug, payload })
+          await cleanupGlobal({ globalSlug: draftGlobalSlug, nextbase })
         }
       })
     })
 
     test.describe('Draft Types', () => {
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         await cleanupDocuments({
           collectionSlugs: [draftCollectionSlug],
-          payload,
+          nextbase,
         })
       })
 
-      test('should allow creating drafts without required fields', async ({ payload }) => {
+      test('should allow creating drafts without required fields', async ({ nextbase }) => {
         // This test validates that when draft: true is set, required fields become optional
         // TypeScript should not complain about missing 'description' field even though it's required
-        const draft = await payload.create({
+        const draft = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             title: 'Draft without description',
@@ -2470,11 +2470,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(draft._status).toBe('draft')
       })
 
-      test('should require all required fields when draft is false', async ({ payload }) => {
+      test('should require all required fields when draft is false', async ({ nextbase }) => {
         // This validates that required fields are still enforced when draft is false
         await expect(
           // @ts-expect-error - description is required when not creating a draft
-          payload.create({
+          nextbase.create({
             collection: draftCollectionSlug,
             data: {
               title: 'Published without description',
@@ -2486,12 +2486,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should require all required fields when draft is not specified', async ({
-        payload,
+        nextbase,
       }) => {
         // This validates that required fields are still enforced when draft option is omitted
         await expect(
           // @ts-expect-error - description is required when draft option is not specified
-          payload.create({
+          nextbase.create({
             collection: draftCollectionSlug,
             data: {
               title: 'Post without description',
@@ -2501,9 +2501,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         ).rejects.toThrow(ValidationError)
       })
 
-      test('should allow all fields to be optional with draft: true', async ({ payload }) => {
+      test('should allow all fields to be optional with draft: true', async ({ nextbase }) => {
         // Test that even fields nested in groups can be omitted
-        const draft = await payload.create({
+        const draft = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             // Both title and description are required but omitted
@@ -2522,9 +2522,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     test.describe('Max Versions', () => {
       // create 2 documents with 3 versions each
       // expect 2 documents with 2 versions each
-      test('retains correct versions', async ({ payload }) => {
+      test('retains correct versions', async ({ nextbase }) => {
         // doc1 - v1
-        const doc1 = await payload.create({
+        const doc1 = await nextbase.create({
           collection: versionCollectionSlug,
           data: {
             description: 'A',
@@ -2533,7 +2533,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
         // v2
-        await payload.update({
+        await nextbase.update({
           id: doc1.id,
           collection: versionCollectionSlug,
           data: {
@@ -2543,7 +2543,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
         // v3
-        await payload.update({
+        await nextbase.update({
           id: doc1.id,
           collection: versionCollectionSlug,
           data: {
@@ -2554,7 +2554,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // doc2 - v1
-        const doc2 = await payload.create({
+        const doc2 = await nextbase.create({
           collection: versionCollectionSlug,
           data: {
             description: 'D',
@@ -2563,7 +2563,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
         // v2
-        await payload.update({
+        await nextbase.update({
           id: doc2.id,
           collection: versionCollectionSlug,
           data: {
@@ -2573,7 +2573,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
         // v3
-        await payload.update({
+        await nextbase.update({
           id: doc2.id,
           collection: versionCollectionSlug,
           data: {
@@ -2583,7 +2583,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const doc1Versions = await payload.findVersions({
+        const doc1Versions = await nextbase.findVersions({
           collection: versionCollectionSlug,
           overrideAccess: true,
           sort: '-updatedAt',
@@ -2594,7 +2594,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           },
         })
 
-        const doc2Versions = await payload.findVersions({
+        const doc2Versions = await nextbase.findVersions({
           collection: versionCollectionSlug,
           overrideAccess: true,
           sort: '-updatedAt',
@@ -2615,7 +2615,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         // correctly retains the most recent 2 versions
         expect(doc2Versions.docs[1].version.title).toStrictEqual('E')
 
-        const docs = await payload.find({
+        const docs = await nextbase.find({
           collection: versionCollectionSlug,
           overrideAccess: true,
         })
@@ -2625,14 +2625,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await cleanupDocuments({
           collectionSlugs: [versionCollectionSlug],
-          payload,
+          nextbase,
         })
       })
     })
 
     test.describe('Race conditions', () => {
-      test('should keep latest true with parallel writes', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should keep latest true with parallel writes', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             description: 'A',
@@ -2647,7 +2647,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           return new Promise((resolve) => {
             // Add latency so updates aren't immediate after each other but still in parallel
             setTimeout(() => {
-              payload
+              nextbase
                 .update({
                   id: doc.id,
                   collection: draftCollectionSlug,
@@ -2663,7 +2663,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await Promise.all(promises)
 
-        const { docs } = await payload.findVersions({
+        const { docs } = await nextbase.findVersions({
           collection: draftCollectionSlug,
           overrideAccess: true,
           where: {
@@ -2686,14 +2686,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await cleanupDocuments({
           collectionSlugs: [draftCollectionSlug],
-          payload,
+          nextbase,
         })
       })
 
       test('should fall back to creating a new version when updateVersion fails due to a concurrent write', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: autosaveCollectionSlug,
           data: { _status: 'draft', title: 'original' },
           draft: true,
@@ -2701,7 +2701,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // Establish an existing autosave version so updateLatestVersion has something to update
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           autosave: true,
           collection: autosaveCollectionSlug,
@@ -2711,11 +2711,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         const spy = vi
-          .spyOn(payload.db, 'updateVersion')
+          .spyOn(nextbase.db, 'updateVersion')
           .mockRejectedValueOnce(new Error('concurrent update conflict'))
 
         // Should not throw — updateLatestVersion catches the error and saveVersion falls back to createVersion
-        const result = await payload.update({
+        const result = await nextbase.update({
           id: doc.id,
           autosave: true,
           collection: autosaveCollectionSlug,
@@ -2729,7 +2729,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(result.title).toBe('second autosave')
 
         // A new version was created as fallback instead of the in-place update
-        const { totalDocs } = await payload.countVersions({
+        const { totalDocs } = await nextbase.countVersions({
           collection: autosaveCollectionSlug,
           overrideAccess: true,
           where: { parent: { equals: doc.id } },
@@ -2741,12 +2741,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await cleanupDocuments({
           collectionSlugs: [autosaveCollectionSlug],
-          payload,
+          nextbase,
         })
       })
 
-      test('should propagate the error when createVersion also fails', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should propagate the error when createVersion also fails', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: autosaveCollectionSlug,
           data: { _status: 'draft', title: 'original' },
           draft: true,
@@ -2754,14 +2754,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         const updateVersionSpy = vi
-          .spyOn(payload.db, 'updateVersion')
+          .spyOn(nextbase.db, 'updateVersion')
           .mockRejectedValueOnce(new Error('concurrent update conflict'))
         const createVersionSpy = vi
-          .spyOn(payload.db, 'createVersion')
+          .spyOn(nextbase.db, 'createVersion')
           .mockRejectedValueOnce(new Error('database connection lost'))
 
         await expect(
-          payload.update({
+          nextbase.update({
             id: doc.id,
             autosave: true,
             collection: autosaveCollectionSlug,
@@ -2776,7 +2776,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await cleanupDocuments({
           collectionSlugs: [autosaveCollectionSlug],
-          payload,
+          nextbase,
         })
       })
     })
@@ -2786,10 +2786,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     const uploadedFilenames: string[] = []
     const uploadStaticDir = path.resolve(dirname, './collections/uploads-draft')
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       await cleanupDocuments({
         collectionSlugs: [draftWithUploadCollectionSlug],
-        payload,
+        nextbase,
       })
 
       for (const filename of uploadedFilenames) {
@@ -2802,13 +2802,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should not modify the published document when saving a draft with a new file', async ({
-      payload,
+      nextbase,
     }) => {
       const imageFile = await getFileByPath(path.resolve(dirname, './image.jpg'))
 
       imageFile.name = 'original-published.jpg'
 
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftWithUploadCollectionSlug,
         data: {
           _status: 'published',
@@ -2825,7 +2825,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       draftImageFile.name = 'new-draft-file.png'
 
-      await payload.update({
+      await nextbase.update({
         id: publishedDoc.id,
         collection: draftWithUploadCollectionSlug,
         data: {
@@ -2837,13 +2837,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         overrideAccess: true,
       })
 
-      const mainDoc = await payload.findByID({
+      const mainDoc = await nextbase.findByID({
         id: publishedDoc.id,
         collection: draftWithUploadCollectionSlug,
         overrideAccess: true,
       })
 
-      const draftDoc = await payload.findByID({
+      const draftDoc = await nextbase.findByID({
         id: publishedDoc.id,
         collection: draftWithUploadCollectionSlug,
         draft: true,
@@ -2862,13 +2862,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should not delete the published file from disk when saving a draft with a new file', async ({
-      payload,
+      nextbase,
     }) => {
       const imageFile = await getFileByPath(path.resolve(dirname, './image.jpg'))
 
       imageFile.name = 'published-file-disk-check.jpg'
 
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftWithUploadCollectionSlug,
         data: {
           _status: 'published',
@@ -2888,7 +2888,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       draftImageFile.name = 'replacement-draft-file.png'
 
-      await payload.update({
+      await nextbase.update({
         id: publishedDoc.id,
         collection: draftWithUploadCollectionSlug,
         data: {
@@ -2900,7 +2900,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         overrideAccess: true,
       })
 
-      const draftDoc = await payload.findByID({
+      const draftDoc = await nextbase.findByID({
         id: publishedDoc.id,
         collection: draftWithUploadCollectionSlug,
         draft: true,
@@ -2913,13 +2913,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should correctly publish a draft with a new file using the PublishMany pattern', async ({
-      payload,
+      nextbase,
     }) => {
       const imageFile = await getFileByPath(path.resolve(dirname, './image.jpg'))
 
       imageFile.name = 'publish-many-original.jpg'
 
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftWithUploadCollectionSlug,
         data: {
           _status: 'published',
@@ -2935,7 +2935,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       draftImageFile.name = 'publish-many-draft.png'
 
-      await payload.update({
+      await nextbase.update({
         id: publishedDoc.id,
         collection: draftWithUploadCollectionSlug,
         data: {
@@ -2947,7 +2947,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         overrideAccess: true,
       })
 
-      const draftDoc = await payload.findByID({
+      const draftDoc = await nextbase.findByID({
         id: publishedDoc.id,
         collection: draftWithUploadCollectionSlug,
         draft: true,
@@ -2956,7 +2956,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       uploadedFilenames.push(draftDoc.filename)
 
-      await payload.update({
+      await nextbase.update({
         collection: draftWithUploadCollectionSlug,
         data: {
           _status: 'published',
@@ -2968,7 +2968,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         },
       })
 
-      const republishedDoc = await payload.findByID({
+      const republishedDoc = await nextbase.findByID({
         id: publishedDoc.id,
         collection: draftWithUploadCollectionSlug,
         overrideAccess: true,
@@ -2980,13 +2980,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should create a draft when duplicating a published upload document with draft: true', async ({
-      payload,
+      nextbase,
     }) => {
       const imageFile = await getFileByPath(path.resolve(dirname, './image.jpg'))
 
       imageFile.name = 'duplicate-source.jpg'
 
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftWithUploadCollectionSlug,
         data: {
           _status: 'published',
@@ -2999,7 +2999,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       uploadedFilenames.push(publishedDoc.filename)
       expect(publishedDoc._status).toBe('published')
 
-      const duplicatedDoc = await payload.create({
+      const duplicatedDoc = await nextbase.create({
         collection: draftWithUploadCollectionSlug,
         data: {
           alt: 'Duplicated draft',
@@ -3016,22 +3016,22 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
   })
 
   test.describe('Upload Collections with Drafts (cloud storage)', () => {
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       await cleanupDocuments({
         collectionSlugs: [draftWithUploadCloudStorageCollectionSlug],
-        payload,
+        nextbase,
       })
       cloudStorageDeletedFilenames.length = 0
     })
 
     test('should not unpublish the main document when saving a draft with a new file', async ({
-      payload,
+      nextbase,
     }) => {
       const imageFile = await getFileByPath(path.resolve(dirname, './image.jpg'))
 
       imageFile.name = 'cloud-original-published.jpg'
 
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftWithUploadCloudStorageCollectionSlug,
         data: {
           _status: 'published',
@@ -3047,7 +3047,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       draftImageFile.name = 'cloud-new-draft-file.png'
 
-      await payload.update({
+      await nextbase.update({
         id: publishedDoc.id,
         collection: draftWithUploadCloudStorageCollectionSlug,
         data: {
@@ -3059,13 +3059,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         overrideAccess: true,
       })
 
-      const mainDoc = await payload.findByID({
+      const mainDoc = await nextbase.findByID({
         id: publishedDoc.id,
         collection: draftWithUploadCloudStorageCollectionSlug,
         overrideAccess: true,
       })
 
-      const draftDoc = await payload.findByID({
+      const draftDoc = await nextbase.findByID({
         id: publishedDoc.id,
         collection: draftWithUploadCloudStorageCollectionSlug,
         draft: true,
@@ -3082,13 +3082,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should not delete the published file when saving a draft with a new file', async ({
-      payload,
+      nextbase,
     }) => {
       const imageFile = await getFileByPath(path.resolve(dirname, './image.jpg'))
 
       imageFile.name = 'cloud-delete-published.jpg'
 
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftWithUploadCloudStorageCollectionSlug,
         data: {
           _status: 'published',
@@ -3102,7 +3102,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       draftImageFile.name = 'cloud-delete-draft.png'
 
-      await payload.update({
+      await nextbase.update({
         id: publishedDoc.id,
         collection: draftWithUploadCloudStorageCollectionSlug,
         data: {
@@ -3117,12 +3117,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(cloudStorageDeletedFilenames).not.toContain(publishedDoc.filename)
     })
 
-    test('should publish the draft file when the draft is later published', async ({ payload }) => {
+    test('should publish the draft file when the draft is later published', async ({ nextbase }) => {
       const imageFile = await getFileByPath(path.resolve(dirname, './image.jpg'))
 
       imageFile.name = 'cloud-publish-original.jpg'
 
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftWithUploadCloudStorageCollectionSlug,
         data: {
           _status: 'published',
@@ -3136,7 +3136,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       draftImageFile.name = 'cloud-publish-draft.png'
 
-      await payload.update({
+      await nextbase.update({
         id: publishedDoc.id,
         collection: draftWithUploadCloudStorageCollectionSlug,
         data: {
@@ -3148,14 +3148,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         overrideAccess: true,
       })
 
-      const draftDoc = await payload.findByID({
+      const draftDoc = await nextbase.findByID({
         id: publishedDoc.id,
         collection: draftWithUploadCloudStorageCollectionSlug,
         draft: true,
         overrideAccess: true,
       })
 
-      const republishedDoc = await payload.update({
+      const republishedDoc = await nextbase.update({
         id: publishedDoc.id,
         collection: draftWithUploadCloudStorageCollectionSlug,
         data: {
@@ -3171,13 +3171,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should persist adapter metadata to the main document on a non-draft update', async ({
-      payload,
+      nextbase,
     }) => {
       const imageFile = await getFileByPath(path.resolve(dirname, './image.jpg'))
 
       imageFile.name = 'cloud-normal-original.jpg'
 
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftWithUploadCloudStorageCollectionSlug,
         data: {
           _status: 'published',
@@ -3191,7 +3191,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       newFile.name = 'cloud-normal-replacement.png'
 
-      const updated = await payload.update({
+      const updated = await nextbase.update({
         id: publishedDoc.id,
         collection: draftWithUploadCloudStorageCollectionSlug,
         data: {
@@ -3202,7 +3202,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         overrideAccess: true,
       })
 
-      const mainDoc = await payload.findByID({
+      const mainDoc = await nextbase.findByID({
         id: publishedDoc.id,
         collection: draftWithUploadCloudStorageCollectionSlug,
         overrideAccess: true,
@@ -3221,10 +3221,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     let firstDraft
 
     async function createPostWithVersions(
-      { payload }: { payload: Payload },
+      { nextbase }: { nextbase: Nextbase },
       args?: { title?: string },
     ) {
-      firstDraft = await payload.create({
+      firstDraft = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           description: 'my description',
@@ -3235,7 +3235,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       // This will be created in the `_draft-posts_versions` collection
-      await payload.update({
+      await nextbase.update({
         id: firstDraft.id,
         collection: draftCollectionSlug,
         data: {
@@ -3247,7 +3247,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       // This will be created in the `_draft-posts_versions` collection
       // and will be the newest draft, able to be queried on
-      await payload.update({
+      await nextbase.update({
         id: firstDraft.id,
         collection: draftCollectionSlug,
         data: {
@@ -3258,19 +3258,19 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
     }
 
-    test.beforeEach(async ({ payload }) => {
-      await createPostWithVersions({ payload })
+    test.beforeEach(async ({ nextbase }) => {
+      await createPostWithVersions({ nextbase })
     })
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       await cleanupDocuments({
         collectionSlugs: [draftCollectionSlug],
-        payload,
+        nextbase,
       })
     })
 
-    test('should allow querying a draft doc from main collection', async ({ payload }) => {
-      const findResults = await payload.find({
+    test('should allow querying a draft doc from main collection', async ({ nextbase }) => {
+      const findResults = await nextbase.find({
         collection: draftCollectionSlug,
         overrideAccess: true,
         where: {
@@ -3283,8 +3283,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(findResults.docs[0].title).toStrictEqual(originalTitle)
     })
 
-    test('should return more than 10 `totalDocs`', async ({ payload }) => {
-      const { id } = await payload.create({
+    test('should return more than 10 `totalDocs`', async ({ nextbase }) => {
+      const { id } = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           description: 'Description',
@@ -3295,7 +3295,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       const createVersions = async (int: number = 1) => {
         for (let i = 0; i < int; i++) {
-          await payload.update({
+          await nextbase.update({
             id,
             collection: draftCollectionSlug,
             data: {
@@ -3308,7 +3308,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       await createVersions(10)
 
-      const findResults = await payload.findVersions({
+      const findResults = await nextbase.findVersions({
         collection: draftCollectionSlug,
         overrideAccess: true,
         where: {
@@ -3322,14 +3322,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       await cleanupDocuments({
         collectionSlugs: [draftCollectionSlug],
-        payload,
+        nextbase,
       })
     })
 
     test('should not be able to query an old draft version with draft=true', async ({
-      payload,
+      nextbase,
     }) => {
-      const draftFindResults = await payload.find({
+      const draftFindResults = await nextbase.find({
         collection: draftCollectionSlug,
         draft: true,
         overrideAccess: true,
@@ -3344,9 +3344,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should be able to query the newest draft version with draft=true', async ({
-      payload,
+      nextbase,
     }) => {
-      const draftFindResults = await payload.find({
+      const draftFindResults = await nextbase.find({
         collection: draftCollectionSlug,
         draft: true,
         overrideAccess: true,
@@ -3361,7 +3361,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should be able to query blockType fields with contains and draft=true', async ({
-      payload,
+      nextbase,
     }) => {
       const matchingDraft = await createDraftDocument({
         blocksField: [
@@ -3372,14 +3372,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           },
         ],
         collection: draftCollectionSlug,
-        payload,
+        nextbase,
         title: 'draft block type query',
       })
 
       await createDraftDocument({
         blocksField: [],
         collection: draftCollectionSlug,
-        payload,
+        nextbase,
         title: 'draft block type query 2',
       })
 
@@ -3389,7 +3389,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         },
       }
 
-      const publishedFindResults = await payload.find({
+      const publishedFindResults = await nextbase.find({
         collection: draftCollectionSlug,
         overrideAccess: true,
         where: query,
@@ -3398,7 +3398,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(publishedFindResults.docs).toHaveLength(1)
       expect(publishedFindResults.docs.find(({ id }) => id === matchingDraft.id)).toBeDefined()
 
-      const draftFindResults = await payload.find({
+      const draftFindResults = await nextbase.find({
         collection: draftCollectionSlug,
         draft: true,
         overrideAccess: true,
@@ -3410,9 +3410,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test("should not be able to query old drafts that don't match with draft=true", async ({
-      payload,
+      nextbase,
     }) => {
-      const draftFindResults = await payload.find({
+      const draftFindResults = await nextbase.find({
         collection: draftCollectionSlug,
         draft: true,
         overrideAccess: true,
@@ -3426,9 +3426,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(draftFindResults.docs).toHaveLength(0)
     })
 
-    test('should be able to query by id with draft=true', async ({ payload }) => {
-      await createPostWithVersions({ payload }, { title: 'different document' })
-      const allDocs = await payload.find({
+    test('should be able to query by id with draft=true', async ({ nextbase }) => {
+      await createPostWithVersions({ nextbase }, { title: 'different document' })
+      const allDocs = await nextbase.find({
         collection: draftCollectionSlug,
         draft: true,
         overrideAccess: true,
@@ -3436,7 +3436,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       expect(allDocs.docs).toHaveLength(2)
 
-      const byID = await payload.find({
+      const byID = await nextbase.find({
         collection: draftCollectionSlug,
         draft: true,
         overrideAccess: true,
@@ -3451,10 +3451,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should be able to query by id AND any other field with draft=true', async ({
-      payload,
+      nextbase,
     }) => {
-      await createPostWithVersions({ payload }, { title: 'title document 2' })
-      const allDocs = await payload.find({
+      await createPostWithVersions({ nextbase }, { title: 'title document 2' })
+      const allDocs = await nextbase.find({
         collection: draftCollectionSlug,
         draft: true,
         overrideAccess: true,
@@ -3467,7 +3467,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       expect(allDocs.docs).toHaveLength(2)
 
-      const results = await payload.find({
+      const results = await nextbase.find({
         collection: draftCollectionSlug,
         draft: true,
         overrideAccess: true,
@@ -3523,7 +3523,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     }
 
     async function updateAutoSavePostHelper(
-      { payload }: { payload: Payload },
+      { nextbase }: { nextbase: Nextbase },
       { restClient }: { restClient: RESTClient },
       {
         id,
@@ -3534,7 +3534,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       },
     ): Promise<JsonObject> {
       const query = `mutation {
-          updateAutosavePost(id: ${formatGraphQLID({ payload }, id)}, data: {title: "${title}"}) {
+          updateAutosavePost(id: ${formatGraphQLID({ nextbase }, id)}, data: {title: "${title}"}) {
           id
           title
           description
@@ -3554,12 +3554,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     }
 
     async function getVersionByIDHelper(
-      { payload }: { payload: Payload },
+      { nextbase }: { nextbase: Nextbase },
       { restClient }: { restClient: RESTClient },
       { id }: { id: number | string },
     ): Promise<JsonObject> {
       const query = `query {
-          versionAutosavePost(id: ${formatGraphQLID({ payload }, id)}) {
+          versionAutosavePost(id: ${formatGraphQLID({ nextbase }, id)}) {
           id
           createdAt
           updatedAt
@@ -3582,7 +3582,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     }
 
     async function getLatestVersionByParentIDHelper(
-      { payload }: { payload: Payload },
+      { nextbase }: { nextbase: Nextbase },
       { restClient }: { restClient: RESTClient },
       {
         parentID,
@@ -3591,7 +3591,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       },
     ): Promise<JsonObject> {
       const query = `query {
-          versionsAutosavePosts(where: { AND: [{ parent: { equals: ${formatGraphQLID({ payload }, parentID)} } }, { latest: { equals: true } }] }) {
+          versionsAutosavePosts(where: { AND: [{ parent: { equals: ${formatGraphQLID({ nextbase }, parentID)} } }, { latest: { equals: true } }] }) {
             docs {
               id
               parent {
@@ -3631,7 +3631,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       const updatedTitle2 = 'updated title'
       let localPostID: number | string
 
-      test.beforeAll(async ({ payloadInstance: payload, restClientInstance: restClient }) => {
+      test.beforeAll(async ({ nextbaseInstance: nextbase, restClientInstance: restClient }) => {
         const post = await createAutoSavePostHelper(
           { restClient },
           {
@@ -3642,16 +3642,16 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         localPostID = post.id
       })
 
-      test.afterAll(async ({ payloadInstance }) => {
+      test.afterAll(async ({ nextbaseInstance }) => {
         await cleanupDocuments({
           collectionSlugs: [autosaveCollectionSlug],
-          payload: payloadInstance,
+          nextbase: nextbaseInstance,
         })
       })
 
-      test('should allow read of versions by version id', async ({ payload, restClient }) => {
+      test('should allow read of versions by version id', async ({ nextbase, restClient }) => {
         await updateAutoSavePostHelper(
-          { payload },
+          { nextbase },
           { restClient },
           {
             id: localPostID,
@@ -3659,14 +3659,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           },
         )
         const latestVersion = await getLatestVersionByParentIDHelper(
-          { payload },
+          { nextbase },
           { restClient },
           {
             parentID: localPostID,
           },
         )
         const versionPost = await getVersionByIDHelper(
-          { payload },
+          { nextbase },
           { restClient },
           {
             id: latestVersion.id,
@@ -3722,12 +3722,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         postID = autosavePost.id
       })
 
-      test.beforeEach(async ({ payload, restClient }) => {
+      test.beforeEach(async ({ nextbase, restClient }) => {
         // modify the post to create a new version
         // language=graphQL
         const update = `mutation {
           updateAutosavePost(id: ${formatGraphQLID(
-            { payload },
+            { nextbase },
             postID,
           )}, data: {title: "${collectionGraphQLOriginalTitle}"}) {
             title
@@ -3741,7 +3741,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         // language=graphQL
         const query = `query {
-          versionsAutosavePosts(where: { parent: { equals: ${formatGraphQLID({ payload }, postID)} } }) {
+          versionsAutosavePosts(where: { parent: { equals: ${formatGraphQLID({ nextbase }, postID)} } }) {
             docs {
               id
             }
@@ -3757,20 +3757,20 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         versionID = data.versionsAutosavePosts.docs[0].id
       })
 
-      test.afterAll(async ({ payloadInstance }) => {
+      test.afterAll(async ({ nextbaseInstance }) => {
         await cleanupDocuments({
           collectionSlugs: [autosaveCollectionSlug],
-          payload: payloadInstance,
+          nextbase: nextbaseInstance,
         })
       })
 
       test('should allow a version to be restored through GraphQL', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         // Update it
         const update = `mutation {
-          updateAutosavePost(id: ${formatGraphQLID({ payload }, postID)}, data: {title: "${'Wrong title'}"}) {
+          updateAutosavePost(id: ${formatGraphQLID({ nextbase }, postID)}, data: {title: "${'Wrong title'}"}) {
             title
             updatedAt
             createdAt
@@ -3782,7 +3782,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         // restore a versionsPost
         const restore = `mutation {
-          restoreVersionAutosavePost(id: ${formatGraphQLID({ payload }, versionID)}) {
+          restoreVersionAutosavePost(id: ${formatGraphQLID({ nextbase }, versionID)}) {
             title
           }
         }`
@@ -3792,7 +3792,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         const query = `query {
-          AutosavePost(id: ${formatGraphQLID({ payload }, postID)}) {
+          AutosavePost(id: ${formatGraphQLID({ nextbase }, postID)}) {
             title
           }
         }`
@@ -3809,9 +3809,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
   })
 
   test.describe('Collections - REST', () => {
-    test('sholud query versions', async ({ payload, restClient }) => {
+    test('sholud query versions', async ({ nextbase, restClient }) => {
       // Create a post and update it to generate a version
-      const autosavePost = await payload.create({
+      const autosavePost = await nextbase.create({
         collection: autosaveCollectionSlug,
         data: {
           description: 'test description',
@@ -3820,7 +3820,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: autosavePost.id,
         collection: autosaveCollectionSlug,
         data: {
@@ -3846,9 +3846,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(jsonByID.parent).toBe(autosavePost.id)
     })
 
-    test('should allow query by latest', async ({ payload, restClient }) => {
+    test('should allow query by latest', async ({ nextbase, restClient }) => {
       async function createVersion({ title }: { title: string }) {
-        return payload.create({
+        return nextbase.create({
           collection: draftCollectionSlug,
           data: {
             description: 'Test Description',
@@ -3865,7 +3865,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         data: Partial<DraftPost>
         id: number | string
       }) {
-        return payload.update({
+        return nextbase.update({
           id,
           collection: draftCollectionSlug,
           data,
@@ -3925,35 +3925,35 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
   test.describe.each(['collection', 'global'] as const)('Restore - %s', (entity) => {
     const isGlobal = entity === 'global'
 
-    const cleanup = async ({ payload }: { payload: Payload }) => {
+    const cleanup = async ({ nextbase }: { nextbase: Nextbase }) => {
       if (isGlobal) {
-        await cleanupGlobal({ globalSlug: localizedGlobalSlug, payload })
+        await cleanupGlobal({ globalSlug: localizedGlobalSlug, nextbase })
       } else {
-        await cleanupDocuments({ collectionSlugs: [restoreAccessLocalizedCollectionSlug], payload })
+        await cleanupDocuments({ collectionSlugs: [restoreAccessLocalizedCollectionSlug], nextbase })
       }
     }
 
     test.beforeEach(cleanup)
     test.afterEach(cleanup)
 
-    const createHistory = async ({ payload }: { payload: Payload }) => {
+    const createHistory = async ({ nextbase }: { nextbase: Nextbase }) => {
       const data = { _status: 'published' as const, title: 'Historical' }
       const created = isGlobal
-        ? await payload.updateGlobal({ slug: localizedGlobalSlug, data, overrideAccess: true })
-        : await payload.create({
+        ? await nextbase.updateGlobal({ slug: localizedGlobalSlug, data, overrideAccess: true })
+        : await nextbase.create({
             collection: restoreAccessLocalizedCollectionSlug,
             data,
             overrideAccess: true,
           })
 
       const versions = isGlobal
-        ? await payload.findGlobalVersions({
+        ? await nextbase.findGlobalVersions({
             slug: localizedGlobalSlug,
             limit: 1,
             overrideAccess: true,
             sort: '-updatedAt',
           })
-        : await payload.findVersions({
+        : await nextbase.findVersions({
             collection: restoreAccessLocalizedCollectionSlug,
             limit: 1,
             overrideAccess: true,
@@ -3966,13 +3966,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       const currentData = { _status: 'published' as const, title: 'Current' }
 
       if (isGlobal) {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: localizedGlobalSlug,
           data: currentData,
           overrideAccess: true,
         })
       } else {
-        await payload.update({
+        await nextbase.update({
           id: created.id,
           collection: restoreAccessLocalizedCollectionSlug,
           data: currentData,
@@ -3984,14 +3984,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     }
 
     test('should normalize localized statuses when restoring a draft', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const { id, versionID } = await createHistory({ payload })
+      const { id, versionID } = await createHistory({ nextbase })
       const findLive = () =>
         isGlobal
-          ? payload.db.findGlobal({ slug: localizedGlobalSlug })
-          : payload.db.findOne({
+          ? nextbase.db.findGlobal({ slug: localizedGlobalSlug })
+          : nextbase.db.findOne({
               collection: restoreAccessLocalizedCollectionSlug,
               where: { id: { equals: id } },
             })
@@ -4008,13 +4008,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(response.status).toBe(200)
 
       const restored = isGlobal
-        ? await payload.findGlobal({
+        ? await nextbase.findGlobal({
             slug: localizedGlobalSlug,
             draft: true,
             locale: 'all',
             overrideAccess: true,
           })
-        : await payload.findByID({
+        : await nextbase.findByID({
             id,
             collection: restoreAccessLocalizedCollectionSlug,
             draft: true,
@@ -4026,27 +4026,27 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(await findLive()).toEqual(liveBefore)
     })
 
-    test('should enforce the version limit when restoring a version', async ({ payload }) => {
+    test('should enforce the version limit when restoring a version', async ({ nextbase }) => {
       const config = isGlobal
-        ? payload.globals.config.find(({ slug }) => slug === localizedGlobalSlug)!
-        : payload.collections[restoreAccessLocalizedCollectionSlug].config
+        ? nextbase.globals.config.find(({ slug }) => slug === localizedGlobalSlug)!
+        : nextbase.collections[restoreAccessLocalizedCollectionSlug].config
       const previousVersions = config.versions!
 
       config.versions = { ...previousVersions, [isGlobal ? 'max' : 'maxPerDoc']: 2 }
 
       try {
-        const { id, versionID } = await createHistory({ payload })
+        const { id, versionID } = await createHistory({ nextbase })
 
         await wait(10)
 
         if (isGlobal) {
-          await payload.restoreGlobalVersion({
+          await nextbase.restoreGlobalVersion({
             id: versionID,
             slug: localizedGlobalSlug,
             overrideAccess: true,
           })
         } else {
-          await payload.restoreVersion({
+          await nextbase.restoreVersion({
             id: versionID,
             collection: restoreAccessLocalizedCollectionSlug,
             overrideAccess: true,
@@ -4054,13 +4054,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         }
 
         const versions = isGlobal
-          ? await payload.findGlobalVersions({
+          ? await nextbase.findGlobalVersions({
               slug: localizedGlobalSlug,
               pagination: false,
               overrideAccess: true,
               sort: '-updatedAt',
             })
-          : await payload.findVersions({
+          : await nextbase.findVersions({
               collection: restoreAccessLocalizedCollectionSlug,
               pagination: false,
               overrideAccess: true,
@@ -4079,7 +4079,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
   test.describe('Globals - Local', () => {
     test('passes the effective draft mode to global field hooks and restores', async ({
-      payload,
+      nextbase,
     }) => {
       const stages = [
         'global.beforeValidate',
@@ -4089,15 +4089,15 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         'global.field.beforeChange',
         'global.field.afterChange',
       ]
-      await cleanupGlobal({ deleteRecord: true, globalSlug: simpleDraftGlobalSlug, payload })
+      await cleanupGlobal({ deleteRecord: true, globalSlug: simpleDraftGlobalSlug, nextbase })
 
       try {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: simpleDraftGlobalSlug,
           data: { _status: 'published', title: 'historical hook value' },
           overrideAccess: true,
         })
-        const { docs } = await payload.findGlobalVersions({
+        const { docs } = await nextbase.findGlobalVersions({
           slug: simpleDraftGlobalSlug,
           limit: 1,
           overrideAccess: true,
@@ -4106,7 +4106,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         const versionID = docs[0]!.id
 
         const draftCalls: DraftHookCall[] = []
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: simpleDraftGlobalSlug,
           context: { draftHookCalls: draftCalls },
           data: { title: 'draft hook value' },
@@ -4115,11 +4115,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
         expectDraftHookCalls({ calls: draftCalls, draft: true, stages })
         expect(
-          (await payload.findGlobal({ slug: simpleDraftGlobalSlug, overrideAccess: true })).title,
+          (await nextbase.findGlobal({ slug: simpleDraftGlobalSlug, overrideAccess: true })).title,
         ).toBe('historical hook value')
 
         const mainCalls: DraftHookCall[] = []
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: simpleDraftGlobalSlug,
           context: { draftHookCalls: mainCalls },
           data: { _status: 'draft', title: 'main hook value' },
@@ -4128,18 +4128,18 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
         expectDraftHookCalls({ calls: mainCalls, draft: false, stages })
         expect(
-          (await payload.findGlobal({ slug: simpleDraftGlobalSlug, overrideAccess: true })).title,
+          (await nextbase.findGlobal({ slug: simpleDraftGlobalSlug, overrideAccess: true })).title,
         ).toBe('main hook value')
 
         const draftRestoreCalls: DraftHookCall[] = []
         await restoreVersionOperationGlobal({
           id: versionID,
           draft: true,
-          globalConfig: payload.globals.config.find(({ slug }) => slug === simpleDraftGlobalSlug)!,
+          globalConfig: nextbase.globals.config.find(({ slug }) => slug === simpleDraftGlobalSlug)!,
           overrideAccess: true,
-          req: await createPayloadRequest({
+          req: await createNextbaseRequest({
             context: { draftHookCalls: draftRestoreCalls },
-            payload,
+            nextbase,
           }),
         })
         expectDraftHookCalls({
@@ -4148,11 +4148,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           stages: ['global.afterChange', 'global.field.afterChange'],
         })
         expect(
-          (await payload.findGlobal({ slug: simpleDraftGlobalSlug, overrideAccess: true })).title,
+          (await nextbase.findGlobal({ slug: simpleDraftGlobalSlug, overrideAccess: true })).title,
         ).toBe('main hook value')
 
         const mainRestoreCalls: DraftHookCall[] = []
-        await payload.restoreGlobalVersion({
+        await nextbase.restoreGlobalVersion({
           id: versionID,
           slug: simpleDraftGlobalSlug,
           context: { draftHookCalls: mainRestoreCalls },
@@ -4164,14 +4164,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           stages: ['global.afterChange', 'global.field.afterChange'],
         })
         expect(
-          (await payload.findGlobal({ slug: simpleDraftGlobalSlug, overrideAccess: true })).title,
+          (await nextbase.findGlobal({ slug: simpleDraftGlobalSlug, overrideAccess: true })).title,
         ).toBe('historical hook value')
 
         const validationCalls: DraftHookCall[] = []
         const token = `global draft hook validation ${Date.now()}`
         const unregister = registerValidationDraftHookCalls({ calls: validationCalls, token })
         try {
-          const validation = await payload.validateGlobal({
+          const validation = await nextbase.validateGlobal({
             slug: simpleDraftGlobalSlug,
             context: { draftHookToken: token },
             data: { title: 'validated hook value' },
@@ -4188,16 +4188,16 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           stages: stages.filter((stage) => !stage.endsWith('afterChange')),
         })
       } finally {
-        await cleanupGlobal({ deleteRecord: true, globalSlug: simpleDraftGlobalSlug, payload })
+        await cleanupGlobal({ deleteRecord: true, globalSlug: simpleDraftGlobalSlug, nextbase })
       }
-      const liveGlobalAfterCleanup = await payload.db.findGlobal({ slug: simpleDraftGlobalSlug })
+      const liveGlobalAfterCleanup = await nextbase.db.findGlobal({ slug: simpleDraftGlobalSlug })
       expect(Object.keys(liveGlobalAfterCleanup ?? {})).toHaveLength(0)
     })
 
     let globalVersionID: number | string
-    test.beforeEach(async ({ payload }) => {
+    test.beforeEach(async ({ nextbase }) => {
       const title2 = 'Here is an updated global title in EN'
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: autoSaveGlobalSlug,
         data: {
           title: 'Test Global',
@@ -4205,7 +4205,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         overrideAccess: true,
       })
 
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: autoSaveGlobalSlug,
         data: {
           title: title2,
@@ -4213,7 +4213,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         overrideAccess: true,
       })
 
-      const versions = await payload.findGlobalVersions({
+      const versions = await nextbase.findGlobalVersions({
         slug: autoSaveGlobalSlug,
         overrideAccess: true,
       })
@@ -4221,9 +4221,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       globalVersionID = versions.docs[0]!.id
     })
     test.describe('Create', () => {
-      test('should allow a new version to be created', async ({ payload }) => {
+      test('should allow a new version to be created', async ({ nextbase }) => {
         const title2 = 'Here is an updated global title in EN'
-        const updatedGlobal = await payload.findGlobal({
+        const updatedGlobal = await nextbase.findGlobal({
           slug: autoSaveGlobalSlug,
           overrideAccess: true,
         })
@@ -4232,8 +4232,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(globalVersionID).toBeDefined()
       })
 
-      test('ensure global can be published after saving draft', async ({ payload }) => {
-        const draftVersion = await payload.updateGlobal({
+      test('ensure global can be published after saving draft', async ({ nextbase }) => {
+        const draftVersion = await nextbase.updateGlobal({
           slug: 'max-versions',
           data: {
             _status: 'draft',
@@ -4245,7 +4245,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(draftVersion.title).toStrictEqual('Draft')
         expect(draftVersion._status).toStrictEqual('draft')
 
-        const publishedVersion = await payload.updateGlobal({
+        const publishedVersion = await nextbase.updateGlobal({
           slug: 'max-versions',
           data: {
             _status: 'published',
@@ -4259,15 +4259,15 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should have different createdAt in a new global version while the same version.createdAt', async ({
-        payload,
+        nextbase,
       }) => {
         await seedGlobalSiblingLocales({
           slug: autoSaveGlobalSlug,
-          payload,
+          nextbase,
           title: 'Initial global title',
         })
 
-        const doc = await payload.updateGlobal({
+        const doc = await nextbase.updateGlobal({
           slug: autoSaveGlobalSlug,
           data: { title: 'asd' },
           overrideAccess: true,
@@ -4276,7 +4276,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await wait(10)
 
-        const upd = await payload.updateGlobal({
+        const upd = await nextbase.updateGlobal({
           slug: autoSaveGlobalSlug,
           data: { title: 'asd2' },
           overrideAccess: true,
@@ -4287,7 +4287,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         const {
           docs: [latestVersionData],
-        } = await payload.findGlobalVersions({
+        } = await nextbase.findGlobalVersions({
           slug: autoSaveGlobalSlug,
           overrideAccess: true,
           where: {
@@ -4302,7 +4302,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         // But the same version.createdAt!
         expect(latestVersionData.version.createdAt).toBe(doc.createdAt)
 
-        const fromNonVersionsTable = await payload.findGlobal({
+        const fromNonVersionsTable = await nextbase.findGlobal({
           slug: autoSaveGlobalSlug,
           draft: false,
           overrideAccess: true,
@@ -4315,9 +4315,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
     })
 
-    test('should properly clean up old versions when reached versions.max', async ({ payload }) => {
+    test('should properly clean up old versions when reached versions.max', async ({ nextbase }) => {
       const getLatestVersion = () =>
-        payload
+        nextbase
           .findGlobalVersions({
             slug: 'max-versions',
             limit: 1,
@@ -4326,23 +4326,23 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           })
           .then((r) => r.docs[0])
 
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: 'max-versions',
         data: { title: '1' },
         overrideAccess: true,
       })
       const version_1 = await getLatestVersion()
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: 'max-versions',
         data: { title: '2' },
         overrideAccess: true,
       })
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: 'max-versions',
         data: { title: '3' },
         overrideAccess: true,
       })
-      const version_1_deleted = await payload.findGlobalVersionByID({
+      const version_1_deleted = await nextbase.findGlobalVersionByID({
         id: version_1?.id as string,
         slug: 'max-versions',
         disableErrors: true,
@@ -4351,21 +4351,21 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(version_1_deleted).toBeFalsy()
     })
 
-    test('findGlobalVersions - pagination should work correctly', async ({ payload }) => {
+    test('findGlobalVersions - pagination should work correctly', async ({ nextbase }) => {
       for (let i = 0; i < 100; i++) {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: 'draft-unlimited-global',
           data: { title: 'title' },
           overrideAccess: true,
         })
       }
-      const res = await payload.findGlobalVersions({
+      const res = await nextbase.findGlobalVersions({
         slug: 'draft-unlimited-global',
         overrideAccess: true,
       })
       expect(res.totalDocs).toBe(100)
       expect(res.docs).toHaveLength(10)
-      const resPaginationFalse = await payload.findGlobalVersions({
+      const resPaginationFalse = await nextbase.findGlobalVersions({
         slug: 'draft-unlimited-global',
         overrideAccess: true,
         pagination: false,
@@ -4373,7 +4373,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(resPaginationFalse.docs).toHaveLength(100)
       expect(resPaginationFalse.totalDocs).toBe(100)
 
-      const resPaginationFalseLimit0 = await payload.findGlobalVersions({
+      const resPaginationFalseLimit0 = await nextbase.findGlobalVersions({
         slug: 'draft-unlimited-global',
         limit: 0,
         overrideAccess: true,
@@ -4384,7 +4384,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test.describe('Read', () => {
-      test('should reject invalid IDs before finding a global version', async ({ payload }) => {
+      test('should reject invalid IDs before finding a global version', async ({ nextbase }) => {
         const invalidIDs: unknown[] = [
           undefined,
           null,
@@ -4396,7 +4396,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         for (const invalidID of invalidIDs) {
           await expect(
-            payload.findGlobalVersionByID({
+            nextbase.findGlobalVersionByID({
               id: invalidID as string,
               slug: autoSaveGlobalSlug,
             }),
@@ -4404,8 +4404,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         }
       })
 
-      test('should allow a global version to be retrieved by ID', async ({ payload }) => {
-        const version = await payload.findGlobalVersionByID({
+      test('should allow a global version to be retrieved by ID', async ({ nextbase }) => {
+        const version = await nextbase.findGlobalVersionByID({
           id: globalVersionID,
           slug: autoSaveGlobalSlug,
           overrideAccess: true,
@@ -4414,17 +4414,17 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(version.id).toStrictEqual(globalVersionID)
       })
 
-      test('should findGlobalVersions with limit: 0', async ({ payload }) => {
-        await payload.db.deleteVersions({ globalSlug: draftUnlimitedGlobalSlug, where: {} })
+      test('should findGlobalVersions with limit: 0', async ({ nextbase }) => {
+        await nextbase.db.deleteVersions({ globalSlug: draftUnlimitedGlobalSlug, where: {} })
         for (let i = 0; i < 100; i++) {
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: draftUnlimitedGlobalSlug,
             data: { title: 'global' },
             overrideAccess: true,
           })
         }
 
-        const res = await payload.findGlobalVersions({
+        const res = await nextbase.findGlobalVersions({
           slug: draftUnlimitedGlobalSlug,
           limit: 0,
           overrideAccess: true,
@@ -4435,11 +4435,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test.describe('Update', () => {
-      test('should allow a global version to save locales properly', async ({ payload }) => {
+      test('should allow a global version to save locales properly', async ({ nextbase }) => {
         const englishTitle = 'Title in EN'
         const spanishTitle = 'Title in ES'
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: autoSaveGlobalSlug,
           data: {
             title: englishTitle,
@@ -4447,7 +4447,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const updatedGlobalES = await payload.updateGlobal({
+        const updatedGlobalES = await nextbase.updateGlobal({
           slug: autoSaveGlobalSlug,
           data: {
             title: spanishTitle,
@@ -4460,7 +4460,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         const newEnglishTitle = 'New title in EN'
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: autoSaveGlobalSlug,
           data: {
             title: newEnglishTitle,
@@ -4468,7 +4468,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const versions = await payload.findGlobalVersions({
+        const versions = await nextbase.findGlobalVersions({
           slug: autoSaveGlobalSlug,
           locale: 'all',
           overrideAccess: true,
@@ -4479,9 +4479,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should have correct updatedAt timestamps for globals when saving drafts', async ({
-        payload,
+        nextbase,
       }) => {
-        const created = await payload.updateGlobal({
+        const created = await nextbase.updateGlobal({
           slug: draftGlobalSlug,
           data: {
             title: 'title',
@@ -4492,7 +4492,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await wait(10)
 
-        const updated = await payload.updateGlobal({
+        const updated = await nextbase.updateGlobal({
           slug: draftGlobalSlug,
           data: {
             title: 'updated title',
@@ -4508,9 +4508,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should have correct updatedAt timestamps for globals when saving drafts with autosave', async ({
-        payload,
+        nextbase,
       }) => {
-        const created = await payload.updateGlobal({
+        const created = await nextbase.updateGlobal({
           slug: draftGlobalSlug,
           data: {
             title: 'title',
@@ -4521,7 +4521,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         await wait(10)
 
-        const updated = await payload.updateGlobal({
+        const updated = await nextbase.updateGlobal({
           slug: draftGlobalSlug,
           autosave: true,
           data: {
@@ -4539,20 +4539,20 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test.describe('Restore', () => {
-      test.afterEach(async ({ payload }) => {
-        await payload.db.deleteVersions({ globalSlug: simpleDraftGlobalSlug, where: {} })
+      test.afterEach(async ({ nextbase }) => {
+        await nextbase.db.deleteVersions({ globalSlug: simpleDraftGlobalSlug, where: {} })
       })
 
-      test('should allow a global version to be restored', async ({ payload }) => {
+      test('should allow a global version to be restored', async ({ nextbase }) => {
         const title2 = 'Another updated title in EN'
 
         await seedGlobalSiblingLocales({
           slug: autoSaveGlobalSlug,
-          payload,
+          nextbase,
           title: 'Restorable global title',
         })
 
-        const updatedGlobal = await payload.updateGlobal({
+        const updatedGlobal = await nextbase.updateGlobal({
           slug: autoSaveGlobalSlug,
           data: {
             title: title2,
@@ -4564,19 +4564,19 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(updatedGlobal.title).toBe(title2)
 
         // Make sure it was updated correctly
-        const foundUpdatedGlobal = await payload.findGlobal({
+        const foundUpdatedGlobal = await nextbase.findGlobal({
           slug: autoSaveGlobalSlug,
           draft: true,
           overrideAccess: true,
         })
         expect(foundUpdatedGlobal.title).toBe(title2)
 
-        const versions = await payload.findGlobalVersions({
+        const versions = await nextbase.findGlobalVersions({
           slug: autoSaveGlobalSlug,
           overrideAccess: true,
         })
 
-        const restore = await payload.restoreGlobalVersion({
+        const restore = await nextbase.restoreGlobalVersion({
           id: versions.docs[1]!.id,
           slug: autoSaveGlobalSlug,
           overrideAccess: true,
@@ -4585,7 +4585,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(restore.title).toBe(versions.docs[1]!.version.title)
         expect(restore.globalType).toBe(autoSaveGlobalSlug)
 
-        const restoredGlobal = await payload.findGlobal({
+        const restoredGlobal = await nextbase.findGlobal({
           slug: autoSaveGlobalSlug,
           draft: true,
           overrideAccess: true,
@@ -4594,31 +4594,31 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(restoredGlobal.title).toBe(restore.title)
       })
       test('should restore a never-published global as a draft without creating a live global', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: simpleDraftGlobalSlug,
           data: { title: 'Historical' },
           draft: true,
           overrideAccess: true,
         })
 
-        const { docs } = await payload.findGlobalVersions({
+        const { docs } = await nextbase.findGlobalVersions({
           slug: simpleDraftGlobalSlug,
           limit: 1,
           overrideAccess: true,
           sort: '-updatedAt',
         })
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: simpleDraftGlobalSlug,
           data: { title: 'Current' },
           draft: true,
           overrideAccess: true,
         })
 
-        const liveGlobalBeforeRestore = await payload.db.findGlobal({ slug: simpleDraftGlobalSlug })
+        const liveGlobalBeforeRestore = await nextbase.db.findGlobal({ slug: simpleDraftGlobalSlug })
 
         expect(Object.keys(liveGlobalBeforeRestore ?? {})).toHaveLength(0)
 
@@ -4630,7 +4630,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         expect(response.status).toBe(200)
 
-        const restoredDraft = await payload.findGlobal({
+        const restoredDraft = await nextbase.findGlobal({
           slug: simpleDraftGlobalSlug,
           draft: true,
           overrideAccess: true,
@@ -4639,40 +4639,40 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(restoredDraft.title).toBe('Historical')
         expect(restoredDraft._status).toBe('draft')
 
-        const liveGlobalAfterRestore = await payload.db.findGlobal({ slug: simpleDraftGlobalSlug })
+        const liveGlobalAfterRestore = await nextbase.db.findGlobal({ slug: simpleDraftGlobalSlug })
 
         expect(Object.keys(liveGlobalAfterRestore ?? {})).toHaveLength(0)
       })
     })
 
     test.describe('Global update access control', () => {
-      const seedGlobalForUpdateAccess = async (payload: Payload) => {
-        await payload.updateGlobal({
+      const seedGlobalForUpdateAccess = async (nextbase: Nextbase) => {
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'historical' },
           overrideAccess: true,
         })
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'current' },
           overrideAccess: true,
         })
       }
 
-      test.afterEach(async ({ payload }) => {
-        await payload.updateGlobal({
+      test.afterEach(async ({ nextbase }) => {
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'reset' },
           overrideAccess: true,
         })
 
-        await payload.db.deleteVersions({
+        await nextbase.db.deleteVersions({
           globalSlug: restoreAccessGlobalSlug,
           where: {},
         })
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessNoVersionsGlobalSlug,
           data: { title: 'reset' },
           overrideAccess: true,
@@ -4680,17 +4680,17 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should allow updates when the current global matches the access constraint', async ({
-        payload,
+        nextbase,
       }) => {
-        await seedGlobalForUpdateAccess(payload)
+        await seedGlobalForUpdateAccess(nextbase)
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'unlocked' },
           overrideAccess: true,
         })
 
-        const updated = await payload.updateGlobal({
+        const updated = await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'updated' },
           overrideAccess: false,
@@ -4701,12 +4701,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should reject updates when the current global does not match the access constraint', async ({
-        payload,
+        nextbase,
       }) => {
-        await seedGlobalForUpdateAccess(payload)
+        await seedGlobalForUpdateAccess(nextbase)
 
         await expect(
-          payload.updateGlobal({
+          nextbase.updateGlobal({
             slug: restoreAccessGlobalSlug,
             data: { title: 'updated' },
             overrideAccess: false,
@@ -4714,7 +4714,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }),
         ).rejects.toThrow(Forbidden)
 
-        const current = await payload.findGlobal({
+        const current = await nextbase.findGlobal({
           slug: restoreAccessGlobalSlug,
           overrideAccess: true,
         })
@@ -4722,14 +4722,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should reject updates when the latest draft does not match access but the main document does', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { _status: 'published', title: 'unlocked' },
           overrideAccess: true,
         })
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'locked draft' },
           draft: true,
@@ -4737,7 +4737,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         await expect(
-          payload.updateGlobal({
+          nextbase.updateGlobal({
             slug: restoreAccessGlobalSlug,
             data: { title: 'updated' },
             draft: true,
@@ -4746,7 +4746,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }),
         ).rejects.toThrow(Forbidden)
 
-        const current = await payload.findGlobal({
+        const current = await nextbase.findGlobal({
           slug: restoreAccessGlobalSlug,
           draft: true,
           overrideAccess: true,
@@ -4756,22 +4756,22 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should publish when both the latest draft and main document match update access', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { _status: 'published', title: 'unlocked' },
           overrideAccess: true,
         })
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'unlocked' },
           draft: true,
           overrideAccess: true,
         })
 
-        const published = await payload.updateGlobal({
+        const published = await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { _status: 'published', title: 'published with access' },
           overrideAccess: false,
@@ -4783,15 +4783,15 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should reject publishing an accessible draft when the main document fails update access', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { _status: 'published', title: 'locked main document' },
           overrideAccess: true,
         })
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'unlocked' },
           draft: true,
@@ -4799,7 +4799,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // Editing the accessible draft is allowed even though the main document is locked.
-        const draft = await payload.updateGlobal({
+        const draft = await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'unlocked' },
           draft: true,
@@ -4809,13 +4809,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         expect(draft.title).toBe('unlocked')
 
-        const versionsBefore = await payload.findGlobalVersions({
+        const versionsBefore = await nextbase.findGlobalVersions({
           slug: restoreAccessGlobalSlug,
           overrideAccess: true,
         })
 
         await expect(
-          payload.updateGlobal({
+          nextbase.updateGlobal({
             slug: restoreAccessGlobalSlug,
             data: { _status: 'published', title: 'published by restricted user' },
             overrideAccess: false,
@@ -4823,16 +4823,16 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }),
         ).rejects.toThrow(Forbidden)
 
-        const mainDocument = await payload.findGlobal({
+        const mainDocument = await nextbase.findGlobal({
           slug: restoreAccessGlobalSlug,
           overrideAccess: true,
         })
-        const latestDraft = await payload.findGlobal({
+        const latestDraft = await nextbase.findGlobal({
           slug: restoreAccessGlobalSlug,
           draft: true,
           overrideAccess: true,
         })
-        const versionsAfter = await payload.findGlobalVersions({
+        const versionsAfter = await nextbase.findGlobalVersions({
           slug: restoreAccessGlobalSlug,
           overrideAccess: true,
         })
@@ -4845,26 +4845,26 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should reject an id-based access constraint without treating the id as a parent', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { _status: 'published', title: 'id access main document' },
           overrideAccess: true,
         })
 
-        const mainDocument = await payload.db.findGlobal({ slug: restoreAccessGlobalSlug })
+        const mainDocument = await nextbase.db.findGlobal({ slug: restoreAccessGlobalSlug })
 
         expect(mainDocument.id).toBeDefined()
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'unlocked' },
           draft: true,
           overrideAccess: true,
         })
 
-        const { docs: versions } = await payload.findGlobalVersions({
+        const { docs: versions } = await nextbase.findGlobalVersions({
           slug: restoreAccessGlobalSlug,
           limit: 1,
           overrideAccess: true,
@@ -4878,7 +4878,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         for (const id of [mainDocument.id, versions[0]!.id, nonmatchingID]) {
           await expect(
-            payload.updateGlobal({
+            nextbase.updateGlobal({
               slug: restoreAccessGlobalSlug,
               context: {
                 restoreAccessGlobalID: id,
@@ -4894,21 +4894,21 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should allow a matching id constraint on a non-versioned global', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessNoVersionsGlobalSlug,
           data: { title: 'locked' },
           overrideAccess: true,
         })
 
-        const mainDocument = await payload.db.findGlobal({
+        const mainDocument = await nextbase.db.findGlobal({
           slug: restoreAccessNoVersionsGlobalSlug,
         })
 
         expect(mainDocument.id).toBeDefined()
 
-        const updated = await payload.updateGlobal({
+        const updated = await nextbase.updateGlobal({
           slug: restoreAccessNoVersionsGlobalSlug,
           context: {
             restoreAccessGlobalID: mainDocument.id,
@@ -4923,16 +4923,16 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should reject non-versioned global updates outside the access constraint', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessNoVersionsGlobalSlug,
           data: { title: 'current' },
           overrideAccess: true,
         })
 
         await expect(
-          payload.updateGlobal({
+          nextbase.updateGlobal({
             slug: restoreAccessNoVersionsGlobalSlug,
             data: { title: 'updated' },
             overrideAccess: false,
@@ -4940,18 +4940,18 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }),
         ).rejects.toThrow(Forbidden)
 
-        const current = await payload.findGlobal({
+        const current = await nextbase.findGlobal({
           slug: restoreAccessNoVersionsGlobalSlug,
           overrideAccess: true,
         })
         expect(current.title).toBe('current')
       })
 
-      test('should use one global lookup when access is not constrained', async ({ payload }) => {
-        const findGlobal = vi.spyOn(payload.db, 'findGlobal')
+      test('should use one global lookup when access is not constrained', async ({ nextbase }) => {
+        const findGlobal = vi.spyOn(nextbase.db, 'findGlobal')
 
         try {
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: restoreAccessNoVersionsGlobalSlug,
             data: { title: 'updated' },
             overrideAccess: true,
@@ -4965,20 +4965,20 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test.describe('Restore - access control', () => {
-      const seedRestoreAccessGlobal = async (payload: Payload): Promise<number | string> => {
-        await payload.updateGlobal({
+      const seedRestoreAccessGlobal = async (nextbase: Nextbase): Promise<number | string> => {
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'historical' },
           overrideAccess: true,
         })
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'current' },
           overrideAccess: true,
         })
 
-        const versions = await payload.findGlobalVersions({
+        const versions = await nextbase.findGlobalVersions({
           slug: restoreAccessGlobalSlug,
           limit: 100,
           overrideAccess: true,
@@ -4989,23 +4989,23 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         return target!.id
       }
 
-      test.afterEach(async ({ payload }) => {
-        await payload.updateGlobal({
+      test.afterEach(async ({ nextbase }) => {
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'reset' },
           overrideAccess: true,
         })
 
-        await payload.db.deleteVersions({
+        await nextbase.db.deleteVersions({
           globalSlug: restoreAccessGlobalSlug,
           where: {},
         })
       })
 
-      test('should restore when update access returns true', async ({ payload }) => {
-        const versionID = await seedRestoreAccessGlobal(payload)
+      test('should restore when update access returns true', async ({ nextbase }) => {
+        const versionID = await seedRestoreAccessGlobal(nextbase)
 
-        const restored = await payload.restoreGlobalVersion({
+        const restored = await nextbase.restoreGlobalVersion({
           id: versionID,
           slug: restoreAccessGlobalSlug,
           context: { restoreAccessMode: 'allow' },
@@ -5016,11 +5016,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(restored.title).toBe('historical')
       })
 
-      test('should throw Forbidden when update access returns false', async ({ payload }) => {
-        const versionID = await seedRestoreAccessGlobal(payload)
+      test('should throw Forbidden when update access returns false', async ({ nextbase }) => {
+        const versionID = await seedRestoreAccessGlobal(nextbase)
 
         await expect(
-          payload.restoreGlobalVersion({
+          nextbase.restoreGlobalVersion({
             id: versionID,
             slug: restoreAccessGlobalSlug,
             context: { restoreAccessMode: 'deny' },
@@ -5029,7 +5029,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }),
         ).rejects.toThrow(Forbidden)
 
-        const current = await payload.findGlobal({
+        const current = await nextbase.findGlobal({
           slug: restoreAccessGlobalSlug,
           overrideAccess: true,
         })
@@ -5037,19 +5037,19 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should restore when the current global matches the update Where constraint', async ({
-        payload,
+        nextbase,
       }) => {
-        const versionID = await seedRestoreAccessGlobal(payload)
+        const versionID = await seedRestoreAccessGlobal(nextbase)
 
         // Move the current global into the 'unlocked' state so it satisfies the
         // constrained update rule (title equals 'unlocked').
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'unlocked' },
           overrideAccess: true,
         })
 
-        const restored = await payload.restoreGlobalVersion({
+        const restored = await nextbase.restoreGlobalVersion({
           id: versionID,
           slug: restoreAccessGlobalSlug,
           overrideAccess: false,
@@ -5060,14 +5060,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should throw Forbidden when the current global does not match the update Where constraint', async ({
-        payload,
+        nextbase,
       }) => {
         // Current title is 'current', constraint requires title === 'unlocked',
         // so the current global does not match and restore must be denied.
-        const versionID = await seedRestoreAccessGlobal(payload)
+        const versionID = await seedRestoreAccessGlobal(nextbase)
 
         await expect(
-          payload.restoreGlobalVersion({
+          nextbase.restoreGlobalVersion({
             id: versionID,
             slug: restoreAccessGlobalSlug,
             overrideAccess: false,
@@ -5075,7 +5075,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }),
         ).rejects.toThrow(Forbidden)
 
-        const current = await payload.findGlobal({
+        const current = await nextbase.findGlobal({
           slug: restoreAccessGlobalSlug,
           overrideAccess: true,
         })
@@ -5083,12 +5083,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should throw Forbidden when read-version access filters out the selected version', async ({
-        payload,
+        nextbase,
       }) => {
-        const versionID = await seedRestoreAccessGlobal(payload)
+        const versionID = await seedRestoreAccessGlobal(nextbase)
 
         await expect(
-          payload.restoreGlobalVersion({
+          nextbase.restoreGlobalVersion({
             id: versionID,
             slug: restoreAccessGlobalSlug,
             // Allow the update so the read-version check is isolated.
@@ -5098,7 +5098,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }),
         ).rejects.toThrow(Forbidden)
 
-        const current = await payload.findGlobal({
+        const current = await nextbase.findGlobal({
           slug: restoreAccessGlobalSlug,
           overrideAccess: true,
         })
@@ -5110,9 +5110,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       const createdCollectionDocIDs: Array<number | string> = []
       const createdLocalizedDocIDs: Array<number | string> = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of createdCollectionDocIDs) {
-          await payload.delete({
+          await nextbase.delete({
             id,
             collection: restoreAccessCollectionSlug,
             overrideAccess: true,
@@ -5121,7 +5121,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         createdCollectionDocIDs.length = 0
 
         for (const id of createdLocalizedDocIDs) {
-          await payload.delete({
+          await nextbase.delete({
             id,
             collection: restoreAccessLocalizedCollectionSlug,
             overrideAccess: true,
@@ -5129,23 +5129,23 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         }
         createdLocalizedDocIDs.length = 0
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { title: 'reset' },
           overrideAccess: true,
         })
-        await payload.db.deleteVersions({
+        await nextbase.db.deleteVersions({
           globalSlug: restoreAccessGlobalSlug,
           where: {},
         })
       })
 
       const findCollectionVersionByStatus = async (
-        payload: Payload,
+        nextbase: Nextbase,
         docID: number | string,
         status: string,
       ): Promise<number | string> => {
-        const versions = await payload.findVersions({
+        const versions = await nextbase.findVersions({
           collection: restoreAccessCollectionSlug,
           limit: 100,
           overrideAccess: true,
@@ -5157,9 +5157,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       }
 
       test('should deny restoring a published version when update access denies publishing', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: restoreAccessCollectionSlug,
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
@@ -5167,19 +5167,19 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         createdCollectionDocIDs.push(doc.id)
 
         // Unpublish so the live document is a draft and a historical published version exists.
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: restoreAccessCollectionSlug,
           data: { _status: 'draft', title: 'unpublished' },
           overrideAccess: true,
         })
 
-        const publishedVersionID = await findCollectionVersionByStatus(payload, doc.id, 'published')
+        const publishedVersionID = await findCollectionVersionByStatus(nextbase, doc.id, 'published')
 
         // Restoring the published version would re-publish; the publish gate must deny it now
         // that access.update sees the effective _status the restore will write.
         await expect(
-          payload.restoreVersion({
+          nextbase.restoreVersion({
             id: publishedVersionID,
             collection: restoreAccessCollectionSlug,
             context: { restoreAccessMode: 'publishGate' },
@@ -5188,7 +5188,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }),
         ).rejects.toThrow(Forbidden)
 
-        const current = await payload.findByID({
+        const current = await nextbase.findByID({
           id: doc.id,
           collection: restoreAccessCollectionSlug,
           draft: true,
@@ -5197,15 +5197,15 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(current._status).toBe('draft')
       })
 
-      test('should allow restoring a draft version under the publish gate', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should allow restoring a draft version under the publish gate', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: restoreAccessCollectionSlug,
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
         })
         createdCollectionDocIDs.push(doc.id)
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: restoreAccessCollectionSlug,
           data: { _status: 'draft', title: 'draft version' },
@@ -5213,11 +5213,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const draftVersionID = await findCollectionVersionByStatus(payload, doc.id, 'draft')
+        const draftVersionID = await findCollectionVersionByStatus(nextbase, doc.id, 'draft')
 
         // The restore writes _status='draft', which the publish gate permits - confirming the fix
         // passes the real _status rather than blanket-denying restores.
-        const restored = await payload.restoreVersion({
+        const restored = await nextbase.restoreVersion({
           id: draftVersionID,
           collection: restoreAccessCollectionSlug,
           context: { restoreAccessMode: 'publishGate' },
@@ -5229,9 +5229,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should deny restoring a draft version when update access denies unpublishing', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: restoreAccessCollectionSlug,
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
@@ -5239,7 +5239,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         createdCollectionDocIDs.push(doc.id)
 
         // Create a draft version while the live document stays published.
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: restoreAccessCollectionSlug,
           data: { _status: 'draft', title: 'draft version' },
@@ -5247,12 +5247,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const draftVersionID = await findCollectionVersionByStatus(payload, doc.id, 'draft')
+        const draftVersionID = await findCollectionVersionByStatus(nextbase, doc.id, 'draft')
 
         // Restoring the draft version would unpublish the live document; the unpublish gate must
         // deny it.
         await expect(
-          payload.restoreVersion({
+          nextbase.restoreVersion({
             id: draftVersionID,
             collection: restoreAccessCollectionSlug,
             context: { restoreAccessMode: 'unpublishGate' },
@@ -5263,25 +5263,25 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       const seedCollectionRestoreReadAccess = async ({
-        payload,
+        nextbase,
       }: {
-        payload: Payload
+        nextbase: Nextbase
       }): Promise<{ docID: number | string; versionID: number | string }> => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: restoreAccessCollectionSlug,
           data: { title: 'historical' },
           overrideAccess: true,
         })
         createdCollectionDocIDs.push(doc.id)
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: restoreAccessCollectionSlug,
           data: { title: 'current' },
           overrideAccess: true,
         })
 
-        const versions = await payload.findVersions({
+        const versions = await nextbase.findVersions({
           collection: restoreAccessCollectionSlug,
           limit: 100,
           overrideAccess: true,
@@ -5293,12 +5293,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       }
 
       test('should throw Forbidden when restoring a collection version without read-version access', async ({
-        payload,
+        nextbase,
       }) => {
-        const { docID, versionID } = await seedCollectionRestoreReadAccess({ payload })
+        const { docID, versionID } = await seedCollectionRestoreReadAccess({ nextbase })
 
         await expect(
-          payload.restoreVersion({
+          nextbase.restoreVersion({
             id: versionID,
             collection: restoreAccessCollectionSlug,
             // Allow the update so the read-version check is isolated.
@@ -5308,7 +5308,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }),
         ).rejects.toThrow(Forbidden)
 
-        const current = await payload.findByID({
+        const current = await nextbase.findByID({
           id: docID,
           collection: restoreAccessCollectionSlug,
           draft: true,
@@ -5318,12 +5318,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should throw Forbidden when collection read-version access filters out the selected version', async ({
-        payload,
+        nextbase,
       }) => {
-        const { docID, versionID } = await seedCollectionRestoreReadAccess({ payload })
+        const { docID, versionID } = await seedCollectionRestoreReadAccess({ nextbase })
 
         await expect(
-          payload.restoreVersion({
+          nextbase.restoreVersion({
             id: versionID,
             collection: restoreAccessCollectionSlug,
             // Allow the update so the read-version check is isolated.
@@ -5333,7 +5333,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }),
         ).rejects.toThrow(Forbidden)
 
-        const current = await payload.findByID({
+        const current = await nextbase.findByID({
           id: docID,
           collection: restoreAccessCollectionSlug,
           draft: true,
@@ -5343,11 +5343,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should restore a collection version when read-version and update access allow it', async ({
-        payload,
+        nextbase,
       }) => {
-        const { versionID } = await seedCollectionRestoreReadAccess({ payload })
+        const { versionID } = await seedCollectionRestoreReadAccess({ nextbase })
 
-        const restored = await payload.restoreVersion({
+        const restored = await nextbase.restoreVersion({
           id: versionID,
           collection: restoreAccessCollectionSlug,
           context: { restoreAccessMode: 'allow' },
@@ -5359,47 +5359,47 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should authorize the draft intent when restoring a published global as a draft', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { _status: 'published', title: 'Historical' },
           overrideAccess: true,
         })
 
-        const { docs } = await payload.findGlobalVersions({
+        const { docs } = await nextbase.findGlobalVersions({
           slug: restoreAccessGlobalSlug,
           limit: 1,
           overrideAccess: true,
           sort: '-updatedAt',
         })
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { _status: 'published', title: 'Current' },
           overrideAccess: true,
         })
 
-        const publishedBefore = await payload.db.findGlobal({ slug: restoreAccessGlobalSlug })
+        const publishedBefore = await nextbase.db.findGlobal({ slug: restoreAccessGlobalSlug })
         const { user } = await restClient.login({ slug: 'users', credentials: devUser })
-        const req = await createPayloadRequest({
+        const req = await createNextbaseRequest({
           context: { restoreAccessMode: 'publishGate' },
-          payload,
+          nextbase,
           user: { ...user, collection: 'users' },
         })
 
         await restoreVersionOperationGlobal({
           id: docs[0]!.id,
           draft: true,
-          globalConfig: payload.globals.config.find(
+          globalConfig: nextbase.globals.config.find(
             ({ slug }) => slug === restoreAccessGlobalSlug,
           )!,
           overrideAccess: false,
           req,
         })
 
-        const restoredDraft = await payload.findGlobal({
+        const restoredDraft = await nextbase.findGlobal({
           slug: restoreAccessGlobalSlug,
           draft: true,
           overrideAccess: true,
@@ -5407,7 +5407,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         expect(restoredDraft.title).toBe('Historical')
         expect(restoredDraft._status).toBe('draft')
-        expect(await payload.db.findGlobal({ slug: restoreAccessGlobalSlug })).toEqual(
+        expect(await nextbase.db.findGlobal({ slug: restoreAccessGlobalSlug })).toEqual(
           publishedBefore,
         )
 
@@ -5417,7 +5417,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           restoreVersionOperationGlobal({
             id: docs[0]!.id,
             draft: true,
-            globalConfig: payload.globals.config.find(
+            globalConfig: nextbase.globals.config.find(
               ({ slug }) => slug === restoreAccessGlobalSlug,
             )!,
             overrideAccess: false,
@@ -5427,29 +5427,29 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should reject a global draft restore outside the update access constraint', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { _status: 'published', title: 'Historical' },
           overrideAccess: true,
         })
 
-        const { docs } = await payload.findGlobalVersions({
+        const { docs } = await nextbase.findGlobalVersions({
           slug: restoreAccessGlobalSlug,
           limit: 1,
           overrideAccess: true,
           sort: '-updatedAt',
         })
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { _status: 'published', title: 'Current' },
           overrideAccess: true,
         })
 
-        const publishedBefore = await payload.db.findGlobal({ slug: restoreAccessGlobalSlug })
+        const publishedBefore = await nextbase.db.findGlobal({ slug: restoreAccessGlobalSlug })
 
         await restClient.login({ slug: 'users', credentials: devUser })
 
@@ -5458,28 +5458,28 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         )
 
         expect(response.status).toBe(403)
-        expect(await payload.db.findGlobal({ slug: restoreAccessGlobalSlug })).toEqual(
+        expect(await nextbase.db.findGlobal({ slug: restoreAccessGlobalSlug })).toEqual(
           publishedBefore,
         )
       })
 
       test('should deny restoring a published global version when update access denies publishing', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
         })
 
         // Unpublish so the live global is a draft and a historical published version exists.
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: restoreAccessGlobalSlug,
           data: { _status: 'draft', title: 'unpublished' },
           overrideAccess: true,
         })
 
-        const versions = await payload.findGlobalVersions({
+        const versions = await nextbase.findGlobalVersions({
           slug: restoreAccessGlobalSlug,
           limit: 100,
           overrideAccess: true,
@@ -5489,7 +5489,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         )!.id
 
         await expect(
-          payload.restoreGlobalVersion({
+          nextbase.restoreGlobalVersion({
             id: publishedVersionID,
             slug: restoreAccessGlobalSlug,
             context: { restoreAccessMode: 'publishGate' },
@@ -5498,7 +5498,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }),
         ).rejects.toThrow(Forbidden)
 
-        const current = await payload.findGlobal({
+        const current = await nextbase.findGlobal({
           slug: restoreAccessGlobalSlug,
           draft: true,
           overrideAccess: true,
@@ -5507,11 +5507,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should deny restoring a mixed-locale version that unpublishes a locale under the unpublish gate', async ({
-        payload,
+        nextbase,
       }) => {
         // A localized field auto-enables localizeStatus, so `_status` is stored per locale.
         // Publish both locales so the live document is fully online.
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: restoreAccessLocalizedCollectionSlug,
           data: { _status: 'published', title: 'en published' },
           locale: 'en',
@@ -5519,7 +5519,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
         createdLocalizedDocIDs.push(doc.id)
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: restoreAccessLocalizedCollectionSlug,
           data: { _status: 'published', title: 'de published' },
@@ -5529,7 +5529,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         // Save a draft for `en` only. This leaves the live document fully published and creates a
         // version whose stored `_status` is the mixed object { en: 'draft', de: 'published' }.
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: restoreAccessLocalizedCollectionSlug,
           data: { _status: 'draft', title: 'en draft' },
@@ -5538,7 +5538,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const versions = await payload.findVersions({
+        const versions = await nextbase.findVersions({
           collection: restoreAccessLocalizedCollectionSlug,
           limit: 100,
           locale: 'all',
@@ -5560,7 +5560,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         // document, taking `en` offline. The restore evaluates access.update for every status it
         // writes, so the 'draft' transition hits the unpublish gate and the restore is denied.
         await expect(
-          payload.restoreVersion({
+          nextbase.restoreVersion({
             id: mixedVersion!.id,
             collection: restoreAccessLocalizedCollectionSlug,
             context: { restoreAccessMode: 'unpublishGate' },
@@ -5572,16 +5572,16 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test.describe('Patch', () => {
-      test('should allow a global draft to be patched', async ({ payload }) => {
+      test('should allow a global draft to be patched', async ({ nextbase }) => {
         const originalTitle = 'Here is a published global'
 
         await seedGlobalSiblingLocales({
           slug: autoSaveGlobalSlug,
-          payload,
+          nextbase,
           title: originalTitle,
         })
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: autoSaveGlobalSlug,
           data: {
             _status: 'published',
@@ -5592,7 +5592,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           publishAllLocales: true,
         })
 
-        const publishedGlobal = await payload.findGlobal({
+        const publishedGlobal = await nextbase.findGlobal({
           slug: autoSaveGlobalSlug,
           draft: true,
           overrideAccess: true,
@@ -5600,7 +5600,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         const updatedTitle2 = 'Here is a draft global with a patched title'
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: autoSaveGlobalSlug,
           data: {
             _status: 'draft',
@@ -5611,7 +5611,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: autoSaveGlobalSlug,
           data: {
             _status: 'draft',
@@ -5622,7 +5622,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const updatedGlobal = await payload.findGlobal({
+        const updatedGlobal = await nextbase.findGlobal({
           slug: autoSaveGlobalSlug,
           draft: true,
           locale: 'all',
@@ -5634,10 +5634,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(updatedGlobal.title.es).toBe(updatedTitle2)
       })
 
-      test('should allow a draft to be published', async ({ payload }) => {
+      test('should allow a draft to be published', async ({ nextbase }) => {
         const originalTitle = 'Here is a draft'
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: autoSaveGlobalSlug,
           data: {
             _status: 'draft',
@@ -5649,7 +5649,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         const updatedTitle2 = 'Now try to publish'
 
-        const result = await payload.updateGlobal({
+        const result = await nextbase.updateGlobal({
           slug: autoSaveGlobalSlug,
           data: {
             _status: 'published',
@@ -5665,10 +5665,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
   test.describe('Globals - versions disabled', () => {
     test('should throw NotFound when finding versions of a global without versions', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.findGlobalVersions({
+        nextbase.findGlobalVersions({
           slug: versionsDisabledGlobalSlug as any,
           overrideAccess: true,
         }),
@@ -5676,10 +5676,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should throw NotFound when finding a version by ID of a global without versions', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.findGlobalVersionByID({
+        nextbase.findGlobalVersionByID({
           id: '1',
           slug: versionsDisabledGlobalSlug as any,
           overrideAccess: true,
@@ -5706,10 +5706,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
   test.describe('Collections - versions disabled', () => {
     test('should throw NotFound when finding versions of a collection without versions', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.findVersions({
+        nextbase.findVersions({
           collection: versionsDisabledCollectionSlug as any,
           overrideAccess: true,
         }),
@@ -5717,10 +5717,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should throw NotFound when finding a version by ID of a collection without versions', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.findVersionByID({
+        nextbase.findVersionByID({
           id: '1',
           collection: versionsDisabledCollectionSlug as any,
           overrideAccess: true,
@@ -5787,12 +5787,12 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
     test.describe('Read', () => {
       test('should allow read of global versions by version id', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         // language=graphql
         const query = `query {
-          versionAutosaveGlobal(id: ${formatGraphQLID({ payload }, autosaveGlobalVersionID)}) {
+          versionAutosaveGlobal(id: ${formatGraphQLID({ nextbase }, autosaveGlobalVersionID)}) {
             id
             version {
               title
@@ -5840,7 +5840,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
     test.describe('Restore', () => {
       test('should allow a global version to be restored through GraphQL', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const updatedTitle = 'Wrong global title'
@@ -5858,7 +5858,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
         // language=graphql
         const restore = `mutation {
-          restoreVersionAutosaveGlobal(id: ${formatGraphQLID({ payload }, autosaveGlobalVersionID)}) {
+          restoreVersionAutosaveGlobal(id: ${formatGraphQLID({ nextbase }, autosaveGlobalVersionID)}) {
             title
           }
         }`
@@ -5897,8 +5897,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       onTestFinished(() => vi.useRealTimers())
     }
 
-    test('should allow collection scheduled publish', async ({ payload }) => {
-      const draft = await payload.create({
+    test('should allow collection scheduled publish', async ({ nextbase }) => {
+      const draft = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           description: 'hello',
@@ -5912,13 +5912,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       await seedDraftCollectionSiblingLocales({
         id: draft.id,
-        payload,
+        nextbase,
         title: 'my doc to publish in the future',
       })
 
       const currentDate = new Date()
 
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         input: {
           doc: {
             relationTo: draftCollectionSlug,
@@ -5932,9 +5932,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       advancePastScheduledTime()
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const retrieved = await payload.findByID({
+      const retrieved = await nextbase.findByID({
         id: draft.id,
         collection: draftCollectionSlug,
         draft: false,
@@ -5944,13 +5944,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(retrieved._status).toStrictEqual('published')
 
       await cleanupDocuments({
-        collectionSlugs: [draftCollectionSlug, 'payload-jobs'],
-        payload,
+        collectionSlugs: [draftCollectionSlug, 'nextbase-jobs'],
+        nextbase,
       })
     })
 
-    test('should restrict scheduled publish based on user', async ({ payload }) => {
-      const draft = await payload.create({
+    test('should restrict scheduled publish based on user', async ({ nextbase }) => {
+      const draft = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           description: 'hello',
@@ -5965,7 +5965,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       const currentDate = new Date()
 
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         input: {
           doc: {
             relationTo: draftCollectionSlug,
@@ -5984,11 +5984,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       advancePastScheduledTime()
 
-      const res = await payload.jobs.run({ overrideAccess: true })
+      const res = await nextbase.jobs.run({ overrideAccess: true })
 
       expect(res.jobStatus[Object.keys(res.jobStatus)[0]].status).toBe('error-reached-max-retries')
 
-      const retrieved = await payload.findByID({
+      const retrieved = await nextbase.findByID({
         id: draft.id,
         collection: draftCollectionSlug,
         overrideAccess: true,
@@ -5997,15 +5997,15 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(retrieved._status).toStrictEqual('draft')
 
       await cleanupDocuments({
-        collectionSlugs: [draftCollectionSlug, 'payload-jobs'],
-        payload,
+        collectionSlugs: [draftCollectionSlug, 'nextbase-jobs'],
+        nextbase,
       })
     })
 
     test('should preserve the scheduling user collection for scheduled publish jobs', async ({
-      payload,
+      nextbase,
     }) => {
-      const draft = await payload.create({
+      const draft = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           description: 'hello',
@@ -6015,7 +6015,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         overrideAccess: true,
       })
 
-      const req = await createPayloadRequest({ payload, user: secondaryAdminUser })
+      const req = await createNextbaseRequest({ nextbase, user: secondaryAdminUser })
       const currentDate = new Date()
 
       await schedulePublishHandler({
@@ -6031,8 +6031,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       const queuedJob = (
-        await payload.find({
-          collection: 'payload-jobs',
+        await nextbase.find({
+          collection: 'nextbase-jobs',
           overrideAccess: true,
           where: {
             'input.doc.value': {
@@ -6049,11 +6049,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       advancePastScheduledTime()
 
-      const runResponse = await payload.jobs.run({ overrideAccess: true })
+      const runResponse = await nextbase.jobs.run({ overrideAccess: true })
 
       expect(runResponse.jobStatus?.[queuedJob.id]?.status).toBe('success')
 
-      const published = await payload.findByID({
+      const published = await nextbase.findByID({
         id: draft.id,
         collection: draftCollectionSlug,
         draft: false,
@@ -6064,9 +6064,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should run scheduled publish as the scheduling user, not the admin collection', async ({
-      payload,
+      nextbase,
     }) => {
-      const draft = await payload.create({
+      const draft = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           description: 'hello',
@@ -6077,7 +6077,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         overrideAccess: true,
       })
 
-      const req = await createPayloadRequest({ payload, user: secondaryAdminUser })
+      const req = await createNextbaseRequest({ nextbase, user: secondaryAdminUser })
       const currentDate = new Date()
 
       await expect(
@@ -6095,7 +6095,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       ).rejects.toMatchObject({ status: 403 })
 
       // Queue directly to verify the job itself also enforces the scheduling user's access
-      const queuedJob = await payload.jobs.queue({
+      const queuedJob = await nextbase.jobs.queue({
         input: {
           type: 'publish',
           doc: {
@@ -6115,11 +6115,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       advancePastScheduledTime()
 
-      const runResponse = await payload.jobs.run({ overrideAccess: true })
+      const runResponse = await nextbase.jobs.run({ overrideAccess: true })
 
       expect(runResponse.jobStatus?.[queuedJob.id]?.status).toBe('error-reached-max-retries')
 
-      const retrieved = await payload.findByID({
+      const retrieved = await nextbase.findByID({
         id: draft.id,
         collection: draftCollectionSlug,
         overrideAccess: true,
@@ -6129,9 +6129,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should fail scheduled publish jobs that omit the user auth collection', async ({
-      payload,
+      nextbase,
     }) => {
-      const draft = await payload.create({
+      const draft = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           description: 'hello',
@@ -6143,7 +6143,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       const currentDate = new Date()
 
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         input: {
           doc: {
             relationTo: draftCollectionSlug,
@@ -6158,8 +6158,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       const queuedJob = (
-        await payload.find({
-          collection: 'payload-jobs',
+        await nextbase.find({
+          collection: 'nextbase-jobs',
           overrideAccess: true,
           where: {
             'input.doc.value': {
@@ -6171,11 +6171,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       advancePastScheduledTime()
 
-      const runResponse = await payload.jobs.run({ overrideAccess: true })
+      const runResponse = await nextbase.jobs.run({ overrideAccess: true })
 
       expect(runResponse.jobStatus?.[queuedJob.id]?.status).toBe('error-reached-max-retries')
 
-      const retrieved = await payload.findByID({
+      const retrieved = await nextbase.findByID({
         id: draft.id,
         collection: draftCollectionSlug,
         draft: false,
@@ -6186,9 +6186,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test('should not skip a user id of 0 when running scheduled publish jobs', async ({
-      payload,
+      nextbase,
     }) => {
-      const draft = await payload.create({
+      const draft = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           description: 'hello',
@@ -6200,7 +6200,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       const currentDate = new Date()
 
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         input: {
           doc: {
             relationTo: draftCollectionSlug,
@@ -6218,8 +6218,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       const queuedJob = (
-        await payload.find({
-          collection: 'payload-jobs',
+        await nextbase.find({
+          collection: 'nextbase-jobs',
           overrideAccess: true,
           where: {
             'input.doc.value': {
@@ -6231,13 +6231,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       advancePastScheduledTime()
 
-      const runResponse = await payload.jobs.run({ overrideAccess: true })
+      const runResponse = await nextbase.jobs.run({ overrideAccess: true })
 
       // A `0` id must reach findByID (which fails here) rather than being dropped to an
       // overrideAccess publish, so the doc stays a draft.
       expect(runResponse.jobStatus?.[queuedJob.id]?.status).toBe('error-reached-max-retries')
 
-      const retrieved = await payload.findByID({
+      const retrieved = await nextbase.findByID({
         id: draft.id,
         collection: draftCollectionSlug,
         draft: false,
@@ -6247,8 +6247,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(retrieved._status).toBe('draft')
     })
 
-    test('should allow collection scheduled unpublish', async ({ payload }) => {
-      const published = await payload.create({
+    test('should allow collection scheduled unpublish', async ({ nextbase }) => {
+      const published = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           _status: 'published',
@@ -6262,7 +6262,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       const currentDate = new Date()
 
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         input: {
           type: 'unpublish',
           doc: {
@@ -6277,9 +6277,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       advancePastScheduledTime()
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const retrieved = await payload.findByID({
+      const retrieved = await nextbase.findByID({
         id: published.id,
         collection: draftCollectionSlug,
         overrideAccess: true,
@@ -6288,13 +6288,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(retrieved._status).toStrictEqual('draft')
 
       await cleanupDocuments({
-        collectionSlugs: [draftCollectionSlug, 'payload-jobs'],
-        payload,
+        collectionSlugs: [draftCollectionSlug, 'nextbase-jobs'],
+        nextbase,
       })
     })
 
-    test('should delete scheduled jobs after a document is deleted', async ({ payload }) => {
-      const draft = await payload.create({
+    test('should delete scheduled jobs after a document is deleted', async ({ nextbase }) => {
+      const draft = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           description: 'hello',
@@ -6308,7 +6308,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       const currentDate = new Date()
 
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         input: {
           type: 'publish',
           doc: {
@@ -6321,7 +6321,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         waitUntil: new Date(currentDate.getTime() + 3000),
       })
 
-      await payload.delete({
+      await nextbase.delete({
         collection: draftCollectionSlug,
         overrideAccess: true,
         where: {
@@ -6329,8 +6329,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         },
       })
 
-      const { docs } = await payload.find({
-        collection: 'payload-jobs',
+      const { docs } = await nextbase.find({
+        collection: 'nextbase-jobs',
         overrideAccess: true,
         where: {
           'input.doc.value': {
@@ -6342,13 +6342,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(docs[0]).toBeUndefined()
 
       await cleanupDocuments({
-        collectionSlugs: [draftCollectionSlug, 'payload-jobs'],
-        payload,
+        collectionSlugs: [draftCollectionSlug, 'nextbase-jobs'],
+        nextbase,
       })
     })
 
-    test('should delete scheduled jobs after a document is deleted by ID', async ({ payload }) => {
-      const draft = await payload.create({
+    test('should delete scheduled jobs after a document is deleted by ID', async ({ nextbase }) => {
+      const draft = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           description: 'hello',
@@ -6362,7 +6362,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       const currentDate = new Date()
 
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         input: {
           type: 'publish',
           doc: {
@@ -6375,14 +6375,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         waitUntil: new Date(currentDate.getTime() + 3000),
       })
 
-      await payload.delete({
+      await nextbase.delete({
         id: draft.id,
         collection: draftCollectionSlug,
         overrideAccess: true,
       })
 
-      const { docs } = await payload.find({
-        collection: 'payload-jobs',
+      const { docs } = await nextbase.find({
+        collection: 'nextbase-jobs',
         overrideAccess: true,
         where: {
           'input.doc.value': {
@@ -6394,13 +6394,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(docs[0]).toBeUndefined()
 
       await cleanupDocuments({
-        collectionSlugs: [draftCollectionSlug, 'payload-jobs'],
-        payload,
+        collectionSlugs: [draftCollectionSlug, 'nextbase-jobs'],
+        nextbase,
       })
     })
 
-    test('should allow global scheduled publish', async ({ payload }) => {
-      const draft = await payload.updateGlobal({
+    test('should allow global scheduled publish', async ({ nextbase }) => {
+      const draft = await nextbase.updateGlobal({
         slug: draftGlobalSlug,
         data: {
           _status: 'draft',
@@ -6414,13 +6414,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       await seedGlobalSiblingLocales({
         slug: draftGlobalSlug,
-        payload,
+        nextbase,
         title: 'i will publish',
       })
 
       const currentDate = new Date()
 
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         input: {
           global: draftGlobalSlug,
         },
@@ -6431,9 +6431,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       advancePastScheduledTime()
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const retrieved = await payload.findGlobal({
+      const retrieved = await nextbase.findGlobal({
         slug: draftGlobalSlug,
         overrideAccess: true,
       })
@@ -6442,8 +6442,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(retrieved.title).toStrictEqual('i will publish')
     })
 
-    test('should allow global scheduled unpublish', async ({ payload }) => {
-      const draft = await payload.updateGlobal({
+    test('should allow global scheduled unpublish', async ({ nextbase }) => {
+      const draft = await nextbase.updateGlobal({
         slug: draftGlobalSlug,
         data: {
           _status: 'published',
@@ -6456,7 +6456,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       const currentDate = new Date()
 
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         input: {
           type: 'unpublish',
           global: draftGlobalSlug,
@@ -6468,9 +6468,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       advancePastScheduledTime()
 
-      await payload.jobs.run({ overrideAccess: true })
+      await nextbase.jobs.run({ overrideAccess: true })
 
-      const retrieved = await payload.findGlobal({
+      const retrieved = await nextbase.findGlobal({
         slug: draftGlobalSlug,
         overrideAccess: true,
       })
@@ -6479,9 +6479,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       expect(retrieved.title).toStrictEqual('i will be a draft')
     })
 
-    test('should not return _status field when access control denies read', async ({ payload }) => {
+    test('should not return _status field when access control denies read', async ({ nextbase }) => {
       // Create a draft global
-      const draft = await payload.updateGlobal({
+      const draft = await nextbase.updateGlobal({
         slug: draftGlobalSlug,
         data: {
           _status: 'draft',
@@ -6495,10 +6495,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       // Create a request without a user (simulating unauthenticated request)
       // Access control on draftGlobalSlug requires published status when no user
-      const req = await createPayloadRequest({ payload })
+      const req = await createNextbaseRequest({ nextbase })
       req.user = null
 
-      const result = await payload.findGlobal({
+      const result = await nextbase.findGlobal({
         slug: draftGlobalSlug,
         overrideAccess: false,
         req,
@@ -6514,8 +6514,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       let draftDoc
       let event
 
-      test.beforeEach(async ({ payload }) => {
-        draftDoc = await payload.create({
+      test.beforeEach(async ({ nextbase }) => {
+        draftDoc = await nextbase.create({
           collection: draftCollectionSlug,
           data: {
             _status: 'draft',
@@ -6526,17 +6526,17 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
       })
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         await cleanupDocuments({
-          collectionSlugs: ['payload-jobs', draftCollectionSlug],
-          payload,
+          collectionSlugs: ['nextbase-jobs', draftCollectionSlug],
+          nextbase,
         })
       })
 
       test.for(['collection', 'global'] as const)(
         'should only load pending scheduled events for the requested %s',
-        async (target, { payload }) => {
-          const req = await createPayloadRequest({ payload, user })
+        async (target, { nextbase }) => {
+          const req = await createNextbaseRequest({ nextbase, user })
           const date = new Date(Date.now() + 60_000)
           const args = {
             type: 'publish' as const,
@@ -6548,7 +6548,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }
 
           await schedulePublishHandler(args)
-          await payload.jobs.queue({
+          await nextbase.jobs.queue({
             overrideAccess: true,
             task: 'schedulePublish',
             waitUntil: date,
@@ -6557,7 +6557,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
               doc: { relationTo: draftCollectionSlug, value: 'unrelated' },
             },
           })
-          await payload.jobs.queue({
+          await nextbase.jobs.queue({
             overrideAccess: true,
             task: 'schedulePublish',
             waitUntil: date,
@@ -6569,14 +6569,14 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
                     doc: { relationTo: draftCollectionSlug, value: String(draftDoc.id) },
                   },
           })
-          const find = vi.spyOn(payload.db, 'find')
+          const find = vi.spyOn(nextbase.db, 'find')
 
           try {
             await expect(schedulePublishHandler(args)).resolves.toHaveProperty(
               'error',
               req.i18n.t('version:duplicateScheduledEvent'),
             )
-            const index = find.mock.calls.findIndex(([args]) => args.collection === 'payload-jobs')
+            const index = find.mock.calls.findIndex(([args]) => args.collection === 'nextbase-jobs')
             const result = await find.mock.results[index].value
 
             expect(result.docs).toHaveLength(1)
@@ -6587,10 +6587,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         },
       )
 
-      test('should return a translated error when scheduling fails', async ({ payload }) => {
-        const req = await createPayloadRequest({ payload, user })
+      test('should return a translated error when scheduling fails', async ({ nextbase }) => {
+        const req = await createNextbaseRequest({ nextbase, user })
         const queue = vi
-          .spyOn(payload.jobs, 'queue')
+          .spyOn(nextbase.jobs, 'queue')
           .mockRejectedValueOnce(new Error('queue unavailable'))
 
         try {
@@ -6609,8 +6609,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       test.for(['collection', 'global'] as const)(
         'should reject duplicate scheduled events for a %s',
-        async (target, { payload }) => {
-          const req = await createPayloadRequest({ payload, user })
+        async (target, { nextbase }) => {
+          const req = await createNextbaseRequest({ nextbase, user })
           const date = new Date(Date.now() + 60_000)
           const args = {
             type: 'publish' as const,
@@ -6631,8 +6631,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           })
 
           expect(result).toHaveProperty('error', req.i18n.t('version:duplicateScheduledEvent'))
-          const jobs = await payload.find({
-            collection: 'payload-jobs',
+          const jobs = await nextbase.find({
+            collection: 'nextbase-jobs',
             overrideAccess: true,
             where: { taskSlug: { equals: 'schedulePublish' } },
           })
@@ -6643,8 +6643,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       test.for(['time', 'action', 'locale', 'document', 'global'] as const)(
         'should allow scheduled events with a different %s',
-        async (difference, { payload }) => {
-          const req = await createPayloadRequest({ payload, user })
+        async (difference, { nextbase }) => {
+          const req = await createNextbaseRequest({ nextbase, user })
           const date = new Date(Date.now() + 60_000)
           const args = {
             type: 'publish' as const,
@@ -6654,7 +6654,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }
           const otherDoc =
             difference === 'document'
-              ? await payload.create({
+              ? await nextbase.create({
                   collection: draftCollectionSlug,
                   data: { title: 'another scheduled document', description: 'another document' },
                   overrideAccess: true,
@@ -6674,8 +6674,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
               ...(difference === 'global' ? { doc: undefined, global: draftGlobalSlug } : {}),
             }),
           ).resolves.not.toHaveProperty('error')
-          const jobs = await payload.find({
-            collection: 'payload-jobs',
+          const jobs = await nextbase.find({
+            collection: 'nextbase-jobs',
             overrideAccess: true,
             where: { taskSlug: { equals: 'schedulePublish' } },
           })
@@ -6686,8 +6686,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
       test.for(['completed', 'failed'] as const)(
         'should allow rescheduling after a previous event has %s',
-        async (state, { payload }) => {
-          const req = await createPayloadRequest({ payload, user })
+        async (state, { nextbase }) => {
+          const req = await createNextbaseRequest({ nextbase, user })
           const date = new Date(Date.now() + 60_000)
           const args = {
             type: 'publish' as const,
@@ -6697,8 +6697,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }
 
           await schedulePublishHandler(args)
-          await payload.update({
-            collection: 'payload-jobs',
+          await nextbase.update({
+            collection: 'nextbase-jobs',
             overrideAccess: true,
             data:
               state === 'completed'
@@ -6707,8 +6707,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
             where: { taskSlug: { equals: 'schedulePublish' } },
           })
           await expect(schedulePublishHandler(args)).resolves.not.toHaveProperty('error')
-          const jobs = await payload.find({
-            collection: 'payload-jobs',
+          const jobs = await nextbase.find({
+            collection: 'nextbase-jobs',
             overrideAccess: true,
             where: { taskSlug: { equals: 'schedulePublish' } },
           })
@@ -6718,13 +6718,13 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       )
 
       test('should recognize default publish and all-locales events as duplicates', async ({
-        payload,
+        nextbase,
       }) => {
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
         const date = new Date(Date.now() + 60_000)
 
-        await payload.db.create({
-          collection: 'payload-jobs',
+        await nextbase.db.create({
+          collection: 'nextbase-jobs',
           data: {
             taskSlug: 'schedulePublish',
             waitUntil: date.toISOString(),
@@ -6745,9 +6745,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should compare scheduled input values without SQL JSON query restrictions', async ({
-        payload,
+        nextbase,
       }) => {
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
         const args = {
           type: 'publish' as const,
           date: new Date(Date.now() + 60_000),
@@ -6763,10 +6763,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         )
       })
 
-      test('should create using schedule-publish', async ({ payload }) => {
+      test('should create using schedule-publish', async ({ nextbase }) => {
         const currentDate = new Date()
 
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
 
         // use server action to create the event
         await schedulePublishHandler({
@@ -6783,8 +6783,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         // fetch the job
         ;[event] = (
-          await payload.find({
-            collection: 'payload-jobs',
+          await nextbase.find({
+            collection: 'nextbase-jobs',
             overrideAccess: true,
             where: {
               'input.doc.value': {
@@ -6797,9 +6797,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should get upcoming scheduled publish events without reading the jobs collection', async ({
-        payload,
+        nextbase,
       }) => {
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
 
         await schedulePublishHandler({
           type: 'publish',
@@ -6830,11 +6830,11 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should not get scheduled publish events without publish permission', async ({
-        payload,
+        nextbase,
       }) => {
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
 
-        await payload.update({
+        await nextbase.update({
           id: draftDoc.id,
           collection: draftCollectionSlug,
           data: {
@@ -6852,10 +6852,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         ).rejects.toMatchObject({ status: 403 })
       })
 
-      test('should delete using schedule-publish', async ({ payload }) => {
+      test('should delete using schedule-publish', async ({ nextbase }) => {
         const currentDate = new Date()
 
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
 
         // use server action to create the event
         await schedulePublishHandler({
@@ -6872,8 +6872,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         // fetch the job
         ;[event] = (
-          await payload.find({
-            collection: 'payload-jobs',
+          await nextbase.find({
+            collection: 'nextbase-jobs',
             overrideAccess: true,
             where: {
               'input.doc.value': {
@@ -6892,8 +6892,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
 
         // fetch the job
         ;[event] = (
-          await payload.find({
-            collection: 'payload-jobs',
+          await nextbase.find({
+            collection: 'nextbase-jobs',
             overrideAccess: true,
             where: {
               'input.doc.value': {
@@ -6906,15 +6906,15 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(event).toBeUndefined()
 
         await cleanupDocuments({
-          collectionSlugs: ['payload-jobs', draftCollectionSlug],
-          payload,
+          collectionSlugs: ['nextbase-jobs', draftCollectionSlug],
+          nextbase,
         })
       })
 
       test('should not queue a new job when deleting a scheduled publish event', async ({
-        payload,
+        nextbase,
       }) => {
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
 
         await schedulePublishHandler({
           type: 'publish',
@@ -6928,8 +6928,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           user,
         })
 
-        const { docs: jobsBeforeDelete } = await payload.find({
-          collection: 'payload-jobs',
+        const { docs: jobsBeforeDelete } = await nextbase.find({
+          collection: 'nextbase-jobs',
           overrideAccess: true,
           where: {
             taskSlug: {
@@ -6950,8 +6950,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           user,
         })
 
-        const { docs: newJobs } = await payload.find({
-          collection: 'payload-jobs',
+        const { docs: newJobs } = await nextbase.find({
+          collection: 'nextbase-jobs',
           overrideAccess: true,
           where: {
             and: [
@@ -6973,10 +6973,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(newJobs).toEqual([])
       })
 
-      test('should not schedule a publish without publish permission', async ({ payload }) => {
-        const req = await createPayloadRequest({ payload, user })
+      test('should not schedule a publish without publish permission', async ({ nextbase }) => {
+        const req = await createNextbaseRequest({ nextbase, user })
 
-        await payload.update({
+        await nextbase.update({
           id: draftDoc.id,
           collection: draftCollectionSlug,
           data: {
@@ -6998,8 +6998,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }),
         ).rejects.toMatchObject({ status: 403 })
 
-        const { totalDocs } = await payload.count({
-          collection: 'payload-jobs',
+        const { totalDocs } = await nextbase.count({
+          collection: 'nextbase-jobs',
           overrideAccess: true,
           where: {
             'input.doc.value': {
@@ -7012,9 +7012,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should not cancel a scheduled publish without publish permission', async ({
-        payload,
+        nextbase,
       }) => {
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
 
         await schedulePublishHandler({
           type: 'unpublish',
@@ -7028,8 +7028,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         const [scheduledJob] = (
-          await payload.find({
-            collection: 'payload-jobs',
+          await nextbase.find({
+            collection: 'nextbase-jobs',
             overrideAccess: true,
             where: {
               'input.doc.value': {
@@ -7039,7 +7039,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           })
         ).docs
 
-        await payload.update({
+        await nextbase.update({
           id: draftDoc.id,
           collection: draftCollectionSlug,
           data: {
@@ -7056,19 +7056,19 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }),
         ).rejects.toMatchObject({ status: 403 })
 
-        const result = await payload.findByID({
+        const result = await nextbase.findByID({
           id: scheduledJob.id,
-          collection: 'payload-jobs',
+          collection: 'nextbase-jobs',
           overrideAccess: true,
         })
 
         expect(result.id).toBe(scheduledJob.id)
       })
 
-      test('should not delete a job that is not a scheduled publish', async ({ payload }) => {
-        const req = await createPayloadRequest({ payload, user })
-        const unrelatedJob = await payload.db.create({
-          collection: 'payload-jobs',
+      test('should not delete a job that is not a scheduled publish', async ({ nextbase }) => {
+        const req = await createNextbaseRequest({ nextbase, user })
+        const unrelatedJob = await nextbase.db.create({
+          collection: 'nextbase-jobs',
           data: {
             input: {},
             taskSlug: 'inline',
@@ -7083,9 +7083,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           }),
         ).rejects.toMatchObject({ status: 403 })
 
-        const result = await payload.findByID({
+        const result = await nextbase.findByID({
           id: unrelatedJob.id,
-          collection: 'payload-jobs',
+          collection: 'nextbase-jobs',
           overrideAccess: true,
         })
 
@@ -7099,18 +7099,18 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     const global = localizedGlobalSlug
 
     test.describe('Collections', () => {
-      test.beforeEach(async ({ payload }) => {
+      test.beforeEach(async ({ nextbase }) => {
         await cleanupDocuments({
           collectionSlugs: [collection],
-          payload,
+          nextbase,
         })
       })
 
       test('should save correct doc data when publishing individual locale', async ({
-        payload,
+        nextbase,
       }) => {
         // save spanish draft
-        const draft1 = await payload.create({
+        const draft1 = await nextbase.create({
           collection: localizedCollectionSlug,
           data: {
             text: 'Spanish draft',
@@ -7121,7 +7121,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // save english draft
-        await payload.update({
+        await nextbase.update({
           id: draft1.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7134,7 +7134,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // save german draft
-        await payload.update({
+        await nextbase.update({
           id: draft1.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7146,7 +7146,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // publish only english
-        await payload.update({
+        await nextbase.update({
           id: draft1.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7158,7 +7158,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const docWithoutSpanishDraft = await payload.findByID({
+        const docWithoutSpanishDraft = await nextbase.findByID({
           id: draft1.id,
           collection: localizedCollectionSlug,
           locale: 'all',
@@ -7173,7 +7173,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(docWithoutSpanishDraft.text.es ?? null).toBeNull()
         expect(docWithoutSpanishDraft.description.en).toStrictEqual('My English description')
 
-        const docWithSpanishDraft1 = await payload.findByID({
+        const docWithSpanishDraft1 = await nextbase.findByID({
           id: draft1.id,
           collection: localizedCollectionSlug,
           draft: true,
@@ -7187,7 +7187,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(docWithSpanishDraft1.text.en).toStrictEqual('English published 1')
         expect(docWithSpanishDraft1.description.en).toStrictEqual('My English description')
 
-        await payload.update({
+        await nextbase.update({
           id: draft1.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7199,7 +7199,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const docWithoutSpanishDraft2 = await payload.findByID({
+        const docWithoutSpanishDraft2 = await nextbase.findByID({
           id: draft1.id,
           collection: localizedCollectionSlug,
           locale: 'all',
@@ -7214,7 +7214,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(docWithoutSpanishDraft2.text.en).toStrictEqual('English published 2')
         expect(docWithoutSpanishDraft2.description.en).toStrictEqual('My English description')
 
-        await payload.update({
+        await nextbase.update({
           id: draft1.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7226,7 +7226,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const docWithGermanDraft = await payload.findByID({
+        const docWithGermanDraft = await nextbase.findByID({
           id: draft1.id,
           collection: localizedCollectionSlug,
           draft: true,
@@ -7242,7 +7242,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(docWithGermanDraft.text.es).toStrictEqual('Spanish draft')
         expect(docWithGermanDraft.text.en).toStrictEqual('English published 2')
 
-        await payload.update({
+        await nextbase.update({
           id: draft1.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7254,7 +7254,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: draft1.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7266,7 +7266,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const finalPublishedNoES = await payload.findByID({
+        const finalPublishedNoES = await nextbase.findByID({
           id: draft1.id,
           collection: localizedCollectionSlug,
           locale: 'all',
@@ -7278,7 +7278,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         // null (SQL) or undefined (MongoDB) both indicate no published data for this locale
         expect(finalPublishedNoES.text.es ?? null).toBeNull()
 
-        const finalDraft = await payload.findByID({
+        const finalDraft = await nextbase.findByID({
           id: draft1.id,
           collection: localizedCollectionSlug,
           draft: true,
@@ -7290,7 +7290,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(finalDraft.text.en).toStrictEqual('English published 3')
         expect(finalDraft.text.es).toStrictEqual('Spanish draft')
 
-        await payload.update({
+        await nextbase.update({
           id: draft1.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7299,7 +7299,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const finalPublished = await payload.findByID({
+        const finalPublished = await nextbase.findByID({
           id: draft1.id,
           collection: localizedCollectionSlug,
           draft: true,
@@ -7312,8 +7312,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(finalPublished.text.es).toStrictEqual('Spanish draft')
       })
 
-      test('should not leak draft data', async ({ payload }) => {
-        const draft = await payload.create({
+      test('should not leak draft data', async ({ nextbase }) => {
+        const draft = await nextbase.create({
           collection: localizedCollectionSlug,
           data: {
             text: 'Spanish draft',
@@ -7323,7 +7323,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: draft.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7334,7 +7334,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const publishedOnlyEN = await payload.findByID({
+        const publishedOnlyEN = await nextbase.findByID({
           id: draft.id,
           collection: localizedCollectionSlug,
           locale: 'all',
@@ -7346,9 +7346,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should merge draft data from other locales when publishing all', async ({
-        payload,
+        nextbase,
       }) => {
-        const draft = await payload.create({
+        const draft = await nextbase.create({
           collection: localizedCollectionSlug,
           data: {
             text: 'Spanish draft',
@@ -7358,7 +7358,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: draft.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7369,7 +7369,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const publishedOnlyEN = await payload.findByID({
+        const publishedOnlyEN = await nextbase.findByID({
           id: draft.id,
           collection: localizedCollectionSlug,
           locale: 'all',
@@ -7379,7 +7379,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(publishedOnlyEN.text.es ?? null).toBeNull()
         expect(publishedOnlyEN.text.en).toStrictEqual('English publish')
 
-        const published2 = await payload.update({
+        const published2 = await nextbase.update({
           id: draft.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7390,7 +7390,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           publishAllLocales: true,
         })
 
-        const publishedAll = await payload.findByID({
+        const publishedAll = await nextbase.findByID({
           id: published2.id,
           collection: localizedCollectionSlug,
           locale: 'all',
@@ -7401,8 +7401,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(publishedAll.text.en).toStrictEqual('English publish')
       })
 
-      test('should publish non-default individual locale', async ({ payload }) => {
-        const draft = await payload.create({
+      test('should publish non-default individual locale', async ({ nextbase }) => {
+        const draft = await nextbase.create({
           collection: localizedCollectionSlug,
           data: {
             text: 'Spanish draft',
@@ -7412,7 +7412,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const published = await payload.update({
+        const published = await nextbase.update({
           id: draft.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7424,7 +7424,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const publishedOnlyDE = await payload.findByID({
+        const publishedOnlyDE = await nextbase.findByID({
           id: published.id,
           collection: localizedCollectionSlug,
           locale: 'all',
@@ -7436,8 +7436,8 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(publishedOnlyDE.text.de).toStrictEqual('German publish')
       })
 
-      test('should show correct data in latest version', async ({ payload }) => {
-        const draft = await payload.create({
+      test('should show correct data in latest version', async ({ nextbase }) => {
+        const draft = await nextbase.create({
           collection: localizedCollectionSlug,
           data: {
             text: 'Spanish draft',
@@ -7447,7 +7447,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const published = await payload.update({
+        const published = await nextbase.update({
           id: draft.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7458,7 +7458,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const publishedOnlyEN = await payload.findByID({
+        const publishedOnlyEN = await nextbase.findByID({
           id: published.id,
           collection: localizedCollectionSlug,
           locale: 'all',
@@ -7468,7 +7468,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(publishedOnlyEN.text.es ?? null).toBeNull()
         expect(publishedOnlyEN.text.en).toStrictEqual('English publish')
 
-        const allVersions = await payload.findVersions({
+        const allVersions = await nextbase.findVersions({
           collection: localizedCollectionSlug,
           locale: 'all',
           overrideAccess: true,
@@ -7482,10 +7482,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should preserve block metadata when publishing specific locale with blocks added after initial save', async ({
-        payload,
+        nextbase,
       }) => {
         // Step 1: Create doc without blocks (simulates autosave before blocks are added)
-        const draft = await payload.create({
+        const draft = await nextbase.create({
           collection: localizedCollectionSlug,
           data: {
             text: 'English draft',
@@ -7496,7 +7496,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // Step 2: Update with blocks
-        await payload.update({
+        await nextbase.update({
           id: draft.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7514,7 +7514,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // Step 3: Publish only English locale
-        const published = await payload.update({
+        const published = await nextbase.update({
           id: draft.id,
           collection: localizedCollectionSlug,
           data: {
@@ -7538,7 +7538,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(published.blocks[0].id).toBeDefined()
 
         // Verify via findByID as well
-        const found = await payload.findByID({
+        const found = await nextbase.findByID({
           id: draft.id,
           collection: localizedCollectionSlug,
           overrideAccess: true,
@@ -7551,18 +7551,18 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
     })
 
     test.describe('Globals', () => {
-      test.beforeEach(async ({ payload }) => {
+      test.beforeEach(async ({ nextbase }) => {
         // Clear global data by resetting to empty values
         await cleanupGlobal({
           globalSlug: global,
-          payload,
+          nextbase,
         })
       })
       test('should save correct global data when publishing individual locale', async ({
-        payload,
+        nextbase,
       }) => {
         // publish german
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: global,
           data: {
             _status: 'published',
@@ -7573,7 +7573,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // save spanish draft
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: global,
           data: {
             content: 'Spanish draft content',
@@ -7585,7 +7585,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // publish only english
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: global,
           data: {
             _status: 'published',
@@ -7595,7 +7595,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const globalData = await payload.findGlobal({
+        const globalData = await nextbase.findGlobal({
           slug: global,
           locale: 'all',
           overrideAccess: true,
@@ -7607,9 +7607,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(globalData.title.de).toStrictEqual('German published')
       })
 
-      test('should not leak draft data of a global', async ({ payload }) => {
+      test('should not leak draft data of a global', async ({ nextbase }) => {
         // save spanish draft
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: global,
           data: {
             title: 'Another spanish draft',
@@ -7620,7 +7620,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // publish only english
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: global,
           data: {
             _status: 'published',
@@ -7631,7 +7631,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const globalData = await payload.findGlobal({
+        const globalData = await nextbase.findGlobal({
           slug: global,
           locale: 'all',
           overrideAccess: true,
@@ -7643,10 +7643,10 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
       })
 
       test('should merge draft data from other locales when publishing all locales of a global', async ({
-        payload,
+        nextbase,
       }) => {
         // save spanish draft
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: global,
           data: {
             content: 'Spanish draft content',
@@ -7658,7 +7658,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // publish only english
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: global,
           data: {
             _status: 'published',
@@ -7668,7 +7668,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const publishedOnlyEN = await payload.findGlobal({
+        const publishedOnlyEN = await nextbase.findGlobal({
           slug: global,
           locale: 'all',
           overrideAccess: true,
@@ -7677,7 +7677,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(publishedOnlyEN.title.es).toBeUndefined()
         expect(publishedOnlyEN.title.en).toStrictEqual('Eng published')
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: global,
           data: {
             _status: 'published',
@@ -7686,7 +7686,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           publishAllLocales: true,
         })
 
-        const publishedAll = await payload.findGlobal({
+        const publishedAll = await nextbase.findGlobal({
           slug: global,
           locale: 'all',
           overrideAccess: true,
@@ -7696,9 +7696,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(publishedAll.title.en).toStrictEqual('Eng published')
       })
 
-      test('should publish a non-default individual locale of a global', async ({ payload }) => {
+      test('should publish a non-default individual locale of a global', async ({ nextbase }) => {
         // save spanish draft
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: global,
           data: {
             content: 'Test span draft content',
@@ -7710,7 +7710,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // publish only german
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: global,
           data: {
             _status: 'published',
@@ -7720,7 +7720,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const globalData = await payload.findGlobal({
+        const globalData = await nextbase.findGlobal({
           slug: global,
           locale: 'all',
           overrideAccess: true,
@@ -7731,9 +7731,9 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         expect(globalData.title.de).toStrictEqual('German published')
       })
 
-      test('should show correct data in the latest global version', async ({ payload }) => {
+      test('should show correct data in the latest global version', async ({ nextbase }) => {
         // save spanish draft
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: global,
           data: {
             content: 'New spanish draft content',
@@ -7745,7 +7745,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
         })
 
         // publish only english
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: global,
           data: {
             _status: 'published',
@@ -7755,7 +7755,7 @@ test.suite('Versions', { config: './config.ts', resetBetweenTests: false }, () =
           overrideAccess: true,
         })
 
-        const allVersions = await payload.findGlobalVersions({
+        const allVersions = await nextbase.findGlobalVersions({
           slug: global,
           locale: 'all',
           overrideAccess: true,

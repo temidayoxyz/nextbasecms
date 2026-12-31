@@ -4,11 +4,11 @@ import type {
   SanitizedCollectionConfig,
   SanitizedConfig,
   SanitizedGlobalConfig,
-} from 'payload'
+} from 'nextbase'
 
-import { initI18n } from '@payloadcms/translations'
+import { initI18n } from '@nextbasecms/translations'
 
-// eslint-disable-next-line payload/no-relative-monorepo-imports
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
 import { buildFieldSchemaMap } from '../../packages/ui/src/utilities/buildFieldSchemaMap/index.js'
 
 const missingValue = Symbol('missing eval config value')

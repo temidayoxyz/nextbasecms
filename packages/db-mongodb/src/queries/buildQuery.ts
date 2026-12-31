@@ -1,4 +1,4 @@
-import type { FlattenedField, Where } from 'payload'
+import type { FlattenedField, Where } from 'nextbase'
 
 import type { MongooseAdapter } from '../index.js'
 
@@ -25,7 +25,7 @@ export const buildQuery = async ({
     globalSlug,
     locale,
     parentIsLocalized: false,
-    payload: adapter.payload,
+    nextbase: adapter.nextbase,
     where,
   })
 

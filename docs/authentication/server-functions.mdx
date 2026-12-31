@@ -16,13 +16,13 @@ The examples below expose the same call signatures for Next.js and TanStack Star
 
 ## Next.js
 
-Import the helpers from `@payloadcms/next/auth` in a file marked with `'use server'`:
+Import the helpers from `@nextbasecms/next/auth` in a file marked with `'use server'`:
 
 ```ts
 'use server'
 
-import { login, logout, refresh } from '@payloadcms/next/auth'
-import config from '@payload-config'
+import { login, logout, refresh } from '@nextbasecms/next/auth'
+import config from '@nextbase-config'
 
 type LoginArgs = {
   email: string
@@ -49,7 +49,7 @@ export function refreshAction() {
 
 ## TanStack Start
 
-Import the helpers from `@payloadcms/tanstack-start/server` inside each `createServerFn` handler:
+Import the helpers from `@nextbasecms/tanstack-start/server` inside each `createServerFn` handler:
 
 ```ts
 import { createServerFn } from '@tanstack/react-start'
@@ -63,8 +63,8 @@ const loginServerFn = createServerFn({ method: 'POST' })
   .validator((data: LoginArgs) => data)
   .handler(async ({ data }) => {
     const [{ login }, { default: config }] = await Promise.all([
-      import('@payloadcms/tanstack-start/server'),
-      import('@payload-config'),
+      import('@nextbasecms/tanstack-start/server'),
+      import('@nextbase-config'),
     ])
 
     await login({
@@ -77,8 +77,8 @@ const loginServerFn = createServerFn({ method: 'POST' })
 
 const logoutServerFn = createServerFn({ method: 'POST' }).handler(async () => {
   const [{ logout }, { default: config }] = await Promise.all([
-    import('@payloadcms/tanstack-start/server'),
-    import('@payload-config'),
+    import('@nextbasecms/tanstack-start/server'),
+    import('@nextbase-config'),
   ])
 
   return logout({ config })
@@ -86,8 +86,8 @@ const logoutServerFn = createServerFn({ method: 'POST' }).handler(async () => {
 
 const refreshServerFn = createServerFn({ method: 'POST' }).handler(async () => {
   const [{ refresh }, { default: config }] = await Promise.all([
-    import('@payloadcms/tanstack-start/server'),
-    import('@payload-config'),
+    import('@nextbasecms/tanstack-start/server'),
+    import('@nextbase-config'),
   ])
 
   return refresh({ config })

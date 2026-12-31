@@ -1,4 +1,4 @@
-import type { LabelFunction } from 'payload'
+import type { LabelFunction } from 'nextbase'
 import type { AriaAttributes } from 'react'
 import type {
   ClassNamesConfig,

@@ -1,13 +1,13 @@
-import type { I18nClient } from '@payloadcms/translations'
+import type { I18nClient } from '@nextbasecms/translations'
 import type {
   EditConfig,
   MetaConfig,
   SanitizedCollectionConfig,
   SanitizedConfig,
   SanitizedGlobalConfig,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 
 import { formatMetadata } from '../../utilities/formatMetadata.js'
 

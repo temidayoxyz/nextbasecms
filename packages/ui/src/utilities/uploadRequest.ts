@@ -1,4 +1,4 @@
-import type { OnUploadProgress } from 'payload'
+import type { OnUploadProgress } from 'nextbase'
 
 export type UploadRequestArgs = {
   body: Blob | FormData
@@ -9,7 +9,7 @@ export type UploadRequestArgs = {
   signal?: AbortSignal
   url: string
   /**
-   * Send cookies to a cross-origin URL, like `fetch`'s `credentials: 'include'`. Use it for Payload
+   * Send cookies to a cross-origin URL, like `fetch`'s `credentials: 'include'`. Use it for Nextbase
    * endpoints only, never for signed storage URLs. Same-origin requests always send cookies.
    */
   withCredentials?: boolean

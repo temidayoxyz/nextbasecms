@@ -12,7 +12,7 @@ export const removeSEOGenerateURL: Transform = {
           .getImportDeclarations()
           .some(
             (importDeclaration) =>
-              importDeclaration.getModuleSpecifierValue() === '@payloadcms/plugin-seo/types' &&
+              importDeclaration.getModuleSpecifierValue() === '@nextbasecms/plugin-seo/types' &&
               importDeclaration
                 .getNamedImports()
                 .some((namedImport) => namedImport.getName() === 'GenerateURL'),
@@ -20,15 +20,15 @@ export const removeSEOGenerateURL: Transform = {
       )
       .map(
         (sourceFile) =>
-          `${sourceFile.getFilePath()}: the \`GenerateURL\` type was removed from @payloadcms/plugin-seo. Move its logic to \`generateFrontendURL\` on the collections and globals.`,
+          `${sourceFile.getFilePath()}: the \`GenerateURL\` type was removed from @nextbasecms/plugin-seo. Move its logic to \`generateFrontendURL\` on the collections and globals.`,
       )
 
     const { filesChanged, filesWithSpread } = removeCallOption({
-      callees: [{ name: 'seoPlugin', packageNames: ['@payloadcms/plugin-seo'] }],
+      callees: [{ name: 'seoPlugin', packageNames: ['@nextbasecms/plugin-seo'] }],
       optionName: 'generateURL',
       project,
       todoComment:
-        '// TODO: seoPlugin no longer accepts generateURL. Add generateFrontendURL to your collections and globals instead: https://payloadcms.com/docs/configuration/collections#frontend-url',
+        '// TODO: seoPlugin no longer accepts generateURL. Add generateFrontendURL to your collections and globals instead: /docs/configuration/collections#frontend-url',
     })
 
     const notes = [

@@ -1,4 +1,4 @@
-import type { NumberField } from '../../payload-types.js'
+import type { NumberField } from '../../nextbase-types.js'
 
 export const numberDoc: Partial<NumberField> = {
   number: 5,

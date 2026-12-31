@@ -1,15 +1,15 @@
 import type { Page } from '@playwright/test'
-import type { UntypedPayloadTypes } from 'payload'
+import type { UntypedNextbaseTypes } from 'nextbase'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
 
 import { changeLocale, saveDocAndAssert, waitForFormReady } from '../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import {
   validationCustomButtonsCollectionSlug,
@@ -22,13 +22,13 @@ const dirname = path.dirname(filename)
 
 test.describe('Publish all locales', () => {
   const createdIDs: string[] = []
-  let payload: PayloadTestSDK<UntypedPayloadTypes>
+  let nextbase: NextbaseTestSDK<UntypedNextbaseTypes>
   let publishAllLocalesURL: AdminUrlUtil
   let page: Page
   let serverURL: string
 
   test.beforeAll(async ({ browser }) => {
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<UntypedPayloadTypes>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<UntypedNextbaseTypes>({ dirname }))
     publishAllLocalesURL = new AdminUrlUtil(serverURL, validationCustomButtonsCollectionSlug)
 
     const context = await browser.newContext()
@@ -39,7 +39,7 @@ test.describe('Publish all locales', () => {
     await page.goto(publishAllLocalesURL.admin)
 
     for (const id of createdIDs) {
-      await payload.delete({
+      await nextbase.delete({
         collection: validationCustomButtonsCollectionSlug,
         id,
         overrideAccess: true,
@@ -55,11 +55,11 @@ test.describe('Publish all locales', () => {
     await saveDocAndAssert(page, '#publish-all-locales', 'error', {
       disableDismissAllToasts: true,
     })
-    await expect(page.locator('.payload-toast-container')).toContainText('[de]')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('[de]')
 
     await expect
       .poll(async () => {
-        const doc = await payload.findByID({
+        const doc = await nextbase.findByID({
           collection: validationCustomButtonsCollectionSlug,
           id,
           overrideAccess: true,
@@ -83,7 +83,7 @@ test.describe('Publish all locales', () => {
       disableDismissAllToasts: true,
     })
 
-    await expect(page.locator('.payload-toast-container')).toContainText(
+    await expect(page.locator('.nextbase-toast-container')).toContainText(
       'An unknown error has occurred.',
     )
     await expect.poll(() => getLocaleStatus({ id, locale: 'en' })).toBe('draft')
@@ -102,7 +102,7 @@ test.describe('Publish all locales', () => {
       disableDismissAllToasts: true,
     })
 
-    const toast = page.locator('.payload-toast-container')
+    const toast = page.locator('.nextbase-toast-container')
 
     await expect(toast).toContainText('Translated title')
     await expect(toast).not.toContainText('[object Object]')
@@ -120,7 +120,7 @@ test.describe('Publish all locales', () => {
     germanTitle?: string
     spanishTitle?: string
   }): Promise<string> {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: validationCustomButtonsCollectionSlug,
       data: {
         _status: 'draft',
@@ -141,7 +141,7 @@ test.describe('Publish all locales', () => {
       ['fr', frenchTitle],
     ]) {
       if (title) {
-        await payload.update({
+        await nextbase.update({
           collection: validationCustomButtonsCollectionSlug,
           data: {
             _status: 'draft',
@@ -165,7 +165,7 @@ test.describe('Publish all locales', () => {
   }
 
   async function getLocaleStatus({ id, locale }: { id: string; locale: string }): Promise<unknown> {
-    const doc = await payload.findByID({
+    const doc = await nextbase.findByID({
       collection: validationCustomButtonsCollectionSlug,
       draft: true,
       id,

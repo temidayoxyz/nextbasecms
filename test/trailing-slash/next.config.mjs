@@ -13,7 +13,7 @@ export default {
   trailingSlash: true,
   env: {
     ...nextConfig.env,
-    PAYLOAD_CORE_DEV: 'true',
+    NEXTBASE_CORE_DEV: 'true',
     ROOT_DIR: path.resolve(dirname),
     NEXT_TRAILING_SLASH: 'true',
   },

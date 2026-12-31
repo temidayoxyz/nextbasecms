@@ -2,11 +2,11 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
-import { formatAdminURL, wait } from 'payload/shared'
+import { formatAdminURL, wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import { loginClientSide } from '../__helpers/e2e/auth/login.js'
 import { openRelationshipFieldDrawer } from '../__helpers/e2e/fields/relationship/openRelationshipFieldDrawer.js'
@@ -22,7 +22,7 @@ import {
 import { closeNav, openNav } from '../__helpers/e2e/toggleNav.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { credentials } from './credentials.js'
@@ -50,13 +50,13 @@ test.describe('Multi Tenant', () => {
   let menuItemsURL: AdminUrlUtil
   let usersURL: AdminUrlUtil
   let tenantsURL: AdminUrlUtil
-  let payload: PayloadTestSDK<Config>
+  let nextbase: NextbaseTestSDK<Config>
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
 
-    const { payload: payloadFromInit, serverURL: serverFromInit } =
-      await initPayloadE2ENoConfig<Config>({ dirname })
+    const { nextbase: nextbaseFromInit, serverURL: serverFromInit } =
+      await initNextbaseE2ENoConfig<Config>({ dirname })
     serverURL = serverFromInit
     globalMenuURL = new AdminUrlUtil(serverURL, menuSlug)
     foldersURL = new AdminUrlUtil(serverURL, foldersSlug)
@@ -64,7 +64,7 @@ test.describe('Multi Tenant', () => {
     menuItemsURL = new AdminUrlUtil(serverURL, menuItemsSlug)
     usersURL = new AdminUrlUtil(serverURL, usersSlug)
     tenantsURL = new AdminUrlUtil(serverURL, tenantsSlug)
-    payload = payloadFromInit
+    nextbase = nextbaseFromInit
     autosaveGlobalURL = new AdminUrlUtil(serverURL, autosaveGlobalSlug)
 
     const context = await browser.newContext()
@@ -82,18 +82,18 @@ test.describe('Multi Tenant', () => {
     await loginClientSide({ data: credentials.admin, page, serverURL })
     await setTenantFilter({ page, tenant: 'Blue Dog', urlUtil: menuItemsURL })
 
-    const { docs: tenants } = await payload.find({
+    const { docs: tenants } = await nextbase.find({
       collection: tenantsSlug,
       overrideAccess: true,
       where: { name: { equals: 'Blue Dog' } },
     })
-    const { docs: selectedTenantDocs } = await payload.find({
+    const { docs: selectedTenantDocs } = await nextbase.find({
       collection: menuItemsSlug,
       limit: 0,
       overrideAccess: true,
       where: { tenant: { equals: tenants[0].id } },
     })
-    const { docs: otherTenantDocs } = await payload.find({
+    const { docs: otherTenantDocs } = await nextbase.find({
       collection: menuItemsSlug,
       limit: 0,
       overrideAccess: true,
@@ -109,13 +109,13 @@ test.describe('Multi Tenant', () => {
       String(selectedTenantDocs.length),
     )
     await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
-    await expect(page.locator('.payload-toast-container .toast-success')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toContainText(
       `Deleted ${selectedTenantDocs.length}`,
     )
 
     await expect
       .poll(async () => {
-        const { docs: remainingDocs } = await payload.find({
+        const { docs: remainingDocs } = await nextbase.find({
           collection: menuItemsSlug,
           limit: 0,
           overrideAccess: true,
@@ -149,7 +149,7 @@ test.describe('Multi Tenant', () => {
 
           await expect
             .poll(async () => {
-              const result = await payload.find({
+              const result = await nextbase.find({
                 collection: multiTenantPostsSlug,
                 overrideAccess: true,
                 depth: 0,
@@ -185,7 +185,7 @@ test.describe('Multi Tenant', () => {
 
       await loginClientSide({ data: credentials.admin, page, serverURL })
 
-      const { docs: tenants } = await payload.find({
+      const { docs: tenants } = await nextbase.find({
         collection: tenantsSlug,
         overrideAccess: true,
         where: { name: { in: ['Blue Dog', 'Steel Cat'] } },
@@ -198,7 +198,7 @@ test.describe('Multi Tenant', () => {
 
       const docs = await Promise.all(
         Array.from({ length: 11 }, (_, index) =>
-          payload.create({
+          nextbase.create({
             collection: multiTenantPostsSlug,
             overrideAccess: true,
             data: {
@@ -312,14 +312,14 @@ test.describe('Multi Tenant', () => {
 
   test.describe('Single tenant selection', () => {
     test.beforeEach(async () => {
-      const tenants = await payload.find({
+      const tenants = await nextbase.find({
         collection: tenantsSlug,
         overrideAccess: true,
       })
 
       for (const tenant of tenants.docs) {
         if (tenant.name !== 'Blue Dog') {
-          await payload.delete({
+          await nextbase.delete({
             collection: tenantsSlug,
             id: String(tenant.id),
             overrideAccess: true,
@@ -327,7 +327,7 @@ test.describe('Multi Tenant', () => {
         }
       }
 
-      await page.context().clearCookies({ name: 'payload-tenant' })
+      await page.context().clearCookies({ name: 'nextbase-tenant' })
     })
 
     test('should leave the tenant filter empty for users with access to all tenants', async () => {
@@ -343,13 +343,13 @@ test.describe('Multi Tenant', () => {
         .toBeFalsy()
       await expect
         .poll(async () =>
-          (await page.context().cookies()).find(({ name }) => name === 'payload-tenant'),
+          (await page.context().cookies()).find(({ name }) => name === 'nextbase-tenant'),
         )
         .toBeUndefined()
     })
 
     test('should prompt for a tenant when a hasMany tenant field is empty', async () => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: multiTenantPostsSlug,
         data: { title: 'Unassigned draft', tenant: [] },
         draft: true,
@@ -392,13 +392,13 @@ test.describe('Multi Tenant', () => {
         .toBeFalsy()
       await expect
         .poll(async () =>
-          (await page.context().cookies()).find(({ name }) => name === 'payload-tenant'),
+          (await page.context().cookies()).find(({ name }) => name === 'nextbase-tenant'),
         )
         .toBeUndefined()
     })
 
     test('should let an admin assign the only tenant to a legacy document', async () => {
-      const item = await payload.find({
+      const item = await nextbase.find({
         collection: menuItemsSlug,
         overrideAccess: true,
         where: { name: { equals: 'Spicy Mac' } },
@@ -422,10 +422,10 @@ test.describe('Multi Tenant', () => {
       })
 
       await expect(page.locator('#assign-tenant-field-modal')).toBeVisible()
-      await selectDocumentTenant({ page, payload, tenant: 'Blue Dog' })
+      await selectDocumentTenant({ page, nextbase, tenant: 'Blue Dog' })
       await saveDocAndAssert(page)
 
-      const updatedItem = await payload.find({
+      const updatedItem = await nextbase.find({
         collection: menuItemsSlug,
         overrideAccess: true,
         where: { id: { equals: itemID } },
@@ -440,7 +440,7 @@ test.describe('Multi Tenant', () => {
 
       await expect
         .poll(async () =>
-          (await page.context().cookies()).find(({ name }) => name === 'payload-tenant'),
+          (await page.context().cookies()).find(({ name }) => name === 'nextbase-tenant'),
         )
         .toBeDefined()
       await expect(page.locator('.tenant-selector')).toHaveCount(0)
@@ -448,13 +448,13 @@ test.describe('Multi Tenant', () => {
 
     test('should select a tenant when opening a tenant-global document', async () => {
       await loginClientSide({ data: credentials.admin, page, serverURL })
-      await page.context().clearCookies({ name: 'payload-tenant' })
+      await page.context().clearCookies({ name: 'nextbase-tenant' })
       await page.goto(globalMenuURL.list)
 
       await expect(page).toHaveURL(new RegExp(`${globalMenuURL.list}/[^/]+$`))
       await expect
         .poll(async () =>
-          (await page.context().cookies()).find(({ name }) => name === 'payload-tenant'),
+          (await page.context().cookies()).find(({ name }) => name === 'nextbase-tenant'),
         )
         .toBeDefined()
     })
@@ -732,7 +732,7 @@ test.describe('Multi Tenant', () => {
       })
 
       await closeNav(page)
-      await openAssignTenantModal({ page, payload })
+      await openAssignTenantModal({ page, nextbase })
       await selectInput({
         multiSelect: false,
         option: 'Steel Cat',
@@ -743,7 +743,7 @@ test.describe('Multi Tenant', () => {
       await expect(page.locator('#action-save')).toBeDisabled()
       await expect
         .poll(async () => {
-          return await getSelectedTenantFilterName({ page, payload })
+          return await getSelectedTenantFilterName({ page, nextbase })
         })
         .toBe('Blue Dog')
 
@@ -754,7 +754,7 @@ test.describe('Multi Tenant', () => {
       await expect(page.locator('#action-save')).toBeDisabled()
 
       await closeNav(page)
-      await openAssignTenantModal({ page, payload })
+      await openAssignTenantModal({ page, nextbase })
       await expect
         .poll(async () =>
           getSelectInputValue({
@@ -768,7 +768,7 @@ test.describe('Multi Tenant', () => {
       await page.goto(menuItemsURL.list)
       await expect
         .poll(async () => {
-          return await getSelectedTenantFilterName({ page, payload })
+          return await getSelectedTenantFilterName({ page, nextbase })
         })
         .toBe('Blue Dog')
     })
@@ -792,7 +792,7 @@ test.describe('Multi Tenant', () => {
       })
 
       await closeNav(page)
-      await openAssignTenantModal({ page, payload })
+      await openAssignTenantModal({ page, nextbase })
       await selectInput({
         multiSelect: false,
         option: 'Steel Cat',
@@ -803,7 +803,7 @@ test.describe('Multi Tenant', () => {
       await expect(page.locator('#action-save')).toBeDisabled()
       await expect
         .poll(async () => {
-          return await getSelectedTenantFilterName({ page, payload })
+          return await getSelectedTenantFilterName({ page, nextbase })
         })
         .toBe('Blue Dog')
 
@@ -814,7 +814,7 @@ test.describe('Multi Tenant', () => {
       await expect(page.locator('#action-save')).toBeEnabled()
       await expect
         .poll(async () => {
-          return await getSelectedTenantFilterName({ page, payload })
+          return await getSelectedTenantFilterName({ page, nextbase })
         })
         .toBe('Steel Cat')
 
@@ -830,7 +830,7 @@ test.describe('Multi Tenant', () => {
       await page.goto(menuItemsURL.create)
       await selectDocumentTenant({
         page,
-        payload,
+        nextbase,
         tenant: 'Blue Dog',
       })
       const editor = page.locator('[data-lexical-editor="true"]')
@@ -865,7 +865,7 @@ test.describe('Multi Tenant', () => {
       await page.goto(menuItemsURL.create)
       await selectDocumentTenant({
         page,
-        payload,
+        nextbase,
         tenant: 'Blue Dog',
       })
 
@@ -1049,8 +1049,8 @@ test.describe('Multi Tenant', () => {
       await expect(page.locator('.doc-header__title')).toBeVisible()
       const docID = (await page.locator('.render-title').getAttribute('data-doc-id')) as string
       await expect.poll(() => docID).not.toBeUndefined()
-      const globalTenant = await getSelectedTenantFilterName({ page, payload })
-      const autosaveGlobal = await payload.find({
+      const globalTenant = await getSelectedTenantFilterName({ page, nextbase })
+      const autosaveGlobal = await nextbase.find({
         collection: autosaveGlobalSlug,
         where: {
           id: {
@@ -1077,7 +1077,7 @@ test.describe('Multi Tenant', () => {
       // duplicated in the render-list query — is framework-agnostic plugin logic
       // and is covered by the Next.js run.
       test.skip(
-        process.env.PAYLOAD_FRAMEWORK === 'tanstack-start',
+        process.env.NEXTBASE_FRAMEWORK === 'tanstack-start',
         'Inspects the Next.js server-action wire format; render-list uses a different transport on TanStack. Query behaviour is covered by the Next.js run.',
       )
 
@@ -1089,7 +1089,7 @@ test.describe('Multi Tenant', () => {
 
       // Capture render-list server action requests
       const renderListRequests: Array<{
-        payload: any[]
+        nextbase: any[]
         url: string
       }> = []
 
@@ -1102,11 +1102,11 @@ test.describe('Multi Tenant', () => {
           const postData = request.postData()
           if (postData) {
             try {
-              const parsedPayload = JSON.parse(postData)
+              const parsedNextbase = JSON.parse(postData)
               // Check if this is a render-list action
-              if (Array.isArray(parsedPayload) && parsedPayload[0]?.name === 'render-list') {
+              if (Array.isArray(parsedNextbase) && parsedNextbase[0]?.name === 'render-list') {
                 renderListRequests.push({
-                  payload: parsedPayload,
+                  nextbase: parsedNextbase,
                   url: request.url(),
                 })
               }
@@ -1139,7 +1139,7 @@ test.describe('Multi Tenant', () => {
 
       // Check the query.where clause for tenant constraint duplication
       for (const request of renderListRequests) {
-        const renderListAction = request.payload[0]
+        const renderListAction = request.nextbase[0]
         await expect.poll(() => renderListAction.name).toBe('render-list')
         await expect.poll(() => renderListAction.args).toBeDefined()
         await expect.poll(() => renderListAction.args.query).toBeDefined()
@@ -1259,7 +1259,7 @@ test.describe('Multi Tenant', () => {
       })
 
       // Navigate to a page that triggers getTenantOptions - previously caused a
-      // "Runtime Forbidden" error because payload.find() was called with an empty
+      // "Runtime Forbidden" error because nextbase.find() was called with an empty
       // userTenantIds array and overrideAccess: false
       await page.goto(menuItemsURL.list)
 
@@ -1684,7 +1684,7 @@ test.describe('Multi Tenant', () => {
 
       // Switch to Steel Cat
       // Note: We navigate after changing tenant because Next.js's router.refresh()
-      // may serve cached RSC payloads that don't reflect cookie changes.
+      // may serve cached RSC nextbases that don't reflect cookie changes.
       await setTenantFilter({
         page,
         tenant: 'Steel Cat',
@@ -1802,14 +1802,14 @@ async function getTenantOptions({ page }: { page: Page }): Promise<string[]> {
 
 async function openAssignTenantModal({
   page,
-  payload,
+  nextbase,
 }: {
   page: Page
-  payload: PayloadTestSDK<Config>
+  nextbase: NextbaseTestSDK<Config>
 }): Promise<void> {
   const assignTenantModal = page.locator('#assign-tenant-field-modal')
 
-  const globalTenant = await getSelectedTenantFilterName({ page, payload })
+  const globalTenant = await getSelectedTenantFilterName({ page, nextbase })
   if (!globalTenant) {
     await expect(assignTenantModal).toBeVisible()
     return
@@ -1836,15 +1836,15 @@ async function openAssignTenantModal({
 async function selectDocumentTenant({
   action = 'confirm',
   page,
-  payload,
+  nextbase,
   tenant,
 }: {
   action?: 'cancel' | 'confirm'
   page: Page
-  payload: PayloadTestSDK<Config>
+  nextbase: NextbaseTestSDK<Config>
   tenant: string
 }): Promise<void> {
-  await openAssignTenantModal({ page, payload })
+  await openAssignTenantModal({ page, nextbase })
   await selectInput({
     multiSelect: false,
     option: tenant,
@@ -1864,15 +1864,15 @@ async function selectDocumentTenant({
 
 async function getSelectedTenantFilterName({
   page,
-  payload,
+  nextbase,
 }: {
   page: Page
-  payload: PayloadTestSDK<Config>
+  nextbase: NextbaseTestSDK<Config>
 }): Promise<string | undefined> {
   const cookies = await page.context().cookies()
-  const tenantIDFromCookie = cookies.find((c) => c.name === 'payload-tenant')?.value
+  const tenantIDFromCookie = cookies.find((c) => c.name === 'nextbase-tenant')?.value
   if (tenantIDFromCookie) {
-    const tenant = await payload.find({
+    const tenant = await nextbase.find({
       collection: 'tenants',
       where: {
         id: {

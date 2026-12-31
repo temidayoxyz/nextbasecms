@@ -3,8 +3,8 @@ import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-import { ecommercePlugin, EUR, USD } from '@payloadcms/plugin-ecommerce'
-import { stripeAdapter } from '@payloadcms/plugin-ecommerce/payments/stripe'
+import { ecommercePlugin, EUR, USD } from '@nextbasecms/plugin-ecommerce'
+import { stripeAdapter } from '@nextbasecms/plugin-ecommerce/payments/stripe'
 
 import type { EcommercePluginConfig } from '../../packages/plugin-ecommerce/src/types.js'
 
@@ -86,7 +86,7 @@ export default buildConfigWithDefaults({
               webhooks: {
                 'payment_intent.succeeded': ({ event, req }) => {
                   console.log({ data: event.data.object, event })
-                  req.payload.logger.info('Payment succeeded')
+                  req.nextbase.logger.info('Payment succeeded')
                 },
               },
               webhookSecret: process.env.STRIPE_WEBHOOKS_SECRET!,
@@ -115,11 +115,11 @@ export default buildConfigWithDefaults({
       }),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -128,6 +128,6 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await seed(payload)
+    await seed(nextbase)
   },
 })

@@ -1,7 +1,7 @@
-import type { CollectionSlug, GlobalSlug, Payload, PayloadRequest } from 'payload'
+import type { CollectionSlug, GlobalSlug, Nextbase, NextbaseRequest } from 'nextbase'
 
 import { resolve } from 'node:path'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
 import { contactForm as contactFormData } from './contact-form'
 import { contact as contactPageData } from './contact-page'
@@ -30,55 +30,55 @@ const categories = ['Technology', 'News', 'Finance', 'Design', 'Software', 'Engi
 export class SiteAlreadyInitialized extends Error {}
 
 export const seed = async ({
-  payload,
+  nextbase,
   req,
 }: {
-  payload: Payload
-  req: PayloadRequest
+  nextbase: Nextbase
+  req: NextbaseRequest
 }): Promise<void> => {
   const author = req.user
   if (!author || author.collection !== 'users') throw Error('Sign in to initialize a website.')
   const access = { overrideAccess: false, req, user: author } as const
   for (const collection of collections) {
-    const result = await payload.count({ collection, ...access })
+    const result = await nextbase.count({ collection, ...access })
     if (result.totalDocs) throw new SiteAlreadyInitialized(collection)
   }
   for (const slug of globals) {
-    const global = await payload.findGlobal({ slug, depth: 0, ...access })
+    const global = await nextbase.findGlobal({ slug, depth: 0, ...access })
     if (global.navItems?.length) throw new SiteAlreadyInitialized(slug)
   }
 
-  payload.logger.info(`— Seeding media...`)
+  nextbase.logger.info(`— Seeding media...`)
 
   const imagePath = (name: string) => resolve(process.cwd(), 'src/endpoints/seed', name)
 
   const [image1Doc, image2Doc, image3Doc, imageHomeDoc] = await Promise.all([
-    payload.create({
+    nextbase.create({
       collection: 'media',
       data: image1,
       filePath: imagePath('image-post1.webp'),
       ...access,
     }),
-    payload.create({
+    nextbase.create({
       collection: 'media',
       data: image2,
       filePath: imagePath('image-post2.webp'),
       ...access,
     }),
-    payload.create({
+    nextbase.create({
       collection: 'media',
       data: image2,
       filePath: imagePath('image-post3.webp'),
       ...access,
     }),
-    payload.create({
+    nextbase.create({
       collection: 'media',
       data: imageHero1,
       filePath: imagePath('image-hero1.webp'),
       ...access,
     }),
     ...categories.map((category) =>
-      payload.create({
+      nextbase.create({
         collection: 'categories',
         data: {
           title: category,
@@ -89,11 +89,11 @@ export const seed = async ({
     ),
   ])
 
-  payload.logger.info(`— Seeding posts...`)
+  nextbase.logger.info(`— Seeding posts...`)
 
   // Do not create posts with `Promise.all` because we want the posts to be created in order
   // This way we can sort them by `createdAt` or `publishedAt` and they will be in the expected order
-  const post1Doc = await payload.create({
+  const post1Doc = await nextbase.create({
     collection: 'posts',
     depth: 0,
     context: {
@@ -103,7 +103,7 @@ export const seed = async ({
     ...access,
   })
 
-  const post2Doc = await payload.create({
+  const post2Doc = await nextbase.create({
     collection: 'posts',
     depth: 0,
     context: {
@@ -113,7 +113,7 @@ export const seed = async ({
     ...access,
   })
 
-  const post3Doc = await payload.create({
+  const post3Doc = await nextbase.create({
     collection: 'posts',
     depth: 0,
     context: {
@@ -124,7 +124,7 @@ export const seed = async ({
   })
 
   // update each post with related posts
-  await payload.update({
+  await nextbase.update({
     id: post1Doc.id,
     collection: 'posts',
     data: {
@@ -132,7 +132,7 @@ export const seed = async ({
     },
     ...access,
   })
-  await payload.update({
+  await nextbase.update({
     id: post2Doc.id,
     collection: 'posts',
     data: {
@@ -140,7 +140,7 @@ export const seed = async ({
     },
     ...access,
   })
-  await payload.update({
+  await nextbase.update({
     id: post3Doc.id,
     collection: 'posts',
     data: {
@@ -149,25 +149,25 @@ export const seed = async ({
     ...access,
   })
 
-  payload.logger.info(`— Seeding contact form...`)
+  nextbase.logger.info(`— Seeding contact form...`)
 
-  const contactForm = await payload.create({
+  const contactForm = await nextbase.create({
     collection: 'forms',
     depth: 0,
     data: contactFormData,
     ...access,
   })
 
-  payload.logger.info(`— Seeding pages...`)
+  nextbase.logger.info(`— Seeding pages...`)
 
   const [_, contactPage] = await Promise.all([
-    payload.create({
+    nextbase.create({
       collection: 'pages',
       depth: 0,
       data: home({ heroImage: imageHomeDoc, metaImage: image2Doc }),
       ...access,
     }),
-    payload.create({
+    nextbase.create({
       collection: 'pages',
       depth: 0,
       data: contactPageData({ contactForm: contactForm }),
@@ -175,10 +175,10 @@ export const seed = async ({
     }),
   ])
 
-  payload.logger.info(`— Seeding globals...`)
+  nextbase.logger.info(`— Seeding globals...`)
 
   await Promise.all([
-    payload.updateGlobal({
+    nextbase.updateGlobal({
       slug: 'header',
       data: {
         navItems: [
@@ -203,7 +203,7 @@ export const seed = async ({
       },
       ...access,
     }),
-    payload.updateGlobal({
+    nextbase.updateGlobal({
       slug: 'footer',
       data: {
         navItems: [
@@ -211,7 +211,7 @@ export const seed = async ({
             link: {
               type: 'custom',
               label: 'Admin',
-              url: formatAdminURL({ adminRoute: payload.config.routes.admin, path: '/' }),
+              url: formatAdminURL({ adminRoute: nextbase.config.routes.admin, path: '/' }),
             },
           },
         ],
@@ -220,5 +220,5 @@ export const seed = async ({
     }),
   ])
 
-  payload.logger.info('Seeded database successfully!')
+  nextbase.logger.info('Seeded database successfully!')
 }

@@ -2,12 +2,12 @@
 
 This package provides a simple way to use [Google Cloud Storage](https://cloud.google.com/storage) with Nextbase CMS.
 
-**NOTE:** This package removes the need to use `@payloadcms/plugin-cloud-storage` as was needed in upstream v2.x.
+**NOTE:** This package removes the need to use `@nextbasecms/plugin-cloud-storage` as was needed in upstream v2.x.
 
 ## Installation
 
 ```sh
-pnpm add @payloadcms/storage-gcs
+pnpm add @nextbasecms/storage-gcs
 ```
 
 ## Usage
@@ -17,7 +17,7 @@ pnpm add @payloadcms/storage-gcs
 - When deploying to Vercel, server uploads are limited to 4.5MB. Set `clientUploads` to `true` to use upload instructions and send files directly to GCS. You must allow CORS `PUT` requests from your website.
 
 ```ts
-import { gcsStorage } from '@payloadcms/storage-gcs'
+import { gcsStorage } from '@nextbasecms/storage-gcs'
 import { Media } from './collections/Media'
 import { MediaWithPrefix } from './collections/MediaWithPrefix'
 

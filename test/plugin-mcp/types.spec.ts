@@ -1,11 +1,11 @@
-import type { CollectionSlug, GlobalSlug } from 'payload'
+import type { CollectionSlug, GlobalSlug } from 'nextbase'
 
 import {
   defineCollectionTool,
   defineGlobalTool,
   definePrompt,
   defineTool,
-} from '@payloadcms/plugin-mcp'
+} from '@nextbasecms/plugin-mcp'
 import { describe, expect, test } from 'tstyche'
 import { z } from 'zod'
 

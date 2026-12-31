@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, ChevronIcon, PayloadLink, ReactSelect, useTheme } from '@payloadcms/ui'
+import { Button, ChevronIcon, NextbaseLink, ReactSelect, useTheme } from '@nextbasecms/ui'
 import React, { useMemo, useState } from 'react'
 
 import './index.css'
@@ -207,13 +207,13 @@ export const ComponentsView: React.FC = () => {
   return (
     <div className="components-view">
       <div className="components-view__header">
-        <PayloadLink className="components-view__back" href="/admin">
+        <NextbaseLink className="components-view__back" href="/admin">
           <ChevronIcon direction="left" size={16} />
           Back to Dashboard
-        </PayloadLink>
+        </NextbaseLink>
         <h1>Component Gallery</h1>
         <p className="components-view__description">
-          Preview UI components from <code>@payloadcms/ui</code> with various prop combinations.
+          Preview UI components from <code>@nextbasecms/ui</code> with various prop combinations.
         </p>
 
         <div className="components-view__controls">

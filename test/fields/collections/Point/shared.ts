@@ -1,4 +1,4 @@
-import type { PointField } from '../../payload-types.js'
+import type { PointField } from '../../nextbase-types.js'
 
 export const pointDoc: Partial<PointField> = {
   point: [7, -7],

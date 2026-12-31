@@ -1,4 +1,4 @@
-import type { StorageAdapter } from 'payload'
+import type { StorageAdapter } from 'nextbase'
 
 import type { VercelBlobCollectionSource } from './authorizeFileOverwrite.js'
 

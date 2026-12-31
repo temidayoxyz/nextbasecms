@@ -1,6 +1,6 @@
-import type { ServerSideEditViewProps } from 'payload'
+import type { ServerSideEditViewProps } from 'nextbase'
 
-import { Gutter } from '@payloadcms/ui'
+import { Gutter } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomRootEditView: React.FC<ServerSideEditViewProps> = () => {

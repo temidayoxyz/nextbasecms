@@ -1,8 +1,8 @@
-import type { BuildQueryJoinAliases, DrizzleAdapter } from '@payloadcms/drizzle'
-import type { PostgresAdapter } from '@payloadcms/db-postgres'
-import type { SQLiteAdapter } from '@payloadcms/db-sqlite'
-import type { VercelPostgresAdapter } from '@payloadcms/db-vercel-postgres'
-import type { SQLiteD1Adapter } from '@payloadcms/db-d1-sqlite'
+import type { BuildQueryJoinAliases, DrizzleAdapter } from '@nextbasecms/drizzle'
+import type { PostgresAdapter } from '@nextbasecms/db-postgres'
+import type { SQLiteAdapter } from '@nextbasecms/db-sqlite'
+import type { VercelPostgresAdapter } from '@nextbasecms/db-vercel-postgres'
+import type { SQLiteD1Adapter } from '@nextbasecms/db-d1-sqlite'
 
 export type MyAdapter = DrizzleAdapter
 export type MyPostgresAdapter = PostgresAdapter

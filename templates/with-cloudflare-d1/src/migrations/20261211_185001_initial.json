@@ -926,8 +926,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "payload_kv": {
-      "name": "payload_kv",
+    "nextbase_kv": {
+      "name": "nextbase_kv",
       "columns": {
         "id": {
           "name": "id",
@@ -952,8 +952,8 @@
         }
       },
       "indexes": {
-        "payload_kv_key_idx": {
-          "name": "payload_kv_key_idx",
+        "nextbase_kv_key_idx": {
+          "name": "nextbase_kv_key_idx",
           "columns": ["key"],
           "isUnique": true
         }
@@ -963,8 +963,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "payload_locked_documents": {
-      "name": "payload_locked_documents",
+    "nextbase_locked_documents": {
+      "name": "nextbase_locked_documents",
       "columns": {
         "id": {
           "name": "id",
@@ -998,18 +998,18 @@
         }
       },
       "indexes": {
-        "payload_locked_documents_global_slug_idx": {
-          "name": "payload_locked_documents_global_slug_idx",
+        "nextbase_locked_documents_global_slug_idx": {
+          "name": "nextbase_locked_documents_global_slug_idx",
           "columns": ["global_slug"],
           "isUnique": false
         },
-        "payload_locked_documents_updated_at_idx": {
-          "name": "payload_locked_documents_updated_at_idx",
+        "nextbase_locked_documents_updated_at_idx": {
+          "name": "nextbase_locked_documents_updated_at_idx",
           "columns": ["updated_at"],
           "isUnique": false
         },
-        "payload_locked_documents_created_at_idx": {
-          "name": "payload_locked_documents_created_at_idx",
+        "nextbase_locked_documents_created_at_idx": {
+          "name": "nextbase_locked_documents_created_at_idx",
           "columns": ["created_at"],
           "isUnique": false
         }
@@ -1019,8 +1019,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "payload_locked_documents_rels": {
-      "name": "payload_locked_documents_rels",
+    "nextbase_locked_documents_rels": {
+      "name": "nextbase_locked_documents_rels",
       "columns": {
         "id": {
           "name": "id",
@@ -1066,54 +1066,54 @@
         }
       },
       "indexes": {
-        "payload_locked_documents_rels_order_idx": {
-          "name": "payload_locked_documents_rels_order_idx",
+        "nextbase_locked_documents_rels_order_idx": {
+          "name": "nextbase_locked_documents_rels_order_idx",
           "columns": ["order"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_parent_idx": {
-          "name": "payload_locked_documents_rels_parent_idx",
+        "nextbase_locked_documents_rels_parent_idx": {
+          "name": "nextbase_locked_documents_rels_parent_idx",
           "columns": ["parent_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_path_idx": {
-          "name": "payload_locked_documents_rels_path_idx",
+        "nextbase_locked_documents_rels_path_idx": {
+          "name": "nextbase_locked_documents_rels_path_idx",
           "columns": ["path"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_users_id_idx": {
-          "name": "payload_locked_documents_rels_users_id_idx",
+        "nextbase_locked_documents_rels_users_id_idx": {
+          "name": "nextbase_locked_documents_rels_users_id_idx",
           "columns": ["users_id"],
           "isUnique": false
         },
-        "payload_locked_documents_rels_media_id_idx": {
-          "name": "payload_locked_documents_rels_media_id_idx",
+        "nextbase_locked_documents_rels_media_id_idx": {
+          "name": "nextbase_locked_documents_rels_media_id_idx",
           "columns": ["media_id"],
           "isUnique": false
         }
       },
       "foreignKeys": {
-        "payload_locked_documents_rels_parent_fk": {
-          "name": "payload_locked_documents_rels_parent_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "payload_locked_documents",
+        "nextbase_locked_documents_rels_parent_fk": {
+          "name": "nextbase_locked_documents_rels_parent_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
+          "tableTo": "nextbase_locked_documents",
           "columnsFrom": ["parent_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_users_fk": {
-          "name": "payload_locked_documents_rels_users_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_users_fk": {
+          "name": "nextbase_locked_documents_rels_users_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "users",
           "columnsFrom": ["users_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_media_fk": {
-          "name": "payload_locked_documents_rels_media_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_media_fk": {
+          "name": "nextbase_locked_documents_rels_media_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "media",
           "columnsFrom": ["media_id"],
           "columnsTo": ["id"],
@@ -1125,8 +1125,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "payload_preferences": {
-      "name": "payload_preferences",
+    "nextbase_preferences": {
+      "name": "nextbase_preferences",
       "columns": {
         "id": {
           "name": "id",
@@ -1167,18 +1167,18 @@
         }
       },
       "indexes": {
-        "payload_preferences_key_idx": {
-          "name": "payload_preferences_key_idx",
+        "nextbase_preferences_key_idx": {
+          "name": "nextbase_preferences_key_idx",
           "columns": ["key"],
           "isUnique": false
         },
-        "payload_preferences_updated_at_idx": {
-          "name": "payload_preferences_updated_at_idx",
+        "nextbase_preferences_updated_at_idx": {
+          "name": "nextbase_preferences_updated_at_idx",
           "columns": ["updated_at"],
           "isUnique": false
         },
-        "payload_preferences_created_at_idx": {
-          "name": "payload_preferences_created_at_idx",
+        "nextbase_preferences_created_at_idx": {
+          "name": "nextbase_preferences_created_at_idx",
           "columns": ["created_at"],
           "isUnique": false
         }
@@ -1188,8 +1188,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "payload_preferences_rels": {
-      "name": "payload_preferences_rels",
+    "nextbase_preferences_rels": {
+      "name": "nextbase_preferences_rels",
       "columns": {
         "id": {
           "name": "id",
@@ -1228,40 +1228,40 @@
         }
       },
       "indexes": {
-        "payload_preferences_rels_order_idx": {
-          "name": "payload_preferences_rels_order_idx",
+        "nextbase_preferences_rels_order_idx": {
+          "name": "nextbase_preferences_rels_order_idx",
           "columns": ["order"],
           "isUnique": false
         },
-        "payload_preferences_rels_parent_idx": {
-          "name": "payload_preferences_rels_parent_idx",
+        "nextbase_preferences_rels_parent_idx": {
+          "name": "nextbase_preferences_rels_parent_idx",
           "columns": ["parent_id"],
           "isUnique": false
         },
-        "payload_preferences_rels_path_idx": {
-          "name": "payload_preferences_rels_path_idx",
+        "nextbase_preferences_rels_path_idx": {
+          "name": "nextbase_preferences_rels_path_idx",
           "columns": ["path"],
           "isUnique": false
         },
-        "payload_preferences_rels_users_id_idx": {
-          "name": "payload_preferences_rels_users_id_idx",
+        "nextbase_preferences_rels_users_id_idx": {
+          "name": "nextbase_preferences_rels_users_id_idx",
           "columns": ["users_id"],
           "isUnique": false
         }
       },
       "foreignKeys": {
-        "payload_preferences_rels_parent_fk": {
-          "name": "payload_preferences_rels_parent_fk",
-          "tableFrom": "payload_preferences_rels",
-          "tableTo": "payload_preferences",
+        "nextbase_preferences_rels_parent_fk": {
+          "name": "nextbase_preferences_rels_parent_fk",
+          "tableFrom": "nextbase_preferences_rels",
+          "tableTo": "nextbase_preferences",
           "columnsFrom": ["parent_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_preferences_rels_users_fk": {
-          "name": "payload_preferences_rels_users_fk",
-          "tableFrom": "payload_preferences_rels",
+        "nextbase_preferences_rels_users_fk": {
+          "name": "nextbase_preferences_rels_users_fk",
+          "tableFrom": "nextbase_preferences_rels",
           "tableTo": "users",
           "columnsFrom": ["users_id"],
           "columnsTo": ["id"],
@@ -1273,8 +1273,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "payload_migrations": {
-      "name": "payload_migrations",
+    "nextbase_migrations": {
+      "name": "nextbase_migrations",
       "columns": {
         "id": {
           "name": "id",
@@ -1315,13 +1315,13 @@
         }
       },
       "indexes": {
-        "payload_migrations_updated_at_idx": {
-          "name": "payload_migrations_updated_at_idx",
+        "nextbase_migrations_updated_at_idx": {
+          "name": "nextbase_migrations_updated_at_idx",
           "columns": ["updated_at"],
           "isUnique": false
         },
-        "payload_migrations_created_at_idx": {
-          "name": "payload_migrations_created_at_idx",
+        "nextbase_migrations_created_at_idx": {
+          "name": "nextbase_migrations_created_at_idx",
           "columns": ["created_at"],
           "isUnique": false
         }
@@ -1331,8 +1331,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "payload_llm_instructions": {
-      "name": "payload_llm_instructions",
+    "nextbase_llm_instructions": {
+      "name": "nextbase_llm_instructions",
       "columns": {
         "id": {
           "name": "id",
@@ -1380,18 +1380,18 @@
         }
       },
       "indexes": {
-        "payload_llm_instructions_entity_slug_idx": {
-          "name": "payload_llm_instructions_entity_slug_idx",
+        "nextbase_llm_instructions_entity_slug_idx": {
+          "name": "nextbase_llm_instructions_entity_slug_idx",
           "columns": ["entity_slug"],
           "isUnique": false
         },
-        "payload_llm_instructions_updated_at_idx": {
-          "name": "payload_llm_instructions_updated_at_idx",
+        "nextbase_llm_instructions_updated_at_idx": {
+          "name": "nextbase_llm_instructions_updated_at_idx",
           "columns": ["updated_at"],
           "isUnique": false
         },
-        "payload_llm_instructions_created_at_idx": {
-          "name": "payload_llm_instructions_created_at_idx",
+        "nextbase_llm_instructions_created_at_idx": {
+          "name": "nextbase_llm_instructions_created_at_idx",
           "columns": ["created_at"],
           "isUnique": false
         }
@@ -1401,8 +1401,8 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "payload_llm_instructions_rels": {
-      "name": "payload_llm_instructions_rels",
+    "nextbase_llm_instructions_rels": {
+      "name": "nextbase_llm_instructions_rels",
       "columns": {
         "id": {
           "name": "id",
@@ -1441,40 +1441,40 @@
         }
       },
       "indexes": {
-        "payload_llm_instructions_rels_order_idx": {
-          "name": "payload_llm_instructions_rels_order_idx",
+        "nextbase_llm_instructions_rels_order_idx": {
+          "name": "nextbase_llm_instructions_rels_order_idx",
           "columns": ["order"],
           "isUnique": false
         },
-        "payload_llm_instructions_rels_parent_idx": {
-          "name": "payload_llm_instructions_rels_parent_idx",
+        "nextbase_llm_instructions_rels_parent_idx": {
+          "name": "nextbase_llm_instructions_rels_parent_idx",
           "columns": ["parent_id"],
           "isUnique": false
         },
-        "payload_llm_instructions_rels_path_idx": {
-          "name": "payload_llm_instructions_rels_path_idx",
+        "nextbase_llm_instructions_rels_path_idx": {
+          "name": "nextbase_llm_instructions_rels_path_idx",
           "columns": ["path"],
           "isUnique": false
         },
-        "payload_llm_instructions_rels_users_id_idx": {
-          "name": "payload_llm_instructions_rels_users_id_idx",
+        "nextbase_llm_instructions_rels_users_id_idx": {
+          "name": "nextbase_llm_instructions_rels_users_id_idx",
           "columns": ["users_id"],
           "isUnique": false
         }
       },
       "foreignKeys": {
-        "payload_llm_instructions_rels_parent_fk": {
-          "name": "payload_llm_instructions_rels_parent_fk",
-          "tableFrom": "payload_llm_instructions_rels",
-          "tableTo": "payload_llm_instructions",
+        "nextbase_llm_instructions_rels_parent_fk": {
+          "name": "nextbase_llm_instructions_rels_parent_fk",
+          "tableFrom": "nextbase_llm_instructions_rels",
+          "tableTo": "nextbase_llm_instructions",
           "columnsFrom": ["parent_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_llm_instructions_rels_users_fk": {
-          "name": "payload_llm_instructions_rels_users_fk",
-          "tableFrom": "payload_llm_instructions_rels",
+        "nextbase_llm_instructions_rels_users_fk": {
+          "name": "nextbase_llm_instructions_rels_users_fk",
+          "tableFrom": "nextbase_llm_instructions_rels",
           "tableTo": "users",
           "columnsFrom": ["users_id"],
           "columnsTo": ["id"],

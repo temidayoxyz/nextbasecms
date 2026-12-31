@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   /* Allow the ReactCrop 9999px box-shadow overlay to escape the dialog bounds. */
   .edit-upload__dialog {
     overflow: visible;

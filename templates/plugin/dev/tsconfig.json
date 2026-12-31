@@ -15,8 +15,8 @@
   ],
   "compilerOptions": {
     "paths": {
-      "@payload-config": [
-        "./payload.config.ts"
+      "@nextbase-config": [
+        "./nextbase.config.ts"
       ],
       "plugin-package-name-placeholder": [
         "../src/index.ts"

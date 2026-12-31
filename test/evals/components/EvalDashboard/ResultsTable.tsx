@@ -431,7 +431,7 @@ function ExpandedRow({ entry, rendered }: { entry: EvalEntry; rendered?: Rendere
               textTransform: 'none',
             }}
           >
-            payload.config.ts ·{' '}
+            nextbase.config.ts ·{' '}
             {rendered?.mode === 'diff'
               ? 'Diff'
               : rendered?.mode === 'file'

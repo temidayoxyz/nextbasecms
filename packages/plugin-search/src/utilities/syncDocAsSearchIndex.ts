@@ -7,7 +7,7 @@ export const syncDocAsSearchIndex = async ({
   onSyncError,
   operation,
   pluginConfig,
-  req: { payload },
+  req: { nextbase },
   req,
 }: SyncDocArgs) => {
   const { id, _status: status, title } = doc || {}
@@ -32,7 +32,7 @@ export const syncDocAsSearchIndex = async ({
         return doc
       }
     } catch (err) {
-      req.payload.logger.error({
+      req.nextbase.logger.error({
         err,
         msg: 'Search plugin: Error executing skipSync. Proceeding with sync.',
       })
@@ -47,13 +47,13 @@ export const syncDocAsSearchIndex = async ({
     title,
   }
   const docKeyPrefix = `${searchSlug}:${collection}:${id}`
-  const docKey = req.payload.config.localization ? `${docKeyPrefix}:${syncLocale}` : docKeyPrefix
+  const docKey = req.nextbase.config.localization ? `${docKeyPrefix}:${syncLocale}` : docKeyPrefix
   const syncedDocsSet = (req.context?.syncedDocsSet as Set<string>) || new Set<string>()
 
   if (syncedDocsSet.has(docKey)) {
     /*
      * prevents duplicate syncing of documents to the same search collection in the same request
-     * this can happen when hooks call `payload.update` within the create lifecycle
+     * this can happen when hooks call `nextbase.update` within the create lifecycle
      * like the nested-docs plugin does
      */
     return doc
@@ -65,11 +65,11 @@ export const syncDocAsSearchIndex = async ({
 
   if (typeof beforeSync === 'function') {
     let docToSyncWith = doc
-    if (payload.config?.localization) {
+    if (nextbase.config?.localization) {
       // Check if document is trashed (has deletedAt field)
       const isTrashDocument = doc && 'deletedAt' in doc && doc.deletedAt
 
-      docToSyncWith = await payload.findByID({
+      docToSyncWith = await nextbase.findByID({
         id,
         collection,
         locale: syncLocale,
@@ -82,7 +82,7 @@ export const syncDocAsSearchIndex = async ({
     dataToSave = await beforeSync({
       collectionSlug: collection,
       originalDoc: docToSyncWith,
-      payload,
+      nextbase,
       req,
       searchDoc: dataToSave,
     })
@@ -96,8 +96,8 @@ export const syncDocAsSearchIndex = async ({
       try {
         defaultPriority = await priority(doc)
       } catch (err: unknown) {
-        payload.logger.error(err)
-        payload.logger.error(
+        nextbase.logger.error(err)
+        nextbase.logger.error(
           `Error gathering default priority for ${searchSlug} documents related to ${collection}`,
         )
       }
@@ -110,7 +110,7 @@ export const syncDocAsSearchIndex = async ({
 
   try {
     if (operation === 'create' && doSync) {
-      await payload.create({
+      await nextbase.create({
         collection: searchSlug,
         data: {
           ...dataToSave,
@@ -126,7 +126,7 @@ export const syncDocAsSearchIndex = async ({
     if (operation === 'update') {
       try {
         // find the correct doc to sync with
-        const searchDocQuery = await payload.find({
+        const searchDocQuery = await nextbase.find({
           collection: searchSlug,
           depth: 0,
           locale: syncLocale,
@@ -154,7 +154,7 @@ export const syncDocAsSearchIndex = async ({
         if (duplicativeDocs.length > 0) {
           try {
             const duplicativeDocIDs = duplicativeDocs.map(({ id }) => id)
-            await payload.delete({
+            await nextbase.delete({
               collection: searchSlug,
               depth: 0,
               overrideAccess: true,
@@ -162,7 +162,7 @@ export const syncDocAsSearchIndex = async ({
               where: { id: { in: duplicativeDocIDs } },
             })
           } catch (err: unknown) {
-            payload.logger.error({
+            nextbase.logger.error({
               err,
               msg: `Error deleting duplicative ${searchSlug} documents.`,
             })
@@ -177,7 +177,7 @@ export const syncDocAsSearchIndex = async ({
 
           if (isTrashDocument) {
             try {
-              await payload.delete({
+              await nextbase.delete({
                 id: searchDocID,
                 collection: searchSlug,
                 depth: 0,
@@ -185,7 +185,7 @@ export const syncDocAsSearchIndex = async ({
                 req,
               })
             } catch (err: unknown) {
-              payload.logger.error({
+              nextbase.logger.error({
                 err,
                 msg: `Error deleting ${searchSlug} document for trashed doc.`,
               })
@@ -194,7 +194,7 @@ export const syncDocAsSearchIndex = async ({
             if (doSync) {
               // update the doc normally
               try {
-                await payload.update({
+                await nextbase.update({
                   id: searchDocID,
                   collection: searchSlug,
                   data: {
@@ -207,14 +207,14 @@ export const syncDocAsSearchIndex = async ({
                   req,
                 })
               } catch (err: unknown) {
-                payload.logger.error({ err, msg: `Error updating ${searchSlug} document.` })
+                nextbase.logger.error({ err, msg: `Error updating ${searchSlug} document.` })
               }
             }
 
             if (deleteDrafts && status === 'draft') {
               // Check to see if there's a published version of the doc
               // We don't want to remove the search doc if there is a published version but a new draft has been created
-              const docWithPublish = await payload.findOne({
+              const docWithPublish = await nextbase.findOne({
                 collection,
                 depth: 0,
                 draft: false,
@@ -240,7 +240,7 @@ export const syncDocAsSearchIndex = async ({
               if (!docWithPublish) {
                 // do not include draft docs in search results, so delete the record
                 try {
-                  await payload.delete({
+                  await nextbase.delete({
                     id: searchDocID,
                     collection: searchSlug,
                     depth: 0,
@@ -248,14 +248,14 @@ export const syncDocAsSearchIndex = async ({
                     req,
                   })
                 } catch (err: unknown) {
-                  payload.logger.error({ err, msg: `Error deleting ${searchSlug} document.` })
+                  nextbase.logger.error({ err, msg: `Error deleting ${searchSlug} document.` })
                 }
               }
             }
           }
         } else if (doSync) {
           try {
-            await payload.create({
+            await nextbase.create({
               collection: searchSlug,
               data: {
                 ...dataToSave,
@@ -267,15 +267,15 @@ export const syncDocAsSearchIndex = async ({
               req,
             })
           } catch (err: unknown) {
-            payload.logger.error({ err, msg: `Error creating ${searchSlug} document.` })
+            nextbase.logger.error({ err, msg: `Error creating ${searchSlug} document.` })
           }
         }
       } catch (err: unknown) {
-        payload.logger.error({ err, msg: `Error finding ${searchSlug} document.` })
+        nextbase.logger.error({ err, msg: `Error finding ${searchSlug} document.` })
       }
     }
   } catch (err: unknown) {
-    payload.logger.error({
+    nextbase.logger.error({
       err,
       msg: `Error syncing ${searchSlug} document related to ${collection} with id: '${id}'.`,
     })

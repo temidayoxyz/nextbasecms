@@ -1,6 +1,6 @@
 'use client'
-import type { ComboboxEntry } from '@payloadcms/ui'
-import type {} from 'payload'
+import type { ComboboxEntry } from '@nextbasecms/ui'
+import type {} from 'nextbase'
 
 import './index.css'
 
@@ -14,7 +14,7 @@ import {
   useForm,
   useFormFields,
   useTranslation,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 import React from 'react'
 
 import type { AdditionalCodeComponentProps } from './Code.js'
@@ -25,7 +25,7 @@ import { Collapse } from './Collapse/index.js'
 import { defaultLanguages } from './defaultLanguages.js'
 import { FloatingCollapse } from './FloatingCollapse/index.js'
 
-const baseClass = 'payload-richtext-code-block'
+const baseClass = 'nextbase-richtext-code-block'
 export const CodeBlockBlockComponent: React.FC<Pick<AdditionalCodeComponentProps, 'languages'>> = (
   args,
 ) => {

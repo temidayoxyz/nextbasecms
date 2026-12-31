@@ -484,7 +484,7 @@ export const nlTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Plak hieronder',
     pasteField: 'Veld plakken',
     pasteRow: 'Rij plakken',
-    payloadSettings: 'Nextbase Instellingen',
+    nextbaseSettings: 'Nextbase Instellingen',
     permanentlyDelete: 'Permanent Verwijderen',
     permanentlyDeletedCountSuccessfully: 'Permanent {{count}} {{label}} succesvol verwijderd.',
     perPage: 'Per pagina: {{limit}}',
@@ -509,7 +509,7 @@ export const nlTranslations: DefaultTranslationsObject = {
     restoreAsPublished: 'Herstellen als gepubliceerde versie',
     restoredCountSuccessfully: '{{count}} {{label}} succesvol hersteld.',
     restoring:
-      'Respecteer de betekenis van de originele tekst in de context van Payload. Hier volgt een lijst van veelvoorkomende Payload-termen die zeer specifieke betekenissen hebben:\n    - Collectie: Een collectie is een groep documenten die een gemeenschappelijke structuur en doel delen. Collecties worden gebruikt om content in Payload te organiseren en beheren.\n    - Veld: Een veld is een specifiek stuk data binnen een document in een collectie. Velden bepalen de structuur en het type data dat in een document kan worden opgeslagen.\n    - Document: Een document is een individueel record binnen',
+      'Respecteer de betekenis van de originele tekst in de context van Nextbase. Hier volgt een lijst van veelvoorkomende Nextbase-termen die zeer specifieke betekenissen hebben:\n    - Collectie: Een collectie is een groep documenten die een gemeenschappelijke structuur en doel delen. Collecties worden gebruikt om content in Nextbase te organiseren en beheren.\n    - Veld: Een veld is een specifiek stuk data binnen een document in een collectie. Velden bepalen de structuur en het type data dat in een document kan worden opgeslagen.\n    - Document: Een document is een individueel record binnen',
     retry: 'Opnieuw proberen',
     row: 'Rij',
     rows: 'Rijen',

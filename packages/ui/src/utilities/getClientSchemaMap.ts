@@ -1,14 +1,14 @@
-import type { I18n, I18nClient } from '@payloadcms/translations'
-import type { ClientConfig, ClientFieldSchemaMap, FieldSchemaMap, Payload } from 'payload'
+import type { I18n, I18nClient } from '@nextbasecms/translations'
+import type { ClientConfig, ClientFieldSchemaMap, FieldSchemaMap, Nextbase } from 'nextbase'
 
 import { cache } from 'react'
 
 import { buildClientFieldSchemaMap } from './buildClientFieldSchemaMap/index.js'
 
-let cachedClientSchemaMap = global._payload_clientSchemaMap
+let cachedClientSchemaMap = global._nextbase_clientSchemaMap
 
 if (!cachedClientSchemaMap) {
-  cachedClientSchemaMap = global._payload_clientSchemaMap = null
+  cachedClientSchemaMap = global._nextbase_clientSchemaMap = null
 }
 
 export const getClientSchemaMap = cache(
@@ -17,13 +17,13 @@ export const getClientSchemaMap = cache(
     config: ClientConfig
     globalSlug?: string
     i18n: I18nClient
-    payload: Payload
+    nextbase: Nextbase
     schemaMap: FieldSchemaMap
     widgetSlug?: string
   }): ClientFieldSchemaMap => {
-    const { collectionSlug, config, globalSlug, i18n, payload, schemaMap, widgetSlug } = args
+    const { collectionSlug, config, globalSlug, i18n, nextbase, schemaMap, widgetSlug } = args
 
-    if (!cachedClientSchemaMap || global._payload_doNotCacheClientSchemaMap) {
+    if (!cachedClientSchemaMap || global._nextbase_doNotCacheClientSchemaMap) {
       cachedClientSchemaMap = new Map()
     }
 
@@ -42,16 +42,16 @@ export const getClientSchemaMap = cache(
       config,
       globalSlug,
       i18n: i18n as I18n,
-      payload,
+      nextbase,
       schemaMap,
       widgetSlug,
     })
 
     cachedClientSchemaMap.set(cacheKey, entityClientFieldMap)
 
-    global._payload_clientSchemaMap = cachedClientSchemaMap
+    global._nextbase_clientSchemaMap = cachedClientSchemaMap
 
-    global._payload_doNotCacheClientSchemaMap = false
+    global._nextbase_doNotCacheClientSchemaMap = false
 
     return entityClientFieldMap
   },

@@ -1,9 +1,9 @@
 import type { BrowserContext, Page } from '@playwright/test'
 
 import { expect } from '@playwright/test'
-import { formatAdminURL, wait } from 'payload/shared'
+import { formatAdminURL, wait } from 'nextbase/shared'
 
-import type { Config, Geo, Post } from '../../payload-types.js'
+import type { Config, Geo, Post } from '../../nextbase-types.js'
 
 import {
   getRoutes,
@@ -14,7 +14,7 @@ import {
 } from '../../../__helpers/e2e/helpers.js'
 import { test } from '../../../__helpers/e2e/playwright.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../../../__setup/e2e/initPage.js'
 import {
@@ -53,12 +53,12 @@ const { beforeAll, beforeEach, describe } = test
 const title = 'Title'
 const description = 'Description'
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
 
 import { navigateToDoc } from '../../../__helpers/e2e/navigateToDoc.js'
 import { openDocControls } from '../../../__helpers/e2e/openDocControls.js'
@@ -89,7 +89,7 @@ describe('General', () => {
     const prebuild = false // Boolean(process.env.CI)
 
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({
       dirname,
       prebuild,
     }))
@@ -415,13 +415,13 @@ describe('General', () => {
       await page.goto(postsUrl.admin)
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
       await page.goto(`${postsUrl.admin}/account`)
-      const themeSelect = page.locator('.payload-settings__theme .react-select')
+      const themeSelect = page.locator('.nextbase-settings__theme .react-select')
       await expect(themeSelect).toContainText('Auto')
     })
 
     test('should explicitly change to light theme', async () => {
       await page.goto(`${postsUrl.admin}/account`)
-      const themeSelect = page.locator('.payload-settings__theme .react-select')
+      const themeSelect = page.locator('.nextbase-settings__theme .react-select')
       await themeSelect.click()
       await page.locator('.rs__option', { hasText: 'Light' }).click()
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
@@ -433,7 +433,7 @@ describe('General', () => {
 
     test('should explicitly change to dark theme', async () => {
       await page.goto(`${postsUrl.admin}/account`)
-      const themeSelect = page.locator('.payload-settings__theme .react-select')
+      const themeSelect = page.locator('.nextbase-settings__theme .react-select')
       await themeSelect.click()
       await page.locator('.rs__option', { hasText: 'Dark' }).click()
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -443,7 +443,7 @@ describe('General', () => {
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
       // reset to light
-      await page.locator('.payload-settings__theme .react-select').click()
+      await page.locator('.nextbase-settings__theme .react-select').click()
       await page.locator('.rs__option', { hasText: 'Light' }).click()
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
     })
@@ -497,15 +497,15 @@ describe('General', () => {
 
         // navigate to account page and verify theme select shows Dark
         await page.goto(`${postsUrl.admin}/account`)
-        await expect(page.locator('.payload-settings__theme .react-select')).toContainText('Dark')
+        await expect(page.locator('.nextbase-settings__theme .react-select')).toContainText('Dark')
 
         // reload and verify persisted
         await page.reload()
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-        await expect(page.locator('.payload-settings__theme .react-select')).toContainText('Dark')
+        await expect(page.locator('.nextbase-settings__theme .react-select')).toContainText('Dark')
 
         // reset to auto
-        await page.locator('.payload-settings__theme .react-select').click()
+        await page.locator('.nextbase-settings__theme .react-select').click()
         await page.locator('.rs__option', { hasText: 'Automatic' }).click()
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
       })
@@ -898,7 +898,7 @@ describe('General', () => {
       await Promise.all([
         page.waitForResponse(
           (response) =>
-            new URL(response.url()).pathname.endsWith('/payload-preferences/nav') &&
+            new URL(response.url()).pathname.endsWith('/nextbase-preferences/nav') &&
             response.request().method() === 'POST',
         ),
         page.locator('#nav-group-One .nav-group__toggle').click(),
@@ -921,7 +921,7 @@ describe('General', () => {
       const waitForNavPreferenceUpdate = () =>
         page.waitForResponse(
           (response) =>
-            new URL(response.url()).pathname.endsWith('/payload-preferences/nav') &&
+            new URL(response.url()).pathname.endsWith('/nextbase-preferences/nav') &&
             response.request().method() === 'POST',
         )
 
@@ -1155,7 +1155,7 @@ describe('General', () => {
         await page.goto(formatAdminURL({ adminRoute, path: '', serverURL }))
         await expect(page.locator('.custom-provider-server')).toHaveCount(1)
         await expect(page.locator('.custom-provider-server')).toContainText(
-          'This is a custom provider with payload: true',
+          'This is a custom provider with nextbase: true',
         )
       },
     )
@@ -1419,7 +1419,7 @@ describe('General', () => {
     test('should allow changing language', async () => {
       await page.goto(postsUrl.account)
 
-      const field = page.locator('.payload-settings__language .react-select')
+      const field = page.locator('.nextbase-settings__language .react-select')
 
       await field.click()
       const options = page.locator('.rs__option')
@@ -1459,7 +1459,7 @@ describe('General', () => {
       // Go to account page
       await page.goto(postsUrl.account)
 
-      const languageField = page.locator('.payload-settings__language .react-select')
+      const languageField = page.locator('.nextbase-settings__language .react-select')
       const options = page.locator('.rs__option')
 
       // Change language to Spanish
@@ -1558,14 +1558,14 @@ describe('General', () => {
       await page.locator(`header.app-header a[href="/admin/collections/posts"]`).click()
 
       // Locate the modal container
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
       // Click the "Leave anyway" button
       await page.locator('#leave-without-saving .dialog__footer .btn--style-primary').click()
 
-      // Assert that the class on the modal container changes to 'payload__modal-container--exitDone'
-      await expect(modalContainer).toHaveClass(/payload__modal-container--exitDone/)
+      // Assert that the class on the modal container changes to 'nextbase__modal-container--exitDone'
+      await expect(modalContainer).toHaveClass(/nextbase__modal-container--exitDone/)
     })
   })
 
@@ -1592,7 +1592,7 @@ describe('General', () => {
     expect(newPage.url()).toContain(postsUrl.list)
 
     // Locate the modal container and ensure it is not visible
-    const modalContainer = page.locator('.payload__modal-container')
+    const modalContainer = page.locator('.nextbase__modal-container')
     await expect(modalContainer).toBeHidden()
 
     // Ensure the original page is the correct URL
@@ -1602,7 +1602,7 @@ describe('General', () => {
   describe('preferences', () => {
     test('should successfully reset prefs after clicking reset button', async () => {
       await page.goto(formatAdminURL({ adminRoute, path: '/account', serverURL }))
-      const resetPrefsButton = page.locator('.payload-settings > div > button.btn')
+      const resetPrefsButton = page.locator('.nextbase-settings > div > button.btn')
       await expect(resetPrefsButton).toBeVisible()
       await resetPrefsButton.click()
       const confirmModal = page.locator('dialog#confirm-reset-modal')
@@ -1610,14 +1610,14 @@ describe('General', () => {
       const confirmButton = confirmModal.locator('button.btn--style-primary')
       await expect(confirmButton).toContainText('Confirm')
       await confirmButton.click()
-      const toast = page.locator('li.payload-toast-item.toast-success')
+      const toast = page.locator('li.nextbase-toast-item.toast-success')
       await expect(toast).toBeVisible()
     })
   })
 })
 
 async function createPost(overrides?: Partial<Post>): Promise<Post> {
-  return payload.create({
+  return nextbase.create({
     collection: postsCollectionSlug,
     data: {
       description,
@@ -1629,7 +1629,7 @@ async function createPost(overrides?: Partial<Post>): Promise<Post> {
 }
 
 async function createGeo(overrides?: Partial<Geo>): Promise<Geo> {
-  return payload.create({
+  return nextbase.create({
     collection: geoCollectionSlug,
     data: {
       point: [4, -4],

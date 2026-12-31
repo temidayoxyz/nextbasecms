@@ -1,16 +1,16 @@
 import * as qs from 'qs-esm'
 
 /**
- * `parseSearch` for TanStack Router's `createRouter`, required for Payload's
- * admin UI. Pair with {@link payloadStringifySearch}.
+ * `parseSearch` for TanStack Router's `createRouter`, required for Nextbase's
+ * admin UI. Pair with {@link nextbaseStringifySearch}.
  *
- * Payload serializes query state (notably the list-view `where` filter) with
+ * Nextbase serializes query state (notably the list-view `where` filter) with
  * `qs` bracket notation — e.g. `?where[or][0][and][0][x][equals]=y`. TanStack
  * Router's default serializer treats each bracketed string as a flat key and
- * JSON-encodes values, so it never round-trips Payload's nested query: every
+ * JSON-encodes values, so it never round-trips Nextbase's nested query: every
  * navigation re-encodes the already-encoded value, exponentially nesting it
  * (`[true,"[true,\"[true…"]`) until the filter is unusable. Parsing and
- * stringifying with `qs` (same options as `payload`/`@payloadcms/ui`) keeps
+ * stringifying with `qs` (same options as `nextbase`/`@nextbasecms/ui`) keeps
  * the URL idempotent and the nested `where` intact across navigations.
  *
  * This is a router-global serializer: it applies to every route, not just
@@ -21,25 +21,25 @@ import * as qs from 'qs-esm'
  * @example
  * ```ts
  * import { createRouter } from '@tanstack/react-router'
- * import { payloadParseSearch, payloadStringifySearch } from '@payloadcms/tanstack-start/shared'
+ * import { nextbaseParseSearch, nextbaseStringifySearch } from '@nextbasecms/tanstack-start/shared'
  *
  * export function getRouter() {
  *   return createRouter({
- *     parseSearch: payloadParseSearch,
+ *     parseSearch: nextbaseParseSearch,
  *     routeTree,
- *     stringifySearch: payloadStringifySearch,
+ *     stringifySearch: nextbaseStringifySearch,
  *   })
  * }
  * ```
  */
-export const payloadParseSearch = (searchStr: string) =>
+export const nextbaseParseSearch = (searchStr: string) =>
   qs.parse(searchStr, { depth: 10, ignoreQueryPrefix: true })
 
 /**
- * `stringifySearch` for TanStack Router's `createRouter`, required for Payload's
- * admin UI. Pair with {@link payloadParseSearch}; see it for the full rationale.
+ * `stringifySearch` for TanStack Router's `createRouter`, required for Nextbase's
+ * admin UI. Pair with {@link nextbaseParseSearch}; see it for the full rationale.
  */
-export const payloadStringifySearch = (search: Record<string, unknown>) => {
+export const nextbaseStringifySearch = (search: Record<string, unknown>) => {
   const searchStr = qs.stringify(search)
   return searchStr ? `?${searchStr}` : ''
 }

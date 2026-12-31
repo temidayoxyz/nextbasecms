@@ -23,8 +23,8 @@ export default buildConfigWithDefaults({
     collections: [Users, APIKeys, RevealableKeys, RestrictedRevealableKeys, TenantRevealableKeys],
     localization: { defaultLocale: 'en', locales: ['en', 'fr'] },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: Users.slug,
       data: {
         email: devUser.email,

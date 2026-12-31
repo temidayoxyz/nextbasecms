@@ -5,7 +5,7 @@ import type { FetchRegistry, RegistryPackage } from '../upgrade-shared/index.js'
 import { resolveVersions } from '../upgrade-shared/toolchain.js'
 
 const packuments: Record<string, RegistryPackage> = {
-  '@payloadcms/next': {
+  '@nextbasecms/next': {
     'dist-tags': { canary: '4.0.0-canary.20' },
     versions: {
       '4.0.0-canary.20': { peerDependencies: { next: '>=16.2.6 <17.0.0' } },
@@ -29,7 +29,7 @@ const packuments: Record<string, RegistryPackage> = {
       '17.0.0': {},
     },
   },
-  payload: {
+  nextbase: {
     'dist-tags': { canary: '4.0.0-canary.20' },
     versions: {
       '4.0.0-canary.20': { engines: { node: '^24.22.3 || >=26.13.1' } },
@@ -52,7 +52,7 @@ describe('resolveVersions', () => {
     expect(resolved).toEqual({
       enginesNode: '^24.22.3 || >=26.13.1',
       nextTarget: '16.9.3', // newest within >=16.2.6 <17, excludes 17.0.0
-      payloadVersion: '4.0.0-canary.20',
+      nextbaseVersion: '4.0.0-canary.20',
       typesNode: '24.12.3', // newest within major 24, excludes 25.0.0
       typescript: '6.0.3',
     })

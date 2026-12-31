@@ -1,8 +1,8 @@
 'use client'
 
-import type { EditViewProps } from 'payload'
+import type { EditViewProps } from 'nextbase'
 
-import { getDataFromFormState } from 'payload/shared'
+import { getDataFromFormState } from 'nextbase/shared'
 import React, { useCallback, useEffect, useState } from 'react'
 
 import { useAllFormFields } from '../../../forms/Form/context.js'
@@ -99,7 +99,7 @@ export const LivePreviewWindow: React.FC<EditViewProps> = (props) => {
     }
 
     postMessageToTargets({
-      type: 'payload-live-preview',
+      type: 'nextbase-live-preview',
       collectionSlug,
       data: values,
       externallyUpdatedRelationship: mostRecentUpdate,
@@ -121,7 +121,7 @@ export const LivePreviewWindow: React.FC<EditViewProps> = (props) => {
   ])
 
   /**
-   * To support SSR, we transmit a `window.postMessage` event without a payload
+   * To support SSR, we transmit a `window.postMessage` event without a nextbase
    * This is because the event will ultimately trigger a server-side roundtrip
    * i.e., save, save draft, autosave, etc. will fire `router.refresh()`
    */
@@ -130,7 +130,7 @@ export const LivePreviewWindow: React.FC<EditViewProps> = (props) => {
       return
     }
 
-    postMessageToTargets({ type: 'payload-document-event' })
+    postMessageToTargets({ type: 'nextbase-document-event' })
   }, [mostRecentUpdate, hasActiveTarget, appIsReady, postMessageToTargets])
 
   return (

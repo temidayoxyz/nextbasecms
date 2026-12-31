@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
-import { type CollectionConfig, type Config } from 'payload'
+import { type CollectionConfig, type Config } from 'nextbase'
 
 import { resetDB } from '../__helpers/shared/clearAndSeed/reset.js'
 import { devUser } from '../credentials.js'
@@ -30,7 +30,7 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 // Load file at module level, manually construct to avoid file-type dynamic import issue
-const imagePath = path.resolve(dirname, '../lexical/collections/Upload/payload.jpg')
+const imagePath = path.resolve(dirname, '../lexical/collections/Upload/nextbase.jpg')
 const imageData = await fs.readFile(imagePath)
 const imageStat = await fs.stat(imagePath)
 const imageFile = {
@@ -191,16 +191,16 @@ export const baseConfig: Partial<Config> = {
     locales: ['en', 'es', 'de'],
   },
   typescript: {
-    outputFile: path.resolve(dirname, 'payload-types.ts'),
+    outputFile: path.resolve(dirname, 'nextbase-types.ts'),
   },
 }
 
-export const seed: NonNullable<Config['onInit']> = async (payload) => {
+export const seed: NonNullable<Config['onInit']> = async (nextbase) => {
   // Clear existing data before seeding
-  await resetDB(payload, collectionSlugs)
+  await resetDB(nextbase, collectionSlugs)
 
   // Seed users
-  const devUserDoc = await payload.create({
+  const devUserDoc = await nextbase.create({
     collection: 'users',
     data: {
       email: devUser.email,
@@ -210,7 +210,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'users',
     data: {
       email: 'user@nextbase.test',
@@ -220,10 +220,10 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'users',
     data: {
-      email: 'dev2@payloadcms.com',
+      email: 'dev2@nextbasecms.com',
       password: devUser.password,
       roles: ['admin'],
     },
@@ -237,7 +237,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   ]
 
   for (const author of authors) {
-    await payload.create({
+    await nextbase.create({
       collection: 'users',
       data: author,
       overrideAccess: true,
@@ -246,9 +246,9 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
 
   // Seed text-fields collection for relationship testing
   const posts = [
-    { title: 'Getting Started with Payload' },
+    { title: 'Getting Started with Nextbase' },
     { title: 'Advanced Relationship Fields' },
-    { title: 'Building a Blog with Payload' },
+    { title: 'Building a Blog with Nextbase' },
     { title: 'Understanding Collections' },
     { title: 'Working with Uploads' },
     { title: 'Custom Components Guide' },
@@ -258,7 +258,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
 
   const createdPosts: { id: number | string }[] = []
   for (const post of posts) {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: textFieldsSlug,
       data: post,
       overrideAccess: true,
@@ -266,12 +266,12 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     createdPosts.push(created)
   }
 
-  const richTextCount = await payload.count({
+  const richTextCount = await nextbase.count({
     collection: richTextFieldsSlug,
     overrideAccess: true,
   })
   if (richTextCount.totalDocs === 0) {
-    const uploadDoc = await payload.create({
+    const uploadDoc = await nextbase.create({
       collection: uploadsSlug,
       data: { alt: 'Farming image' },
       file: imageFile,
@@ -279,9 +279,9 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     })
 
     const formattedUploadID =
-      payload.db.defaultIDType === 'number' ? uploadDoc.id : `"${uploadDoc.id}"`
+      nextbase.db.defaultIDType === 'number' ? uploadDoc.id : `"${uploadDoc.id}"`
 
-    const devUserDoc = await payload.find({
+    const devUserDoc = await nextbase.find({
       collection: 'users',
       limit: 1,
       where: { email: { equals: devUser.email } },
@@ -290,14 +290,14 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     const userId = devUserDoc.docs[0]?.id
     const formattedUserID =
       userId !== undefined
-        ? payload.db.defaultIDType === 'number'
+        ? nextbase.db.defaultIDType === 'number'
           ? userId
           : `"${userId}"`
         : undefined
 
     const richTextContent = getRichTextContent(formattedUploadID, formattedUserID)
 
-    await payload.create({
+    await nextbase.create({
       collection: richTextFieldsSlug,
       data: {
         code: codeContent,
@@ -312,7 +312,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   }
 
   // Seed relationship-fields to test join field
-  const createdRelationship = await payload.create({
+  const createdRelationship = await nextbase.create({
     collection: relationshipFieldsSlug,
     data: {
       authorRequired: devUserDoc.id,
@@ -320,7 +320,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     },
     overrideAccess: true,
   })
-  await payload.create({
+  await nextbase.create({
     collection: relationshipFieldsSlug,
     data: {
       authorRequired: devUserDoc.id,
@@ -330,14 +330,14 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   })
 
   // Seed blocks collection
-  await payload.create({
+  await nextbase.create({
     collection: blocksFieldsSlug,
     data: blocksSeedData,
     overrideAccess: true,
   })
 
   // Seed join fields collection
-  const joinCategory = await payload.create({
+  const joinCategory = await nextbase.create({
     collection: joinFieldsSlug,
     data: {
       name: 'Example Category',
@@ -347,7 +347,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
 
   // Create 15 posts to test join field pagination (defaultLimit: 3)
   for (let i = 1; i <= 15; i++) {
-    await payload.create({
+    await nextbase.create({
       collection: joinPostsSlug,
       data: {
         _status: i % 2 === 0 ? 'published' : 'draft',
@@ -359,49 +359,49 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   }
 
   // Seed tags hierarchy for testing hierarchy field
-  const techTag = await payload.create({
+  const techTag = await nextbase.create({
     collection: tagsSlug,
     data: { name: 'Technology' },
     overrideAccess: true,
   })
 
-  const frontendTag = await payload.create({
+  const frontendTag = await nextbase.create({
     collection: tagsSlug,
     data: { name: 'Frontend', parent: techTag.id },
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: tagsSlug,
     data: { name: 'React', parent: frontendTag.id },
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: tagsSlug,
     data: { name: 'Vue', parent: frontendTag.id },
     overrideAccess: true,
   })
 
-  const backendTag = await payload.create({
+  const backendTag = await nextbase.create({
     collection: tagsSlug,
     data: { name: 'Backend', parent: techTag.id },
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: tagsSlug,
     data: { name: 'Node.js', parent: backendTag.id },
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: tagsSlug,
     data: { name: 'Python', parent: backendTag.id },
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: tagsSlug,
     data: { name: 'Design' },
     overrideAccess: true,
@@ -430,7 +430,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   ]
 
   for (const tagName of additionalTags) {
-    await payload.create({
+    await nextbase.create({
       collection: tagsSlug,
       data: { name: tagName },
       overrideAccess: true,
@@ -439,7 +439,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
 
   // Seed tag-items collection with 30 untagged items for hierarchy pagination testing
   for (let i = 1; i <= 30; i++) {
-    await payload.create({
+    await nextbase.create({
       collection: tagItemsSlug,
       data: {
         description: `Description for tag item ${i}`,
@@ -450,33 +450,33 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   }
 
   // Seed folders for hierarchy testing
-  const rootFolder = await payload.create({
+  const rootFolder = await nextbase.create({
     collection: foldersSlug,
     data: { name: 'Root Folder' },
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: foldersSlug,
     data: { name: 'Subfolder A', parent: rootFolder.id },
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: foldersSlug,
     data: { name: 'Subfolder B', parent: rootFolder.id },
     overrideAccess: true,
   })
 
   // Seed nested child folders under a single parent to test nested LoadMoreRow pagination
-  const nestedParentFolder = await payload.create({
+  const nestedParentFolder = await nextbase.create({
     collection: foldersSlug,
     data: { name: 'Nested Parent Folder', parent: rootFolder.id },
     overrideAccess: true,
   })
 
   for (let i = 1; i <= 10; i++) {
-    await payload.create({
+    await nextbase.create({
       collection: foldersSlug,
       data: { name: `Nested Child ${i}`, parent: nestedParentFolder.id },
       overrideAccess: true,
@@ -484,14 +484,14 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   }
 
   // Seed a third level: Nested Parent Folder > Branch Folder > Leaf Child N
-  const branchFolder = await payload.create({
+  const branchFolder = await nextbase.create({
     collection: foldersSlug,
     data: { name: 'Branch Folder', parent: nestedParentFolder.id },
     overrideAccess: true,
   })
 
   for (let i = 1; i <= 10; i++) {
-    await payload.create({
+    await nextbase.create({
       collection: foldersSlug,
       data: { name: `Leaf Child ${i}`, parent: branchFolder.id },
       overrideAccess: true,
@@ -500,7 +500,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
 
   // Seed folder-items collection with 30 items (no folder assigned) for hierarchy pagination testing
   for (let i = 1; i <= 30; i++) {
-    await payload.create({
+    await nextbase.create({
       collection: folderItemsSlug,
       data: {
         title: `Folder Item ${i}`,
@@ -515,7 +515,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
 
   for (let i = 1; i <= 300; i++) {
     const index = i.toString().padStart(3, '0')
-    await payload.create({
+    await nextbase.create({
       collection: 'search-bar-test',
       data: {
         category: categories[i % categories.length],
@@ -538,7 +538,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   ]
 
   for (const item of orderableItems) {
-    await payload.create({
+    await nextbase.create({
       collection: orderableSlug,
       data: item,
       overrideAccess: true,
@@ -552,8 +552,8 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     update: { constraint: 'everyone' },
   }
 
-  await payload.create({
-    collection: 'payload-query-presets',
+  await nextbase.create({
+    collection: 'nextbase-query-presets',
     data: {
       access: presetAccessEveryone,
       isShared: true,
@@ -566,8 +566,8 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
-    collection: 'payload-query-presets',
+  await nextbase.create({
+    collection: 'nextbase-query-presets',
     data: {
       access: presetAccessEveryone,
       isShared: true,
@@ -580,8 +580,8 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
-    collection: 'payload-query-presets',
+  await nextbase.create({
+    collection: 'nextbase-query-presets',
     data: {
       access: presetAccessEveryone,
       isShared: true,
@@ -595,7 +595,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   })
 
   // Seed draft-versions collection with many versions for pagination testing
-  const { id: draftVersionsDocID } = await payload.create({
+  const { id: draftVersionsDocID } = await nextbase.create({
     collection: draftVersionsSlug,
     data: {
       content: 'Initial content',
@@ -606,7 +606,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   })
 
   for (let i = 0; i < 20; i++) {
-    await payload.update({
+    await nextbase.update({
       id: draftVersionsDocID,
       collection: draftVersionsSlug,
       data: {
@@ -618,7 +618,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   }
 
   // Seed talks showcase collection
-  const existingUpload = await payload.find({
+  const existingUpload = await nextbase.find({
     collection: uploadsSlug,
     limit: 1,
     overrideAccess: true,
@@ -656,7 +656,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     },
   })
 
-  const reactTalk = await payload.create({
+  const reactTalk = await nextbase.create({
     collection: talksSlug,
     data: {
       slug: 'server-components-in-production',
@@ -739,7 +739,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  const aiTalk = await payload.create({
+  const aiTalk = await nextbase.create({
     collection: talksSlug,
     data: {
       slug: 'llm-agents-without-the-hype',
@@ -782,7 +782,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: talksSlug,
     data: {
       slug: 'designing-indexes-for-search',
@@ -817,7 +817,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   let previousNestedChild: number | string | undefined
   for (let i = drawerSeeds.length - 1; i >= 0; i--) {
     const seed = drawerSeeds[i]!
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: drawersSlug,
       data: {
         blocks: [
@@ -855,7 +855,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
                         format: 0,
                         mode: 'normal',
                         style: '',
-                        text: 'Payload website',
+                        text: 'Nextbase website',
                         version: 1,
                       },
                     ],
@@ -864,7 +864,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
                       linkType: 'custom' as const,
                       newTab: true,
                       rel: ['noopener'],
-                      url: 'https://payloadcms.com',
+                      url: 'https://cms.example.invalid',
                     },
                     format: '' as const,
                     indent: 0,

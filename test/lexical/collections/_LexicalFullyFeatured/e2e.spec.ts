@@ -2,12 +2,12 @@ import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
-import type { Config } from '../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { Config } from '../../nextbase-types.js'
 
 import { closeNav } from '../../../__helpers/e2e/toggleNav.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { lexicalFullyFeaturedSlug } from '../../../lexical/slugs.js'
 import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
@@ -17,7 +17,7 @@ const filename = fileURLToPath(import.meta.url)
 const currentFolder = path.dirname(filename)
 const dirname = path.resolve(currentFolder, '../../')
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 
 const { beforeAll, beforeEach, describe } = test
@@ -32,7 +32,7 @@ describe('Lexical Fully Featured', () => {
   let lexical: LexicalHelpers
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     await ensureCompilationIsDone({ browser, serverURL })
   })
@@ -58,7 +58,7 @@ describe('Lexical Fully Featured', () => {
     await lexical.page
       .locator('#upload-paste-url input[name="url"]')
       .fill(
-        'https://raw.githubusercontent.com/payloadcms/website/refs/heads/main/public/images/universal-truth.jpg',
+        'https://raw.githubusercontent.com/nextbasecms/website/refs/heads/main/public/images/universal-truth.jpg',
       )
     await lexical.page.locator('#upload-paste-url button', { hasText: 'Add file' }).click()
     await lexical.save('drawer')
@@ -77,7 +77,7 @@ describe('Lexical Fully Featured', () => {
     await lexical.page.evaluate(() => navigator.clipboard.writeText(''))
     await lexical.drawer.locator('.file-manager__pasteFromClipboard').click()
     const url =
-      'https://raw.githubusercontent.com/payloadcms/website/refs/heads/main/public/images/universal-truth.jpg'
+      'https://raw.githubusercontent.com/nextbasecms/website/refs/heads/main/public/images/universal-truth.jpg'
     await lexical.page.locator('#upload-paste-url input[name="url"]').fill(url)
     await lexical.page.locator('#upload-paste-url button', { hasText: 'Add file' }).click()
     await lexical.save('drawer')
@@ -206,7 +206,7 @@ describe('Lexical Fully Featured', () => {
   test('ensure opening relationship field with appearance: "drawer" inside rich text inline block does not close drawer', async ({
     page,
   }) => {
-    // https://github.com/payloadcms/payload/pull/13830
+    // https://example.invalid/nextbase/pull/13830
 
     await lexical.slashCommand('inlineblockwithrelationship')
 
@@ -234,12 +234,12 @@ describe('Lexical Fully Featured', () => {
     await expect(codeBlock.locator('.monaco-editor')).toBeVisible()
 
     await expect(
-      codeBlock.locator('.payload-richtext-code-block__language-selector-button'),
+      codeBlock.locator('.nextbase-richtext-code-block__language-selector-button'),
     ).toHaveAttribute('data-selected-language', 'abap')
 
-    // Does not contain payload types. However, since this is JavaScript and not TypeScript, there should be no errors.
+    // Does not contain nextbase types. However, since this is JavaScript and not TypeScript, there should be no errors.
     await codeBlock.locator('.monaco-editor .view-line').first().click()
-    await page.keyboard.type("import { APIError } from 'payload'")
+    await page.keyboard.type("import { APIError } from 'nextbase'")
     await expect(codeBlock.locator('.monaco-editor .view-overlays .squiggly-error')).toHaveCount(0)
   })
 
@@ -310,35 +310,35 @@ describe('Lexical Fully Featured', () => {
 
     await expect(codeBlock.locator('.monaco-editor')).toBeVisible()
     await expect(
-      codeBlock.locator('.payload-richtext-code-block__language-selector-button'),
+      codeBlock.locator('.nextbase-richtext-code-block__language-selector-button'),
     ).toHaveAttribute('data-selected-language', 'typescript')
 
-    // Ensure it does not contain payload types
+    // Ensure it does not contain nextbase types
     await codeBlock.locator('.monaco-editor .view-line').first().click()
-    await page.keyboard.type("import { APIError } from 'payload'")
+    await page.keyboard.type("import { APIError } from 'nextbase'")
     await expect(codeBlock.locator('.monaco-editor .view-overlays .squiggly-error')).toHaveCount(0)
   })
 
-  test('ensure payload code block can be created using slash commands and it contains payload types', async ({
+  test('ensure nextbase code block can be created using slash commands and it contains nextbase types', async ({
     page,
   }) => {
-    await lexical.slashCommand('payloadcode')
-    const codeBlock = lexical.editor.locator('.LexicalEditorTheme__block-PayloadCode')
+    await lexical.slashCommand('nextbasecode')
+    const codeBlock = lexical.editor.locator('.LexicalEditorTheme__block-NextbaseCode')
     await expect(codeBlock).toHaveCount(1)
     await expect(codeBlock).toBeVisible()
 
     await expect(codeBlock.locator('.monaco-editor')).toBeVisible()
     await expect(
-      codeBlock.locator('.payload-richtext-code-block__language-selector-button'),
+      codeBlock.locator('.nextbase-richtext-code-block__language-selector-button'),
     ).toHaveAttribute('data-selected-language', 'ts')
 
-    // Ensure it contains payload types
+    // Ensure it contains nextbase types
     await codeBlock.locator('.monaco-editor .view-line').first().click()
-    await page.keyboard.type("import { APIError } from 'payload'")
+    await page.keyboard.type("import { APIError } from 'nextbase'")
     await expect(codeBlock.locator('.monaco-editor .view-overlays .squiggly-error')).toHaveCount(0)
 
     await page.keyboard.press('Enter')
-    await page.keyboard.type("import { DoesNotExist } from 'payload'")
+    await page.keyboard.type("import { DoesNotExist } from 'nextbase'")
     await expect(codeBlock.locator('.monaco-editor .view-overlays .squiggly-error')).toHaveCount(1)
   })
 
@@ -410,7 +410,7 @@ describe('Lexical Fully Featured, admin panel in RTL', () => {
   let lexical: LexicalHelpers
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     await ensureCompilationIsDone({ browser, serverURL })
   })
@@ -418,7 +418,7 @@ describe('Lexical Fully Featured, admin panel in RTL', () => {
     const url = new AdminUrlUtil(serverURL, lexicalFullyFeaturedSlug)
     lexical = new LexicalHelpers(page)
     await page.goto(url.account)
-    await page.locator('.payload-settings__language .react-select').click()
+    await page.locator('.nextbase-settings__language .react-select').click()
     const options = page.locator('.rs__option')
     await options.locator('text=עברית').click()
     await expect(page.getByText('משתמשים').first()).toBeVisible()
@@ -452,7 +452,7 @@ describe('Lexical Fully Featured, admin panel in RTL', () => {
     const slashBox2 = (await lexical.paragraph.getByText('/', { exact: true }).boundingBox())!
     await expect(() => {
       expect(menuBox2.x).toBe(menuBox.x)
-      // indents should allways be 40px. Please don't change this! https://github.com/payloadcms/payload/pull/13274
+      // indents should allways be 40px. Please don't change this! https://example.invalid/nextbase/pull/13274
       expect(slashBox2.x).toBe(slashBox.x + 40 * 3)
     }).toPass({ timeout: 100 })
     await page.keyboard.press('Backspace')
@@ -470,7 +470,7 @@ describe('Lexical Fully Featured, admin panel in RTL', () => {
       // The right edge of the menu should be approximately the same as the left edge of the slash
       expect(menuBox3.x + menuBox3.width).toBeLessThan(slashBox3.x + 15)
       expect(menuBox3.x + menuBox3.width).toBeGreaterThan(slashBox3.x - 15)
-      // indents should allways be 40px. Please don't change this! https://github.com/payloadcms/payload/pull/13274
+      // indents should allways be 40px. Please don't change this! https://example.invalid/nextbase/pull/13274
       expect(slashBox3.x).toBe(slashBox.x + 40 * 13)
     }).toPass({ timeout: 100 })
     await page.keyboard.press('Backspace')
@@ -482,7 +482,7 @@ describe('Lexical Fully Featured, admin panel in RTL', () => {
     }
     await page.keyboard.type('/')
     await expect(menu).toBeVisible()
-    // indents should allways be 40px. Please don't change this! https://github.com/payloadcms/payload/pull/13274
+    // indents should allways be 40px. Please don't change this! https://example.invalid/nextbase/pull/13274
     await expect
       .poll(() =>
         lexical.paragraph.evaluate((paragraph) => getComputedStyle(paragraph).paddingInlineStart),

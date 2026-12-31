@@ -1,7 +1,7 @@
-import type { SanitizedConfig, SanitizedPermissions, VisibleEntities } from 'payload'
+import type { SanitizedConfig, SanitizedPermissions, VisibleEntities } from 'nextbase'
 
-import { type I18nClient } from '@payloadcms/translations'
-import { EntityType } from 'payload'
+import { type I18nClient } from '@nextbasecms/translations'
+import { EntityType } from 'nextbase'
 
 import { type EntityToGroup, groupNavItems } from './groupNavItems.js'
 

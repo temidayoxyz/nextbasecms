@@ -1,9 +1,9 @@
 'use client'
 
-import { Button, TextInput } from '@payloadcms/ui'
+import { Button, TextInput } from '@nextbasecms/ui'
 import React, { useRef, useState } from 'react'
 
-import type { Form } from '../../../payload-types.js'
+import type { Form } from '../../../nextbase-types.js'
 
 import './index.css'
 
@@ -51,7 +51,7 @@ function SingleFormSection({ form, serverURL }: { form: Form; serverURL: string 
         }))
 
       formData.append(
-        '_payload',
+        '_nextbase',
         JSON.stringify({
           form: form.id,
           submissionData,
@@ -98,7 +98,7 @@ function SingleFormSection({ form, serverURL }: { form: Form; serverURL: string 
           // Each item is polymorphic: { relationTo, value: rawId | populatedDoc }
           const unwrapped =
             typeof item === 'object' && item !== null && 'value' in item ? item.value : item
-          // Unwrapped may be a populated Payload document — extract its id
+          // Unwrapped may be a populated Nextbase document — extract its id
           const id =
             typeof unwrapped === 'object' && unwrapped !== null && 'id' in unwrapped
               ? String(unwrapped.id)

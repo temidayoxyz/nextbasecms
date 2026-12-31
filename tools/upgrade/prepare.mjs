@@ -2,12 +2,12 @@ import { copyFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } fro
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-// oxlint-disable-next-line payload/no-relative-monorepo-imports -- Build-time generator reads the canonical release list.
+// oxlint-disable-next-line nextbase/no-relative-monorepo-imports -- Build-time generator reads the canonical release list.
 import { packagePublishList } from '../releaser/src/lib/publishList.ts'
 
 const sourceDir = dirname(fileURLToPath(import.meta.url))
 const rootDir = resolve(sourceDir, '../..')
-const cliPackages = ['create-payload-app', 'codemod']
+const cliPackages = ['create-nextbase-app', 'codemod']
 
 /** Bundle one canonical implementation and the current publish list in each standalone CLI. */
 export function prepareUpgradeSources({ packages = cliPackages } = {}) {
@@ -15,7 +15,7 @@ export function prepareUpgradeSources({ packages = cliPackages } = {}) {
     const packagePath = join(rootDir, 'packages', directory, 'package.json')
     return JSON.parse(readFileSync(packagePath, 'utf8')).name
   })
-  const generatedList = `// Generated from the release publish list. Do not edit.\nexport const payloadPackageNames = ${JSON.stringify(names, null, 2)} as const\n`
+  const generatedList = `// Generated from the release publish list. Do not edit.\nexport const nextbasePackageNames = ${JSON.stringify(names, null, 2)} as const\n`
 
   for (const name of packages) {
     if (!cliPackages.includes(name)) {
@@ -28,7 +28,7 @@ export function prepareUpgradeSources({ packages = cliPackages } = {}) {
         copyFileSync(join(sourceDir, file), join(targetDir, file))
       }
     }
-    writeFileSync(join(targetDir, 'payload-package-names.ts'), generatedList)
+    writeFileSync(join(targetDir, 'nextbase-package-names.ts'), generatedList)
   }
 }
 

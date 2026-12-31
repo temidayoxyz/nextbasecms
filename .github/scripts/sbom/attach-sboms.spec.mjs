@@ -10,7 +10,7 @@ const ZIP = 'nextbase-sboms-4.0.0-beta.4.zip'
 
 const release = (overrides = {}) => ({
   draft: true,
-  html_url: `https://github.com/payloadcms/payload/releases/tag/${TAG}`,
+  html_url: `https://example.invalid/nextbase/releases/tag/${TAG}`,
   id: 42,
   tag_name: TAG,
   ...overrides,
@@ -56,7 +56,7 @@ describe('attachSboms', () => {
   })
 
   const run = ({ core = makeCore(), github = makeGithub(), tag = TAG } = {}) =>
-    attachSboms({ core, dir, github, owner: 'payloadcms', repo: 'payload', tag })
+    attachSboms({ core, dir, github, owner: 'nextbasecms', repo: 'nextbase', tag })
 
   it('uploads the SBOM zip for the tag with its label to the matching release', async () => {
     const github = makeGithub()
@@ -69,9 +69,9 @@ describe('attachSboms', () => {
       expect.objectContaining({
         label: 'SBOMs',
         name: ZIP,
-        owner: 'payloadcms',
+        owner: 'nextbasecms',
         release_id: 42,
-        repo: 'payload',
+        repo: 'nextbase',
       }),
     )
   })

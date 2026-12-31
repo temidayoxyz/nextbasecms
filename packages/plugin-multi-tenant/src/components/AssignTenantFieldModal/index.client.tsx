@@ -1,8 +1,8 @@
 'use client'
 
-import type { ClientCollectionConfig } from 'payload'
+import type { ClientCollectionConfig } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   DialogBody,
   DialogCancel,
@@ -17,7 +17,7 @@ import {
   useDocumentTitle,
   useModal,
   useTranslation,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 import React from 'react'
 
 import type {

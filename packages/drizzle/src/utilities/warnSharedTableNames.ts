@@ -8,13 +8,13 @@ import type { DrizzleAdapter } from '../types.js'
 export const warnSharedTableNames = ({
   adapter,
 }: {
-  adapter: Pick<DrizzleAdapter, 'payload' | 'sharedTableNames'>
+  adapter: Pick<DrizzleAdapter, 'nextbase' | 'sharedTableNames'>
 }): void => {
   if (!adapter.sharedTableNames?.size) {
     return
   }
 
-  adapter.payload.logger.warn(
+  adapter.nextbase.logger.warn(
     `These table names are used by more than one field, collection or global, so only the last one keeps its table: ${[...adapter.sharedTableNames].join(', ')}. Set a dbName on one of them to give it its own table.`,
   )
 }

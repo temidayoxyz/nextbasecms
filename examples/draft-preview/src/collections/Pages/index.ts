@@ -1,4 +1,4 @@
-import type { CollectionConfig, CollectionSlug } from 'payload'
+import type { CollectionConfig, CollectionSlug } from 'nextbase'
 
 import richText from '../../fields/richText'
 import { loggedIn } from './access/loggedIn'

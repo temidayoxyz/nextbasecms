@@ -1,6 +1,6 @@
-import type { Access, Where } from 'payload'
+import type { Access, Where } from 'nextbase'
 
-import { combineWhereConstraints } from 'payload/shared'
+import { combineWhereConstraints } from 'nextbase/shared'
 
 /**
  * Combines multiple access functions with OR logic.

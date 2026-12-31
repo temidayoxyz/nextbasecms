@@ -50,7 +50,7 @@ describe('migrate-displayed-field-value-args', () => {
     const project = new Project({ useInMemoryFileSystem: true })
     const file = project.createSourceFile(
       '/fixture.ts',
-      "import { getDisplayedFieldValue } from '@payloadcms/ui/utilities/getDisplayedFieldValue'\ngetDisplayedFieldValue(...args)\n",
+      "import { getDisplayedFieldValue } from '@nextbasecms/ui/utilities/getDisplayedFieldValue'\ngetDisplayedFieldValue(...args)\n",
     )
 
     const result = await migrateDisplayedFieldValueArgs.apply({ packageJsons: [], project })

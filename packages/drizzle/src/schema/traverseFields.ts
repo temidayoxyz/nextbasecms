@@ -1,12 +1,12 @@
-import type { FlattenedField } from 'payload'
+import type { FlattenedField } from 'nextbase'
 
-import { InvalidConfiguration } from 'payload'
+import { InvalidConfiguration } from 'nextbase'
 import {
   fieldAffectsData,
   fieldIsVirtual,
   fieldShouldBeLocalized,
   optionIsObject,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import toSnakeCase from 'to-snake-case'
 
 import type {
@@ -141,7 +141,7 @@ export const traverseFields = ({
     // If field is localized,
     // add the column to the locale table instead of main table
     if (
-      adapter.payload.config.localization &&
+      adapter.nextbase.config.localization &&
       (isFieldLocalized || forceLocalized) &&
       field.type !== 'array' &&
       (field.type !== 'blocks' || adapter.blocksAsJSON) &&
@@ -236,7 +236,7 @@ export const traverseFields = ({
         }
 
         const isLocalized =
-          Boolean(isFieldLocalized && adapter.payload.config.localization) ||
+          Boolean(isFieldLocalized && adapter.nextbase.config.localization) ||
           withinLocalizedArrayOrBlock ||
           forceLocalized
 
@@ -407,7 +407,7 @@ export const traverseFields = ({
         const disableNotNullFromHere = Boolean(field.admin?.condition) || disableNotNull
 
         field.blocks.forEach((_block) => {
-          const block = typeof _block === 'string' ? adapter.payload.blocks[_block] : _block
+          const block = typeof _block === 'string' ? adapter.nextbase.blocks[_block] : _block
 
           let blockTableName = createTableName({
             adapter,
@@ -419,7 +419,7 @@ export const traverseFields = ({
           })
 
           const isLocalizedBlockTable =
-            Boolean(isFieldLocalized && adapter.payload.config.localization) ||
+            Boolean(isFieldLocalized && adapter.nextbase.config.localization) ||
             withinLocalizedArrayOrBlock ||
             forceLocalized
 
@@ -767,7 +767,7 @@ export const traverseFields = ({
       case 'number': {
         if (field.hasMany) {
           const isLocalized =
-            Boolean(isFieldLocalized && adapter.payload.config.localization) ||
+            Boolean(isFieldLocalized && adapter.nextbase.config.localization) ||
             withinLocalizedArrayOrBlock ||
             forceLocalized
 
@@ -916,7 +916,7 @@ export const traverseFields = ({
           }
 
           const isLocalized =
-            Boolean(isFieldLocalized && adapter.payload.config.localization) ||
+            Boolean(isFieldLocalized && adapter.nextbase.config.localization) ||
             withinLocalizedArrayOrBlock ||
             forceLocalized
 
@@ -1016,7 +1016,7 @@ export const traverseFields = ({
           }
         } else {
           // simple relationships get a column on the targetTable with a foreign key to the relationTo table
-          const relationshipConfig = adapter.payload.collections[field.relationTo].config
+          const relationshipConfig = adapter.nextbase.collections[field.relationTo].config
 
           const tableName = adapter.tableNameMap.get(toSnakeCase(field.relationTo))
 
@@ -1046,7 +1046,7 @@ export const traverseFields = ({
           // add relationship to table
           relationsToBuild.set(fieldName, {
             type: 'one',
-            localized: adapter.payload.config.localization && (isFieldLocalized || forceLocalized),
+            localized: adapter.nextbase.config.localization && (isFieldLocalized || forceLocalized),
             target: tableName,
           })
 
@@ -1058,7 +1058,7 @@ export const traverseFields = ({
         }
 
         if (
-          Boolean(isFieldLocalized && adapter.payload.config.localization) ||
+          Boolean(isFieldLocalized && adapter.nextbase.config.localization) ||
           withinLocalizedArrayOrBlock
         ) {
           hasLocalizedRelationshipField = true
@@ -1069,7 +1069,7 @@ export const traverseFields = ({
       case 'text': {
         if (field.hasMany) {
           const isLocalized =
-            Boolean(isFieldLocalized && adapter.payload.config.localization) ||
+            Boolean(isFieldLocalized && adapter.nextbase.config.localization) ||
             withinLocalizedArrayOrBlock ||
             forceLocalized
 

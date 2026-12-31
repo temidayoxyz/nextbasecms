@@ -1,12 +1,12 @@
 import type { Storage } from '@google-cloud/storage'
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 type Args = {
   acl?: 'Private' | 'Public'
   bucket: string
   client: Storage
   from: string
-  req?: PayloadRequest
+  req?: NextbaseRequest
   to: string
 }
 
@@ -48,7 +48,7 @@ export const copyGcsFile = async ({ acl, bucket, client, from, req, to }: Args):
       }
       await storageBucket.file(to, { generation }).delete()
     } catch (cleanupError) {
-      req?.payload.logger.error({
+      req?.nextbase.logger.error({
         err: cleanupError,
         msg: `Failed to remove unsuccessful GCS copy at ${bucket}/${to}`,
       })

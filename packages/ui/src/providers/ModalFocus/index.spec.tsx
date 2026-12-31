@@ -17,7 +17,7 @@ import {
   isComposedDescendant,
   isWithinInertTree,
 } from '../../utilities/shadowDom.js'
-import { ModalProvider as PayloadModalProvider } from '../Modal/index.js'
+import { ModalProvider as NextbaseModalProvider } from '../Modal/index.js'
 import { ModalFocusProvider, useModalFocus } from './index.js'
 
 describe('document', () => runPopupFocusTests({ isShadowRoot: false }))
@@ -59,13 +59,13 @@ test('should restore shadow background attributes when the modal provider unmoun
   document.body.append(host)
 
   const screen = await render(
-    <PayloadModalProvider>
+    <NextbaseModalProvider>
       <Modal openOnInit slug="unmount-shadow-modal">
         <h2>Unmount shadow modal</h2>
         <button type="button">Modal action</button>
       </Modal>
       <ModalContainer />
-    </PayloadModalProvider>,
+    </NextbaseModalProvider>,
     { container: mount },
   )
   let hasUnmounted = false
@@ -120,7 +120,7 @@ function runPopupFocusTests({ isShadowRoot }: { isShadowRoot: boolean }) {
   test('should leave the background interactive when focus trapping is disabled', async () => {
     const onBackgroundClick = vi.fn()
     const screen = await render(
-      <PayloadModalProvider>
+      <NextbaseModalProvider>
         <button onClick={onBackgroundClick} type="button">
           Background action
         </button>
@@ -129,7 +129,7 @@ function runPopupFocusTests({ isShadowRoot }: { isShadowRoot: boolean }) {
           <button type="button">Modal action</button>
         </Modal>
         <ModalContainer />
-      </PayloadModalProvider>,
+      </NextbaseModalProvider>,
       { wrapper: Root },
     )
     const background = screen.getByRole('button', { name: 'Background action' })
@@ -149,7 +149,7 @@ function runPopupFocusTests({ isShadowRoot }: { isShadowRoot: boolean }) {
   test('should update background isolation when focus trapping changes', async () => {
     function Fixture({ shouldTrapFocus = true }: { shouldTrapFocus?: boolean }) {
       return (
-        <PayloadModalProvider>
+        <NextbaseModalProvider>
           <button aria-hidden="false" data-testid="background-action" type="button">
             Background action
           </button>
@@ -158,7 +158,7 @@ function runPopupFocusTests({ isShadowRoot }: { isShadowRoot: boolean }) {
             <button type="button">Modal action</button>
           </Modal>
           <ModalContainer />
-        </PayloadModalProvider>
+        </NextbaseModalProvider>
       )
     }
 

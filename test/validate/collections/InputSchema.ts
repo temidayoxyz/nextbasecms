@@ -1,11 +1,11 @@
-import type { CollectionConfig, GroupField } from 'payload'
+import type { CollectionConfig, GroupField } from 'nextbase'
 
 import {
   BlocksFeature,
   lexicalEditor,
   LinkFeature,
   UploadFeature,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
 import {
   getInputSchemaFields,

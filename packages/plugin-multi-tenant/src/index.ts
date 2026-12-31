@@ -1,8 +1,8 @@
-import type { AcceptedLanguages } from '@payloadcms/translations'
-import type { Block, CollectionConfig } from 'payload'
+import type { AcceptedLanguages } from '@nextbasecms/translations'
+import type { Block, CollectionConfig } from 'nextbase'
 
-import { definePlugin } from 'payload'
-import { hasAutosaveEnabled } from 'payload/shared'
+import { definePlugin } from 'nextbase'
+import { hasAutosaveEnabled } from 'nextbase/shared'
 
 import type { MultiTenantPluginConfig } from './types.js'
 
@@ -20,7 +20,7 @@ import { combineFilters } from './utilities/combineFilters.js'
 import { miniChalk } from './utilities/miniChalk.js'
 
 export const multiTenantPlugin = definePlugin<MultiTenantPluginConfig>({
-  slug: '@payloadcms/plugin-multi-tenant',
+  slug: '@nextbasecms/plugin-multi-tenant',
   plugin: ({ config, options: pluginConfig }) => {
     if (pluginConfig.enabled === false) {
       return config
@@ -237,7 +237,7 @@ export const multiTenantPlugin = definePlugin<MultiTenantPluginConfig>({
               admin: {
                 components: {
                   Field: {
-                    path: '@payloadcms/plugin-multi-tenant/client#WatchTenantCollection',
+                    path: '@nextbasecms/plugin-multi-tenant/client#WatchTenantCollection',
                   },
                 },
                 disabled: { bulkEdit: true, column: true },
@@ -272,7 +272,7 @@ export const multiTenantPlugin = definePlugin<MultiTenantPluginConfig>({
                   ...collection.admin?.components?.edit,
                   editMenuItems: [
                     ...(collection.admin?.components?.edit?.editMenuItems || []),
-                    { path: '@payloadcms/plugin-multi-tenant/client#AssignTenantFieldTrigger' },
+                    { path: '@nextbasecms/plugin-multi-tenant/client#AssignTenantFieldTrigger' },
                   ],
                 },
               },
@@ -468,7 +468,7 @@ export const multiTenantPlugin = definePlugin<MultiTenantPluginConfig>({
             ...(globalCollectionSlugs.length
               ? [
                   {
-                    path: '@payloadcms/plugin-multi-tenant/rsc#GlobalViewRedirect',
+                    path: '@nextbasecms/plugin-multi-tenant/rsc#GlobalViewRedirect',
                     serverProps: {
                       globalSlugs: globalCollectionSlugs,
                       tenantFieldName,
@@ -494,7 +494,7 @@ export const multiTenantPlugin = definePlugin<MultiTenantPluginConfig>({
                 ],
                 label: pluginConfig.tenantSelectorLabel || undefined,
               },
-              path: '@payloadcms/plugin-multi-tenant/rsc#TenantSelector',
+              path: '@nextbasecms/plugin-multi-tenant/rsc#TenantSelector',
             },
           ],
           providers: [
@@ -507,7 +507,7 @@ export const multiTenantPlugin = definePlugin<MultiTenantPluginConfig>({
                 useAsTitle: tenantCollection.admin?.useAsTitle || 'id',
                 userHasAccessToAllTenants,
               },
-              path: '@payloadcms/plugin-multi-tenant/rsc#TenantSelectionProvider',
+              path: '@nextbasecms/plugin-multi-tenant/rsc#TenantSelectionProvider',
             },
           ],
         },

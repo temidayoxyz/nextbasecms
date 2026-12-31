@@ -14,11 +14,11 @@ import { test } from '__helpers/e2e/playwright.js'
 import { scrollEntirePage } from '__helpers/e2e/scrollEntirePage.js'
 import { toggleBlockOrArrayRow } from '__helpers/e2e/toggleCollapsible.js'
 import path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
-import type { Config } from '../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { Config } from '../../nextbase-types.js'
 
 import { assertNetworkRequests } from '../../../__helpers/e2e/assertNetworkRequests.js'
 import {
@@ -28,7 +28,7 @@ import {
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
 import { assertToastErrors } from '../../../__helpers/shared/assertToastErrors.js'
 import { reInitializeDB } from '../../../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../../../__setup/e2e/initPage.js'
 import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
@@ -39,7 +39,7 @@ const dirname = path.resolve(currentFolder, '../../')
 
 const { beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let page: Page
 let serverURL: string
 let context: BrowserContext
@@ -49,7 +49,7 @@ let context: BrowserContext
 describe('Block fields', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({
       dirname,
     }))
 
@@ -542,7 +542,7 @@ describe('Block fields', () => {
 
     test('should disable paste when the clipboard is empty', async () => {
       await page.goto(url.create)
-      await page.localStorage.removeItem('_payloadClipboard')
+      await page.localStorage.removeItem('_nextbaseClipboard')
 
       const fieldPopupBtn = page
         .locator('#field-blocks .popup.clipboard-action__popup button.popup-button')
@@ -567,7 +567,7 @@ describe('Block fields', () => {
 
     test('should enable paste after copying a compatible field', async () => {
       await page.goto(url.create)
-      await page.localStorage.removeItem('_payloadClipboard')
+      await page.localStorage.removeItem('_nextbaseClipboard')
 
       const fieldPopupBtn = page
         .locator('#field-blocks .popup.clipboard-action__popup button.popup-button')
@@ -846,7 +846,7 @@ describe('Block fields', () => {
 
     test('should disable paste on a nested block row when the clipboard is empty', async () => {
       await page.goto(url.create)
-      await page.localStorage.removeItem('_payloadClipboard')
+      await page.localStorage.removeItem('_nextbaseClipboard')
 
       const rowPopupBtn = page
         .locator('#blocks-2-subBlocks-row-0 .collapsible__actions button.array-actions__button')
@@ -909,7 +909,7 @@ describe('Block fields', () => {
 
       const thumbnailImg = withIconCard.locator('.blocks-drawer__default-image img')
       await expect(thumbnailImg).toBeVisible()
-      await expect(thumbnailImg).toHaveAttribute('src', '/api/uploads/file/payload480x320.jpg')
+      await expect(thumbnailImg).toHaveAttribute('src', '/api/uploads/file/nextbase480x320.jpg')
       await expect(thumbnailImg).toHaveAttribute('alt', 'Block thumbnail')
     })
 
@@ -925,7 +925,7 @@ describe('Block fields', () => {
 
       const thumbnailImg = contentCard.locator('.blocks-drawer__default-image img')
       await expect(thumbnailImg).toBeVisible()
-      await expect(thumbnailImg).toHaveAttribute('src', '/api/uploads/file/payload480x320.jpg')
+      await expect(thumbnailImg).toHaveAttribute('src', '/api/uploads/file/nextbase480x320.jpg')
     })
   })
 
@@ -934,7 +934,7 @@ describe('Block fields', () => {
 
     test.afterEach(async () => {
       for (const id of createdIDs) {
-        await payload.delete({ collection: 'block-fields', id, overrideAccess: true })
+        await nextbase.delete({ collection: 'block-fields', id, overrideAccess: true })
       }
       createdIDs.length = 0
     })
@@ -958,7 +958,7 @@ describe('Block fields', () => {
       const id = page.url().split('/').pop()!
       createdIDs.push(id)
 
-      const doc = await payload.findByID({ collection: 'block-fields', id, overrideAccess: true })
+      const doc = await nextbase.findByID({ collection: 'block-fields', id, overrideAccess: true })
 
       expect(doc.configuration).toMatchObject([
         { blockType: 'conditionalReference', testBlocks: [{ blockType: 'testBlock' }] },
@@ -984,7 +984,7 @@ describe('Block fields', () => {
       const id = page.url().split('/').pop()!
       createdIDs.push(id)
 
-      const doc = await payload.findByID({ collection: 'block-fields', id, overrideAccess: true })
+      const doc = await nextbase.findByID({ collection: 'block-fields', id, overrideAccess: true })
 
       expect(doc.conditionalGroup?.conditionalConfiguration).toMatchObject([
         { blockType: 'conditionalReference' },
@@ -1009,7 +1009,7 @@ describe('Block fields', () => {
       const id = page.url().split('/').pop()!
       createdIDs.push(id)
 
-      const doc = await payload.findByID({ collection: 'block-fields', id, overrideAccess: true })
+      const doc = await nextbase.findByID({ collection: 'block-fields', id, overrideAccess: true })
 
       expect(doc.testBlocks).toMatchObject([{ blockType: 'testBlock' }])
     })

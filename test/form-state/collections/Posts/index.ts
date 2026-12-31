@@ -1,4 +1,4 @@
-import type { Block, CollectionConfig } from 'payload'
+import type { Block, CollectionConfig } from 'nextbase'
 
 export const postsSlug = 'posts'
 

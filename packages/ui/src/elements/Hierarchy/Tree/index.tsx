@@ -1,8 +1,8 @@
 'use client'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
-import { DEFAULT_HIERARCHY_TREE_LIMIT } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { DEFAULT_HIERARCHY_TREE_LIMIT } from 'nextbase/shared'
 import React, { useCallback, useId, useMemo, useRef, useState } from 'react'
 
 import type { CachedChildren, HierarchyTreeProps, TreeDocument } from './types.js'

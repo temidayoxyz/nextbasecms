@@ -20,7 +20,7 @@ This page covers the advanced plugin API that makes plugins more powerful: execu
 The plain function form is unchanged and will always be supported:
 
 ```ts
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
 export const myPlugin =
   (opts: MyOptions) =>
@@ -61,16 +61,16 @@ export const analyticsPlugin = definePlugin<AnalyticsOptions | undefined>({
 analyticsPlugin() // ✅ no arguments required
 ```
 
-Import it from `payload`:
+Import it from `nextbase`:
 
 ```ts
-import { definePlugin } from 'payload'
+import { definePlugin } from 'nextbase'
 ```
 
 The result of `definePlugin` is a factory function — call it with your options to get a `Plugin`:
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 plugins: [seoPlugin({ collections: ['pages', 'posts'] })]
 ```
 
@@ -104,7 +104,7 @@ Settle on a convention so the ecosystem converges:
 Declare prerequisite slugs with `requires` when your plugin depends on another plugin's configuration changes.
 
 ```ts
-import { definePlugin } from 'payload'
+import { definePlugin } from 'nextbase'
 
 export const gallery = definePlugin({
   slug: 'gallery',
@@ -174,7 +174,7 @@ export const seoPlugin = definePlugin<SEOPluginOptions>({
 })
 
 // Augment RegisteredPlugins — activated at import time, no generation step
-declare module 'payload' {
+declare module 'nextbase' {
   interface RegisteredPlugins {
     'plugin-seo': SEOPluginOptions
   }
@@ -206,8 +206,8 @@ export const writerPlugin = definePlugin({
 Here is a complete example of two decoupled plugins that communicate via the `plugins` map. The writer plugin (order 1) runs first and injects an item into the reader plugin's options. The reader plugin (order 10) runs second and sees the injected item.
 
 ```ts
-import type { Config } from 'payload'
-import { definePlugin } from 'payload'
+import type { Config } from 'nextbase'
+import { definePlugin } from 'nextbase'
 
 // --- reader plugin ---
 
@@ -227,7 +227,7 @@ export const readerPlugin = definePlugin<ReaderPluginOptions>({
   }),
 })
 
-declare module 'payload' {
+declare module 'nextbase' {
   interface RegisteredPlugins {
     'my-reader': ReaderPluginOptions
   }
@@ -254,7 +254,7 @@ export const writerPlugin = definePlugin({
   },
 })
 
-// --- payload.config.ts ---
+// --- nextbase.config.ts ---
 plugins: [readerPlugin({ items: [{ name: 'user-provided' }] }), writerPlugin()]
 // Result: reader sees ['user-provided', 'injected-by-writer']
 ```

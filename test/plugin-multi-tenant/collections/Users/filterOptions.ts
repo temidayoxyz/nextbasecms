@@ -1,9 +1,9 @@
-import type { FilterOptions } from 'payload'
+import type { FilterOptions } from 'nextbase'
 
-import { getTenantFromCookie } from '@payloadcms/plugin-multi-tenant/utilities'
+import { getTenantFromCookie } from '@nextbasecms/plugin-multi-tenant/utilities'
 
 export const userFilterOptions: FilterOptions = ({ req }) => {
-  const selectedTenant = getTenantFromCookie(req.headers, req.payload.db.defaultIDType)
+  const selectedTenant = getTenantFromCookie(req.headers, req.nextbase.db.defaultIDType)
   if (!selectedTenant) {
     return false
   }

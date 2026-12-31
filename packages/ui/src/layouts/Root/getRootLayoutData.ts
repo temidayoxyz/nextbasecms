@@ -1,4 +1,4 @@
-import type { AcceptedLanguages, I18nClient } from '@payloadcms/translations'
+import type { AcceptedLanguages, I18nClient } from '@nextbasecms/translations'
 import type {
   AdminContext,
   ClientConfig,
@@ -6,9 +6,9 @@ import type {
   LanguageOptions,
   SanitizedPermissions,
   User,
-} from 'payload'
+} from 'nextbase'
 
-import { applyLocaleFiltering } from 'payload/shared'
+import { applyLocaleFiltering } from 'nextbase/shared'
 
 import type { RequestHighContrastResult } from '../../utilities/getRequestHighContrast.js'
 import type { RequestThemeResult } from '../../utilities/getRequestTheme.js'
@@ -52,7 +52,7 @@ export async function getRootLayoutData({
   const {
     headers,
     i18n: { language: languageCode },
-    payload: { config },
+    nextbase: { config },
   } = req
 
   const { theme, themeSource } = getRequestTheme({ config, cookies, headers })
@@ -72,8 +72,8 @@ export async function getRootLayoutData({
 
   const navPrefs = await getNavPrefs(req)
   const helpPreferences = user
-    ? await req.payload.findOne({
-        collection: 'payload-preferences',
+    ? await req.nextbase.findOne({
+        collection: 'nextbase-preferences',
         depth: 0,
         overrideAccess: false,
         req: { ...req, transactionID: undefined },

@@ -2,7 +2,7 @@
 import type { FC } from 'react'
 import type React from 'react'
 
-import { useForm, useTranslation } from '@payloadcms/ui'
+import { useForm, useTranslation } from '@nextbasecms/ui'
 import { useEffect, useMemo, useRef } from 'react'
 
 /**

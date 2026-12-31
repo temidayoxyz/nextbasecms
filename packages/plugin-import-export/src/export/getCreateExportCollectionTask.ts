@@ -1,4 +1,4 @@
-import type { Config, Field, TaskConfig } from 'payload'
+import type { Config, Field, TaskConfig } from 'nextbase'
 
 import type { Export } from './createExport.js'
 
@@ -123,13 +123,13 @@ export const getCreateCollectionExportTask = (
     slug: 'createCollectionExport',
     handler: async ({ input, req }) => {
       if (!input) {
-        req.payload.logger.error('No input provided to createCollectionExport task')
+        req.nextbase.logger.error('No input provided to createCollectionExport task')
 
         return { output: {} }
       }
 
       // The job input omits custom fields, so read the export document once for the hooks.
-      const exportDoc = await req.payload.findByID({
+      const exportDoc = await req.nextbase.findByID({
         id: input.id,
         collection: input.exportCollection,
         overrideAccess: true,

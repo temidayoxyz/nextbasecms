@@ -4,12 +4,12 @@ import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import { saveDocAndAssert } from '../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
@@ -21,7 +21,7 @@ test.describe('Ecommerce Plugin', () => {
   let page: Page
   let productsUrl: AdminUrlUtil
   let variantsUrl: AdminUrlUtil
-  let payload: PayloadTestSDK<Config>
+  let nextbase: NextbaseTestSDK<Config>
   let serverURL: string
 
   let productWithPriceId: string
@@ -33,12 +33,12 @@ test.describe('Ecommerce Plugin', () => {
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    const { payload: payloadFromInit, serverURL: serverURLFromInit } =
-      await initPayloadE2ENoConfig<Config>({
+    const { nextbase: nextbaseFromInit, serverURL: serverURLFromInit } =
+      await initNextbaseE2ENoConfig<Config>({
         dirname,
       })
     serverURL = serverURLFromInit
-    payload = payloadFromInit
+    nextbase = nextbaseFromInit
     productsUrl = new AdminUrlUtil(serverURL, 'products')
     variantsUrl = new AdminUrlUtil(serverURL, 'variants')
 
@@ -46,7 +46,7 @@ test.describe('Ecommerce Plugin', () => {
     ;({ page } = await initPage({ context, serverURL }))
 
     // Create a product with USD and EUR prices
-    const productWithPrice = await payload.create({
+    const productWithPrice = await nextbase.create({
       collection: 'products',
       data: {
         name: 'Multi-currency product',
@@ -61,7 +61,7 @@ test.describe('Ecommerce Plugin', () => {
     createdProductIDs.push(productWithPriceId)
 
     // Create a product with a zero price ($0.00)
-    const zeroPriceProduct = await payload.create({
+    const zeroPriceProduct = await nextbase.create({
       collection: 'products',
       data: {
         name: 'Zero-price product',
@@ -74,7 +74,7 @@ test.describe('Ecommerce Plugin', () => {
     createdProductIDs.push(zeroPriceProductId)
 
     // Create a product with no price set
-    const noPriceProduct = await payload.create({
+    const noPriceProduct = await nextbase.create({
       collection: 'products',
       data: {
         name: 'No-price product',
@@ -85,7 +85,7 @@ test.describe('Ecommerce Plugin', () => {
     createdProductIDs.push(noPriceProductId)
 
     // Find a seeded variant (created by seed with priceInUSD: 1999)
-    const seededVariants = await payload.find({
+    const seededVariants = await nextbase.find({
       collection: 'variants',
       limit: 1,
       overrideAccess: true,
@@ -99,7 +99,7 @@ test.describe('Ecommerce Plugin', () => {
 
   test.afterAll(async () => {
     for (const id of createdProductIDs) {
-      await payload.delete({ id, collection: 'products', overrideAccess: true }).catch(() => {})
+      await nextbase.delete({ id, collection: 'products', overrideAccess: true }).catch(() => {})
     }
   })
 
@@ -172,7 +172,7 @@ test.describe('Ecommerce Plugin', () => {
     })
 
     test('should allow editing the price and persist the correct base value', async () => {
-      const editableProduct = await payload.create({
+      const editableProduct = await nextbase.create({
         collection: 'products',
         data: {
           name: 'Editable-price product',
@@ -204,7 +204,7 @@ test.describe('Ecommerce Plugin', () => {
       const updatedInput = page.locator('input#priceInUSD.formattedPriceInput')
       await expect(updatedInput).toHaveValue('24.99')
 
-      const updatedProductResult = await payload.find({
+      const updatedProductResult = await nextbase.find({
         collection: 'products',
         overrideAccess: true,
         where: { id: { equals: editableProduct.id } },

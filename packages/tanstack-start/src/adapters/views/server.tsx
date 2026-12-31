@@ -1,7 +1,7 @@
 import type { RenderableServerComponentBuilder } from '@tanstack/react-start/rsc'
-import type { ImportMap, SanitizedConfig } from 'payload'
+import type { ImportMap, SanitizedConfig } from 'nextbase'
 
-import { getViewportContent } from '@payloadcms/ui/shared'
+import { getViewportContent } from '@nextbasecms/ui/shared'
 import { renderServerComponent } from '@tanstack/react-start/rsc'
 import { getRequest } from '@tanstack/react-start/server'
 
@@ -20,7 +20,7 @@ export type LoadAdminPageArgs = {
 }
 
 /**
- * `dynamic` Open Graph images point at an `/og` endpoint that only `@payloadcms/next` registers.
+ * `dynamic` Open Graph images point at an `/og` endpoint that only `@nextbasecms/next` registers.
  * Without one, use the bundled static image instead of advertising a URL that 404s.
  */
 const withOGImageFallback = (config: SanitizedConfig): SanitizedConfig => {
@@ -38,29 +38,29 @@ const withOGImageFallback = (config: SanitizedConfig): SanitizedConfig => {
   }
 }
 
-type RSCPayload = RenderableServerComponentBuilder<{
+type RSCNextbase = RenderableServerComponentBuilder<{
   page: React.ReactElement
   routeKey: string
 }>
 
 export type LoadAdminPageResult =
-  | { _notFound: true; routeKey?: string; rscPayload?: RSCPayload }
+  | { _notFound: true; routeKey?: string; rscNextbase?: RSCNextbase }
   | { _redirect: string }
   | {
       metadata: AdminPageMetadata
       /**
        * Stable identity for this rendered route (the splat, i.e. the path
        * after `/admin/`). The client keys the rendered subtree by this so the
-       * view remounts exactly when a new payload arrives. Keying by
+       * view remounts exactly when a new nextbase arrives. Keying by
        * `location.pathname` instead races: the pathname updates before
        * `useLoaderData()` during a transition, so the subtree would remount
-       * with the *previous* payload and then reconcile the fresh payload in
+       * with the *previous* nextbase and then reconcile the fresh nextbase in
        * place — leaving client providers (DocumentInfo, etc.) holding stale
        * `useState` values from the prior document. Search params are excluded
        * so search-only changes (e.g. list-view filtering) reconcile in place.
        */
       routeKey: string
-      rscPayload: RSCPayload
+      rscNextbase: RSCNextbase
     }
 
 /**
@@ -68,12 +68,12 @@ export type LoadAdminPageResult =
  * result. The framework adapter wraps this in a `createServerFn` that supplies
  * the app's `config` and generated `importMap`.
  *
- *   1. Gets the Payload admin context via the shared `renderRoot` orchestrator
- *      from `@payloadcms/ui`, passing a TanStack-bound `initAdminContext`. The injected
+ *   1. Gets the Nextbase admin context via the shared `renderRoot` orchestrator
+ *      from `@nextbasecms/ui`, passing a TanStack-bound `initAdminContext`. The injected
  *      page-render `ServerAdapter` records navigation intent and throws the
  *      framework-agnostic error contract.
  *   2. Pipes the resulting React server tree through `renderServerComponent`
- *      to produce a Flight payload the client consumes directly.
+ *      to produce a Flight nextbase the client consumes directly.
  *   3. Resolves page metadata via the same shared `generatePageMetadata`
  *      Next.js uses, returning plain serializable strings for `head()`.
  *
@@ -91,9 +91,9 @@ export async function loadAdminPage({
   search,
   splat,
 }: LoadAdminPageArgs): Promise<LoadAdminPageResult> {
-  const { renderRoot } = await import('@payloadcms/ui/views/Root')
-  const { defaultAdminViews } = await import('@payloadcms/ui/views/Root/adminViews')
-  const { generatePageMetadata } = await import('@payloadcms/ui/views/Root/generatePageMetadata')
+  const { renderRoot } = await import('@nextbasecms/ui/views/Root')
+  const { defaultAdminViews } = await import('@nextbasecms/ui/views/Root/adminViews')
+  const { generatePageMetadata } = await import('@nextbasecms/ui/views/Root/generatePageMetadata')
 
   const splatSegments = splat ? splat.split('/').filter(Boolean) : []
   // Match Next's optional-catch-all behavior: the admin root (`/admin`) has no
@@ -134,15 +134,15 @@ export async function loadAdminPage({
   // (it's read from `router.stores.statusCode`, set by a not-found match — NOT
   // from `setResponseStatus`, which only affects the RSC RPC response). But the
   // matching `notFoundComponent` is a client component with no access to the
-  // Payload `req`, so it can't build the admin chrome on its own. To match Next
+  // Nextbase `req`, so it can't build the admin chrome on its own. To match Next
   // (whose not-found route renders the full admin layout — nav sidebar, etc. —
   // around the NotFound body, see `renderNotFoundPage`), we render that same
   // shared `renderNotFoundPage` tree here, server-side, and ship its Flight
-  // payload through the `notFound()` error so the client renders it verbatim.
+  // nextbase through the `notFound()` error so the client renders it verbatim.
   // For users without admin access `renderNotFoundPage` returns the bare
   // `NotFoundClient`, preserving the access-denied behavior.
   const renderNotFound = async (): Promise<LoadAdminPageResult> => {
-    const { renderNotFoundPage } = await import('@payloadcms/ui/views/NotFound/page')
+    const { renderNotFoundPage } = await import('@nextbasecms/ui/views/NotFound/page')
 
     const notFoundNode = await renderNotFoundPage({
       config: Promise.resolve(config),
@@ -152,12 +152,12 @@ export async function loadAdminPage({
       searchParams: Promise.resolve(searchParams),
     })
 
-    const rscPayload = await renderServerComponent({
+    const rscNextbase = await renderServerComponent({
       page: notFoundNode as React.ReactElement,
       routeKey: splat ?? '',
     })
 
-    return { _notFound: true, routeKey: splat ?? '', rscPayload }
+    return { _notFound: true, routeKey: splat ?? '', rscNextbase }
   }
 
   try {
@@ -175,7 +175,7 @@ export async function loadAdminPage({
       searchParams: Promise.resolve(searchParams),
     })
 
-    const rscPayload = await renderServerComponent({
+    const rscNextbase = await renderServerComponent({
       page: node as React.ReactElement,
       routeKey: splat ?? '',
     })
@@ -188,7 +188,7 @@ export async function loadAdminPage({
     // replayable stream from that buffer.
     if (!nav.type) {
       const wrapper = (
-        rscPayload as unknown as Record<
+        rscNextbase as unknown as Record<
           symbol,
           { createReplayStream?: () => ReadableStream<Uint8Array> } | undefined
         >
@@ -206,7 +206,7 @@ export async function loadAdminPage({
     // Navigation thrown deep inside a streamed view component (e.g. access
     // denied → notFound, already-authenticated → redirect) is swallowed into
     // the RSC stream and never rejects the render. Honor it from the holder,
-    // discarding the (broken) payload from the aborted render.
+    // discarding the (broken) nextbase from the aborted render.
     if (nav.type === 'redirect' && nav.url) {
       return { _redirect: nav.url }
     }
@@ -231,7 +231,7 @@ export async function loadAdminPage({
         viewport: getViewportContent(userAgent),
       },
       routeKey: splat ?? '',
-      rscPayload,
+      rscNextbase,
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)

@@ -40,7 +40,7 @@ if (disableTranspile) {
       register('@swc-node/register/esm', url)
     } catch (_) {
       console.error(
-        '@swc-node/register is not installed. Please install @swc-node/register in your project, if you want to use swc in payload run.',
+        '@swc-node/register is not installed. Please install @swc-node/register in your project, if you want to use swc in nextbase run.',
       )
     }
 

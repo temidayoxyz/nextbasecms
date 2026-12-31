@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 
@@ -14,7 +14,7 @@ const memberOfTenantA = {
 }
 
 type CheckArgs = {
-  payloadAPI?: string
+  nextbaseAPI?: string
   previousValue?: unknown
   user?: unknown
   userHasAccessToAllTenants?: (user: unknown) => boolean
@@ -22,7 +22,7 @@ type CheckArgs = {
 }
 
 const check = ({
-  payloadAPI = 'REST',
+  nextbaseAPI = 'REST',
   previousValue,
   user = memberOfTenantA,
   userHasAccessToAllTenants,
@@ -30,7 +30,7 @@ const check = ({
 }: CheckArgs): boolean =>
   isValidTenantAssignment({
     previousValue,
-    req: { payloadAPI, user } as unknown as PayloadRequest,
+    req: { nextbaseAPI, user } as unknown as NextbaseRequest,
     tenantsArrayFieldName,
     tenantsArrayTenantFieldName,
     userHasAccessToAllTenants,
@@ -55,7 +55,7 @@ describe('isValidTenantAssignment', () => {
   })
 
   it('should allow a userless Local API write', () => {
-    expect(check({ payloadAPI: 'local', user: null, value: 'tenant-b' })).toBe(true)
+    expect(check({ nextbaseAPI: 'local', user: null, value: 'tenant-b' })).toBe(true)
   })
 
   it('should reject a userless request that names a tenant', () => {
@@ -70,7 +70,7 @@ describe('isValidTenantAssignment', () => {
     const predicate = (user: unknown): boolean => (user as { roles: string[] }).roles.includes('a')
 
     expect(() =>
-      check({ payloadAPI: 'local', user: null, userHasAccessToAllTenants: predicate, value: null }),
+      check({ nextbaseAPI: 'local', user: null, userHasAccessToAllTenants: predicate, value: null }),
     ).not.toThrow()
   })
 

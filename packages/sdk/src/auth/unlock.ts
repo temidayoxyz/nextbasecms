@@ -1,10 +1,10 @@
-import type { AuthCollectionSlug, PayloadTypesShape } from 'payload'
+import type { AuthCollectionSlug, NextbaseTypesShape } from 'nextbase'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
-export type UnlockOptions<T extends PayloadTypesShape, TSlug extends AuthCollectionSlug<T>> = {
+export type UnlockOptions<T extends NextbaseTypesShape, TSlug extends AuthCollectionSlug<T>> = {
   collection: TSlug
   /**
    * The user to unlock, by `email`, or by `username` when the collection logs in with usernames.
@@ -12,8 +12,8 @@ export type UnlockOptions<T extends PayloadTypesShape, TSlug extends AuthCollect
   data: { email: string } | { username: string }
 }
 
-export async function unlock<T extends PayloadTypesShape, TSlug extends AuthCollectionSlug<T>>(
-  sdk: PayloadSDK<T>,
+export async function unlock<T extends NextbaseTypesShape, TSlug extends AuthCollectionSlug<T>>(
+  sdk: NextbaseSDK<T>,
   options: UnlockOptions<T, TSlug>,
   init?: RequestInit,
 ): Promise<{ message: string }> {

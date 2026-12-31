@@ -1,6 +1,6 @@
 'use client'
 
-import type { OptionObject } from 'payload'
+import type { OptionObject } from 'nextbase'
 import type React from 'react'
 import type { ClearIndicatorProps, DropdownIndicatorProps, OptionProps } from 'react-select'
 

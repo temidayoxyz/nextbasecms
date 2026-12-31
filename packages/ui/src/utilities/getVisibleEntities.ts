@@ -1,4 +1,4 @@
-import type { PayloadRequest, VisibleEntities } from 'payload'
+import type { NextbaseRequest, VisibleEntities } from 'nextbase'
 
 type Hidden = ((args: { user: unknown }) => boolean) | boolean
 
@@ -13,12 +13,12 @@ function isHidden(hidden: Hidden | undefined, user: unknown): boolean {
   return !!hidden
 }
 
-export function getVisibleEntities({ req }: { req: PayloadRequest }): VisibleEntities {
+export function getVisibleEntities({ req }: { req: NextbaseRequest }): VisibleEntities {
   return {
-    collections: req.payload.config.collections
+    collections: req.nextbase.config.collections
       .map(({ slug, admin: { hidden } }) => (!isHidden(hidden, req.user) ? slug : null))
       .filter(Boolean),
-    globals: req.payload.config.globals
+    globals: req.nextbase.config.globals
       .map(({ slug, admin: { hidden } }) => (!isHidden(hidden, req.user) ? slug : null))
       .filter(Boolean),
   }

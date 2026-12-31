@@ -6,7 +6,7 @@ order: 100
 title: SEO Plugin
 ---
 
-![https://www.npmjs.com/package/@payloadcms/plugin-seo](https://img.shields.io/npm/v/@payloadcms/plugin-seo)
+![https://www.npmjs.com/package/@nextbasecms/plugin-seo](https://img.shields.io/npm/v/@nextbasecms/plugin-seo)
 
 This plugin allows you to easily manage SEO metadata for your application from within your [Admin Panel](../admin/overview). When enabled on your [Collections](../configuration/collections) and [Globals](../configuration/globals), it adds a new `meta` field group containing `title`, `description`, and `image` by default. Your front-end application can then use this data to render meta tags however your application requires. For example, you would inject a `title` tag into the `<head>` of your page using `meta.title` as its content.
 
@@ -16,11 +16,11 @@ To help you visualize what your page might look like in a search engine, a previ
 
 <Banner type="info">
   This plugin is completely open-source and the [source code can be found
-  here](https://github.com/payloadcms/payload/tree/main/packages/plugin-seo). If
+  here](/packages/plugin-seo). If
   you need help, check out our [Community
-  Help](https://payloadcms.com/community-help). If you think you've found a bug,
+  Help](https://cms.example.invalid/community-help). If you think you've found a bug,
   please [open a new
-  issue](https://github.com/payloadcms/payload/issues/new?assignees=&labels=plugin%3A%20seo&template=bug_report.md&title=plugin-seo%3A)
+  issue](https://example.invalid/nextbase/issues/new?assignees=&labels=plugin%3A%20seo&template=bug_report.md&title=plugin-seo%3A)
   with as much detail as possible.
 </Banner>
 
@@ -38,7 +38,7 @@ To help you visualize what your page might look like in a search engine, a previ
 Install the plugin using any JavaScript package manager like [pnpm](https://pnpm.io), [npm](https://npmjs.com), or [Yarn](https://yarnpkg.com):
 
 ```bash
-  pnpm add @payloadcms/plugin-seo
+  pnpm add @nextbasecms/plugin-seo
 ```
 
 ## Basic Usage
@@ -46,8 +46,8 @@ Install the plugin using any JavaScript package manager like [pnpm](https://pnpm
 In the `plugins` array of your [Nextbase CMS Config](../configuration/overview), call the plugin with [options](#options):
 
 ```ts
-import { buildConfig } from 'payload';
-import { seoPlugin } from '@payloadcms/plugin-seo';
+import { buildConfig } from 'nextbase';
+import { seoPlugin } from '@nextbasecms/plugin-seo';
 
 const config = buildConfig({
   collections: [
@@ -93,7 +93,7 @@ An array of global slugs to enable SEO. Enabled globals receive a `meta` field w
 A function that takes in the default fields via an object and expects an array of fields in return. You can use this to modify existing fields or add new ones.
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 {
   // ...
   seoPlugin({
@@ -129,7 +129,7 @@ Note that the order of plugins or fields in your config may affect whether or no
 A function that allows you to return any meta title, including from the document's content.
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 {
   // ...
   seoPlugin({
@@ -156,7 +156,7 @@ All "generate" functions receive the following arguments:
 | **`locale`**               | The locale of the document.                                           |
 | **`preferencesKey`**       | The preferences key of the document.                                  |
 | **`publishedDoc`**         | The published document.                                               |
-| **`req`**                  | The Nextbase CMS request object containing `user`, `payload`, `i18n`, etc. |
+| **`req`**                  | The Nextbase CMS request object containing `user`, `nextbase`, `i18n`, etc. |
 | **`title`**                | The title of the document.                                            |
 | **`versionsCount`**        | The number of versions of the document.                               |
 
@@ -165,7 +165,7 @@ All "generate" functions receive the following arguments:
 A function that allows you to return any meta description, including from the document's content.
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 {
   // ...
   seoPlugin({
@@ -181,7 +181,7 @@ For a full list of arguments, see the [`generateTitle`](#generatetitle) function
 A function that allows you to return any meta image, including from the document's content.
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 {
   // ...
   seoPlugin({
@@ -197,7 +197,7 @@ For a full list of arguments, see the [`generateTitle`](#generatetitle) function
 Rename the meta group interface name that is generated for TypeScript and GraphQL.
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 {
   // ...
   seoPlugin({
@@ -224,7 +224,7 @@ import {
   MetaTitleField,
   OverviewField,
   PreviewField,
-} from '@payloadcms/plugin-seo/fields'
+} from '@nextbasecms/plugin-seo/fields'
 
 // Used as fields
 MetaImageField({
@@ -274,15 +274,15 @@ import type {
   PluginConfig,
   GenerateTitle,
   GenerateDescription,
-} from '@payloadcms/plugin-seo/types'
+} from '@nextbasecms/plugin-seo/types'
 ```
 
 You can then pass the collections from your generated Nextbase CMS types into the generation types, for example:
 
 ```ts
-import type { Page } from './payload-types.ts'
+import type { Page } from './nextbase-types.ts'
 
-import type { GenerateTitle } from '@payloadcms/plugin-seo/types'
+import type { GenerateTitle } from '@nextbasecms/plugin-seo/types'
 
 const generateTitle: GenerateTitle<Page> = async ({ doc, locale }) => {
   return `Website.com — ${doc?.title}`
@@ -291,7 +291,7 @@ const generateTitle: GenerateTitle<Page> = async ({ doc, locale }) => {
 
 ## Examples
 
-The [Templates Directory](https://github.com/payloadcms/payload/tree/main/templates) contains an official [Website Template](https://github.com/payloadcms/payload/tree/main/templates/website) and [E-commerce Template](https://github.com/payloadcms/payload/tree/main/templates/ecommerce) which demonstrates exactly how to configure this plugin in Nextbase CMS and implement it on your front-end.
+The [Templates Directory](/templates) contains an official [Website Template](/templates/website) and [E-commerce Template](/templates/ecommerce) which demonstrates exactly how to configure this plugin in Nextbase CMS and implement it on your front-end.
 
 ## Screenshots
 

@@ -4,13 +4,13 @@ import type {
   ListQuery,
   QueryPreset,
   SanitizedCollectionPermission,
-} from 'payload'
+} from 'nextbase'
 
 import {
   isNumber,
   transformColumnsToPreferences,
   transformColumnsToSearchParams,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 import type { RenderListViewArgs } from './index.js'
 
@@ -29,7 +29,7 @@ export async function getListViewQuery({
     req,
     visibleEntities,
   } = initPageResult
-  const { payload, query: queryFromReq, user } = req
+  const { nextbase, query: queryFromReq, user } = req
 
   if (
     !collectionConfig ||
@@ -62,13 +62,13 @@ export async function getListViewQuery({
 
   let queryPreset: QueryPreset | undefined
   let queryPresetPermissions: SanitizedCollectionPermission | undefined =
-    permissions?.collections?.['payload-query-presets']
+    permissions?.collections?.['nextbase-query-presets']
 
   if (collectionPreferences?.preset) {
     try {
-      queryPreset = (await payload.findByID({
+      queryPreset = (await nextbase.findByID({
         id: collectionPreferences?.preset,
-        collection: 'payload-query-presets',
+        collection: 'nextbase-query-presets',
         depth: 0,
         overrideAccess: false,
         user,
@@ -78,14 +78,14 @@ export async function getListViewQuery({
         queryPresetPermissions = (
           await getDocumentPermissions({
             id: queryPreset.id,
-            collectionConfig: req.payload.collections['payload-query-presets'].config,
+            collectionConfig: req.nextbase.collections['nextbase-query-presets'].config,
             data: queryPreset,
             req,
           })
         )?.docPermissions
       }
     } catch (err) {
-      req.payload.logger.error(`Error fetching query preset or preset permissions: ${err}`)
+      req.nextbase.logger.error(`Error fetching query preset or preset permissions: ${err}`)
     }
   }
 

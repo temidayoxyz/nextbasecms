@@ -19,9 +19,9 @@ export async function Footer() {
         <Link href="/">
           <picture>
             <img
-              alt="Payload Logo"
+              alt="Nextbase Logo"
               className={classes.logo}
-              src="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-logo-light.svg"
+              src="https://raw.githubusercontent.com/nextbasecms/nextbase/main/packages/ui/src/assets/nextbase-logo-light.svg"
             />
           </picture>
         </Link>
@@ -30,10 +30,10 @@ export async function Footer() {
             return <CMSLink key={i} {...link} />
           })}
           <Link href="/admin">Admin</Link>
-          <Link href="https://github.com/payloadcms/payload/tree/main/test/live-preview">
+          <Link href="/test/live-preview">
             Source Code
           </Link>
-          <Link href="https://github.com/payloadcms/payload">Payload</Link>
+          <Link href="https://example.invalid/nextbase">Nextbase</Link>
         </nav>
       </Gutter>
     </footer>

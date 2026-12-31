@@ -1,4 +1,4 @@
-import type { Header } from '../payload-types.js'
+import type { Header } from '../nextbase-types.js'
 
 export const header: Partial<Header> = {
   navItems: [

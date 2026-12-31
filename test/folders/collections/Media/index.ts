@@ -1,6 +1,6 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { createFolderField } from 'payload'
+import { createFolderField } from 'nextbase'
 
 import { folderSlug } from '../../shared.js'
 
@@ -32,7 +32,7 @@ export const Media: CollectionConfig = {
         conflictingView: {
           Component: '/components/ConflictingView/index.js#ConflictingView',
           exact: true,
-          path: '/payload-folders',
+          path: '/nextbase-folders',
         },
       },
     },

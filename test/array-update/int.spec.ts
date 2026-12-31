@@ -6,11 +6,11 @@ import { arraySlug, complexSlug } from './shared.js'
 
 test.suite('array-update', { config: './config.ts' }, () => {
   test('should persist existing array-based data while updating and passing row ID', async ({
-    payload,
+    nextbase,
   }) => {
     const originalText = 'some optional text'
 
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: arraySlug,
       data: {
         arrayOfFields: [
@@ -36,7 +36,7 @@ test.suite('array-update', { config: './config.ts' }, () => {
       required: updatedText,
     }
 
-    const updatedDoc = await payload.update({
+    const updatedDoc = await nextbase.update({
       id: doc.id,
       collection: arraySlug,
       data: {
@@ -52,7 +52,7 @@ test.suite('array-update', { config: './config.ts' }, () => {
   })
 
   test('should disregard existing array-based data while updating and NOT passing row ID', async ({
-    payload,
+    nextbase,
   }) => {
     const updatedText = 'here is some new text'
 
@@ -61,7 +61,7 @@ test.suite('array-update', { config: './config.ts' }, () => {
       required: 'test',
     }
 
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: arraySlug,
       data: {
         arrayOfFields: [
@@ -75,7 +75,7 @@ test.suite('array-update', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const updatedDoc = await payload.update({
+    const updatedDoc = await nextbase.update({
       id: doc.id,
       collection: arraySlug,
       data: {
@@ -101,14 +101,14 @@ test.suite('array-update', { config: './config.ts' }, () => {
   })
 
   test('should assign fresh row IDs to each doc on bulk update when row IDs are reused', async ({
-    payload,
+    nextbase,
   }) => {
-    const docA = await payload.create({
+    const docA = await nextbase.create({
       collection: arraySlug,
       data: { arrayOfFields: [] },
       overrideAccess: true,
     })
-    const docB = await payload.create({
+    const docB = await nextbase.create({
       collection: arraySlug,
       data: { arrayOfFields: [] },
       overrideAccess: true,
@@ -117,7 +117,7 @@ test.suite('array-update', { config: './config.ts' }, () => {
     const reusedRowID = '6116a7f0f0f0f0f0f0f0f0f0'
     const reusedInnerRowID = '6116a7f0f0f0f0f0f0f0f0f1'
 
-    const { docs, errors } = await payload.update({
+    const { docs, errors } = await nextbase.update({
       collection: arraySlug,
       data: {
         arrayOfFields: [
@@ -135,12 +135,12 @@ test.suite('array-update', { config: './config.ts' }, () => {
     expect(errors).toHaveLength(0)
     expect(docs).toHaveLength(2)
 
-    const updatedA = await payload.findByID({
+    const updatedA = await nextbase.findByID({
       id: docA.id,
       collection: arraySlug,
       overrideAccess: true,
     })
-    const updatedB = await payload.findByID({
+    const updatedB = await nextbase.findByID({
       id: docB.id,
       collection: arraySlug,
       overrideAccess: true,
@@ -158,14 +158,14 @@ test.suite('array-update', { config: './config.ts' }, () => {
   })
 
   test('should preserve existing row IDs of the matching doc during bulk update', async ({
-    payload,
+    nextbase,
   }) => {
-    const docWithExistingRow = await payload.create({
+    const docWithExistingRow = await nextbase.create({
       collection: arraySlug,
       data: { arrayOfFields: [{ required: 'existing row' }] },
       overrideAccess: true,
     })
-    const otherDoc = await payload.create({
+    const otherDoc = await nextbase.create({
       collection: arraySlug,
       data: { arrayOfFields: [] },
       overrideAccess: true,
@@ -173,7 +173,7 @@ test.suite('array-update', { config: './config.ts' }, () => {
 
     const existingRowID = docWithExistingRow.arrayOfFields![0].id
 
-    const { errors } = await payload.update({
+    const { errors } = await nextbase.update({
       collection: arraySlug,
       data: {
         arrayOfFields: [
@@ -187,12 +187,12 @@ test.suite('array-update', { config: './config.ts' }, () => {
 
     expect(errors).toHaveLength(0)
 
-    const updatedWithExistingRow = await payload.findByID({
+    const updatedWithExistingRow = await nextbase.findByID({
       id: docWithExistingRow.id,
       collection: arraySlug,
       overrideAccess: true,
     })
-    const updatedOther = await payload.findByID({
+    const updatedOther = await nextbase.findByID({
       id: otherDoc.id,
       collection: arraySlug,
       overrideAccess: true,
@@ -206,12 +206,12 @@ test.suite('array-update', { config: './config.ts' }, () => {
   })
 
   test('should assign fresh row IDs for localized arrays, groups and blocks on bulk update', async ({
-    payload,
+    nextbase,
   }) => {
-    const docA = await payload.create({ collection: complexSlug, data: {}, overrideAccess: true })
-    const docB = await payload.create({ collection: complexSlug, data: {}, overrideAccess: true })
+    const docA = await nextbase.create({ collection: complexSlug, data: {}, overrideAccess: true })
+    const docB = await nextbase.create({ collection: complexSlug, data: {}, overrideAccess: true })
 
-    const { docs, errors } = await payload.update({
+    const { docs, errors } = await nextbase.update({
       collection: complexSlug,
       data: {
         blocks: [
@@ -237,12 +237,12 @@ test.suite('array-update', { config: './config.ts' }, () => {
     expect(errors).toHaveLength(0)
     expect(docs).toHaveLength(2)
 
-    const updatedA = await payload.findByID({
+    const updatedA = await nextbase.findByID({
       id: docA.id,
       collection: complexSlug,
       overrideAccess: true,
     })
-    const updatedB = await payload.findByID({
+    const updatedB = await nextbase.findByID({
       id: docB.id,
       collection: complexSlug,
       overrideAccess: true,

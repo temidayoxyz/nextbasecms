@@ -1,17 +1,17 @@
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
-import { mapAsync, type RequiredDataFromCollectionSlug } from 'payload'
-import { wait } from 'payload/shared'
+import { mapAsync, type RequiredDataFromCollectionSlug } from 'nextbase'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config, Post } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config, Post } from './nextbase-types.js'
 
 import { addListFilter } from '../__helpers/e2e/filters/index.js'
 import { changeLocale, closeAllToasts } from '../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
@@ -26,7 +26,7 @@ const { beforeAll, beforeEach, describe } = test
 
 let postsUrl: AdminUrlUtil
 let pagesUrl: AdminUrlUtil
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 let usersUrl: AdminUrlUtil
 
@@ -38,7 +38,7 @@ let devUserID: number | string
 describe('Trash', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
     postsUrl = new AdminUrlUtil(serverURL, postsSlug)
     pagesUrl = new AdminUrlUtil(serverURL, pagesSlug)
     usersUrl = new AdminUrlUtil(serverURL, usersSlug)
@@ -49,7 +49,7 @@ describe('Trash', () => {
       serverURL,
     })
     pagesDocOneID = (
-      await payload.find({
+      await nextbase.find({
         collection: 'pages',
         depth: 0,
         limit: 1,
@@ -58,7 +58,7 @@ describe('Trash', () => {
       })
     ).docs[0]!.id
     postsDocOneID = (
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           _status: 'published',
@@ -68,7 +68,7 @@ describe('Trash', () => {
       })
     ).id
     postsDocTwoID = (
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           _status: 'published',
@@ -142,7 +142,7 @@ describe('Trash', () => {
 
         await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
 
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           'Permanently deleted 1 Post successfully.',
         )
 
@@ -155,7 +155,7 @@ describe('Trash', () => {
         // Skip the checkbox to delete permanently and default to trashing
 
         await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           '1 Post moved to trash.',
         )
       })
@@ -204,7 +204,7 @@ describe('Trash', () => {
 
         await page.locator('.delete-document [data-dialog-action="confirm"]').click()
 
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           'Post "Post 1" successfully deleted.',
         )
 
@@ -220,7 +220,7 @@ describe('Trash', () => {
 
         await page.locator('.delete-document [data-dialog-action="confirm"]').click()
 
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           'Post "Post 2" moved to trash.',
         )
       })
@@ -252,7 +252,7 @@ describe('Trash', () => {
         // Skip the checkbox to delete permanently and default to trashing
 
         await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           '1 Post moved to trash.',
         )
         // Navigate to the trash view
@@ -297,7 +297,7 @@ describe('Trash', () => {
         await expect(page.locator('.list-selection__button[aria-label="Restore"]')).toBeVisible()
         await expect(page.locator('.list-selection__button[aria-label="Delete"]')).toBeVisible()
 
-        await payload.delete({
+        await nextbase.delete({
           id: trashedDoc.id,
           collection: postsSlug,
           trash: true,
@@ -327,7 +327,7 @@ describe('Trash', () => {
 
         await page.locator('#confirm-empty-trash [data-dialog-action="confirm"]').click()
 
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           'Permanently deleted 3 Posts successfully.',
         )
       })
@@ -357,7 +357,7 @@ describe('Trash', () => {
 
         await page.locator('#confirm-restore-many-docs [data-dialog-action="confirm"]').click()
 
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           'Restored 2 Posts successfully.',
         )
         // Verify that the posts are no longer in the trash view
@@ -373,7 +373,7 @@ describe('Trash', () => {
         // Check that restored docs have `_status = "draft"`
         await expect
           .poll(async () => {
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: postsSlug,
               where: {
                 title: { equals: 'Ready for restore' },
@@ -386,7 +386,7 @@ describe('Trash', () => {
 
         await expect
           .poll(async () => {
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: postsSlug,
               where: {
                 title: { equals: 'Ready for restore' },
@@ -397,7 +397,7 @@ describe('Trash', () => {
           })
           .toBe(true)
 
-        await payload.delete({
+        await nextbase.delete({
           collection: postsSlug,
           where: {
             title: {
@@ -435,7 +435,7 @@ describe('Trash', () => {
 
         await page.locator('#confirm-restore-many-docs [data-dialog-action="confirm"]').click()
 
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           'Restored 2 Posts successfully.',
         )
         // Verify that the posts are no longer in the trash view
@@ -451,7 +451,7 @@ describe('Trash', () => {
         // Check that restored docs have `_status = "draft"`
         await expect
           .poll(async () => {
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: postsSlug,
               where: {
                 title: { equals: 'Ready for restore' },
@@ -464,7 +464,7 @@ describe('Trash', () => {
 
         await expect
           .poll(async () => {
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: postsSlug,
               where: {
                 title: { equals: 'Ready for restore' },
@@ -475,7 +475,7 @@ describe('Trash', () => {
           })
           .toBe(true)
 
-        await payload.delete({
+        await nextbase.delete({
           collection: postsSlug,
           where: {
             title: {
@@ -513,7 +513,7 @@ describe('Trash', () => {
 
         await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
 
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           'Permanently deleted 2 Posts successfully.',
         )
 
@@ -525,7 +525,7 @@ describe('Trash', () => {
         // Verify that the posts have been permanently deleted
         await expect
           .poll(async () => {
-            const deletedPosts = await payload.find({
+            const deletedPosts = await nextbase.find({
               collection: postsSlug,
               trash: true,
               where: {
@@ -582,7 +582,7 @@ describe('Trash', () => {
 
         // Cleanup: permanently delete the created docs
         await mapAsync(createdDocs, async (doc) => {
-          await payload.delete({
+          await nextbase.delete({
             id: doc.id,
             collection: postsSlug,
             trash: true, // Force permanent delete
@@ -772,14 +772,14 @@ describe('Trash', () => {
           .locator(`#perma-delete-${trashedPostDocOne.id} [data-dialog-action="confirm"]`)
           .click()
 
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           'Post "Trashed Post" successfully deleted.',
         )
 
         // Verify that the post has been permanently deleted
         await expect
           .poll(async () => {
-            const deletedPost = await payload.find({
+            const deletedPost = await nextbase.find({
               collection: postsSlug,
               trash: true,
               where: {
@@ -820,14 +820,14 @@ describe('Trash', () => {
           .locator(`#restore-${trashedPostDocOne.id} [data-dialog-action="confirm"]`)
           .click()
 
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           'Post "Trashed Post" successfully restored.',
         )
 
         // Check that restored doc has `_status = "draft"`
         await expect
           .poll(async () => {
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: postsSlug,
               where: {
                 id: { equals: trashedPostDocOne.id },
@@ -840,7 +840,7 @@ describe('Trash', () => {
 
         await expect
           .poll(async () => {
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: postsSlug,
               where: {
                 id: { equals: trashedPostDocOne.id },
@@ -875,7 +875,7 @@ describe('Trash', () => {
         // Skip the checkbox to delete permanently and default to trashing
 
         await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           '1 Post moved to trash.',
         )
         await closeAllToasts(page)
@@ -905,7 +905,7 @@ describe('Trash', () => {
           'Versions',
         )
 
-        await payload.delete({
+        await nextbase.delete({
           id: incomingTrashedDoc.id,
           collection: postsSlug,
           trash: true,
@@ -928,7 +928,7 @@ describe('Trash', () => {
         // Skip the checkbox to delete permanently and default to trashing
 
         await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           '1 Post moved to trash.',
         )
         await closeAllToasts(page)
@@ -963,7 +963,7 @@ describe('Trash', () => {
           'Post 1',
         )
 
-        await payload.delete({
+        await nextbase.delete({
           id: incomingTrashedDoc.id,
           collection: postsSlug,
           trash: true,
@@ -986,7 +986,7 @@ describe('Trash', () => {
         // Skip the checkbox to delete permanently and default to trashing
 
         await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           '1 Post moved to trash.',
         )
         await closeAllToasts(page)
@@ -1023,7 +1023,7 @@ describe('Trash', () => {
           })
           .toMatch(/\w+ \d{1,2}(st|nd|rd|th) \d{4}, \d{1,2}:\d{2} [AP]M/)
 
-        await payload.delete({
+        await nextbase.delete({
           id: incomingTrashedDoc.id,
           collection: postsSlug,
           trash: true,
@@ -1044,7 +1044,7 @@ describe('Trash', () => {
         // Skip the checkbox to delete permanently and default to trashing
 
         await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           '1 Post moved to trash.',
         )
         await closeAllToasts(page)
@@ -1073,7 +1073,7 @@ describe('Trash', () => {
           'API',
         )
 
-        await payload.delete({
+        await nextbase.delete({
           id: incomingTrashedDoc.id,
           collection: postsSlug,
           trash: true,
@@ -1096,7 +1096,7 @@ describe('Trash', () => {
         // Skip the checkbox to delete permanently and default to trashing
 
         await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
-        await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+        await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
           '1 Post moved to trash.',
         )
         await closeAllToasts(page)
@@ -1130,7 +1130,7 @@ describe('Trash', () => {
           'Post 1',
         )
 
-        await payload.delete({
+        await nextbase.delete({
           id: incomingTrashedDoc.id,
           collection: postsSlug,
           trash: true,
@@ -1142,7 +1142,7 @@ describe('Trash', () => {
   describe('Auth enabled collection', () => {
     beforeEach(async () => {
       // Ensure Dev user exists and store its ID
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: usersSlug,
         depth: 0,
         limit: 1,
@@ -1158,7 +1158,7 @@ describe('Trash', () => {
     })
 
     async function ensureDevUserTrashed() {
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: usersSlug,
         limit: 1,
         trash: true,
@@ -1170,7 +1170,7 @@ describe('Trash', () => {
 
       if (docs.length === 0) {
         // Trash the user if it's not already trashed
-        await payload.update({
+        await nextbase.update({
           id: devUserID,
           collection: usersSlug,
           data: { deletedAt: new Date().toISOString() },
@@ -1197,7 +1197,7 @@ describe('Trash', () => {
 
       // Skip the checkbox to delete permanently and default to trashing
       await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
-      await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+      await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
         '1 User moved to trash.',
       )
       // Navigate to the trash view
@@ -1271,7 +1271,7 @@ describe('Trash', () => {
 
       await page.locator(`#restore-${devUserID} [data-dialog-action="confirm"]`).click()
 
-      await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+      await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
         'User "Dev" successfully restored.',
       )
     })
@@ -1283,7 +1283,7 @@ describe('Trash', () => {
     const localizedFieldValueEN = 'Localized Draft Content EN'
     const localizedFieldValueES = 'Localized Draft Content ES'
 
-    const draftPost = await payload.create({
+    const draftPost = await nextbase.create({
       collection: postsSlug,
       data: {
         _status: 'draft',
@@ -1292,7 +1292,7 @@ describe('Trash', () => {
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: draftPost.id,
       collection: postsSlug,
       data: {
@@ -1304,7 +1304,7 @@ describe('Trash', () => {
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: draftPost.id,
       collection: postsSlug,
       data: {
@@ -1326,7 +1326,7 @@ describe('Trash', () => {
 
     await page.locator('.delete-document [data-dialog-action="confirm"]').click()
 
-    await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
       'Post "Draft with Localized Field" moved to trash.',
     )
     await closeAllToasts(page)
@@ -1349,7 +1349,7 @@ describe('Trash', () => {
     const localizedFieldValueES = 'Localized Draft Content ES'
 
     // Create a draft post without localized data initially
-    const draftPost = await payload.create({
+    const draftPost = await nextbase.create({
       collection: postsSlug,
       data: {
         _status: 'draft',
@@ -1360,7 +1360,7 @@ describe('Trash', () => {
 
     // Update en locale as draft - isSavingDraft = true skips updateOne on the main table,
     // storing localized data only in the versions table
-    await payload.update({
+    await nextbase.update({
       id: draftPost.id,
       collection: postsSlug,
       data: {
@@ -1373,7 +1373,7 @@ describe('Trash', () => {
     })
 
     // Update es locale as draft
-    await payload.update({
+    await nextbase.update({
       id: draftPost.id,
       collection: postsSlug,
       data: {
@@ -1400,7 +1400,7 @@ describe('Trash', () => {
     await page.locator('.list-selection__button[aria-label="Delete"]').click()
 
     await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
-    await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
       '1 Post moved to trash.',
     )
     await closeAllToasts(page)
@@ -1433,7 +1433,7 @@ describe('Trash', () => {
 })
 
 async function createPostDoc(data: RequiredDataFromCollectionSlug<'posts'>): Promise<Post> {
-  return payload.create({
+  return nextbase.create({
     collection: postsSlug,
     data,
     overrideAccess: true,
@@ -1441,7 +1441,7 @@ async function createPostDoc(data: RequiredDataFromCollectionSlug<'posts'>): Pro
 }
 
 async function createTrashedPostDoc(data: RequiredDataFromCollectionSlug<'posts'>): Promise<Post> {
-  return payload.create({
+  return nextbase.create({
     collection: postsSlug,
     data: {
       ...data,

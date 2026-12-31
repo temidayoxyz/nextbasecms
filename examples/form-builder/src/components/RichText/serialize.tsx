@@ -1,14 +1,14 @@
-import type { LinkFields, SerializedLinkNode } from '@payloadcms/richtext-lexical'
+import type { LinkFields, SerializedLinkNode } from '@nextbasecms/richtext-lexical'
 import type {
   SerializedElementNode,
   SerializedLexicalNode,
   SerializedTextNode,
-} from '@payloadcms/richtext-lexical/lexical'
+} from '@nextbasecms/richtext-lexical/lexical'
 import type {
   SerializedListItemNode,
   SerializedListNode,
-} from '@payloadcms/richtext-lexical/lexical/list'
-import type { SerializedHeadingNode } from '@payloadcms/richtext-lexical/lexical/rich-text'
+} from '@nextbasecms/richtext-lexical/lexical/list'
+import type { SerializedHeadingNode } from '@nextbasecms/richtext-lexical/lexical/rich-text'
 import type { JSX } from 'react'
 
 import React, { Fragment } from 'react'

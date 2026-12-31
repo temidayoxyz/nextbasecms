@@ -1,8 +1,8 @@
 'use client'
-import type { I18nClient } from '@payloadcms/translations'
-import type { Option, SelectField, SelectFieldDiffClientProps } from 'payload'
+import type { I18nClient } from '@nextbasecms/translations'
+import type { Option, SelectField, SelectFieldDiffClientProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React from 'react'
 
 import { FieldDiffContainer } from '../../../../../elements/FieldDiffContainer/index.js'

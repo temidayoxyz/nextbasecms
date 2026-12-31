@@ -1,16 +1,16 @@
 import type { Page } from '@playwright/test'
-import type { CollectionSlug } from 'payload'
+import type { CollectionSlug } from 'nextbase'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import { saveDocAndAssert } from '../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
@@ -21,7 +21,7 @@ const dirname = path.dirname(filename)
 
 const { beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 
 describe('Hooks', () => {
   let url: AdminUrlUtil
@@ -33,7 +33,7 @@ describe('Hooks', () => {
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     url = new AdminUrlUtil(serverURL, 'before-validate')
     beforeChangeURL = new AdminUrlUtil(serverURL, 'before-change-hooks')
@@ -77,7 +77,7 @@ describe('Hooks', () => {
 
   describe('beforeDelete errors', () => {
     test('ensure document with erroring beforeDelete hook cannot be deleted from list view while public 401 error is shown in toast', async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'before-delete-hooks',
         data: {
           title: 'some title',
@@ -96,7 +96,7 @@ describe('Hooks', () => {
 
       await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
 
-      await expect(page.locator('.payload-toast-container')).toContainText(
+      await expect(page.locator('.nextbase-toast-container')).toContainText(
         `Test error: cannot delete document with ID ${doc.id}`,
       )
 
@@ -104,7 +104,7 @@ describe('Hooks', () => {
       await expect
         .poll(
           async () => {
-            const docs = await payload.find({
+            const docs = await nextbase.find({
               collection: 'before-delete-hooks',
               where: {
                 id: { equals: doc.id },
@@ -119,7 +119,7 @@ describe('Hooks', () => {
     })
 
     test('ensure document with erroring beforeDelete hook cannot be deleted from edit view while public 401 error is shown in toast', async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'before-delete-hooks',
         data: {
           title: 'some title',
@@ -134,7 +134,7 @@ describe('Hooks', () => {
 
       await page.locator(`#delete-${doc.id} [data-dialog-action="confirm"]`).click()
 
-      await expect(page.locator('.payload-toast-container')).toContainText(
+      await expect(page.locator('.nextbase-toast-container')).toContainText(
         `Test error: cannot delete document with ID ${doc.id}`,
       )
 
@@ -142,7 +142,7 @@ describe('Hooks', () => {
       await expect
         .poll(
           async () => {
-            const docs = await payload.find({
+            const docs = await nextbase.find({
               collection: 'before-delete-hooks',
               where: {
                 id: { equals: doc.id },
@@ -157,7 +157,7 @@ describe('Hooks', () => {
     })
 
     test('ensure private 500 error is not shown when deleting document with erroring beforeDelete hook from list view', async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'before-delete-2-hooks',
         data: {
           title: 'some title',
@@ -176,14 +176,14 @@ describe('Hooks', () => {
 
       await page.locator('#confirm-delete-many-docs [data-dialog-action="confirm"]').click()
 
-      await expect(page.locator('.payload-toast-container')).toContainText('Something went wrong.')
-      await expect(page.locator('.payload-toast-container')).not.toContainText(
+      await expect(page.locator('.nextbase-toast-container')).toContainText('Something went wrong.')
+      await expect(page.locator('.nextbase-toast-container')).not.toContainText(
         `Test error: cannot delete document with ID ${doc.id}`,
       )
     })
 
     test('ensure private 500 error is not shown when deleting document with erroring beforeDelete hook from edit view', async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'before-delete-2-hooks',
         data: {
           title: 'some title',
@@ -198,8 +198,8 @@ describe('Hooks', () => {
 
       await page.locator(`#delete-${doc.id} [data-dialog-action="confirm"]`).click()
 
-      await expect(page.locator('.payload-toast-container')).toContainText('Something went wrong.')
-      await expect(page.locator('.payload-toast-container')).not.toContainText(
+      await expect(page.locator('.nextbase-toast-container')).toContainText('Something went wrong.')
+      await expect(page.locator('.nextbase-toast-container')).not.toContainText(
         `Test error: cannot delete document with ID ${doc.id}`,
       )
     })
@@ -211,7 +211,7 @@ async function clearAllDocs(): Promise<void> {
 }
 
 async function clearCollectionDocs(collectionSlug: CollectionSlug<Config>): Promise<void> {
-  await payload.delete({
+  await nextbase.delete({
     collection: collectionSlug,
     where: {
       id: { exists: true },

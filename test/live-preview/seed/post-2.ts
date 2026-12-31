@@ -1,8 +1,8 @@
-import type { DefaultNodeTypes } from '@payloadcms/richtext-lexical'
+import type { DefaultNodeTypes } from '@nextbasecms/richtext-lexical'
 
-import { buildEditorState } from '@payloadcms/richtext-lexical'
+import { buildEditorState } from '@nextbasecms/richtext-lexical'
 
-import type { Post } from '../payload-types.js'
+import type { Post } from '../nextbase-types.js'
 
 export const post2: Omit<Post, 'createdAt' | 'id' | 'updatedAt'> = {
   title: 'Post 2',

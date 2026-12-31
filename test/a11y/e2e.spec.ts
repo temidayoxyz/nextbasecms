@@ -3,13 +3,13 @@ import type { Locator } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 
 import { waitForFormReady } from '../__helpers/e2e/helpers.js'
 import { throttleUploads } from '../__helpers/e2e/uploadProgress.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { patchPageMethods } from '../__setup/e2e/patchPageMethods.js'
 import { devUser } from '../credentials.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
@@ -49,7 +49,7 @@ test.describe('Standalone modals', () => {
   })
 
   test.beforeAll(async () => {
-    ;({ serverURL } = await initPayloadE2ENoConfig({
+    ;({ serverURL } = await initNextbaseE2ENoConfig({
       dirname: fileURLToPath(new URL('.', import.meta.url)),
     }))
   })
@@ -293,7 +293,7 @@ test.describe('Standalone modals', () => {
 
 test.describe('Admin accessibility', () => {
   test.beforeAll(async () => {
-    ;({ serverURL } = await initPayloadE2ENoConfig({
+    ;({ serverURL } = await initNextbaseE2ENoConfig({
       dirname: fileURLToPath(new URL('.', import.meta.url)),
     }))
     postsURL = new AdminUrlUtil(serverURL, 'posts')
@@ -377,7 +377,7 @@ test.describe('Admin accessibility', () => {
       await page.keyboard.press('Tab')
       await expect(skip).toBeFocused()
       await page.keyboard.press('Enter')
-      await expect(page.locator('#payload-main-content')).toBeFocused()
+      await expect(page.locator('#nextbase-main-content')).toBeFocused()
       await scanA11y({ name: 'dashboard', page })
       await scanA11y({ name: 'dashboard collection cards', page, include: ['.collections'] })
 
@@ -1303,7 +1303,7 @@ test.describe('Admin accessibility', () => {
         await expect(input).toHaveAttribute('aria-invalid', 'true')
         await expect(input).toHaveAccessibleDescription((await error.innerText()).trim())
         await expect(workflowPage.locator('.file-manager__selected-preview')).toBeVisible()
-        await expect(workflowPage.locator('.payload-toast-item[data-front="true"]')).toHaveCSS(
+        await expect(workflowPage.locator('.nextbase-toast-item[data-front="true"]')).toHaveCSS(
           'opacity',
           '1',
         )
@@ -1795,7 +1795,7 @@ test.describe('Admin accessibility', () => {
         await page.setViewportSize({ height: 720, width: 320 })
         await page.goto(formatAdminURL({ adminRoute: '/admin', path, serverURL }))
         await expect(page.locator(ready)).toBeVisible()
-        await expect(page.locator('#payload-main-content')).toBeVisible()
+        await expect(page.locator('#nextbase-main-content')).toBeVisible()
         await expectNoPageOverflow({ page })
         const menu = page.getByRole('button', { name: 'Open Menu', exact: true })
 
@@ -1848,7 +1848,7 @@ test.describe('Admin accessibility', () => {
         // Let the final preference write commit before teardown deletes its owner.
         const savedNavigation = page.waitForResponse(
           (response) =>
-            response.url() === `${serverURL}/api/payload-preferences/nav` &&
+            response.url() === `${serverURL}/api/nextbase-preferences/nav` &&
             response.request().method() === 'POST' &&
             response.request().postDataJSON()?.value?.open === false,
         )
@@ -1874,7 +1874,7 @@ test.describe('Admin accessibility', () => {
       test(`should expose readable standard fields and painted keyboard focus in ${theme} theme`, async ({
         page,
       }) => {
-        await page.context().addCookies([{ name: 'payload-theme', url: serverURL, value: theme }])
+        await page.context().addCookies([{ name: 'nextbase-theme', url: serverURL, value: theme }])
         await gotoCreatePost({ page, postsURL })
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
         await scanA11y({

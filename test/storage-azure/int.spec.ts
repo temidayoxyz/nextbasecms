@@ -1,6 +1,6 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test"] }] -- Tests use the shared fixture wrapper. */
 import type { ContainerClient } from '@azure/storage-blob'
-import type { CollectionSlug, Payload } from 'payload'
+import type { CollectionSlug, Nextbase } from 'nextbase'
 
 import { BlobServiceClient } from '@azure/storage-blob'
 import { readFile } from 'node:fs/promises'
@@ -22,7 +22,7 @@ import {
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-test.suite('@payloadcms/storage-azure', { config: './config.ts', resetBetweenTests: false }, () => {
+test.suite('@nextbasecms/storage-azure', { config: './config.ts', resetBetweenTests: false }, () => {
   let TEST_CONTAINER: string
   let client: ContainerClient
 
@@ -67,14 +67,14 @@ test.suite('@payloadcms/storage-azure', { config: './config.ts', resetBetweenTes
     const destination = client.getBlockBlobClient('copy-destination.txt')
     await source.uploadData(Buffer.from('copy source'), {
       blobHTTPHeaders: { blobContentType: 'text/plain' },
-      metadata: { owner: 'payload' },
+      metadata: { owner: 'nextbase' },
       tags: { role: 'original' },
     })
 
     await copyAzureFile({ client, from: source.name, to: destination.name })
 
     expect((await destination.getProperties()).contentType).toBe('text/plain')
-    expect((await destination.getProperties()).metadata).toEqual({ owner: 'payload' })
+    expect((await destination.getProperties()).metadata).toEqual({ owner: 'nextbase' })
     expect((await destination.getTags()).tags).toEqual({ role: 'original' })
     expect((await source.getProperties()).contentLength).toBe(11)
     await expect(
@@ -83,8 +83,8 @@ test.suite('@payloadcms/storage-azure', { config: './config.ts', resetBetweenTes
     expect((await destination.getProperties()).contentLength).toBe(11)
   })
 
-  test('can upload', async ({ payload }) => {
-    const upload = await payload.create({
+  test('can upload', async ({ nextbase }) => {
+    const upload = await nextbase.create({
       collection: mediaSlug,
       data: {},
       filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -92,12 +92,12 @@ test.suite('@payloadcms/storage-azure', { config: './config.ts', resetBetweenTes
     })
 
     expect(upload.id).toBeTruthy()
-    await verifyUploads({ payload }, { collectionSlug: mediaSlug, uploadId: upload.id })
+    await verifyUploads({ nextbase }, { collectionSlug: mediaSlug, uploadId: upload.id })
     expect(upload.url).toEqual(`/api/${mediaSlug}/file/${String(upload.filename)}`)
   })
 
-  test('can upload with prefix', async ({ payload }) => {
-    const upload = await payload.create({
+  test('can upload with prefix', async ({ nextbase }) => {
+    const upload = await nextbase.create({
       collection: mediaWithPrefixSlug,
       data: {},
       filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -106,7 +106,7 @@ test.suite('@payloadcms/storage-azure', { config: './config.ts', resetBetweenTes
 
     expect(upload.id).toBeTruthy()
     await verifyUploads(
-      { payload },
+      { nextbase },
       {
         collectionSlug: mediaWithPrefixSlug,
         prefix,
@@ -123,10 +123,10 @@ test.suite('@payloadcms/storage-azure', { config: './config.ts', resetBetweenTes
     expect(response.status).toBe(404)
   })
 
-  test('has prefix field by default even when plugin is disabled', async ({ payload }) => {
+  test('has prefix field by default even when plugin is disabled', async ({ nextbase }) => {
     // This collection uses an azureStorage plugin with enabled: false.
     // The upload uses local storage, but the prefix field still exists.
-    const upload = await payload.create({
+    const upload = await nextbase.create({
       collection: mediaWithAlwaysInsertFieldsSlug,
       data: {
         prefix: 'test',
@@ -140,7 +140,7 @@ test.suite('@payloadcms/storage-azure', { config: './config.ts', resetBetweenTes
   })
 
   async function verifyUploads(
-    { payload }: { payload: Payload },
+    { nextbase }: { nextbase: Nextbase },
     {
       collectionSlug,
       prefix = '',
@@ -151,7 +151,7 @@ test.suite('@payloadcms/storage-azure', { config: './config.ts', resetBetweenTes
       uploadId: number | string
     },
   ) {
-    const uploadData = (await payload.db.findOne({
+    const uploadData = (await nextbase.db.findOne({
       collection: collectionSlug,
       where: { id: { equals: uploadId } },
     })) as unknown as {
@@ -159,7 +159,7 @@ test.suite('@payloadcms/storage-azure', { config: './config.ts', resetBetweenTes
       original?: { filename?: string }
       variants: Record<string, { filename: string }>
     }
-    const fileKeys = getStoredUploadKeys({ collectionSlug, doc: uploadData, payload })
+    const fileKeys = getStoredUploadKeys({ collectionSlug, doc: uploadData, nextbase })
     const filenames = [
       uploadData.filename,
       uploadData.original?.filename,

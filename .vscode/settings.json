@@ -14,7 +14,7 @@
   "css.validate": false,
   "scss.validate": false,
   // Prefer TS7's native language server for editor performance. Legacy TypeScript language
-  // service plugins, including @payloadcms/typescript-plugin, are not loaded in this mode.
+  // service plugins, including @nextbasecms/typescript-plugin, are not loaded in this mode.
   "js/ts.experimental.useTsgo": true,
   // `node_modules/typescript` is intentionally the TS6 compatibility API for ESLint.
   // Point the native extension at the workspace-installed TS7 package instead.

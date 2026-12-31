@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .file-selections {
     --file-gutter-h: var(--spacer-2);
     border-right: var(--stroke-width-small) solid var(--color-border);

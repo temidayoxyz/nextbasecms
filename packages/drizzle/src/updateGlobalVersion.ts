@@ -3,9 +3,9 @@ import type {
   SanitizedGlobalConfig,
   TypeWithVersion,
   UpdateGlobalVersionArgs,
-} from 'payload'
+} from 'nextbase'
 
-import { buildVersionGlobalFields } from 'payload'
+import { buildVersionGlobalFields } from 'nextbase'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter } from './types.js'
@@ -28,7 +28,7 @@ export async function updateGlobalVersion<T extends JsonObject = JsonObject>(
     where: whereArg,
   }: UpdateGlobalVersionArgs<T>,
 ): Promise<TypeWithVersion<T>> {
-  const globalConfig: SanitizedGlobalConfig = this.payload.globals.config.find(
+  const globalConfig: SanitizedGlobalConfig = this.nextbase.globals.config.find(
     ({ slug }) => slug === global,
   )
   const whereToUse = whereArg || { id: { equals: id } }
@@ -37,7 +37,7 @@ export async function updateGlobalVersion<T extends JsonObject = JsonObject>(
     `_${toSnakeCase(globalConfig.slug)}${this.versionsSuffix}`,
   )
 
-  const fields = buildVersionGlobalFields(this.payload.config, globalConfig, true)
+  const fields = buildVersionGlobalFields(this.nextbase.config, globalConfig, true)
 
   const { where } = buildQuery({
     adapter: this,

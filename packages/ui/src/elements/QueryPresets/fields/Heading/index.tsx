@@ -1,5 +1,5 @@
 'use client'
-import type { ClientTranslationKeys } from '@payloadcms/translations'
+import type { ClientTranslationKeys } from '@nextbasecms/translations'
 
 import React from 'react'
 

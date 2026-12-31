@@ -1,10 +1,10 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import { generateEmailHTML } from './generateEmailHTML'
 
 type ForgotPasswordEmailArgs =
   | {
-      req?: PayloadRequest
+      req?: NextbaseRequest
       token?: string
       user?: any
     }
@@ -17,7 +17,7 @@ export const generateForgotPasswordEmail = async (
     content: '<p>Let&apos;s get you back in.</p>',
     cta: {
       buttonLabel: 'Reset your password',
-      url: `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/reset-password?token=${args?.token}`,
+      url: `${process.env.NEXTBASE_PUBLIC_SERVER_URL}/reset-password?token=${args?.token}`,
     },
     headline: 'Locked out?',
   })

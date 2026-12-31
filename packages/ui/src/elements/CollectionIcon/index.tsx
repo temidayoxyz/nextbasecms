@@ -1,6 +1,6 @@
 'use client'
 
-import type { CollectionIconProps } from 'payload'
+import type { CollectionIconProps } from 'nextbase'
 
 import React, { createContext, use } from 'react'
 
@@ -13,9 +13,9 @@ import { useConfig } from '../../providers/Config/index.js'
 import './index.css'
 
 const builtInIcons = {
-  '@payloadcms/ui#DiagramIcon': DiagramIcon,
-  '@payloadcms/ui#FolderIcon': FolderIcon,
-  '@payloadcms/ui#TagIcon': TagIcon,
+  '@nextbasecms/ui#DiagramIcon': DiagramIcon,
+  '@nextbasecms/ui#FolderIcon': FolderIcon,
+  '@nextbasecms/ui#TagIcon': TagIcon,
 }
 
 export type IconVariants = { default: React.ReactNode; small?: React.ReactNode }

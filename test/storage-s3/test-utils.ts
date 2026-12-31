@@ -1,4 +1,4 @@
-import type { CollectionSlug, Payload } from 'payload'
+import type { CollectionSlug, Nextbase } from 'nextbase'
 
 import * as AWS from '@aws-sdk/client-s3'
 import path from 'node:path'
@@ -59,16 +59,16 @@ export async function clearTestBucket() {
 
 export async function verifyUploads({
   collectionSlug,
-  payload,
+  nextbase,
   prefix = '',
   uploadId,
 }: {
   collectionSlug: string
-  payload: Payload
+  nextbase: Nextbase
   prefix?: string
   uploadId: number | string
 }) {
-  const uploadData = await payload.db.findOne<{
+  const uploadData = await nextbase.db.findOne<{
     filename?: string
     original?: { _objectKey?: string; filename?: string; prefix?: string }
     variants?: Record<string, { _objectKey?: string; filename?: string; prefix?: string }>
@@ -76,7 +76,7 @@ export async function verifyUploads({
     collection: collectionSlug as CollectionSlug,
     where: { id: { equals: uploadId } },
   })
-  const fileKeys = getStoredUploadKeys({ collectionSlug, doc: uploadData, payload })
+  const fileKeys = getStoredUploadKeys({ collectionSlug, doc: uploadData, nextbase })
   const filenames = [
     uploadData?.filename,
     uploadData?.original?.filename,

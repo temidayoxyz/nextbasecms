@@ -30,7 +30,7 @@ One of the coolest things about widgets is that each plugin can define its own. 
 Define widgets in your Nextbase CMS config using the `admin.dashboard.widgets` property:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   admin: {
@@ -74,13 +74,13 @@ export default buildConfig({
 Widgets are React Server Components that receive `WidgetServerProps`:
 
 ```tsx
-import type { WidgetServerProps } from 'payload'
+import type { WidgetServerProps } from 'nextbase'
 
 export default async function UserStatsWidget({ req }: WidgetServerProps) {
-  const { payload } = req
+  const { nextbase } = req
 
   // Fetch data server-side
-  const userCount = await payload.count({
+  const userCount = await nextbase.count({
     collection: 'users',
     overrideAccess: false,
     req,
@@ -141,9 +141,9 @@ The `defaultLayout` function receives the request object and should return an ar
 If your widget has `fields`, you can type `widgetData` with generated widget types:
 
 ```tsx
-import type { WidgetServerProps } from 'payload'
+import type { WidgetServerProps } from 'nextbase'
 
-import type { SalesSummaryWidget } from '../payload-types'
+import type { SalesSummaryWidget } from '../nextbase-types'
 
 export default async function SalesSummaryWidgetComponent({
   widgetData,

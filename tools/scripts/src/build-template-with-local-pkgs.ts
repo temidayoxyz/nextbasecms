@@ -34,7 +34,7 @@ async function main() {
   }
 
   // Map every packed .tgz (produced by `script:pack --all`) to its package name and a local
-  // `file:` spec, e.g. `@payloadcms/translations` -> `file:./payloadcms-translations-4.0.0.tgz`.
+  // `file:` spec, e.g. `@nextbasecms/translations` -> `file:./nextbasecms-translations-4.0.0.tgz`.
   const fileSpecByPackageName = await mapTarballsToFileSpecs(templatePath)
 
   if (Object.keys(fileSpecByPackageName).length === 0) {
@@ -97,7 +97,7 @@ async function main() {
   await fs.writeFile(
     path.resolve(templatePath, '.env'),
     // Populate POSTGRES_URL just in case it's needed
-    `PAYLOAD_SECRET=secret
+    `NEXTBASE_SECRET=secret
 DATABASE_URL=${databaseConnection}
 POSTGRES_URL=${databaseConnection}
 BLOB_READ_WRITE_TOKEN=vercel_blob_rw_TEST_asdf`,

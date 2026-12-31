@@ -1,4 +1,4 @@
-import type { RequestContext } from 'payload'
+import type { RequestContext } from 'nextbase'
 
 export type DraftHookCall = {
   draft: boolean | undefined

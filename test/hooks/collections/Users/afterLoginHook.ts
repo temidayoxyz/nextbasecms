@@ -1,7 +1,7 @@
-import type { CollectionAfterLoginHook } from 'payload'
+import type { CollectionAfterLoginHook } from 'nextbase'
 
 export const afterLoginHook: CollectionAfterLoginHook = async ({ req, user }) => {
-  return req.payload.update({
+  return req.nextbase.update({
     id: user.id,
     collection: 'hooks-users',
     data: {

@@ -1,4 +1,4 @@
-import type { SelectFieldClient } from 'payload'
+import type { SelectFieldClient } from 'nextbase'
 
 export type Props = {
   id: string

@@ -1,10 +1,10 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 
 export type ParseJSONArgs = {
   data: Buffer | string
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 
 /**
@@ -22,7 +22,7 @@ export const parseJSON = ({ data, req }: ParseJSONArgs): Record<string, unknown>
 
     return parsed
   } catch (err) {
-    req.payload.logger.error({ err, msg: 'Error parsing JSON' })
+    req.nextbase.logger.error({ err, msg: 'Error parsing JSON' })
     if (err instanceof APIError) {
       throw err
     }

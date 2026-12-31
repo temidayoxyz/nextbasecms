@@ -1,6 +1,6 @@
-import type { ServerEditorConfig } from '@payloadcms/richtext-lexical'
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
-import type { Block, BlockSlug, CollectionConfig } from 'payload'
+import type { ServerEditorConfig } from '@nextbasecms/richtext-lexical'
+import type { SerializedEditorState } from '@nextbasecms/richtext-lexical/lexical'
+import type { Block, BlockSlug, CollectionConfig } from 'nextbase'
 
 import {
   BlocksFeature,
@@ -14,9 +14,9 @@ import {
   TableFeature,
   TreeViewFeature,
   UploadFeature,
-} from '@payloadcms/richtext-lexical'
-import { createHeadlessEditor } from '@payloadcms/richtext-lexical/lexical/headless'
-import { $convertToMarkdownString } from '@payloadcms/richtext-lexical/lexical/markdown'
+} from '@nextbasecms/richtext-lexical'
+import { createHeadlessEditor } from '@nextbasecms/richtext-lexical/lexical/headless'
+import { $convertToMarkdownString } from '@nextbasecms/richtext-lexical/lexical/markdown'
 
 import { lexicalFieldsSlug } from '../../slugs.js'
 import {
@@ -411,7 +411,7 @@ export const getLexicalFieldsCollection: (args: {
             ({ data, req, siblingData }) => {
               const yourSanitizedEditorConfig = sanitizeServerEditorConfig(
                 editorConfig,
-                req.payload.config,
+                req.nextbase.config,
               )
 
               const headlessEditor = createHeadlessEditor({

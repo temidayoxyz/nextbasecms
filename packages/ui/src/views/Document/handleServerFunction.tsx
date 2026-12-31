@@ -1,11 +1,11 @@
-import type { DocumentPreferences, VisibleEntities } from 'payload'
+import type { DocumentPreferences, VisibleEntities } from 'nextbase'
 
-import { isEntityHidden } from 'payload'
-import { applyLocaleFiltering } from 'payload/shared'
+import { isEntityHidden } from 'nextbase'
+import { applyLocaleFiltering } from 'nextbase/shared'
 
 import type { RenderDocumentServerFunction } from '../../providers/ServerFunctions/index.js'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server rendering must reference the client bundle for production boundaries.
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server rendering must reference the client bundle for production boundaries.
 import { PageLocaleProvider } from '../../exports/client/index.js'
 import { getClientConfig } from '../../utilities/getClientConfig.js'
 import { renderDocument } from './index.js'
@@ -28,8 +28,8 @@ export const renderDocumentHandler: RenderDocumentServerFunction = async (args) 
     req,
     req: {
       i18n,
-      payload,
-      payload: { config },
+      nextbase,
+      nextbase: { config },
       user,
     },
     searchParams = {},
@@ -40,7 +40,7 @@ export const renderDocumentHandler: RenderDocumentServerFunction = async (args) 
   const clientConfig = getClientConfig({
     config,
     i18n,
-    importMap: req.payload.importMap,
+    importMap: req.nextbase.importMap,
     user,
   })
   await applyLocaleFiltering({ clientConfig, config, req })
@@ -50,9 +50,9 @@ export const renderDocumentHandler: RenderDocumentServerFunction = async (args) 
   if (docID) {
     const preferencesKey = `${collectionSlug}-edit-${docID}`
 
-    preferences = await payload
+    preferences = await nextbase
       .find({
-        collection: 'payload-preferences',
+        collection: 'nextbase-preferences',
         depth: 0,
         limit: 1,
         overrideAccess: true,
@@ -80,10 +80,10 @@ export const renderDocumentHandler: RenderDocumentServerFunction = async (args) 
   }
 
   const visibleEntities: VisibleEntities = {
-    collections: payload.config.collections
+    collections: nextbase.config.collections
       .map(({ slug, admin: { hidden } }) => (!isEntityHidden({ hidden, user }) ? slug : null))
       .filter(Boolean),
-    globals: payload.config.globals
+    globals: nextbase.config.globals
       .map(({ slug, admin: { hidden } }) => (!isEntityHidden({ hidden, user }) ? slug : null))
       .filter(Boolean),
   }
@@ -94,13 +94,13 @@ export const renderDocumentHandler: RenderDocumentServerFunction = async (args) 
     documentSubViewType: 'default',
     drawerSlug,
     i18n,
-    importMap: payload.importMap,
+    importMap: nextbase.importMap,
     initialData,
     initPageResult: {
-      collectionConfig: payload?.collections?.[collectionSlug]?.config,
+      collectionConfig: nextbase?.collections?.[collectionSlug]?.config,
       cookies,
       docID,
-      globalConfig: payload.config.globals.find((global) => global.slug === collectionSlug),
+      globalConfig: nextbase.config.globals.find((global) => global.slug === collectionSlug),
       languageOptions: undefined, // TODO
       locale,
       permissions,
@@ -113,7 +113,7 @@ export const renderDocumentHandler: RenderDocumentServerFunction = async (args) 
     params: paramsOverride ?? {
       segments: ['collections', collectionSlug, String(docID)],
     },
-    payload,
+    nextbase,
     permissions,
     redirectAfterCreate,
     redirectAfterDelete,

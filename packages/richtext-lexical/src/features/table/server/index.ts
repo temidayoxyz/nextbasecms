@@ -1,11 +1,11 @@
-import type { Config, Field, FieldSchemaMap } from 'payload'
+import type { Config, Field, FieldSchemaMap } from 'nextbase'
 
 import { TableCellNode, TableNode, TableRowNode } from '@lexical/table'
-import { sanitizeFields } from 'payload'
+import { sanitizeFields } from 'nextbase'
 
 import { createServerFeature } from '../../../utilities/createServerFeature.js'
 import { createNode } from '../../typeUtilities.js'
-import { PAYLOAD_TABLE } from '../markdownTransformer.js'
+import { NEXTBASE_TABLE } from '../markdownTransformer.js'
 import { tableCellNodeJSONSchema, tableNodeJSONSchema, tableRowNodeJSONSchema } from './schema.js'
 import { tableCellValidation } from './validate.js'
 
@@ -42,7 +42,7 @@ export const TableFeature = createServerFeature({
       validRelationships,
     })
     return {
-      ClientFeature: '@payloadcms/richtext-lexical/client#TableFeatureClient',
+      ClientFeature: '@nextbasecms/richtext-lexical/client#TableFeatureClient',
       generateSchemaMap: () => {
         const schemaMap: FieldSchemaMap = new Map()
 
@@ -52,7 +52,7 @@ export const TableFeature = createServerFeature({
 
         return schemaMap
       },
-      markdownTransformers: [PAYLOAD_TABLE],
+      markdownTransformers: [NEXTBASE_TABLE],
       nodes: [
         createNode({
           jsonSchema: tableNodeJSONSchema,

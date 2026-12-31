@@ -11,8 +11,8 @@ import type {
   ServerFunction,
   ServerFunctionClient,
   SlugifyServerFunctionArgs,
-} from 'payload'
-import type { Slugify } from 'payload/shared'
+} from 'nextbase'
+import type { Slugify } from 'nextbase/shared'
 
 import React, { createContext, useCallback } from 'react'
 

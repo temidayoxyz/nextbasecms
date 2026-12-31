@@ -1,6 +1,6 @@
 'use client'
 
-import { createClientFeature } from '@payloadcms/richtext-lexical/client'
+import { createClientFeature } from '@nextbasecms/richtext-lexical/client'
 
 import type { DebugViewsJSXConverterFeatureProps } from '../server/index.js'
 

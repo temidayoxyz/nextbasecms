@@ -1,4 +1,4 @@
-import type { CollectionSlug, PayloadRequest, SanitizedCollectionConfig } from 'payload'
+import type { CollectionSlug, NextbaseRequest, SanitizedCollectionConfig } from 'nextbase'
 
 export type Breadcrumb = {
   doc: string
@@ -10,14 +10,14 @@ export type GenerateURL = (
   docs: Array<Record<string, unknown>>,
   currentDoc: Record<string, unknown>,
   collection: SanitizedCollectionConfig,
-  req: PayloadRequest,
+  req: NextbaseRequest,
 ) => string
 
 export type GenerateLabel = (
   docs: Array<Record<string, unknown>>,
   currentDoc: Record<string, unknown>,
   collection: SanitizedCollectionConfig,
-  req: PayloadRequest,
+  req: NextbaseRequest,
 ) => string
 
 export type NestedDocsPluginConfig = {

@@ -5,10 +5,10 @@ import type {
   FormState,
   ServerFunction,
   User,
-} from 'payload'
+} from 'nextbase'
 
-import { formatErrors, UnauthorizedError } from 'payload'
-import { getDataFromFormState, getSelectMode } from 'payload/shared'
+import { formatErrors, UnauthorizedError } from 'nextbase'
+import { getDataFromFormState, getSelectMode } from 'nextbase/shared'
 
 import { fieldSchemasToFormState } from '../forms/fieldSchemasToFormState/index.js'
 import { renderField } from '../forms/fieldSchemasToFormState/renderField.js'
@@ -71,7 +71,7 @@ export const buildFormStateHandler: ServerFunction<
 
     return res
   } catch (err) {
-    req.payload.logger.error({ err, msg: `There was an error building form state` })
+    req.nextbase.logger.error({ err, msg: `There was an error building form state` })
 
     if (err.message === 'Could not find field schema for given path') {
       return {
@@ -110,8 +110,8 @@ export const buildFormState = async (
     req,
     req: {
       i18n,
-      payload,
-      payload: { config },
+      nextbase,
+      nextbase: { config },
     },
     returnFrontendURL,
     returnLivePreviewURL,
@@ -145,12 +145,12 @@ export const buildFormState = async (
     config: getClientConfig({
       config,
       i18n,
-      importMap: req.payload.importMap,
+      importMap: req.nextbase.importMap,
       user: skipClientConfigAuth ? true : req.user,
     }),
     globalSlug,
     i18n,
-    payload,
+    nextbase,
     schemaMap,
     widgetSlug,
   })
@@ -238,7 +238,7 @@ export const buildFormState = async (
 
   // Maintain form state of auth / upload fields
   if (collectionSlug && formState) {
-    if (payload.collections[collectionSlug]?.config?.upload && formState.file) {
+    if (nextbase.collections[collectionSlug]?.config?.upload && formState.file) {
       formStateResult.file = formState.file
     }
   }

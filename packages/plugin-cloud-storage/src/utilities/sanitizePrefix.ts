@@ -1,1 +1,1 @@
-export { sanitizeUploadPrefix as sanitizePrefix } from 'payload/shared'
+export { sanitizeUploadPrefix as sanitizePrefix } from 'nextbase/shared'

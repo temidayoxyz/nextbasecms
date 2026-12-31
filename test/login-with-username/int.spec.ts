@@ -5,10 +5,10 @@ import { test } from '../__helpers/int/vitest.js'
 import { devUser } from '../credentials.js'
 
 test.suite('Login With Username Feature', { config: './config.ts' }, () => {
-  test('should not allow creation with neither email nor username', async ({ payload }) => {
+  test('should not allow creation with neither email nor username', async ({ nextbase }) => {
     let errors = []
     try {
-      await payload.create({
+      await nextbase.create({
         collection: 'login-with-either',
         data: {
           email: null,
@@ -22,11 +22,11 @@ test.suite('Login With Username Feature', { config: './config.ts' }, () => {
     expect(errors).toHaveLength(2)
   })
 
-  test('should not allow removing both username and email fields', async ({ payload }) => {
+  test('should not allow removing both username and email fields', async ({ nextbase }) => {
     const emailToUse = 'example@email.com'
     const usernameToUse = 'exampleUser'
 
-    const exampleUser = await payload.create({
+    const exampleUser = await nextbase.create({
       collection: 'login-with-either',
       data: {
         email: emailToUse,
@@ -38,7 +38,7 @@ test.suite('Login With Username Feature', { config: './config.ts' }, () => {
 
     let errors = []
     try {
-      await payload.update({
+      await nextbase.update({
         collection: 'login-with-either',
         id: exampleUser.id,
         data: {
@@ -53,7 +53,7 @@ test.suite('Login With Username Feature', { config: './config.ts' }, () => {
     expect(errors).toHaveLength(2)
 
     errors = []
-    await payload.update({
+    await nextbase.update({
       collection: 'login-with-either',
       id: exampleUser.id,
       data: {
@@ -64,7 +64,7 @@ test.suite('Login With Username Feature', { config: './config.ts' }, () => {
     expect(errors).toHaveLength(0)
 
     try {
-      await payload.update({
+      await nextbase.update({
         collection: 'login-with-either',
         id: exampleUser.id,
         data: {
@@ -78,8 +78,8 @@ test.suite('Login With Username Feature', { config: './config.ts' }, () => {
     expect(errors).toHaveLength(2)
   })
 
-  test('should allow login with either username or email', async ({ payload }) => {
-    await payload.create({
+  test('should allow login with either username or email', async ({ nextbase }) => {
+    await nextbase.create({
       collection: 'login-with-either',
       data: {
         email: devUser.email,
@@ -89,7 +89,7 @@ test.suite('Login With Username Feature', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const loginWithEmail = await payload.login({
+    const loginWithEmail = await nextbase.login({
       collection: 'login-with-either',
       data: {
         email: devUser.email,
@@ -99,7 +99,7 @@ test.suite('Login With Username Feature', { config: './config.ts' }, () => {
     })
     expect(loginWithEmail).toHaveProperty('token')
 
-    const loginWithUsername = await payload.login({
+    const loginWithUsername = await nextbase.login({
       collection: 'login-with-either',
       data: {
         username: 'dev',
@@ -110,9 +110,9 @@ test.suite('Login With Username Feature', { config: './config.ts' }, () => {
     expect(loginWithUsername).toHaveProperty('token')
   })
 
-  test('should allow mutliple creates with optional email and username', async ({ payload }) => {
+  test('should allow mutliple creates with optional email and username', async ({ nextbase }) => {
     // create a user with just email
-    await payload.create({
+    await nextbase.create({
       collection: 'login-with-either',
       data: {
         email: 'email1@mail.com',
@@ -122,7 +122,7 @@ test.suite('Login With Username Feature', { config: './config.ts' }, () => {
     })
 
     // create second user with just email
-    const emailUser2 = await payload.create({
+    const emailUser2 = await nextbase.create({
       collection: 'login-with-either',
       data: {
         email: 'email2@mail.com',
@@ -133,7 +133,7 @@ test.suite('Login With Username Feature', { config: './config.ts' }, () => {
     expect(emailUser2).toHaveProperty('id')
 
     // create user with just username
-    await payload.create({
+    await nextbase.create({
       collection: 'login-with-either',
       data: {
         username: 'username1',
@@ -143,7 +143,7 @@ test.suite('Login With Username Feature', { config: './config.ts' }, () => {
     })
 
     // create second user with just username
-    const usernameUser2 = await payload.create({
+    const usernameUser2 = await nextbase.create({
       collection: 'login-with-either',
       data: {
         username: 'username2',

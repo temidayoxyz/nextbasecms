@@ -1,22 +1,8 @@
 {
-  "name": "@payloadcms/storage-s3",
+  "name": "@nextbasecms/storage-s3",
   "version": "4.0.0-beta.15",
   "description": "Nextbase CMS storage adapter for Amazon S3",
-  "homepage": "https://payloadcms.com",
   "license": "MIT",
-  "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",
-  "maintainers": [
-    {
-      "name": "Payload",
-      "email": "info@payloadcms.com",
-      "url": "https://payloadcms.com"
-    }
-  ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/payloadcms/payload.git",
-    "directory": "packages/storage-s3"
-  },
   "files": [
     "dist"
   ],
@@ -64,14 +50,14 @@
     "@aws-sdk/client-s3": "^3.614.0",
     "@aws-sdk/lib-storage": "^3.614.0",
     "@aws-sdk/s3-request-presigner": "^3.614.0",
-    "@payloadcms/plugin-cloud-storage": "workspace:*"
+    "@nextbasecms/plugin-cloud-storage": "workspace:*"
   },
   "devDependencies": {
     "@smithy/node-http-handler": "4.0.3",
-    "payload": "workspace:*"
+    "nextbase": "workspace:*"
   },
   "peerDependencies": {
-    "payload": "workspace:*"
+    "nextbase": "workspace:*"
   },
   "engines": {
     "node": "^24.22.3 || >=26.13.1"

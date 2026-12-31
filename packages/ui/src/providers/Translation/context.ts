@@ -5,8 +5,8 @@ import type {
   ClientTranslationsObject,
   I18nClient,
   TFunction,
-} from '@payloadcms/translations'
-import type { LanguageOptions } from 'payload'
+} from '@nextbasecms/translations'
+import type { LanguageOptions } from 'nextbase'
 
 import { enUS } from 'date-fns/locale/en-US'
 import { createContext, use } from 'react'

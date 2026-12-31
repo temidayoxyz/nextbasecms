@@ -4,20 +4,20 @@ import type {
   SerializedParagraphNode,
   UploadData,
   WithDefaultNodes,
-} from '@payloadcms/richtext-lexical'
-import type * as Runtime from '@payloadcms/richtext-lexical'
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
-import type { JSXConverters, JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
-import type { RichTextAdapter, RichTextAdapterProvider, SanitizedConfig } from 'payload'
+} from '@nextbasecms/richtext-lexical'
+import type * as Runtime from '@nextbasecms/richtext-lexical'
+import type { SerializedEditorState } from '@nextbasecms/richtext-lexical/lexical'
+import type { JSXConverters, JSXConvertersFunction } from '@nextbasecms/richtext-lexical/react'
+import type { RichTextAdapter, RichTextAdapterProvider, SanitizedConfig } from 'nextbase'
 
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
-import { RichText } from '@payloadcms/richtext-lexical/react'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
+import { RichText } from '@nextbasecms/richtext-lexical/react'
 import { describe, expect, test } from 'tstyche'
 
 // Every lexical node type is written twice: as a runtime type, and as a hardcoded string emitted into
-// the generated payload-types.ts. `Runtime.*` are the real types; `Generated.*` are the emitted
+// the generated nextbase-types.ts. `Runtime.*` are the real types; `Generated.*` are the emitted
 // strings materialized. The `stay in sync` block at the bottom compares them.
-import type * as Generated from './payload-types.js'
+import type * as Generated from './nextbase-types.js'
 import type {
   BannerBlock,
   LexicalFullyFeatured,
@@ -25,9 +25,9 @@ import type {
   MyBlock,
   Upload,
   Uploads2,
-} from './payload-types.js'
+} from './nextbase-types.js'
 
-// A user composes their node union from a generated block type (`BannerBlock` from `payload-types`).
+// A user composes their node union from a generated block type (`BannerBlock` from `nextbase-types`).
 type Nodes = WithDefaultNodes<SerializedBlockNode<BannerBlock>>
 
 // A serialized editor state to satisfy the required `data` argument; the converters are what's under test.
@@ -194,7 +194,7 @@ describe('strongly-typed block converters', () => {
 })
 
 // Converter-independent: this guards the *generated* types directly. `LexicalFullyFeatured.richText`
-// has three blocks, emitted combined as `SerializedBlockNode<Code | PayloadCode | MyBlock>`. Because
+// has three blocks, emitted combined as `SerializedBlockNode<Code | NextbaseCode | MyBlock>`. Because
 // `SerializedBlockNode` is distributive, that expands to a discriminated union, so a block-specific
 // field (myBlock's `someText`) is readable after narrowing by `blockType` - which it wouldn't be if
 // the combined node's `Omit` collapsed the fields to the blocks' common keys.
@@ -249,7 +249,7 @@ describe('constructing a block node literal narrows by blockType', () => {
 })
 
 // Each lexical node type is declared twice in the source: as the real runtime type, and as a
-// hardcoded `*_TS` string copied verbatim into every generated payload-types.ts (each tagged "MUST
+// hardcoded `*_TS` string copied verbatim into every generated nextbase-types.ts (each tagged "MUST
 // stay byte-for-byte in sync"). Nothing enforces that, so these assertions compare the runtime type
 // (`Runtime.*`) against the same type materialized from the emitted string (`Generated.*`) - one per
 // node - and fail if a runtime type and its emitted string ever drift apart.

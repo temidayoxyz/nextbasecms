@@ -1,6 +1,6 @@
-import type { Block } from 'payload'
+import type { Block } from 'nextbase'
 
-import { HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { HeadingFeature, lexicalEditor } from '@nextbasecms/richtext-lexical'
 
 export const FormBlock: Block = {
   slug: 'formBlock',

@@ -1,12 +1,12 @@
 import { siteCacheKey } from './siteCache'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import { unstable_cache } from 'next/cache'
 
 export async function getRedirects(depth = 1) {
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
 
-  const { docs: redirects } = await payload.find({
+  const { docs: redirects } = await nextbase.find({
     collection: 'redirects',
     depth,
     limit: 0,

@@ -1,6 +1,6 @@
-import type { CollectionAfterChangeHook } from 'payload'
+import type { CollectionAfterChangeHook } from 'nextbase'
 
-import { definePlugin } from 'payload'
+import { definePlugin } from 'nextbase'
 
 import type { SanitizedSearchPluginConfig, SearchPluginConfig } from './types.js'
 
@@ -11,7 +11,7 @@ import { generateSearchCollection } from './Search/index.js'
 type CollectionAfterChangeHookArgs = Parameters<CollectionAfterChangeHook>[0]
 
 export const searchPlugin = definePlugin<SearchPluginConfig>({
-  slug: '@payloadcms/plugin-search',
+  slug: '@nextbasecms/plugin-search',
   plugin: ({ config, options: incomingPluginConfig }) => {
     const { collections } = config
 

@@ -1,4 +1,4 @@
-import { validateMimeType } from 'payload/shared'
+import { validateMimeType } from 'nextbase/shared'
 
 /**
  * Whether an upload collection accepts a file. A collection with no MIME types accepts every file.

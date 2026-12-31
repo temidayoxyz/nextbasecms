@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MediaWithDynamicPrefix: CollectionConfig<'media-with-dynamic-prefix'> = {
   slug: 'media-with-dynamic-prefix',

@@ -1,4 +1,4 @@
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -24,18 +24,18 @@ const migrationDir = process.env.FILE_VERSIONING_MIGRATION_DIR
 const hasLegacySchema = process.env.FILE_VERSIONING_LEGACY_SCHEMA === 'true'
 
 const migrationDb = migrationDir
-  ? process.env.PAYLOAD_DATABASE === 'postgres'
-    ? (await import('@payloadcms/db-postgres')).postgresAdapter({
+  ? process.env.NEXTBASE_DATABASE === 'postgres'
+    ? (await import('@nextbasecms/db-postgres')).postgresAdapter({
         migrationDir,
         pool: {
           connectionString:
-            process.env.POSTGRES_URL || 'postgres://payload:payload@localhost:5433/payload',
+            process.env.POSTGRES_URL || 'postgres://nextbase:nextbase@localhost:5433/nextbase',
         },
         push: false,
       })
-    : (await import('@payloadcms/db-sqlite')).sqliteAdapter({
+    : (await import('@nextbasecms/db-sqlite')).sqliteAdapter({
         autoIncrement: true,
-        client: { url: process.env.SQLITE_URL || 'file:./payload.db' },
+        client: { url: process.env.SQLITE_URL || 'file:./nextbase.db' },
         migrationDir,
         push: false,
       })
@@ -96,10 +96,10 @@ export default buildConfigWithDefaults({
           ],
     },
     ...(migrationDb ? { db: migrationDb } : {}),
-    typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+    typescript: { outputFile: path.resolve(dirname, 'nextbase-types.ts') },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: { email: devUser.email, password: devUser.password },
       overrideAccess: true,

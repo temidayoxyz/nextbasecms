@@ -1,4 +1,4 @@
-import type { Block, Field, RelationshipField } from 'payload'
+import type { Block, Field, RelationshipField } from 'nextbase'
 
 import type { MultiTenantPluginConfig } from '../types.js'
 

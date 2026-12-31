@@ -1,4 +1,4 @@
-import type { CollectionConfig, PayloadRequest } from 'payload'
+import type { CollectionConfig, NextbaseRequest } from 'nextbase'
 
 export const contextHooksSlug = 'context-hooks'
 const ContextHooks: CollectionConfig = {
@@ -12,7 +12,7 @@ const ContextHooks: CollectionConfig = {
   hooks: {
     beforeOperation: [
       ({ context, args }) => {
-        const req: PayloadRequest = args.req
+        const req: NextbaseRequest = args.req
 
         if (req.searchParams.size === 0) {
           return args
@@ -47,7 +47,7 @@ const ContextHooks: CollectionConfig = {
           // Make sure we don't trigger afterChange again and again in an infinite loop
           return
         }
-        await req.payload.update({
+        await req.nextbase.update({
           collection: contextHooksSlug,
           id: doc.id,
           data: {

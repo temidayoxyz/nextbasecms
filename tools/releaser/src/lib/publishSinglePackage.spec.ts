@@ -10,9 +10,9 @@ import { isVersionPublished } from './getPackageRegistryVersions.js'
 import { publishSinglePackage } from './getWorkspace.js'
 
 const pkg = {
-  name: 'payload',
-  packagePath: 'packages/payload' as const,
-  shortName: 'payload',
+  name: 'nextbase',
+  packagePath: 'packages/nextbase' as const,
+  shortName: 'nextbase',
   version: '4.0.0-canary.10',
 }
 
@@ -43,7 +43,7 @@ describe('publishSinglePackage idempotency + retry', () => {
 
     const result = await publishSinglePackage(pkg, { tag: 'canary' })
 
-    expect(result).toEqual({ name: 'payload', success: true })
+    expect(result).toEqual({ name: 'nextbase', success: true })
     expect(spawn).not.toHaveBeenCalled()
   })
 
@@ -97,7 +97,7 @@ describe('publishSinglePackage idempotency + retry', () => {
 
     const result = await publishSinglePackage(pkg, { tag: 'canary' })
 
-    expect(result).toEqual({ name: 'payload', success: true })
+    expect(result).toEqual({ name: 'nextbase', success: true })
     expect(spawn).toHaveBeenCalledTimes(2)
   })
 

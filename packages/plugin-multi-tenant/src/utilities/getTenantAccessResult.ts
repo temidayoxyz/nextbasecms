@@ -1,4 +1,4 @@
-import type { AccessArgs, AccessResult, Where } from 'payload'
+import type { AccessArgs, AccessResult, Where } from 'nextbase'
 
 import type { AllAccessKeys } from '../types.js'
 import type { TenantAccessConfig } from './addCollectionAccess.js'

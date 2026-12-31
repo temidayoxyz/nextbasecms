@@ -1,6 +1,6 @@
 export const slug = 'users'
 
-export const preferencesSlug = 'payload-preferences'
+export const preferencesSlug = 'nextbase-preferences'
 
 export const publicUsersSlug = 'public-users'
 
@@ -19,9 +19,9 @@ export const rotateSecretLoginSlug = 'rotate-secret-login'
 // independent of primary-key type - integer ids order by creation, UUIDs do not.
 export const rotateSecretSecondarySlug = 'rotate-secret-secondary'
 
-// A previous PAYLOAD_SECRET kept in the keyring (config.previousSecrets) so
+// A previous NEXTBASE_SECRET kept in the keyring (config.previousSecrets) so
 // rotation tests can seed and read data encrypted under it.
-export const rotateSecretOldSecret = 'old-payload-secret-for-rotation-tests'
+export const rotateSecretOldSecret = 'old-nextbase-secret-for-rotation-tests'
 
 export const jwtUsersSlug = 'jwt-users'
 

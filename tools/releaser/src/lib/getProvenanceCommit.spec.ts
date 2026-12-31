@@ -6,14 +6,14 @@ const sleep = async (): Promise<void> => {}
 
 const slsaPredicateType = 'https://slsa.dev/provenance/v1'
 
-const attestation = ({ payload, predicateType }: { payload: unknown; predicateType: string }) => ({
+const attestation = ({ nextbase, predicateType }: { nextbase: unknown; predicateType: string }) => ({
   bundle: {
-    dsseEnvelope: { payload: Buffer.from(JSON.stringify(payload)).toString('base64') },
+    dsseEnvelope: { nextbase: Buffer.from(JSON.stringify(nextbase)).toString('base64') },
   },
   predicateType,
 })
 
-const slsaPayload = (gitCommit?: string) => ({
+const slsaNextbase = (gitCommit?: string) => ({
   predicate: {
     buildDefinition: { resolvedDependencies: [{ digest: gitCommit ? { gitCommit } : {} }] },
   },
@@ -22,7 +22,7 @@ const slsaPayload = (gitCommit?: string) => ({
 const jsonResponse = (body: unknown, status = 200): Response =>
   new Response(JSON.stringify(body), { status })
 
-const args = { name: '@payloadcms/ui', sleep, version: '4.0.0-canary.20261112' }
+const args = { name: '@nextbasecms/ui', sleep, version: '4.0.0-canary.20261112' }
 
 describe('getProvenanceCommit', () => {
   it('should return the gitCommit from the SLSA attestation, not the first attestation', async () => {
@@ -30,17 +30,17 @@ describe('getProvenanceCommit', () => {
       jsonResponse({
         attestations: [
           attestation({
-            payload: { predicate: { name: '@payloadcms/ui' } },
+            nextbase: { predicate: { name: '@nextbasecms/ui' } },
             predicateType: 'https://github.com/npm/attestation/tree/main/specs/publish/v0.1',
           }),
-          attestation({ payload: slsaPayload('abc123'), predicateType: slsaPredicateType }),
+          attestation({ nextbase: slsaNextbase('abc123'), predicateType: slsaPredicateType }),
         ],
       }),
     )
 
     expect(await getProvenanceCommit({ ...args, fetchImpl })).toBe('abc123')
     expect(fetchImpl).toHaveBeenCalledWith(
-      'https://registry.npmjs.org/-/npm/v1/attestations/@payloadcms/ui@4.0.0-canary.20261112',
+      'https://registry.npmjs.org/-/npm/v1/attestations/@nextbasecms/ui@4.0.0-canary.20261112',
       expect.anything(),
     )
   })
@@ -54,7 +54,7 @@ describe('getProvenanceCommit', () => {
   it('should return undefined when no SLSA attestation exists', async () => {
     const fetchImpl = vi.fn(async () =>
       jsonResponse({
-        attestations: [attestation({ payload: {}, predicateType: 'https://example.com/other' })],
+        attestations: [attestation({ nextbase: {}, predicateType: 'https://example.com/other' })],
       }),
     )
 
@@ -64,7 +64,7 @@ describe('getProvenanceCommit', () => {
   it('should return undefined when gitCommit is missing', async () => {
     const fetchImpl = vi.fn(async () =>
       jsonResponse({
-        attestations: [attestation({ payload: slsaPayload(), predicateType: slsaPredicateType })],
+        attestations: [attestation({ nextbase: slsaNextbase(), predicateType: slsaPredicateType })],
       }),
     )
 
@@ -78,12 +78,12 @@ describe('getProvenanceCommit', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(3)
   })
 
-  it('should throw when the SLSA payload is not valid JSON', async () => {
+  it('should throw when the SLSA nextbase is not valid JSON', async () => {
     const fetchImpl = vi.fn(async () =>
       jsonResponse({
         attestations: [
           {
-            bundle: { dsseEnvelope: { payload: Buffer.from('not json').toString('base64') } },
+            bundle: { dsseEnvelope: { nextbase: Buffer.from('not json').toString('base64') } },
             predicateType: slsaPredicateType,
           },
         ],

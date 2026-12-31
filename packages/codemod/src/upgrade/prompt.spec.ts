@@ -8,7 +8,7 @@ describe('renderUpgradePrompt', () => {
   it('should retain this CLI version in the published upgrade command', () => {
     const out = renderUpgradePrompt()
 
-    expect(out).toContain(`npx @payloadcms/codemod@${packageJson.version} upgrade run`)
+    expect(out).toContain(`npx @nextbasecms/codemod@${packageJson.version} upgrade run`)
     expect(out).not.toContain('--yes')
   })
 
@@ -22,7 +22,7 @@ describe('renderUpgradePrompt', () => {
     const out = renderUpgradePrompt({ command: 'node /repo/packages/codemod/bin/cli.js' })
 
     expect(out).toContain('node /repo/packages/codemod/bin/cli.js upgrade run')
-    expect(out).not.toContain('npx @payloadcms/codemod upgrade run')
+    expect(out).not.toContain('npx @nextbasecms/codemod upgrade run')
   })
 
   it('should retain the selected target and confirmation choice in follow-up commands', () => {
@@ -38,23 +38,23 @@ describe('renderUpgradePrompt', () => {
     }
   })
 
-  it('orders the steps: pre-upgrade before payload slice before Next before verify', () => {
+  it('orders the steps: pre-upgrade before nextbase slice before Next before verify', () => {
     const out = renderUpgradePrompt()
     const preUpgradeStep = out.indexOf('## 1. Pre-upgrade migrations')
-    const payloadStep = out.indexOf('## 2. Payload mechanical slice')
+    const nextbaseStep = out.indexOf('## 2. Nextbase mechanical slice')
     const nextStep = out.indexOf('## 3. Next.js 16')
     const verifyStep = out.indexOf('## 6. Verify')
 
     expect(preUpgradeStep).toBeGreaterThan(-1)
-    expect(preUpgradeStep).toBeLessThan(payloadStep)
-    expect(payloadStep).toBeLessThan(nextStep)
+    expect(preUpgradeStep).toBeLessThan(nextbaseStep)
+    expect(nextbaseStep).toBeLessThan(nextStep)
     expect(nextStep).toBeLessThan(verifyStep)
   })
 
   it('places Slate -> Lexical in the pre-upgrade gate, not the post-upgrade work', () => {
     const out = renderUpgradePrompt()
     const slate = out.indexOf('Slate -> Lexical')
-    const mechanicalSlice = out.indexOf('## 2. Payload mechanical slice')
+    const mechanicalSlice = out.indexOf('## 2. Nextbase mechanical slice')
 
     expect(slate).toBeGreaterThan(-1)
     expect(slate).toBeLessThan(mechanicalSlice)
@@ -71,14 +71,14 @@ describe('renderUpgradePrompt', () => {
     const out = renderUpgradePrompt()
 
     expect(out).toContain('EXPECTED')
-    expect(out).toMatch(/do not downgrade\s+payload/i)
+    expect(out).toMatch(/do not downgrade\s+nextbase/i)
   })
 
   it('points at the migration guide and runbook without duplicating them', () => {
     const out = renderUpgradePrompt()
 
     expect(out).toContain('v4.mdx')
-    expect(out).toContain('runbook/payload-v4-upgrade.md')
+    expect(out).toContain('runbook/nextbase-v4-upgrade.md')
   })
 
   it('contains no figma references', () => {

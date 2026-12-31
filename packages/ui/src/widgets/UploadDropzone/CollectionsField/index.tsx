@@ -1,6 +1,6 @@
 'use client'
 
-import type { SelectFieldClientProps } from 'payload'
+import type { SelectFieldClientProps } from 'nextbase'
 
 import React, { useMemo } from 'react'
 

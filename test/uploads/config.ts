@@ -1,7 +1,7 @@
-import type { SharpCollectionConfig } from '@payloadcms/transformer-sharp'
-import type { ImageSize } from 'payload'
+import type { SharpCollectionConfig } from '@nextbasecms/transformer-sharp'
+import type { ImageSize } from 'nextbase'
 
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -1275,7 +1275,7 @@ export default buildConfigWithDefaults({
       ],
     },
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
   seed,

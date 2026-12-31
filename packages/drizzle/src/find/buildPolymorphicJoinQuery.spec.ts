@@ -1,6 +1,6 @@
 import type { Client } from '@libsql/client'
 import type { SQL } from 'drizzle-orm'
-import type { Field, FlattenedJoinField, Where } from 'payload'
+import type { Field, FlattenedJoinField, Where } from 'nextbase'
 
 import { createClient } from '@libsql/client'
 import { getTableName, like, notLike } from 'drizzle-orm'
@@ -8,7 +8,7 @@ import { drizzle } from 'drizzle-orm/libsql'
 import { drizzle as pgDrizzle } from 'drizzle-orm/node-postgres'
 import { alias, integer as pgInteger, pgSchema, serial } from 'drizzle-orm/pg-core'
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
-import { flattenAllFields } from 'payload'
+import { flattenAllFields } from 'nextbase'
 import toSnakeCase from 'to-snake-case'
 import { afterAll, describe, expect, it } from 'vitest'
 
@@ -108,7 +108,7 @@ const createAdapter = (fixtures: Record<string, CollectionFixture>): DrizzleAdap
       like,
       not_like: notLike,
     },
-    payload: { collections, config: { localization: false } },
+    nextbase: { collections, config: { localization: false } },
     tableNameMap,
     tables,
   } as unknown as DrizzleAdapter
@@ -373,7 +373,7 @@ describe('buildPolymorphicJoinQuery', () => {
     const pgAdapter = {
       drizzle: pgDB,
       name: 'postgres',
-      payload: {
+      nextbase: {
         config: { localization: false },
         collections: {
           articles: { config: { fields, flattenedFields: flattenAllFields({ fields }) } },

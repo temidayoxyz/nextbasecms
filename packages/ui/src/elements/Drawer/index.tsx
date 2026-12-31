@@ -116,7 +116,7 @@ const DrawerInner: React.FC<Props> = ({
         className={[className, baseClass, animateIn && `${baseClass}--is-open`]
           .filter(Boolean)
           .join(' ')}
-        // Fixes https://github.com/payloadcms/payload/issues/13778
+        // Fixes https://example.invalid/nextbase/issues/13778
         closeOnBlur={false}
         // Prevents body-scroll-lock from blocking iOS touch scroll inside the drawer; background scroll is handled by CSS (`body:has(.drawer--is-open)`).
         lockBodyScroll={false}

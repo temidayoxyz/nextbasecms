@@ -1,7 +1,7 @@
 'use client'
-import type { RadioFieldClientProps } from 'payload'
+import type { RadioFieldClientProps } from 'nextbase'
 
-import { RadioGroupField } from '@payloadcms/ui'
+import { RadioGroupField } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomRadioFieldClient: React.FC<RadioFieldClientProps> = (props) => {

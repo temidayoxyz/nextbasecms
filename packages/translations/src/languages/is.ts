@@ -473,7 +473,7 @@ export const isTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Límdu hér að neðan',
     pasteField: 'Líma svæði',
     pasteRow: 'Líma röð',
-    payloadSettings: 'Nextbase stillingar',
+    nextbaseSettings: 'Nextbase stillingar',
     permanentlyDelete: 'Eyða varanlega',
     permanentlyDeletedCountSuccessfully: 'Eyddi {{count}} {{label}} varanlega.',
     perPage: 'Á síðu: {{limit}}',

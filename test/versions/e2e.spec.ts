@@ -23,16 +23,16 @@
  */
 
 import type { BrowserContext, Dialog, Locator, Page } from '@playwright/test'
-import type { TypeWithID } from 'payload'
+import type { TypeWithID } from 'nextbase'
 
 import { expect, test } from '@playwright/test'
 import mongoose from 'mongoose'
 import path from 'path'
-import { formatAdminURL, wait } from 'payload/shared'
+import { formatAdminURL, wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config, Diff } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config, Diff } from './nextbase-types.js'
 
 import { assertNetworkRequests } from '../__helpers/e2e/assertNetworkRequests.js'
 import { checkFocusIndicators } from '../__helpers/e2e/checkFocusIndicators.js'
@@ -52,7 +52,7 @@ import { getSelectMenu } from '../__helpers/e2e/selectInput.js'
 import { waitForAutoSaveToRunAndComplete } from '../__helpers/e2e/waitForAutoSaveToRunAndComplete.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { postsCollectionSlug } from '../admin/slugs.js'
@@ -95,7 +95,7 @@ process.env.NEXT_BASE_PATH = BASE_PATH
 
 const { beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let context: BrowserContext
 
 const londonTimezone = 'Europe/London'
@@ -120,7 +120,7 @@ describe('Versions', () => {
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
     context = await browser.newContext()
     ;({ page } = await initPage({ context, serverURL }))
 
@@ -154,7 +154,7 @@ describe('Versions', () => {
           let id: number | string = ''
 
           if (entity === 'collection') {
-            const doc = await payload.create({
+            const doc = await nextbase.create({
               collection: localizedCollectionSlug,
               data: { _status: enStatus, text: 'Historical en' },
               draft: enStatus === 'draft',
@@ -306,12 +306,12 @@ describe('Versions', () => {
     }
 
     test('should restore a historical published scalar collection as a draft', async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: restoreAccessCollectionSlug,
         data: { _status: 'published', title: 'Historical' },
         overrideAccess: true,
       })
-      const { docs } = await payload.findVersions({
+      const { docs } = await nextbase.findVersions({
         collection: restoreAccessCollectionSlug,
         limit: 1,
         sort: '-updatedAt',
@@ -319,7 +319,7 @@ describe('Versions', () => {
         where: { parent: { equals: doc.id } },
       })
 
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: restoreAccessCollectionSlug,
         data: { _status: 'published', title: 'Current' },
@@ -390,12 +390,12 @@ describe('Versions', () => {
     }
 
     test('should directly restore a version when drafts are disabled', async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: customIDSlug,
         data: { id: 'restore-without-drafts', title: 'Historical' },
         overrideAccess: true,
       })
-      const { docs } = await payload.findVersions({
+      const { docs } = await nextbase.findVersions({
         collection: customIDSlug,
         limit: 1,
         sort: '-updatedAt',
@@ -403,7 +403,7 @@ describe('Versions', () => {
         where: { parent: { equals: doc.id } },
       })
 
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: customIDSlug,
         data: { title: 'Current' },
@@ -441,7 +441,7 @@ describe('Versions', () => {
 
     test('collection — should show "has published version" status in list view when draft is saved after publish', async () => {
       // Create a published document
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           _status: 'published',
@@ -567,13 +567,13 @@ describe('Versions', () => {
     })
 
     test('should restore a draft without changing the published document', async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: restoreAccessCollectionSlug,
         data: { _status: 'draft', title: 'Historical' },
         draft: true,
         overrideAccess: true,
       })
-      const { docs } = await payload.findVersions({
+      const { docs } = await nextbase.findVersions({
         collection: restoreAccessCollectionSlug,
         limit: 1,
         overrideAccess: true,
@@ -581,7 +581,7 @@ describe('Versions', () => {
         where: { parent: { equals: doc.id } },
       })
 
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: restoreAccessCollectionSlug,
         data: { _status: 'published', title: 'Current' },
@@ -664,7 +664,7 @@ describe('Versions', () => {
     })
 
     test('should show currently published version status in versions view', async () => {
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           _status: 'published',
@@ -679,7 +679,7 @@ describe('Versions', () => {
     })
 
     test('should show unpublished version status in versions view', async () => {
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           _status: 'published',
@@ -690,7 +690,7 @@ describe('Versions', () => {
       })
 
       // Unpublish the document
-      await payload.update({
+      await nextbase.update({
         id: publishedDoc.id,
         collection: draftCollectionSlug,
         data: {
@@ -730,7 +730,7 @@ describe('Versions', () => {
     })
 
     test('global — respects max number of versions', async () => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: draftWithMaxGlobalSlug,
         data: {
           title: 'initial title',
@@ -783,7 +783,7 @@ describe('Versions', () => {
       await waitForAutoSaveToRunAndComplete(page)
       await expect(page.locator('#field-title')).toHaveValue('autosave title')
 
-      const { id: postID } = await payload.create({
+      const { id: postID } = await nextbase.create({
         collection: postCollectionSlug,
         data: {
           description: 'post description',
@@ -840,7 +840,7 @@ describe('Versions', () => {
     })
 
     test('collection - should autosave using proper depth', async () => {
-      const { id: postID } = await payload.create({
+      const { id: postID } = await nextbase.create({
         collection: postCollectionSlug,
         data: {
           description: 'post description',
@@ -849,7 +849,7 @@ describe('Versions', () => {
         overrideAccess: true,
       })
 
-      const { id: docID } = await payload.create({
+      const { id: docID } = await nextbase.create({
         collection: autosaveCollectionSlug,
         data: {
           description: 'autosave description',
@@ -890,7 +890,7 @@ describe('Versions', () => {
     test('collection - autosave - should not re-autosave when virtual fields change in the response', async () => {
       // Virtual fields are recomputed by `afterRead` on every autosave response and merged back
       // into form state. They must not be mistaken for user edits and trigger another autosave.
-      const { id: docID } = await payload.create({
+      const { id: docID } = await nextbase.create({
         collection: autosaveWithVirtualSlug,
         data: {
           array: [{ title: 'array title' }],
@@ -938,7 +938,7 @@ describe('Versions', () => {
     })
 
     test('collection - autosave - should not re-autosave when nested virtual fields change in the response', async () => {
-      const { id: docID } = await payload.create({
+      const { id: docID } = await nextbase.create({
         collection: autosaveWithVirtualSlug,
         data: {
           array: [{ title: 'array title' }],
@@ -985,7 +985,7 @@ describe('Versions', () => {
     })
 
     test('collection - autosave - should save edits to writable virtual fields', async () => {
-      const { id: docID } = await payload.create({
+      const { id: docID } = await nextbase.create({
         collection: autosaveWithVirtualSlug,
         data: {
           title: 'original title',
@@ -1015,7 +1015,7 @@ describe('Versions', () => {
 
       await expect(page.locator('#field-title')).toHaveValue('title from virtual input')
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: autosaveWithVirtualSlug,
         draft: true,
         where: {
@@ -1038,7 +1038,7 @@ describe('Versions', () => {
 
     test('collection - autosave - should not create duplicates when clicking Create new', async () => {
       // This test checks that when we click "Create new" in the list view, it only creates 1 extra document and not more
-      const { totalDocs: initialDocsCount } = await payload.find({
+      const { totalDocs: initialDocsCount } = await nextbase.find({
         collection: autosaveCollectionSlug,
         draft: true,
         overrideAccess: true,
@@ -1049,7 +1049,7 @@ describe('Versions', () => {
       await waitForAutoSaveToRunAndComplete(page)
       await expect(page.locator('#field-title')).toHaveValue('autosave title')
 
-      const { totalDocs: updatedDocsCount } = await payload.find({
+      const { totalDocs: updatedDocsCount } = await nextbase.find({
         collection: autosaveCollectionSlug,
         draft: true,
         overrideAccess: true,
@@ -1068,7 +1068,7 @@ describe('Versions', () => {
       await waitForAutoSaveToRunAndComplete(page)
       await expect(page.locator('#field-title')).toHaveValue('autosave title')
 
-      const { totalDocs: latestDocsCount } = await payload.find({
+      const { totalDocs: latestDocsCount } = await nextbase.find({
         collection: autosaveCollectionSlug,
         draft: true,
         overrideAccess: true,
@@ -1244,7 +1244,7 @@ describe('Versions', () => {
     })
 
     test('collections — should hide publish button when access control prevents update', async () => {
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: disablePublishSlug,
         data: {
           _status: 'published',
@@ -1258,7 +1258,7 @@ describe('Versions', () => {
     })
 
     test('collections — should keep publish button hidden after saving draft when access control prevents update', async () => {
-      const draftDoc = await payload.create({
+      const draftDoc = await nextbase.create({
         collection: disablePublishSlug,
         data: {
           _status: 'draft',
@@ -1280,7 +1280,7 @@ describe('Versions', () => {
     })
 
     test('collections — should hide unpublish button when access control prevents update', async () => {
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: disablePublishSlug,
         data: {
           _status: 'published',
@@ -1297,7 +1297,7 @@ describe('Versions', () => {
     })
 
     test('collections — should show custom error message when unpublishing fails', async () => {
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: errorOnUnpublishSlug,
         data: {
           _status: 'published',
@@ -1310,12 +1310,12 @@ describe('Versions', () => {
       await page.locator('#action-unpublish').click()
       await page.locator('[id^="confirm-un-publish-"] [data-dialog-action="confirm"]').click()
       await expect(
-        page.locator('.payload-toast-item:has-text("Custom error on unpublish")'),
+        page.locator('.nextbase-toast-item:has-text("Custom error on unpublish")'),
       ).toBeVisible()
     })
 
     test('collections — should render custom unpublish button', async () => {
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftWithCustomUnpublishSlug,
         data: {
           _status: 'published',
@@ -1330,7 +1330,7 @@ describe('Versions', () => {
       await openDocControls(page)
       await expect(page.getByRole('menuitem', { name: 'Custom Unpublish' })).toBeVisible()
 
-      await payload.delete({
+      await nextbase.delete({
         id: publishedDoc.id,
         collection: draftWithCustomUnpublishSlug,
         overrideAccess: true,
@@ -1338,7 +1338,7 @@ describe('Versions', () => {
     })
 
     test('collections — should not show unpublish button when drafts are not enabled', async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: versionCollectionSlug,
         data: {
           description: 'This collection has drafts disabled',
@@ -1352,7 +1352,7 @@ describe('Versions', () => {
 
       await expect(page.locator('#action-unpublish')).not.toBeAttached()
 
-      await payload.delete({
+      await nextbase.delete({
         id: doc.id,
         collection: versionCollectionSlug,
         overrideAccess: true,
@@ -1360,7 +1360,7 @@ describe('Versions', () => {
     })
 
     test('collections — should not increment version count when unpublishing', async () => {
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           _status: 'published',
@@ -1379,11 +1379,11 @@ describe('Versions', () => {
       await openDocControls(page)
       await page.locator('#action-unpublish').click()
       await page.locator('[id^="confirm-un-publish-"] [data-dialog-action="confirm"]').click()
-      await expect(page.locator('.payload-toast-item')).toBeVisible()
+      await expect(page.locator('.nextbase-toast-item')).toBeVisible()
 
       await expect.poll(() => page.locator(versionsCountSelector).textContent()).toBe(countBefore)
 
-      await payload.delete({
+      await nextbase.delete({
         id: publishedDoc.id,
         collection: draftCollectionSlug,
         overrideAccess: true,
@@ -1391,7 +1391,7 @@ describe('Versions', () => {
     })
 
     test('should show documents title in relationship even if draft document', async () => {
-      await payload.create({
+      await nextbase.create({
         collection: autosaveCollectionSlug,
         data: {
           description: 'some description',
@@ -1417,7 +1417,7 @@ describe('Versions', () => {
     })
 
     test('correctly increments version count', async () => {
-      const createdDoc = await payload.create({
+      const createdDoc = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           description: 'some description',
@@ -1464,7 +1464,7 @@ describe('Versions', () => {
     })
 
     test('collection — respects max number of versions', async () => {
-      const maxOneCollection = await payload.create({
+      const maxOneCollection = await nextbase.create({
         collection: draftWithMaxCollectionSlug,
         data: {
           description: 'some description',
@@ -1644,7 +1644,7 @@ describe('Versions', () => {
     })
 
     test('should keep published status after reuploading a file and saving as draft', async () => {
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftWithUploadCollectionSlug,
         data: {
           _status: 'published',
@@ -1672,7 +1672,7 @@ describe('Versions', () => {
       await expect(page.locator('.doc-controls__status .status__value')).toContainText('Changed')
 
       await expect(async () => {
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: draftWithUploadCollectionSlug,
           overrideAccess: true,
           where: { id: { equals: publishedDoc.id } },
@@ -1683,7 +1683,7 @@ describe('Versions', () => {
     })
 
     test('should show a cropped image after saving a draft', async () => {
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftWithUploadCollectionSlug,
         data: { _status: 'published', alt: 'Original image' },
         filePath: path.resolve(dirname, './image.jpg'),
@@ -1698,7 +1698,7 @@ describe('Versions', () => {
       await page.locator('button:has-text("Apply Changes")').click()
       await saveDocAndAssert(page, '#action-save-draft')
 
-      const { docs: drafts } = await payload.find({
+      const { docs: drafts } = await nextbase.find({
         collection: draftWithUploadCollectionSlug,
         draft: true,
         overrideAccess: true,
@@ -1713,7 +1713,7 @@ describe('Versions', () => {
       await expect(page.locator('.file-preview__info-meta')).toContainText('800 × 800')
       await expect(page.locator('.file-preview img')).toHaveJSProperty('naturalWidth', 800)
 
-      const { docs: published } = await payload.find({
+      const { docs: published } = await nextbase.find({
         collection: draftWithUploadCollectionSlug,
         overrideAccess: true,
         where: { id: { equals: publishedDoc.id } },
@@ -1722,7 +1722,7 @@ describe('Versions', () => {
     })
 
     test('should publish a cropped image', async () => {
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftWithUploadCollectionSlug,
         data: { _status: 'published', alt: 'Original image' },
         filePath: path.resolve(dirname, './image.jpg'),
@@ -1737,7 +1737,7 @@ describe('Versions', () => {
       await page.locator('button:has-text("Apply Changes")').click()
       await saveDocAndAssert(page, '#action-save')
 
-      const { docs: published } = await payload.find({
+      const { docs: published } = await nextbase.find({
         collection: draftWithUploadCollectionSlug,
         overrideAccess: true,
         where: { id: { equals: publishedDoc.id } },
@@ -1753,7 +1753,7 @@ describe('Versions', () => {
     })
 
     test('should create a draft version with the new file without altering the published doc', async () => {
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftWithUploadCollectionSlug,
         data: {
           _status: 'published',
@@ -1777,7 +1777,7 @@ describe('Versions', () => {
       await saveDocAndAssert(page, '#action-save-draft')
 
       await expect(async () => {
-        const { docs: draftDocs } = await payload.find({
+        const { docs: draftDocs } = await nextbase.find({
           collection: draftWithUploadCollectionSlug,
           draft: true,
           overrideAccess: true,
@@ -1786,7 +1786,7 @@ describe('Versions', () => {
         expect(draftDocs[0]!._status).toStrictEqual('draft')
         expect(draftDocs[0]!.filename).not.toStrictEqual(publishedDoc.filename)
 
-        const { docs: mainDocs } = await payload.find({
+        const { docs: mainDocs } = await nextbase.find({
           collection: draftWithUploadCollectionSlug,
           overrideAccess: true,
           where: { id: { equals: publishedDoc.id } },
@@ -1799,14 +1799,14 @@ describe('Versions', () => {
       const fileComparison = '.version-file-comparison'
 
       async function createDocWithTwoVersions({ newFilePath }: { newFilePath?: string }) {
-        const publishedDoc = await payload.create({
+        const publishedDoc = await nextbase.create({
           collection: draftWithUploadCollectionSlug,
           data: { _status: 'published', alt: 'Original image' },
           filePath: path.resolve(dirname, './image.jpg'),
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: publishedDoc.id,
           collection: draftWithUploadCollectionSlug,
           data: { alt: 'Updated image' },
@@ -1815,7 +1815,7 @@ describe('Versions', () => {
           overrideAccess: true,
         })
 
-        const { docs: versions } = await payload.findVersions({
+        const { docs: versions } = await nextbase.findVersions({
           collection: draftWithUploadCollectionSlug,
           depth: 0,
           limit: 2,
@@ -1902,7 +1902,7 @@ describe('Versions', () => {
     })
 
     test('should create a draft when duplicating a published upload document', async () => {
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: draftWithUploadCollectionSlug,
         data: {
           _status: 'published',
@@ -1917,7 +1917,7 @@ describe('Versions', () => {
 
       await openDocControls(page)
       await page.locator('#action-duplicate').click()
-      await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+      await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
       await expect
         .poll(() => page.url(), { timeout: POLL_TOPASS_TIMEOUT })
         .not.toContain(publishedDoc.id)
@@ -1928,7 +1928,7 @@ describe('Versions', () => {
       const duplicatedDocID = new URL(page.url()).pathname.split('/').pop()
 
       await expect(async () => {
-        const { docs: draftDocs } = await payload.find({
+        const { docs: draftDocs } = await nextbase.find({
           collection: draftWithUploadCollectionSlug,
           draft: true,
           overrideAccess: true,
@@ -1936,7 +1936,7 @@ describe('Versions', () => {
         })
         expect(draftDocs[0]!._status).toStrictEqual('draft')
 
-        const { docs: mainDocs } = await payload.find({
+        const { docs: mainDocs } = await nextbase.find({
           collection: draftWithUploadCollectionSlug,
           overrideAccess: true,
           where: { id: { equals: duplicatedDocID } },
@@ -1973,7 +1973,7 @@ describe('Versions', () => {
     })
 
     test('global — respects max number of versions', async () => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: draftWithMaxGlobalSlug,
         data: {
           title: 'initial title',
@@ -2044,7 +2044,7 @@ describe('Versions', () => {
     })
 
     test('should show changed status and published actions after autosaving and reloading a global', async () => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: autosaveWithoutLocalizationGlobalSlug,
         data: { _status: 'published', title: 'published global' },
       })
@@ -2102,7 +2102,7 @@ describe('Versions', () => {
     })
 
     test('globals — should show unpublish button after publishing', async () => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: simpleDraftGlobalSlug,
         data: { _status: 'published', title: 'published global' },
         overrideAccess: true,
@@ -2116,7 +2116,7 @@ describe('Versions', () => {
     })
 
     test('globals — dot menu should only contain unpublish and copy to locale options', async () => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: simpleDraftGlobalSlug,
         data: { _status: 'published', title: 'published global' },
         overrideAccess: true,
@@ -2135,7 +2135,7 @@ describe('Versions', () => {
     })
 
     test('globals — should not increment version count when unpublishing', async () => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: simpleDraftGlobalSlug,
         data: { _status: 'published', title: 'unpublish version count test' },
         overrideAccess: true,
@@ -2151,13 +2151,13 @@ describe('Versions', () => {
       await openDocControls(page)
       await page.locator('#action-unpublish').click()
       await page.locator('[id^="confirm-un-publish-"] [data-dialog-action="confirm"]').click()
-      await expect(page.locator('.payload-toast-item')).toBeVisible()
+      await expect(page.locator('.nextbase-toast-item')).toBeVisible()
 
       await expect.poll(() => versionsCountPill.textContent()).toBe(countBefore)
     })
 
     test('globals — should hide unpublish button when access control prevents update', async () => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: disablePublishGlobalSlug,
         data: {
           _status: 'published',
@@ -2174,14 +2174,14 @@ describe('Versions', () => {
     })
 
     test('global — should show versions drawer when SelectComparison more option is clicked', async () => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: draftGlobalSlug,
         data: {
           title: 'initial title',
         },
         overrideAccess: true,
       })
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: draftGlobalSlug,
         data: {
           title: 'initial title 2',
@@ -2241,7 +2241,7 @@ describe('Versions', () => {
 
       test.afterEach(async () => {
         for (const id of createdIDs) {
-          await payload.delete({ id, collection: draftCollectionSlug })
+          await nextbase.delete({ id, collection: draftCollectionSlug })
         }
         createdIDs.length = 0
       })
@@ -2249,7 +2249,7 @@ describe('Versions', () => {
       test('should reopen the calendar at the selected scheduling month', async ({
         page: clockPage,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: draftCollectionSlug,
           data: { description: 'selected scheduling month', title: 'selected scheduling month' },
         })
@@ -2324,7 +2324,7 @@ describe('Versions', () => {
         test(`should use ${timezone} at ${now} for empty and selected-date time bounds`, async ({
           page: clockPage,
         }) => {
-          const post = await payload.create({
+          const post = await nextbase.create({
             collection: draftCollectionSlug,
             data: { description: 'timezone time bounds', title: 'timezone time bounds' },
           })
@@ -2450,7 +2450,7 @@ describe('Versions', () => {
 
       // see toast deleted successfully
       await expect(
-        page.locator('.payload-toast-item:has-text("Deleted successfully.")'),
+        page.locator('.nextbase-toast-item:has-text("Deleted successfully.")'),
       ).toBeVisible()
     })
 
@@ -2541,7 +2541,7 @@ describe('Versions', () => {
     })
 
     test('correctly sets a UTC date for the chosen timezone', async ({ page: localPage }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           description: 'new description',
@@ -2584,8 +2584,8 @@ describe('Versions', () => {
 
       const {
         docs: [createdJob],
-      } = await payload.find({
-        collection: 'payload-jobs',
+      } = await nextbase.find({
+        collection: 'nextbase-jobs',
         overrideAccess: true,
         where: {
           'input.doc.value': {
@@ -2674,7 +2674,7 @@ describe('Versions', () => {
 
       await expect(async () => {
         await expect(
-          page.locator('.payload-toast-item:has-text("Updated successfully.")'),
+          page.locator('.nextbase-toast-item:has-text("Updated successfully.")'),
         ).toBeVisible()
       }).toPass({
         timeout: POLL_TOPASS_TIMEOUT,
@@ -2682,7 +2682,7 @@ describe('Versions', () => {
 
       const id = await page.locator('.id-label').getAttribute('title')
 
-      const data = await payload.find({
+      const data = await nextbase.find({
         collection: localizedCollectionSlug,
         locale: '*',
         overrideAccess: true,
@@ -2714,7 +2714,7 @@ describe('Versions', () => {
       const id = await page.locator('.id-label').getAttribute('title')
 
       // Step 2: Add a block via API (simpler and more reliable than UI interaction)
-      await payload.update({
+      await nextbase.update({
         id,
         collection: localizedCollectionSlug,
         data: {
@@ -2731,7 +2731,7 @@ describe('Versions', () => {
       })
 
       // Step 3: Publish specific locale (English) via API
-      const published = await payload.update({
+      const published = await nextbase.update({
         id,
         collection: localizedCollectionSlug,
         data: {
@@ -2755,7 +2755,7 @@ describe('Versions', () => {
       expect(published.blocks![0].id).toBeDefined()
 
       // Step 5: Verify via find (reload from DB)
-      const data = await payload.find({
+      const data = await nextbase.find({
         collection: localizedCollectionSlug,
         overrideAccess: true,
         where: {
@@ -3096,7 +3096,7 @@ describe('Versions', () => {
     })
 
     test('- with autosave - does not override local changes to form state after autosave runs within document drawer', async () => {
-      await payload.create({
+      await nextbase.create({
         collection: autosaveCollectionSlug,
         data: {
           description: 'some description',
@@ -3145,7 +3145,7 @@ describe('Versions', () => {
       const interval = 100
 
       while (Date.now() - startTime < timeout) {
-        const isHidden = await page.locator('.payload-toast-item').isHidden()
+        const isHidden = await page.locator('.nextbase-toast-item').isHidden()
         console.log(`Toast is hidden: ${isHidden}`)
 
         // eslint-disable-next-line playwright/no-conditional-in-test
@@ -3194,7 +3194,7 @@ describe('Versions', () => {
     })
 
     beforeEach(async () => {
-      const newPost = await payload.create({
+      const newPost = await nextbase.create({
         collection: draftCollectionSlug,
         data: {
           description: 'new description',
@@ -3206,7 +3206,7 @@ describe('Versions', () => {
 
       postID = newPost.id
 
-      await payload.update({
+      await nextbase.update({
         id: postID,
         collection: draftCollectionSlug,
         data: {
@@ -3225,7 +3225,7 @@ describe('Versions', () => {
         overrideAccess: true,
       })
 
-      const versions = await payload.findVersions({
+      const versions = await nextbase.findVersions({
         collection: draftCollectionSlug,
         depth: 0,
         limit: 2,
@@ -3239,7 +3239,7 @@ describe('Versions', () => {
       oldVersionID = versions.docs[1].id
 
       diffDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: diffCollectionSlug,
           depth: 0,
           limit: 1,
@@ -3250,7 +3250,7 @@ describe('Versions', () => {
       diffID = diffDoc.id
 
       const versionDiff = (
-        await payload.findVersions({
+        await nextbase.findVersions({
           collection: diffCollectionSlug,
           depth: 0,
           limit: 1,
@@ -3456,7 +3456,7 @@ describe('Versions', () => {
     })
 
     test('should render a replaced block when both block schemas contain unnamed layouts', async () => {
-      await payload.update({
+      await nextbase.update({
         id: diffID,
         collection: diffCollectionSlug,
         data: {
@@ -3479,7 +3479,7 @@ describe('Versions', () => {
       })
 
       const latestVersionDiff = (
-        await payload.findVersions({
+        await nextbase.findVersions({
           collection: diffCollectionSlug,
           depth: 0,
           limit: 1,
@@ -3703,7 +3703,7 @@ describe('Versions', () => {
 
       const relationship = page.locator('[data-field-path="relationship"]')
 
-      const draftDocs = await payload.find({
+      const draftDocs = await nextbase.find({
         collection: 'draft-posts',
         depth: 0,
         limit: 3,
@@ -3736,7 +3736,7 @@ describe('Versions', () => {
 
       const {
         docs: [otherUserDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: 'text',
         depth: 0,
         overrideAccess: true,
@@ -3889,7 +3889,7 @@ describe('Versions', () => {
 
       const upload = page.locator('[data-field-path="upload"]')
 
-      const uploadDocs = await payload.find({
+      const uploadDocs = await nextbase.find({
         collection: 'media',
         depth: 0,
         limit: 2,
@@ -3935,7 +3935,7 @@ describe('Versions', () => {
     })
 
     test('correctly renders diff for relationship fields with deleted relation', async () => {
-      await payload.delete({
+      await nextbase.delete({
         collection: 'draft-posts',
         overrideAccess: true,
         where: { id: { exists: true } },
@@ -3957,7 +3957,7 @@ describe('Versions', () => {
     })
 
     test('correctly renders diff for upload fields with deleted upload', async () => {
-      await payload.delete({
+      await nextbase.delete({
         collection: 'media',
         overrideAccess: true,
         where: { id: { exists: true } },
@@ -3974,7 +3974,7 @@ describe('Versions', () => {
     })
 
     test('diff is displayed correctly when editing 2nd block in a blocks field with 3 blocks', async () => {
-      await payload.update({
+      await nextbase.update({
         id: diffID,
         collection: 'diff',
         data: {
@@ -3994,7 +3994,7 @@ describe('Versions', () => {
       })
 
       const latestVersionDiff = (
-        await payload.findVersions({
+        await nextbase.findVersions({
           collection: diffCollectionSlug,
           depth: 0,
           limit: 1,
@@ -4039,7 +4039,7 @@ describe('Versions', () => {
           textInArray: 'textInArray3',
         },
       ]
-      await payload.update({
+      await nextbase.update({
         id: diffID,
         collection: 'diff',
         data: {
@@ -4048,7 +4048,7 @@ describe('Versions', () => {
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: diffID,
         collection: 'diff',
         data: {
@@ -4066,7 +4066,7 @@ describe('Versions', () => {
       })
 
       const latestVersionDiff = (
-        await payload.findVersions({
+        await nextbase.findVersions({
           collection: diffCollectionSlug,
           depth: 0,
           limit: 1,
@@ -4095,7 +4095,7 @@ describe('Versions', () => {
     })
 
     test('should handle swapping blocks with polymorphic relationships (single vs hasMany)', async () => {
-      const textDoc = await payload.create({
+      const textDoc = await nextbase.create({
         collection: textCollectionSlug,
         data: {
           text: 'Test text document',
@@ -4103,7 +4103,7 @@ describe('Versions', () => {
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: diffID,
         collection: diffCollectionSlug,
         data: {
@@ -4132,7 +4132,7 @@ describe('Versions', () => {
       })
 
       // Swap the order of the blocks
-      await payload.update({
+      await nextbase.update({
         id: diffID,
         collection: diffCollectionSlug,
         data: {
@@ -4161,7 +4161,7 @@ describe('Versions', () => {
       })
 
       const latestVersionDiff = (
-        await payload.findVersions({
+        await nextbase.findVersions({
           collection: diffCollectionSlug,
           depth: 0,
           limit: 1,
@@ -4181,7 +4181,7 @@ describe('Versions', () => {
 
     test('correctly renders text fields containing HTML special characters', async () => {
       // Create a document with HTML special characters in a text field
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: diffCollectionSlug,
         data: {
           _status: 'published',
@@ -4191,7 +4191,7 @@ describe('Versions', () => {
       })
 
       // Update to create a version
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: diffCollectionSlug,
         data: {
@@ -4202,7 +4202,7 @@ describe('Versions', () => {
       })
 
       const versionDiff = (
-        await payload.findVersions({
+        await nextbase.findVersions({
           collection: diffCollectionSlug,
           depth: 0,
           limit: 1,
@@ -4232,12 +4232,12 @@ describe('Versions', () => {
       await expect(text.locator('.html-diff__diff-new')).toHaveText('<script>alert(1)</script>')
 
       // Cleanup
-      await payload.delete({ id: doc.id, collection: diffCollectionSlug, overrideAccess: true })
+      await nextbase.delete({ id: doc.id, collection: diffCollectionSlug, overrideAccess: true })
     })
 
     test('correctly renders JSON fields containing HTML special characters', async () => {
       // Create a document with HTML special characters in a JSON field
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: diffCollectionSlug,
         data: {
           _status: 'published',
@@ -4247,7 +4247,7 @@ describe('Versions', () => {
       })
 
       // Update to create a version
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: diffCollectionSlug,
         data: {
@@ -4258,7 +4258,7 @@ describe('Versions', () => {
       })
 
       const versionDiff = (
-        await payload.findVersions({
+        await nextbase.findVersions({
           collection: diffCollectionSlug,
           depth: 0,
           limit: 1,
@@ -4291,7 +4291,7 @@ describe('Versions', () => {
       )
 
       // Cleanup
-      await payload.delete({ id: doc.id, collection: diffCollectionSlug, overrideAccess: true })
+      await nextbase.delete({ id: doc.id, collection: diffCollectionSlug, overrideAccess: true })
     })
   })
 })

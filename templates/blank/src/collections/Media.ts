@@ -1,6 +1,6 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { createFolderField, createTagField } from 'payload'
+import { createFolderField, createTagField } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',

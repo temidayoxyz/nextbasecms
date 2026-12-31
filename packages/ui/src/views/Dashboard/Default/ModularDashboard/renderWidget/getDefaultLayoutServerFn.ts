@@ -1,10 +1,10 @@
 import type {
   DashboardConfig,
-  PayloadRequest,
+  NextbaseRequest,
   ServerFunction,
   Widget,
   WidgetServerProps,
-} from 'payload'
+} from 'nextbase'
 
 import type { WidgetInstanceClient, WidgetItem } from '../index.client.js'
 
@@ -24,8 +24,8 @@ export const getDefaultLayoutHandler: ServerFunction<
   GetDefaultLayoutServerFnArgs,
   Promise<GetDefaultLayoutServerFnReturnType>
 > = async ({ cookies, locale, permissions, req, user }) => {
-  const { defaultLayout = [], widgets = [] } = req.payload.config.admin.dashboard || {}
-  const { importMap } = req.payload
+  const { defaultLayout = [], widgets = [] } = req.nextbase.config.admin.dashboard || {}
+  const { importMap } = req.nextbase
 
   const layoutItems = await getItemsFromConfig(defaultLayout, req, widgets)
 
@@ -54,7 +54,7 @@ export const getDefaultLayoutHandler: ServerFunction<
 
 async function getItemsFromConfig(
   defaultLayout: NonNullable<DashboardConfig['defaultLayout']>,
-  req: PayloadRequest,
+  req: NextbaseRequest,
   widgets: Pick<Widget, 'maxWidth' | 'minWidth' | 'slug'>[],
 ): Promise<WidgetItem[]> {
   let widgetInstances

@@ -1,7 +1,7 @@
-import type { CollectionSlug } from 'payload'
+import type { CollectionSlug } from 'nextbase'
 
-import { buildDefaultEditorState } from '@payloadcms/richtext-lexical'
-import { createPayloadRequest } from 'payload'
+import { buildDefaultEditorState } from '@nextbasecms/richtext-lexical'
+import { createNextbaseRequest } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect, vitest } from 'vitest'
 
@@ -12,8 +12,8 @@ import { postDoc } from './config.js'
 let token: string
 
 test.suite('dataloader', { config: './config.ts' }, () => {
-  test.beforeEach(async ({ payload }) => {
-    const loginResult = await payload.login({
+  test.beforeEach(async ({ nextbase }) => {
+    const loginResult = await nextbase.login({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -92,8 +92,8 @@ test.suite('dataloader', { config: './config.ts' }, () => {
       expect(docs[0].title).toStrictEqual(postDoc.title)
     })
 
-    test('should avoid infinite loops', async ({ payload }) => {
-      const relationA = await payload.create({
+    test('should avoid infinite loops', async ({ nextbase }) => {
+      const relationA = await nextbase.create({
         collection: 'relation-a',
         data: {
           richText: buildDefaultEditorState({ text: 'relation a' }),
@@ -101,7 +101,7 @@ test.suite('dataloader', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const relationB = await payload.create({
+      const relationB = await nextbase.create({
         collection: 'relation-b',
         data: {
           relationship: relationA.id,
@@ -113,7 +113,7 @@ test.suite('dataloader', { config: './config.ts' }, () => {
       expect(relationA.id).toBeDefined()
       expect(relationB.id).toBeDefined()
 
-      await payload.update({
+      await nextbase.update({
         id: relationA.id,
         collection: 'relation-a',
         data: {
@@ -134,7 +134,7 @@ test.suite('dataloader', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const relationANoDepth = await payload.findByID({
+      const relationANoDepth = await nextbase.findByID({
         id: relationA.id,
         collection: 'relation-a',
         depth: 0,
@@ -143,7 +143,7 @@ test.suite('dataloader', { config: './config.ts' }, () => {
 
       expect(relationANoDepth.relationship).toStrictEqual(relationB.id)
 
-      const relationAWithDepth = await payload.findByID({
+      const relationAWithDepth = await nextbase.findByID({
         id: relationA.id,
         collection: 'relation-a',
         depth: 4,
@@ -160,9 +160,9 @@ test.suite('dataloader', { config: './config.ts' }, () => {
   })
 
   test.describe('find', () => {
-    test('should call the same query only once in a request', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload })
-      const spy = vitest.spyOn(payload, 'find')
+    test('should call the same query only once in a request', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
+      const spy = vitest.spyOn(nextbase, 'find')
 
       const findArgs = {
         collection: 'items' as CollectionSlug,
@@ -174,9 +174,9 @@ test.suite('dataloader', { config: './config.ts' }, () => {
         },
       }
 
-      void req.payloadDataLoader.find(findArgs)
-      void req.payloadDataLoader.find(findArgs)
-      await req.payloadDataLoader.find(findArgs)
+      void req.nextbaseDataLoader.find(findArgs)
+      void req.nextbaseDataLoader.find(findArgs)
+      await req.nextbaseDataLoader.find(findArgs)
 
       expect(spy).toHaveBeenCalledTimes(1)
     })

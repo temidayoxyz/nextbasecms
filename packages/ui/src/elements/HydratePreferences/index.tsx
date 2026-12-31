@@ -1,6 +1,6 @@
 'use client'
 
-import type { CollectionPreferences } from 'payload'
+import type { CollectionPreferences } from 'nextbase'
 
 import { useEffect } from 'react'
 

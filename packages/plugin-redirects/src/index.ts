@@ -1,7 +1,7 @@
-import type { CollectionConfig, Field, SelectField } from 'payload'
+import type { CollectionConfig, Field, SelectField } from 'nextbase'
 
-import { definePlugin } from 'payload'
-import { deepMergeSimple } from 'payload/shared'
+import { definePlugin } from 'nextbase'
+import { deepMergeSimple } from 'nextbase/shared'
 
 import type { RedirectsPluginConfig } from './types.js'
 
@@ -11,7 +11,7 @@ import { translations } from './translations/index.js'
 export { redirectOptions, redirectTypes } from './redirectTypes.js'
 export { translations as redirectsTranslations } from './translations/index.js'
 export const redirectsPlugin = definePlugin<RedirectsPluginConfig>({
-  slug: '@payloadcms/plugin-redirects',
+  slug: '@nextbasecms/plugin-redirects',
   plugin: ({ config: incomingConfig, options: pluginConfig }) => {
     // Merge translations FIRST (before building fields)
     if (!incomingConfig.i18n) {

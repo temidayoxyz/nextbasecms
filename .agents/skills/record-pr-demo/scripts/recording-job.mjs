@@ -7,7 +7,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from './prepare-demo.mjs'
 
-const jobsRoot = path.join(tmpdir(), `payload-demo-jobs-${process.getuid?.() ?? 'local'}`)
+const jobsRoot = path.join(tmpdir(), `nextbase-demo-jobs-${process.getuid?.() ?? 'local'}`)
 const script = fileURLToPath(import.meta.url)
 const activeStates = new Set(['starting', 'running', 'stopping'])
 

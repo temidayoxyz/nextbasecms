@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { seed } from './seed.js'
@@ -307,38 +307,38 @@ export default buildConfigWithDefaults({
         versions: false,
       },
       {
-        slug: 'payload-api-test-ones',
+        slug: 'nextbase-api-test-ones',
         access: {
           read: () => true,
         },
         fields: [
           {
-            name: 'payloadAPI',
+            name: 'nextbaseAPI',
             type: 'text',
             hooks: {
-              afterRead: [({ req }) => req.payloadAPI],
+              afterRead: [({ req }) => req.nextbaseAPI],
             },
           },
         ],
         versions: false,
       },
       {
-        slug: 'payload-api-test-twos',
+        slug: 'nextbase-api-test-twos',
         access: {
           read: () => true,
         },
         fields: [
           {
-            name: 'payloadAPI',
+            name: 'nextbaseAPI',
             type: 'text',
             hooks: {
-              afterRead: [({ req }) => req.payloadAPI],
+              afterRead: [({ req }) => req.nextbaseAPI],
             },
           },
           {
             name: 'relation',
             type: 'relationship',
-            relationTo: 'payload-api-test-ones',
+            relationTo: 'nextbase-api-test-ones',
           },
         ],
         versions: false,
@@ -435,7 +435,7 @@ export default buildConfigWithDefaults({
       locales: ['en', 'es'],
     },
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
   seed,

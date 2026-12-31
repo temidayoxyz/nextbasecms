@@ -25,9 +25,9 @@ import type {
   FlattenedField,
   MigrationData,
   Operator,
-  Payload,
-  PayloadRequest,
-} from 'payload'
+  Nextbase,
+  NextbaseRequest,
+} from 'nextbase'
 
 import type { BuildQueryJoinAliases } from './queries/buildQuery.js'
 
@@ -143,21 +143,21 @@ export type RequireDrizzleKit = () => Promise<{
 export type Migration = {
   down: ({
     db,
-    payload,
+    nextbase,
     req,
   }: {
     db?: DrizzleTransaction | LibSQLDatabase<Record<string, never>> | PostgresDB
-    payload: Payload
-    req: PayloadRequest
+    nextbase: Nextbase
+    req: NextbaseRequest
   }) => Promise<void>
   up: ({
     db,
-    payload,
+    nextbase,
     req,
   }: {
     db?: DrizzleTransaction | LibSQLDatabase | PostgresDB
-    payload: Payload
-    req: PayloadRequest
+    nextbase: Nextbase
+    req: NextbaseRequest
   }) => Promise<void>
 } & MigrationData
 
@@ -370,7 +370,7 @@ export type BlocksToJsonEntityToMigrate =
 
 export interface BlocksToJsonMigrator {
   collectAndSaveEntitiesToBatches(
-    req: PayloadRequest,
+    req: NextbaseRequest,
     options?: {
       batchSize?: number
     },
@@ -380,13 +380,13 @@ export interface BlocksToJsonMigrator {
     writeDrizzleSnapshot(filePath: string): void
   }>
   migrateEntitiesFromTempFolder(
-    req: PayloadRequest,
+    req: NextbaseRequest,
     options?: {
       clearBatches?: boolean
     },
   ): Promise<void>
   setTempFolder(tempFolderPath: string): void
-  updatePayloadConfigFile(): Promise<void>
+  updateNextbaseConfigFile(): Promise<void>
 }
 
 /**
@@ -397,10 +397,10 @@ export type DrizzleOperatorHandlerContext = {
   column: Column | SQL
   field: FlattenedField
   locale?: string
-  /** The operator supplied by the Payload query, before any adapter conversions. */
+  /** The operator supplied by the Nextbase query, before any adapter conversions. */
   originalOperator: Operator
   path: string
-  /** The operator actually sent to the database after Payload's existing conversions. */
+  /** The operator actually sent to the database after Nextbase's existing conversions. */
   resolvedOperator: DrizzleResolvedOperator
   storage: 'column'
   value: unknown
@@ -412,7 +412,7 @@ export type DrizzleOperatorHandlerContext = {
  */
 export type DrizzleOperandTransformHandler = {
   build?: never
-  /** Restricts the handler to these Payload field types. Omit to match every field type. */
+  /** Restricts the handler to these Nextbase field types. Omit to match every field type. */
   fieldTypes?: FlattenedField['type'][]
   name: string
   operators: DrizzleResolvedOperator[]
@@ -428,7 +428,7 @@ export type DrizzleOperandTransformHandler = {
  */
 export type DrizzleOperatorReplacementHandler = {
   build: (context: DrizzleOperatorHandlerContext) => SQL
-  /** Restricts the handler to these Payload field types. Omit to match every field type. */
+  /** Restricts the handler to these Nextbase field types. Omit to match every field type. */
   fieldTypes?: FlattenedField['type'][]
   name: string
   operators: DrizzleResolvedOperator[]
@@ -522,7 +522,7 @@ export interface DrizzleAdapter extends BaseDatabaseAdapter {
   /**
    * Table names used by two tables when neither is a companion table, such as two arrays whose
    * names convert to the same snake_case name. The later table replaces the earlier one, as it
-   * always has, and Payload warns about these names.
+   * always has, and Nextbase warns about these names.
    * @internal
    */
   sharedTableNames?: Set<string>

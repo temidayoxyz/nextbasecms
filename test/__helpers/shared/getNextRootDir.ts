@@ -34,7 +34,7 @@ export function getNextRootDir(testSuite?: string) {
 
     if (hasNextConfig) {
       let rootDir = testSuiteDir
-      if (process.env.PAYLOAD_TEST_PROD === 'true') {
+      if (process.env.NEXTBASE_TEST_PROD === 'true') {
         // If in prod mode, there may be a testSuite/prod folder. If so, use that as the rootDir
         const prodDir = resolve(testSuiteDir, 'prod')
         try {
@@ -54,7 +54,7 @@ export function getNextRootDir(testSuite?: string) {
   /*
    * Handle normal cases
    */
-  if (process.env.PAYLOAD_TEST_PROD === 'true') {
+  if (process.env.NEXTBASE_TEST_PROD === 'true') {
     return {
       rootDir: path.resolve(dirname, '..', '..'),
       adminRoute,

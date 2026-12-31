@@ -1,18 +1,18 @@
-import type { CollectionPopulationRequestHandler } from '@payloadcms/live-preview'
+import type { CollectionPopulationRequestHandler } from '@nextbasecms/live-preview'
 import type { Ref } from 'vue'
 
-import { ready, subscribe, unsubscribe } from '@payloadcms/live-preview'
+import { ready, subscribe, unsubscribe } from '@nextbasecms/live-preview'
 import { onMounted, onUnmounted, ref } from 'vue'
 
 /**
- * This is a Vue composable to implement {@link https://payloadcms.com/docs/live-preview/overview Payload Live Preview}.
+ * This is a Vue composable to implement {@link /docs/live-preview/overview Nextbase Live Preview}.
  *
  * @example
  * ```ts
  * // Basic usage
  * const { data, isLoading } = useLivePreview({
  *   initialData: pageData,
- *   serverURL: 'https://your-payload-server.com',
+ *   serverURL: 'https://your-nextbase-server.com',
  *   depth: 2,
  * })
  * ```
@@ -30,12 +30,12 @@ import { onMounted, onUnmounted, ref } from 'vue'
  *
  * const { data, isLoading } = useLivePreview({
  *   initialData: pageData,
- *   serverURL: 'https://your-payload-server.com',
+ *   serverURL: 'https://your-nextbase-server.com',
  *   requestHandler: customHandler,
  * })
  * ```
  *
- * @link https://payloadcms.com/docs/live-preview/frontend
+ * @link /docs/live-preview/frontend
  */
 export const useLivePreview = <T extends Record<string, any>>(props: {
   apiRoute?: string

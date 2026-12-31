@@ -1,18 +1,18 @@
-import type { Order } from '@/payload-types'
+import type { Order } from '@/nextbase-types'
 import type { Metadata } from 'next'
 
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 import { OrderItem } from '@/components/OrderItem'
 import { headers as getHeaders } from 'next/headers'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import { redirect } from 'next/navigation'
 
 export default async function Orders() {
   const headers = await getHeaders()
-  const payload = await getPayload({ config: configPromise })
-  const { user } = await payload.auth({ headers })
+  const nextbase = await getNextbase({ config: configPromise })
+  const { user } = await nextbase.auth({ headers })
 
   let orders: Order[] | null = null
 
@@ -21,7 +21,7 @@ export default async function Orders() {
   }
 
   try {
-    const ordersResult = await payload.find({
+    const ordersResult = await nextbase.find({
       collection: 'orders',
       limit: 0,
       pagination: false,

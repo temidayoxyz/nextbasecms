@@ -1,17 +1,17 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.options", "test.for", "test.each"] }] -- Tests use the shared fixture wrapper. */
-import type { ClientUploadSession, UploadInstructions } from 'payload'
+import type { ClientUploadSession, UploadInstructions } from 'nextbase'
 
 import { del, head, list, put } from '@vercel/blob'
 import { randomBytes } from 'node:crypto'
-import { UPLOAD_STAGING_PREFIX, uploadSessionsCollectionSlug } from 'payload/internal'
+import { UPLOAD_STAGING_PREFIX, uploadSessionsCollectionSlug } from 'nextbase/internal'
 import { expect, vi } from 'vitest'
 
-/* eslint-disable payload/no-relative-monorepo-imports -- Exercise the real browser uploader, which is not exported. */
+/* eslint-disable nextbase/no-relative-monorepo-imports -- Exercise the real browser uploader, which is not exported. */
 import {
   resumeUploadSession,
   uploadWithSession,
 } from '../../../packages/ui/src/utilities/uploadWithSession.js'
-/* eslint-enable payload/no-relative-monorepo-imports */
+/* eslint-enable nextbase/no-relative-monorepo-imports */
 import {
   createUploadSessionHelpers,
   makeStagingCleanupDue,
@@ -37,7 +37,7 @@ const {
   uploadAllSegments,
 } = createUploadSessionHelpers({ collectionSlug: videosSlug, fileBytes })
 
-test.suite('@payloadcms/storage-vercel-blob upload sessions', { config: './config.ts' }, () => {
+test.suite('@nextbasecms/storage-vercel-blob upload sessions', { config: './config.ts' }, () => {
   test.beforeEach(async () => {
     await clearBlobs()
   })
@@ -331,7 +331,7 @@ test.suite('@payloadcms/storage-vercel-blob upload sessions', { config: './confi
   })
 
   test('should remove a segment that lands after cleanup once the client tokens expire', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
@@ -345,7 +345,7 @@ test.suite('@payloadcms/storage-vercel-blob upload sessions', { config: './confi
 
     expect(await listBlobs({ prefix: stagingPrefix })).toHaveLength(1)
 
-    await makeStagingCleanupDue({ id: session.id, payload })
+    await makeStagingCleanupDue({ id: session.id, nextbase })
     await restClient.GET(sessionsPath)
 
     expect(await listBlobs({ prefix: stagingPrefix })).toHaveLength(0)

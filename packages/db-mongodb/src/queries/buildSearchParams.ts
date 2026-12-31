@@ -4,18 +4,18 @@ import type {
   HasManyRelationshipOperator,
   Operator,
   PathToQuery,
-  Payload,
-} from 'payload'
+  Nextbase,
+} from 'nextbase'
 
 import { Types } from 'mongoose'
-import { APIError, escapeRegExp, getFieldByPath, getLocalizedPaths } from 'payload'
-import { getNestedRelationshipReadConstraint } from 'payload/internal'
+import { APIError, escapeRegExp, getFieldByPath, getLocalizedPaths } from 'nextbase'
+import { getNestedRelationshipReadConstraint } from 'nextbase/internal'
 import {
   getDateOnlyComparison,
   hasManyRelationshipOperatorSet,
   isNestedRelationshipQuery,
   validOperatorSet,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 import type { MongooseAdapter } from '../index.js'
 import type { OperatorMapKey } from './operatorMap.js'
@@ -36,7 +36,7 @@ const subQueryOptions = {
 }
 
 /**
- * Convert the Payload key / value / operator into a MongoDB query
+ * Convert the Nextbase key / value / operator into a MongoDB query
  */
 export async function buildSearchParam({
   collectionSlug,
@@ -46,7 +46,7 @@ export async function buildSearchParam({
   locale,
   operator,
   parentIsLocalized,
-  payload,
+  nextbase,
   val,
 }: {
   collectionSlug?: string
@@ -56,7 +56,7 @@ export async function buildSearchParam({
   locale?: string
   operator: Operator
   parentIsLocalized: boolean
-  payload: Payload
+  nextbase: Nextbase
   val: unknown
 }): Promise<SearchParam | undefined> {
   // Replace GraphQL nested field double underscore formatting
@@ -71,7 +71,7 @@ export async function buildSearchParam({
 
   if (sanitizedPath === '_id') {
     const customIDFieldType = collectionSlug
-      ? payload.collections[collectionSlug]?.customIDType
+      ? nextbase.collections[collectionSlug]?.customIDType
       : undefined
 
     let idFieldType: 'number' | 'text' = 'text'
@@ -99,7 +99,7 @@ export async function buildSearchParam({
       incomingPath: sanitizedPath,
       locale,
       parentIsLocalized,
-      payload,
+      nextbase,
     })
   }
 
@@ -123,7 +123,7 @@ export async function buildSearchParam({
       nestedWhere: val,
       operator: operator as HasManyRelationshipOperator,
       path,
-      payload,
+      nextbase,
     })
   }
 
@@ -138,7 +138,7 @@ export async function buildSearchParam({
       field,
       locale,
       nestedWhere: val,
-      payload,
+      nextbase,
     })
   }
 
@@ -153,7 +153,7 @@ export async function buildSearchParam({
   const dateOnlyComparison =
     paths.length === 1
       ? getDateOnlyComparison({
-          config: payload.config,
+          config: nextbase.config,
           field,
           operator,
           value: val,
@@ -182,7 +182,7 @@ export async function buildSearchParam({
       operator,
       parentIsLocalized,
       path,
-      payload,
+      nextbase,
       val,
     })
 
@@ -225,14 +225,14 @@ export async function buildSearchParam({
         }
 
         const { collectionConfig, Model: SubModel } = getCollection({
-          adapter: payload.db as MongooseAdapter,
+          adapter: nextbase.db as MongooseAdapter,
           collectionSlug,
         })
 
         if (i === 0) {
           const subQuery = await SubModel.buildQuery({
             locale,
-            payload,
+            nextbase,
             where: {
               [subPath]: {
                 [formattedOperator]: val,
@@ -256,8 +256,8 @@ export async function buildSearchParam({
             }
 
             let path = relationshipField.localizedPath
-            if (relationshipField.pathHasLocalized && payload.config.localization) {
-              path = path.replace('<locale>', locale || payload.config.localization.defaultLocale)
+            if (relationshipField.pathHasLocalized && nextbase.config.localization) {
+              path = path.replace('<locale>', locale || nextbase.config.localization.defaultLocale)
             }
             select[path] = true
 
@@ -343,10 +343,10 @@ export async function buildSearchParam({
           }
 
           let joinPath = relationshipField.localizedPath
-          if (relationshipField.pathHasLocalized && payload.config.localization) {
+          if (relationshipField.pathHasLocalized && nextbase.config.localization) {
             joinPath = joinPath.replace(
               '<locale>',
-              locale || payload.config.localization.defaultLocale,
+              locale || nextbase.config.localization.defaultLocale,
             )
           }
 
@@ -410,7 +410,7 @@ export async function buildSearchParam({
             ;(Array.isArray(field.relationTo) ? field.relationTo : [field.relationTo]).forEach(
               (relationTo) => {
                 const isRelatedToCustomNumberID =
-                  payload.collections[relationTo]?.customIDType === 'number'
+                  nextbase.collections[relationTo]?.customIDType === 'number'
 
                 if (isRelatedToCustomNumberID) {
                   hasNumberIDRelation = true
@@ -508,14 +508,14 @@ async function buildHasManyRelationshipSearchParam({
   nestedWhere,
   operator,
   path,
-  payload,
+  nextbase,
 }: {
   field: FlattenedField
   locale?: string
   nestedWhere: unknown
   operator: HasManyRelationshipOperator
   path: string
-  payload: Payload
+  nextbase: Nextbase
 }): Promise<SearchParam | undefined> {
   if (
     (field.type !== 'relationship' && field.type !== 'upload') ||
@@ -527,17 +527,17 @@ async function buildHasManyRelationshipSearchParam({
   }
 
   const { Model: RelatedModel } = getCollection({
-    adapter: payload.db as MongooseAdapter,
+    adapter: nextbase.db as MongooseAdapter,
     collectionSlug: field.relationTo,
   })
-  const pathLocale = payload.config.localization
-    ? payload.config.localization.localeCodes.find(
+  const pathLocale = nextbase.config.localization
+    ? nextbase.config.localization.localeCodes.find(
         (localeCode) => path.split('.').at(-1) === localeCode,
       )
     : undefined
   const matchingRelatedDocumentsQuery = await RelatedModel.buildQuery({
     locale: pathLocale ?? locale,
-    payload,
+    nextbase,
     where: nestedWhere,
   })
 
@@ -570,7 +570,7 @@ async function buildHasManyRelationshipSearchParam({
       const readableRelatedDocumentsQuery = readConstraint
         ? await RelatedModel.buildQuery({
             locale: pathLocale ?? locale,
-            payload,
+            nextbase,
             where: readConstraint,
           })
         : undefined
@@ -614,12 +614,12 @@ async function buildJoinContainsSearchParam({
   field,
   locale,
   nestedWhere,
-  payload,
+  nextbase,
 }: {
   field: FlattenedField
   locale?: string
   nestedWhere: unknown
-  payload: Payload
+  nextbase: Nextbase
 }): Promise<SearchParam | undefined> {
   if (
     field.type !== 'join' ||
@@ -630,7 +630,7 @@ async function buildJoinContainsSearchParam({
   }
 
   const { collectionConfig, Model: JoinedModel } = getCollection({
-    adapter: payload.db as MongooseAdapter,
+    adapter: nextbase.db as MongooseAdapter,
     collectionSlug: field.collection,
   })
 
@@ -644,13 +644,13 @@ async function buildJoinContainsSearchParam({
   }
 
   let joinPath = relationshipField.localizedPath
-  if (relationshipField.pathHasLocalized && payload.config.localization) {
-    joinPath = joinPath.replace('<locale>', locale || payload.config.localization.defaultLocale)
+  if (relationshipField.pathHasLocalized && nextbase.config.localization) {
+    joinPath = joinPath.replace('<locale>', locale || nextbase.config.localization.defaultLocale)
   }
 
   const subQuery = await JoinedModel.buildQuery({
     locale,
-    payload,
+    nextbase,
     where: nestedWhere,
   })
 

@@ -6,7 +6,7 @@ import type {
   GenericErrorProps,
   GenericLabelProps,
   HiddenFieldProps,
-} from 'payload'
+} from 'nextbase'
 import type React from 'react'
 
 import type { ConfirmPasswordFieldProps } from './ConfirmPassword/index.js'

@@ -1,4 +1,4 @@
-import type { Payload, QueryPreset } from 'payload'
+import type { Nextbase, QueryPreset } from 'nextbase'
 
 import { executePromises } from '../__helpers/shared/executePromises.js'
 import { devUser as devCredentials, regularUser as regularCredentials } from '../credentials.js'
@@ -99,11 +99,11 @@ export const seedData: {
   }),
 }
 
-export const seed = async (_payload: Payload) => {
+export const seed = async (_nextbase: Nextbase) => {
   const [adminUser] = await executePromises(
     [
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: usersSlug,
           data: {
             name: 'Admin',
@@ -114,7 +114,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: usersSlug,
           data: {
             name: 'Editor',
@@ -125,7 +125,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: usersSlug,
           data: {
             name: 'Public User',
@@ -143,7 +143,7 @@ export const seed = async (_payload: Payload) => {
   const [post1, post2] = await executePromises(
     [
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: postsSlug,
           data: {
             text: 'Test Post 1',
@@ -151,7 +151,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: postsSlug,
           data: {
             text: 'Test Post 2',
@@ -165,7 +165,7 @@ export const seed = async (_payload: Payload) => {
   await executePromises(
     [
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: pagesSlug,
           data: {
             postsRelationship: [post1.id, post2.id],
@@ -174,8 +174,8 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
-          collection: 'payload-query-presets',
+        _nextbase.create({
+          collection: 'nextbase-query-presets',
           data: seedData.specificUsers({
             adminUserID: adminUser?.id || '',
           }),
@@ -183,22 +183,22 @@ export const seed = async (_payload: Payload) => {
           user: adminUser,
         }),
       () =>
-        _payload.create({
-          collection: 'payload-query-presets',
+        _nextbase.create({
+          collection: 'nextbase-query-presets',
           data: seedData.everyone(),
           overrideAccess: false,
           user: adminUser,
         }),
       () =>
-        _payload.create({
-          collection: 'payload-query-presets',
+        _nextbase.create({
+          collection: 'nextbase-query-presets',
           data: seedData.onlyMe(),
           overrideAccess: false,
           user: adminUser,
         }),
       () =>
-        _payload.create({
-          collection: 'payload-query-presets',
+        _nextbase.create({
+          collection: 'nextbase-query-presets',
           data: {
             access: {
               read: {
@@ -212,7 +212,7 @@ export const seed = async (_payload: Payload) => {
           user: adminUser,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: 'default-columns',
           data: {
             defaultColumnField: 'defaultColumnField',
@@ -223,8 +223,8 @@ export const seed = async (_payload: Payload) => {
         }),
       // Create basic query preset for default columns
       () =>
-        _payload.create({
-          collection: 'payload-query-presets',
+        _nextbase.create({
+          collection: 'nextbase-query-presets',
           data: {
             access: {
               read: {

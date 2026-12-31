@@ -1,7 +1,7 @@
 import type { QueryOptions } from 'mongoose'
-import type { JsonObject, UpdateGlobalVersionArgs } from 'payload'
+import type { JsonObject, UpdateGlobalVersionArgs } from 'nextbase'
 
-import { buildVersionGlobalFields } from 'payload'
+import { buildVersionGlobalFields } from 'nextbase'
 
 import type { MongooseAdapter } from './index.js'
 
@@ -28,8 +28,8 @@ export async function updateGlobalVersion<T extends JsonObject = JsonObject>(
   const { globalConfig, Model } = getGlobal({ adapter: this, globalSlug, versions: true })
   const whereToUse = where || { id: { equals: id } }
 
-  const fields = buildVersionGlobalFields(this.payload.config, globalConfig)
-  const flattenedFields = buildVersionGlobalFields(this.payload.config, globalConfig, true)
+  const fields = buildVersionGlobalFields(this.nextbase.config, globalConfig)
+  const flattenedFields = buildVersionGlobalFields(this.nextbase.config, globalConfig, true)
 
   const query = await buildQuery({
     adapter: this,

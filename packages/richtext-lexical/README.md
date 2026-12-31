@@ -2,20 +2,20 @@
 
 Lexical Rich Text Editor for Nextbase CMS.
 
-- [Main Repository](https://github.com/payloadcms/payload)
+- [Main Repository](https://example.invalid/nextbase)
 - Nextbase CMS Docs
 
 ## Installation
 
 ```bash
-npm install @payloadcms/richtext-lexical
+npm install @nextbasecms/richtext-lexical
 ```
 
 ## Usage
 
 ```ts
-import { buildConfig } from 'payload'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { buildConfig } from 'nextbase'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
 
 export default buildConfig({
   editor: lexicalEditor({}),

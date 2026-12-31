@@ -1,9 +1,9 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
-import type { Product, Variant } from '@/payload-types'
+import type { Product, Variant } from '@/nextbase-types'
 
-import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
+import { useCart } from '@nextbasecms/plugin-ecommerce/client/react'
 import clsx from 'clsx'
 import { useSearchParams } from 'next/navigation'
 import React, { useCallback, useMemo } from 'react'

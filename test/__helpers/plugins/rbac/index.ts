@@ -8,23 +8,23 @@ import type {
   FieldSchemaMap,
   GlobalConfig,
   GlobalSlug,
-  Payload,
-  PayloadRequest,
+  Nextbase,
+  NextbaseRequest,
   SanitizedConfig,
   Tab,
   TabAsField,
-} from 'payload'
+} from 'nextbase'
 
-import { traverseFields } from '@payloadcms/ui/utilities/buildFieldSchemaMap/traverseFields'
-import { defaultUserCollection, definePlugin, flattenAllFields, getLocalI18n } from 'payload'
-import { fieldAffectsData } from 'payload/shared'
+import { traverseFields } from '@nextbasecms/ui/utilities/buildFieldSchemaMap/traverseFields'
+import { defaultUserCollection, definePlugin, flattenAllFields, getLocalI18n } from 'nextbase'
+import { fieldAffectsData } from 'nextbase/shared'
 
 type CollectionOperation = keyof NonNullable<CollectionConfig['access']>
 type CollectionAdminAccess = NonNullable<NonNullable<CollectionConfig['access']>['admin']>
 type FieldOperation = 'create' | 'read' | 'update'
 type GlobalOperation = keyof NonNullable<GlobalConfig['access']>
 
-/** A full Payload field schema path rooted at its collection or global slug. */
+/** A full Nextbase field schema path rooted at its collection or global slug. */
 export type FieldSchemaPath = `${string}.${string}`
 
 /**
@@ -32,7 +32,7 @@ export type FieldSchemaPath = `${string}.${string}`
  *
  * These rules are deny-only. The RBAC layer defaults every operation to allowed, and the only
  * configurable value is `false`. A missing rule leaves the entity or field's existing access
- * result unchanged. Field rules use full Payload schema paths and can control `create`, `read`,
+ * result unchanged. Field rules use full Nextbase schema paths and can control `create`, `read`,
  * and `update` independently. If one field is reused at multiple schema paths, a denial at any
  * path denies every occurrence of that shared field.
  */
@@ -78,10 +78,10 @@ export const testRBACPlugin = definePlugin({
 
     const previousOnInit = config.onInit
 
-    config.onInit = async (payload) => {
-      addEntityAccess({ config: payload.config, rbacAccessFunctions })
-      await addFieldAccess({ fieldSchemaPathSets, payload, schemaPathsByField })
-      await previousOnInit?.(payload)
+    config.onInit = async (nextbase) => {
+      addEntityAccess({ config: nextbase.config, rbacAccessFunctions })
+      await addFieldAccess({ fieldSchemaPathSets, nextbase, schemaPathsByField })
+      await previousOnInit?.(nextbase)
     }
 
     return config
@@ -188,7 +188,7 @@ function composeAdminAccess({
   const composedAccess: CollectionAdminAccess = async (args) => {
     const existingResult = existingAccess
       ? await existingAccess(args)
-      : args.req.user?.collection === args.req.payload.config.admin.user
+      : args.req.user?.collection === args.req.nextbase.config.admin.user
 
     if (!existingResult) {
       return false
@@ -232,53 +232,53 @@ function composeEntityAccess({
 
 async function addFieldAccess({
   fieldSchemaPathSets,
-  payload,
+  nextbase,
   schemaPathsByField,
 }: {
   fieldSchemaPathSets: Set<Set<FieldSchemaPath>>
-  payload: Payload
+  nextbase: Nextbase
   schemaPathsByField: WeakMap<object, Set<FieldSchemaPath>>
-}): Promise<Payload> {
+}): Promise<Nextbase> {
   const i18n = await getLocalI18n({
-    config: payload.config,
-    language: payload.config.i18n.fallbackLanguage,
+    config: nextbase.config,
+    language: nextbase.config.i18n.fallbackLanguage,
   })
 
   for (const schemaPaths of fieldSchemaPathSets) {
     schemaPaths.clear()
   }
 
-  for (const collection of payload.config.collections) {
+  for (const collection of nextbase.config.collections) {
     addFieldAccessForEntity({
       fields: collection.fields,
       fieldSchemaPathSets,
       i18n,
       parentSchemaPath: collection.slug,
-      payload,
+      nextbase,
       schemaPathsByField,
     })
 
     collection.flattenedFields = flattenAllFields({ fields: collection.fields })
   }
 
-  for (const global of payload.config.globals) {
+  for (const global of nextbase.config.globals) {
     addFieldAccessForEntity({
       fields: global.fields,
       fieldSchemaPathSets,
       i18n,
       parentSchemaPath: global.slug,
-      payload,
+      nextbase,
       schemaPathsByField,
     })
 
     global.flattenedFields = flattenAllFields({ fields: global.fields })
   }
 
-  for (const block of payload.config.blocks ?? []) {
+  for (const block of nextbase.config.blocks ?? []) {
     block.flattenedFields = flattenAllFields({ fields: block.fields })
   }
 
-  return payload
+  return nextbase
 }
 
 function addFieldAccessForEntity({
@@ -286,20 +286,20 @@ function addFieldAccessForEntity({
   fieldSchemaPathSets,
   i18n,
   parentSchemaPath,
-  payload,
+  nextbase,
   schemaPathsByField,
 }: {
   fields: Field[]
   fieldSchemaPathSets: Set<Set<FieldSchemaPath>>
   i18n: Awaited<ReturnType<typeof getLocalI18n>>
   parentSchemaPath: string
-  payload: Payload
+  nextbase: Nextbase
   schemaPathsByField: WeakMap<object, Set<FieldSchemaPath>>
 }): Field[] {
   const fieldSchemaMap: FieldSchemaMap = new Map()
 
   traverseFields({
-    config: payload.config,
+    config: nextbase.config,
     fields,
     i18n,
     parentIndexPath: '',
@@ -363,7 +363,7 @@ function addFieldSchemaMapAccess({
 
     fieldSchemaPaths.add(schemaPath as FieldSchemaPath)
 
-    // Payload inherits named-tab permissions without evaluating access on the tab itself.
+    // Nextbase inherits named-tab permissions without evaluating access on the tab itself.
     // Checking the tab path on its children makes that schema path controllable too.
     for (const namedTabPath of namedTabPaths) {
       if (schemaPath.startsWith(`${namedTabPath}.`)) {
@@ -466,7 +466,7 @@ function getUserCollection({ config }: { config: Config }): CollectionConfig {
   return userCollection
 }
 
-function getRBAC({ req }: { req: PayloadRequest }): TestRBAC | undefined {
+function getRBAC({ req }: { req: NextbaseRequest }): TestRBAC | undefined {
   return (req.user as { rbac?: null | TestRBAC } | null)?.rbac ?? undefined
 }
 
@@ -477,7 +477,7 @@ function hasCollectionAccess({
 }: {
   collectionSlug: string
   operation: CollectionOperation
-  req: PayloadRequest
+  req: NextbaseRequest
 }): boolean {
   return getRBAC({ req })?.collections?.[collectionSlug as CollectionSlug]?.[operation] !== false
 }
@@ -488,7 +488,7 @@ function hasFieldAccess({
   schemaPaths,
 }: {
   operation: FieldOperation
-  req: PayloadRequest
+  req: NextbaseRequest
   schemaPaths: Set<FieldSchemaPath>
 }): boolean {
   const fieldAccess = getRBAC({ req })?.fields
@@ -509,7 +509,7 @@ function hasGlobalAccess({
 }: {
   globalSlug: string
   operation: GlobalOperation
-  req: PayloadRequest
+  req: NextbaseRequest
 }): boolean {
   return getRBAC({ req })?.globals?.[globalSlug as GlobalSlug]?.[operation] !== false
 }

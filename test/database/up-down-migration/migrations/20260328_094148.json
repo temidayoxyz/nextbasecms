@@ -208,8 +208,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.payload_kv": {
-      "name": "payload_kv",
+    "public.nextbase_kv": {
+      "name": "nextbase_kv",
       "schema": "",
       "columns": {
         "id": {
@@ -232,8 +232,8 @@
         }
       },
       "indexes": {
-        "payload_kv_key_idx": {
-          "name": "payload_kv_key_idx",
+        "nextbase_kv_key_idx": {
+          "name": "nextbase_kv_key_idx",
           "columns": [
             {
               "expression": "key",
@@ -255,8 +255,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.payload_locked_documents": {
-      "name": "payload_locked_documents",
+    "public.nextbase_locked_documents": {
+      "name": "nextbase_locked_documents",
       "schema": "",
       "columns": {
         "id": {
@@ -287,8 +287,8 @@
         }
       },
       "indexes": {
-        "payload_locked_documents_global_slug_idx": {
-          "name": "payload_locked_documents_global_slug_idx",
+        "nextbase_locked_documents_global_slug_idx": {
+          "name": "nextbase_locked_documents_global_slug_idx",
           "columns": [
             {
               "expression": "global_slug",
@@ -302,8 +302,8 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_updated_at_idx": {
-          "name": "payload_locked_documents_updated_at_idx",
+        "nextbase_locked_documents_updated_at_idx": {
+          "name": "nextbase_locked_documents_updated_at_idx",
           "columns": [
             {
               "expression": "updated_at",
@@ -317,8 +317,8 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_created_at_idx": {
-          "name": "payload_locked_documents_created_at_idx",
+        "nextbase_locked_documents_created_at_idx": {
+          "name": "nextbase_locked_documents_created_at_idx",
           "columns": [
             {
               "expression": "created_at",
@@ -340,8 +340,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.payload_locked_documents_rels": {
-      "name": "payload_locked_documents_rels",
+    "public.nextbase_locked_documents_rels": {
+      "name": "nextbase_locked_documents_rels",
       "schema": "",
       "columns": {
         "id": {
@@ -376,8 +376,8 @@
         }
       },
       "indexes": {
-        "payload_locked_documents_rels_order_idx": {
-          "name": "payload_locked_documents_rels_order_idx",
+        "nextbase_locked_documents_rels_order_idx": {
+          "name": "nextbase_locked_documents_rels_order_idx",
           "columns": [
             {
               "expression": "order",
@@ -391,8 +391,8 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_parent_idx": {
-          "name": "payload_locked_documents_rels_parent_idx",
+        "nextbase_locked_documents_rels_parent_idx": {
+          "name": "nextbase_locked_documents_rels_parent_idx",
           "columns": [
             {
               "expression": "parent_id",
@@ -406,8 +406,8 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_path_idx": {
-          "name": "payload_locked_documents_rels_path_idx",
+        "nextbase_locked_documents_rels_path_idx": {
+          "name": "nextbase_locked_documents_rels_path_idx",
           "columns": [
             {
               "expression": "path",
@@ -421,8 +421,8 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_users_id_idx": {
-          "name": "payload_locked_documents_rels_users_id_idx",
+        "nextbase_locked_documents_rels_users_id_idx": {
+          "name": "nextbase_locked_documents_rels_users_id_idx",
           "columns": [
             {
               "expression": "users_id",
@@ -438,18 +438,18 @@
         }
       },
       "foreignKeys": {
-        "payload_locked_documents_rels_parent_fk": {
-          "name": "payload_locked_documents_rels_parent_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "payload_locked_documents",
+        "nextbase_locked_documents_rels_parent_fk": {
+          "name": "nextbase_locked_documents_rels_parent_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
+          "tableTo": "nextbase_locked_documents",
           "columnsFrom": ["parent_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_locked_documents_rels_users_fk": {
-          "name": "payload_locked_documents_rels_users_fk",
-          "tableFrom": "payload_locked_documents_rels",
+        "nextbase_locked_documents_rels_users_fk": {
+          "name": "nextbase_locked_documents_rels_users_fk",
+          "tableFrom": "nextbase_locked_documents_rels",
           "tableTo": "users",
           "columnsFrom": ["users_id"],
           "columnsTo": ["id"],
@@ -463,8 +463,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.payload_preferences": {
-      "name": "payload_preferences",
+    "public.nextbase_preferences": {
+      "name": "nextbase_preferences",
       "schema": "",
       "columns": {
         "id": {
@@ -501,8 +501,8 @@
         }
       },
       "indexes": {
-        "payload_preferences_key_idx": {
-          "name": "payload_preferences_key_idx",
+        "nextbase_preferences_key_idx": {
+          "name": "nextbase_preferences_key_idx",
           "columns": [
             {
               "expression": "key",
@@ -516,8 +516,8 @@
           "method": "btree",
           "with": {}
         },
-        "payload_preferences_updated_at_idx": {
-          "name": "payload_preferences_updated_at_idx",
+        "nextbase_preferences_updated_at_idx": {
+          "name": "nextbase_preferences_updated_at_idx",
           "columns": [
             {
               "expression": "updated_at",
@@ -531,8 +531,8 @@
           "method": "btree",
           "with": {}
         },
-        "payload_preferences_created_at_idx": {
-          "name": "payload_preferences_created_at_idx",
+        "nextbase_preferences_created_at_idx": {
+          "name": "nextbase_preferences_created_at_idx",
           "columns": [
             {
               "expression": "created_at",
@@ -554,8 +554,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.payload_preferences_rels": {
-      "name": "payload_preferences_rels",
+    "public.nextbase_preferences_rels": {
+      "name": "nextbase_preferences_rels",
       "schema": "",
       "columns": {
         "id": {
@@ -590,8 +590,8 @@
         }
       },
       "indexes": {
-        "payload_preferences_rels_order_idx": {
-          "name": "payload_preferences_rels_order_idx",
+        "nextbase_preferences_rels_order_idx": {
+          "name": "nextbase_preferences_rels_order_idx",
           "columns": [
             {
               "expression": "order",
@@ -605,8 +605,8 @@
           "method": "btree",
           "with": {}
         },
-        "payload_preferences_rels_parent_idx": {
-          "name": "payload_preferences_rels_parent_idx",
+        "nextbase_preferences_rels_parent_idx": {
+          "name": "nextbase_preferences_rels_parent_idx",
           "columns": [
             {
               "expression": "parent_id",
@@ -620,8 +620,8 @@
           "method": "btree",
           "with": {}
         },
-        "payload_preferences_rels_path_idx": {
-          "name": "payload_preferences_rels_path_idx",
+        "nextbase_preferences_rels_path_idx": {
+          "name": "nextbase_preferences_rels_path_idx",
           "columns": [
             {
               "expression": "path",
@@ -635,8 +635,8 @@
           "method": "btree",
           "with": {}
         },
-        "payload_preferences_rels_users_id_idx": {
-          "name": "payload_preferences_rels_users_id_idx",
+        "nextbase_preferences_rels_users_id_idx": {
+          "name": "nextbase_preferences_rels_users_id_idx",
           "columns": [
             {
               "expression": "users_id",
@@ -652,18 +652,18 @@
         }
       },
       "foreignKeys": {
-        "payload_preferences_rels_parent_fk": {
-          "name": "payload_preferences_rels_parent_fk",
-          "tableFrom": "payload_preferences_rels",
-          "tableTo": "payload_preferences",
+        "nextbase_preferences_rels_parent_fk": {
+          "name": "nextbase_preferences_rels_parent_fk",
+          "tableFrom": "nextbase_preferences_rels",
+          "tableTo": "nextbase_preferences",
           "columnsFrom": ["parent_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "payload_preferences_rels_users_fk": {
-          "name": "payload_preferences_rels_users_fk",
-          "tableFrom": "payload_preferences_rels",
+        "nextbase_preferences_rels_users_fk": {
+          "name": "nextbase_preferences_rels_users_fk",
+          "tableFrom": "nextbase_preferences_rels",
           "tableTo": "users",
           "columnsFrom": ["users_id"],
           "columnsTo": ["id"],
@@ -677,8 +677,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.payload_migrations": {
-      "name": "payload_migrations",
+    "public.nextbase_migrations": {
+      "name": "nextbase_migrations",
       "schema": "",
       "columns": {
         "id": {
@@ -715,8 +715,8 @@
         }
       },
       "indexes": {
-        "payload_migrations_updated_at_idx": {
-          "name": "payload_migrations_updated_at_idx",
+        "nextbase_migrations_updated_at_idx": {
+          "name": "nextbase_migrations_updated_at_idx",
           "columns": [
             {
               "expression": "updated_at",
@@ -730,8 +730,8 @@
           "method": "btree",
           "with": {}
         },
-        "payload_migrations_created_at_idx": {
-          "name": "payload_migrations_created_at_idx",
+        "nextbase_migrations_created_at_idx": {
+          "name": "nextbase_migrations_created_at_idx",
           "columns": [
             {
               "expression": "created_at",

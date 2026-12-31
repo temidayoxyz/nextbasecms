@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .schedule-publish__scheduler {
     display: flex;
     flex-direction: column;

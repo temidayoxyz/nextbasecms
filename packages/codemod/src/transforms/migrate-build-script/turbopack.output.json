@@ -1,5 +1,5 @@
 {
   "scripts": {
-    "build": "payload build --turbopack"
+    "build": "nextbase build --turbopack"
   }
 }

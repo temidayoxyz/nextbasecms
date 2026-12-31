@@ -2,14 +2,14 @@ import { fileURLToPath } from 'node:url'
 import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-import type { BeforeEmail } from '@payloadcms/plugin-form-builder/types'
-import type { Block, CollectionConfig, Field } from 'payload'
+import type { BeforeEmail } from '@nextbasecms/plugin-form-builder/types'
+import type { Block, CollectionConfig, Field } from 'nextbase'
 
-//import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
-import { formBuilderPlugin, fields as formFields } from '@payloadcms/plugin-form-builder'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+//import { nodemailerAdapter } from '@nextbasecms/email-nodemailer'
+import { formBuilderPlugin, fields as formFields } from '@nextbasecms/plugin-form-builder'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
 
-import type { FormSubmission } from './payload-types.js'
+import type { FormSubmission } from './nextbase-types.js'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { devUser } from '../credentials.js'
@@ -34,7 +34,7 @@ const colorField: Block = {
   },
 }
 
-const beforeEmail: BeforeEmail<FormSubmission> = (emails, { originalDoc, req: { payload } }) => {
+const beforeEmail: BeforeEmail<FormSubmission> = (emails, { originalDoc, req: { nextbase } }) => {
   return emails
 }
 
@@ -66,7 +66,7 @@ export default buildConfigWithDefaults({
     plugins: [
       formBuilderPlugin({
         // handlePayment: handleFormPayments,
-        // defaultToEmail: 'devs@payloadcms.com',
+        // defaultToEmail: 'devs@nextbasecms.com',
         beforeEmail,
         fields: {
           colorField,
@@ -162,11 +162,11 @@ export default buildConfigWithDefaults({
       }),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -176,6 +176,6 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await seed(payload)
+    await seed(nextbase)
   },
 })

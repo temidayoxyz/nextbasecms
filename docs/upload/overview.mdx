@@ -13,8 +13,8 @@ keywords: uploads, images, media, overview, documentation, Content Management Sy
 </Banner>
 
 <LightDarkImage
-  srcLight="https://payloadcms.com/images/docs/uploads-overview.jpg"
-  srcDark="https://payloadcms.com/images/docs/uploads-overview.jpg"
+  srcLight="https://cms.example.invalid/images/docs/uploads-overview.jpg"
+  srcDark="https://cms.example.invalid/images/docs/uploads-overview.jpg"
   alt="Shows an Upload enabled collection in the Nextbase CMS Admin Panel"
   caption="Admin Panel screenshot depicting a Media Collection with Upload enabled"
 />
@@ -44,7 +44,7 @@ A common pattern is to create a **"media"** collection and enable **upload** on 
 </Banner>
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -65,7 +65,7 @@ export const Media: CollectionConfig = {
 <Banner type="info">
   **Note:** Image resizing (image sizes, `resizeOptions`, and related Sharp
   options) is configured through
-  [`@payloadcms/transformer-sharp`](./transformers#payloadcmstransformer-sharp),
+  [`@nextbasecms/transformer-sharp`](./transformers#nextbasecmstransformer-sharp),
   not on the collection's own `upload` config. See [Variants](#variants) below.
 </Banner>
 
@@ -99,7 +99,7 @@ _An asterisk denotes that an option is required._
   **Note:** Sharp-specific options — `constructorOptions`, `formatOptions`,
   `resizeOptions`, `trimOptions`, and `withMetadata` — are no longer set here.
   They're configured through `sharpTransformer({collections})`. See [File
-  Transformers](./transformers#payloadcmstransformer-sharp).
+  Transformers](./transformers#nextbasecmstransformer-sharp).
 </Banner>
 
 ### Nextbase CMS-wide Upload Options
@@ -132,7 +132,7 @@ Individual `limits` overrides preserve the other defaults. A non-negative safe i
 For example, to set a 75 MiB request-wide limit and a smaller per-file limit for uploads sent to Nextbase CMS:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   collections: [
@@ -181,11 +181,11 @@ If you declare image sizes, Nextbase CMS will automatically crop and resize your
 
 The [Admin Panel](../admin/overview) will also automatically display all available files, including width, height, and file size, for each of your uploaded files.
 
-Image sizes — declared as `variants`, along with the rest of Sharp's image-resizing options — are configured through [`@payloadcms/transformer-sharp`](./transformers#payloadcmstransformer-sharp), Nextbase CMS's official image-resizing transformer:
+Image sizes — declared as `variants`, along with the rest of Sharp's image-resizing options — are configured through [`@nextbasecms/transformer-sharp`](./transformers#nextbasecmstransformer-sharp), Nextbase CMS's official image-resizing transformer:
 
 ```ts
-import { buildConfig } from 'payload'
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { buildConfig } from 'nextbase'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 
 export default buildConfig({
   collections: [/* your Media collection, with `upload: true` */],
@@ -257,7 +257,7 @@ This is useful for hiding large or rarely used image sizes from the list view UI
 
 #### Accessing the resized images in hooks
 
-All auto-resized images are exposed to be reused in hooks and similar via an object that is bound to `req.payloadUploadSizes`.
+All auto-resized images are exposed to be reused in hooks and similar via an object that is bound to `req.nextbaseUploadSizes`.
 
 The object will have keys for each size generated, and each key will be set equal to a buffer containing the file data.
 
@@ -310,7 +310,7 @@ The focal point selector is only displayed when the collection has image sizes (
 Every upload document has a `_transforms` field that saves the crop and focal point. Each edit starts again from the retained original, so you can change or remove a crop later without losing image quality.
 
 ```ts
-await payload.update({
+await nextbase.update({
   collection: 'media',
   id,
   data: {
@@ -325,7 +325,7 @@ await payload.update({
 ```
 
 - Omit `_transforms` (or pass `undefined` in the Local API) to keep the saved value. Send `null` to remove all edits. An object replaces the whole value, so a key that you leave out is removed.
-- The Sharp transformer (`@payloadcms/transformer-sharp`) applies saved crops and focal points at upload time. A custom transformer can apply them at request time while Nextbase CMS retains the original; see [Applying saved `_transforms` keys](/docs/upload/transformers#applying-saved-_transforms-keys).
+- The Sharp transformer (`@nextbasecms/transformer-sharp`) applies saved crops and focal points at upload time. A custom transformer can apply them at request time while Nextbase CMS retains the original; see [Applying saved `_transforms` keys](/docs/upload/transformers#applying-saved-_transforms-keys).
 - When Nextbase CMS processes the file, every saved built-in key must be applied by a transformer, and no key can be applied by two. Otherwise the operation fails with a validation error for `_transforms.<key>`, for example for a crop with no transformer that applies it. A focal point or custom key that no transformer applies is saved without processing the file.
 - Uploading a new file clears `_transforms` and sets the focal point to the center, unless the same request sends new values. A `focalX` or `focalY` equal to the replaced file's value is not a new value.
 - `focalX` and `focalY` stay available and match `_transforms.focalPoint` when it is set. Writing either one updates both. When the two disagree in one request, `_transforms` is used. For a document saved before `_transforms` existed, the first write that saves `_transforms` copies its focal point into `_transforms.focalPoint`, unless it is the center.
@@ -382,8 +382,8 @@ You can specify how Nextbase CMS retrieves admin thumbnails for your upload-enab
 1. `adminThumbnail` as a **string**, equal to one of your image size names (declared as `variants` on `sharpTransformer`).
 
 ```ts
-import { buildConfig } from 'payload'
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { buildConfig } from 'nextbase'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 
 export default buildConfig({
   collections: [
@@ -427,7 +427,7 @@ export default buildConfig({
 2. `adminThumbnail` as a **function** that takes the document's data and sends back a full URL to load the thumbnail.
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -461,7 +461,7 @@ To render your own preview component in place of the built-in one, use the `uplo
 #### A single component for all file types
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -489,7 +489,7 @@ When `filePreview` is an object, each key is a MIME type pattern. Nextbase CMS r
 If no pattern matches, Nextbase CMS renders the default built-in preview for that file.
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -525,7 +525,7 @@ A File Preview component can be a Server or Client Component. It receives the fo
 
 ```tsx
 'use client'
-import type { UploadFilePreviewClientProps } from 'payload'
+import type { UploadFilePreviewClientProps } from 'nextbase'
 
 import React from 'react'
 
@@ -549,7 +549,7 @@ Component paths use the same syntax as other [Custom Components](../custom-compo
 The toolbar above a saved file has built-in actions, such as copy link, edit image, and download. To add your own actions after them, use the `upload.admin.components.toolbarActions` property:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -570,7 +570,7 @@ Each action is a [Custom Component](../custom-components/overview). Read the doc
 
 ```tsx
 'use client'
-import { Button, InfoIcon, toast, useDocumentInfo } from '@payloadcms/ui'
+import { Button, InfoIcon, toast, useDocumentInfo } from '@nextbasecms/ui'
 import React from 'react'
 
 export const ShowFilename: React.FC = () => {
@@ -598,7 +598,7 @@ The toolbar, and so your actions, do not show:
 - In bulk upload.
 - When `admin.components.edit.Upload` replaces the upload panel.
 
-Server components receive `UploadToolbarActionsServerProps`, which include the document `id`, `payload`, `user`, `i18n` and `locale`, but not the document data. They render once when the document loads, so use a client component for anything that must change after a save.
+Server components receive `UploadToolbarActionsServerProps`, which include the document `id`, `nextbase`, `user`, `i18n` and `locale`, but not the document data. They render once when the document loads, so use a client component for anything that must change after a save.
 
 ## Upload Progress
 
@@ -623,7 +623,7 @@ Custom Admin components can read the same progress the toast uses:
 
 ```tsx
 'use client'
-import { useDocumentInfo } from '@payloadcms/ui'
+import { useDocumentInfo } from '@nextbasecms/ui'
 
 export const UploadPercent = () => {
   const { uploadProgress } = useDocumentInfo()
@@ -649,7 +649,7 @@ You can completely customize the upload interface in the Admin Panel by swapping
 To customize the upload UI for an upload-enabled collection, use the `admin.components.edit.Upload` property in your [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -672,7 +672,7 @@ export const Media: CollectionConfig = {
 
 ### Building Custom Upload Components
 
-Custom upload components must integrate with Nextbase CMS's form system to work correctly. The recommended approach is to use Nextbase CMS's built-in `<Upload>` component from `@payloadcms/ui` and wrap it with additional functionality.
+Custom upload components must integrate with Nextbase CMS's form system to work correctly. The recommended approach is to use Nextbase CMS's built-in `<Upload>` component from `@nextbasecms/ui` and wrap it with additional functionality.
 
 <Banner type="warning">
   You should not use a simple `<input type="file" />` element
@@ -690,12 +690,12 @@ Here's a minimal example showing how to create a custom upload component:
 ```tsx
 import React from 'react'
 import type {
-  PayloadServerReactComponent,
+  NextbaseServerReactComponent,
   SanitizedCollectionConfig,
-} from 'payload'
+} from 'nextbase'
 import { CustomUploadClient } from './CustomUpload.client'
 
-export const CustomUploadServer: PayloadServerReactComponent<
+export const CustomUploadServer: NextbaseServerReactComponent<
   SanitizedCollectionConfig['admin']['components']['edit']['Upload']
 > = (props) => {
   return (
@@ -712,7 +712,7 @@ export const CustomUploadServer: PayloadServerReactComponent<
 ```tsx
 'use client'
 import React from 'react'
-import { Upload, useDocumentInfo } from '@payloadcms/ui'
+import { Upload, useDocumentInfo } from '@nextbasecms/ui'
 
 export const CustomUploadClient = () => {
   const { collectionSlug, docConfig, initialState } = useDocumentInfo()
@@ -740,7 +740,7 @@ import {
   TextField,
   Upload,
   useDocumentInfo,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 
 const customDrawerSlug = 'custom-upload-drawer'
 
@@ -787,7 +787,7 @@ export const CustomUploadClient = () => {
 
 ### Available Hooks and Components
 
-When building custom upload components, you have access to several useful hooks and components from `@payloadcms/ui`:
+When building custom upload components, you have access to several useful hooks and components from `@nextbasecms/ui`:
 
 | Hook / Component    | Description                                                           |
 | ------------------- | --------------------------------------------------------------------- |
@@ -811,7 +811,7 @@ It's important to understand the difference between these two customization appr
 **Example of Upload Field Customization:**
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -902,7 +902,7 @@ Some example values are: `image/*`, `audio/*`, `video/*`, `image/png`, `applicat
 **Example mimeTypes usage:**
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -928,7 +928,7 @@ Send your request as a `multipart/form-data` request, using [`FormData`](https:/
 
 <Banner type="info">
   **Note:** To include any additional fields (like `title`, `alt`, etc.), append
-  a `_payload` field containing a JSON-stringified object of the required
+  a `_nextbase` field containing a JSON-stringified object of the required
   values. These values must match the schema of your upload-enabled collection.
 </Banner>
 
@@ -941,7 +941,7 @@ formData.append('file', fileInput.files[0])
 // Replace with the fields defined in your upload-enabled collection.
 // The example below includes an optional field like 'title'.
 formData.append(
-  '_payload',
+  '_nextbase',
   JSON.stringify({
     title: 'Example Title',
     description: 'An optional description for the file',
@@ -970,13 +970,13 @@ MCP does not expose the Local API's `filePath` option, preventing MCP clients fr
 
 ## Uploading Files stored locally
 
-If you want to upload a file stored on your machine directly using the `payload.create` method, for example, during a seed script,
+If you want to upload a file stored on your machine directly using the `nextbase.create` method, for example, during a seed script,
 you can use the `filePath` property to specify the local path of the file.
 
 ```ts
 const localFilePath = path.resolve(__dirname, filename)
 
-await payload.create({
+await nextbase.create({
   collection: 'media',
   overrideAccess: true,
   data: {
@@ -1009,7 +1009,7 @@ To fetch files from **restricted URLs** that would otherwise be blocked by CORS,
 Here’s how to configure the pasteURL option to control remote URL fetching:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -1017,7 +1017,7 @@ export const Media: CollectionConfig = {
     pasteURL: {
       allowList: [
         {
-          hostname: 'payloadcms.com', // required
+          hostname: 'nextbasecms.com', // required
           pathname: '',
           port: '',
           protocol: 'https',
@@ -1036,7 +1036,7 @@ export const Media: CollectionConfig = {
 You can also adjust server-side fetching at the upload level as well, this does not effect the `CORS` policy like the `pasteURL` option does, but it allows you to skip the safe fetch check for specific URLs.
 
 ```
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -1086,7 +1086,7 @@ You can modify the response headers for files by specifying the `modifyResponseH
 With this method you can directly interface with the `Headers` object and modify the existing headers to append or remove headers.
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -1103,7 +1103,7 @@ export const Media: CollectionConfig = {
 You can also return a new `Headers` object with the modified headers. This is useful if you want to set new headers or remove existing ones.
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',

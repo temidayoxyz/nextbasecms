@@ -1,4 +1,4 @@
-import type { GroupField } from '../../payload-types.js'
+import type { GroupField } from '../../nextbase-types.js'
 
 export const namedGroupDoc: Partial<GroupField> = {
   group: {

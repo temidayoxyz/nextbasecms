@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { sql } from 'drizzle-orm'
 
@@ -21,13 +21,13 @@ import {
 export async function migrateSqliteSizesToVariants({
   db,
   direction = 'up',
-  payload,
+  nextbase,
 }: {
   db: any
   direction?: SizesToVariantsDirection
-  payload: Payload
+  nextbase: Nextbase
 }): Promise<void> {
-  const adapter = payload.db as unknown as DrizzleAdapter
+  const adapter = nextbase.db as unknown as DrizzleAdapter
   const plan = getSizesToVariantsRenames({ adapter, direction })
   const plannedTables: Array<
     (typeof plan)[number] & {
@@ -116,7 +116,7 @@ export async function migrateSqliteSizesToVariants({
       }
     }
 
-    payload.logger.info({
+    nextbase.logger.info({
       msg: `sizes-to-variants (${direction}): renamed ${renamedCount} column(s) on "${tableName}"`,
     })
   }

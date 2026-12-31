@@ -51,18 +51,18 @@ const mongoUrlBlock = (e: { envVar: string; host: string; port: number }) => `
     ensureIndexes: true,
     url:
         process.env.${e.envVar} || process.env.DATABASE_URL ||
-      'mongodb://payload:payload@${e.host}:${e.port}/payload?authSource=admin&directConnection=true&replicaSet=rs0',
+      'mongodb://nextbase:nextbase@${e.host}:${e.port}/nextbase?authSource=admin&directConnection=true&replicaSet=rs0',
 `
 
 const postgresConnString = (e: { envVar: string; host: string; port: number }) =>
-  `process.env.${e.envVar} || process.env.DATABASE_URL || 'postgres://payload:payload@${e.host}:${e.port}/payload'`
+  `process.env.${e.envVar} || process.env.DATABASE_URL || 'postgres://nextbase:nextbase@${e.host}:${e.port}/nextbase'`
 
 /** Used by codegen below and by assertDbReachable.ts (presence of `port` ⇒ probe). */
 export const dbAdapters = {
   mongodb: {
     ...MONGO,
     source: `
-  import { mongooseAdapter } from '@payloadcms/db-mongodb'
+  import { mongooseAdapter } from '@nextbasecms/db-mongodb'
 
   export const databaseAdapter = mongooseAdapter({
     ${mongoUrlBlock(MONGO)}
@@ -74,19 +74,19 @@ export const dbAdapters = {
   'mongodb-atlas': {
     ...MONGO_ATLAS,
     source: `
-  import { mongooseAdapter } from '@payloadcms/db-mongodb'
+  import { mongooseAdapter } from '@nextbasecms/db-mongodb'
 
   export const databaseAdapter = mongooseAdapter({
     ensureIndexes: true,
     url:
         process.env.${MONGO_ATLAS.envVar} || process.env.DATABASE_URL ||
-      'mongodb://${MONGO_ATLAS.host}:${MONGO_ATLAS.port}/payload?directConnection=true&replicaSet=mongodb-atlas-local',
+      'mongodb://${MONGO_ATLAS.host}:${MONGO_ATLAS.port}/nextbase?directConnection=true&replicaSet=mongodb-atlas-local',
   })`,
   },
   cosmosdb: {
     ...MONGO,
     source: `
-  import { mongooseAdapter, compatibilityOptions } from '@payloadcms/db-mongodb'
+  import { mongooseAdapter, compatibilityOptions } from '@nextbasecms/db-mongodb'
 
   export const databaseAdapter = mongooseAdapter({
     ...compatibilityOptions.cosmosdb,
@@ -96,7 +96,7 @@ export const dbAdapters = {
   documentdb: {
     ...MONGO,
     source: `
-  import { mongooseAdapter, compatibilityOptions } from '@payloadcms/db-mongodb'
+  import { mongooseAdapter, compatibilityOptions } from '@nextbasecms/db-mongodb'
 
   export const databaseAdapter = mongooseAdapter({
     ...compatibilityOptions.documentdb,
@@ -106,7 +106,7 @@ export const dbAdapters = {
   firestore: {
     ...MONGO,
     source: `
-  import { mongooseAdapter, compatibilityOptions } from '@payloadcms/db-mongodb'
+  import { mongooseAdapter, compatibilityOptions } from '@nextbasecms/db-mongodb'
 
   export const databaseAdapter = mongooseAdapter({
     ...compatibilityOptions.firestore,
@@ -121,7 +121,7 @@ export const dbAdapters = {
   postgres: {
     ...POSTGRES,
     source: `
-  import { postgresAdapter } from '@payloadcms/db-postgres'
+  import { postgresAdapter } from '@nextbasecms/db-postgres'
 
   export const databaseAdapter = postgresAdapter({
     pool: {
@@ -132,7 +132,7 @@ export const dbAdapters = {
   'postgres-custom-schema': {
     ...POSTGRES,
     source: `
-  import { postgresAdapter } from '@payloadcms/db-postgres'
+  import { postgresAdapter } from '@nextbasecms/db-postgres'
 
   export const databaseAdapter = postgresAdapter({
     pool: {
@@ -144,7 +144,7 @@ export const dbAdapters = {
   'postgres-uuid': {
     ...POSTGRES,
     source: `
-    import { postgresAdapter } from '@payloadcms/db-postgres'
+    import { postgresAdapter } from '@nextbasecms/db-postgres'
 
   export const databaseAdapter = postgresAdapter({
     idType: 'uuid',
@@ -156,7 +156,7 @@ export const dbAdapters = {
   'postgres-uuidv7': {
     ...POSTGRES,
     source: `
-    import { postgresAdapter } from '@payloadcms/db-postgres'
+    import { postgresAdapter } from '@nextbasecms/db-postgres'
 
   export const databaseAdapter = postgresAdapter({
     idType: 'uuidv7',
@@ -168,35 +168,35 @@ export const dbAdapters = {
   'postgres-read-replica': {
     ...POSTGRES,
     source: `
-  import { postgresAdapter } from '@payloadcms/db-postgres'
+  import { postgresAdapter } from '@nextbasecms/db-postgres'
 
   export const databaseAdapter = postgresAdapter({
     pool: {
       connectionString: ${postgresConnString(POSTGRES)},
     },
     readReplicas: [
-      process.env.${POSTGRES_REPLICA.envVar} || 'postgres://payload:payload@${POSTGRES_REPLICA.host}:${POSTGRES_REPLICA.port}/payload',
+      process.env.${POSTGRES_REPLICA.envVar} || 'postgres://nextbase:nextbase@${POSTGRES_REPLICA.host}:${POSTGRES_REPLICA.port}/nextbase',
     ],
   })`,
   },
   'postgres-read-replicas': {
     ...POSTGRES,
     source: `
-  import { postgresAdapter } from '@payloadcms/db-postgres'
+  import { postgresAdapter } from '@nextbasecms/db-postgres'
 
   export const databaseAdapter = postgresAdapter({
     pool: {
       connectionString: ${postgresConnString(POSTGRES)},
     },
     readReplicas: [
-      process.env.${POSTGRES_REPLICA.envVar} || 'postgres://payload:payload@${POSTGRES_REPLICA.host}:${POSTGRES_REPLICA.port}/payload',
+      process.env.${POSTGRES_REPLICA.envVar} || 'postgres://nextbase:nextbase@${POSTGRES_REPLICA.host}:${POSTGRES_REPLICA.port}/nextbase',
     ],
   })`,
   },
   'content-api': {
     envVar: 'CONTENT_API_URL',
     source: `
-import { contentAPIAdapter } from '@payloadcms/figma'
+import { contentAPIAdapter } from '@nextbasecms/figma'
 export const databaseAdapter = contentAPIAdapter({
   auth: {
     mode: 'devJwt',
@@ -209,7 +209,7 @@ export const databaseAdapter = contentAPIAdapter({
   'vercel-postgres-read-replica': {
     envVar: 'POSTGRES_URL',
     source: `
-  import { vercelPostgresAdapter } from '@payloadcms/db-vercel-postgres'
+  import { vercelPostgresAdapter } from '@nextbasecms/db-vercel-postgres'
 
   export const databaseAdapter = vercelPostgresAdapter({
     pool: {
@@ -222,11 +222,11 @@ export const databaseAdapter = contentAPIAdapter({
   sqlite: {
     envVar: 'SQLITE_URL',
     source: `
-  import { sqliteAdapter } from '@payloadcms/db-sqlite'
+  import { sqliteAdapter } from '@nextbasecms/db-sqlite'
 
   export const databaseAdapter = sqliteAdapter({
     client: {
-      url: process.env.SQLITE_URL || process.env.DATABASE_URL || 'file:./payload.db',
+      url: process.env.SQLITE_URL || process.env.DATABASE_URL || 'file:./nextbase.db',
     },
     autoIncrement: true
   })`,
@@ -234,31 +234,31 @@ export const databaseAdapter = contentAPIAdapter({
   'sqlite-uuid': {
     envVar: 'SQLITE_URL',
     source: `
-  import { sqliteAdapter } from '@payloadcms/db-sqlite'
+  import { sqliteAdapter } from '@nextbasecms/db-sqlite'
 
   export const databaseAdapter = sqliteAdapter({
     idType: 'uuid',
     client: {
-      url: process.env.SQLITE_URL || process.env.DATABASE_URL || 'file:./payload.db',
+      url: process.env.SQLITE_URL || process.env.DATABASE_URL || 'file:./nextbase.db',
     }
   })`,
   },
   'sqlite-uuidv7': {
     envVar: 'SQLITE_URL',
     source: `
-  import { sqliteAdapter } from '@payloadcms/db-sqlite'
+  import { sqliteAdapter } from '@nextbasecms/db-sqlite'
 
   export const databaseAdapter = sqliteAdapter({
     idType: 'uuidv7',
     client: {
-      url: process.env.SQLITE_URL || process.env.DATABASE_URL || 'file:./payload.db',
+      url: process.env.SQLITE_URL || process.env.DATABASE_URL || 'file:./nextbase.db',
     }
   })`,
   },
   supabase: {
     envVar: 'POSTGRES_URL',
     source: `
-  import { postgresAdapter } from '@payloadcms/db-postgres'
+  import { postgresAdapter } from '@nextbasecms/db-postgres'
 
   export const databaseAdapter = postgresAdapter({
     pool: {
@@ -271,7 +271,7 @@ export const databaseAdapter = contentAPIAdapter({
     // d1 uses Cloudflare workerd's `binding` rather than a connection string,
     // so there's no env var to override.
     source: `
-import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
+import { sqliteD1Adapter } from '@nextbasecms/db-d1-sqlite'
 
 export const databaseAdapter = sqliteD1Adapter({ binding: global.d1, autoIncrement: true })
   `,
@@ -280,7 +280,7 @@ export const databaseAdapter = sqliteD1Adapter({ binding: global.d1, autoIncreme
 
 export type DatabaseAdapterType = keyof typeof dbAdapters
 
-export const defaultPostgresUrl = `postgres://payload:payload@${POSTGRES.host}:${POSTGRES.port}/payload`
+export const defaultPostgresUrl = `postgres://nextbase:nextbase@${POSTGRES.host}:${POSTGRES.port}/nextbase`
 
 /**
  * Write the chosen adapter's source to test/databaseAdapter.js.
@@ -303,7 +303,7 @@ export function generateDatabaseAdapter(dbAdapter: DatabaseAdapterType) {
 }
 
 export const getCurrentDatabaseAdapter = (): DatabaseAdapterType => {
-  const dbAdapter = process.env.PAYLOAD_DATABASE as DatabaseAdapterType | undefined
+  const dbAdapter = process.env.NEXTBASE_DATABASE as DatabaseAdapterType | undefined
   if (dbAdapter && Object.keys(dbAdapters).includes(dbAdapter)) {
     return dbAdapter
   }

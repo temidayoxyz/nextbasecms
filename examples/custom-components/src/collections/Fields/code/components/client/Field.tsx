@@ -1,7 +1,7 @@
 'use client'
-import type { CodeFieldClientProps } from 'payload'
+import type { CodeFieldClientProps } from 'nextbase'
 
-import { CodeField } from '@payloadcms/ui'
+import { CodeField } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomCodeFieldClient: React.FC<CodeFieldClientProps> = (props) => {

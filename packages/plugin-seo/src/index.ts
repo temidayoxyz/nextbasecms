@@ -1,4 +1,4 @@
-import type { Config, Field, GroupField, PayloadRequest, TabsField } from 'payload'
+import type { Config, Field, GroupField, NextbaseRequest, TabsField } from 'nextbase'
 
 import {
   canAccessAdmin,
@@ -7,8 +7,8 @@ import {
   Forbidden,
   traverseFields,
   UnauthorizedError,
-} from 'payload'
-import { deepMergeSimple } from 'payload/shared'
+} from 'nextbase'
+import { deepMergeSimple } from 'nextbase/shared'
 
 import type { GenerateDescription, GenerateImage, GenerateTitle, SEOPluginConfig } from './types.js'
 
@@ -20,7 +20,7 @@ import { PreviewField } from './fields/Preview/index.js'
 import { translations } from './translations/index.js'
 
 export const seoPlugin = definePlugin<SEOPluginConfig>({
-  slug: '@payloadcms/plugin-seo',
+  slug: '@nextbasecms/plugin-seo',
   plugin: ({ config, options: pluginConfig }) => {
     const defaultFields: Field[] = [
       OverviewField({}),
@@ -77,7 +77,7 @@ export const seoPlugin = definePlugin<SEOPluginConfig>({
         | null
         | Omit<Parameters<GenerateTitle>[0], 'collectionConfig' | 'globalConfig' | 'req'>
         | undefined
-      req: PayloadRequest
+      req: NextbaseRequest
     }) => {
       if (!data || typeof data !== 'object') {
         throw new Forbidden(req.t)
@@ -110,7 +110,7 @@ export const seoPlugin = definePlugin<SEOPluginConfig>({
         const documentID = documentIDs[0] as number | string | undefined
 
         if (documentID !== undefined) {
-          const accessibleDoc = await req.payload.findByID({
+          const accessibleDoc = await req.nextbase.findByID({
             id: documentID,
             collection: collectionConfig.slug,
             depth: 0,
@@ -123,7 +123,7 @@ export const seoPlugin = definePlugin<SEOPluginConfig>({
           })
 
           if (!accessibleDoc) {
-            const { totalDocs } = await req.payload.count({
+            const { totalDocs } = await req.nextbase.count({
               collection: collectionConfig.slug,
               disableErrors: true,
               overrideAccess: true,
@@ -158,7 +158,7 @@ export const seoPlugin = definePlugin<SEOPluginConfig>({
       }
 
       if (globalConfig && !data.collectionSlug) {
-        const doc = await req.payload.findGlobal({
+        const doc = await req.nextbase.findGlobal({
           slug: globalConfig.slug,
           depth: 0,
           disableErrors: true,
@@ -436,12 +436,12 @@ const hasSEOGenerationField = ({
 }
 
 const seoGenerationComponentProps = {
-  '@payloadcms/plugin-seo/client#MetaDescriptionComponent': 'hasGenerateDescriptionFn',
-  '@payloadcms/plugin-seo/client#MetaImageComponent': 'hasGenerateImageFn',
-  '@payloadcms/plugin-seo/client#MetaTitleComponent': 'hasGenerateTitleFn',
+  '@nextbasecms/plugin-seo/client#MetaDescriptionComponent': 'hasGenerateDescriptionFn',
+  '@nextbasecms/plugin-seo/client#MetaImageComponent': 'hasGenerateImageFn',
+  '@nextbasecms/plugin-seo/client#MetaTitleComponent': 'hasGenerateTitleFn',
 } as const
 
-const authorizeGenerate = async ({ req }: { req: PayloadRequest }): Promise<void> => {
+const authorizeGenerate = async ({ req }: { req: NextbaseRequest }): Promise<void> => {
   if (!req.user) {
     throw new UnauthorizedError(req.t)
   }

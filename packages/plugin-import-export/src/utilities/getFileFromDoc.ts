@@ -1,13 +1,13 @@
-import type { CollectionConfig, FileData, PayloadRequest, UploadConfig } from 'payload'
+import type { CollectionConfig, FileData, NextbaseRequest, UploadConfig } from 'nextbase'
 
-import { FileRetrievalError, getFileByPath } from 'payload'
-import { downloadFileToBuffer } from 'payload/internal'
-import { formatAdminURL } from 'payload/shared'
+import { FileRetrievalError, getFileByPath } from 'nextbase'
+import { downloadFileToBuffer } from 'nextbase/internal'
+import { formatAdminURL } from 'nextbase/shared'
 
 type Args = {
   collectionConfig: CollectionConfig
   doc: { filename: string; mimeType?: string; url?: string }
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 
 type Result = {
@@ -19,9 +19,9 @@ type Result = {
  * Retrieves file data from an uploaded document, handling both local storage
  * and cloud storage (S3, Azure, GCS, etc.) scenarios correctly.
  *
- * This function uses the same pattern as Payload's internal file retrieval:
+ * This function uses the same pattern as Nextbase's internal file retrieval:
  * - For local storage: reads directly from disk (efficient, no HTTP roundtrip)
- * - For cloud storage: fetches via Payload's file endpoint, which triggers
+ * - For cloud storage: fetches via Nextbase's file endpoint, which triggers
  *   the storage adapter's staticHandler to serve the file
  */
 export const getFileFromDoc = async ({ collectionConfig, doc, req }: Args): Promise<Result> => {
@@ -30,7 +30,7 @@ export const getFileFromDoc = async ({ collectionConfig, doc, req }: Args): Prom
   const disableLocalStorage = uploadConfig.disableLocalStorage ?? false
   const staticDir = uploadConfig.staticDir || collectionConfig.slug
 
-  const serverURL = req.payload.config.serverURL
+  const serverURL = req.nextbase.config.serverURL
   const isLocalFile = (serverURL && doc.url?.startsWith(serverURL)) || doc.url?.startsWith('/')
 
   if (!disableLocalStorage && isLocalFile && doc.filename) {
@@ -55,8 +55,8 @@ export const getFileFromDoc = async ({ collectionConfig, doc, req }: Args): Prom
   }
 
   if (doc.filename && doc.url) {
-    // Cloud storage or external - fetch via Payload's file endpoint
-    // downloadFileToBuffer sends the request through Payload's handler chain (including the storage
+    // Cloud storage or external - fetch via Nextbase's file endpoint
+    // downloadFileToBuffer sends the request through Nextbase's handler chain (including the storage
     // adapter). It sends no cookies, because the URL below is absolute and an absolute URL is
     // never a trusted origin.
 

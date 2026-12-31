@@ -1,15 +1,15 @@
-import type { Job, JobTaskStatus, PayloadTypes } from 'payload'
+import type { Job, JobTaskStatus, NextbaseTypes } from 'nextbase'
 
 import { describe, expect, test } from 'tstyche'
 
-import type { MyUpdatePostWorkflowType, PayloadJob, PayloadJobsStat } from './payload-types.js'
+import type { MyUpdatePostWorkflowType, NextbaseJob, NextbaseJobsStat } from './nextbase-types.js'
 
 describe('Job type', () => {
-  test('should use the generated payload-jobs collection type', () => {
+  test('should use the generated nextbase-jobs collection type', () => {
     expect<Job['id']>().type.toBe<string>()
-    expect<Job['meta']>().type.toBe<PayloadJob['meta']>()
-    expect<Job['processingToken']>().type.toBe<PayloadJob['processingToken']>()
-    expect<Job['processingUntil']>().type.toBe<PayloadJob['processingUntil']>()
+    expect<Job['meta']>().type.toBe<NextbaseJob['meta']>()
+    expect<Job['processingToken']>().type.toBe<NextbaseJob['processingToken']>()
+    expect<Job['processingUntil']>().type.toBe<NextbaseJob['processingUntil']>()
     expect<Job['taskStatus']>().type.toBe<JobTaskStatus>()
   })
 
@@ -18,6 +18,6 @@ describe('Job type', () => {
   })
 
   test('should generate the jobs stats global whenever jobs are enabled', () => {
-    expect<PayloadTypes['globals']['payload-jobs-stats']>().type.toBe<PayloadJobsStat>()
+    expect<NextbaseTypes['globals']['nextbase-jobs-stats']>().type.toBe<NextbaseJobsStat>()
   })
 })

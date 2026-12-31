@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .field-error.tooltip {
     --field-error-max-width: calc(100vw - var(--spacer-6) * 2);
     --tooltip-max-width: var(--field-error-max-width);

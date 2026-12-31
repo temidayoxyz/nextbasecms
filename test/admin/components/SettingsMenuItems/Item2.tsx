@@ -1,6 +1,6 @@
 'use client'
 
-import { PopupList } from '@payloadcms/ui'
+import { PopupList } from '@nextbasecms/ui'
 import React from 'react'
 
 export const SettingsMenuItem2 = () => {

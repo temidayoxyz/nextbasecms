@@ -1,11 +1,11 @@
 import type {
   Collection,
-  PayloadRequest,
+  NextbaseRequest,
   SanitizedCollectionPermission,
   SanitizedGlobalPermission,
-} from 'payload'
+} from 'nextbase'
 
-import { docAccessOperation, isolateObjectProperty } from 'payload'
+import { docAccessOperation, isolateObjectProperty } from 'nextbase'
 
 import type { Context } from '../types.js'
 
@@ -15,7 +15,7 @@ export type Resolver = (
     id: number | string
   },
   context: {
-    req: PayloadRequest
+    req: NextbaseRequest
   },
 ) => Promise<SanitizedCollectionPermission | SanitizedGlobalPermission>
 

@@ -1,10 +1,10 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import {
   FixedToolbarFeature,
   lexicalEditor,
   RelationshipFeature,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
 import { customTabAdminDescription, slugPluralLabel, slugSingularLabel } from '../shared.js'
 import { postsCollectionSlug, uploadCollectionSlug } from '../slugs.js'
@@ -84,7 +84,7 @@ export const Posts: CollectionConfig = {
         title: 'This is a custom OG title for posts',
       },
     },
-    preview: () => 'https://payloadcms.com',
+    preview: () => 'https://cms.example.invalid',
     useAsTitle: 'title',
   },
   fields: [

@@ -1,6 +1,6 @@
-import type { ClientField } from 'payload'
+import type { ClientField } from 'nextbase'
 
-import { fieldAffectsData, fieldHasSubFields } from 'payload/shared'
+import { fieldAffectsData, fieldHasSubFields } from 'nextbase/shared'
 import React, { Fragment } from 'react'
 
 export const filterSelectableFieldValues = ({

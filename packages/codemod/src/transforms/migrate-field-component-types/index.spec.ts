@@ -250,7 +250,7 @@ const canonicalGenericDefaults = new Map<string, readonly string[]>([
 
 describe('migrate-field-component-types', () => {
   it.each(removedComponentToProps)('should migrate %s to %s', async (componentName, propsName) => {
-    const source = `import type { ${componentName} } from 'payload'
+    const source = `import type { ${componentName} } from 'nextbase'
 
 const Component: ${componentName} = () => null`
     const genericDefaults = canonicalGenericDefaults.get(componentName) ?? []
@@ -261,7 +261,7 @@ const Component: ${componentName} = () => null`
 
     expect(
       await runTransform({ filename: 'input.tsx', source, transform: migrateFieldComponentTypes }),
-    ).toBe(`import type { ${importedTypes.join(', ')} } from 'payload'
+    ).toBe(`import type { ${importedTypes.join(', ')} } from 'nextbase'
 import type React from 'react'
 
 const Component: React.FC<${propsType}> = () => null`)
@@ -272,7 +272,7 @@ const Component: React.FC<${propsType}> = () => null`)
   BlocksFieldLabelServerComponent,
   FieldErrorClientComponent,
   TextFieldClient,
-} from 'payload'
+} from 'nextbase'
 
 const Error: FieldErrorClientComponent<TextFieldClient> = () => null
 const Label: BlocksFieldLabelServerComponent = async () => null`
@@ -280,7 +280,7 @@ const Label: BlocksFieldLabelServerComponent = async () => null`
   BlocksFieldLabelServerProps,
   FieldErrorClientProps,
   TextFieldClient,
-} from 'payload'
+} from 'nextbase'
 import type React from 'react'
 
 const Error: React.FC<FieldErrorClientProps<TextFieldClient>> = () => null
@@ -304,7 +304,7 @@ const Label: React.FC<BlocksFieldLabelServerProps> = async () => null`
 export = React`,
     )
     project.createSourceFile(
-      '/node_modules/payload/index.d.ts',
+      '/node_modules/nextbase/index.d.ts',
       `export type BlocksFieldLabelServerProps = Record<string, unknown>
 export type FieldErrorClientProps<T> = { field: T }
 export type TextFieldClient = { type: 'text' }`,
@@ -317,13 +317,13 @@ export type TextFieldClient = { type: 'text' }`,
   })
 
   it('should migrate local references when the removed alias declaration is resolvable', async () => {
-    const source = `import type { TextFieldClientComponent } from 'payload'
+    const source = `import type { TextFieldClientComponent } from 'nextbase'
 
 const Field: TextFieldClientComponent = () => null`
     const project = new Project({ useInMemoryFileSystem: true })
 
     project.createSourceFile(
-      '/node_modules/payload/index.d.ts',
+      '/node_modules/nextbase/index.d.ts',
       `export type TextFieldClientComponent = (props: TextFieldClientProps) => unknown
 export type TextFieldClientProps = Record<string, unknown>`,
     )
@@ -331,7 +331,7 @@ export type TextFieldClientProps = Record<string, unknown>`,
 
     const result = await migrateFieldComponentTypes.apply({ packageJsons: [], project })
 
-    expect(file.getFullText()).toBe(`import type { TextFieldClientProps } from 'payload'
+    expect(file.getFullText()).toBe(`import type { TextFieldClientProps } from 'nextbase'
 import type React from 'react'
 
 const Field: React.FC<TextFieldClientProps> = () => null`)
@@ -339,7 +339,7 @@ const Field: React.FC<TextFieldClientProps> = () => null`)
   })
 
   it('should preserve omitted canonical generic defaults', async () => {
-    const source = `import type { FieldDiffClientComponent, FieldDiffServerComponent, FieldErrorServerComponent, FieldLabelClientComponent, FieldLabelServerComponent, TextField } from 'payload'
+    const source = `import type { FieldDiffClientComponent, FieldDiffServerComponent, FieldErrorServerComponent, FieldLabelClientComponent, FieldLabelServerComponent, TextField } from 'nextbase'
 
 const DiffClient: FieldDiffClientComponent = () => null
 const DiffServer: FieldDiffServerComponent = () => null
@@ -349,7 +349,7 @@ const ErrorServerWithField: FieldErrorServerComponent<TextField> = () => null
 const LabelClient: FieldLabelClientComponent = () => null
 const LabelServer: FieldLabelServerComponent = () => null
 const LabelServerWithField: FieldLabelServerComponent<TextField> = () => null`
-    const expected = `import type { FieldDiffClientProps, FieldDiffServerProps, FieldErrorServerProps, FieldLabelClientProps, FieldLabelServerProps, TextField, ClientFieldWithOptionalType, Field } from 'payload'
+    const expected = `import type { FieldDiffClientProps, FieldDiffServerProps, FieldErrorServerProps, FieldLabelClientProps, FieldLabelServerProps, TextField, ClientFieldWithOptionalType, Field } from 'nextbase'
 import type React from 'react'
 
 const DiffClient: React.FC<FieldDiffClientProps<ClientFieldWithOptionalType>> = () => null
@@ -379,7 +379,7 @@ const LabelServerWithField: React.FC<FieldLabelServerProps<TextField, ClientFiel
 export = React`,
     )
     project.createSourceFile(
-      '/node_modules/payload/index.d.ts',
+      '/node_modules/nextbase/index.d.ts',
       `export type Field = { name?: string }
 export type ClientField = { type: string }
 export type ClientFieldWithOptionalType = { type?: string }
@@ -419,7 +419,7 @@ export type FieldLabelServerProps<TField extends Field, TClient extends ClientFi
 
   it('should migrate aliased imports and reuse an existing React import', async () => {
     const source = `import React from 'react'
-import type { DateFieldServerComponent as ServerField } from 'payload'
+import type { DateFieldServerComponent as ServerField } from 'nextbase'
 
 const Field: ServerField = async (props) => <span>{props.path}</span>`
 
@@ -427,7 +427,7 @@ const Field: ServerField = async (props) => <span>{props.path}</span>`
       await runTransform({ filename: 'input.tsx', source, transform: migrateFieldComponentTypes }),
     ).toBe(
       `import React from 'react'
-import type { DateFieldServerProps } from 'payload'
+import type { DateFieldServerProps } from 'nextbase'
 
 const Field: React.FC<DateFieldServerProps> = async (props) => <span>{props.path}</span>`,
     )
@@ -435,7 +435,7 @@ const Field: React.FC<DateFieldServerProps> = async (props) => <span>{props.path
 
   it('should add React to an existing type-only import', async () => {
     const source = `import type { ReactNode } from 'react'
-import type { SelectFieldClientComponent } from 'payload'
+import type { SelectFieldClientComponent } from 'nextbase'
 
 const Field: SelectFieldClientComponent = () => null
 const node: ReactNode = null`
@@ -444,7 +444,7 @@ const node: ReactNode = null`
       await runTransform({ filename: 'input.tsx', source, transform: migrateFieldComponentTypes }),
     ).toBe(
       `import type { ReactNode } from 'react'
-import type { SelectFieldClientProps } from 'payload'
+import type { SelectFieldClientProps } from 'nextbase'
 import type React from 'react'
 
 const Field: React.FC<SelectFieldClientProps> = () => null
@@ -454,7 +454,7 @@ const node: ReactNode = null`,
 
   it('should produce valid TypeScript when React already has named type imports', async () => {
     const source = `import type { ReactNode } from 'react'
-import type { SelectFieldClientComponent } from 'payload'
+import type { SelectFieldClientComponent } from 'nextbase'
 
 const Field: SelectFieldClientComponent = () => null
 const node: ReactNode = null`
@@ -474,7 +474,7 @@ const node: ReactNode = null`
 export = React`,
     )
     project.createSourceFile(
-      '/node_modules/payload/index.d.ts',
+      '/node_modules/nextbase/index.d.ts',
       `export type SelectFieldClientProps = Record<string, unknown>`,
     )
     project.createSourceFile('/output.ts', output)
@@ -485,7 +485,7 @@ export = React`,
   })
 
   it('should insert a valid React import when statements share a line', async () => {
-    const source = `import type { TextFieldClientComponent } from 'payload'; const Field: TextFieldClientComponent = () => null;`
+    const source = `import type { TextFieldClientComponent } from 'nextbase'; const Field: TextFieldClientComponent = () => null;`
     const output = await runTransform({
       filename: 'input.ts',
       source,
@@ -502,7 +502,7 @@ export = React`,
 export = React`,
     )
     project.createSourceFile(
-      '/node_modules/payload/index.d.ts',
+      '/node_modules/nextbase/index.d.ts',
       `export type TextFieldClientProps = Record<string, unknown>`,
     )
     project.createSourceFile('/output.ts', output)
@@ -517,7 +517,7 @@ export = React`,
     const source = `'use strict'
 'use client'
 
-import type { TextFieldClientComponent } from 'payload'
+import type { TextFieldClientComponent } from 'nextbase'
 
 const Field: TextFieldClientComponent = () => null`
 
@@ -526,14 +526,14 @@ const Field: TextFieldClientComponent = () => null`
     ).toBe(`'use strict'
 'use client'
 
-import type { TextFieldClientProps } from 'payload'
+import type { TextFieldClientProps } from 'nextbase'
 import type React from 'react'
 
 const Field: React.FC<TextFieldClientProps> = () => null`)
   })
 
   it('should avoid local React and props-name collisions', async () => {
-    const source = `import type { TextFieldClientComponent } from 'payload'
+    const source = `import type { TextFieldClientComponent } from 'nextbase'
 
 type TextFieldClientProps = { custom: true }
 const React = 'local'
@@ -542,7 +542,7 @@ const Field: TextFieldClientComponent = () => null`
     expect(
       await runTransform({ filename: 'input.tsx', source, transform: migrateFieldComponentTypes }),
     ).toBe(
-      `import type { TextFieldClientProps as TextFieldClientPropsType } from 'payload'
+      `import type { TextFieldClientProps as TextFieldClientPropsType } from 'nextbase'
 import type ReactType from 'react'
 
 type TextFieldClientProps = { custom: true }
@@ -552,7 +552,7 @@ const Field: ReactType.FC<TextFieldClientPropsType> = () => null`,
   })
 
   it('should avoid local generic-default type collisions', async () => {
-    const source = `import type { FieldDiffServerComponent } from 'payload'
+    const source = `import type { FieldDiffServerComponent } from 'nextbase'
 
 type Field = { custom: 'server' }
 type ClientFieldWithOptionalType = { custom: 'client' }
@@ -561,7 +561,7 @@ const Diff: FieldDiffServerComponent = () => null`
     expect(
       await runTransform({ filename: 'input.tsx', source, transform: migrateFieldComponentTypes }),
     ).toBe(
-      `import type { FieldDiffServerProps, Field as FieldType, ClientFieldWithOptionalType as ClientFieldWithOptionalTypeType } from 'payload'
+      `import type { FieldDiffServerProps, Field as FieldType, ClientFieldWithOptionalType as ClientFieldWithOptionalTypeType } from 'nextbase'
 import type React from 'react'
 
 type Field = { custom: 'server' }
@@ -572,7 +572,7 @@ const Diff: React.FC<FieldDiffServerProps<FieldType, ClientFieldWithOptionalType
 
   it('should avoid nested scopes that shadow existing React and props imports', async () => {
     const source = `import React from 'react'
-import type { TextFieldClientComponent, TextFieldClientProps } from 'payload'
+import type { TextFieldClientComponent, TextFieldClientProps } from 'nextbase'
 
 function wrap<TextFieldClientProps, React>() {
   const Field: TextFieldClientComponent = () => null
@@ -583,7 +583,7 @@ function wrap<TextFieldClientProps, React>() {
       await runTransform({ filename: 'input.tsx', source, transform: migrateFieldComponentTypes }),
     ).toBe(
       `import React from 'react'
-import type { TextFieldClientProps as TextFieldClientPropsType, TextFieldClientProps } from 'payload'
+import type { TextFieldClientProps as TextFieldClientPropsType, TextFieldClientProps } from 'nextbase'
 import type ReactType from 'react'
 
 function wrap<TextFieldClientProps, React>() {
@@ -595,7 +595,7 @@ function wrap<TextFieldClientProps, React>() {
 
   it('should leave explicit class components unchanged and report manual work', async () => {
     const source = `import React from 'react'
-import type { TextFieldClientComponent } from 'payload'
+import type { TextFieldClientComponent } from 'nextbase'
 
 const Field: TextFieldClientComponent = class extends React.Component {}`
     const project = new Project({ useInMemoryFileSystem: true })
@@ -611,7 +611,7 @@ const Field: TextFieldClientComponent = class extends React.Component {}`
 
   it('should leave parenthesized class components unchanged and report manual work', async () => {
     const source = `import React from 'react'
-import type { TextFieldClientComponent } from 'payload'
+import type { TextFieldClientComponent } from 'nextbase'
 
 const Field: TextFieldClientComponent = (class extends React.Component {})`
     const project = new Project({ useInMemoryFileSystem: true })
@@ -626,7 +626,7 @@ const Field: TextFieldClientComponent = (class extends React.Component {})`
 
   it('should leave referenced class components unchanged and report manual work', async () => {
     const source = `import React from 'react'
-import type { TextFieldClientComponent } from 'payload'
+import type { TextFieldClientComponent } from 'nextbase'
 
 class CustomField extends React.Component {}
 const Field: TextFieldClientComponent = CustomField`
@@ -642,7 +642,7 @@ const Field: TextFieldClientComponent = CustomField`
 
   it('should leave referenced class expressions unchanged and report manual work', async () => {
     const source = `import React from 'react'
-import type { TextFieldClientComponent } from 'payload'
+import type { TextFieldClientComponent } from 'nextbase'
 
 const CustomField = class extends React.Component {}
 const Field: TextFieldClientComponent = CustomField`
@@ -658,7 +658,7 @@ const Field: TextFieldClientComponent = CustomField`
 
   it('should leave class components in arrays unchanged and report manual work', async () => {
     const source = `import React from 'react'
-import type { TextFieldClientComponent } from 'payload'
+import type { TextFieldClientComponent } from 'nextbase'
 
 class CustomField extends React.Component {}
 const fields: TextFieldClientComponent[] = [CustomField]`
@@ -675,7 +675,7 @@ const fields: TextFieldClientComponent[] = [CustomField]`
 
   it('should leave class components in conditional array values unchanged', async () => {
     const source = `import React from 'react'
-import type { TextFieldClientComponent } from 'payload'
+import type { TextFieldClientComponent } from 'nextbase'
 
 class CustomField extends React.Component {}
 const isCustomFieldEnabled = true
@@ -694,7 +694,7 @@ const fields: TextFieldClientComponent[] = [
 
   it('should leave class components in object properties unchanged and report manual work', async () => {
     const source = `import React from 'react'
-import type { TextFieldClientComponent } from 'payload'
+import type { TextFieldClientComponent } from 'nextbase'
 
 class CustomField extends React.Component {}
 const fields: { field: TextFieldClientComponent } = { field: CustomField }`
@@ -711,7 +711,7 @@ const fields: { field: TextFieldClientComponent } = { field: CustomField }`
 
   it('should leave class components in nested object properties unchanged', async () => {
     const source = `import React from 'react'
-import type { TextFieldClientComponent } from 'payload'
+import type { TextFieldClientComponent } from 'nextbase'
 
 class CustomField extends React.Component {}
 const config: { container: { field: TextFieldClientComponent } } = {
@@ -729,7 +729,7 @@ const config: { container: { field: TextFieldClientComponent } } = {
 
   it('should match quoted component property types to unquoted object properties', async () => {
     const source = `import React from 'react'
-import type { TextFieldClientComponent } from 'payload'
+import type { TextFieldClientComponent } from 'nextbase'
 
 class CustomField extends React.Component {}
 const fields: { "field": TextFieldClientComponent } = { field: CustomField }`
@@ -744,7 +744,7 @@ const fields: { "field": TextFieldClientComponent } = { field: CustomField }`
   })
 
   it('should migrate object properties when an unrelated property contains a class', async () => {
-    const source = `import type { TextFieldClientComponent } from 'payload'
+    const source = `import type { TextFieldClientComponent } from 'nextbase'
 
 class Helper {}
 const fields: { field: TextFieldClientComponent; helper: typeof Helper } = {
@@ -754,7 +754,7 @@ const fields: { field: TextFieldClientComponent; helper: typeof Helper } = {
 
     expect(
       await runTransform({ filename: 'input.tsx', source, transform: migrateFieldComponentTypes }),
-    ).toBe(`import type { TextFieldClientProps } from 'payload'
+    ).toBe(`import type { TextFieldClientProps } from 'nextbase'
 import type React from 'react'
 
 class Helper {}
@@ -765,7 +765,7 @@ const fields: { field: React.FC<TextFieldClientProps>; helper: typeof Helper } =
   })
 
   it('should migrate statically computed object properties when an unrelated property contains a class', async () => {
-    const source = `import type { TextFieldClientComponent } from 'payload'
+    const source = `import type { TextFieldClientComponent } from 'nextbase'
 
 const fieldKey = 'field'
 class Helper {}
@@ -776,7 +776,7 @@ const fields: { [fieldKey]: TextFieldClientComponent; helper: typeof Helper } = 
 
     expect(
       await runTransform({ filename: 'input.tsx', source, transform: migrateFieldComponentTypes }),
-    ).toBe(`import type { TextFieldClientProps } from 'payload'
+    ).toBe(`import type { TextFieldClientProps } from 'nextbase'
 import type React from 'react'
 
 const fieldKey = 'field'
@@ -789,7 +789,7 @@ const fields: { [fieldKey]: React.FC<TextFieldClientProps>; helper: typeof Helpe
 
   it('should leave class components assigned through mutable computed keys unchanged', async () => {
     const source = `import React from 'react'
-import type { TextFieldClientComponent } from 'payload'
+import type { TextFieldClientComponent } from 'nextbase'
 
 let fieldKey = 'other'
 fieldKey = 'field'
@@ -809,7 +809,7 @@ const fields: { field: TextFieldClientComponent } = {
   })
 
   it('should migrate object properties in arrays when an unrelated property contains a class', async () => {
-    const source = `import type { TextFieldClientComponent } from 'payload'
+    const source = `import type { TextFieldClientComponent } from 'nextbase'
 
 class Helper {}
 const fields: { field: TextFieldClientComponent; helper: typeof Helper }[] = [
@@ -818,7 +818,7 @@ const fields: { field: TextFieldClientComponent; helper: typeof Helper }[] = [
 
     expect(
       await runTransform({ filename: 'input.tsx', source, transform: migrateFieldComponentTypes }),
-    ).toBe(`import type { TextFieldClientProps } from 'payload'
+    ).toBe(`import type { TextFieldClientProps } from 'nextbase'
 import type React from 'react'
 
 class Helper {}
@@ -828,7 +828,7 @@ const fields: { field: React.FC<TextFieldClientProps>; helper: typeof Helper }[]
   })
 
   it('should migrate object properties in conditional values when an unrelated property contains a class', async () => {
-    const source = `import type { TextFieldClientComponent } from 'payload'
+    const source = `import type { TextFieldClientComponent } from 'nextbase'
 
 class Helper {}
 const isPrimary = true
@@ -838,7 +838,7 @@ const fields: { field: TextFieldClientComponent; helper: typeof Helper } = isPri
 
     expect(
       await runTransform({ filename: 'input.tsx', source, transform: migrateFieldComponentTypes }),
-    ).toBe(`import type { TextFieldClientProps } from 'payload'
+    ).toBe(`import type { TextFieldClientProps } from 'nextbase'
 import type React from 'react'
 
 class Helper {}
@@ -850,7 +850,7 @@ const fields: { field: React.FC<TextFieldClientProps>; helper: typeof Helper } =
 
   it('should leave class components in referenced containers unchanged and report manual work', async () => {
     const source = `import React from 'react'
-import type { TextFieldClientComponent } from 'payload'
+import type { TextFieldClientComponent } from 'nextbase'
 
 class CustomField extends React.Component {}
 const customFields = [CustomField]
@@ -868,7 +868,7 @@ const fields: TextFieldClientComponent[] = customFields`
 
   it('should leave generic class components unchanged and report manual work', async () => {
     const source = `import React from 'react'
-import type { FieldErrorClientComponent, TextFieldClient } from 'payload'
+import type { FieldErrorClientComponent, TextFieldClient } from 'nextbase'
 
 const Field: FieldErrorClientComponent<TextFieldClient> = class extends React.Component {}`
     const project = new Project({ useInMemoryFileSystem: true })
@@ -883,12 +883,12 @@ const Field: FieldErrorClientComponent<TextFieldClient> = class extends React.Co
   })
 
   it.each([
-    `export type { TextFieldClientComponent } from 'payload'`,
-    `import type * as Payload from 'payload'\ntype Field = Payload.TextFieldClientComponent`,
-    `type Field = import('payload').TextFieldClientComponent`,
-    `type Field = import( 'payload' ).TextFieldClientComponent`,
-    `type Field = import(/* webpackIgnore: true */ 'payload').TextFieldClientComponent`,
-    `import type { TextFieldClientComponent } from 'payload'\nexport type { TextFieldClientComponent }`,
+    `export type { TextFieldClientComponent } from 'nextbase'`,
+    `import type * as Nextbase from 'nextbase'\ntype Field = Nextbase.TextFieldClientComponent`,
+    `type Field = import('nextbase').TextFieldClientComponent`,
+    `type Field = import( 'nextbase' ).TextFieldClientComponent`,
+    `type Field = import(/* webpackIgnore: true */ 'nextbase').TextFieldClientComponent`,
+    `import type { TextFieldClientComponent } from 'nextbase'\nexport type { TextFieldClientComponent }`,
   ])('should warn about unsupported import forms without changing source', async (source) => {
     const project = new Project({ useInMemoryFileSystem: true })
     const file = project.createSourceFile('/unsupported.ts', source)
@@ -901,14 +901,14 @@ const Field: FieldErrorClientComponent<TextFieldClient> = class extends React.Co
   })
 
   it('should not change unrelated code', async () => {
-    const source = `import type { TextFieldClientProps } from 'payload'
+    const source = `import type { TextFieldClientProps } from 'nextbase'
 const value: TextFieldClientProps | undefined = undefined`
 
     expect(await runTransform({ source, transform: migrateFieldComponentTypes })).toBe(source)
   })
 
   it('should preserve unrelated side-effect imports', async () => {
-    const source = `import 'payload'\nconst value = true`
+    const source = `import 'nextbase'\nconst value = true`
     const project = new Project({ useInMemoryFileSystem: true })
     const file = project.createSourceFile('/side-effect.ts', source)
 
@@ -919,11 +919,11 @@ const value: TextFieldClientProps | undefined = undefined`
   })
 
   it('should remove an unused removed component type', async () => {
-    const source = `import type { TextFieldClientComponent, TextFieldClientProps } from 'payload'
+    const source = `import type { TextFieldClientComponent, TextFieldClientProps } from 'nextbase'
 const value: TextFieldClientProps | undefined = undefined`
 
     expect(await runTransform({ source, transform: migrateFieldComponentTypes })).toBe(
-      `import type { TextFieldClientProps } from 'payload'
+      `import type { TextFieldClientProps } from 'nextbase'
 const value: TextFieldClientProps | undefined = undefined`,
     )
   })

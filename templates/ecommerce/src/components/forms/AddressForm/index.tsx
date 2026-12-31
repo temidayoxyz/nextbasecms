@@ -3,9 +3,9 @@ import React, { useCallback } from 'react'
 import { useForm } from 'react-hook-form'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useAddresses } from '@payloadcms/plugin-ecommerce/client/react'
-import { defaultCountries as supportedCountries } from '@payloadcms/plugin-ecommerce/client/react'
-import { Address, Config } from '@/payload-types'
+import { useAddresses } from '@nextbasecms/plugin-ecommerce/client/react'
+import { defaultCountries as supportedCountries } from '@nextbasecms/plugin-ecommerce/client/react'
+import { Address, Config } from '@/nextbase-types'
 import {
   Select,
   SelectContent,
@@ -16,7 +16,7 @@ import {
 
 import { titles } from './constants'
 import { Button } from '@/components/ui/button'
-import { deepMergeSimple } from 'payload/shared'
+import { deepMergeSimple } from 'nextbase/shared'
 import { FormError } from '@/components/forms/FormError'
 import { FormItem } from '@/components/forms/FormItem'
 

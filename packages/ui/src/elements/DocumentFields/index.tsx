@@ -1,7 +1,7 @@
 'use client'
-import type { ClientField, SanitizedDocumentPermissions } from 'payload'
+import type { ClientField, SanitizedDocumentPermissions } from 'nextbase'
 
-import { fieldIsHiddenOrDisabled, fieldIsSidebar } from 'payload/shared'
+import { fieldIsHiddenOrDisabled, fieldIsSidebar } from 'nextbase/shared'
 import React, { useMemo } from 'react'
 
 import { RenderFields } from '../../forms/RenderFields/index.js'

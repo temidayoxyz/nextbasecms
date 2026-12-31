@@ -1,7 +1,7 @@
-import type { CollectionSlug, PayloadTypesShape, TypedLocale } from 'payload'
+import type { CollectionSlug, NextbaseTypesShape, TypedLocale } from 'nextbase'
 import type { DeepPartial } from 'ts-essentials'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 import type {
   PopulateType,
   RequiredDataFromCollectionSlug,
@@ -12,7 +12,7 @@ import type {
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
 export type DuplicateOptions<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends CollectionSlug<T>,
   TSelect extends SelectFromCollectionSlug<T, TSlug>,
 > = {
@@ -25,7 +25,7 @@ export type DuplicateOptions<
    */
   data?: DeepPartial<RequiredDataFromCollectionSlug<T, TSlug>>
   /**
-   * [Control auto-population](https://payloadcms.com/docs/queries/depth) of nested relationship and upload fields.
+   * [Control auto-population](/docs/queries/depth) of nested relationship and upload fields.
    */
   depth?: number
   /**
@@ -33,7 +33,7 @@ export type DuplicateOptions<
    */
   draft?: boolean
   /**
-   * Specify a [fallback locale](https://payloadcms.com/docs/configuration/localization) to use for any returned documents.
+   * Specify a [fallback locale](/docs/configuration/localization) to use for any returned documents.
    */
   fallbackLocale?: false | TypedLocale<T>
   /**
@@ -41,25 +41,25 @@ export type DuplicateOptions<
    */
   id: number | string
   /**
-   * Specify [locale](https://payloadcms.com/docs/configuration/localization) for any returned documents.
+   * Specify [locale](/docs/configuration/localization) for any returned documents.
    */
   locale?: TypedLocale<T>
   /**
-   * Specify [populate](https://payloadcms.com/docs/queries/select#populate) to control which fields to include to the result from populated documents.
+   * Specify [populate](/docs/queries/select#populate) to control which fields to include to the result from populated documents.
    */
   populate?: PopulateType<T>
   /**
-   * Specify [select](https://payloadcms.com/docs/queries/select) to control which fields to include to the result.
+   * Specify [select](/docs/queries/select) to control which fields to include to the result.
    */
   select?: TSelect
 }
 
 export async function duplicate<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends CollectionSlug<T>,
   TSelect extends SelectFromCollectionSlug<T, TSlug>,
 >(
-  sdk: PayloadSDK<T>,
+  sdk: NextbaseSDK<T>,
   options: DuplicateOptions<T, TSlug, TSelect>,
   init?: RequestInit,
 ): Promise<TransformCollectionWithSelect<T, TSlug, TSelect>> {

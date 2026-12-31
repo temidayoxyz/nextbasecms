@@ -1,11 +1,11 @@
 import type {
   Data,
   Field as FieldSchema,
-  PayloadRequest,
+  NextbaseRequest,
   SelectMode,
   SelectType,
   User,
-} from 'payload'
+} from 'nextbase'
 
 import { iterateFields } from './iterateFields.js'
 
@@ -14,7 +14,7 @@ type Args = {
   fields: FieldSchema[]
   id?: number | string
   locale: string | undefined
-  req: PayloadRequest
+  req: NextbaseRequest
   select?: SelectType
   selectMode?: SelectMode
   siblingData: Data

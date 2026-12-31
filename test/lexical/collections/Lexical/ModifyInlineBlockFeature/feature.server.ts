@@ -1,4 +1,4 @@
-import { createServerFeature } from '@payloadcms/richtext-lexical'
+import { createServerFeature } from '@nextbasecms/richtext-lexical'
 
 export const ModifyInlineBlockFeature = createServerFeature({
   key: 'ModifyInlineBlockFeature',

@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .create-first-user {
     display: flex;
     flex-direction: column;

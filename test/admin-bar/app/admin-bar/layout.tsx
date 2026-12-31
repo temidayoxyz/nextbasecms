@@ -1,20 +1,20 @@
 import type { Metadata } from 'next'
 
-import { PayloadAdminBar } from '@payloadcms/admin-bar'
+import { NextbaseAdminBar } from '@nextbasecms/admin-bar'
 import React from 'react'
 
 import './app.css'
 
 export const metadata: Metadata = {
-  description: 'Payload Admin Bar',
-  title: 'Payload Admin Bar',
+  description: 'Nextbase Admin Bar',
+  title: 'Nextbase Admin Bar',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <PayloadAdminBar
+        <NextbaseAdminBar
           adminPath="/admin"
           apiPath="/api"
           cmsURL={process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'}

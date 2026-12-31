@@ -1,5 +1,5 @@
 'use client'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import * as qs from 'qs-esm'
 import React, { Fragment } from 'react'
 

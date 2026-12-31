@@ -50,6 +50,6 @@ Use logical properties and test right-to-left layouts. Preserve selection, filte
 
 ## Review before handoff
 
-Use the repository's payload-accessibility skill. Verify keyboard operation, visible focus, accessible names and screen-reader announcements. Support arrow navigation in tabs and menus, Escape to dismiss overlays and focus return to the trigger. Contain focus in modal dialogs and modal drawers. Expose shortcuts alongside ordinary controls and avoid intercepting typing.
+Use the repository's nextbase-accessibility skill. Verify keyboard operation, visible focus, accessible names and screen-reader announcements. Support arrow navigation in tabs and menus, Escape to dismiss overlays and focus return to the trigger. Contain focus in modal dialogs and modal drawers. Expose shortcuts alongside ordinary controls and avoid intercepting typing.
 
 Check light and dark themes, narrow and wide layouts, long labels, zoom, enhanced contrast and reduced motion. Target at least 4.5 to 1 contrast for normal text and 3 to 1 for large text, essential boundaries and focus indicators. Verify shared theme changes in the document and Shadow DOM. Link screenshots or interaction recordings and any unverified states in the ledger.

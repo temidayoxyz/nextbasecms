@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 
 import { login } from '../__helpers/e2e/auth/login.js'
 import { openNav } from '../__helpers/e2e/toggleNav.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 
 const filename = fileURLToPath(import.meta.url)
@@ -17,7 +17,7 @@ test.describe('v4 custom navigation', () => {
   let serverURL: string
 
   test.beforeAll(async ({ browser }) => {
-    ;({ serverURL } = await initPayloadE2ENoConfig({ dirname }))
+    ;({ serverURL } = await initNextbaseE2ENoConfig({ dirname }))
     const context = await browser.newContext()
     ;({ page } = await initPage({ context, serverURL }))
     await login({ page, serverURL })
@@ -107,7 +107,7 @@ test.describe('v4 custom navigation', () => {
 })
 
 test('should respect reduced motion for loading shimmers', async ({ page }) => {
-  const { serverURL } = await initPayloadE2ENoConfig({ dirname })
+  const { serverURL } = await initNextbaseE2ENoConfig({ dirname })
   await initPage({ noAutoLogin: true, page, serverURL })
   await login({ page, serverURL })
   await page.goto(`${serverURL}/admin/components`)

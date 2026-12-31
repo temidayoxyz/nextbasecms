@@ -37,7 +37,7 @@ describe('migrate-document-title-context', () => {
   })
 
   it('removes useDocumentInfo import when no other properties are used', async () => {
-    const input = `import { useDocumentInfo } from '@payloadcms/ui'
+    const input = `import { useDocumentInfo } from '@nextbasecms/ui'
 
 export const C = () => {
   const { title, setDocumentTitle } = useDocumentInfo()
@@ -51,12 +51,12 @@ export const C = () => {
     })
 
     expect(result).not.toContain('useDocumentInfo')
-    expect(result).toContain("import { useDocumentTitle } from '@payloadcms/ui'")
+    expect(result).toContain("import { useDocumentTitle } from '@nextbasecms/ui'")
     expect(result).toContain('const { title, setDocumentTitle } = useDocumentTitle()')
   })
 
-  it('reuses an existing @payloadcms/ui import for useDocumentTitle', async () => {
-    const input = `import { useDocumentInfo, useTranslation } from '@payloadcms/ui'
+  it('reuses an existing @nextbasecms/ui import for useDocumentTitle', async () => {
+    const input = `import { useDocumentInfo, useTranslation } from '@nextbasecms/ui'
 
 export const C = () => {
   const { id, title } = useDocumentInfo()
@@ -70,14 +70,14 @@ export const C = () => {
       transform: migrateDocumentTitleContext,
     })
 
-    const importMatches = result.match(/from '@payloadcms\/ui'/g) ?? []
+    const importMatches = result.match(/from '@nextbasecms\/ui'/g) ?? []
     expect(importMatches.length).toBe(1)
     expect(result).toContain('useDocumentTitle')
     expect(result).toContain('useDocumentInfo')
   })
 
   it('skips destructure with default value and emits a note', async () => {
-    const input = `import { useDocumentInfo } from '@payloadcms/ui'
+    const input = `import { useDocumentInfo } from '@nextbasecms/ui'
 
 export const C = () => {
   const { title = 'fallback' } = useDocumentInfo()

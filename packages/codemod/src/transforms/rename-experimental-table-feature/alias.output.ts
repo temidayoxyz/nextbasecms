@@ -1,3 +1,3 @@
-import { TableFeature as TableFeatureFn } from '@payloadcms/richtext-lexical'
+import { TableFeature as TableFeatureFn } from '@nextbasecms/richtext-lexical'
 
 export const features = [TableFeatureFn()]

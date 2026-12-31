@@ -1,4 +1,4 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 import { noApiViewGlobalSlug } from '../slugs.js'
 

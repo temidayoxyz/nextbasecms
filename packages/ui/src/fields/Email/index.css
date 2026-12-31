@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .field-type.email {
     position: relative;
     display: flex;

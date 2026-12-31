@@ -1,6 +1,6 @@
 'use client'
 
-import type { FilterOptionsResult } from 'payload'
+import type { FilterOptionsResult } from 'nextbase'
 
 import React, { useMemo, useState } from 'react'
 

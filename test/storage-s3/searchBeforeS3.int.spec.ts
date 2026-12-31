@@ -25,15 +25,15 @@ test.suite(
       await clearTestBucket()
     })
 
-    test.afterEach(async ({ payload }) => {
-      await payload.delete({
+    test.afterEach(async ({ nextbase }) => {
+      await nextbase.delete({
         collection: mediaSlug,
         where: { id: { exists: true } },
         overrideAccess: true,
       })
       // Only delete from search if the collection exists
-      if (payload.collections['search']) {
-        await payload.delete({
+      if (nextbase.collections['search']) {
+        await nextbase.delete({
           collection: 'search',
           where: { id: { exists: true } },
           overrideAccess: true,
@@ -42,20 +42,20 @@ test.suite(
       await clearTestBucket()
     })
 
-    test('should initialise the S3 adapter before the search plugin', ({ payload }) => {
+    test('should initialise the S3 adapter before the search plugin', ({ nextbase }) => {
       // The S3 adapter must have run its init before searchPlugin consumed the collection
       // config. If it didn't, upload hooks would be absent and the next test's S3 writes
       // would silently fail. Verify the adapter is wired up on the sanitized config.
-      const s3Adapter = payload.config.storage.find((a) => a.name === 's3')
+      const s3Adapter = nextbase.config.storage.find((a) => a.name === 's3')
 
       expect(s3Adapter).toBeDefined()
       expect(s3Adapter!.collections).toContain(mediaSlug)
     })
 
     test('should upload all image sizes to S3 when search plugin is listed before S3 plugin', async ({
-      payload,
+      nextbase,
     }) => {
-      const upload = await payload.create({
+      const upload = await nextbase.create({
         collection: mediaSlug,
         data: {},
         filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -68,19 +68,19 @@ test.suite(
       await verifyUploads({
         collectionSlug: mediaSlug,
         uploadId: upload.id,
-        payload,
+        nextbase,
       })
     })
 
-    test('should create search document when uploading media', async ({ payload }) => {
-      const upload = await payload.create({
+    test('should create search document when uploading media', async ({ nextbase }) => {
+      const upload = await nextbase.create({
         collection: mediaSlug,
         data: {},
         filePath: path.resolve(dirname, '../uploads/image.png'),
         overrideAccess: true,
       })
 
-      const { docs: searchDocs } = await payload.find({
+      const { docs: searchDocs } = await nextbase.find({
         collection: 'search',
         where: {
           'doc.value': { equals: upload.id },

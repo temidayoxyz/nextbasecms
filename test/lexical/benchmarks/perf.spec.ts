@@ -4,11 +4,11 @@ import { test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../__helpers/shared/sdk/index.js'
-import type { Config } from '../payload-types.js'
+import type { NextbaseTestSDK } from '../../__helpers/shared/sdk/index.js'
+import type { Config } from '../nextbase-types.js'
 
 import { AdminUrlUtil } from '../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../__setup/e2e/ensureCompilationIsDone.js'
 import { TEST_TIMEOUT_LONG } from '../../playwright.config.js'
 import { LexicalHelpers } from '../collections/utils.js'
@@ -22,7 +22,7 @@ const { beforeAll, beforeEach, describe } = test
 
 const ITERATIONS = 5
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 let page: Page
 let context: BrowserContext
@@ -186,7 +186,7 @@ describe('Lexical Performance Benchmarks', () => {
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
     url = new AdminUrlUtil(serverURL, lexicalBenchmarkSlug)
     await ensureCompilationIsDone({ browser, serverURL })
   })
@@ -226,7 +226,7 @@ describe('Lexical Performance Benchmarks', () => {
     const text = 'Typing under CPU throttling with blocks in the editor to stress toolbar updates'
     const allMetrics: IterationMetrics[] = []
 
-    const docs = await payload.find({
+    const docs = await nextbase.find({
       collection: lexicalBenchmarkSlug,
       limit: 1,
       overrideAccess: true,

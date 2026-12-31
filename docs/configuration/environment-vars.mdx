@@ -17,7 +17,7 @@ To use Environment Variables, add a `.env` file to the root of your project:
 project-name/
 ├─ .env
 ├─ package.json
-├─ payload.config.ts
+├─ nextbase.config.ts
 ```
 
 Here is an example of what an `.env` file might look like:
@@ -30,7 +30,7 @@ DATABASE_URL=mongodb://localhost:27017/my-database
 To use Environment Variables in your Nextbase CMS Config, you can access them directly from `process.env`:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   serverURL: process.env.SERVER_URL, // highlight-line
@@ -105,7 +105,7 @@ To do this, import the package as high up in your application as possible:
 import dotenv from 'dotenv'
 dotenv.config() // highlight-line
 
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   serverURL: process.env.SERVER_URL,

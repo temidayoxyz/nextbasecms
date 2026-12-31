@@ -1,8 +1,8 @@
-import { initI18n } from '@payloadcms/translations'
+import { initI18n } from '@nextbasecms/translations'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
-// eslint-disable-next-line payload/no-relative-monorepo-imports
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
 import { buildFieldSchemaMap } from '../../packages/ui/src/utilities/buildFieldSchemaMap/index.js'
 import { test } from '../__helpers/int/vitest.js'
 import { fieldPathsSlug } from './shared.js'
@@ -10,7 +10,7 @@ import { testDoc } from './testDoc.js'
 
 test.suite('Field Paths', { config: './config.ts' }, () => {
   test.describe('hooks', () => {
-    test('should pass correct field paths through field hooks', async ({ payload }) => {
+    test('should pass correct field paths through field hooks', async ({ nextbase }) => {
       const formatExpectedFieldPaths = (
         fieldIdentifier: string,
         {
@@ -43,14 +43,14 @@ test.suite('Field Paths', { config: './config.ts' }, () => {
         },
       })
 
-      const originalDoc = await payload.create({
+      const originalDoc = await nextbase.create({
         collection: fieldPathsSlug,
         data: testDoc,
         overrideAccess: true,
       })
 
       // duplicate the doc to ensure that the beforeDuplicate hook is run
-      const doc = await payload.duplicate({
+      const doc = await nextbase.duplicate({
         id: originalDoc.id,
         collection: fieldPathsSlug,
         overrideAccess: true,

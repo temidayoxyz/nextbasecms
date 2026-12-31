@@ -11,7 +11,7 @@ export const createFolderDoc = async ({
   folderType: string[]
   page: Page
 }) => {
-  const drawer = page.locator('dialog .collection-edit--payload-folders')
+  const drawer = page.locator('dialog .collection-edit--nextbase-folders')
   await drawer.getByRole('textbox', { name: /^Name/ }).fill(folderName)
 
   await selectInput({
@@ -24,6 +24,6 @@ export const createFolderDoc = async ({
   const createButton = drawer.getByRole('button', { name: 'Save' })
   await createButton.click()
 
-  await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+  await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
   await closeAllToasts(page)
 }

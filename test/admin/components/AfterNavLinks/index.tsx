@@ -1,13 +1,13 @@
 'use client'
 
-import type { PayloadClientReactComponent, SanitizedConfig } from 'payload'
+import type { NextbaseClientReactComponent, SanitizedConfig } from 'nextbase'
 
-import { Link, useConfig } from '@payloadcms/ui'
+import { Link, useConfig } from '@nextbasecms/ui'
 import React from 'react'
 
 const baseClass = 'after-nav-links'
 
-export const AfterNavLinks: PayloadClientReactComponent<
+export const AfterNavLinks: NextbaseClientReactComponent<
   SanitizedConfig['admin']['components']['afterNavLinks'][0]
 > = () => {
   const {

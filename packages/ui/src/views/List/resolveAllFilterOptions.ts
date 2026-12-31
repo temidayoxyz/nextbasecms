@@ -1,11 +1,11 @@
-import type { Field, PayloadRequest, ResolvedFilterOptions } from 'payload'
+import type { Field, NextbaseRequest, ResolvedFilterOptions } from 'nextbase'
 
 import {
   fieldAffectsData,
   fieldHasSubFields,
   fieldIsHiddenOrDisabled,
   tabHasName,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 import { resolveFilterOptions } from '../../utilities/resolveFilterOptions.js'
 
@@ -17,7 +17,7 @@ export const resolveAllFilterOptions = async ({
 }: {
   fields: Field[]
   pathPrefix?: string
-  req: PayloadRequest
+  req: NextbaseRequest
   result?: Map<string, ResolvedFilterOptions>
 }): Promise<Map<string, ResolvedFilterOptions>> => {
   const resolvedFilterOptions = !result ? new Map<string, ResolvedFilterOptions>() : result

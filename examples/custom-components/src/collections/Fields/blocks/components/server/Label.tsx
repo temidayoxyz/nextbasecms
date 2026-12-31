@@ -1,6 +1,6 @@
-import type { BlocksFieldLabelServerProps } from 'payload'
+import type { BlocksFieldLabelServerProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomBlocksFieldLabelServer: React.FC<BlocksFieldLabelServerProps> = ({

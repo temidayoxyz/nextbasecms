@@ -1,4 +1,4 @@
-import type { AuthenticatedUser, User } from 'payload'
+import type { AuthenticatedUser, User } from 'nextbase'
 
 export interface HandleTakeOverParams {
   clearRouteCache?: () => void

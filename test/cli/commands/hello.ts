@@ -1,5 +1,5 @@
-import { strictObject, z } from 'payload'
-import { defineCLICommand } from 'payload/cli'
+import { strictObject, z } from 'nextbase'
+import { defineCLICommand } from 'nextbase/cli'
 
 export const createHelloCommand = defineCLICommand({
   description: 'Return a greeting.',

@@ -1,4 +1,4 @@
-import type { FindArgs, PaginatedDocs, TypeWithID } from 'payload'
+import type { FindArgs, PaginatedDocs, TypeWithID } from 'nextbase'
 
 import { sql } from 'drizzle-orm'
 

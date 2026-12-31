@@ -31,76 +31,76 @@
       }
     ],
     "paths": {
-      "@payloadcms/figma": ["../figma/payload/payload-plugin/src/index.ts"],
-      "@payload-config": ["./test/_community/config.ts"],
-      "@payloadcms/admin-bar": ["./packages/admin-bar/src"],
-      "@payloadcms/live-preview": ["./packages/live-preview/src"],
-      "@payloadcms/live-preview-react": ["./packages/live-preview-react/src/index.ts"],
-      "@payloadcms/live-preview-vue": ["./packages/live-preview-vue/src/index.ts"],
-      "payload/auth": ["./packages/payload/src/exports/auth.ts"],
-      "@payloadcms/ui": ["./packages/ui/src/exports/client/index.ts"],
-      "@payloadcms/ui/shared": ["./packages/ui/src/exports/shared/index.ts"],
-      "@payloadcms/ui/rsc": ["./packages/ui/src/exports/rsc/index.ts"],
-      "@payloadcms/ui/server": ["./packages/ui/src/exports/server.ts"],
-      "@payloadcms/ui/providers/*": ["./packages/ui/src/providers/*/index.tsx"],
-      "@payloadcms/ui/views/NotFound/client": ["./packages/ui/src/views/NotFound/client.tsx"],
-      "@payloadcms/ui/views/*/metadata": ["./packages/ui/src/views/*/metadata.ts"],
-      "@payloadcms/ui/views/*": ["./packages/ui/src/views/*/index.tsx"],
-      "@payloadcms/ui/css/app.css": ["./packages/ui/src/css/app.css"],
-      "@payloadcms/next/*": ["./packages/next/src/exports/*.ts"],
-      "@payloadcms/tanstack-start": ["./packages/tanstack-start/src/index.ts"],
-      "@payloadcms/tanstack-start/*": ["./packages/tanstack-start/src/exports/*.ts"],
-      "@payloadcms/richtext-lexical/client": [
+      "@nextbasecms/figma": ["../figma/nextbase/nextbase-plugin/src/index.ts"],
+      "@nextbase-config": ["./test/_community/config.ts"],
+      "@nextbasecms/admin-bar": ["./packages/admin-bar/src"],
+      "@nextbasecms/live-preview": ["./packages/live-preview/src"],
+      "@nextbasecms/live-preview-react": ["./packages/live-preview-react/src/index.ts"],
+      "@nextbasecms/live-preview-vue": ["./packages/live-preview-vue/src/index.ts"],
+      "nextbase/auth": ["./packages/nextbase/src/exports/auth.ts"],
+      "@nextbasecms/ui": ["./packages/ui/src/exports/client/index.ts"],
+      "@nextbasecms/ui/shared": ["./packages/ui/src/exports/shared/index.ts"],
+      "@nextbasecms/ui/rsc": ["./packages/ui/src/exports/rsc/index.ts"],
+      "@nextbasecms/ui/server": ["./packages/ui/src/exports/server.ts"],
+      "@nextbasecms/ui/providers/*": ["./packages/ui/src/providers/*/index.tsx"],
+      "@nextbasecms/ui/views/NotFound/client": ["./packages/ui/src/views/NotFound/client.tsx"],
+      "@nextbasecms/ui/views/*/metadata": ["./packages/ui/src/views/*/metadata.ts"],
+      "@nextbasecms/ui/views/*": ["./packages/ui/src/views/*/index.tsx"],
+      "@nextbasecms/ui/css/app.css": ["./packages/ui/src/css/app.css"],
+      "@nextbasecms/next/*": ["./packages/next/src/exports/*.ts"],
+      "@nextbasecms/tanstack-start": ["./packages/tanstack-start/src/index.ts"],
+      "@nextbasecms/tanstack-start/*": ["./packages/tanstack-start/src/exports/*.ts"],
+      "@nextbasecms/richtext-lexical/client": [
         "./packages/richtext-lexical/src/exports/client/index.ts"
       ],
-      "@payloadcms/richtext-lexical/rsc": ["./packages/richtext-lexical/src/exports/server/rsc.ts"],
-      "@payloadcms/plugin-ecommerce/ui": ["./packages/plugin-ecommerce/src/exports/ui.ts"],
-      "@payloadcms/plugin-ecommerce/react": ["./packages/plugin-ecommerce/src/exports/react.ts"],
-      "@payloadcms/plugin-ecommerce/types": ["./packages/plugin-ecommerce/src/exports/types.ts"],
-      "@payloadcms/plugin-seo/client": ["./packages/plugin-seo/src/exports/client.ts"],
-      "@payloadcms/plugin-sentry/client": ["./packages/plugin-sentry/src/exports/client.ts"],
-      "@payloadcms/plugin-stripe/client": ["./packages/plugin-stripe/src/exports/client.ts"],
-      "@payloadcms/plugin-search/client": ["./packages/plugin-search/src/exports/client.ts"],
-      "@payloadcms/plugin-form-builder/client": [
+      "@nextbasecms/richtext-lexical/rsc": ["./packages/richtext-lexical/src/exports/server/rsc.ts"],
+      "@nextbasecms/plugin-ecommerce/ui": ["./packages/plugin-ecommerce/src/exports/ui.ts"],
+      "@nextbasecms/plugin-ecommerce/react": ["./packages/plugin-ecommerce/src/exports/react.ts"],
+      "@nextbasecms/plugin-ecommerce/types": ["./packages/plugin-ecommerce/src/exports/types.ts"],
+      "@nextbasecms/plugin-seo/client": ["./packages/plugin-seo/src/exports/client.ts"],
+      "@nextbasecms/plugin-sentry/client": ["./packages/plugin-sentry/src/exports/client.ts"],
+      "@nextbasecms/plugin-stripe/client": ["./packages/plugin-stripe/src/exports/client.ts"],
+      "@nextbasecms/plugin-search/client": ["./packages/plugin-search/src/exports/client.ts"],
+      "@nextbasecms/plugin-form-builder/client": [
         "./packages/plugin-form-builder/src/exports/client.ts"
       ],
-      "@payloadcms/plugin-form-builder/translations/languages/all": [
+      "@nextbasecms/plugin-form-builder/translations/languages/all": [
         "./packages/plugin-form-builder/src/translations/index.ts"
       ],
-      "@payloadcms/plugin-form-builder/translations/languages/*": [
+      "@nextbasecms/plugin-form-builder/translations/languages/*": [
         "./packages/plugin-form-builder/src/translations/languages/*.ts"
       ],
-      "@payloadcms/plugin-import-export/rsc": [
+      "@nextbasecms/plugin-import-export/rsc": [
         "./packages/plugin-import-export/src/exports/rsc.ts"
       ],
-      "@payloadcms/plugin-mcp": ["./packages/plugin-mcp/src/index.ts"],
-      "@payloadcms/plugin-mcp/client": ["./packages/plugin-mcp/src/exports/client.ts"],
-      "@payloadcms/plugin-mcp/rsc": ["./packages/plugin-mcp/src/exports/rsc.ts"],
-      "@payloadcms/plugin-multi-tenant/rsc": ["./packages/plugin-multi-tenant/src/exports/rsc.ts"],
-      "@payloadcms/plugin-multi-tenant/utilities": [
+      "@nextbasecms/plugin-mcp": ["./packages/plugin-mcp/src/index.ts"],
+      "@nextbasecms/plugin-mcp/client": ["./packages/plugin-mcp/src/exports/client.ts"],
+      "@nextbasecms/plugin-mcp/rsc": ["./packages/plugin-mcp/src/exports/rsc.ts"],
+      "@nextbasecms/plugin-multi-tenant/rsc": ["./packages/plugin-multi-tenant/src/exports/rsc.ts"],
+      "@nextbasecms/plugin-multi-tenant/utilities": [
         "./packages/plugin-multi-tenant/src/exports/utilities.ts"
       ],
-      "@payloadcms/plugin-multi-tenant/fields": [
+      "@nextbasecms/plugin-multi-tenant/fields": [
         "./packages/plugin-multi-tenant/src/exports/fields.ts"
       ],
-      "@payloadcms/plugin-multi-tenant/client": [
+      "@nextbasecms/plugin-multi-tenant/client": [
         "./packages/plugin-multi-tenant/src/exports/client.ts"
       ],
-      "@payloadcms/plugin-multi-tenant": ["./packages/plugin-multi-tenant/src/index.ts"],
-      "@payloadcms/plugin-multi-tenant/translations/languages/all": [
+      "@nextbasecms/plugin-multi-tenant": ["./packages/plugin-multi-tenant/src/index.ts"],
+      "@nextbasecms/plugin-multi-tenant/translations/languages/all": [
         "./packages/plugin-multi-tenant/src/translations/index.ts"
       ],
-      "@payloadcms/plugin-multi-tenant/translations/languages/*": [
+      "@nextbasecms/plugin-multi-tenant/translations/languages/*": [
         "./packages/plugin-multi-tenant/src/translations/languages/*.ts"
       ],
-      "@payloadcms/next": ["./packages/next/src/exports/*"],
-      "@payloadcms/storage-azure/client": ["./packages/storage-azure/src/exports/client.ts"],
-      "@payloadcms/storage-s3/client": ["./packages/storage-s3/src/exports/client.ts"],
-      "@payloadcms/storage-vercel-blob/client": [
+      "@nextbasecms/next": ["./packages/next/src/exports/*"],
+      "@nextbasecms/storage-azure/client": ["./packages/storage-azure/src/exports/client.ts"],
+      "@nextbasecms/storage-s3/client": ["./packages/storage-s3/src/exports/client.ts"],
+      "@nextbasecms/storage-vercel-blob/client": [
         "./packages/storage-vercel-blob/src/exports/client.ts"
       ],
-      "@payloadcms/storage-gcs/client": ["./packages/storage-gcs/src/exports/client.ts"],
-      "@payloadcms/storage-r2/client": ["./packages/storage-r2/src/exports/client.ts"]
+      "@nextbasecms/storage-gcs/client": ["./packages/storage-gcs/src/exports/client.ts"],
+      "@nextbasecms/storage-r2/client": ["./packages/storage-r2/src/exports/client.ts"]
     }
   },
   "include": ["${configDir}/src", "tools/assets.d.ts"],

@@ -1,6 +1,6 @@
-import type { MetaConfig } from 'payload'
+import type { MetaConfig } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 
 import type { GenerateEditViewMetadata } from '../API/generateAPIViewMetadata.js'
 

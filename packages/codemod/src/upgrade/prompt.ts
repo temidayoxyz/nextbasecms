@@ -22,14 +22,14 @@ export function renderUpgradePrompt({
 } = {}): string {
   const targetFlags = `${targetVersion ? ` --tag ${targetVersion}` : ''}${yes ? ' --yes' : ''}${packageManager ? ` --package-manager ${packageManager}` : ''}`
   if (kind === 'update') {
-    return `Update this project from Payload ${currentVersion} to ${targetVersion}, staying within the same Payload major.
+    return `Update this project from Nextbase ${currentVersion} to ${targetVersion}, staying within the same Nextbase major.
 
-Run \`${command} upgrade run${targetFlags}\` from the project root. Review its package preview and resolve any compatibility blockers before continuing. Core publish-list packages use the selected Payload version; independently versioned plugins use their own compatible releases. Preserve unrelated dependencies and intentional overrides.
+Run \`${command} upgrade run${targetFlags}\` from the project root. Review its package preview and resolve any compatibility blockers before continuing. Core publish-list packages use the selected Nextbase version; independently versioned plugins use their own compatible releases. Preserve unrelated dependencies and intentional overrides.
 
-Do not run the v3 -> v4 transforms, raise v4 toolchain floors, or run a Next.js major migration for this update. After installation, regenerate Payload types and the import map where applicable, then run the project's typecheck, tests, and build. Report any failures or unverified steps.
+Do not run the v3 -> v4 transforms, raise v4 toolchain floors, or run a Next.js major migration for this update. After installation, regenerate Nextbase types and the import map where applicable, then run the project's typecheck, tests, and build. Report any failures or unverified steps.
 `
   }
-  const prompt = `You are upgrading this project from Payload ${currentVersion ?? 'v3'} to ${targetVersion ?? 'v4'}, Next.js 16 included.
+  const prompt = `You are upgrading this project from Nextbase ${currentVersion ?? 'v3'} to ${targetVersion ?? 'v4'}, Next.js 16 included.
 
 Ground rule: resolution over intent. A step is done only when it installs, builds, and boots.
 Never report a task complete because the edit looks right. Confirm it. A silent gap reads as
@@ -46,7 +46,7 @@ Some migrations need the v3 tooling that v4 deletes, so they MUST run before the
 
 Do not proceed to step 2 until these are complete and committed.
 
-## 2. Payload mechanical slice
+## 2. Nextbase mechanical slice
 Run this from the project root:
 
     ${command} upgrade run${targetFlags}
@@ -55,30 +55,30 @@ The selected target is ${targetVersion ?? 'chosen interactively by the command'}
 This pins core publish-list packages to the chosen version and independently versioned plugins
 to their compatible releases, removes conflicting core overrides, writes the toolchain
 floors, installs, and runs the AST transforms. Read its report:
-- It prints the resolved payload version, the required Next target, and the path to the
+- It prints the resolved nextbase version, the required Next target, and the path to the
   bundled runbook and migration guide. Use those paths below.
-- The unmet \`@payloadcms/next\` peer against Next 15 is EXPECTED at this point. Do NOT downgrade
-  payload to satisfy it; step 3 resolves it by upgrading Next.
+- The unmet \`@nextbasecms/next\` peer against Next 15 is EXPECTED at this point. Do NOT downgrade
+  nextbase to satisfy it; step 3 resolves it by upgrading Next.
 - Do not hand-edit the versions it pinned.
 
 ## 3. Next.js 16 (delegate to Next's workflow)
-Payload v4 requires Next 16. The command above did not touch Next. Run Next's own recommended
+Nextbase v4 requires Next 16. The command above did not touch Next. Run Next's own recommended
 agent workflow, which bumps Next + React and migrates the code as one unit:
 <https://nextjs.org/docs/app/guides/upgrading/version-16#use-an-ai-agent-recommended>
 
 In short: run \`npx @next/codemod@canary upgrade latest\`, then
 \`npx @next/codemod@canary next-async-request-api .\`, and follow Next's AGENTS.md workflow for
 the rest. Keep the result within the Next target range printed in step 2's report. Reinstall
-afterward so the \`@payloadcms/next\` peer resolves.
+afterward so the \`@nextbasecms/next\` peer resolves.
 
 ## 4. Regenerate generated files
-\`payload generate:types && payload generate:importmap\`. Never hand-edit \`payload-types.ts\` or
+\`nextbase generate:types && nextbase generate:importmap\`. Never hand-edit \`nextbase-types.ts\` or
 \`importMap.js\`; regenerate them.
 
 ## 5. Fix-forward judgment work (against the now-v4 tree)
 These depend on the v4 APIs and types existing, so they follow the upgrade. Open the bundled
 migration guide (\`v4.mdx\`, path printed in step 2) and the bundled runbook
-(\`runbook/payload-v4-upgrade.md\`) and work the items they list: SCSS -> CSS and \`--theme-*\` ->
+(\`runbook/nextbase-v4-upgrade.md\`) and work the items they list: SCSS -> CSS and \`--theme-*\` ->
 \`--color-*\` token renames, Lexical union type-narrowing, jobs DB migrations, strict cron parsing,
 and anything flagged in the per-transform notes. Consult the guide for each; do not guess from
 memory.
@@ -98,6 +98,6 @@ gate fails or any generated file is stale.
   }
   return prompt
     .replace(', Next.js 16 included.', '.')
-    .replace(/- The unmet `@payloadcms\/next` peer[\s\S]*?- Do not hand-edit/, '- Do not hand-edit')
+    .replace(/- The unmet `@nextbasecms\/next` peer[\s\S]*?- Do not hand-edit/, '- Do not hand-edit')
     .replace(/## 3\. Next.js 16[\s\S]*?## 4\./, '## 4.')
 }

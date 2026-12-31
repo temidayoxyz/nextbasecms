@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { executePromises } from '../__helpers/shared/executePromises.js'
 import { devUser } from '../credentials.js'
@@ -15,11 +15,11 @@ import {
   with300DocumentsSlug,
 } from './slugs.js'
 
-export const seed = async (_payload: Payload) => {
+export const seed = async (_nextbase: Nextbase) => {
   await executePromises(
     [
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: usersCollectionSlug,
           data: {
             email: devUser.email,
@@ -29,7 +29,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: 'base-list-filters',
           data: {
             title: 'show me',
@@ -38,7 +38,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: 'base-list-filters',
           data: {
             title: 'hide me',
@@ -47,7 +47,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       ...[...Array(11)].map((_, i) => async () => {
-        const postDoc = await _payload.create({
+        const postDoc = await _nextbase.create({
           collection: postsCollectionSlug,
           data: {
             description: 'Description',
@@ -59,7 +59,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         })
 
-        return await _payload.update({
+        return await _nextbase.update({
           collection: postsCollectionSlug,
           where: {
             id: {
@@ -74,7 +74,7 @@ export const seed = async (_payload: Payload) => {
         })
       }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: customDocumentControlsSlug,
           data: {
             title: 'Custom Document Controls',
@@ -83,7 +83,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: customViews1CollectionSlug,
           data: {
             title: 'Custom View',
@@ -92,7 +92,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: customViews2CollectionSlug,
           data: {
             title: 'Custom View',
@@ -101,7 +101,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: geoCollectionSlug,
           data: {
             point: [7, -7],
@@ -110,7 +110,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: geoCollectionSlug,
           data: {
             point: [5, -5],
@@ -119,14 +119,14 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: noApiViewCollectionSlug,
           data: {},
           depth: 0,
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: localizedCollectionSlug,
           data: {
             title: 'Localized Doc',
@@ -135,7 +135,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         }),
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: fullyFeaturedCollectionSlug,
           data: {
             title: 'Welcome to Nextbase CMS',
@@ -262,7 +262,7 @@ export const seed = async (_payload: Payload) => {
   )
 
   // delete all with300Documents
-  await _payload.delete({
+  await _nextbase.delete({
     collection: with300DocumentsSlug,
     where: {},
     overrideAccess: true,
@@ -271,7 +271,7 @@ export const seed = async (_payload: Payload) => {
   // Create 300 documents of with300Documents
   const manyDocumentsPromises: Promise<unknown>[] = Array.from({ length: 300 }, (_, i) => {
     const index = (i + 1).toString().padStart(3, '0')
-    return _payload.create({
+    return _nextbase.create({
       collection: with300DocumentsSlug,
       data: {
         id: index,

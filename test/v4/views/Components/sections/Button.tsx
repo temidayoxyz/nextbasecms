@@ -2,7 +2,7 @@
 
 import type { ComponentProps } from 'react'
 
-import { Button, MoreButton, PlusIcon, Popup, PopupList, useTranslation } from '@payloadcms/ui'
+import { Button, MoreButton, PlusIcon, Popup, PopupList, useTranslation } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section } from '../shared.js'

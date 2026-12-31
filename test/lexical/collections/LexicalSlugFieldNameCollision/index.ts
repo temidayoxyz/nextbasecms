@@ -1,6 +1,6 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { FixedToolbarFeature, lexicalEditor } from '@nextbasecms/richtext-lexical'
 
 import { lexicalSlugFieldNameCollisionSlug } from '../../slugs.js'
 

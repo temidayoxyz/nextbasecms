@@ -1,12 +1,12 @@
 'use client'
 
-import { RefreshRouteOnSave as PayloadLivePreview } from '@payloadcms/live-preview-react'
+import { RefreshRouteOnSave as NextbaseLivePreview } from '@nextbasecms/live-preview-react'
 import { useRouter } from 'next/navigation.js'
 import React from 'react'
 
-import { PAYLOAD_SERVER_URL } from '../../../_api/serverURL.js'
+import { NEXTBASE_SERVER_URL } from '../../../_api/serverURL.js'
 
 export const RefreshRouteOnSave: React.FC = () => {
   const router = useRouter()
-  return <PayloadLivePreview refresh={() => router.refresh()} serverURL={PAYLOAD_SERVER_URL} />
+  return <NextbaseLivePreview refresh={() => router.refresh()} serverURL={NEXTBASE_SERVER_URL} />
 }

@@ -1,6 +1,6 @@
-import type { Block } from 'payload'
+import type { Block } from 'nextbase'
 
-import { fieldSchemasToFormState } from '@payloadcms/ui/forms/fieldSchemasToFormState'
+import { fieldSchemasToFormState } from '@nextbasecms/ui/forms/fieldSchemasToFormState'
 
 import type { NodeValidation } from '../../typesServer.js'
 import type { BlockFields, SerializedBlockNode, SerializedInlineBlockNode } from './schema.js'

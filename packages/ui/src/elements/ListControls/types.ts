@@ -5,7 +5,7 @@ import type {
   SanitizedCollectionPermission,
   ViewTypes,
   Where,
-} from 'payload'
+} from 'nextbase'
 
 export type ListControlsProps = {
   readonly beforeActions?: React.ReactNode[]

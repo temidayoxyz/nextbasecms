@@ -1,5 +1,5 @@
-import { LinkFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
-import { LinkJSXConverter } from '@payloadcms/richtext-lexical/react'
+import { LinkFeature, lexicalEditor } from '@nextbasecms/richtext-lexical'
+import { LinkJSXConverter } from '@nextbasecms/richtext-lexical/react'
 
 export const editor = lexicalEditor({
   features: ({ defaultFeatures }) => [

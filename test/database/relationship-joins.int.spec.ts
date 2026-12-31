@@ -5,36 +5,36 @@ import { customSchemaSlug, postsSlug, relationASlug } from './shared.js'
 
 test.suite('Drizzle relationship joins', { config: './config.ts', db: 'drizzle' }, () => {
   test('should filter the same hasMany field independently through different relationships', async ({
-    payload,
+    nextbase,
   }) => {
-    const category = await payload.create({
+    const category = await nextbase.create({
       collection: 'categories',
       data: { title: 'Music' },
       overrideAccess: true,
     })
-    const matching = await payload.create({
+    const matching = await nextbase.create({
       collection: postsSlug,
       data: { categories: [category.id], title: 'Concert' },
       overrideAccess: true,
     })
-    const other = await payload.create({
+    const other = await nextbase.create({
       collection: postsSlug,
       data: { title: 'Exhibition' },
       overrideAccess: true,
     })
-    const expected = await payload.create({
+    const expected = await nextbase.create({
       collection: 'virtual-relations',
       data: { post: matching.id, posts: [matching.id] },
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'virtual-relations',
       data: { post: matching.id, posts: [other.id] },
       overrideAccess: true,
     })
 
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection: 'virtual-relations',
       depth: 0,
       overrideAccess: true,
@@ -47,24 +47,24 @@ test.suite('Drizzle relationship joins', { config: './config.ts', db: 'drizzle' 
     expect(docs.map(({ id }) => id)).toEqual([expected.id])
   })
 
-  test('should join array rows to the correct related document', async ({ payload }) => {
-    const first = await payload.create({
+  test('should join array rows to the correct related document', async ({ nextbase }) => {
+    const first = await nextbase.create({
       collection: postsSlug,
       data: { arrayWithIDs: [{ text: 'first' }], title: 'First' },
       overrideAccess: true,
     })
-    const second = await payload.create({
+    const second = await nextbase.create({
       collection: postsSlug,
       data: { arrayWithIDs: [{ text: 'second' }], title: 'Second' },
       overrideAccess: true,
     })
-    const expected = await payload.create({
+    const expected = await nextbase.create({
       collection: 'virtual-relations',
       data: { post: first.id, posts: [second.id] },
       overrideAccess: true,
     })
 
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection: 'virtual-relations',
       depth: 0,
       overrideAccess: true,
@@ -77,19 +77,19 @@ test.suite('Drizzle relationship joins', { config: './config.ts', db: 'drizzle' 
     expect(docs.map(({ id }) => id)).toEqual([expected.id])
   })
 
-  test('should read a localized group from a related array row', async ({ payload }) => {
-    const post = await payload.create({
+  test('should read a localized group from a related array row', async ({ nextbase }) => {
+    const post = await nextbase.create({
       collection: postsSlug,
       data: { arrayWithIDs: [{ details: { title: 'Concert' } }], title: 'Events' },
       overrideAccess: true,
     })
-    const expected = await payload.create({
+    const expected = await nextbase.create({
       collection: 'virtual-relations',
       data: { post: post.id },
       overrideAccess: true,
     })
 
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection: 'virtual-relations',
       depth: 0,
       overrideAccess: true,
@@ -100,25 +100,25 @@ test.suite('Drizzle relationship joins', { config: './config.ts', db: 'drizzle' 
   })
 
   test('should read localized fields from each related document in the requested locale', async ({
-    payload,
+    nextbase,
   }) => {
-    const first = await payload.create({
+    const first = await nextbase.create({
       collection: postsSlug,
       data: { localized: 'Concert', title: 'First' },
       overrideAccess: true,
     })
-    const second = await payload.create({
+    const second = await nextbase.create({
       collection: postsSlug,
       data: { localized: 'Exhibition', title: 'Second' },
       overrideAccess: true,
     })
-    const expected = await payload.create({
+    const expected = await nextbase.create({
       collection: 'virtual-relations',
       data: { post: first.id, posts: [second.id] },
       overrideAccess: true,
     })
 
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection: 'virtual-relations',
       depth: 0,
       locale: 'en',
@@ -133,21 +133,21 @@ test.suite('Drizzle relationship joins', { config: './config.ts', db: 'drizzle' 
   })
 
   test('should keep nested all joins distinct from a root array regardless of filter order', async ({
-    payload,
+    nextbase,
   }) => {
     const options = { depth: 0, joins: false, overrideAccess: true } as const
-    const post = await payload.create({
+    const post = await nextbase.create({
       ...options,
       collection: postsSlug,
       data: { arrayWithIDs: [{ text: 'First' }], title: 'First' },
     })
-    const category = await payload.create({
+    const category = await nextbase.create({
       ...options,
       collection: 'categories',
       data: { hideout: { camera1: { time1Image: post.id } }, title: 'Music' },
     })
 
-    await payload.create({
+    await nextbase.create({
       ...options,
       collection: postsSlug,
       data: { category: category.id, numbersHasMany: [1, 2], title: 'Second' },
@@ -160,25 +160,25 @@ test.suite('Drizzle relationship joins', { config: './config.ts', db: 'drizzle' 
       { ...root, ...nested },
       { ...nested, ...root },
     ]) {
-      const { docs } = await payload.find({ ...options, collection: postsSlug, where })
+      const { docs } = await nextbase.find({ ...options, collection: postsSlug, where })
 
       expect(docs.map(({ id }) => id)).toEqual([post.id])
     }
   })
 
-  test('should filter two columns on the same hasMany target', async ({ payload }) => {
-    const category = await payload.create({
+  test('should filter two columns on the same hasMany target', async ({ nextbase }) => {
+    const category = await nextbase.create({
       collection: 'categories',
       data: { _status: 'published', title: 'Music' },
       overrideAccess: true,
     })
-    const post = await payload.create({
+    const post = await nextbase.create({
       collection: postsSlug,
       data: { categories: [category.id], title: 'Concert' },
       overrideAccess: true,
     })
 
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection: postsSlug,
       depth: 0,
       overrideAccess: true,
@@ -191,15 +191,15 @@ test.suite('Drizzle relationship joins', { config: './config.ts', db: 'drizzle' 
     expect(docs.map(({ id }) => id)).toEqual([post.id])
   })
 
-  test('should filter the same field in two explicit locales', async ({ payload }) => {
-    const post = await payload.create({
+  test('should filter the same field in two explicit locales', async ({ nextbase }) => {
+    const post = await nextbase.create({
       collection: postsSlug,
       data: { localized: 'Hello', title: 'Greeting' },
       locale: 'en',
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: post.id,
       collection: postsSlug,
       data: { localized: 'Hola' },
@@ -207,7 +207,7 @@ test.suite('Drizzle relationship joins', { config: './config.ts', db: 'drizzle' 
       overrideAccess: true,
     })
 
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection: postsSlug,
       locale: 'all',
       overrideAccess: true,
@@ -220,25 +220,25 @@ test.suite('Drizzle relationship joins', { config: './config.ts', db: 'drizzle' 
     expect(docs.map(({ id }) => id)).toEqual([post.id])
   })
 
-  test('should scope hasMany relationship joins to their explicit locales', async ({ payload }) => {
-    const english = await payload.create({
+  test('should scope hasMany relationship joins to their explicit locales', async ({ nextbase }) => {
+    const english = await nextbase.create({
       collection: relationASlug,
       data: { title: 'Hello' },
       overrideAccess: true,
     })
-    const spanish = await payload.create({
+    const spanish = await nextbase.create({
       collection: relationASlug,
       data: { title: 'Hola' },
       overrideAccess: true,
     })
-    const parent = await payload.create({
+    const parent = await nextbase.create({
       collection: customSchemaSlug,
       data: { localizedRelationship: [english.id] },
       locale: 'en',
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: parent.id,
       collection: customSchemaSlug,
       data: { localizedRelationship: [spanish.id] },
@@ -246,7 +246,7 @@ test.suite('Drizzle relationship joins', { config: './config.ts', db: 'drizzle' 
       overrideAccess: true,
     })
 
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection: customSchemaSlug,
       depth: 0,
       locale: 'all',
@@ -260,14 +260,14 @@ test.suite('Drizzle relationship joins', { config: './config.ts', db: 'drizzle' 
     expect(docs.map(({ id }) => id)).toEqual([parent.id])
   })
 
-  test('should filter the same block type in separate OR branches', async ({ payload }) => {
-    const post = await payload.create({
+  test('should filter the same block type in separate OR branches', async ({ nextbase }) => {
+    const post = await nextbase.create({
       collection: postsSlug,
       data: { blocksWithIDs: [{ blockType: 'block-first', text: 'Body' }], title: 'Post' },
       overrideAccess: true,
     })
 
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection: postsSlug,
       overrideAccess: true,
       where: {

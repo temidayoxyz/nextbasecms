@@ -29,9 +29,9 @@ const spawnedPaths = () =>
   vi.mocked(spawn).mock.calls.map(([, args]) => args[args.indexOf('-C') + 1])
 
 const nameFor = (shortName: string) =>
-  shortName === 'payload' || shortName === 'create-payload-app'
+  shortName === 'nextbase' || shortName === 'create-nextbase-app'
     ? shortName
-    : `@payloadcms/${shortName}`
+    : `@nextbasecms/${shortName}`
 
 describe('workspace.publish order', () => {
   beforeEach(() => {

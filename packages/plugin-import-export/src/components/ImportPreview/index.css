@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .import-preview__header {
     display: flex;
     justify-content: space-between;

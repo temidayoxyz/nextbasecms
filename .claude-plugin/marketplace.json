@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "nextbase",
-      "source": "./packages/payload",
+      "source": "./packages/nextbase",
       "strict": false,
       "description": "Nextbase CMS guidance for collections, fields, hooks, access control, plugins and database adapters.",
       "author": {

@@ -1,5 +1,5 @@
 import type { SerializedEditorState } from 'lexical'
-import type { RichTextAdapter } from 'payload'
+import type { RichTextAdapter } from 'nextbase'
 
 import type { PopulationPromise } from '../features/typesServer.js'
 import type { AdapterProps } from '../types/index.js'

@@ -2,7 +2,7 @@
 
 import React from 'react'
 
-import type { Header as HeaderType } from '../../../../../../payload-types.js'
+import type { Header as HeaderType } from '../../../../../../nextbase-types.js'
 
 import { CMSLink } from '../../Link/index.js'
 import classes from './index.module.scss'

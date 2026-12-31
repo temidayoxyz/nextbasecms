@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .llm-instructions.tabs-field {
     margin-block-start: var(--spacer-0);
   }

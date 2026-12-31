@@ -76,7 +76,7 @@
       "request": "launch",
       "type": "node-terminal",
       "env": {
-        "PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER": "s3"
+        "NEXTBASE_PUBLIC_CLOUD_STORAGE_ADAPTER": "s3"
       }
     },
     {
@@ -100,7 +100,7 @@
       "request": "launch",
       "type": "node-terminal",
       "env": {
-        "PAYLOAD_DATABASE": "postgres"
+        "NEXTBASE_DATABASE": "postgres"
       }
     },
     {
@@ -174,10 +174,10 @@
       "type": "node-terminal"
     },
     {
-      "command": "ts-node ./packages/payload/src/bin/index.ts build",
+      "command": "ts-node ./packages/nextbase/src/bin/index.ts build",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "test/fields/config.ts",
-        "PAYLOAD_BUNDLER": "vite",
+        "NEXTBASE_CONFIG_PATH": "test/fields/config.ts",
+        "NEXTBASE_BUNDLER": "vite",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
       },
       "name": "Build CLI - Vite",
@@ -186,10 +186,10 @@
       "type": "node-terminal"
     },
     {
-      "command": "ts-node ./packages/payload/src/bin/index.ts build",
+      "command": "ts-node ./packages/nextbase/src/bin/index.ts build",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "test/fields/config.ts",
-        "PAYLOAD_ANALYZE_BUNDLE": "true",
+        "NEXTBASE_CONFIG_PATH": "test/fields/config.ts",
+        "NEXTBASE_ANALYZE_BUNDLE": "true",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
       },
       "name": "Build CLI - Webpack",
@@ -198,12 +198,12 @@
       "type": "node-terminal"
     },
     {
-      "command": "ts-node ./packages/payload/src/bin/index.ts migrate:status",
+      "command": "ts-node ./packages/nextbase/src/bin/index.ts migrate:status",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "test/migrations-cli/config.ts",
-        "PAYLOAD_DATABASE": "postgres",
+        "NEXTBASE_CONFIG_PATH": "test/migrations-cli/config.ts",
+        "NEXTBASE_DATABASE": "postgres",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
-        // "PAYLOAD_DROP_DATABASE": "true",
+        // "NEXTBASE_DROP_DATABASE": "true",
       },
       "name": "Migrate CLI - status",
       "outputCapture": "std",
@@ -211,12 +211,12 @@
       "type": "node-terminal"
     },
     {
-      "command": "ts-node ./packages/payload/src/bin/index.ts migrate:create yass",
+      "command": "ts-node ./packages/nextbase/src/bin/index.ts migrate:create yass",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "test/migrations-cli/config.ts",
-        "PAYLOAD_DATABASE": "postgres",
+        "NEXTBASE_CONFIG_PATH": "test/migrations-cli/config.ts",
+        "NEXTBASE_DATABASE": "postgres",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
-        // "PAYLOAD_DROP_DATABASE": "true",
+        // "NEXTBASE_DROP_DATABASE": "true",
       },
       "name": "Migrate CLI - create",
       "outputCapture": "std",
@@ -224,12 +224,12 @@
       "type": "node-terminal"
     },
     {
-      "command": "ts-node ./packages/payload/src/bin/index.ts migrate:down",
+      "command": "ts-node ./packages/nextbase/src/bin/index.ts migrate:down",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "test/migrations-cli/config.ts",
-        "PAYLOAD_DATABASE": "mongoose",
+        "NEXTBASE_CONFIG_PATH": "test/migrations-cli/config.ts",
+        "NEXTBASE_DATABASE": "mongoose",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
-        // "PAYLOAD_DROP_DATABASE": "true",
+        // "NEXTBASE_DROP_DATABASE": "true",
       },
       "name": "Migrate CLI - down",
       "outputCapture": "std",
@@ -237,12 +237,12 @@
       "type": "node-terminal"
     },
     {
-      "command": "ts-node ./packages/payload/src/bin/index.ts migrate:reset",
+      "command": "ts-node ./packages/nextbase/src/bin/index.ts migrate:reset",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "test/migrations-cli/config.ts",
-        "PAYLOAD_DATABASE": "mongoose",
+        "NEXTBASE_CONFIG_PATH": "test/migrations-cli/config.ts",
+        "NEXTBASE_DATABASE": "mongoose",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
-        // "PAYLOAD_DROP_DATABASE": "true",
+        // "NEXTBASE_DROP_DATABASE": "true",
       },
       "name": "Migrate CLI - reset",
       "outputCapture": "std",
@@ -250,12 +250,12 @@
       "type": "node-terminal"
     },
     {
-      "command": "ts-node ./packages/payload/src/bin/index.ts migrate:refresh",
+      "command": "ts-node ./packages/nextbase/src/bin/index.ts migrate:refresh",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "test/migrations-cli/config.ts",
-        "PAYLOAD_DATABASE": "mongoose",
+        "NEXTBASE_CONFIG_PATH": "test/migrations-cli/config.ts",
+        "NEXTBASE_DATABASE": "mongoose",
         "DISABLE_SWC": "true" // SWC messes up debugging the bin scripts
-        // "PAYLOAD_DROP_DATABASE": "true",
+        // "NEXTBASE_DROP_DATABASE": "true",
       },
       "name": "Migrate CLI - refresh",
       "outputCapture": "std",

@@ -1,4 +1,4 @@
-import type { Form } from '@/payload-types'
+import type { Form } from '@/nextbase-types'
 
 export const contactForm = (locale: 'en' | 'es'): Partial<Form> => ({
   confirmationMessage: {
@@ -38,7 +38,7 @@ export const contactForm = (locale: 'en' | 'es'): Partial<Form> => ({
   createdAt: '2023-01-12T21:47:41.374Z',
   emails: [
     {
-      emailFrom: '"Payload" \u003Cdemo@payloadcms.com\u003E',
+      emailFrom: '"Nextbase" \u003Cdemo@nextbasecms.com\u003E',
       emailTo: '{{email}}',
       message: {
         root: {

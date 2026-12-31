@@ -1,5 +1,5 @@
 'use client'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   type CollectionSlug,
   type Column,
@@ -8,8 +8,8 @@ import {
   type ListQuery,
   type PaginatedDocs,
   type Where,
-} from 'payload'
-import { hoistQueryParamsToAnd, transformColumnsToPreferences } from 'payload/shared'
+} from 'nextbase'
+import { hoistQueryParamsToAnd, transformColumnsToPreferences } from 'nextbase/shared'
 import React, { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 
 import type { DocumentDrawerProps } from '../DocumentDrawer/types.js'

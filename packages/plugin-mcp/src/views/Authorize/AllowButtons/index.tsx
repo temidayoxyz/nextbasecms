@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from '@payloadcms/ui'
+import { Button } from '@nextbasecms/ui'
 import React, { useEffect, useState, useSyncExternalStore } from 'react'
 
 const baseClass = 'mcp-authorize'

@@ -1,8 +1,8 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.options"] }] -- Tests use the shared fixture wrapper. */
 
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-import { commitTransaction, createPayloadRequest, initTransaction, killTransaction } from 'payload'
+import { commitTransaction, createNextbaseRequest, initTransaction, killTransaction } from 'nextbase'
 import { expect } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
@@ -10,21 +10,21 @@ import { postsSlug } from './shared.js'
 
 test.suite('Database batch processing', { config: './config.ts' }, () => {
   test('should execute mixed operations and return ordered storage outcomes', async ({
-    payload,
+    nextbase,
   }) => {
-    const postToUpdate = await payload.create({
+    const postToUpdate = await nextbase.create({
       collection: postsSlug,
       data: { title: 'update me' },
       overrideAccess: true,
     })
-    const postToDelete = await payload.create({
+    const postToDelete = await nextbase.create({
       collection: postsSlug,
       data: { title: 'delete me' },
       overrideAccess: true,
     })
-    const req = { payload } as PayloadRequest
+    const req = { nextbase } as NextbaseRequest
 
-    const results = await payload.db.batchProcessing({
+    const results = await nextbase.db.batchProcessing({
       batchSize: 2,
       operations: [
         {
@@ -91,7 +91,7 @@ test.suite('Database batch processing', { config: './config.ts' }, () => {
       },
     ])
 
-    const storedPosts = await payload.find({
+    const storedPosts = await nextbase.find({
       collection: postsSlug,
       limit: 0,
       overrideAccess: true,
@@ -109,15 +109,15 @@ test.suite('Database batch processing', { config: './config.ts' }, () => {
     expect(req.transactionID).toBeUndefined()
   })
 
-  test('should continue after a failed operation when requested', async ({ payload }) => {
-    const existing = await payload.create({
+  test('should continue after a failed operation when requested', async ({ nextbase }) => {
+    const existing = await nextbase.create({
       collection: postsSlug,
       data: { title: 'existing batch post' },
       overrideAccess: true,
     })
-    const req = { payload } as PayloadRequest
+    const req = { nextbase } as NextbaseRequest
 
-    const results = await payload.db.batchProcessing({
+    const results = await nextbase.db.batchProcessing({
       batchSize: 1,
       operations: [
         {
@@ -143,7 +143,7 @@ test.suite('Database batch processing', { config: './config.ts' }, () => {
     expect(results[0]).toMatchObject({ index: 0, operation: 'create', status: 'failed' })
     expect(results[1]).toMatchObject({ index: 1, operation: 'create', status: 'succeeded' })
 
-    const storedPosts = await payload.find({
+    const storedPosts = await nextbase.find({
       collection: postsSlug,
       overrideAccess: true,
       where: { title: { equals: 'continued batch post' } },
@@ -155,15 +155,15 @@ test.suite('Database batch processing', { config: './config.ts' }, () => {
   test.options(
     'should leave commit and rollback to the caller transaction',
     { db: (adapter) => adapter === 'mongodb' || adapter === 'postgres' },
-    async ({ payload }) => {
-      const rollbackReq = await createPayloadRequest({ payload })
+    async ({ nextbase }) => {
+      const rollbackReq = await createNextbaseRequest({ nextbase })
       const didStartRollbackTransaction = await initTransaction(rollbackReq)
       const rollbackTransactionID = await rollbackReq.transactionID
 
       expect(didStartRollbackTransaction).toBe(true)
 
       try {
-        const rollbackResults = await payload.db.batchProcessing({
+        const rollbackResults = await nextbase.db.batchProcessing({
           operations: [
             {
               args: { collection: postsSlug, data: { title: 'rolled back batch post' } },
@@ -181,7 +181,7 @@ test.suite('Database batch processing', { config: './config.ts' }, () => {
         }
       }
 
-      const afterRollback = await payload.find({
+      const afterRollback = await nextbase.find({
         collection: postsSlug,
         overrideAccess: true,
         where: { title: { equals: 'rolled back batch post' } },
@@ -189,14 +189,14 @@ test.suite('Database batch processing', { config: './config.ts' }, () => {
 
       expect(afterRollback.docs).toHaveLength(0)
 
-      const commitReq = await createPayloadRequest({ payload })
+      const commitReq = await createNextbaseRequest({ nextbase })
       const didStartCommitTransaction = await initTransaction(commitReq)
       const commitTransactionID = await commitReq.transactionID
 
       expect(didStartCommitTransaction).toBe(true)
 
       try {
-        const commitResults = await payload.db.batchProcessing({
+        const commitResults = await nextbase.db.batchProcessing({
           operations: [
             {
               args: { collection: postsSlug, data: { title: 'committed batch post' } },
@@ -216,7 +216,7 @@ test.suite('Database batch processing', { config: './config.ts' }, () => {
         }
       }
 
-      const afterCommit = await payload.find({
+      const afterCommit = await nextbase.find({
         collection: postsSlug,
         overrideAccess: true,
         where: { title: { equals: 'committed batch post' } },
@@ -229,20 +229,20 @@ test.suite('Database batch processing', { config: './config.ts' }, () => {
   test.options(
     'should stop a later batch failure without resolving the caller transaction',
     { db: (adapter) => adapter === 'mongodb' || adapter === 'postgres' },
-    async ({ payload }) => {
-      const existing = await payload.create({
+    async ({ nextbase }) => {
+      const existing = await nextbase.create({
         collection: postsSlug,
         data: { title: 'existing batch post' },
         overrideAccess: true,
       })
-      const req = await createPayloadRequest({ payload })
+      const req = await createNextbaseRequest({ nextbase })
       const didStartTransaction = await initTransaction(req)
       const callerTransactionID = await req.transactionID
 
       expect(didStartTransaction).toBe(true)
 
       try {
-        const results = await payload.db.batchProcessing({
+        const results = await nextbase.db.batchProcessing({
           batchSize: 1,
           operations: [
             {
@@ -275,7 +275,7 @@ test.suite('Database batch processing', { config: './config.ts' }, () => {
         }
       }
 
-      const afterRollback = await payload.find({
+      const afterRollback = await nextbase.find({
         collection: postsSlug,
         overrideAccess: true,
         where: { title: { in: ['first batch', 'unattempted batch'] } },

@@ -1,7 +1,7 @@
 'use client'
-import type { DateFieldClientProps } from 'payload'
+import type { DateFieldClientProps } from 'nextbase'
 
-import { DateTimeField } from '@payloadcms/ui'
+import { DateTimeField } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomDateFieldClient: React.FC<DateFieldClientProps> = (props) => {

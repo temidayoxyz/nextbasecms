@@ -1,5 +1,5 @@
 'use client'
-import type { UIFieldClientComponent } from 'payload'
+import type { UIFieldClientComponent } from 'nextbase'
 
 import {
   Button,
@@ -11,8 +11,8 @@ import {
   TextInput,
   useConfig,
   useDocumentInfo,
-} from '@payloadcms/ui'
-import { formatAdminURL } from 'payload/shared'
+} from '@nextbasecms/ui'
+import { formatAdminURL } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useState } from 'react'
 

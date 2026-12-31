@@ -1,7 +1,7 @@
 'use client'
-import type { RelationshipFieldLabelClientProps } from 'payload'
+import type { RelationshipFieldLabelClientProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomRelationshipFieldLabelClient: React.FC<RelationshipFieldLabelClientProps> = ({

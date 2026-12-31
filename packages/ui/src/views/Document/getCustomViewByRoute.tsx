@@ -1,4 +1,4 @@
-import type { EditViewComponent, SanitizedCollectionConfig, SanitizedGlobalConfig } from 'payload'
+import type { EditViewComponent, SanitizedCollectionConfig, SanitizedGlobalConfig } from 'nextbase'
 
 import { isPathMatchingRoute } from '../../utilities/isPathMatchingRoute.js'
 

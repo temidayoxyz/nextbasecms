@@ -26,8 +26,8 @@
       "@/*": [
         "./src/*"
       ],
-      "@payload-config": [
-        "./src/payload.config.ts"
+      "@nextbase-config": [
+        "./src/nextbase.config.ts"
       ]
     },
     "target": "ES2022",

@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import { fileURLToPath } from 'node:url'
 import path from 'path'
@@ -58,7 +58,7 @@ export default buildConfigWithDefaults({
       autoRefresh: false,
       components: {
         beforeLogin: ['./TestOAuthLogin/index.js#TestOAuthLogin'],
-        providers: ['@payloadcms/ui#AuthSessionDebug'],
+        providers: ['@nextbasecms/ui#AuthSessionDebug'],
       },
       importMap: {
         baseDir: path.resolve(dirname),
@@ -69,18 +69,18 @@ export default buildConfigWithDefaults({
     collections: [authSessionUsers],
     endpoints: authSessionTestEndpoints,
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    const existingUsers = await payload.find({
+  seed: async (nextbase) => {
+    const existingUsers = await nextbase.find({
       collection: authSessionUsersSlug,
       limit: 1,
       overrideAccess: true,
     })
 
     if (existingUsers.docs.length === 0) {
-      await payload.create({
+      await nextbase.create({
         collection: authSessionUsersSlug,
         data: {
           name: 'Session Test User',

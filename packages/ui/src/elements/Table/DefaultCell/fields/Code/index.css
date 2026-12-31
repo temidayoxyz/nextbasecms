@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .code-cell {
     display: inline-flex;
     align-items: center;

@@ -1,4 +1,4 @@
-import type { Adapter } from '@payloadcms/plugin-cloud-storage/types'
+import type { Adapter } from '@nextbasecms/plugin-cloud-storage/types'
 
 import path from 'node:path'
 

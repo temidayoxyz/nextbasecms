@@ -1,4 +1,4 @@
-import { type CustomVersionParser, checkDependencies as payloadCheckDependencies } from 'payload'
+import { type CustomVersionParser, checkDependencies as nextbaseCheckDependencies } from 'nextbase'
 
 const customReactVersionParser: CustomVersionParser = (version) => {
   const [mainVersion, ...preReleases] = version.split('-')
@@ -17,18 +17,18 @@ const customReactVersionParser: CustomVersionParser = (version) => {
 
 let checkedDependencies = false
 
-export type CheckDependenciesArgs = Parameters<typeof payloadCheckDependencies>[0]
+export type CheckDependenciesArgs = Parameters<typeof nextbaseCheckDependencies>[0]
 
 /**
  * Validates that React/react-dom peer dependencies are aligned. Framework adapters
  * pass `additional` to layer on their own version constraints (e.g. Next.js, Remix).
  *
- * Runs once per process; no-op in production and when `PAYLOAD_DISABLE_DEPENDENCY_CHECKER=true`.
+ * Runs once per process; no-op in production and when `NEXTBASE_DISABLE_DEPENDENCY_CHECKER=true`.
  */
 export const checkDependencies = (additional: CheckDependenciesArgs = {}) => {
   if (
     process.env.NODE_ENV === 'production' ||
-    process.env.PAYLOAD_DISABLE_DEPENDENCY_CHECKER === 'true' ||
+    process.env.NEXTBASE_DISABLE_DEPENDENCY_CHECKER === 'true' ||
     checkedDependencies
   ) {
     return
@@ -36,7 +36,7 @@ export const checkDependencies = (additional: CheckDependenciesArgs = {}) => {
 
   checkedDependencies = true
 
-  void payloadCheckDependencies({
+  void nextbaseCheckDependencies({
     dependencyGroups: [
       {
         name: 'react',

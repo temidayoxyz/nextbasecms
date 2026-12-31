@@ -1,11 +1,11 @@
-import type { AuthCollectionSlug, PayloadTypesShape } from 'payload'
+import type { AuthCollectionSlug, NextbaseTypesShape } from 'nextbase'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
 export type ForgotPasswordOptions<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends AuthCollectionSlug<T>,
 > = {
   collection: TSlug
@@ -17,10 +17,10 @@ export type ForgotPasswordOptions<
 }
 
 export async function forgotPassword<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends AuthCollectionSlug<T>,
 >(
-  sdk: PayloadSDK<T>,
+  sdk: NextbaseSDK<T>,
   options: ForgotPasswordOptions<T, TSlug>,
   init?: RequestInit,
 ): Promise<{ message: string }> {

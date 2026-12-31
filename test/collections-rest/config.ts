@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-import { APIError, type CollectionConfig, type Endpoint } from 'payload'
+import { APIError, type CollectionConfig, type Endpoint } from 'nextbase'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { devUser } from '../credentials.js'
@@ -402,14 +402,14 @@ export default buildConfigWithDefaults({
     ],
     endpoints: [
       {
-        handler: async ({ payload }) => {
-          await payload.sendEmail({
+        handler: async ({ nextbase }) => {
+          await nextbase.sendEmail({
             from: 'dev@nextbase.test',
             html: 'This is a test email.',
             subject: 'Test Email',
             to: devUser.email,
             // to recreate a failing email transport, add the following credentials
-            // to the `email` property of `payload.init()` in `../dev.ts`
+            // to the `email` property of `nextbase.init()` in `../dev.ts`
             // the app should fail to send the email, but the error should be handled without crashing the app
             // transportOptions: {
             //   host: 'smtp.ethereal.email',
@@ -445,11 +445,11 @@ export default buildConfigWithDefaults({
       })),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -458,14 +458,14 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    const rel1 = await payload.create({
+    const rel1 = await nextbase.create({
       collection: relationSlug,
       data: {
         name: 'name',
       },
       overrideAccess: true,
     })
-    const rel2 = await payload.create({
+    const rel2 = await nextbase.create({
       collection: relationSlug,
       data: {
         name: 'name2',
@@ -473,7 +473,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: pointSlug,
       data: {
         point: [10, 20],
@@ -482,7 +482,7 @@ export default buildConfigWithDefaults({
     })
 
     // Relation - hasMany
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         relationHasManyField: rel1.id,
@@ -490,7 +490,7 @@ export default buildConfigWithDefaults({
       },
       overrideAccess: true,
     })
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         relationHasManyField: rel2.id,
@@ -500,7 +500,7 @@ export default buildConfigWithDefaults({
     })
 
     // Relation - relationTo multi
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         relationMultiRelationTo: {
@@ -513,7 +513,7 @@ export default buildConfigWithDefaults({
     })
 
     // Relation - relationTo multi hasMany
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         relationMultiRelationToHasMany: [
@@ -531,7 +531,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: customIdSlug,
       data: {
         id: 'test',
@@ -540,7 +540,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: customIdNumberSlug,
       data: {
         id: 123,

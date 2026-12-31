@@ -1,5 +1,5 @@
-import { searchPlugin } from '@payloadcms/plugin-search'
-import { buildConfig } from 'payload'
+import { searchPlugin } from '@nextbasecms/plugin-search'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   collections: [],

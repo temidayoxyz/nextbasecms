@@ -1,4 +1,4 @@
-import { findVersionByIDInputSchema } from 'payload'
+import { findVersionByIDInputSchema } from 'nextbase'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineCollectionTool } from '../../../defineTool.js'
@@ -20,14 +20,14 @@ export const findVersionByIDTool = defineCollectionTool({
   description: DEFAULT_DESCRIPTION,
   input: findVersionByIDInputSchema,
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const payload = req.payload
-  const logger = getLogger({ payload })
+  const nextbase = req.nextbase
+  const logger = getLogger({ nextbase })
   const { id, depth, draft, fallbackLocale, locale, populate, select, trash } = input
 
   logger.info(`Finding version in collection: ${slug} with ID: ${id}`)
 
   try {
-    const result = await payload.findVersionByID({
+    const result = await nextbase.findVersionByID({
       id: String(id),
       collection: slug,
       depth,

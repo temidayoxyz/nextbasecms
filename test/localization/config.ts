@@ -2,9 +2,9 @@ import { fileURLToPath } from 'node:url'
 import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import type { LocalizedPost } from './payload-types.js'
+import type { LocalizedPost } from './nextbase-types.js'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { devUser } from '../credentials.js'
@@ -873,27 +873,27 @@ export default buildConfigWithDefaults({
       ],
     },
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
+  seed: async (nextbase) => {
     // On a fresh database with autoIndex enabled, the first write to a collection (or its
     // versions collection) kicks off async index builds. A subsequent seeding write can then
     // race that catalog change and fail with a transient MongoDB "catalog changes" error.
     // Awaiting Model.init() lets collection and index creation settle before the writes below.
     // This is a no-op for non-Mongoose adapters, where these models are undefined.
-    const db = payload.db as any
+    const db = nextbase.db as any
     if (db?.collections || db?.versions) {
       await Promise.all([
-        ...payload.config.collections.map((coll) => db.collections?.[coll.slug]?.init?.()),
-        ...payload.config.collections.map((coll) => db.versions?.[coll.slug]?.init?.()),
+        ...nextbase.config.collections.map((coll) => db.collections?.[coll.slug]?.init?.()),
+        ...nextbase.config.collections.map((coll) => db.versions?.[coll.slug]?.init?.()),
         db.globals?.init?.(),
       ])
     }
 
     const collection = localizedPostsSlug
 
-    await payload.create({
+    await nextbase.create({
       collection,
       data: {
         title: englishTitle,
@@ -901,7 +901,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    const localizedPost = await payload.create({
+    const localizedPost = await nextbase.create({
       collection,
       data: {
         title: englishTitle,
@@ -909,7 +909,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: localizedDateFieldsSlug,
       data: {
         date: new Date().toISOString(),
@@ -918,7 +918,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -928,7 +928,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: localizedPost.id,
       collection,
       data: {
@@ -938,7 +938,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    const localizedRelation = await payload.create({
+    const localizedRelation = await nextbase.create({
       collection,
       data: {
         title: relationEnglishTitle,
@@ -946,7 +946,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: localizedPost.id,
       collection,
       data: {
@@ -956,14 +956,14 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    const localizedRelation2 = await payload.create({
+    const localizedRelation2 = await nextbase.create({
       collection,
       data: {
         title: relationEnglishTitle2,
       },
       overrideAccess: true,
     })
-    await payload.update({
+    await nextbase.update({
       id: localizedPost.id,
       collection,
       data: {
@@ -973,7 +973,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: withLocalizedRelSlug,
       data: {
         localizedRelationHasManyField: [localizedRelation.id, localizedRelation2.id],
@@ -986,7 +986,7 @@ export default buildConfigWithDefaults({
       },
       overrideAccess: true,
     })
-    const relationshipLocalized = await payload.create({
+    const relationshipLocalized = await nextbase.create({
       collection: relationshipLocalizedSlug,
       data: {
         arrayField: [
@@ -1006,7 +1006,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: relationshipLocalized.id,
       collection: relationshipLocalizedSlug,
       data: {
@@ -1016,7 +1016,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    const globalArray = await payload.updateGlobal({
+    const globalArray = await nextbase.updateGlobal({
       slug: 'global-array',
       data: {
         array: [
@@ -1031,7 +1031,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: 'global-array',
       data: {
         array: globalArray.array.map((row, i) => ({

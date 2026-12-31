@@ -1,6 +1,6 @@
-import type { Config, PayloadRequest, RelationshipField } from 'payload'
+import type { Config, NextbaseRequest, RelationshipField } from 'nextbase'
 
-import { deepCopyObjectComplex } from 'payload/shared'
+import { deepCopyObjectComplex } from 'nextbase/shared'
 import { describe, expect, it } from 'vitest'
 
 import type { MultiTenantPluginConfig } from './types.js'
@@ -65,9 +65,9 @@ describe('multi-tenant config isolation', () => {
     const plugin = multiTenantPlugin(options)
     const req = {
       headers: new Headers(),
-      payload: { collections: {}, db: { defaultIDType: 'text' } },
+      nextbase: { collections: {}, db: { defaultIDType: 'text' } },
       user: { id: 'user-1', collection: 'users', tenants: [{ tenant: 'tenant-1' }] },
-    } as unknown as PayloadRequest
+    } as unknown as NextbaseRequest
     const expected = {
       and: [{ published: { equals: true } }, { tenant: { in: ['tenant-1'] } }],
     }

@@ -1,4 +1,4 @@
-import { findGlobalVersionByIDInputSchema } from 'payload'
+import { findGlobalVersionByIDInputSchema } from 'nextbase'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineGlobalTool } from '../../../defineTool.js'
@@ -20,14 +20,14 @@ export const findGlobalVersionByIDTool = defineGlobalTool({
   description: DEFAULT_DESCRIPTION,
   input: findGlobalVersionByIDInputSchema,
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const payload = req.payload
-  const logger = getLogger({ payload })
+  const nextbase = req.nextbase
+  const logger = getLogger({ nextbase })
   const { id, depth, fallbackLocale, locale, populate, select } = input
 
   logger.info(`Finding version for global: ${slug} with ID: ${id}`)
 
   try {
-    const result = await payload.findGlobalVersionByID({
+    const result = await nextbase.findGlobalVersionByID({
       id,
       slug,
       depth,

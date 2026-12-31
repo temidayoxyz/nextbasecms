@@ -117,7 +117,7 @@ jobs:
               # Any dependency-graph change (packages/* or the blank workspace member) lands in
               # the root lockfile; that, plus the allowlist itself, is what can introduce drift.
               - 'pnpm-lock.yaml'
-              - 'packages/create-payload-app/src/lib/configure-pnpm-builds.ts'
+              - 'packages/create-nextbase-app/src/lib/configure-pnpm-builds.ts'
             # Inputs of the release SBOMs (the dependency graph, the pnpm version, the generator) and this job.
             needs_sbom:
               - 'pnpm-lock.yaml'
@@ -412,7 +412,7 @@ jobs:
       - name: Integration Tests
         env:
           NODE_OPTIONS: ${{ env.NODE_HEAP_HIGH }}
-          PAYLOAD_DATABASE: ${{ matrix.database }}
+          NEXTBASE_DATABASE: ${{ matrix.database }}
           POSTGRES_URL: ${{ steps.db.outputs.POSTGRES_URL }}
           MONGODB_URL: ${{ steps.db.outputs.MONGODB_URL }}
           MONGODB_ATLAS_URL: ${{ steps.db.outputs.MONGODB_ATLAS_URL }}
@@ -439,7 +439,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJson(needs.int-matrix.outputs.matrix).needsBuild }}
 
-    # Starts no services. Today only create-payload-app needs a build, and it doesn't use any.
+    # Starts no services. Today only create-nextbase-app needs a build, and it doesn't use any.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -451,7 +451,7 @@ jobs:
       - name: Integration Tests
         env:
           NODE_OPTIONS: ${{ env.NODE_HEAP_HIGH }}
-          PAYLOAD_DATABASE: ${{ matrix.database }}
+          NEXTBASE_DATABASE: ${{ matrix.database }}
         run: |
           if [ "${{ needs.probe-next-canary.outputs.healthy }}" = "false" ]; then
             echo "::warning::Next.js canary publish is incomplete on npm (next@${{ needs.probe-next-canary.outputs.next_version }}); skipping Canary tests for this run."
@@ -533,8 +533,8 @@ jobs:
       matrix: ${{ fromJson(needs.e2e-matrix.outputs.matrix) }}
     env:
       SUITE_NAME: ${{ matrix.suite }}
-      PAYLOAD_DISABLE_CACHE_COMPONENTS: ${{ matrix.disableCacheComponents && 'true' || '' }}
-      PAYLOAD_FRAMEWORK: ${{ matrix.framework }}
+      NEXTBASE_DISABLE_CACHE_COMPONENTS: ${{ matrix.disableCacheComponents && 'true' || '' }}
+      NEXTBASE_FRAMEWORK: ${{ matrix.framework }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -633,7 +633,7 @@ jobs:
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: results_${{ matrix.suite }}_${{ matrix.framework }}_${{ matrix.shard }}.json
           NEXT_TELEMETRY_DISABLED: 1
-          PAYLOAD_DATABASE: mongodb
+          NEXTBASE_DATABASE: mongodb
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -666,7 +666,7 @@ jobs:
         shard: [editing, other]
     env:
       A11Y_SHARD: ${{ matrix.shard }}
-      PAYLOAD_FRAMEWORK: ${{ matrix.framework }}
+      NEXTBASE_FRAMEWORK: ${{ matrix.framework }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -722,7 +722,7 @@ jobs:
           A11Y_REPORT_PATH: ${{ github.workspace }}/test/test-results/a11y-summary.md
           A11Y_MATCHED_FILES: ${{ needs.changes.outputs.a11y_files }}
           NEXT_TELEMETRY_DISABLED: 1
-          PAYLOAD_DATABASE: mongodb
+          NEXTBASE_DATABASE: mongodb
 
       - id: a11y_evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -824,7 +824,7 @@ jobs:
             -v "$PWD":/repo \
             -w /repo \
             -e CI=true \
-            -e PAYLOAD_DATABASE=mongodb \
+            -e NEXTBASE_DATABASE=mongodb \
             -e NEXT_TELEMETRY_DISABLED=1 \
             "mcr.microsoft.com/playwright:v${PLAYWRIGHT_VERSION}-noble" \
             sleep infinity
@@ -842,7 +842,7 @@ jobs:
           "
 
       - name: Build packages
-        run: docker exec visual-regression bash -lc "[ -d packages/payload/dist ] || pnpm run build:all"
+        run: docker exec visual-regression bash -lc "[ -d packages/nextbase/dist ] || pnpm run build:all"
 
       - name: Prepare test environment
         run: docker exec visual-regression bash -lc "pnpm prepare-run-test-against-prod:ci"
@@ -934,7 +934,7 @@ jobs:
         run: pnpm --filter ${{ matrix.template }} run test:int
         env:
           NODE_OPTIONS: ${{ env.NODE_HEAP_HIGH }}
-          PAYLOAD_DATABASE: ${{ matrix.database }}
+          NEXTBASE_DATABASE: ${{ matrix.database }}
           POSTGRES_URL: ${{ steps.db.outputs.POSTGRES_URL }}
           MONGODB_URL: ${{ steps.db.outputs.MONGODB_URL }}
 
@@ -942,12 +942,12 @@ jobs:
         run: PLAYWRIGHT_JSON_OUTPUT_NAME=results_${{ matrix.template }}.json pnpm --filter ${{ matrix.template }} test:e2e
         env:
           NODE_OPTIONS: ${{ env.NODE_HEAP_HIGH }}
-          PAYLOAD_DATABASE: ${{ matrix.database }}
+          NEXTBASE_DATABASE: ${{ matrix.database }}
           POSTGRES_URL: ${{ steps.db.outputs.POSTGRES_URL }}
           MONGODB_URL: ${{ steps.db.outputs.MONGODB_URL }}
           NEXT_TELEMETRY_DISABLED: 1
 
-  # Fails if create-payload-app's build-script allowlist drifts from the blank template's deps:
+  # Fails if create-nextbase-app's build-script allowlist drifts from the blank template's deps:
   # scaffolds blank, installs it standalone under pnpm v11, and asserts no ERR_PNPM_IGNORED_BUILDS.
   check-template-build-approvals:
     runs-on: ubuntu-26.04
@@ -959,7 +959,7 @@ jobs:
       - name: Node setup
         uses: ./.github/actions/setup
 
-      - name: Check create-payload-app build approvals
+      - name: Check create-nextbase-app build approvals
         run: pnpm --filter scripts check-template-build-approvals
 
   tests-type-generation:
@@ -978,15 +978,15 @@ jobs:
         with:
           restore-build: true
 
-      - name: Generate Payload Types
+      - name: Generate Nextbase Types
         run: pnpm dev:generate-types
 
-      - name: Check Payload Types are up to date
+      - name: Check Nextbase Types are up to date
         run: |
-          if [ -n "$(git status --porcelain -- ':(glob)test/**/payload-types.ts')" ]; then
-            git status --short -- ':(glob)test/**/payload-types.ts'
-            git diff -- ':(glob)test/**/payload-types.ts'
-            echo "::error::Some test/**/payload-types.ts files are out of date. Run 'pnpm dev:generate-types' and commit the result."
+          if [ -n "$(git status --porcelain -- ':(glob)test/**/nextbase-types.ts')" ]; then
+            git status --short -- ':(glob)test/**/nextbase-types.ts'
+            git diff -- ':(glob)test/**/nextbase-types.ts'
+            echo "::error::Some test/**/nextbase-types.ts files are out of date. Run 'pnpm dev:generate-types' and commit the result."
             exit 1
           fi
 
@@ -1007,7 +1007,7 @@ jobs:
     # Skip fork PRs, bot PRs and audit fix branches. This job assumes an AWS role, and a bot PR
     # runs dependency versions that no person has reviewed.
     if: >-
-      github.repository == 'payloadcms/payload'
+      github.repository == 'nextbasecms/nextbase'
       && needs.changes.outputs.needs_tests == 'true'
       && github.event.pull_request.head.repo.fork == false
       && github.event.pull_request.user.type != 'Bot'
@@ -1024,7 +1024,7 @@ jobs:
     env:
       # Only high-integrity figma/figma CI pushes to the `release-` copy. The
       # non-release repository also gets images built from unmerged branches.
-      CONTENT_API_ECR_REPOSITORY: release-payload/content-api
+      CONTENT_API_ECR_REPOSITORY: release-nextbase/content-api
     permissions:
       actions: read
       id-token: write
@@ -1154,7 +1154,7 @@ jobs:
         run: pnpm test:int:summary --shard=${{ matrix.shard }}/${{ matrix.total-shards }}
         env:
           NODE_OPTIONS: ${{ env.NODE_HEAP_HIGH }}
-          PAYLOAD_DATABASE: content-api
+          NEXTBASE_DATABASE: content-api
 
       - name: Dump Content API logs on failure
         if: failure()
@@ -1210,4 +1210,4 @@ jobs:
         if: github.event.pull_request.head.repo.fork == false
         uses: exoego/esbuild-bundle-analyzer@7a1880abea0c4034922134617078f75cf1bf1a28 # v2.1.0
         with:
-          metafiles: 'packages/payload/meta_index.json,packages/payload/meta_shared.json,packages/ui/meta_client.json,packages/ui/meta_shared.json,packages/next/meta_index.json,packages/richtext-lexical/meta_client.json'
+          metafiles: 'packages/nextbase/meta_index.json,packages/nextbase/meta_shared.json,packages/ui/meta_client.json,packages/ui/meta_shared.json,packages/next/meta_index.json,packages/richtext-lexical/meta_client.json'

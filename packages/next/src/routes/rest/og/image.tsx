@@ -1,13 +1,13 @@
-import type { ImportMap, PayloadComponent } from 'payload'
+import type { ImportMap, NextbaseComponent } from 'nextbase'
 
-import { RenderServerComponent } from '@payloadcms/ui/elements/RenderServerComponent'
+import { RenderServerComponent } from '@nextbasecms/ui/elements/RenderServerComponent'
 import React from 'react'
 
 export const OGImage: React.FC<{
   description?: string
   Fallback: React.ComponentType
   fontFamily?: string
-  Icon: PayloadComponent
+  Icon: NextbaseComponent
   importMap: ImportMap
   leader?: string
   title?: string

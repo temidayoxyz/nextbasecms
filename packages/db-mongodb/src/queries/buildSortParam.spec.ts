@@ -1,8 +1,8 @@
 import type { PipelineStage } from 'mongoose'
-import type { Config, FlattenedField, SanitizedConfig } from 'payload'
+import type { Config, FlattenedField, SanitizedConfig } from 'nextbase'
 import { describe, beforeAll, it, expect } from 'vitest'
 
-import { sanitizeConfig } from 'payload'
+import { sanitizeConfig } from 'nextbase'
 
 import { buildSortParam } from './buildSortParam.js'
 import { MongooseAdapter } from '../index.js'
@@ -359,7 +359,7 @@ function createAdapterWithAuthors({
       authors: { collection: { name: 'authors' } },
     },
     disableFallbackSort,
-    payload: {
+    nextbase: {
       collections: {
         authors: {
           config: {

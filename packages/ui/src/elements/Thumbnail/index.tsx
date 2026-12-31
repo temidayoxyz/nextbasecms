@@ -5,7 +5,7 @@ import './index.css'
 
 const baseClass = 'thumbnail'
 
-import type { SanitizedCollectionConfig } from 'payload'
+import type { SanitizedCollectionConfig } from 'nextbase'
 
 import { File } from '../../graphics/File/index.js'
 import { appendCacheTag } from '../../utilities/appendCacheTag.js'

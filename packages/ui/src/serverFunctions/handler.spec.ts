@@ -1,6 +1,6 @@
-import type { AdminContext, PayloadRequest, SanitizedConfig, ServerFunctionHandler } from 'payload'
+import type { AdminContext, NextbaseRequest, SanitizedConfig, ServerFunctionHandler } from 'nextbase'
 
-import { UnauthorizedError } from 'payload'
+import { UnauthorizedError } from 'nextbase'
 import { beforeEach, expect, it, vi } from 'vitest'
 
 import { createServerFunctionHandler } from './handler.js'
@@ -28,13 +28,13 @@ beforeEach(() => {
     locale: { code: 'fr', label: 'French' },
     permissions: {},
     req: {
-      payload: {
+      nextbase: {
         collections: { users: { config: { auth: {} } } },
         config: { admin: { user: 'users' } },
         findOne,
       },
       user: null,
-    } as unknown as PayloadRequest,
+    } as unknown as NextbaseRequest,
     user: null,
   }
   initAdminContext.mockResolvedValue(context)

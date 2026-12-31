@@ -2,17 +2,17 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { formatAdminURL, wait } from 'payload/shared'
+import { formatAdminURL, wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { Config } from './payload-types.js'
+import type { Config } from './nextbase-types.js'
 
 import { addArrayRow, removeArrayRow } from '../__helpers/e2e/fields/array/index.js'
 import { addBlock } from '../__helpers/e2e/fields/blocks/index.js'
 import { getRoutes, saveDocAndAssert, waitForFormReady } from '../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
@@ -35,7 +35,7 @@ describe('Field Error States', () => {
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
     validateDraftsOff = new AdminUrlUtil(serverURL, collectionSlugs.validateDraftsOff!)
     validateDraftsOn = new AdminUrlUtil(serverURL, collectionSlugs.validateDraftsOn!)
     validateDraftsOnAutosave = new AdminUrlUtil(
@@ -128,7 +128,7 @@ describe('Field Error States', () => {
       await waitForFormReady(page)
       await page.locator('#field-title').fill('Test Document')
       await page.click('#action-save-draft')
-      await expect(page.locator('.payload-toast-container .toast-success')).toBeVisible()
+      await expect(page.locator('.nextbase-toast-container .toast-success')).toBeVisible()
 
       await page.waitForURL(/\/admin\/collections\/validate-drafts-on\/[a-zA-Z0-9]+/)
 
@@ -151,7 +151,7 @@ describe('Field Error States', () => {
       await waitForFormReady(page)
       await page.locator('#field-title').fill('Test Document')
       await page.click('#action-save-draft')
-      await expect(page.locator('.payload-toast-container .toast-success')).toBeVisible()
+      await expect(page.locator('.nextbase-toast-container .toast-success')).toBeVisible()
 
       await page.locator('#field-title').fill('Modified Document')
 
@@ -390,7 +390,7 @@ describe('Field Error States', () => {
       })
 
       // The save succeeds and the field-level error clears, so the tab badge must clear too.
-      await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+      await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
       await expect(tabErrorBadge).toBeHidden()
     })
   })

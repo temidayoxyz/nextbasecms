@@ -17,5 +17,5 @@
     "**/*.spec.*"
   ],
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.d.ts", "src/**/*.json"],
-  "references": [{ "path": "../payload" }]
+  "references": [{ "path": "../nextbase" }]
 }

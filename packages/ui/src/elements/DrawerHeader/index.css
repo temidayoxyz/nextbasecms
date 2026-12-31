@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .bulk-upload--drawer-header {
     display: flex;
     align-items: center;

@@ -10,7 +10,7 @@ const pkgDir = join(here, '..', '..')
 
 describe('runbook packaging', () => {
   it('ships the hand-written runbook in src', () => {
-    expect(existsSync(join(here, '..', 'runbook', 'payload-v4-upgrade.md'))).toBe(true)
+    expect(existsSync(join(here, '..', 'runbook', 'nextbase-v4-upgrade.md'))).toBe(true)
   })
 
   it('copy script places the runbook and v4.mdx into the target runbook dir', () => {
@@ -21,7 +21,7 @@ describe('runbook packaging', () => {
       env: { ...process.env, CODEMOD_DIST_DIR: scratch },
     })
 
-    expect(existsSync(join(scratch, 'runbook', 'payload-v4-upgrade.md'))).toBe(true)
+    expect(existsSync(join(scratch, 'runbook', 'nextbase-v4-upgrade.md'))).toBe(true)
     expect(existsSync(join(scratch, 'runbook', 'v4.mdx'))).toBe(true)
   })
 })

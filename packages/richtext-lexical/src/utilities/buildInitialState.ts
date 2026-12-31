@@ -6,12 +6,12 @@ import type {
   FieldOperation,
   FieldSchemaMap,
   FormState,
-  PayloadRequest,
+  NextbaseRequest,
   RichTextField,
   SanitizedFieldPermissions,
-} from 'payload'
+} from 'nextbase'
 
-import { fieldSchemasToFormState } from '@payloadcms/ui/forms/fieldSchemasToFormState'
+import { fieldSchemasToFormState } from '@nextbasecms/ui/forms/fieldSchemasToFormState'
 
 import type { SerializedBlockNode } from '../types/nodeTypes.js'
 
@@ -38,7 +38,7 @@ type Props = {
     preferences: DocumentPreferences
     renderComponent: ComponentRenderer
     renderFieldFn: any
-    req: PayloadRequest
+    req: NextbaseRequest
   }
   initialState?: InitialLexicalFormState
   nodeData: SerializedLexicalNode[]

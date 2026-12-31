@@ -5,16 +5,16 @@ export type {
   DashboardViewServerPropsOnly,
 } from './Default/index.js'
 
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
 import React, { Fragment } from 'react'
 
 import type { DashboardViewClientProps, DashboardViewServerPropsOnly } from './Default/index.js'
 
 import { RenderServerComponent } from '../../elements/RenderServerComponent/index.js'
-/* eslint-disable payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
+/* eslint-disable nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
 import { HydrateAuthProvider, SetStepNav } from '../../exports/client/index.js'
-/* eslint-enable payload/no-imports-from-exports-dir */
+/* eslint-enable nextbase/no-imports-from-exports-dir */
 import { getGlobalData } from '../../utilities/getGlobalData.js'
 import { getNavGroups } from '../../utilities/getNavGroups.js'
 import { DefaultDashboard } from './Default/index.js'
@@ -25,8 +25,8 @@ export async function DashboardView(props: AdminViewServerProps) {
     permissions,
     req: {
       i18n,
-      payload: { config },
-      payload,
+      nextbase: { config },
+      nextbase,
     },
     req,
     visibleEntities,
@@ -45,14 +45,14 @@ export async function DashboardView(props: AdminViewServerProps) {
         } satisfies DashboardViewClientProps,
         Component: config.admin?.components?.views?.dashboard?.Component,
         Fallback: DefaultDashboard,
-        importMap: payload.importMap,
+        importMap: nextbase.importMap,
         serverProps: {
           ...props,
           globalData,
           i18n,
           locale,
           navGroups,
-          payload,
+          nextbase,
           permissions,
           server: req.server,
           user: props.user,

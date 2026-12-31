@@ -5,7 +5,7 @@ import { randomUUID } from 'crypto'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { devUser } from '../credentials.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
@@ -21,7 +21,7 @@ test.describe('MCP Plugin', () => {
   test.beforeAll(async ({ browser, request }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
 
-    const { serverURL: serverFromInit } = await initPayloadE2ENoConfig({ dirname })
+    const { serverURL: serverFromInit } = await initNextbaseE2ENoConfig({ dirname })
     serverURL = serverFromInit
 
     const context = await browser.newContext()
@@ -97,7 +97,7 @@ test.describe('MCP Plugin', () => {
     expect(toolsRes.ok()).toBeTruthy()
 
     // --- 3. After MCP calls: routes must still respond correctly ---
-    // Regression check for: https://github.com/payloadcms/payload/issues/15856
+    // Regression check for: https://example.invalid/nextbase/issues/15856
     // Without the fix, global.Response is permanently replaced by @hono/node-server,
     // causing Next.js route handler validation to fail with:
     // "Expected a Response object but received 'NextResponse'"

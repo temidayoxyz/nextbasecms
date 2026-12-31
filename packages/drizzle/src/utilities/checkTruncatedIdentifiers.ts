@@ -1,4 +1,4 @@
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 
 import type { DrizzleAdapter } from '../types.js'
 
@@ -18,7 +18,7 @@ export const checkTruncatedIdentifiers = ({
   adapter,
   logWarnings,
 }: {
-  adapter: Pick<DrizzleAdapter, 'payload' | 'rawTables'>
+  adapter: Pick<DrizzleAdapter, 'nextbase' | 'rawTables'>
   logWarnings: boolean
 }): void => {
   const truncatedNames = new Set<string>()
@@ -78,8 +78,8 @@ export const checkTruncatedIdentifiers = ({
   }
 
   if (logWarnings && truncatedNames.size > 0) {
-    adapter.payload.logger.warn(
-      `The following identifiers exceed Postgres's ${maxIdentifierLength}-character limit and will be silently truncated, which can leave the database out of sync with your Payload schema: ${Array.from(
+    adapter.nextbase.logger.warn(
+      `The following identifiers exceed Postgres's ${maxIdentifierLength}-character limit and will be silently truncated, which can leave the database out of sync with your Nextbase schema: ${Array.from(
         truncatedNames,
       ).join(', ')}. Use the dbName property to shorten them.`,
     )

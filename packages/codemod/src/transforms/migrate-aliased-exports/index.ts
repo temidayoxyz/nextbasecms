@@ -8,26 +8,26 @@ type Migration = {
 }
 
 const SOURCE_MAP: Record<string, Record<string, Migration>> = {
-  '@payloadcms/next/utilities': {
-    addDataAndFileToRequest: { to: 'payload' },
-    addLocalesToRequestFromData: { to: 'payload' },
-    createPayloadRequest: { rename: 'createPayloadRequestFromWebRequest', to: 'payload' },
-    headersWithCors: { to: 'payload' },
-    mergeHeaders: { to: 'payload' },
-    sanitizeLocales: { to: 'payload' },
+  '@nextbasecms/next/utilities': {
+    addDataAndFileToRequest: { to: 'nextbase' },
+    addLocalesToRequestFromData: { to: 'nextbase' },
+    createNextbaseRequest: { rename: 'createNextbaseRequestFromWebRequest', to: 'nextbase' },
+    headersWithCors: { to: 'nextbase' },
+    mergeHeaders: { to: 'nextbase' },
+    sanitizeLocales: { to: 'nextbase' },
   },
-  '@payloadcms/ui': {
-    Column: { to: 'payload' },
-    ListComponentClientProps: { rename: 'ListViewClientProps', to: 'payload' },
-    ListComponentServerProps: { rename: 'ListViewServerProps', to: 'payload' },
-    ListPreferences: { rename: 'CollectionPreferences', to: 'payload' },
-    ListViewClientProps: { to: 'payload' },
-    ListViewSlots: { to: 'payload' },
+  '@nextbasecms/ui': {
+    Column: { to: 'nextbase' },
+    ListComponentClientProps: { rename: 'ListViewClientProps', to: 'nextbase' },
+    ListComponentServerProps: { rename: 'ListViewServerProps', to: 'nextbase' },
+    ListPreferences: { rename: 'CollectionPreferences', to: 'nextbase' },
+    ListViewClientProps: { to: 'nextbase' },
+    ListViewSlots: { to: 'nextbase' },
   },
-  '@payloadcms/ui/shared': {
-    EntityType: { to: 'payload/shared' },
-    formatAdminURL: { to: 'payload/shared' },
-    mergeListSearchAndWhere: { to: 'payload/shared' },
+  '@nextbasecms/ui/shared': {
+    EntityType: { to: 'nextbase/shared' },
+    formatAdminURL: { to: 'nextbase/shared' },
+    mergeListSearchAndWhere: { to: 'nextbase/shared' },
   },
 }
 
@@ -125,7 +125,7 @@ export const migrateAliasedExports: Transform = {
     }
   },
   description:
-    'Move imports of aliased re-exports from @payloadcms/ui and @payloadcms/next/utilities to their canonical sources in `payload` / `payload/shared`. Renamed names (`createPayloadRequest` → `createPayloadRequestFromWebRequest`, `ListPreferences` → `CollectionPreferences`, `ListComponentClientProps` → `ListViewClientProps`, `ListComponentServerProps` → `ListViewServerProps`) are imported using an `as` alias so existing usages keep compiling.',
+    'Move imports of aliased re-exports from @nextbasecms/ui and @nextbasecms/next/utilities to their canonical sources in `nextbase` / `nextbase/shared`. Renamed names (`createNextbaseRequest` → `createNextbaseRequestFromWebRequest`, `ListPreferences` → `CollectionPreferences`, `ListComponentClientProps` → `ListViewClientProps`, `ListComponentServerProps` → `ListViewServerProps`) are imported using an `as` alias so existing usages keep compiling.',
 }
 
 type ApplyRenameArgs = {

@@ -1,14 +1,14 @@
 import type {
   CustomComponent,
   DocumentSubViewTypes,
-  PayloadRequest,
+  NextbaseRequest,
   ServerProps,
   ViewTypes,
   VisibleEntities,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { isUserMenuSettingsGroup } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { isUserMenuSettingsGroup } from 'nextbase/shared'
 
 import './index.css'
 
@@ -18,7 +18,7 @@ import type { UserMenuSettingsGroup } from '../../elements/UserMenu/SettingsMenu
 
 import { DefaultNav } from '../../elements/Nav/index.js'
 import { RenderServerComponent } from '../../elements/RenderServerComponent/index.js'
-/* eslint-disable payload/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary */
+/* eslint-disable nextbase/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary */
 import {
   ActionsProvider,
   AppHeader,
@@ -27,7 +27,7 @@ import {
   EntityVisibilityProvider,
   DefaultTemplateWrapper as Wrapper,
 } from '../../exports/client/index.js'
-/* eslint-enable payload/no-imports-from-exports-dir */
+/* eslint-enable nextbase/no-imports-from-exports-dir */
 
 const baseClass = 'template-default'
 
@@ -38,7 +38,7 @@ export type DefaultTemplateProps = {
   docID?: number | string
   documentSubViewType?: DocumentSubViewTypes
   globalSlug?: string
-  req?: PayloadRequest
+  req?: NextbaseRequest
   viewActions?: CustomComponent[]
   viewKey?: string
   viewType?: ViewTypes
@@ -55,7 +55,7 @@ export const DefaultTemplate: React.FC<DefaultTemplateProps> = ({
   i18n,
   locale,
   params,
-  payload,
+  nextbase,
   permissions,
   req,
   searchParams,
@@ -74,7 +74,7 @@ export const DefaultTemplate: React.FC<DefaultTemplateProps> = ({
         Nav: undefined,
       },
     } = {},
-  } = payload.config || {}
+  } = nextbase.config || {}
 
   const clientProps = {
     documentSubViewType,
@@ -86,7 +86,7 @@ export const DefaultTemplate: React.FC<DefaultTemplateProps> = ({
     collectionSlug: string
     docID: number | string
     globalSlug: string
-    req: PayloadRequest
+    req: NextbaseRequest
   } & ServerProps = {
     collectionSlug,
     docID,
@@ -94,7 +94,7 @@ export const DefaultTemplate: React.FC<DefaultTemplateProps> = ({
     i18n,
     locale,
     params,
-    payload,
+    nextbase,
     permissions,
     req,
     searchParams,
@@ -111,7 +111,7 @@ export const DefaultTemplate: React.FC<DefaultTemplateProps> = ({
     Actions[key] = RenderServerComponent({
       clientProps,
       Component: action,
-      importMap: payload.importMap,
+      importMap: nextbase.importMap,
       serverProps,
     })
   }
@@ -129,7 +129,7 @@ export const DefaultTemplate: React.FC<DefaultTemplateProps> = ({
           RenderServerComponent({
             clientProps,
             Component: userMenuSettingsItem,
-            importMap: payload.importMap,
+            importMap: nextbase.importMap,
             key: `user-menu-settings-ungrouped-${itemIndex}`,
             serverProps,
           }),
@@ -144,7 +144,7 @@ export const DefaultTemplate: React.FC<DefaultTemplateProps> = ({
         RenderServerComponent({
           clientProps,
           Component: groupedItem,
-          importMap: payload.importMap,
+          importMap: nextbase.importMap,
           key: `user-menu-settings-group-${groupLabel}-${itemIndex}-${groupedItemIndex}`,
           serverProps,
         }),
@@ -179,14 +179,14 @@ export const DefaultTemplate: React.FC<DefaultTemplateProps> = ({
     clientProps,
     Component: CustomNav,
     Fallback: DefaultNav,
-    importMap: payload.importMap,
+    importMap: nextbase.importMap,
     serverProps: {
       ...serverProps,
       CustomAvatar:
         avatar !== 'gravatar' && avatar !== 'default'
           ? RenderServerComponent({
               Component: avatar.Component,
-              importMap: payload.importMap,
+              importMap: nextbase.importMap,
               serverProps,
             })
           : undefined,
@@ -194,7 +194,7 @@ export const DefaultTemplate: React.FC<DefaultTemplateProps> = ({
         ? RenderServerComponent({
             clientProps,
             Component: components.logout.Button,
-            importMap: payload.importMap,
+            importMap: nextbase.importMap,
             serverProps,
           })
         : undefined,
@@ -210,7 +210,7 @@ export const DefaultTemplate: React.FC<DefaultTemplateProps> = ({
           {RenderServerComponent({
             clientProps,
             Component: CustomHeader,
-            importMap: payload.importMap,
+            importMap: nextbase.importMap,
             serverProps,
           })}
           <div style={{ position: 'relative' }}>
@@ -218,7 +218,7 @@ export const DefaultTemplate: React.FC<DefaultTemplateProps> = ({
               {NavComponent}
               <div className={`${baseClass}__wrap`}>
                 <AppHeader />
-                <span className="sr-only" id="payload-main-content" tabIndex={-1} />
+                <span className="sr-only" id="nextbase-main-content" tabIndex={-1} />
                 {children}
               </div>
             </Wrapper>

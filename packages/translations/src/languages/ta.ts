@@ -470,7 +470,7 @@ export const taTranslations: DefaultTranslationsObject = {
     pasteBelow: 'கீழே ஒட்டு',
     pasteField: 'புலத்தை ஒட்டு',
     pasteRow: 'வரிசையை ஒட்டு',
-    payloadSettings: 'Nextbase அமைப்புகள்',
+    nextbaseSettings: 'Nextbase அமைப்புகள்',
     permanentlyDelete: 'நிரந்தரமாக நீக்கு',
     permanentlyDeletedCountSuccessfully: '{{count}} {{label}} நிரந்தரமாக நீக்கப்பட்டது.',
     perPage: 'ஒரு பக்கத்தில்: {{limit}}',

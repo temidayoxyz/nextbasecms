@@ -1,5 +1,5 @@
-import { handleEndpoints, type SanitizedConfig } from 'payload'
-import { formatAdminURL } from 'payload/shared'
+import { handleEndpoints, type SanitizedConfig } from 'nextbase'
+import { formatAdminURL } from 'nextbase/shared'
 
 import { generateOGImage } from './og/index.js'
 

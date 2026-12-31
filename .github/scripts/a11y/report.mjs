@@ -112,7 +112,7 @@ export function publishSummary({ reportPath, env = process.env }) {
     if (env.A11Y_TEST_OUTCOME === 'skipped') throw new Error('Tests did not run')
     markdown = readFileSync(reportPath, 'utf8')
   } catch {
-    markdown = `## Accessibility workflow results — ${escape({ value: env.PAYLOAD_FRAMEWORK || 'unknown framework' })}\n\n⚠️ No test report was produced. Check this job’s setup and test logs.\n`
+    markdown = `## Accessibility workflow results — ${escape({ value: env.NEXTBASE_FRAMEWORK || 'unknown framework' })}\n\n⚠️ No test report was produced. Check this job’s setup and test logs.\n`
   }
   if (env.A11Y_TEST_OUTCOME === 'failure')
     markdown += '\n⚠️ Test command failed. Check this job’s logs.\n'

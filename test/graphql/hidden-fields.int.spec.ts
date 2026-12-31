@@ -1,7 +1,7 @@
-import type { GraphQL as GraphQLTypes } from '@payloadcms/graphql/types'
+import type { GraphQL as GraphQLTypes } from '@nextbasecms/graphql/types'
 
-import { configToSchema } from '@payloadcms/graphql'
-import { GraphQL } from '@payloadcms/graphql/types'
+import { configToSchema } from '@nextbasecms/graphql'
+import { GraphQL } from '@nextbasecms/graphql/types'
 import { expect } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
@@ -28,8 +28,8 @@ const hiddenInputs = [
 
 test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
   for (const mutationName of mutationNames) {
-    test(`should omit hidden fields from ${mutationName} inputs`, ({ payload }) => {
-      const { schema } = configToSchema(payload.config)
+    test(`should omit hidden fields from ${mutationName} inputs`, ({ nextbase }) => {
+      const { schema } = configToSchema(nextbase.config)
       const mutation = schema.getMutationType()!.getFields()[mutationName]!
       const input = getNamedType(
         mutation.args.find(({ name }) => name === 'data')!.type,
@@ -70,10 +70,10 @@ test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
     })
 
     test(`should reject hidden inputs before ${mutationName} writes`, async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: hiddenFieldsSlug,
         data: {
           visible: 'original',
@@ -81,7 +81,7 @@ test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
           group: { secret: 'group default' },
         },
       })
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: hiddenGlobalSlug,
         data: {
           visible: 'original',
@@ -89,7 +89,7 @@ test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
           group: { secret: 'group default' },
         },
       })
-      const { schema } = configToSchema(payload.config)
+      const { schema } = configToSchema(nextbase.config)
       const mutation = schema.getMutationType()!.getFields()[mutationName]!
       const inputType = getNamedType(mutation.args.find(({ name }) => name === 'data')!.type)
       const idType = mutation.args.find(({ name }) => name === 'id')?.type
@@ -111,7 +111,7 @@ test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
         expect(result.data).toBeUndefined()
         expect(result.errors?.[0].message).toContain('is not defined by type')
       }
-      const stored = await payload.findByID({
+      const stored = await nextbase.findByID({
         collection: hiddenFieldsSlug,
         id: doc.id,
         showHiddenFields: true,
@@ -119,15 +119,15 @@ test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
 
       expect(stored.visible).toBe('original')
       expect(stored.secret).toBe('internal default')
-      expect((await payload.count({ collection: hiddenFieldsSlug })).totalDocs).toBe(1)
-      const global = await payload.findGlobal({ slug: hiddenGlobalSlug, showHiddenFields: true })
+      expect((await nextbase.count({ collection: hiddenFieldsSlug })).totalDocs).toBe(1)
+      const global = await nextbase.findGlobal({ slug: hiddenGlobalSlug, showHiddenFields: true })
 
       expect(global).toMatchObject({ visible: 'original', secret: 'original global' })
     })
   }
 
   test('should write visible and admin-only fields while populating hidden defaults and hooks', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const data = {
@@ -157,7 +157,7 @@ test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
       visible: data.visible,
       adminOnly: data.adminOnly,
     })
-    const doc = await payload.findByID({
+    const doc = await nextbase.findByID({
       collection: hiddenFieldsSlug,
       id: created.data.createHiddenFields.id,
       showHiddenFields: true,
@@ -165,7 +165,7 @@ test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
 
     expect(doc).toMatchObject({ ...data, secret: 'internal default', hookSecret: 'internal hook' })
     for (const mutationName of ['updateHiddenFields', 'updateHiddenGlobal']) {
-      const { schema } = configToSchema(payload.config)
+      const { schema } = configToSchema(nextbase.config)
       const mutation = schema.getMutationType()!.getFields()[mutationName]!
       const inputType = getNamedType(mutation.args.find(({ name }) => name === 'data')!.type)
       const idType = mutation.args.find(({ name }) => name === 'id')?.type
@@ -187,13 +187,13 @@ test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
       expect(result.errors).toBeUndefined()
       expect(result.data[mutationName]).toEqual({ visible: 'updated', adminOnly: data.adminOnly })
     }
-    const global = await payload.findGlobal({ slug: hiddenGlobalSlug, showHiddenFields: true })
+    const global = await nextbase.findGlobal({ slug: hiddenGlobalSlug, showHiddenFields: true })
 
     expect(global).toMatchObject({ secret: 'internal default', hookSecret: 'internal hook' })
   })
 
-  test('should omit empty input types when all fields are hidden', ({ payload }) => {
-    const { schema } = configToSchema(payload.config)
+  test('should omit empty input types when all fields are hidden', ({ nextbase }) => {
+    const { schema } = configToSchema(nextbase.config)
     const mutations = schema.getMutationType()!.getFields()
 
     expect(validateSchema(schema)).toEqual([])
@@ -210,7 +210,7 @@ test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
   })
 
   test('should create a document with only internal hidden defaults without a data argument', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const result = await restClient
@@ -222,7 +222,7 @@ test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
       .then((response) => response.json())
 
     expect(result.errors).toBeUndefined()
-    const doc = await payload.findByID({
+    const doc = await nextbase.findByID({
       collection: allHiddenSlug,
       id: result.data.createAllHidden.id,
       showHiddenFields: true,
@@ -232,11 +232,11 @@ test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
   })
 
   test('should update an all-hidden collection without a data argument', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const doc = await payload.create({ collection: allHiddenSlug, data: { secret: 'original' } })
-    const { schema } = configToSchema(payload.config)
+    const doc = await nextbase.create({ collection: allHiddenSlug, data: { secret: 'original' } })
+    const { schema } = configToSchema(nextbase.config)
     const idType = schema
       .getMutationType()!
       .getFields()
@@ -251,7 +251,7 @@ test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
       .then((response) => response.json())
 
     expect(result.errors).toBeUndefined()
-    const stored = await payload.findByID({
+    const stored = await nextbase.findByID({
       collection: allHiddenSlug,
       id: doc.id,
       showHiddenFields: true,
@@ -261,7 +261,7 @@ test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
   })
 
   test('should update a global with only hidden user fields using empty data', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const result = await restClient
@@ -273,7 +273,7 @@ test.suite('GraphQL hidden mutation fields', { config: './config.ts' }, () => {
       .then((response) => response.json())
 
     expect(result.errors).toBeUndefined()
-    const global = await payload.findGlobal({ slug: allHiddenGlobalSlug, showHiddenFields: true })
+    const global = await nextbase.findGlobal({ slug: allHiddenGlobalSlug, showHiddenFields: true })
 
     expect(global.secret).toBe('internal')
   })

@@ -8,13 +8,13 @@ export const COMPOSE_FILE = 'test/docker-compose.yml'
 // force-removing by name, in case they were orphaned outside the compose
 // project's namespace (e.g. from a previous aborted run).
 const NAMED_CONTAINERS = [
-  'postgres-payload-test',
-  'postgres-replica-payload-test',
-  'mongodb-payload-test',
-  'mongot-payload-test',
-  'mongodb-atlas-payload-test',
+  'postgres-nextbase-test',
+  'postgres-replica-nextbase-test',
+  'mongodb-nextbase-test',
+  'mongot-nextbase-test',
+  'mongodb-atlas-nextbase-test',
   'localstack_demo',
-  'vercel-blob-payload-test',
+  'vercel-blob-nextbase-test',
 ]
 
 function run(
@@ -33,7 +33,7 @@ function run(
   })
 }
 
-/** Run `docker compose` against the payload compose file with the given profiles + action. */
+/** Run `docker compose` against the nextbase compose file with the given profiles + action. */
 export function compose(profiles: string[], ...action: string[]): Promise<void> {
   return run([
     'compose',

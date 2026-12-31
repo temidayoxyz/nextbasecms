@@ -43,16 +43,16 @@ test.suite('storage-azure container access', { config: './publicAccess.config.ts
     await blobServiceClient.getContainerClient(publicContainerName).deleteIfExists()
   })
 
-  test('should reject anonymous access to a plugin-created private container while the Payload route still serves the file', async ({
-    payload,
+  test('should reject anonymous access to a plugin-created private container while the Nextbase route still serves the file', async ({
+    nextbase,
     restClient,
   }) => {
     const doc = await uploadImage(restClient, privateMediaSlug)
-    const stored = await payload.db.findOne({
+    const stored = await nextbase.db.findOne({
       collection: privateMediaSlug,
       where: { id: { equals: doc.id } },
     })
-    const key = getStoredUploadKeys({ collectionSlug: privateMediaSlug, doc: stored, payload })[0]
+    const key = getStoredUploadKeys({ collectionSlug: privateMediaSlug, doc: stored, nextbase })[0]
 
     expect(key).toBeTruthy()
     const blobServiceClient = BlobServiceClient.fromConnectionString(azureConnectionString)
@@ -69,22 +69,22 @@ test.suite('storage-azure container access', { config: './publicAccess.config.ts
 
     expect([401, 403, 404]).toContain(directResponse.status)
 
-    // The Payload route reads with credentials, so it still serves the file.
-    const payloadResponse = await restClient.GET(doc.url.replace(/^\/api/, '') as `/${string}`)
+    // The Nextbase route reads with credentials, so it still serves the file.
+    const nextbaseResponse = await restClient.GET(doc.url.replace(/^\/api/, '') as `/${string}`)
 
-    expect(payloadResponse.status).toBe(200)
+    expect(nextbaseResponse.status).toBe(200)
   })
 
   test('should allow anonymous access when the container is created with an explicit public opt-in', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const doc = await uploadImage(restClient, publicMediaSlug)
-    const stored = await payload.db.findOne({
+    const stored = await nextbase.db.findOne({
       collection: publicMediaSlug,
       where: { id: { equals: doc.id } },
     })
-    const key = getStoredUploadKeys({ collectionSlug: publicMediaSlug, doc: stored, payload })[0]
+    const key = getStoredUploadKeys({ collectionSlug: publicMediaSlug, doc: stored, nextbase })[0]
 
     expect(key).toBeTruthy()
     const directResponse = await fetch(`${azureBaseURL}/${publicContainerName}/${key}`)

@@ -1,15 +1,15 @@
-import type { Payload, SanitizedCollectionConfig } from 'payload'
+import type { Nextbase, SanitizedCollectionConfig } from 'nextbase'
 
 import { randomBytes, randomUUID } from 'crypto'
 import { serialize } from 'object-to-formdata'
-import { APIError, NotFound } from 'payload'
-import { parseErrorResponse } from 'payload/shared'
+import { APIError, NotFound } from 'nextbase'
+import { parseErrorResponse } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 import { expect, vi } from 'vitest'
 
 import type { RESTClient } from '../__helpers/shared/RESTClient.js'
 import type { Relation } from './config.js'
-import type { Post } from './payload-types.js'
+import type { Post } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { getFormDataSize } from '../__helpers/shared/getFormDataSize.js'
@@ -32,13 +32,13 @@ const createdInputBoundaryRecords: Array<{
 }> = []
 
 test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false }, () => {
-  test.beforeEach(async ({ payload }) => {
-    await clearDocs({ payload })
+  test.beforeEach(async ({ nextbase }) => {
+    await clearDocs({ nextbase })
   })
 
-  test.afterEach(async ({ payload }) => {
+  test.afterEach(async ({ nextbase }) => {
     for (const { id, collection } of createdInputBoundaryRecords.reverse()) {
-      await payload.delete({ id, collection: collection as any, overrideAccess: true })
+      await nextbase.delete({ id, collection: collection as any, overrideAccess: true })
     }
 
     createdInputBoundaryRecords.length = 0
@@ -104,11 +104,11 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
       expect(result.docs[0].id).toEqual(post1.id)
     })
 
-    test('should find with pagination false', async ({ payload, restClient }) => {
+    test('should find with pagination false', async ({ nextbase, restClient }) => {
       const post1 = await createPost({ restClient })
       const post2 = await createPost({ restClient })
 
-      const { docs, totalDocs } = await payload.find({
+      const { docs, totalDocs } = await nextbase.find({
         collection: postsSlug,
         overrideAccess: false,
         pagination: false,
@@ -135,8 +135,8 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
       expect(doc.description).toEqual(description) // Check was not modified
     })
 
-    test('should reject invalid array update shapes', async ({ payload, restClient }) => {
-      const doc = await payload.create({
+    test('should reject invalid array update shapes', async ({ nextbase, restClient }) => {
+      const doc = await nextbase.create({
         collection: updateShapesSlug as any,
         data: {
           items: [],
@@ -155,7 +155,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
           },
         }),
       })
-      const updated = await payload.findByID({
+      const updated = await nextbase.findByID({
         id: doc.id,
         collection: updateShapesSlug as any,
         depth: 0,
@@ -166,8 +166,8 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
       expect(updated.items).toEqual([])
     })
 
-    test('should accept valid array update shapes', async ({ payload, restClient }) => {
-      const doc = await payload.create({
+    test('should accept valid array update shapes', async ({ nextbase, restClient }) => {
+      const doc = await nextbase.create({
         collection: updateShapesSlug as any,
         data: {
           items: [],
@@ -195,13 +195,13 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
       ])
     })
 
-    test('should reject invalid blocks update shapes', async ({ payload, restClient }) => {
+    test('should reject invalid blocks update shapes', async ({ nextbase, restClient }) => {
       const initialBlock = {
         blockType: 'update-shape-block',
         publicField: 'initial',
         restrictedField: 'initial-managed',
       }
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: updateShapesSlug as any,
         data: {
           content: [initialBlock],
@@ -219,7 +219,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
           },
         }),
       })
-      const updated = await payload.findByID({
+      const updated = await nextbase.findByID({
         id: doc.id,
         collection: updateShapesSlug as any,
         depth: 0,
@@ -232,8 +232,8 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
       expect(response.status).toBe(400)
     })
 
-    test('should accept valid blocks update shapes', async ({ payload, restClient }) => {
-      const doc = await payload.create({
+    test('should accept valid blocks update shapes', async ({ nextbase, restClient }) => {
+      const doc = await nextbase.create({
         collection: updateShapesSlug as any,
         data: {
           content: [],
@@ -264,10 +264,10 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
     })
 
     test('should accept supported numeric and relationship update shapes', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const relation = await payload.create({
+      const relation = await nextbase.create({
         collection: relationSlug,
         data: {
           name: 'related',
@@ -275,7 +275,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         overrideAccess: true,
       })
       createdInputBoundaryRecords.push({ id: relation.id, collection: relationSlug })
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: updateShapesSlug as any,
         data: {},
         overrideAccess: true,
@@ -303,10 +303,10 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
       'hooked polymorphic relationship object',
     ]) {
       test(`should reject invalid ${shape} draft update shapes`, async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const relation = await payload.create({
+        const relation = await nextbase.create({
           collection: relationSlug,
           data: {
             name: 'related',
@@ -314,7 +314,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
           overrideAccess: true,
         })
         createdInputBoundaryRecords.push({ id: relation.id, collection: relationSlug })
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: updateShapesSlug as any,
           data: {
             number: 1,
@@ -361,10 +361,10 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
     }
 
     test('can handle REST API requests with over 1mb of multipart/form-data', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: largeDocumentsCollectionSlug,
         data: {},
         overrideAccess: true,
@@ -372,9 +372,9 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
 
       const arrayData = new Array(500).fill({ text: randomUUID().repeat(100) })
 
-      // Now use the REST API and attempt to PATCH the document with a payload over 1mb
+      // Now use the REST API and attempt to PATCH the document with a nextbase over 1mb
       const dataToSerialize: Record<string, unknown> = {
-        _payload: JSON.stringify({
+        _nextbase: JSON.stringify({
           title: 'Hello, world!',
           // fill with long, random string of text to exceed 1mb
           array: arrayData,
@@ -427,7 +427,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         expect(docs.pop().description).toEqual(description)
       })
 
-      test('should bulk update with limit', async ({ payload, restClient }) => {
+      test('should bulk update with limit', async ({ nextbase, restClient }) => {
         const ids = []
         for (let i = 0; i < 3; i++) {
           const post = await createPost({ restClient }, { description: `to-update` })
@@ -449,7 +449,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         expect(docs[0].description).toEqual(description)
         expect(docs.pop().description).toEqual(description)
 
-        const { docs: resDocs } = await payload.find({
+        const { docs: resDocs } = await nextbase.find({
           collection: postsSlug,
           limit: 10,
           overrideAccess: true,
@@ -458,7 +458,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         expect(resDocs.at(-1).description).toEqual('to-update')
       })
 
-      test('should not bulk update with a bad query', async ({ payload, restClient }) => {
+      test('should not bulk update with a bad query', async ({ nextbase, restClient }) => {
         for (let i = 0; i < 2; i++) {
           await createPost({ restClient }, { description: `desc ${i}` })
         }
@@ -477,7 +477,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         expect(noDocs).toBeUndefined()
         expect(errors).toHaveLength(1)
 
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: postsSlug,
           overrideAccess: true,
         })
@@ -487,7 +487,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
       })
 
       test('should not bulk update with a bad relationship query', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         for (let i = 0; i < 2; i++) {
@@ -511,7 +511,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         })
         expect(relationMultiRelationToResponse.status).toEqual(400)
 
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: postsSlug,
           overrideAccess: true,
         })
@@ -521,10 +521,10 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
       })
 
       test('should not bulk update with a read restricted field query', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection: postsSlug,
           data: {
             restrictedField: 'restricted',
@@ -541,7 +541,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         })
         const result = await response.json()
 
-        const doc = await payload.findByID({
+        const doc = await nextbase.findByID({
           id,
           collection: postsSlug,
           overrideAccess: true,
@@ -555,9 +555,9 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         expect(doc.description).toBeFalsy()
       })
 
-      test('should return formatted errors for bulk updates', async ({ payload, restClient }) => {
+      test('should return formatted errors for bulk updates', async ({ nextbase, restClient }) => {
         const text = 'bulk-update-test-errors'
-        const errorDoc = await payload.create({
+        const errorDoc = await nextbase.create({
           collection: errorOnHookSlug,
           data: {
             errorBeforeChange: true,
@@ -565,7 +565,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
           },
           overrideAccess: true,
         })
-        const successDoc = await payload.create({
+        const successDoc = await nextbase.create({
           collection: errorOnHookSlug,
           data: {
             errorBeforeChange: false,
@@ -608,9 +608,9 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         expect(docs).toHaveLength(count)
       })
 
-      test('should use the configured bulk delete strategy', async ({ payload, restClient }) => {
-        const deleteOneSpy = vi.spyOn(payload.db, 'deleteOne')
-        const deleteManySpy = vi.spyOn(payload.db, 'deleteMany')
+      test('should use the configured bulk delete strategy', async ({ nextbase, restClient }) => {
+        const deleteOneSpy = vi.spyOn(nextbase.db, 'deleteOne')
+        const deleteManySpy = vi.spyOn(nextbase.db, 'deleteMany')
 
         const countDeleteCalls = async (count: number) => {
           await createPosts({ restClient }, count)
@@ -618,7 +618,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
           deleteOneSpy.mockClear()
           deleteManySpy.mockClear()
 
-          const { docs, errors } = await payload.delete({
+          const { docs, errors } = await nextbase.delete({
             collection: postsSlug,
             overrideAccess: true,
             where: { title: { equals: 'title' } },
@@ -639,7 +639,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         deleteOneSpy.mockRestore()
         deleteManySpy.mockRestore()
 
-        const isPerDocument = payload.db.bulkOperationsSingleTransaction
+        const isPerDocument = nextbase.db.bulkOperationsSingleTransaction
 
         expect(few.deleteOne).toBe(isPerDocument ? 2 : 0)
         expect(many.deleteOne).toBe(isPerDocument ? 20 : 0)
@@ -648,8 +648,8 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         expect(isPerDocument || many.deleteMany === few.deleteMany).toBe(true)
       })
 
-      test('should return formatted errors for bulk deletes', async ({ payload, restClient }) => {
-        await payload.create({
+      test('should return formatted errors for bulk deletes', async ({ nextbase, restClient }) => {
+        await nextbase.create({
           collection: errorOnHookSlug,
           data: {
             errorAfterDelete: true,
@@ -657,7 +657,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
           },
           overrideAccess: true,
         })
-        await payload.create({
+        await nextbase.create({
           collection: errorOnHookSlug,
           data: {
             errorAfterDelete: false,
@@ -913,8 +913,8 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
           expect(result.totalDocs).toEqual(1)
         })
 
-        test('should query LIKE by ID', async ({ payload, restClient }) => {
-          const post = await payload.create({
+        test('should query LIKE by ID', async ({ nextbase, restClient }) => {
+          const post = await nextbase.create({
             collection: postsSlug,
             data: {
               title: 'find me buddy',
@@ -1155,8 +1155,8 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         expect(result.totalDocs).toEqual(1)
       })
 
-      test('not_in (relationships)', async ({ payload, restClient }) => {
-        const relationship = await payload.create({
+      test('not_in (relationships)', async ({ nextbase, restClient }) => {
+        const relationship = await nextbase.create({
           collection: relationSlug,
           data: {},
           overrideAccess: true,
@@ -1186,8 +1186,8 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         expect(emptyNotInResponse.status).toEqual(200)
       })
 
-      test('in (relationships)', async ({ payload, restClient }) => {
-        const relationship = await payload.create({
+      test('in (relationships)', async ({ nextbase, restClient }) => {
+        const relationship = await nextbase.create({
           collection: relationSlug,
           data: {},
           overrideAccess: true,
@@ -1500,8 +1500,8 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
       test.describe('near', () => {
         const point = [10, 20]
         const [lat, lng] = point
-        test('should return a document near a point', async ({ payload, restClient }) => {
-          if (payload.db.name === 'sqlite') {
+        test('should return a document near a point', async ({ nextbase, restClient }) => {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
 
@@ -1536,10 +1536,10 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         })
 
         test('should omit maxDistance and return a document from minDistance', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          if (payload.db.name === 'sqlite') {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
 
@@ -1560,10 +1560,10 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         })
 
         test('should omit maxDistance and not return a document because exceeds minDistance', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          if (payload.db.name === 'sqlite') {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
 
@@ -1583,12 +1583,12 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
           expect(result.docs).toHaveLength(0)
         })
 
-        // https://github.com/payloadcms/payload/issues/14471 - ensure geospatial queries use true geodetic meters, not the distorted meters of EPSG:3857
+        // https://example.invalid/nextbase/issues/14471 - ensure geospatial queries use true geodetic meters, not the distorted meters of EPSG:3857
         test('should use true geodetic meters at high latitudes', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          if (payload.db.name === 'sqlite') {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
 
@@ -1599,7 +1599,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
           let createdId: number | string | undefined
 
           try {
-            const created = await payload.create({
+            const created = await nextbase.create({
               collection: pointSlug,
               data: { point: [queryLng, pointLat] },
               overrideAccess: true,
@@ -1625,13 +1625,13 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
             expect(result.docs.map((d: { id: number | string }) => d.id)).toContain(createdId)
           } finally {
             if (createdId !== undefined) {
-              await payload.delete({ id: createdId, collection: pointSlug, overrideAccess: true })
+              await nextbase.delete({ id: createdId, collection: pointSlug, overrideAccess: true })
             }
           }
         })
 
-        test('should not return a point far away', async ({ payload, restClient }) => {
-          if (payload.db.name === 'sqlite') {
+        test('should not return a point far away', async ({ nextbase, restClient }) => {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
 
@@ -1651,8 +1651,8 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
           expect(result.docs).toHaveLength(0)
         })
 
-        test('should sort find results by nearest distance', async ({ payload, restClient }) => {
-          if (payload.db.name === 'sqlite') {
+        test('should sort find results by nearest distance', async ({ nextbase, restClient }) => {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
 
@@ -1662,7 +1662,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
             // setTimeout used to randomize the creation timestamp
             setTimeout(() => {
               promises.push(
-                payload.create({
+                nextbase.create({
                   collection: pointSlug,
                   data: {
                     // only randomize longitude to make distance comparison easy
@@ -1708,10 +1708,10 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
           [9.0, 19.0], // back to starting point to close the polygon
         ]
         test('should return a document with the point inside the polygon', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          if (payload.db.name === 'sqlite') {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
           // There should be 1 total points document populated by default with the point [10, 20]
@@ -1734,10 +1734,10 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         })
 
         test('should not return a document with the point outside a smaller polygon', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          if (payload.db.name === 'sqlite') {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
           const response = await restClient.GET(`/${pointSlug}`, {
@@ -1770,10 +1770,10 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         ]
 
         test('should return a document with the point intersecting the polygon', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          if (payload.db.name === 'sqlite') {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
           // There should be 1 total points document populated by default with the point [10, 20]
@@ -1796,10 +1796,10 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         })
 
         test('should not return a document with the point not intersecting a smaller polygon', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          if (payload.db.name === 'sqlite') {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
           const response = await restClient.GET(`/${pointSlug}`, {
@@ -1916,8 +1916,8 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
       test.describe('pagination', () => {
         let relatedDoc
 
-        test.beforeEach(async ({ payload, restClient }) => {
-          relatedDoc = await payload.create({
+        test.beforeEach(async ({ nextbase, restClient }) => {
+          relatedDoc = await nextbase.create({
             collection: relationSlug,
             data: {
               name: 'test',
@@ -2109,10 +2109,10 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
   test.describe('Error Handler', () => {
     test.describe('API error response parser', () => {
       test('should retain serialized validation details alongside their summary', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const titleField = payload.collections.posts.config.fields.find(
+        const titleField = nextbase.collections.posts.config.fields.find(
           (field) => 'name' in field && field.name === 'title',
         )
 
@@ -2158,7 +2158,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
       })
 
       test('should preserve mixed error metadata and repeated localized paths', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const body = await getOverriddenErrorBody({
@@ -2179,7 +2179,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
             ],
             message: 'Request failed',
           },
-          payload,
+          nextbase,
           restClient,
         })
         const originalBody = structuredClone(body)
@@ -2203,7 +2203,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
       })
 
       test('should normalize legacy field errors while preferring canonical paths', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const body = await getOverriddenErrorBody({
@@ -2221,7 +2221,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
               },
             ],
           },
-          payload,
+          nextbase,
           restClient,
         })
 
@@ -2236,14 +2236,14 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
       })
 
       test('should preserve document error metadata without treating an invalid field alias as a path', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const body = await getOverriddenErrorBody({
           body: {
             errors: [{ field: 42, id: 'document-id', message: 'Cannot update', path: 'operation' }],
           },
-          payload,
+          nextbase,
           restClient,
         })
 
@@ -2256,7 +2256,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
       })
 
       test('should retain incomplete nested records without accepting malformed field metadata', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const body = await getOverriddenErrorBody({
@@ -2286,7 +2286,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
               },
             ],
           },
-          payload,
+          nextbase,
           restClient,
         })
 
@@ -2307,10 +2307,10 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
         { body: { errors: {}, message: 'Body message' }, message: 'Body message' },
       ]) {
         test(`should safely parse an overridden response ${JSON.stringify(responseBody)}`, async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          const body = await getOverriddenErrorBody({ body: responseBody, payload, restClient })
+          const body = await getOverriddenErrorBody({ body: responseBody, nextbase, restClient })
 
           expect(parseErrorResponse({ body })).toEqual({
             fieldErrors: [],
@@ -2332,13 +2332,13 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
     })
 
     test('should execute afterError hook on root level and modify result/status', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       let err: unknown
       let errResult: any
 
-      payload.config.hooks.afterError = [
+      nextbase.config.hooks.afterError = [
         ({ error, result }) => {
           err = error
           errResult = result
@@ -2362,18 +2362,18 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
 
       expect(result.modified).toBe(true)
 
-      payload.config.hooks.afterError = []
+      nextbase.config.hooks.afterError = []
     })
 
     test('should execute afterError hook on collection level and modify result', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       let err: unknown
       let errResult: any
       let collection: SanitizedCollectionConfig
 
-      payload.collections.posts.config.hooks.afterError = [
+      nextbase.collections.posts.config.hooks.afterError = [
         ({ collection: incomingCollection, error, result }) => {
           err = error
           errResult = result
@@ -2403,22 +2403,22 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
 
       expect(result.modified).toBe(true)
 
-      payload.collections.posts.config.hooks.afterError = []
+      nextbase.collections.posts.config.hooks.afterError = []
     })
   })
 
   test.describe('Local', () => {
     test('findByID should throw NotFound if the doc was not found, if disableErrors: true then return null', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const post = await createPost({ restClient })
       const id = typeof post.id === 'string' ? randomUUID() : 999
       await expect(
-        payload.findByID({ id, collection: 'posts', overrideAccess: true }),
+        nextbase.findByID({ id, collection: 'posts', overrideAccess: true }),
       ).rejects.toBeInstanceOf(NotFound)
       await expect(
-        payload.findByID({ id, collection: 'posts', disableErrors: true, overrideAccess: true }),
+        nextbase.findByID({ id, collection: 'posts', disableErrors: true, overrideAccess: true }),
       ).resolves.toBeNull()
     })
   })
@@ -2510,14 +2510,14 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
   })
 
   test('should disable bulk edit for the collection with disableBulkEdit: true', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const res = await restClient.PATCH('/disabled-bulk-edit-docs?where[id][equals]=0', {})
     expect(res.status).toBe(403)
 
     await expect(
-      payload.update({
+      nextbase.update({
         collection: 'disabled-bulk-edit-docs',
         data: {},
         overrideAccess: false,
@@ -2526,7 +2526,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
     ).rejects.toBeInstanceOf(APIError)
 
     await expect(
-      payload.update({
+      nextbase.update({
         collection: 'disabled-bulk-edit-docs',
         data: {},
         overrideAccess: true,
@@ -2536,28 +2536,28 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
   })
 
   test('should disable bulk delete for the collection with disableBulkDelete: true', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const res = await restClient.DELETE('/disabled-bulk-delete-docs?where[id][equals]=0')
     expect(res.status).toBe(403)
 
     await expect(
-      payload.delete({
+      nextbase.delete({
         collection: 'disabled-bulk-delete-docs',
         overrideAccess: false,
         where: {},
       }),
     ).rejects.toBeInstanceOf(APIError)
 
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: 'disabled-bulk-delete-docs',
       data: { text: 'should be deletable by id' },
       overrideAccess: true,
     })
 
     await expect(
-      payload.delete({
+      nextbase.delete({
         id: doc.id,
         collection: 'disabled-bulk-delete-docs',
         overrideAccess: true,
@@ -2565,7 +2565,7 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
     ).resolves.toBeTruthy()
 
     await expect(
-      payload.delete({
+      nextbase.delete({
         collection: 'disabled-bulk-delete-docs',
         overrideAccess: true,
         where: {},
@@ -2576,17 +2576,17 @@ test.suite('collections-rest', { config: './config.ts', resetBetweenTests: false
 
 async function getOverriddenErrorBody({
   body,
-  payload,
+  nextbase,
   restClient,
 }: {
   body: Record<string, unknown>
-  payload: Payload
+  nextbase: Nextbase
   restClient: RESTClient
 }): Promise<unknown> {
-  const originalHooks = payload.config.hooks.afterError
+  const originalHooks = nextbase.config.hooks.afterError
 
   try {
-    payload.config.hooks.afterError = [() => ({ response: body })]
+    nextbase.config.hooks.afterError = [() => ({ response: body })]
 
     const response = await restClient.GET('/api-error-here')
 
@@ -2594,7 +2594,7 @@ async function getOverriddenErrorBody({
 
     return await response.json()
   } finally {
-    payload.config.hooks.afterError = originalHooks
+    nextbase.config.hooks.afterError = originalHooks
   }
 }
 
@@ -2613,8 +2613,8 @@ async function createPosts({ restClient }: { restClient: RESTClient }, count: nu
   }
 }
 
-async function clearDocs({ payload }: { payload: Payload }): Promise<void> {
-  await payload.delete({
+async function clearDocs({ nextbase }: { nextbase: Nextbase }): Promise<void> {
+  await nextbase.delete({
     collection: postsSlug,
     overrideAccess: true,
     where: { id: { exists: true } },

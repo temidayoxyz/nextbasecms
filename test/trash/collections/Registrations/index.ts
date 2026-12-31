@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import { postsSlug } from '../Posts/index.js'
 
@@ -30,7 +30,7 @@ export const Registrations: CollectionConfig = {
         const postID = data?.post
 
         if (postID) {
-          await req.payload
+          await req.nextbase
             .findByID({ id: postID, collection: postsSlug, req, overrideAccess: true })
             .catch(() => null)
         }

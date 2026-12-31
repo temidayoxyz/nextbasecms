@@ -1,6 +1,6 @@
-import type { DocumentTabConfig, SanitizedCollectionConfig, SanitizedGlobalConfig } from 'payload'
+import type { DocumentTabConfig, SanitizedCollectionConfig, SanitizedGlobalConfig } from 'nextbase'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
 import { VersionsPill } from '../../../../exports/client/index.js'
 
 export const documentViewKeys = ['api', 'default', 'livePreview', 'versions']

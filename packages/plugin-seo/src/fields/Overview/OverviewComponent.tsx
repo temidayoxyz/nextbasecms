@@ -1,8 +1,8 @@
 'use client'
 
-import type { UIField } from 'payload'
+import type { UIField } from 'nextbase'
 
-import { useAllFormFields, useForm, useTranslation } from '@payloadcms/ui'
+import { useAllFormFields, useForm, useTranslation } from '@nextbasecms/ui'
 import React from 'react'
 
 import type { PluginSEOTranslationKeys, PluginSEOTranslations } from '../../translations/index.js'

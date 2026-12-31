@@ -15,14 +15,14 @@ const documentsFile = path.resolve(generatedDirectory, 'documents.json')
 const importMapFile = path.resolve(generatedDirectory, 'importMap.js')
 const inputFile = path.resolve(generatedDirectory, 'input.json')
 const migrationsDirectory = path.resolve(dirname, 'migrations')
-const schemaFile = path.resolve(dirname, 'payload-generated-schema.ts')
+const schemaFile = path.resolve(dirname, 'nextbase-generated-schema.ts')
 const scriptOutputFile = path.resolve(generatedDirectory, 'script-output.txt')
-const typesFile = path.resolve(generatedDirectory, 'payload-types.ts')
+const typesFile = path.resolve(generatedDirectory, 'nextbase-types.ts')
 const uploadFile = path.resolve(dirname, '../uploads/image.png')
 const whereFile = path.resolve(generatedDirectory, 'where.json')
 const initialCLIEnvironment = {
-  PAYLOAD_CLI_JSON: process.env.PAYLOAD_CLI_JSON,
-  PAYLOAD_TEST_CLI_CONFIG_LOG: process.env.PAYLOAD_TEST_CLI_CONFIG_LOG,
+  NEXTBASE_CLI_JSON: process.env.NEXTBASE_CLI_JSON,
+  NEXTBASE_TEST_CLI_CONFIG_LOG: process.env.NEXTBASE_TEST_CLI_CONFIG_LOG,
 }
 
 test.suite('CLI', { config: './config.ts' }, () => {
@@ -68,7 +68,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
     const output = await cli('build --help')
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload build')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase build')
     await expect(access(importMapFile)).rejects.toThrow()
   })
 
@@ -96,7 +96,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
     const output = await cli('generate:db-schema --help')
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload generate:db-schema')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase generate:db-schema')
     await expect(access(schemaFile)).rejects.toThrow()
   })
 
@@ -122,7 +122,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
     const output = await cli('generate:importmap --help')
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload generate:importmap')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase generate:importmap')
     await expect(access(importMapFile)).rejects.toThrow()
   })
 
@@ -148,7 +148,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
     const output = await cli('generate:types --help')
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload generate:types')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase generate:types')
     await expect(access(typesFile)).rejects.toThrow()
   })
 
@@ -189,11 +189,11 @@ test.suite('CLI', { config: './config.ts' }, () => {
   test('help --help', async ({ cli }) => {
     const output = await cli('help --help')
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload help')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase help')
   })
 
   test('help --no-json', async ({ cli }) => {
-    process.env.PAYLOAD_CLI_JSON = '1'
+    process.env.NEXTBASE_CLI_JSON = '1'
 
     const output = await cli('help --no-json')
 
@@ -201,8 +201,8 @@ test.suite('CLI', { config: './config.ts' }, () => {
     expect(output.stdout).not.toContain('--no-json')
   })
 
-  test('--help (PAYLOAD_CLI_JSON=1)', async ({ cli }) => {
-    process.env.PAYLOAD_CLI_JSON = '1'
+  test('--help (NEXTBASE_CLI_JSON=1)', async ({ cli }) => {
+    process.env.NEXTBASE_CLI_JSON = '1'
 
     const output = await cli('--help')
     const response = JSON.parse(output.stdout) as CLIOutput<{
@@ -213,16 +213,16 @@ test.suite('CLI', { config: './config.ts' }, () => {
     expect(response.result.globalOptions.map(({ flags }) => flags)).not.toContain('--json')
   })
 
-  test('payload', async ({ cli }) => {
+  test('nextbase', async ({ cli }) => {
     const output = await cli('')
 
-    expect(output.stdout).toContain('Manage and operate a local Payload project.')
+    expect(output.stdout).toContain('Manage and operate a local Nextbase project.')
     expect(output.stdout).toContain('--json')
     expect(output.stdout).not.toContain('--no-json')
   })
 
-  test('payload (PAYLOAD_CLI_JSON=1)', async ({ cli }) => {
-    process.env.PAYLOAD_CLI_JSON = '1'
+  test('nextbase (NEXTBASE_CLI_JSON=1)', async ({ cli }) => {
+    process.env.NEXTBASE_CLI_JSON = '1'
 
     const output = await cli('')
 
@@ -237,7 +237,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
       command: 'info',
       result: {
         binaries: { node: process.versions.node },
-        packages: expect.arrayContaining([expect.objectContaining({ name: 'payload' })]),
+        packages: expect.arrayContaining([expect.objectContaining({ name: 'nextbase' })]),
       },
       success: true,
     })
@@ -246,7 +246,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
   test('info --help', async ({ cli }) => {
     const output = await cli('info --help')
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload info')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase info')
   })
 
   test('info --help --json', async ({ cli }) => {
@@ -256,9 +256,9 @@ test.suite('CLI', { config: './config.ts' }, () => {
     expect(JSON.parse(helpOptionOutput.stdout)).toEqual(JSON.parse(helpCommandOutput.stdout))
   })
 
-  test('info (PAYLOAD_CLI_JSON=1)', async ({ cli }) => {
-    process.env.PAYLOAD_CLI_JSON = '1'
-    process.env.PAYLOAD_TEST_CLI_CONFIG_LOG = 'true'
+  test('info (NEXTBASE_CLI_JSON=1)', async ({ cli }) => {
+    process.env.NEXTBASE_CLI_JSON = '1'
+    process.env.NEXTBASE_TEST_CLI_CONFIG_LOG = 'true'
 
     const output = await cli('info')
 
@@ -270,7 +270,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
   })
 
   test('info --no-json', async ({ cli }) => {
-    process.env.PAYLOAD_CLI_JSON = '1'
+    process.env.NEXTBASE_CLI_JSON = '1'
 
     const output = await cli('info --no-json')
 
@@ -279,11 +279,11 @@ test.suite('CLI', { config: './config.ts' }, () => {
   })
 
   test('info --help --no-json', async ({ cli }) => {
-    process.env.PAYLOAD_CLI_JSON = '1'
+    process.env.NEXTBASE_CLI_JSON = '1'
 
     const output = await cli('info --help --no-json')
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload info')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase info')
     expect(output.stdout).not.toContain('"command":"help"')
   })
 
@@ -306,9 +306,9 @@ test.suite('CLI', { config: './config.ts' }, () => {
     expect(help).toContain('A JSON array of {"data": {...}, "file"?: ...} objects.')
     expect(help).toContain('Examples:')
     expect(help).toContain(
-      `payload createDocuments --slug posts --documents '[{"data":{"title":"First post"}}]'`,
+      `nextbase createDocuments --slug posts --documents '[{"data":{"title":"First post"}}]'`,
     )
-    expect(help).toContain('payload createDocuments --input @create-posts.json')
+    expect(help).toContain('nextbase createDocuments --input @create-posts.json')
   })
 
   test('createDocuments --help --json', async ({ cli }) => {
@@ -320,8 +320,8 @@ test.suite('CLI', { config: './config.ts' }, () => {
         command: {
           name: 'createDocuments',
           examples: [
-            `payload createDocuments --slug posts --documents '[{"data":{"title":"First post"}}]'`,
-            'payload createDocuments --input @create-posts.json',
+            `nextbase createDocuments --slug posts --documents '[{"data":{"title":"First post"}}]'`,
+            'nextbase createDocuments --input @create-posts.json',
           ],
           inputSchema: {
             properties: {
@@ -341,13 +341,13 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(`createDocuments --slug pages --documents '[{"data":{"title":"not created"}}]' --select '{"title":true}' --json`, async ({
     cli,
-    payload,
+    nextbase,
   }) => {
     const output = await cli({
       command: `createDocuments --slug pages --documents '[{"data":{"title":"not created"}}]' --select '{"title":true}' --json`,
       reject: false,
     })
-    const pages = await payload.count({
+    const pages = await nextbase.count({
       collection: 'pages',
       overrideAccess: true,
       where: { title: { equals: 'not created' } },
@@ -403,13 +403,13 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(`updateDocument --slug pages --where '{"title":{"equals":"Seeded page"}}' --data '{"title":"not updated"}' --select '{"title":true}' --json`, async ({
     cli,
-    payload,
+    nextbase,
   }) => {
     const output = await cli({
       command: `updateDocument --slug pages --where '{"title":{"equals":"Seeded page"}}' --data '{"title":"not updated"}' --select '{"title":true}' --json`,
       reject: false,
     })
-    const seededPages = await payload.count({
+    const seededPages = await nextbase.count({
       collection: 'pages',
       overrideAccess: true,
       where: { title: { equals: 'Seeded page' } },
@@ -495,11 +495,11 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(
     `createDocuments --slug pages --documents '[{"data":{"title":"one","location":{"longitude":1,"latitude":2}}},{"data":{"title":"two"}}]' --json`,
-    async ({ cli, payload }) => {
+    async ({ cli, nextbase }) => {
       const output = await cli(
         'createDocuments --slug pages --documents \'[{"data":{"title":"one","location":{"longitude":1,"latitude":2}}},{"data":{"title":"two"}}]\' --json',
       )
-      const pages = await payload.find({
+      const pages = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         pagination: false,
@@ -532,7 +532,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test('createDocuments --slug pages --documents @documents.json --json', async ({
     cli,
-    payload,
+    nextbase,
   }) => {
     await writeFile(
       documentsFile,
@@ -540,7 +540,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
     )
 
     const output = await cli(`createDocuments --slug pages --documents @${documentsFile} --json`)
-    const pages = await payload.find({
+    const pages = await nextbase.find({
       collection: 'pages',
       overrideAccess: true,
       pagination: false,
@@ -561,7 +561,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
     })
   })
 
-  test('createDocuments --input @input.json --returning --json', async ({ cli, payload }) => {
+  test('createDocuments --input @input.json --returning --json', async ({ cli, nextbase }) => {
     await writeFile(
       inputFile,
       JSON.stringify({
@@ -573,7 +573,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
     const output = await cli(`createDocuments --input @${inputFile} --returning --json`)
     const response = JSON.parse(output.stdout)
-    const pages = await payload.find({
+    const pages = await nextbase.find({
       collection: 'pages',
       overrideAccess: true,
       where: { title: { equals: 'Merged input' } },
@@ -592,7 +592,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test('createDocuments --slug media --documents <external-url-json> --json', async ({
     cli,
-    payload,
+    nextbase,
   }) => {
     const image = await readFile(uploadFile)
     const server = await startTestFileServer({ contentType: 'image/png', data: image })
@@ -609,7 +609,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
     ])
     const output = await cli(`createDocuments --slug media --documents '${documents}' --json`)
     const response = JSON.parse(output.stdout)
-    const createdMedia = await payload.findByID({
+    const createdMedia = await nextbase.findByID({
       id: response.result.docs[0].id,
       collection: 'media',
       overrideAccess: true,
@@ -650,14 +650,14 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(`createDocuments --slug pages --documents '[{"data":{"title":"created"}},{"data":{"title":null}}]' --json`, async ({
     cli,
-    payload,
+    nextbase,
   }) => {
     const output = await cli({
       command: `createDocuments --slug pages --documents '[{"data":{"title":"created"}},{"data":{"title":null}}]' --json`,
       reject: false,
     })
     const response = JSON.parse(output.stdout)
-    const created = await payload.find({
+    const created = await nextbase.find({
       collection: 'pages',
       overrideAccess: true,
       where: { title: { equals: 'created' } },
@@ -689,14 +689,14 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(`updateDocument --slug pages --where '{"title":{"equals":"Seeded page"}}' --data '{"title":null}' --json`, async ({
     cli,
-    payload,
+    nextbase,
   }) => {
     const output = await cli({
       command: `updateDocument --slug pages --where '{"title":{"equals":"Seeded page"}}' --data '{"title":null}' --json`,
       reject: false,
     })
     const response = JSON.parse(output.stdout)
-    const pages = await payload.find({
+    const pages = await nextbase.find({
       collection: 'pages',
       overrideAccess: true,
       where: { title: { equals: 'Seeded page' } },
@@ -721,9 +721,9 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(`updateDocument --slug pages --id <page-id> --data '{"metadata":{"title":"Updated"}}' --json`, async ({
     cli,
-    payload,
+    nextbase,
   }) => {
-    const page = await payload.create({
+    const page = await nextbase.create({
       collection: 'pages',
       data: {
         metadata: {
@@ -739,7 +739,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
       command: `updateDocument --slug pages --id ${page.id} --data '{"metadata":{"title":"Updated"}}' --returning --json`,
       reject: false,
     })
-    const updatedPage = await payload.findByID({
+    const updatedPage = await nextbase.findByID({
       id: page.id,
       collection: 'pages',
       overrideAccess: true,
@@ -755,8 +755,8 @@ test.suite('CLI', { config: './config.ts' }, () => {
   test.options(
     `updateDocument --slug pages --id <page-id> --data '{"title":"Updated"}' --override-access false --json`,
     { db: 'drizzle' },
-    async ({ cli, payload }) => {
-      const page = await payload.create({
+    async ({ cli, nextbase }) => {
+      const page = await nextbase.create({
         collection: 'pages',
         data: { title: 'Numeric ID' },
         overrideAccess: true,
@@ -764,7 +764,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
       const output = await cli(
         `updateDocument --slug pages --id ${page.id} --data '{"title":"Updated"}' --override-access false --json`,
       )
-      const updatedPage = await payload.findByID({
+      const updatedPage = await nextbase.findByID({
         id: page.id,
         collection: 'pages',
         overrideAccess: true,
@@ -777,14 +777,14 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(`updateDocument --slug custom-ids --id 1e5 --data '{"title":"Updated"}' --json`, async ({
     cli,
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       collection: 'custom-ids',
       data: { id: '1e5', title: 'Target' },
       overrideAccess: true,
     })
-    await payload.create({
+    await nextbase.create({
       collection: 'custom-ids',
       data: { id: '100000', title: 'Other' },
       overrideAccess: true,
@@ -793,12 +793,12 @@ test.suite('CLI', { config: './config.ts' }, () => {
     const output = await cli(
       `updateDocument --slug custom-ids --id 1e5 --data '{"title":"Updated"}' --json`,
     )
-    const target = await payload.findByID({
+    const target = await nextbase.findByID({
       id: '1e5',
       collection: 'custom-ids',
       overrideAccess: true,
     })
-    const other = await payload.findByID({
+    const other = await nextbase.findByID({
       id: '100000',
       collection: 'custom-ids',
       overrideAccess: true,
@@ -811,9 +811,9 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(`updateDocument --input '{"slug":"custom-ids","id":123,"data":{"title":"Updated"},"overrideAccess":false}' --json`, async ({
     cli,
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       collection: 'custom-ids',
       data: { id: '123', title: 'Target' },
       overrideAccess: true,
@@ -822,7 +822,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
     const output = await cli(
       `updateDocument --input '{"slug":"custom-ids","id":123,"data":{"title":"Updated"},"overrideAccess":false}' --json`,
     )
-    const target = await payload.findByID({
+    const target = await nextbase.findByID({
       id: '123',
       collection: 'custom-ids',
       overrideAccess: true,
@@ -834,27 +834,27 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test('deleteDocuments --slug custom-ids --id 12345678901234567890 --json', async ({
     cli,
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       collection: 'custom-ids',
       data: { id: '12345678901234567890', title: 'Target' },
       overrideAccess: true,
     })
-    await payload.create({
+    await nextbase.create({
       collection: 'custom-ids',
       data: { id: '12345678901234567000', title: 'Rounded ID' },
       overrideAccess: true,
     })
 
     const output = await cli('deleteDocuments --slug custom-ids --id 12345678901234567890 --json')
-    const target = await payload.findByID({
+    const target = await nextbase.findByID({
       id: '12345678901234567890',
       collection: 'custom-ids',
       disableErrors: true,
       overrideAccess: true,
     })
-    const roundedIDDocument = await payload.findByID({
+    const roundedIDDocument = await nextbase.findByID({
       id: '12345678901234567000',
       collection: 'custom-ids',
       overrideAccess: true,
@@ -867,9 +867,9 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(`duplicateDocument --slug pages --id <seeded-page-id> --data '{"title":null}' --json`, async ({
     cli,
-    payload,
+    nextbase,
   }) => {
-    const seededPage = await payload.find({
+    const seededPage = await nextbase.find({
       collection: 'pages',
       limit: 1,
       overrideAccess: true,
@@ -880,7 +880,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
       reject: false,
     })
     const response = JSON.parse(output.stdout)
-    const pages = await payload.count({ collection: 'pages', overrideAccess: true })
+    const pages = await nextbase.count({ collection: 'pages', overrideAccess: true })
 
     expect(output.exitCode).toBe(1)
     expect(pages.totalDocs).toBe(1)
@@ -899,13 +899,13 @@ test.suite('CLI', { config: './config.ts' }, () => {
     })
   })
 
-  test(`updateGlobal --slug settings --data '{"title":null}' --json`, async ({ cli, payload }) => {
+  test(`updateGlobal --slug settings --data '{"title":null}' --json`, async ({ cli, nextbase }) => {
     const output = await cli({
       command: `updateGlobal --slug settings --data '{"title":null}' --json`,
       reject: false,
     })
     const response = JSON.parse(output.stdout)
-    const settings = await payload.findGlobal({ slug: 'settings', overrideAccess: true })
+    const settings = await nextbase.findGlobal({ slug: 'settings', overrideAccess: true })
 
     expect(output.exitCode).toBe(1)
     expect(settings.title).toBe('Seeded settings')
@@ -926,11 +926,11 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(
     `updateDocument --slug pages --where '{"title":{"equals":"Seeded page"}}' --data '{"title":"Updated page"}' --json`,
-    async ({ cli, payload }) => {
+    async ({ cli, nextbase }) => {
       const output = await cli(
         'updateDocument --slug pages --where \'{"title":{"equals":"Seeded page"}}\' --data \'{"title":"Updated page"}\' --json',
       )
-      const updated = await payload.find({
+      const updated = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: { title: { equals: 'Updated page' } },
@@ -949,22 +949,22 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(
     'updateDocument refuses a page locked by another user unless --override-lock is passed',
-    async ({ cli, payload }) => {
+    async ({ cli, nextbase }) => {
       const {
         docs: [page],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: { title: { equals: 'Seeded page' } },
       })
-      const lockHolder = await payload.create({
+      const lockHolder = await nextbase.create({
         collection: 'users',
-        data: { email: 'lock-holder@payloadcms.com', password: 'test' },
+        data: { email: 'lock-holder@nextbasecms.com', password: 'test' },
         overrideAccess: true,
       })
       // Another user has the page open in the Admin Panel
-      await payload.create({
-        collection: 'payload-locked-documents',
+      await nextbase.create({
+        collection: 'nextbase-locked-documents',
         data: {
           document: { relationTo: 'pages', value: page!.id },
           user: { relationTo: 'users', value: lockHolder.id },
@@ -982,7 +982,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
       await cli(
         `updateDocument --slug pages --id ${page!.id} --data '{"title":"Updated through lock"}' --override-lock --json`,
       )
-      const updatedPage = await payload.findByID({
+      const updatedPage = await nextbase.findByID({
         id: page!.id,
         collection: 'pages',
         overrideAccess: true,
@@ -994,22 +994,22 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(
     'deleteDocuments refuses a page locked by another user unless --override-lock is passed',
-    async ({ cli, payload }) => {
+    async ({ cli, nextbase }) => {
       const {
         docs: [page],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: 'pages',
         overrideAccess: true,
         where: { title: { equals: 'Seeded page' } },
       })
-      const lockHolder = await payload.create({
+      const lockHolder = await nextbase.create({
         collection: 'users',
-        data: { email: 'lock-holder@payloadcms.com', password: 'test' },
+        data: { email: 'lock-holder@nextbasecms.com', password: 'test' },
         overrideAccess: true,
       })
       // Another user has the page open in the Admin Panel
-      await payload.create({
-        collection: 'payload-locked-documents',
+      await nextbase.create({
+        collection: 'nextbase-locked-documents',
         data: {
           document: { relationTo: 'pages', value: page!.id },
           user: { relationTo: 'users', value: lockHolder.id },
@@ -1025,7 +1025,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
       expect(JSON.parse(lockedOutput.stdout).error.message).toContain('currently locked')
 
       await cli(`deleteDocuments --slug pages --id ${page!.id} --override-lock --json`)
-      const { totalDocs } = await payload.count({
+      const { totalDocs } = await nextbase.count({
         collection: 'pages',
         overrideAccess: true,
         where: { id: { equals: page!.id } },
@@ -1037,9 +1037,9 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(`updateDocument --slug media --id <seeded-media-id> --data '{"title":"Updated media"}' --file ${uploadFile}`, async ({
     cli,
-    payload,
+    nextbase,
   }) => {
-    const seededMedia = await payload.find({
+    const seededMedia = await nextbase.find({
       collection: 'media',
       limit: 1,
       overrideAccess: true,
@@ -1048,7 +1048,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
     const output = await cli(
       `updateDocument --slug media --id ${seededMedia.docs[0]!.id} --data '{"title":"Updated media"}' --file ${uploadFile} --returning`,
     )
-    const updatedMedia = await payload.findByID({
+    const updatedMedia = await nextbase.findByID({
       id: seededMedia.docs[0]!.id,
       collection: 'media',
       overrideAccess: true,
@@ -1060,13 +1060,13 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(`updateDocument --slug media --id <seeded-media-id> --data '{"title":"External media"}' --file <external-url-json>`, async ({
     cli,
-    payload,
+    nextbase,
   }) => {
     const image = await readFile(uploadFile)
     const server = await startTestFileServer({ contentType: 'image/png', data: image })
     uploadServers.push(server)
 
-    const seededMedia = await payload.find({
+    const seededMedia = await nextbase.find({
       collection: 'media',
       limit: 1,
       overrideAccess: true,
@@ -1082,7 +1082,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
       `updateDocument --slug media --id ${seededMedia.docs[0]!.id} --data '{"title":"External media"}' --file '${file}'`,
     )
 
-    const updatedMedia = await payload.findByID({
+    const updatedMedia = await nextbase.findByID({
       id: seededMedia.docs[0]!.id,
       collection: 'media',
       overrideAccess: true,
@@ -1125,9 +1125,9 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
   test(
     'jobs:handle-schedules --all-queues --json',
-    async ({ cli, payload }) => {
-      const jobsBefore = (await payload.find({
-        collection: 'payload-jobs',
+    async ({ cli, nextbase }) => {
+      const jobsBefore = (await nextbase.find({
+        collection: 'nextbase-jobs',
         limit: 100,
         overrideAccess: true,
       } as never)) as { docs: unknown[] }
@@ -1135,8 +1135,8 @@ test.suite('CLI', { config: './config.ts' }, () => {
       expect(jobsBefore.docs).toHaveLength(0)
 
       const output = await cli('jobs:handle-schedules --all-queues --json')
-      const jobsAfter = (await payload.find({
-        collection: 'payload-jobs',
+      const jobsAfter = (await nextbase.find({
+        collection: 'nextbase-jobs',
         limit: 100,
         overrideAccess: true,
       } as never)) as {
@@ -1158,9 +1158,9 @@ test.suite('CLI', { config: './config.ts' }, () => {
     CLI_COMMAND_TEST_TIMEOUT,
   )
 
-  test('jobs:handle-schedules --help', async ({ cli, payload }) => {
-    const jobsBefore = (await payload.find({
-      collection: 'payload-jobs',
+  test('jobs:handle-schedules --help', async ({ cli, nextbase }) => {
+    const jobsBefore = (await nextbase.find({
+      collection: 'nextbase-jobs',
       limit: 100,
       overrideAccess: true,
     } as never)) as { docs: unknown[] }
@@ -1168,27 +1168,27 @@ test.suite('CLI', { config: './config.ts' }, () => {
     expect(jobsBefore.docs).toHaveLength(0)
 
     const output = await cli('jobs:handle-schedules --help')
-    const jobsAfter = (await payload.find({
-      collection: 'payload-jobs',
+    const jobsAfter = (await nextbase.find({
+      collection: 'nextbase-jobs',
       limit: 100,
       overrideAccess: true,
     } as never)) as { docs: unknown[] }
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload jobs:handle-schedules')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase jobs:handle-schedules')
     expect(jobsAfter.docs).toHaveLength(0)
   })
 
   test.options(
     'jobs:run --all-queues --limit 1 --json',
     { db: 'mongo' },
-    async ({ cli, payload }) => {
-      await payload.jobs.queue({ input: {}, overrideAccess: true, task: 'noop' } as never)
-      const jobsBefore = (await payload.find({
-        collection: 'payload-jobs',
+    async ({ cli, nextbase }) => {
+      await nextbase.jobs.queue({ input: {}, overrideAccess: true, task: 'noop' } as never)
+      const jobsBefore = (await nextbase.find({
+        collection: 'nextbase-jobs',
         limit: 100,
         overrideAccess: true,
       } as never)) as { docs: unknown[] }
-      const pagesBefore = (await payload.find({
+      const pagesBefore = (await nextbase.find({
         collection: 'pages',
         limit: 100,
         overrideAccess: true,
@@ -1200,7 +1200,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
       expect(pagesBefore.docs.map(({ title }) => title)).not.toContain('CLI job ran')
 
       const output = await cli('jobs:run --all-queues --limit 1 --json')
-      const pagesAfter = (await payload.find({
+      const pagesAfter = (await nextbase.find({
         collection: 'pages',
         limit: 100,
         overrideAccess: true,
@@ -1218,9 +1218,9 @@ test.suite('CLI', { config: './config.ts' }, () => {
     CLI_COMMAND_TEST_TIMEOUT,
   )
 
-  test.options('jobs:run --help', { db: 'mongo' }, async ({ cli, payload }) => {
-    await payload.jobs.queue({ input: {}, overrideAccess: true, task: 'noop' } as never)
-    const pagesBefore = (await payload.find({
+  test.options('jobs:run --help', { db: 'mongo' }, async ({ cli, nextbase }) => {
+    await nextbase.jobs.queue({ input: {}, overrideAccess: true, task: 'noop' } as never)
+    const pagesBefore = (await nextbase.find({
       collection: 'pages',
       limit: 100,
       overrideAccess: true,
@@ -1231,7 +1231,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
     expect(pagesBefore.docs.map(({ title }) => title)).not.toContain('CLI job ran')
 
     const output = await cli('jobs:run --help')
-    const pagesAfter = (await payload.find({
+    const pagesAfter = (await nextbase.find({
       collection: 'pages',
       limit: 100,
       overrideAccess: true,
@@ -1239,17 +1239,17 @@ test.suite('CLI', { config: './config.ts' }, () => {
       docs: Array<{ title: string }>
     }
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload jobs:run')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase jobs:run')
     expect(pagesAfter.docs.map(({ title }) => title)).not.toContain('CLI job ran')
   })
 
-  test.options('migrate --json', { db: 'mongo' }, async ({ cli, payload }) => {
+  test.options('migrate --json', { db: 'mongo' }, async ({ cli, nextbase }) => {
     await cli('migrate:create pending --force-accept-warning --json')
     const migrationName = (await readdir(migrationsDirectory))
       .find((file) => file.endsWith('_pending.ts'))!
       .replace('.ts', '')
-    const migrationsBefore = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsBefore = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
@@ -1257,8 +1257,8 @@ test.suite('CLI', { config: './config.ts' }, () => {
     expect(migrationsBefore.docs.find(({ name }) => name === migrationName)).toBeUndefined()
 
     const output = await cli('migrate --json')
-    const migrationsAfter = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsAfter = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
@@ -1277,13 +1277,13 @@ test.suite('CLI', { config: './config.ts' }, () => {
     })
   })
 
-  test.options('migrate --help', { db: 'mongo' }, async ({ cli, payload }) => {
+  test.options('migrate --help', { db: 'mongo' }, async ({ cli, nextbase }) => {
     await cli('migrate:create pending --force-accept-warning --json')
     const migrationName = (await readdir(migrationsDirectory))
       .find((file) => file.endsWith('_pending.ts'))!
       .replace('.ts', '')
-    const migrationsBefore = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsBefore = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
@@ -1291,13 +1291,13 @@ test.suite('CLI', { config: './config.ts' }, () => {
     expect(migrationsBefore.docs.find(({ name }) => name === migrationName)).toBeUndefined()
 
     const output = await cli('migrate --help')
-    const migrationsAfter = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsAfter = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload migrate')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase migrate')
     expect(migrationsAfter.docs.find(({ name }) => name === migrationName)).toBeUndefined()
   })
 
@@ -1333,18 +1333,18 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
     const output = await cli('migrate:create --help')
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload migrate:create')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase migrate:create')
     await expect(access(migrationsDirectory)).rejects.toThrow()
   })
 
-  test.options('migrate:down --json', { db: 'mongo' }, async ({ cli, payload }) => {
+  test.options('migrate:down --json', { db: 'mongo' }, async ({ cli, nextbase }) => {
     await cli('migrate:create down --force-accept-warning --json')
     const migrationName = (await readdir(migrationsDirectory))
       .find((file) => file.endsWith('_down.ts'))!
       .replace('.ts', '')
     await cli('migrate --json')
-    const migrationsBefore = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsBefore = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
@@ -1352,8 +1352,8 @@ test.suite('CLI', { config: './config.ts' }, () => {
     expect(migrationsBefore.docs.find(({ name }) => name === migrationName)).toBeDefined()
 
     const output = await cli('migrate:down --json')
-    const migrationsAfter = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsAfter = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
@@ -1370,7 +1370,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
     })
   })
 
-  test.options('migrate:down --help', { db: 'mongo' }, async ({ cli, payload }) => {
+  test.options('migrate:down --help', { db: 'mongo' }, async ({ cli, nextbase }) => {
     await cli('migrate:create down --force-accept-warning --json')
     const migrationName = (await readdir(migrationsDirectory))
       .find((file) => file.endsWith('_down.ts'))!
@@ -1378,26 +1378,26 @@ test.suite('CLI', { config: './config.ts' }, () => {
     await cli('migrate --json')
 
     const output = await cli('migrate:down --help')
-    const migrationsAfter = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsAfter = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload migrate:down')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase migrate:down')
     expect(migrationsAfter.docs.find(({ name }) => name === migrationName)).toBeDefined()
   })
 
   test.options(
     'migrate:fresh --force-accept-warning --json',
     { db: 'mongo' },
-    async ({ cli, payload }) => {
+    async ({ cli, nextbase }) => {
       await cli('migrate:create fresh --force-accept-warning --json')
       const migrationName = (await readdir(migrationsDirectory))
         .find((file) => file.endsWith('_fresh.ts'))!
         .replace('.ts', '')
-      const migrationsBefore = await payload.find({
-        collection: 'payload-migrations',
+      const migrationsBefore = await nextbase.find({
+        collection: 'nextbase-migrations',
         limit: 100,
         overrideAccess: true,
       })
@@ -1405,8 +1405,8 @@ test.suite('CLI', { config: './config.ts' }, () => {
       expect(migrationsBefore.docs.find(({ name }) => name === migrationName)).toBeUndefined()
 
       const output = await cli('migrate:fresh --force-accept-warning --json')
-      const migrationsAfter = await payload.find({
-        collection: 'payload-migrations',
+      const migrationsAfter = await nextbase.find({
+        collection: 'nextbase-migrations',
         limit: 100,
         overrideAccess: true,
       })
@@ -1427,13 +1427,13 @@ test.suite('CLI', { config: './config.ts' }, () => {
     CLI_COMMAND_TEST_TIMEOUT,
   )
 
-  test.options('migrate:fresh --help', { db: 'mongo' }, async ({ cli, payload }) => {
+  test.options('migrate:fresh --help', { db: 'mongo' }, async ({ cli, nextbase }) => {
     await cli('migrate:create fresh --force-accept-warning --json')
     const migrationName = (await readdir(migrationsDirectory))
       .find((file) => file.endsWith('_fresh.ts'))!
       .replace('.ts', '')
-    const migrationsBefore = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsBefore = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
@@ -1441,24 +1441,24 @@ test.suite('CLI', { config: './config.ts' }, () => {
     expect(migrationsBefore.docs.find(({ name }) => name === migrationName)).toBeUndefined()
 
     const output = await cli('migrate:fresh --help')
-    const migrationsAfter = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsAfter = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload migrate:fresh')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase migrate:fresh')
     expect(migrationsAfter.docs.find(({ name }) => name === migrationName)).toBeUndefined()
   })
 
-  test.options('migrate:refresh --json', { db: 'mongo' }, async ({ cli, payload }) => {
+  test.options('migrate:refresh --json', { db: 'mongo' }, async ({ cli, nextbase }) => {
     await cli('migrate:create refresh --force-accept-warning --json')
     const migrationName = (await readdir(migrationsDirectory))
       .find((file) => file.endsWith('_refresh.ts'))!
       .replace('.ts', '')
     await cli('migrate --json')
-    const migrationsBefore = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsBefore = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
@@ -1467,8 +1467,8 @@ test.suite('CLI', { config: './config.ts' }, () => {
     expect(migrationBefore).toBeDefined()
 
     const output = await cli('migrate:refresh --json')
-    const migrationsAfter = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsAfter = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
@@ -1487,40 +1487,40 @@ test.suite('CLI', { config: './config.ts' }, () => {
     })
   })
 
-  test.options('migrate:refresh --help', { db: 'mongo' }, async ({ cli, payload }) => {
+  test.options('migrate:refresh --help', { db: 'mongo' }, async ({ cli, nextbase }) => {
     await cli('migrate:create refresh --force-accept-warning --json')
     const migrationName = (await readdir(migrationsDirectory))
       .find((file) => file.endsWith('_refresh.ts'))!
       .replace('.ts', '')
     await cli('migrate --json')
-    const migrationsBefore = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsBefore = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
     const migrationBefore = migrationsBefore.docs.find(({ name }) => name === migrationName)
 
     const output = await cli('migrate:refresh --help')
-    const migrationsAfter = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsAfter = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload migrate:refresh')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase migrate:refresh')
     expect(migrationsAfter.docs.find(({ name }) => name === migrationName)?.id).toBe(
       migrationBefore?.id,
     )
   })
 
-  test.options('migrate:reset --json', { db: 'mongo' }, async ({ cli, payload }) => {
+  test.options('migrate:reset --json', { db: 'mongo' }, async ({ cli, nextbase }) => {
     await cli('migrate:create reset --force-accept-warning --json')
     const migrationName = (await readdir(migrationsDirectory))
       .find((file) => file.endsWith('_reset.ts'))!
       .replace('.ts', '')
     await cli('migrate --json')
-    const migrationsBefore = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsBefore = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
@@ -1528,8 +1528,8 @@ test.suite('CLI', { config: './config.ts' }, () => {
     expect(migrationsBefore.docs.find(({ name }) => name === migrationName)).toBeDefined()
 
     const output = await cli('migrate:reset --json')
-    const migrationsAfter = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsAfter = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
@@ -1546,7 +1546,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
     })
   })
 
-  test.options('migrate:reset --help', { db: 'mongo' }, async ({ cli, payload }) => {
+  test.options('migrate:reset --help', { db: 'mongo' }, async ({ cli, nextbase }) => {
     await cli('migrate:create reset --force-accept-warning --json')
     const migrationName = (await readdir(migrationsDirectory))
       .find((file) => file.endsWith('_reset.ts'))!
@@ -1554,23 +1554,23 @@ test.suite('CLI', { config: './config.ts' }, () => {
     await cli('migrate --json')
 
     const output = await cli('migrate:reset --help')
-    const migrationsAfter = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsAfter = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload migrate:reset')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase migrate:reset')
     expect(migrationsAfter.docs.find(({ name }) => name === migrationName)).toBeDefined()
   })
 
-  test('migrate:status --json', async ({ cli, payload }) => {
+  test('migrate:status --json', async ({ cli, nextbase }) => {
     await cli('migrate:create status --force-accept-warning --json')
     const migrationName = (await readdir(migrationsDirectory))
       .find((file) => file.endsWith('_status.ts'))!
       .replace('.ts', '')
-    const migrationsBefore = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsBefore = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
@@ -1594,20 +1594,20 @@ test.suite('CLI', { config: './config.ts' }, () => {
     })
   })
 
-  test('migrate:status --help', async ({ cli, payload }) => {
+  test('migrate:status --help', async ({ cli, nextbase }) => {
     await cli('migrate:create status --force-accept-warning --json')
     const migrationName = (await readdir(migrationsDirectory))
       .find((file) => file.endsWith('_status.ts'))!
       .replace('.ts', '')
 
     const output = await cli('migrate:status --help')
-    const migrationsAfter = await payload.find({
-      collection: 'payload-migrations',
+    const migrationsAfter = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 100,
       overrideAccess: true,
     })
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload migrate:status')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase migrate:status')
     expect(`${output.stdout}\n${output.stderr}`).not.toContain(migrationName)
     expect(migrationsAfter.docs.find(({ name }) => name === migrationName)).toBeUndefined()
   })
@@ -1634,16 +1634,16 @@ test.suite('CLI', { config: './config.ts' }, () => {
 
     const output = await cli('run --help')
 
-    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: payload run')
+    expect(`${output.stdout}\n${output.stderr}`).toContain('Usage: nextbase run')
     await expect(access(scriptOutputFile)).rejects.toThrow()
   })
 
   test(
-    'hello --name Payload',
+    'hello --name Nextbase',
     async ({ cli }) => {
-      const output = await cli('hello --name Payload')
+      const output = await cli('hello --name Nextbase')
 
-      expect(output.stdout).toContain('Hello, Payload!')
+      expect(output.stdout).toContain('Hello, Nextbase!')
     },
     CLI_COMMAND_TEST_TIMEOUT,
   )
@@ -1652,9 +1652,9 @@ test.suite('CLI', { config: './config.ts' }, () => {
     const output = await cli('hello --help')
     const help = `${output.stdout}\n${output.stderr}`.replace(/\s+/g, ' ')
 
-    expect(help).toContain('Usage: payload hello')
+    expect(help).toContain('Usage: nextbase hello')
     expect(help).toContain('--name <name> (required)')
-    expect(help).not.toContain('Hello, Payload!')
+    expect(help).not.toContain('Hello, Nextbase!')
   })
 
   test('fail --json', async ({ cli }) => {
@@ -1673,7 +1673,7 @@ test.suite('CLI', { config: './config.ts' }, () => {
   })
 
   test('fail --no-json', async ({ cli }) => {
-    process.env.PAYLOAD_CLI_JSON = '1'
+    process.env.NEXTBASE_CLI_JSON = '1'
 
     const output = await cli({ command: 'fail --no-json', reject: false })
 

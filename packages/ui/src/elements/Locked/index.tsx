@@ -1,5 +1,5 @@
 'use client'
-import type { User } from 'payload'
+import type { User } from 'nextbase'
 
 import React, { useState } from 'react'
 

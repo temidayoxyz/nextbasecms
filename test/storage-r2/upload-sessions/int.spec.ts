@@ -1,23 +1,23 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.options", "test.for", "test.each"] }] -- Tests use the shared fixture wrapper. */
 import type {
   ClientUploadSession,
-  Payload,
+  Nextbase,
   UploadInstructions,
   UploadSegmentRequest,
-} from 'payload'
+} from 'nextbase'
 
 import { randomBytes } from 'node:crypto'
-import { UPLOAD_STAGING_PREFIX, uploadSessionsCollectionSlug } from 'payload/internal'
+import { UPLOAD_STAGING_PREFIX, uploadSessionsCollectionSlug } from 'nextbase/internal'
 import { expect, vi } from 'vitest'
 
 import type { RESTClient } from '../../__helpers/shared/RESTClient.js'
 
-/* eslint-disable payload/no-relative-monorepo-imports -- Exercise the real browser uploader, which is not exported. */
+/* eslint-disable nextbase/no-relative-monorepo-imports -- Exercise the real browser uploader, which is not exported. */
 import {
   resumeUploadSession,
   uploadWithSession,
 } from '../../../packages/ui/src/utilities/uploadWithSession.js'
-/* eslint-enable payload/no-relative-monorepo-imports */
+/* eslint-enable nextbase/no-relative-monorepo-imports */
 import {
   createUploadSessionHelpers,
   makeStagingCleanupDue,
@@ -44,7 +44,7 @@ const {
 
 const bucket = r2Environment.env.R2
 
-test.suite('@payloadcms/storage-r2 upload sessions', { config: './config.ts' }, () => {
+test.suite('@nextbasecms/storage-r2 upload sessions', { config: './config.ts' }, () => {
   test.beforeEach(async () => {
     await clearBucket()
   })
@@ -316,7 +316,7 @@ test.suite('@payloadcms/storage-r2 upload sessions', { config: './config.ts' }, 
   })
 
   test('should finish a completion retried after R2 completed the multipart upload', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
@@ -324,7 +324,7 @@ test.suite('@payloadcms/storage-r2 upload sessions', { config: './config.ts' }, 
     await uploadAllSegments({ restClient, session })
 
     // Simulate a completion that R2 finished but whose response was lost before core recorded it.
-    await completeInR2({ payload, session })
+    await completeInR2({ nextbase, session })
 
     const { doc } = await complete({ data: { title: 'Completed earlier' }, restClient, session })
 
@@ -333,7 +333,7 @@ test.suite('@payloadcms/storage-r2 upload sessions', { config: './config.ts' }, 
   })
 
   test('should ask for every part again when R2 rejects a recorded part', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
@@ -341,7 +341,7 @@ test.suite('@payloadcms/storage-r2 upload sessions', { config: './config.ts' }, 
     await uploadAllSegments({ restClient, session })
 
     // A send that overlapped the recorded one replaced the part, so its marker names an old ETag.
-    const { storageFilePath, uploadId } = await getR2Upload({ payload, session })
+    const { storageFilePath, uploadId } = await getR2Upload({ nextbase, session })
 
     await bucket
       .resumeMultipartUpload(storageFilePath, uploadId)
@@ -484,7 +484,7 @@ test.suite('@payloadcms/storage-r2 upload sessions', { config: './config.ts' }, 
   })
 
   test('should remove the object when a session is cancelled after R2 completed its upload', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
@@ -492,7 +492,7 @@ test.suite('@payloadcms/storage-r2 upload sessions', { config: './config.ts' }, 
     await uploadAllSegments({ restClient, session })
 
     // R2 cannot abort a completed multipart upload, so cancelling must delete the orphan instead.
-    await completeInR2({ payload, session })
+    await completeInR2({ nextbase, session })
 
     const response = await restClient.DELETE(`${sessionsPath}/${session.id}`)
 
@@ -503,7 +503,7 @@ test.suite('@payloadcms/storage-r2 upload sessions', { config: './config.ts' }, 
   })
 
   test('should remove a marker left behind once the segment URLs expire', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
@@ -512,13 +512,13 @@ test.suite('@payloadcms/storage-r2 upload sessions', { config: './config.ts' }, 
     await complete({ data: { title: 'Late marker' }, restClient, session })
 
     // A pending marker from a send whose Worker stopped after completion cleaned up.
-    const { storageFilePath } = await getR2Upload({ payload, session })
+    const { storageFilePath } = await getR2Upload({ nextbase, session })
 
     await bucket.put(`${UPLOAD_STAGING_PREFIX}${storageFilePath}/00001`, '')
 
     expect(await listMarkerKeys()).toHaveLength(1)
 
-    await makeStagingCleanupDue({ id: session.id, payload })
+    await makeStagingCleanupDue({ id: session.id, nextbase })
     await restClient.GET(sessionsPath)
 
     expect(await listMarkerKeys()).toHaveLength(0)
@@ -539,14 +539,14 @@ test.suite('@payloadcms/storage-r2 upload sessions', { config: './config.ts' }, 
 
 /** The R2 multipart upload behind a session. */
 const getR2Upload = async ({
-  payload,
+  nextbase,
   session,
 }: {
-  payload: Payload
+  nextbase: Nextbase
   session: ClientUploadSession
 }): Promise<{ storageFilePath: string; uploadId: string }> => {
   // `storage` is internal to the sessions collection and not part of its public type.
-  const { storage } = (await payload.db.findOne({
+  const { storage } = (await nextbase.db.findOne({
     collection: uploadSessionsCollectionSlug,
     where: { id: { equals: session.id } },
   })) as unknown as {
@@ -564,13 +564,13 @@ const getR2Upload = async ({
  * completion succeeded in R2 but core never recorded it.
  */
 const completeInR2 = async ({
-  payload,
+  nextbase,
   session,
 }: {
-  payload: Payload
+  nextbase: Nextbase
   session: ClientUploadSession
 }) => {
-  const { storageFilePath, uploadId } = await getR2Upload({ payload, session })
+  const { storageFilePath, uploadId } = await getR2Upload({ nextbase, session })
   const { objects } = (await bucket.list({
     include: ['customMetadata'],
     prefix: UPLOAD_STAGING_PREFIX,

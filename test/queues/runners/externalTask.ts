@@ -1,7 +1,7 @@
-import type { TaskHandler } from 'payload'
+import type { TaskHandler } from 'nextbase'
 
 export const externalTaskHandler: TaskHandler<'ExternalTask'> = async ({ input, req }) => {
-  const newSimple = await req.payload.create({
+  const newSimple = await req.nextbase.create({
     collection: 'simple',
     req,
     data: {

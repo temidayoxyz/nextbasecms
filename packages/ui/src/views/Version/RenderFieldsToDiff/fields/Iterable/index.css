@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .iterable-diff-label-container {
     position: relative;
     display: flex;

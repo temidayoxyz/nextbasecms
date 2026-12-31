@@ -1,5 +1,5 @@
 'use client'
-import type { PaginatedDocs } from 'payload'
+import type { PaginatedDocs } from 'nextbase'
 
 import React from 'react'
 

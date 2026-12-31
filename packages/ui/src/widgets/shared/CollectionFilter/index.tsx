@@ -1,7 +1,7 @@
 'use client'
-import type { Option, OptionObject, SelectFieldClientProps } from 'payload'
+import type { Option, OptionObject, SelectFieldClientProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { useCallback, useId, useMemo } from 'react'
 
 import { RenderCustomComponent } from '../../../elements/RenderCustomComponent/index.js'

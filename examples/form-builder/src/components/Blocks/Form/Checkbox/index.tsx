@@ -1,4 +1,4 @@
-import type { CheckboxField } from '@payloadcms/plugin-form-builder/types'
+import type { CheckboxField } from '@nextbasecms/plugin-form-builder/types'
 import type { FieldErrorsImpl, FieldValues, UseFormRegister } from 'react-hook-form'
 
 import React, { useState } from 'react'

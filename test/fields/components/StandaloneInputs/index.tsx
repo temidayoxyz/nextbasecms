@@ -1,7 +1,7 @@
 'use client'
 
-import type { TextInputProps } from '@payloadcms/ui'
-import type { ValueWithRelation } from 'payload'
+import type { TextInputProps } from '@nextbasecms/ui'
+import type { ValueWithRelation } from 'nextbase'
 
 import {
   APIKeyInput,
@@ -19,7 +19,7 @@ import {
   UploadInput,
   useConfig,
   useForm,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 import React, { useState } from 'react'
 
 import { textFieldsSlug, uploadsSlug } from '../../slugs.js'

@@ -1,13 +1,13 @@
 import type { BlobDownloadResponseParsed, ContainerClient } from '@azure/storage-blob'
-import type { CollectionConfig, FileHandlerOperation, PayloadRequest, TypeWithID } from 'payload'
+import type { CollectionConfig, FileHandlerOperation, NextbaseRequest, TypeWithID } from 'nextbase'
 import type { Readable } from 'stream'
 
 import { RestError } from '@azure/storage-blob'
 import {
   buildStoragePathData,
   getFilePrefix as getDocPrefix,
-} from '@payloadcms/plugin-cloud-storage/utilities'
-import { getRangeRequestInfo, isXmlMimeType, uploadContentSecurityPolicy } from 'payload/internal'
+} from '@nextbasecms/plugin-cloud-storage/utilities'
+import { getRangeRequestInfo, isXmlMimeType, uploadContentSecurityPolicy } from 'nextbase/internal'
 
 interface GetFileArgs {
   client: ContainerClient
@@ -18,7 +18,7 @@ interface GetFileArgs {
   incomingHeaders?: Headers
   isOriginal?: boolean
   operation?: FileHandlerOperation
-  req: PayloadRequest
+  req: NextbaseRequest
   uploadReference?: unknown
   useCompositePrefixes?: boolean
 }
@@ -135,7 +135,7 @@ export async function getFile({
       headers.append('ETag', String(properties.etag))
     }
 
-    // Apply a restrictive policy to XML-family responses served through Payload.
+    // Apply a restrictive policy to XML-family responses served through Nextbase.
     if (isXmlMimeType(properties.contentType)) {
       headers.append('Content-Security-Policy', uploadContentSecurityPolicy)
     }
@@ -164,7 +164,7 @@ export async function getFile({
 
     const stream = blob.readableStreamBody
     stream.on('error', (err: Error) => {
-      req.payload.logger.error({
+      req.nextbase.logger.error({
         err,
         msg: 'Error while streaming Azure blob (aborting)',
       })
@@ -177,7 +177,7 @@ export async function getFile({
     if (err instanceof RestError && err.statusCode === 404) {
       return new Response(null, { status: 404, statusText: 'Not Found' })
     }
-    req.payload.logger.error(err)
+    req.nextbase.logger.error(err)
     return new Response('Internal Server Error', { status: 500 })
   } finally {
     if (!streamed) {

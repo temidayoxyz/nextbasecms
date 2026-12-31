@@ -1,4 +1,4 @@
-import type { Access } from 'payload'
+import type { Access } from 'nextbase'
 
 export const publishedOnly: Access = ({ req: { user } }) => {
   if (user) {

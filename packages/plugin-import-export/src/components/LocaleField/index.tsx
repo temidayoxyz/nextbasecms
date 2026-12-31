@@ -1,8 +1,8 @@
 'use client'
 
-import type { SelectFieldClientProps } from 'payload'
+import type { SelectFieldClientProps } from 'nextbase'
 
-import { SelectField, useDocumentInfo, useField, useLocale } from '@payloadcms/ui'
+import { SelectField, useDocumentInfo, useField, useLocale } from '@nextbasecms/ui'
 import React, { useEffect, useRef } from 'react'
 
 export const LocaleField: React.FC<SelectFieldClientProps> = (props) => {

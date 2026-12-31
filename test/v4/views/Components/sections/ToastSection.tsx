@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, FieldErrorsToast, toast } from '@payloadcms/ui'
+import { Button, FieldErrorsToast, toast } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../shared.js'

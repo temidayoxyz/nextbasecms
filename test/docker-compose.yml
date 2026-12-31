@@ -1,6 +1,6 @@
-name: payload-monorepo
+name: nextbase-monorepo
 
-# Unified Docker Compose for all Payload test services
+# Unified Docker Compose for all Nextbase test services
 #
 # Usage:
 #   pnpm docker:start              - Interactive picker (or "all")
@@ -17,17 +17,17 @@ name: payload-monorepo
 
 services:
   # ── PostgreSQL (PostGIS + pgvector) ──────────────────────────
-  # Connection: postgres://payload:payload@localhost:5433/payload
+  # Connection: postgres://nextbase:nextbase@localhost:5433/nextbase
   postgres:
     profiles: [all, postgres]
-    image: ghcr.io/payloadcms/postgis-vector:latest
-    container_name: postgres-payload-test
+    image: ghcr.io/nextbasecms/postgis-vector:latest
+    container_name: postgres-nextbase-test
     ports:
       - '5433:5432'
     environment:
-      POSTGRES_USER: payload
-      POSTGRES_PASSWORD: payload
-      POSTGRES_DB: payload
+      POSTGRES_USER: nextbase
+      POSTGRES_PASSWORD: nextbase
+      POSTGRES_DB: nextbase
     command:
       - postgres
       - -c
@@ -42,7 +42,7 @@ services:
       - postgres_data:/var/lib/postgresql/data
       - ./__helpers/shared/db/postgres/primary-init.sh:/docker-entrypoint-initdb.d/10-replication.sh:ro
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U payload -d payload']
+      test: ['CMD-SHELL', 'pg_isready -U nextbase -d nextbase']
       interval: 1s
       timeout: 5s
       retries: 30
@@ -50,30 +50,30 @@ services:
     restart: unless-stopped
 
   # ── PostgreSQL Read Replica (streaming replica of postgres) ───
-  # Connection: postgres://payload:payload@localhost:5434/payload
+  # Connection: postgres://nextbase:nextbase@localhost:5434/nextbase
   postgres-replica:
     profiles: [all, postgres]
-    image: ghcr.io/payloadcms/postgis-vector:latest
-    container_name: postgres-replica-payload-test
+    image: ghcr.io/nextbasecms/postgis-vector:latest
+    container_name: postgres-replica-nextbase-test
     depends_on:
       postgres:
         condition: service_healthy
     ports:
       - '5434:5432'
     environment:
-      POSTGRES_USER: payload
-      POSTGRES_PASSWORD: payload
-      POSTGRES_DB: payload
+      POSTGRES_USER: nextbase
+      POSTGRES_PASSWORD: nextbase
+      POSTGRES_DB: nextbase
       PRIMARY_HOST: postgres
       PRIMARY_PORT: '5432'
-      PRIMARY_USER: payload
-      PRIMARY_PASSWORD: payload
+      PRIMARY_USER: nextbase
+      PRIMARY_PASSWORD: nextbase
     volumes:
       - postgres_replica_data:/var/lib/postgresql/data
       - ./__helpers/shared/db/postgres/replica-entrypoint.sh:/replica-entrypoint.sh:ro
     entrypoint: ['/bin/bash', '/replica-entrypoint.sh']
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U payload -d payload']
+      test: ['CMD-SHELL', 'pg_isready -U nextbase -d nextbase']
       interval: 2s
       timeout: 5s
       retries: 60
@@ -81,11 +81,11 @@ services:
     restart: unless-stopped
 
   # ── MongoDB Community 8.2 (replica set + search) ────────────
-  # Connection: mongodb://payload:payload@localhost:27018/payload?authSource=admin&directConnection=true&replicaSet=rs0
+  # Connection: mongodb://nextbase:nextbase@localhost:27018/nextbase?authSource=admin&directConnection=true&replicaSet=rs0
   mongodb:
     profiles: [all, mongodb]
-    image: ghcr.io/payloadcms/mongodb-community-server:8.2.9-ubi9
-    container_name: mongodb-payload-test
+    image: ghcr.io/nextbasecms/mongodb-community-server:8.2.9-ubi9
+    container_name: mongodb-nextbase-test
     ports:
       - '27018:27017'
     volumes:
@@ -123,8 +123,8 @@ services:
   # mongot - MongoDB Community Search for $search and $vectorSearch
   mongot:
     profiles: [all, mongodb]
-    image: ghcr.io/payloadcms/mongodb-community-search:1.67.1
-    container_name: mongot-payload-test
+    image: ghcr.io/nextbasecms/mongodb-community-search:1.67.1
+    container_name: mongot-nextbase-test
     depends_on:
       mongodb:
         condition: service_healthy
@@ -149,11 +149,11 @@ services:
     restart: unless-stopped
 
   # ── MongoDB Atlas Local (all-in-one with Atlas Search) ──────
-  # Connection: mongodb://localhost:27019/payload?directConnection=true&replicaSet=mongodb-atlas-local
+  # Connection: mongodb://localhost:27019/nextbase?directConnection=true&replicaSet=mongodb-atlas-local
   mongodb-atlas:
     profiles: [all, mongodb-atlas]
-    image: ghcr.io/payloadcms/mongodb-atlas-local:8.2.4
-    container_name: mongodb-atlas-payload-test
+    image: ghcr.io/nextbasecms/mongodb-atlas-local:8.2.4
+    container_name: mongodb-atlas-nextbase-test
     hostname: mongodb-atlas-local
     ports:
       - '27019:27017'
@@ -174,7 +174,7 @@ services:
   # ── LocalStack (S3 emulator) ────────────────────────────────
   localstack:
     profiles: [all, storage]
-    image: ghcr.io/payloadcms/localstack:4.14.0
+    image: ghcr.io/nextbasecms/localstack:4.14.0
     container_name: localstack_demo
     ports:
       - '4563-4599:4563-4599'
@@ -191,7 +191,7 @@ services:
   # ── Azure Storage (Azurite emulator) ────────────────────────
   azure-storage:
     profiles: [all, storage]
-    image: ghcr.io/payloadcms/azurite:3.35.0
+    image: ghcr.io/nextbasecms/azurite:3.35.0
     platform: linux/amd64
     restart: always
     command: 'azurite --loose --blobHost 0.0.0.0 --tableHost 0.0.0.0 --queueHost 0.0.0.0 --skipApiVersionCheck'
@@ -205,7 +205,7 @@ services:
   # ── Google Cloud Storage (fake-gcs-server) ──────────────────
   google-cloud-storage:
     profiles: [all, storage]
-    image: ghcr.io/payloadcms/fake-gcs-server:1.54.0
+    image: ghcr.io/nextbasecms/fake-gcs-server:1.54.0
     restart: always
     command: [
         '-scheme',
@@ -229,8 +229,8 @@ services:
   # ── Vercel Blob (vercel-blob-emulator) ──────────────────────
   vercel-blob:
     profiles: [all, storage]
-    image: ghcr.io/payloadcms/vercel-blob-emulator:1.0.2
-    container_name: vercel-blob-payload-test
+    image: ghcr.io/nextbasecms/vercel-blob-emulator:1.0.2
+    container_name: vercel-blob-nextbase-test
     restart: always
     ports:
       - '3100:3000'
@@ -244,8 +244,8 @@ services:
   # Connection: redis://localhost:6379
   redis:
     profiles: [all, redis]
-    image: ghcr.io/payloadcms/redis:7.4.9-alpine
-    container_name: redis-payload-test
+    image: ghcr.io/nextbasecms/redis:7.4.9-alpine
+    container_name: redis-nextbase-test
     ports:
       - '6379:6379'
     healthcheck:

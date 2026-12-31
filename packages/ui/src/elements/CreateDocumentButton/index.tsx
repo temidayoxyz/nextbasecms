@@ -1,8 +1,8 @@
 'use client'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
-import { hasAutosaveEnabled } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { hasAutosaveEnabled } from 'nextbase/shared'
 import React, { useState } from 'react'
 
 import type { Props as ButtonProps } from '../Button/types.js'

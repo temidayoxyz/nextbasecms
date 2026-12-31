@@ -14,7 +14,7 @@ on:
 env:
   DO_NOT_TRACK: 1 # Disable Turbopack telemetry
   NEXT_TELEMETRY_DISABLED: 1 # Disable Next telemetry
-  PAYLOAD_RELEASE_EVENT: payload-release-event
+  NEXTBASE_RELEASE_EVENT: nextbase-release-event
 
 jobs:
   post_release:
@@ -46,9 +46,9 @@ jobs:
       - name: Dispatch release event to website
         uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
         with:
-          token: ${{ secrets.PAYLOAD_REPOSITORY_DISPATCH }}
-          repository: payloadcms/website
-          event-type: payload-release-event
+          token: ${{ secrets.NEXTBASE_REPOSITORY_DISPATCH }}
+          repository: nextbasecms/website
+          event-type: nextbase-release-event
 
   github-releases-to-discord:
     runs-on: ubuntu-26.04
@@ -62,7 +62,7 @@ jobs:
         with:
           webhook_url: ${{ secrets.DISCORD_RELEASES_WEBHOOK_URL }}
           color: '16777215'
-          username: 'Payload Releases'
+          username: 'Nextbase Releases'
           avatar_url: 'https://l4wlsi8vxy8hre4v.public.blob.vercel-storage.com/discord-bot-logo.png'
 
       - name: Announce Release - General Channel
@@ -70,5 +70,5 @@ jobs:
         with:
           webhook_url: ${{ secrets.DISCORD_GENERAL_WEBHOOK_URL }}
           color: '16777215'
-          username: 'Payload Releases'
+          username: 'Nextbase Releases'
           avatar_url: 'https://l4wlsi8vxy8hre4v.public.blob.vercel-storage.com/discord-bot-logo.png'

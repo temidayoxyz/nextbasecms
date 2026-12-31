@@ -1,4 +1,4 @@
-# @payloadcms/codemod — Agent Guidance
+# @nextbasecms/codemod — Agent Guidance
 
 Package-scoped rules. See `README.md` for usage and the mechanical authoring recipe.
 
@@ -26,5 +26,5 @@ Package-scoped rules. See `README.md` for usage and the mechanical authoring rec
 
 ## Scope
 
-- This package targets v3 → v4 migrations and v4-adoption transforms (e.g. opting projects into `payload build`). Do not add version metadata, `--since` flags, or back-catalog transforms for earlier versions.
+- This package targets v3 → v4 migrations and v4-adoption transforms (e.g. opting projects into `nextbase build`). Do not add version metadata, `--since` flags, or back-catalog transforms for earlier versions.
 - Future major versions (v4 → v5 and beyond) are a separate decision, not an extension to this package.

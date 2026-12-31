@@ -1,4 +1,4 @@
-import type { UIField } from 'payload'
+import type { UIField } from 'nextbase'
 
 import React from 'react'
 

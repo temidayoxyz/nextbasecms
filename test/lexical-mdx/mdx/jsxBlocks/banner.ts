@@ -1,6 +1,6 @@
-import type { Block } from 'payload'
+import type { Block } from 'nextbase'
 
-import { BlocksFeature, lexicalEditor, TreeViewFeature } from '@payloadcms/richtext-lexical'
+import { BlocksFeature, lexicalEditor, TreeViewFeature } from '@nextbasecms/richtext-lexical'
 
 import { bannerTypes } from '../../collections/Posts/shared.js'
 import { InlineCodeBlock } from './inlineCode.js'

@@ -1,6 +1,6 @@
 'use client'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import { useMemo } from 'react'
 
 import { useConfig } from '../../providers/Config/index.js'

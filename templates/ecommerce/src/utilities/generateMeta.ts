@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 
-import type { Page, Product } from '../payload-types'
+import type { Page, Product } from '../nextbase-types'
 
 import { mergeOpenGraph } from './mergeOpenGraph'
 

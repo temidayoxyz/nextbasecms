@@ -1,4 +1,4 @@
-import { buildVersionGlobalFields, type CreateGlobalVersion } from 'payload'
+import { buildVersionGlobalFields, type CreateGlobalVersion } from 'nextbase'
 
 import type { MongooseAdapter } from './index.js'
 
@@ -35,7 +35,7 @@ export const createGlobalVersion: CreateGlobalVersion = async function createGlo
     data.createdAt = new Date().toISOString()
   }
 
-  const fields = buildVersionGlobalFields(this.payload.config, globalConfig)
+  const fields = buildVersionGlobalFields(this.nextbase.config, globalConfig)
 
   transform({
     adapter: this,

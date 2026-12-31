@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import { BlobNotFoundError, copy, del, head, put } from '@vercel/blob'
 
@@ -6,7 +6,7 @@ type Args = {
   access: 'public'
   cacheControlMaxAge: number
   from: string
-  req?: PayloadRequest
+  req?: NextbaseRequest
   to: string
   token: string
 }
@@ -89,7 +89,7 @@ export const copyVercelBlobFile = async ({
         }
         await del(copied.pathname, { ifMatch: copied.etag, token })
       } catch (cleanupError) {
-        req?.payload.logger.error({
+        req?.nextbase.logger.error({
           err: cleanupError,
           msg: `Failed to remove unsuccessful Vercel Blob copy at ${copied.pathname}`,
         })

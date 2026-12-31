@@ -1,13 +1,13 @@
-import type { GlobalSlug, PayloadTypesShape, ValidationResult } from 'payload'
+import type { GlobalSlug, NextbaseTypesShape, ValidationResult } from 'nextbase'
 import type { DeepPartial } from 'ts-essentials'
 
 import type { ValidationLocaleOption } from '../collections/validate.js'
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 import type { DataFromGlobalSlug } from '../types.js'
 
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
-export type ValidateGlobalOptions<T extends PayloadTypesShape, TSlug extends GlobalSlug<T>> = {
+export type ValidateGlobalOptions<T extends NextbaseTypesShape, TSlug extends GlobalSlug<T>> = {
   /**
    * Partial data to merge over the newest draft of the global (or the global itself) before
    * validating. Nothing is saved.
@@ -24,8 +24,8 @@ export type ValidateGlobalOptions<T extends PayloadTypesShape, TSlug extends Glo
   slug: TSlug
 }
 
-export async function validateGlobal<T extends PayloadTypesShape, TSlug extends GlobalSlug<T>>(
-  sdk: PayloadSDK<T>,
+export async function validateGlobal<T extends NextbaseTypesShape, TSlug extends GlobalSlug<T>>(
+  sdk: NextbaseSDK<T>,
   options: ValidateGlobalOptions<T, TSlug>,
   init?: RequestInit,
 ): Promise<ValidationResult> {

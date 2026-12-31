@@ -1,10 +1,10 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import { Logo } from '../../elements/Logo/index.js'
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
 import { VerifyClient } from '../../exports/client/index.js'
 import './index.css'
 
@@ -23,8 +23,8 @@ export async function Verify({
 
   const {
     i18n,
-    payload: { config },
-    payload,
+    nextbase: { config },
+    nextbase,
   } = req
 
   const {
@@ -34,7 +34,7 @@ export async function Verify({
   let isVerified = false
 
   try {
-    await req.payload.verifyEmail({
+    await req.nextbase.verifyEmail({
       collection: collectionSlug,
       token,
     })
@@ -53,7 +53,7 @@ export async function Verify({
           i18n={i18n}
           locale={locale}
           params={params}
-          payload={payload}
+          nextbase={nextbase}
           permissions={permissions}
           searchParams={searchParams}
           server={req.server}

@@ -4,8 +4,8 @@ import { CodeBlock, CodeBlockProps } from '@/blocks/Code/Component'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import React, { Fragment, JSX } from 'react'
 import { CMSLink } from '@/components/Link'
-import { DefaultNodeTypes, SerializedBlockNode } from '@payloadcms/richtext-lexical'
-import type { BannerBlock as BannerBlockProps } from '@/payload-types'
+import { DefaultNodeTypes, SerializedBlockNode } from '@nextbasecms/richtext-lexical'
+import type { BannerBlock as BannerBlockProps } from '@/nextbase-types'
 
 import {
   IS_BOLD,
@@ -16,7 +16,7 @@ import {
   IS_SUPERSCRIPT,
   IS_UNDERLINE,
 } from './nodeFormat'
-import type { Page } from '@/payload-types'
+import type { Page } from '@/nextbase-types'
 
 export type NodeTypes =
   | DefaultNodeTypes

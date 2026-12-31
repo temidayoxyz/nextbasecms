@@ -1,5 +1,5 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test"] }] -- Tests use the shared fixture wrapper. */
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
 import { expect } from 'vitest'
 
@@ -8,43 +8,43 @@ import { categoriesSlug, postsSlug } from './shared.js'
 
 test.suite('Join field where immutability', { config: './config.ts' }, () => {
   test('should preserve nested configured where across reads with different relationship access', async ({
-    payload,
+    nextbase,
   }) => {
-    const category = await payload.create({
+    const category = await nextbase.create({
       collection: categoriesSlug,
       data: { name: 'Join where immutability' },
       overrideAccess: true,
     })
 
-    const firstAuthor = await payload.create({
+    const firstAuthor = await nextbase.create({
       collection: 'users',
       data: { email: 'first-author@example.com', password: 'test' },
       overrideAccess: true,
     })
 
-    const secondAuthor = await payload.create({
+    const secondAuthor = await nextbase.create({
       collection: 'users',
       data: { email: 'second-author@example.com', password: 'test' },
       overrideAccess: true,
     })
 
-    const firstPost = await payload.create({
+    const firstPost = await nextbase.create({
       collection: postsSlug,
       data: { author: firstAuthor.id, category: category.id, title: 'First author post' },
       overrideAccess: true,
     })
 
-    const secondPost = await payload.create({
+    const secondPost = await nextbase.create({
       collection: postsSlug,
       data: { author: secondAuthor.id, category: category.id, title: 'Second author post' },
       overrideAccess: true,
     })
 
-    const join = payload.collections[categoriesSlug].config.joins[postsSlug].find(
+    const join = nextbase.collections[categoriesSlug].config.joins[postsSlug].find(
       ({ joinPath }) => joinPath === 'filtered',
     )!
 
-    const usersConfig = payload.collections.users.config
+    const usersConfig = nextbase.collections.users.config
     const originalWhere = join.field.where
     const originalReadAccess = usersConfig.access.read
     const configuredWhere: Where = {
@@ -61,7 +61,7 @@ test.suite('Join field where immutability', { config: './config.ts' }, () => {
         { author: firstAuthor, post: firstPost },
         { author: secondAuthor, post: secondPost },
       ]) {
-        const result = await payload.findByID({
+        const result = await nextbase.findByID({
           id: category.id,
           collection: categoriesSlug,
           context: { readableAuthorID: author.id },

@@ -1,7 +1,7 @@
 'use client'
-import { useCurrency } from '@payloadcms/plugin-ecommerce/react'
+import { useCurrency } from '@nextbasecms/plugin-ecommerce/react'
 import React from 'react'
-import { CurrenciesConfig } from '@payloadcms/plugin-ecommerce/types'
+import { CurrenciesConfig } from '@nextbasecms/plugin-ecommerce/types'
 
 type Props = {
   currenciesConfig: CurrenciesConfig

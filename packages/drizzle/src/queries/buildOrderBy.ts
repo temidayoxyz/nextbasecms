@@ -1,5 +1,5 @@
 import type { SQL, Table } from 'drizzle-orm'
-import type { FlattenedField, Sort } from 'payload'
+import type { FlattenedField, Sort } from 'nextbase'
 
 import { asc, desc } from 'drizzle-orm'
 

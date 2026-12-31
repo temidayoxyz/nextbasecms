@@ -1,7 +1,7 @@
 'use client'
-import type { ClientUploadSession, UploadCollectionSlug, UploadInstructions } from 'payload'
+import type { ClientUploadSession, UploadCollectionSlug, UploadInstructions } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'

@@ -1,4 +1,4 @@
-import type { CollectionConfig, Config } from 'payload'
+import type { CollectionConfig, Config } from 'nextbase'
 
 import type { MultiTenantPluginConfig } from '../types.js'
 

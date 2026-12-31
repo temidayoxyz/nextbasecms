@@ -1,16 +1,16 @@
 import type {
   AdminViewConfig,
   AdminViewServerProps,
-  PayloadComponent,
+  NextbaseComponent,
   SanitizedConfig,
-} from 'payload'
+} from 'nextbase'
 import type React from 'react'
 
 import { isPathMatchingRoute } from '../../utilities/isPathMatchingRoute.js'
 
 export type ViewFromConfig = {
   Component?: React.FC<AdminViewServerProps>
-  payloadComponent?: PayloadComponent<AdminViewServerProps>
+  nextbaseComponent?: NextbaseComponent<AdminViewServerProps>
 }
 
 /** Finds a top-level custom admin view matching the given route. */
@@ -69,7 +69,7 @@ export const getCustomViewByRoute = ({
 
   return {
     view: {
-      payloadComponent: foundViewConfig.Component,
+      nextbaseComponent: foundViewConfig.Component,
     },
     viewConfig: foundViewConfig,
     viewKey,

@@ -1,4 +1,4 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
 import { applicationEndpoint, customCorsEndpoint, rootEndpoint, userEndpoint } from '../shared.js'
 

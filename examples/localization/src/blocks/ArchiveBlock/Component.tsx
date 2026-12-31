@@ -1,12 +1,12 @@
-import type { Post, ArchiveBlock as ArchiveBlockProps } from '@/payload-types'
+import type { Post, ArchiveBlock as ArchiveBlockProps } from '@/nextbase-types'
 
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import React from 'react'
 import RichText from '@/components/RichText'
 
 import { CollectionArchive } from '@/components/CollectionArchive'
-import { TypedLocale } from 'payload'
+import { TypedLocale } from 'nextbase'
 
 export const ArchiveBlock: React.FC<
   ArchiveBlockProps & {
@@ -29,14 +29,14 @@ export const ArchiveBlock: React.FC<
   let posts: Post[] = []
 
   if (populateBy === 'collection') {
-    const payload = await getPayload({ config: configPromise })
+    const nextbase = await getNextbase({ config: configPromise })
 
     const flattenedCategories = categories?.map((category) => {
       if (typeof category === 'object') return category.id
       else return category
     })
 
-    const fetchedPosts = await payload.find({
+    const fetchedPosts = await nextbase.find({
       collection: 'posts',
       depth: 1,
       locale,

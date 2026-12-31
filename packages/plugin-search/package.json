@@ -1,30 +1,17 @@
 {
-  "name": "@payloadcms/plugin-search",
+  "name": "@nextbasecms/plugin-search",
   "version": "4.0.0-beta.15",
   "description": "Search plugin for Nextbase CMS",
   "keywords": [
     "algolia",
     "cms",
-    "payload",
+    "nextbase",
     "plugin",
     "react",
     "search",
     "typescript"
   ],
   "license": "MIT",
-  "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",
-  "maintainers": [
-    {
-      "name": "Payload",
-      "email": "info@payloadcms.com",
-      "url": "https://payloadcms.com"
-    }
-  ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/payloadcms/payload.git",
-    "directory": "packages/plugin-search"
-  },
   "files": [
     "dist"
   ],
@@ -80,18 +67,18 @@
     "test": "echo \"Error: no tests specified\""
   },
   "dependencies": {
-    "@payloadcms/next": "workspace:*",
-    "@payloadcms/ui": "workspace:*"
+    "@nextbasecms/next": "workspace:*",
+    "@nextbasecms/ui": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "payload": "workspace:*"
+    "nextbase": "workspace:*"
   },
   "peerDependencies": {
-    "payload": "workspace:*",
+    "nextbase": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
-  "homepage:": "https://payloadcms.com"
+  "homepage:": "https://cms.example.invalid"
 }

@@ -1,4 +1,4 @@
-import type { Field, TextFieldClientProps } from 'payload'
+import type { Field, TextFieldClientProps } from 'nextbase'
 
 type Comparison = { comparisonValue: unknown; versionValue: unknown }
 

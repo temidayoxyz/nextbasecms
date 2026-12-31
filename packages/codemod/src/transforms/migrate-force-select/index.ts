@@ -77,7 +77,7 @@ export const migrateForceSelect: Transform = {
     }
   },
   description:
-    "Migrate 'forceSelect: { ... }' to a 'select' function on Collection and Global configs. Shallow values become spread; nested values use 'deepMergeSimple' from 'payload/shared'.",
+    "Migrate 'forceSelect: { ... }' to a 'select' function on Collection and Global configs. Shallow values become spread; nested values use 'deepMergeSimple' from 'nextbase/shared'.",
 }
 
 function hasNestedObjectLiteral(obj: ObjectLiteralExpression): boolean {
@@ -122,7 +122,7 @@ function ensureDeepMergeImport(sourceFile: SourceFile): void {
     return
   }
   sourceFile.addImportDeclaration({
-    moduleSpecifier: 'payload/shared',
+    moduleSpecifier: 'nextbase/shared',
     namedImports: ['deepMergeSimple'],
   })
 }

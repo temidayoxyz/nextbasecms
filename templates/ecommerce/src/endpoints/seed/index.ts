@@ -1,4 +1,4 @@
-import type { CollectionSlug, GlobalSlug, Payload, PayloadRequest } from 'payload'
+import type { CollectionSlug, GlobalSlug, Nextbase, NextbaseRequest } from 'nextbase'
 
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
@@ -11,7 +11,7 @@ import { imageHatData } from './image-hat'
 import { imageTshirtBlackData } from './image-tshirt-black'
 import { imageTshirtWhiteData } from './image-tshirt-white'
 import { imageHero1Data } from './image-hero-1'
-import type { Address, Transaction, VariantOption } from '@/payload-types'
+import type { Address, Transaction, VariantOption } from '@/nextbase-types'
 
 const collections: CollectionSlug[] = [
   'categories',
@@ -73,11 +73,11 @@ const baseAddressUKData: Transaction['billingAddress'] = {
 export class StoreAlreadyInitialized extends Error {}
 
 export const seed = async ({
-  payload,
+  nextbase,
   req,
 }: {
-  payload: Payload
-  req: PayloadRequest
+  nextbase: Nextbase
+  req: NextbaseRequest
 }): Promise<void> => {
   const user = req.user
   if (!user || user.collection !== 'users' || !user.roles?.includes('admin')) {
@@ -85,11 +85,11 @@ export const seed = async ({
   }
   const access = { overrideAccess: false, req, user } as const
   for (const collection of collections) {
-    const result = await payload.count({ collection, ...access })
+    const result = await nextbase.count({ collection, ...access })
     if (result.totalDocs) throw new StoreAlreadyInitialized(collection)
   }
   for (const slug of globals) {
-    const global = await payload.findGlobal({ slug, depth: 0, ...access })
+    const global = await nextbase.findGlobal({ slug, depth: 0, ...access })
     if (global.navItems?.length) throw new StoreAlreadyInitialized(slug)
   }
   const imagePath = (name: string) => resolve(process.cwd(), 'src/endpoints/seed', name)
@@ -103,7 +103,7 @@ export const seed = async ({
     tshirtsCategory,
     hatsCategory,
   ] = await Promise.all([
-    payload.create({
+    nextbase.create({
       collection: 'users',
       data: {
         name: 'Customer',
@@ -113,32 +113,32 @@ export const seed = async ({
       },
       ...access,
     }),
-    payload.create({
+    nextbase.create({
       collection: 'media',
       data: imageHatData,
       filePath: imagePath('hat-logo.png'),
       ...access,
     }),
-    payload.create({
+    nextbase.create({
       collection: 'media',
       data: imageTshirtBlackData,
       filePath: imagePath('tshirt-black.png'),
       ...access,
     }),
-    payload.create({
+    nextbase.create({
       collection: 'media',
       data: imageTshirtWhiteData,
       filePath: imagePath('tshirt-white.png'),
       ...access,
     }),
-    payload.create({
+    nextbase.create({
       collection: 'media',
       data: imageHero1Data,
       filePath: imagePath('image-hero1.webp'),
       ...access,
     }),
     ...categories.map((category) =>
-      payload.create({
+      nextbase.create({
         collection: 'categories',
         data: {
           title: category,
@@ -149,9 +149,9 @@ export const seed = async ({
     ),
   ])
 
-  payload.logger.info(`— Seeding variant types and options...`)
+  nextbase.logger.info(`— Seeding variant types and options...`)
 
-  const sizeVariantType = await payload.create({
+  const sizeVariantType = await nextbase.create({
     collection: 'variantTypes',
     data: {
       name: 'size',
@@ -163,7 +163,7 @@ export const seed = async ({
   const sizeVariantOptionsResults: VariantOption[] = []
 
   for (const option of sizeVariantOptions) {
-    const result = await payload.create({
+    const result = await nextbase.create({
       collection: 'variantOptions',
       data: {
         ...option,
@@ -176,7 +176,7 @@ export const seed = async ({
 
   const [small, medium, large, xlarge] = sizeVariantOptionsResults
 
-  const colorVariantType = await payload.create({
+  const colorVariantType = await nextbase.create({
     collection: 'variantTypes',
     data: {
       name: 'color',
@@ -187,7 +187,7 @@ export const seed = async ({
 
   const [black, white] = await Promise.all(
     colorVariantOptions.map((option) => {
-      return payload.create({
+      return nextbase.create({
         collection: 'variantOptions',
         data: {
           ...option,
@@ -198,9 +198,9 @@ export const seed = async ({
     }),
   )
 
-  payload.logger.info(`— Seeding products...`)
+  nextbase.logger.info(`— Seeding products...`)
 
-  const productHat = await payload.create({
+  const productHat = await nextbase.create({
     collection: 'products',
     depth: 0,
     data: productHatData({
@@ -213,7 +213,7 @@ export const seed = async ({
     ...access,
   })
 
-  const productTshirt = await payload.create({
+  const productTshirt = await nextbase.create({
     collection: 'products',
     depth: 0,
     data: productTshirtData({
@@ -232,7 +232,7 @@ export const seed = async ({
 
   let hoodieID: number | string = productTshirt.id
 
-  if (payload.db.defaultIDType === 'text') {
+  if (nextbase.db.defaultIDType === 'text') {
     hoodieID = `"${hoodieID}"`
   }
 
@@ -243,7 +243,7 @@ export const seed = async ({
     xlargeTshirtHoodieVariant,
   ] = await Promise.all(
     [small, medium, large, xlarge].map((variantOption) =>
-      payload.create({
+      nextbase.create({
         collection: 'variants',
         depth: 0,
         data: productTshirtVariant({
@@ -257,7 +257,7 @@ export const seed = async ({
 
   await Promise.all(
     [small, medium, large, xlarge].map((variantOption) =>
-      payload.create({
+      nextbase.create({
         collection: 'variants',
         depth: 0,
         data: productTshirtVariant({
@@ -270,19 +270,19 @@ export const seed = async ({
     ),
   )
 
-  payload.logger.info(`— Seeding contact form...`)
+  nextbase.logger.info(`— Seeding contact form...`)
 
-  const contactForm = await payload.create({
+  const contactForm = await nextbase.create({
     collection: 'forms',
     depth: 0,
     data: contactFormData(),
     ...access,
   })
 
-  payload.logger.info(`— Seeding pages...`)
+  nextbase.logger.info(`— Seeding pages...`)
 
   const [_, contactPage] = await Promise.all([
-    payload.create({
+    nextbase.create({
       collection: 'pages',
       depth: 0,
       data: homePageData({
@@ -291,7 +291,7 @@ export const seed = async ({
       }),
       ...access,
     }),
-    payload.create({
+    nextbase.create({
       collection: 'pages',
       depth: 0,
       data: contactPageData({
@@ -301,9 +301,9 @@ export const seed = async ({
     }),
   ])
 
-  payload.logger.info(`— Seeding addresses...`)
+  nextbase.logger.info(`— Seeding addresses...`)
 
-  const customerUSAddress = await payload.create({
+  const customerUSAddress = await nextbase.create({
     collection: 'addresses',
     depth: 0,
     data: {
@@ -313,7 +313,7 @@ export const seed = async ({
     ...access,
   })
 
-  const customerUKAddress = await payload.create({
+  const customerUKAddress = await nextbase.create({
     collection: 'addresses',
     depth: 0,
     data: {
@@ -323,9 +323,9 @@ export const seed = async ({
     ...access,
   })
 
-  payload.logger.info(`— Seeding transactions...`)
+  nextbase.logger.info(`— Seeding transactions...`)
 
-  const pendingTransaction = await payload.create({
+  const pendingTransaction = await nextbase.create({
     collection: 'transactions',
     data: {
       currency: 'USD',
@@ -341,7 +341,7 @@ export const seed = async ({
     ...access,
   })
 
-  const succeededTransaction = await payload.create({
+  const succeededTransaction = await nextbase.create({
     collection: 'transactions',
     data: {
       currency: 'USD',
@@ -359,14 +359,14 @@ export const seed = async ({
 
   let succeededTransactionID: number | string = succeededTransaction.id
 
-  if (payload.db.defaultIDType === 'text') {
+  if (nextbase.db.defaultIDType === 'text') {
     succeededTransactionID = `"${succeededTransactionID}"`
   }
 
-  payload.logger.info(`— Seeding carts...`)
+  nextbase.logger.info(`— Seeding carts...`)
 
   // This cart is open as it's created now
-  const openCart = await payload.create({
+  const openCart = await nextbase.create({
     collection: 'carts',
     data: {
       customer: customer.id,
@@ -385,7 +385,7 @@ export const seed = async ({
   const oldTimestamp = new Date('2023-01-01T00:00:00Z').toISOString()
 
   // Cart is abandoned because it was created long in the past
-  const abandonedCart = await payload.create({
+  const abandonedCart = await nextbase.create({
     collection: 'carts',
     data: {
       currency: 'USD',
@@ -401,7 +401,7 @@ export const seed = async ({
   })
 
   // Cart is purchased because it has a purchasedAt date
-  const completedCart = await payload.create({
+  const completedCart = await nextbase.create({
     collection: 'carts',
     data: {
       customer: customer.id,
@@ -426,13 +426,13 @@ export const seed = async ({
 
   let completedCartID: number | string = completedCart.id
 
-  if (payload.db.defaultIDType === 'text') {
+  if (nextbase.db.defaultIDType === 'text') {
     completedCartID = `"${completedCartID}"`
   }
 
-  payload.logger.info(`— Seeding orders...`)
+  nextbase.logger.info(`— Seeding orders...`)
 
-  const orderInCompleted = await payload.create({
+  const orderInCompleted = await nextbase.create({
     collection: 'orders',
     data: {
       amount: 7499,
@@ -457,7 +457,7 @@ export const seed = async ({
     ...access,
   })
 
-  const orderInProcessing = await payload.create({
+  const orderInProcessing = await nextbase.create({
     collection: 'orders',
     data: {
       amount: 7499,
@@ -482,10 +482,10 @@ export const seed = async ({
     ...access,
   })
 
-  payload.logger.info(`— Seeding globals...`)
+  nextbase.logger.info(`— Seeding globals...`)
 
   await Promise.all([
-    payload.updateGlobal({
+    nextbase.updateGlobal({
       slug: 'header',
       data: {
         navItems: [
@@ -514,7 +514,7 @@ export const seed = async ({
       },
       ...access,
     }),
-    payload.updateGlobal({
+    nextbase.updateGlobal({
       slug: 'footer',
       data: {
         navItems: [
@@ -552,5 +552,5 @@ export const seed = async ({
     }),
   ])
 
-  payload.logger.info('Seeded database successfully!')
+  nextbase.logger.info('Seeded database successfully!')
 }

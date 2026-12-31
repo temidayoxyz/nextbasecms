@@ -1,16 +1,16 @@
 import type { ActionFunctionArgs, MetaFunction } from '@remix-run/node'
 import { Form, useLoaderData } from '@remix-run/react'
-import { getPayload, PaginatedDocs } from 'payload'
-import { config, Post } from 'payload-app'
+import { getNextbase, PaginatedDocs } from 'nextbase'
+import { config, Post } from 'nextbase-app'
 
 export const meta: MetaFunction = () => {
   return [{ title: 'New Remix App' }, { name: 'description', content: 'Welcome to Remix!' }]
 }
 
 export const loader = async () => {
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
-  const posts = await payload.find({ collection: 'posts', sort: 'createdAt', overrideAccess: true })
+  const posts = await nextbase.find({ collection: 'posts', sort: 'createdAt', overrideAccess: true })
 
   return Response.json(posts)
 }
@@ -18,12 +18,12 @@ export const loader = async () => {
 export async function action({ request }: ActionFunctionArgs) {
   const body = await request.formData()
 
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
   const postId = body.get('postId') as string
 
   if (postId) {
-    await payload.delete({
+    await nextbase.delete({
       collection: 'posts',
       id: postId,
       overrideAccess: true,
@@ -31,7 +31,7 @@ export async function action({ request }: ActionFunctionArgs) {
     return Response.json({ message: 'Post deleted' })
   }
 
-  const post = await payload.create({
+  const post = await nextbase.create({
     collection: 'posts',
     data: {
       title: (body.get('title') as string) || 'Untitled',
@@ -58,7 +58,7 @@ export default function Index() {
           </div>
         </header>
         <div>
-          <h2>Posts Data from Payload Local API</h2>
+          <h2>Posts Data from Nextbase Local API</h2>
           <ul className="list-disc">
             {posts.docs.map((post) => (
               <li key={post.id} className="flex items-center justify-between">

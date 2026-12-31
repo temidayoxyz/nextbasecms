@@ -1,8 +1,8 @@
 'use client'
 import type { ChangeEvent } from 'react'
 
-import { getTranslation } from '@payloadcms/translations'
-import { isNumber } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { isNumber } from 'nextbase/shared'
 import React from 'react'
 
 import type { NumberInputProps } from './types.js'

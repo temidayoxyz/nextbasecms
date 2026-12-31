@@ -10,16 +10,16 @@ In Nextbase CMS the schema is controlled by your collections and globals. All yo
 
 ## Schema generation script
 
-Install `@payloadcms/graphql` as a dev dependency:
+Install `@nextbasecms/graphql` as a dev dependency:
 
 ```bash
-pnpm add @payloadcms/graphql -D
+pnpm add @nextbasecms/graphql -D
 ```
 
 Run the following command to generate the schema:
 
 ```bash
-pnpm payload-graphql generate:schema
+pnpm nextbase-graphql generate:schema
 ```
 
 ## Custom Field Schemas
@@ -80,7 +80,7 @@ If this applies to you, create an npm script to make generating types easier:
 
 {
   "scripts": {
-    "generate:graphQLSchema": "cross-env PAYLOAD_CONFIG_PATH=src/payload.config.ts payload-graphql generate:schema"
+    "generate:graphQLSchema": "cross-env NEXTBASE_CONFIG_PATH=src/nextbase.config.ts nextbase-graphql generate:schema"
   }
 }
 ```

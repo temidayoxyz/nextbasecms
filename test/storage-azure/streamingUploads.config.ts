@@ -1,4 +1,4 @@
-import { azureStorage } from '@payloadcms/storage-azure'
+import { azureStorage } from '@nextbasecms/storage-azure'
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
@@ -43,14 +43,14 @@ export default buildConfigWithDefaults({
       }),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
     upload: {
       useTempFiles: true,
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,

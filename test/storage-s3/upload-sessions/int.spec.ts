@@ -1,5 +1,5 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.options", "test.for", "test.each"] }] -- Tests use the shared fixture wrapper. */
-import type { ClientUploadSession, Payload, UploadInstructions } from 'payload'
+import type { ClientUploadSession, Nextbase, UploadInstructions } from 'nextbase'
 
 import {
   AbortMultipartUploadCommand,
@@ -9,18 +9,18 @@ import {
   ListPartsCommand,
 } from '@aws-sdk/client-s3'
 import { randomBytes } from 'node:crypto'
-import { uploadSessionsCollectionSlug } from 'payload/internal'
+import { uploadSessionsCollectionSlug } from 'nextbase/internal'
 import sharp from 'sharp'
 import { expect, vi } from 'vitest'
 
 import type { RESTClient } from '../../__helpers/shared/RESTClient.js'
 
-/* eslint-disable payload/no-relative-monorepo-imports -- Exercise the real browser uploader, which is not exported. */
+/* eslint-disable nextbase/no-relative-monorepo-imports -- Exercise the real browser uploader, which is not exported. */
 import {
   resumeUploadSession,
   uploadWithSession,
 } from '../../../packages/ui/src/utilities/uploadWithSession.js'
-/* eslint-enable payload/no-relative-monorepo-imports */
+/* eslint-enable nextbase/no-relative-monorepo-imports */
 import {
   createUploadSessionHelpers,
   getStagingCleanupDueAt,
@@ -63,7 +63,7 @@ const {
   uploadAllSegments,
 } = createUploadSessionHelpers({ collectionSlug: videosSlug, fileBytes })
 
-test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, () => {
+test.suite('@nextbasecms/storage-s3 upload sessions', { config: './config.ts' }, () => {
   test.beforeEach(async () => {
     await createTestBucket()
     await clearTestBucket()
@@ -128,7 +128,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should return the same document when completion is retried', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
@@ -139,7 +139,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     const second = await complete({ data: { title: 'Twice' }, restClient, session })
 
     expect(second.doc.id).toBe(first.doc.id)
-    expect((await payload.count({ collection: videosSlug })).totalDocs).toBe(1)
+    expect((await nextbase.count({ collection: videosSlug })).totalDocs).toBe(1)
   })
 
   test('should finish a completion retried after S3 completed the multipart upload', async ({
@@ -156,11 +156,11 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should clean up staging instead of completing again once the object is stored', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { cleanupStaging, restore } = addCleanupStaging({ payload })
-    const segmented = payload.collections[videosSlug]!.config.upload.uploadInstructions!.segmented!
+    const { cleanupStaging, restore } = addCleanupStaging({ nextbase })
+    const segmented = nextbase.collections[videosSlug]!.config.upload.uploadInstructions!.segmented!
     const { complete: adapterComplete } = segmented
     const completeSpy = vi.fn(adapterComplete)
 
@@ -198,7 +198,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should let only one of two concurrent completions finalize', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
@@ -214,7 +214,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     )
 
     expect(responses.map(({ status }) => status).sort()).toEqual([200, 409])
-    expect((await payload.count({ collection: videosSlug })).totalDocs).toBe(1)
+    expect((await nextbase.count({ collection: videosSlug })).totalDocs).toBe(1)
   })
 
   test('should keep the stored object when document validation fails', async ({ restClient }) => {
@@ -291,9 +291,9 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     expect(cancelled.hasIntent).toBe(false)
   })
 
-  test('should not let another user store an intent', async ({ payload, restClient }) => {
+  test('should not let another user store an intent', async ({ nextbase, restClient }) => {
     const session = await createSession({ restClient })
-    const otherUser = new RESTClientClass(payload.config)
+    const otherUser = new RESTClientClass(nextbase.config)
 
     await otherUser.login({ slug: 'users', credentials: regularUser })
 
@@ -322,7 +322,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should not create a duplicate when a form submit is retried', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
@@ -335,7 +335,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     const retry = await createWithFileReference({ file, restClient, title: 'Retry' })
 
     expect(retry.status).toBe(400)
-    expect((await payload.count({ collection: videosSlug })).totalDocs).toBe(1)
+    expect((await nextbase.count({ collection: videosSlug })).totalDocs).toBe(1)
   })
 
   test('should replace the file of an existing document', async ({ restClient }) => {
@@ -433,7 +433,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should resume the same session when a failed save is retried', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const file = new File([fileBytes], 'retry.mp4', { type: 'video/mp4' })
@@ -462,7 +462,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
 
     expect(sessionIDs[1]).toBe(sessionIDs[0])
     expect(retryPuts).toHaveLength(0)
-    expect((await payload.db.count({ collection: uploadSessionsCollectionSlug })).totalDocs).toBe(1)
+    expect((await nextbase.db.count({ collection: uploadSessionsCollectionSlug })).totalDocs).toBe(1)
 
     const response = await createWithFileReference({
       file: uploadedFile,
@@ -503,7 +503,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     expect(sessionID).not.toBe(cancelled.id)
   })
 
-  test('should reserve the filename for the whole session', async ({ payload, restClient }) => {
+  test('should reserve the filename for the whole session', async ({ nextbase, restClient }) => {
     const first = await createSession({ restClient })
     const second = await createSession({ restClient })
 
@@ -511,7 +511,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     expect(second.file.filename).toBe('video-1.mp4')
 
     // A server-side upload during the session also avoids the reserved name.
-    const serverUpload = await payload.create({
+    const serverUpload = await nextbase.create({
       collection: videosSlug,
       data: { title: 'Server upload' },
       file: { name: 'video.mp4', data: Buffer.from('small'), mimetype: 'video/mp4', size: 5 },
@@ -541,14 +541,14 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should start one provider upload when instructions are requested concurrently', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
 
     // Return the session to its state after a temporary initiation failure.
     await abortMultipartUploads()
-    await payload.db.updateOne({
+    await nextbase.db.updateOne({
       id: session.id,
       collection: uploadSessionsCollectionSlug,
       data: { reservedFilename: null, storage: { object: null, providerState: null } },
@@ -594,7 +594,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     const { file } = await completeStorage({ restClient, session: replacement })
     const formData = new FormData()
 
-    formData.append('_payload', JSON.stringify({ _status: 'draft' }))
+    formData.append('_nextbase', JSON.stringify({ _status: 'draft' }))
     formData.append('file', JSON.stringify(file))
 
     const draftSave = await restClient.PATCH(
@@ -645,7 +645,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should complete a cancelled session whose file was saved before its file reference expired', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
@@ -660,12 +660,12 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
       await createWithFileReference({ file, restClient, title: 'Saved late' })
     ).json()
 
-    await expireFileReferences({ payload, session })
+    await expireFileReferences({ nextbase, session })
 
     // Listing runs the cleanup sweep.
     await restClient.GET(sessionsPath)
 
-    const swept = await payload.db.findOne<{ documentID?: string; status: string }>({
+    const swept = await nextbase.db.findOne<{ documentID?: string; status: string }>({
       collection: uploadSessionsCollectionSlug,
       where: { id: { equals: session.id } },
     })
@@ -675,7 +675,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should delete the stored file of a cancelled session once its file references expire', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
@@ -686,12 +686,12 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
 
     expect(await countStoredFiles()).toBe(1)
 
-    await expireFileReferences({ payload, session })
+    await expireFileReferences({ nextbase, session })
 
     // Listing runs the cleanup sweep.
     await restClient.GET(sessionsPath)
 
-    const swept = await payload.db.findOne<{ cleanupCompletedAt?: string; status: string }>({
+    const swept = await nextbase.db.findOne<{ cleanupCompletedAt?: string; status: string }>({
       collection: uploadSessionsCollectionSlug,
       where: { id: { equals: session.id } },
     })
@@ -702,7 +702,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should keep the stored file while a save that checked its file reference is running', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
@@ -714,7 +714,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     await restClient.DELETE(`${sessionsPath}/${session.id}`)
 
     // The references run out just as the save checks its receipt.
-    await expireFileReferences({ payload, session })
+    await expireFileReferences({ nextbase, session })
 
     const slowSave = holdSlowSave()
 
@@ -744,7 +744,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should refuse a save whose file reference was checked after cleanup removed the file', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
@@ -754,14 +754,14 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     const { file } = await completeStorage({ restClient, session })
 
     await restClient.DELETE(`${sessionsPath}/${session.id}`)
-    await expireFileReferences({ payload, session })
+    await expireFileReferences({ nextbase, session })
     await restClient.GET(sessionsPath)
 
     const response = await createWithFileReference({ file, restClient, title: 'Too late' })
 
     expect(response.status).toBe(400)
     expect((await response.json()).errors[0].message).toBe('Invalid upload reference.')
-    expect((await payload.count({ collection: videosSlug })).totalDocs).toBe(0)
+    expect((await nextbase.count({ collection: videosSlug })).totalDocs).toBe(0)
   })
 
   test('should release the filename when the session is cancelled', async ({ restClient }) => {
@@ -786,14 +786,14 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should expire overdue sessions and abort their multipart upload', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
     const { requests } = await getInstructions({ restClient, session })
 
     await putSegment({ request: requests[0]!, session })
-    await payload.db.updateOne({
+    await nextbase.db.updateOne({
       id: session.id,
       collection: uploadSessionsCollectionSlug,
       data: { expiresAt: new Date(Date.now() - 1000).toISOString() },
@@ -804,7 +804,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
 
     expect(docs).toHaveLength(0)
 
-    const expired = await payload.db.findOne<{
+    const expired = await nextbase.db.findOne<{
       cancelReason: string
       cleanupCompletedAt?: string
       status: string
@@ -824,12 +824,12 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should expire overdue sessions while other sessions keep failing cleanup', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
 
-    await payload.db.updateOne({
+    await nextbase.db.updateOne({
       id: session.id,
       collection: uploadSessionsCollectionSlug,
       data: { expiresAt: new Date(Date.now() - 1000).toISOString() },
@@ -839,7 +839,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
 
     // Cleanup of these always fails: their bucket does not exist. More than one sweep batch.
     for (let i = 0; i < 12; i++) {
-      await payload.db.create({
+      await nextbase.db.create({
         collection: uploadSessionsCollectionSlug,
         data: {
           cancelledAt: now,
@@ -873,14 +873,14 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     // Listing runs the cleanup sweep.
     await restClient.GET(sessionsPath)
 
-    const expired = await payload.db.findOne<{ status: string }>({
+    const expired = await nextbase.db.findOne<{ status: string }>({
       collection: uploadSessionsCollectionSlug,
       where: { id: { equals: session.id } },
     })
 
     expect(expired?.status).toBe('cancelled')
 
-    const { docs: stuckSessions } = await payload.db.find<{ error?: { attempts: number } }>({
+    const { docs: stuckSessions } = await nextbase.db.find<{ error?: { attempts: number } }>({
       collection: uploadSessionsCollectionSlug,
       limit: 0,
       where: { ownerID: { equals: 'someone-else' } },
@@ -891,7 +891,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should complete a session when a normal save transforms the main file', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     let sessionID: number | string | undefined
@@ -905,7 +905,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
 
     const formData = new FormData()
 
-    formData.append('_payload', JSON.stringify({ title: 'Transformed' }))
+    formData.append('_nextbase', JSON.stringify({ title: 'Transformed' }))
     formData.append('file', JSON.stringify(uploadedFile))
 
     const response = await restClient.POST(`/${imagesTransformedSlug}`, { body: formData })
@@ -913,7 +913,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     expect(response.status).toBe(201)
 
     const { doc } = await response.json()
-    const sessionDoc = await payload.db.findOne<{ storage: { object: { _objectKey: string } } }>({
+    const sessionDoc = await nextbase.db.findOne<{ storage: { object: { _objectKey: string } } }>({
       collection: uploadSessionsCollectionSlug,
       where: { id: { equals: sessionID } },
     })
@@ -1073,7 +1073,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should complete a session whose object was kept as the original of a transformed file', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
@@ -1081,7 +1081,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     await uploadAllSegments({ restClient, session })
     await completeStorage({ restClient, session })
 
-    const { _objectKey } = (await payload.db.findOne<{
+    const { _objectKey } = (await nextbase.db.findOne<{
       storage: { object: { _objectKey: string } }
     }>({
       collection: uploadSessionsCollectionSlug,
@@ -1089,7 +1089,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     }))!.storage.object
 
     // Transforming the main file gives it a new key and keeps the uploaded object as the original.
-    const doc = await payload.db.create({
+    const doc = await nextbase.db.create({
       collection: videosSlug,
       data: {
         _objectKey: 'transformed-main',
@@ -1127,10 +1127,10 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should keep storage pending while an adapter commits in steps', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { restore, seenProgress } = commitInSteps({ payload, steps: 2 })
+    const { restore, seenProgress } = commitInSteps({ nextbase, steps: 2 })
 
     try {
       const session = await createSession({ restClient })
@@ -1159,10 +1159,10 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should save the document once an adapter that commits in steps is done', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { restore } = commitInSteps({ payload, steps: 1 })
+    const { restore } = commitInSteps({ nextbase, steps: 1 })
 
     try {
       const session = await createSession({ restClient })
@@ -1184,10 +1184,10 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should finish a browser upload while an adapter commits in steps', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { restore } = commitInSteps({ payload, steps: 2 })
+    const { restore } = commitInSteps({ nextbase, steps: 2 })
 
     try {
       const file = new File([fileBytes], 'steps.mp4', {
@@ -1215,7 +1215,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should not schedule a late staging cleanup for an adapter without one', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
@@ -1223,14 +1223,14 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     await uploadAllSegments({ restClient, session })
     await complete({ data: { title: 'No staging cleanup' }, restClient, session })
 
-    expect(await getStagingCleanupDueAt({ id: session.id, payload })).toBeNull()
+    expect(await getStagingCleanupDueAt({ id: session.id, nextbase })).toBeNull()
   })
 
   test('should clean up staging once more after the segment URLs of a completed session expire', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { cleanupStaging, restore } = addCleanupStaging({ payload })
+    const { cleanupStaging, restore } = addCleanupStaging({ nextbase })
 
     try {
       const session = await createSession({ restClient })
@@ -1238,7 +1238,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
       await uploadAllSegments({ restClient, session })
       await complete({ data: { title: 'Late segments' }, restClient, session })
 
-      const dueAt = await getStagingCleanupDueAt({ id: session.id, payload })
+      const dueAt = await getStagingCleanupDueAt({ id: session.id, nextbase })
 
       // Not before the segment URLs it handed out, which last 15 minutes, have expired.
       expect(new Date(dueAt!).getTime()).toBeGreaterThan(Date.now() + 15 * 60 * 1000)
@@ -1247,12 +1247,12 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
 
       expect(cleanupStaging).not.toHaveBeenCalled()
 
-      await makeStagingCleanupDue({ id: session.id, payload })
+      await makeStagingCleanupDue({ id: session.id, nextbase })
       await restClient.GET(sessionsPath)
 
       expect(cleanupStaging).toHaveBeenCalledTimes(1)
       expect(cleanupStaging.mock.calls[0]![0].object.filename).toBe('video.mp4')
-      expect(await getStagingCleanupDueAt({ id: session.id, payload })).toBeNull()
+      expect(await getStagingCleanupDueAt({ id: session.id, nextbase })).toBeNull()
 
       await restClient.GET(sessionsPath)
 
@@ -1263,10 +1263,10 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should clean up staging once more after the segment URLs of a cancelled session expire', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { cleanupStaging, restore } = addCleanupStaging({ payload })
+    const { cleanupStaging, restore } = addCleanupStaging({ nextbase })
 
     try {
       const session = await createSession({ restClient })
@@ -1275,20 +1275,20 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
       await putSegment({ request: requests[0]!, session })
       await restClient.DELETE(`${sessionsPath}/${session.id}`)
 
-      expect(await getStagingCleanupDueAt({ id: session.id, payload })).not.toBeNull()
+      expect(await getStagingCleanupDueAt({ id: session.id, nextbase })).not.toBeNull()
 
-      await makeStagingCleanupDue({ id: session.id, payload })
+      await makeStagingCleanupDue({ id: session.id, nextbase })
       await restClient.GET(sessionsPath)
 
       expect(cleanupStaging).toHaveBeenCalledTimes(1)
-      expect(await getStagingCleanupDueAt({ id: session.id, payload })).toBeNull()
+      expect(await getStagingCleanupDueAt({ id: session.id, nextbase })).toBeNull()
     } finally {
       restore()
     }
   })
 
-  test('should retry a late staging cleanup that failed', async ({ payload, restClient }) => {
-    const { cleanupStaging, restore } = addCleanupStaging({ payload })
+  test('should retry a late staging cleanup that failed', async ({ nextbase, restClient }) => {
+    const { cleanupStaging, restore } = addCleanupStaging({ nextbase })
 
     try {
       const session = await createSession({ restClient })
@@ -1297,29 +1297,29 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
       await complete({ data: { title: 'Retried cleanup' }, restClient, session })
 
       cleanupStaging.mockRejectedValueOnce(new Error('Storage is unavailable'))
-      await makeStagingCleanupDue({ id: session.id, payload })
+      await makeStagingCleanupDue({ id: session.id, nextbase })
       await restClient.GET(sessionsPath)
 
       // Moved forward by a lease, so the next sweeps leave it until then.
-      const retryAt = await getStagingCleanupDueAt({ id: session.id, payload })
+      const retryAt = await getStagingCleanupDueAt({ id: session.id, nextbase })
 
       expect(new Date(retryAt!).getTime()).toBeGreaterThan(Date.now())
 
-      await makeStagingCleanupDue({ id: session.id, payload })
+      await makeStagingCleanupDue({ id: session.id, nextbase })
       await restClient.GET(sessionsPath)
 
       expect(cleanupStaging).toHaveBeenCalledTimes(2)
-      expect(await getStagingCleanupDueAt({ id: session.id, payload })).toBeNull()
+      expect(await getStagingCleanupDueAt({ id: session.id, nextbase })).toBeNull()
     } finally {
       restore()
     }
   })
 
   test('should stop retrying a late staging cleanup after five failed attempts', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { cleanupStaging, restore } = addCleanupStaging({ payload })
+    const { cleanupStaging, restore } = addCleanupStaging({ nextbase })
 
     try {
       const session = await createSession({ restClient })
@@ -1330,27 +1330,27 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
       cleanupStaging.mockRejectedValue(new Error('Storage is unavailable'))
 
       for (let attempt = 1; attempt <= 4; attempt++) {
-        await makeStagingCleanupDue({ id: session.id, payload })
+        await makeStagingCleanupDue({ id: session.id, nextbase })
         await restClient.GET(sessionsPath)
       }
 
-      expect(await getStagingCleanupDueAt({ id: session.id, payload })).not.toBeNull()
+      expect(await getStagingCleanupDueAt({ id: session.id, nextbase })).not.toBeNull()
 
-      await makeStagingCleanupDue({ id: session.id, payload })
+      await makeStagingCleanupDue({ id: session.id, nextbase })
       await restClient.GET(sessionsPath)
 
       expect(cleanupStaging).toHaveBeenCalledTimes(5)
-      expect(await getStagingCleanupDueAt({ id: session.id, payload })).toBeNull()
+      expect(await getStagingCleanupDueAt({ id: session.id, nextbase })).toBeNull()
     } finally {
       restore()
     }
   })
 
   test('should not run a late staging cleanup that another sweep attempted since it was read', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { cleanupStaging, restore } = addCleanupStaging({ payload })
+    const { cleanupStaging, restore } = addCleanupStaging({ nextbase })
 
     try {
       const sessions: ClientUploadSession[] = []
@@ -1373,7 +1373,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
         dueAgoMs: number
         id: number | string
       }) =>
-        payload.db.updateOne({
+        nextbase.db.updateOne({
           id,
           collection: uploadSessionsCollectionSlug,
           data: {
@@ -1394,7 +1394,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
 
       expect(cleanupStaging).toHaveBeenCalledTimes(1)
 
-      const secondDoc = await payload.db.findOne<{ stagingCleanupAttempts?: null | number }>({
+      const secondDoc = await nextbase.db.findOne<{ stagingCleanupAttempts?: null | number }>({
         collection: uploadSessionsCollectionSlug,
         where: { id: { equals: second.id } },
       })
@@ -1405,11 +1405,11 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     }
   })
 
-  test('should not cancel while a completion holds the lease', async ({ payload, restClient }) => {
+  test('should not cancel while a completion holds the lease', async ({ nextbase, restClient }) => {
     const session = await createSession({ restClient })
 
     await getInstructions({ restClient, session })
-    await holdLease({ payload, session })
+    await holdLease({ nextbase, session })
 
     const cancel = await restClient.DELETE(`${sessionsPath}/${session.id}`)
 
@@ -1424,14 +1424,14 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should not expire a session while a completion holds the lease', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
 
     await getInstructions({ restClient, session })
-    await holdLease({ payload, session })
-    await payload.db.updateOne({
+    await holdLease({ nextbase, session })
+    await nextbase.db.updateOne({
       id: session.id,
       collection: uploadSessionsCollectionSlug,
       data: { expiresAt: new Date(Date.now() - 1000).toISOString() },
@@ -1440,7 +1440,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     // Listing runs the cleanup sweep.
     await restClient.GET(sessionsPath)
 
-    const swept = await payload.db.findOne<{ status: string }>({
+    const swept = await nextbase.db.findOne<{ status: string }>({
       collection: uploadSessionsCollectionSlug,
       where: { id: { equals: session.id } },
     })
@@ -1449,21 +1449,21 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should not reactivate a session cancelled during an instructions request', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const session = await createSession({ restClient })
 
     await getInstructions({ restClient, session })
 
-    const segmented = payload.collections[videosSlug]!.config.upload.uploadInstructions!.segmented!
+    const segmented = nextbase.collections[videosSlug]!.config.upload.uploadInstructions!.segmented!
     const reconcile = segmented.reconcile
 
     // A cancel lands after the request has read the session but before it writes it back.
     segmented.reconcile = async (args) => {
       const reconciled = await reconcile(args)
 
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         id: session.id,
         collection: uploadSessionsCollectionSlug,
         data: { status: 'cancelled' },
@@ -1483,9 +1483,9 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     expect((await getSession({ restClient, session })).status).toBe('cancelled')
   })
 
-  test('should hide sessions from other users', async ({ payload, restClient }) => {
+  test('should hide sessions from other users', async ({ nextbase, restClient }) => {
     const session = await createSession({ restClient })
-    const otherUser = new RESTClientClass(payload.config)
+    const otherUser = new RESTClientClass(nextbase.config)
 
     await otherUser.login({ slug: 'users', credentials: regularUser })
 
@@ -1540,7 +1540,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should refuse a session denied by the adapter clientUploads access rule', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const response = await restClient.POST(sessionsPath, {
@@ -1550,7 +1550,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
 
     expect(response.status).toBe(403)
     // The Local API would apply the collection's deny-all access, so read through the adapter.
-    expect((await payload.db.count({ collection: uploadSessionsCollectionSlug })).totalDocs).toBe(0)
+    expect((await nextbase.db.count({ collection: uploadSessionsCollectionSlug })).totalDocs).toBe(0)
   })
 
   test('should re-check the adapter access rule on later session actions', async ({
@@ -1566,7 +1566,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
   })
 
   test('should free the quota slot when initiation fails permanently', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     for (let i = 0; i < maxActiveSessions; i++) {
@@ -1578,7 +1578,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
       expect(response.status).toBe(400)
     }
 
-    const { docs } = await payload.db.find<ClientUploadSession>({
+    const { docs } = await nextbase.db.find<ClientUploadSession>({
       collection: uploadSessionsCollectionSlug,
     })
 
@@ -1587,7 +1587,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     // Creating a session runs the cleanup sweep, which also finishes failed sessions.
     await createSession({ restClient })
 
-    const { docs: failedSessions } = await payload.db.find<{ cleanupCompletedAt?: string }>({
+    const { docs: failedSessions } = await nextbase.db.find<{ cleanupCompletedAt?: string }>({
       collection: uploadSessionsCollectionSlug,
       where: { status: { equals: 'failed' } },
     })
@@ -1595,14 +1595,14 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
     expect(failedSessions.every(({ cleanupCompletedAt }) => Boolean(cleanupCompletedAt))).toBe(true)
   })
 
-  test('should fail permanently when S3 rejects the upload', async ({ payload, restClient }) => {
+  test('should fail permanently when S3 rejects the upload', async ({ nextbase, restClient }) => {
     const response = await restClient.POST(sessionsPath, {
       body: JSON.stringify({ ...createBody({}), collectionSlug: videosMissingBucketSlug }),
     })
 
     expect(response.status).toBe(404)
 
-    const { docs } = await payload.db.find<ClientUploadSession>({
+    const { docs } = await nextbase.db.find<ClientUploadSession>({
       collection: uploadSessionsCollectionSlug,
     })
 
@@ -1612,7 +1612,7 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
 
   test('should not expose sessions through GraphQL', async ({ restClient }) => {
     const response = await restClient.GRAPHQL_POST({
-      body: JSON.stringify({ query: '{ PayloadUploadSessions { docs { id } } }' }),
+      body: JSON.stringify({ query: '{ NextbaseUploadSessions { docs { id } } }' }),
     })
     const { errors } = await response.json()
 
@@ -1658,8 +1658,8 @@ test.suite('@payloadcms/storage-s3 upload sessions', { config: './config.ts' }, 
 })
 
 /** Simulates a completion in progress on another request. */
-const holdLease = ({ payload, session }: { payload: Payload; session: ClientUploadSession }) =>
-  payload.db.updateOne({
+const holdLease = ({ nextbase, session }: { nextbase: Nextbase; session: ClientUploadSession }) =>
+  nextbase.db.updateOne({
     id: session.id,
     collection: uploadSessionsCollectionSlug,
     data: { finalizingUntil: new Date(Date.now() + 60_000).toISOString(), status: 'active' },
@@ -1720,13 +1720,13 @@ const countStoredFiles = async (): Promise<number> => {
 
 /** Moves the expiry of every file reference the session handed out into the past. */
 const expireFileReferences = ({
-  payload,
+  nextbase,
   session,
 }: {
-  payload: Payload
+  nextbase: Nextbase
   session: ClientUploadSession
 }) =>
-  payload.db.updateOne({
+  nextbase.db.updateOne({
     id: session.id,
     collection: uploadSessionsCollectionSlug,
     data: { fileReferencesValidUntil: new Date(Date.now() - 1000).toISOString() },
@@ -1792,8 +1792,8 @@ const uploadImageSession = async ({
  * Gives the S3 collection a `cleanupStaging` spy, as an adapter whose segment URLs can still write
  * after cleanup would have. S3 itself needs none.
  */
-const addCleanupStaging = ({ payload }: { payload: Payload }) => {
-  const segmented = payload.collections[videosSlug]?.config.upload?.uploadInstructions?.segmented
+const addCleanupStaging = ({ nextbase }: { nextbase: Nextbase }) => {
+  const segmented = nextbase.collections[videosSlug]?.config.upload?.uploadInstructions?.segmented
 
   if (!segmented) {
     throw new Error(`${videosSlug} has no upload sessions.`)
@@ -1816,8 +1816,8 @@ const addCleanupStaging = ({ payload }: { payload: Payload }) => {
  * adapter that copies parts within a time limit would. `seenProgress` records the step each call
  * received from core.
  */
-const commitInSteps = ({ payload, steps }: { payload: Payload; steps: number }) => {
-  const segmented = payload.collections[videosSlug]?.config.upload?.uploadInstructions?.segmented
+const commitInSteps = ({ nextbase, steps }: { nextbase: Nextbase; steps: number }) => {
+  const segmented = nextbase.collections[videosSlug]?.config.upload?.uploadInstructions?.segmented
 
   if (!segmented) {
     throw new Error(`${videosSlug} has no upload sessions.`)

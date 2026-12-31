@@ -1,6 +1,6 @@
-import type { ClientField, Field } from 'payload'
+import type { ClientField, Field } from 'nextbase'
 
-import { fieldIsHiddenOrDisabled, fieldIsID, isFieldDisabled } from 'payload/shared'
+import { fieldIsHiddenOrDisabled, fieldIsID, isFieldDisabled } from 'nextbase/shared'
 
 /**
  * Filters fields that are hidden, disabled, or have `disabled.column` set to `true`.

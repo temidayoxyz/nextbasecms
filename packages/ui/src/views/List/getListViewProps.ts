@@ -1,6 +1,6 @@
-import type { CollectionPreferences, ListViewServerPropsOnly, PaginatedDocs } from 'payload'
+import type { CollectionPreferences, ListViewServerPropsOnly, PaginatedDocs } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
 import type { RenderListViewArgs } from './index.js'
 
@@ -32,9 +32,9 @@ export async function getListViewProps({
     viewType,
   } = args
   const { collectionConfig, locale: fullLocale, permissions, req } = initPageResult
-  const { i18n, payload } = req
+  const { i18n, nextbase } = req
   const collectionSlug = collectionConfig.slug
-  const adminRoute = payload.config.routes.admin
+  const adminRoute = nextbase.config.routes.admin
 
   const staticDescription =
     typeof collectionConfig.admin.description === 'function'
@@ -67,7 +67,7 @@ export async function getListViewProps({
     listSearchableFields: collectionConfig.admin.listSearchableFields,
     locale: fullLocale,
     params,
-    payload,
+    nextbase,
     permissions,
     searchParams,
     server: req.server,
@@ -87,7 +87,7 @@ export async function getListViewProps({
     collectionConfig,
     description: staticDescription,
     notFoundDocId,
-    payload,
+    nextbase,
     req,
     serverProps,
   })

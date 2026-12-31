@@ -1,10 +1,10 @@
 import type { ContainerClient, StorageSharedKeyCredential } from '@azure/storage-blob'
-import type { GenerateUploadInstructions, UploadInstructionsAccess } from 'payload'
+import type { GenerateUploadInstructions, UploadInstructionsAccess } from 'nextbase'
 
 import { BlobSASPermissions, generateBlobSASQueryParameters } from '@azure/storage-blob'
-import { resolveSignedURLKey } from '@payloadcms/plugin-cloud-storage/utilities'
-import { APIError } from 'payload'
-import { assertClientUploadAllowed, assertUploadInstructionsAccess } from 'payload/internal'
+import { resolveSignedURLKey } from '@nextbasecms/plugin-cloud-storage/utilities'
+import { APIError } from 'nextbase'
+import { assertClientUploadAllowed, assertUploadInstructionsAccess } from 'nextbase/internal'
 
 import { isClientUploadAllowed } from './isClientUploadAllowed.js'
 
@@ -36,7 +36,7 @@ export const generateUploadInstructions = ({
       await assertUploadInstructionsAccess({ access, collectionSlug, req })
     }
 
-    const collection = req.payload.collections[collectionSlug]?.config
+    const collection = req.nextbase.collections[collectionSlug]?.config
     if (!isClientUploadAllowed(collection)) {
       throw new APIError(
         'Azure client uploads require allowRestrictedFileTypes to be enabled.',

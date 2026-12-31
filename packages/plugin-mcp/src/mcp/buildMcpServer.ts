@@ -1,7 +1,7 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import { McpServer, type ServerContext } from '@modelcontextprotocol/server'
-import { APIError, strictObject, z } from 'payload'
+import { APIError, strictObject, z } from 'nextbase'
 
 import type {
   AuthorizedMCP,
@@ -24,8 +24,8 @@ import { toOutputSchema, toStandardSchema } from '../utils/toStandardSchema.js'
  * decision.
  *
  * `req` is the request context handlers see. For HTTP it's the live
- * `PayloadRequest` derived from the incoming HTTP request; for stdio it's a
- * synthesized one built via `createPayloadRequest`.
+ * `NextbaseRequest` derived from the incoming HTTP request; for stdio it's a
+ * synthesized one built via `createNextbaseRequest`.
  */
 export const buildMcpServer = ({
   authorizedMCP,
@@ -34,17 +34,17 @@ export const buildMcpServer = ({
 }: {
   authorizedMCP: AuthorizedMCP
   pluginConfig: SanitizedMCPPluginConfig
-  req: PayloadRequest
+  req: NextbaseRequest
 }): McpServer => {
   z.config(z.locales.en())
 
-  const logger = getLogger({ payload: req.payload })
+  const logger = getLogger({ nextbase: req.nextbase })
 
   const serverOptions = pluginConfig.mcp?.serverOptions || {}
   const server = new McpServer(
     { name: 'Nextbase CMS MCP Server', version: '1.0.0', ...serverOptions.serverInfo },
     {
-      // Send SDK diagnostics, such as tool name warnings, to Payload's logger. The SDK default is
+      // Send SDK diagnostics, such as tool name warnings, to Nextbase's logger. The SDK default is
       // `console`, whose `debug` writes to stdout and would corrupt the stdio transport.
       logger: {
         debug: (...args) => logger.debug(args.join(' ')),

@@ -1,4 +1,4 @@
-import type { I18n, I18nClient } from '@payloadcms/translations'
+import type { I18n, I18nClient } from '@nextbasecms/translations'
 
 import { TZDateMini as TZDate } from '@date-fns/tz/date/mini'
 import { format, formatDistanceToNow, isValid, transpose } from 'date-fns'

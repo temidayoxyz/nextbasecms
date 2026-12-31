@@ -3,8 +3,8 @@ import { Node } from 'ts-morph'
 import type { Transform } from '../../types.js'
 
 /**
- * Removes `publishSpecificLocale` from `payload.update()` and
- * `payload.updateGlobal()` call-site options objects.
+ * Removes `publishSpecificLocale` from `nextbase.update()` and
+ * `nextbase.updateGlobal()` call-site options objects.
  *
  * If the object already has a `locale` property, `publishSpecificLocale` is
  * simply removed.  If it does not, the property is renamed to `locale` so the
@@ -86,5 +86,5 @@ export const removePublishSpecificLocale: Transform = {
     return { filesChanged: [...filesChanged] }
   },
   description:
-    'Remove `publishSpecificLocale` from payload.update() and payload.updateGlobal() call sites. When `locale` is already present the property is simply removed; otherwise it is renamed to `locale` to preserve the value.',
+    'Remove `publishSpecificLocale` from nextbase.update() and nextbase.updateGlobal() call sites. When `locale` is already present the property is simply removed; otherwise it is renamed to `locale` to preserve the value.',
 }

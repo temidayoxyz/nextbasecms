@@ -1,5 +1,5 @@
 import type { Column } from 'drizzle-orm'
-import type { FlattenedField } from 'payload'
+import type { FlattenedField } from 'nextbase'
 
 import { sql } from 'drizzle-orm'
 import { describe, expect, it, vi } from 'vitest'

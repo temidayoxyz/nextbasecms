@@ -17,8 +17,8 @@ Flag missing or conflicting guidance before making a dependent decision. Documen
 
 ## Commands
 
-- `pnpm run dev <dir>` runs the dev server with `test/<dir>/config.ts` (default `_community`, MongoDB from `pnpm docker:start`, `PAYLOAD_DATABASE=postgres` or `sqlite` to switch). It auto-logs in as `dev@nextbase.test` / `test`.
-- `pnpm payload <dir> <command>` runs the Payload CLI against `test/<dir>/config.ts`.
+- `pnpm run dev <dir>` runs the dev server with `test/<dir>/config.ts` (default `_community`, MongoDB from `pnpm docker:start`, `NEXTBASE_DATABASE=postgres` or `sqlite` to switch). It auto-logs in as `dev@nextbase.test` / `test`.
+- `pnpm nextbase <dir> <command>` runs the Nextbase CLI against `test/<dir>/config.ts`.
 - `pnpm run test:e2e <dir>` runs one suite. `pnpm run test:int <dir>` filters by path, so `fields` also runs `fields-relationship`.
 - After changing a test config, run `pnpm run dev:generate-types <dir>` and include the regenerated types in the same PR.
 
@@ -28,15 +28,15 @@ Flag missing or conflicting guidance before making a dependent decision. Documen
 - Avoid `as any` and `as unknown as X`, including in tests. Fix the types, or comment why the cast is needed.
 - Search for an existing utility or type before writing a new one.
 - Use separate `import type` statements for types, even from the same module.
-- Render config labels with `getTranslation` from `@payloadcms/translations`. Don't branch on label types yourself.
+- Render config labels with `getTranslation` from `@nextbasecms/translations`. Don't branch on label types yourself.
 - Memoize arrays and objects passed to custom hooks instead of passing inline literals, where reference identity affects behavior.
-- Keep Input components usable without a Payload Form. The Field component reads form state, form UUID, and edit depth and passes values, callbacks, and IDs to the Input as props, like `CheckboxField` and `CheckboxInput`.
+- Keep Input components usable without a Nextbase Form. The Field component reads form state, form UUID, and edit depth and passes values, callbacks, and IDs to the Input as props, like `CheckboxField` and `CheckboxInput`.
 - Never hardcode user-facing strings. Add keys in English first: `packages/translations/src/languages/` for core, the plugin's `src/translations/`, or the feature's `i18n.ts` in `richtext-lexical`. Use the `generate-translations` skill to translate core and plugin keys.
-- Build admin and API URLs with `formatAdminURL` from `payload/shared`, and query strings with `qs-esm`. Never concatenate them by hand.
+- Build admin and API URLs with `formatAdminURL` from `nextbase/shared`, and query strings with `qs-esm`. Never concatenate them by hand.
 - In server functions, views, and endpoints, keep `overrideAccess: false` (the default) and pass `user`. `overrideAccess: true` on behalf of a user bypasses access control.
 - Use explicit named re-exports, never `export *`, which breaks client/server boundaries in production.
-- Server components import client components from `exports/client/index.js` (disabling `payload/no-imports-from-exports-dir` inline), never by relative path, which ignores `'use client'` in production. `pnpm dev` doesn't catch this, so verify with `pnpm prepare-run-test-against-prod` and then `pnpm dev:prod <dir>`.
-- For UI changes (rendering, interaction, focus, keyboard, content, semantics), use the `payload-accessibility` skill.
+- Server components import client components from `exports/client/index.js` (disabling `nextbase/no-imports-from-exports-dir` inline), never by relative path, which ignores `'use client'` in production. `pnpm dev` doesn't catch this, so verify with `pnpm prepare-run-test-against-prod` and then `pnpm dev:prod <dir>`.
+- For UI changes (rendering, interaction, focus, keyboard, content, semantics), use the `nextbase-accessibility` skill.
 - When behavior changes, update affected examples in `docs/`.
 
 ## CSS
@@ -53,11 +53,11 @@ Flag missing or conflicting guidance before making a dependent decision. Documen
 - Prefer integration or e2e tests. Ask before adding unit tests for internal functions or small utilities.
 - A regression test must fail when the fix is reverted. Revert the fix, run the test, and confirm it fails, then restore the fix and confirm it passes.
 - Add tests to an existing suite and config when one fits, instead of creating a new one.
-- Integration tests import `test` from `test/__helpers/int/vitest.ts` inside one root `test.suite(name, { config: './config.ts' }, ...)`. The fixture initializes, resets, and seeds Payload, so don't do it yourself. Use `test.options(name, { db: 'drizzle' }, fn)` for database-specific tests.
+- Integration tests import `test` from `test/__helpers/int/vitest.ts` inside one root `test.suite(name, { config: './config.ts' }, ...)`. The fixture initializes, resets, and seeds Nextbase, so don't do it yourself. Use `test.options(name, { db: 'drizzle' }, fn)` for database-specific tests.
 - Existing suites with `resetBetweenTests: false` seed once and manage their own cleanup between tests. New suites use the default per-test reset.
 - Clean up side effects the fixture doesn't handle, such as files, external resources, and environment changes.
 - Only generate visual regression baselines with `pnpm test:visual:update`, which uses the pinned Docker image. Host-generated baselines fail on CI.
-- Dev and e2e run with Next.js `cacheComponents` (disable with `PAYLOAD_DISABLE_CACHE_COMPONENTS=true`). Tag tests whose behavior differs between modes with `@also-without-cache-components`.
+- Dev and e2e run with Next.js `cacheComponents` (disable with `NEXTBASE_DISABLE_CACHE_COMPONENTS=true`). Tag tests whose behavior differs between modes with `@also-without-cache-components`.
 
 ## Commits and PRs
 

@@ -8,17 +8,17 @@ To spin up this example locally, follow these steps:
 
 1. Run the following command to create a project from the example:
 
-- `npx create-payload-app --example whitelabel`
+- `npx create-nextbase-app --example whitelabel`
 
 2. `cp .env.example .env` to copy the example environment variables
-3. Ensure MongoDB is running and `DATABASE_URL` points to it (for example `mongodb://127.0.0.1/payload-example-whitelabel`)
+3. Ensure MongoDB is running and `DATABASE_URL` points to it (for example `mongodb://127.0.0.1/nextbase-example-whitelabel`)
 4. `pnpm install && pnpm dev` to install dependencies and start the dev server
 5. `open http://localhost:3000/admin` to access the admin panel
 6. Login with email `dev@nextbase.test` and password `test`
 
 ## Re-branding walkthrough
 
-Start by navigating to the `payload.config.ts` file and then take a look at the admin property.
+Start by navigating to the `nextbase.config.ts` file and then take a look at the admin property.
 
 The following sub-properties have already been configured:
 
@@ -32,7 +32,7 @@ The following sub-properties have already been configured:
 
 `graphics.Icon`: Image component displayed above the Nav in the admin panel, often a condensed version of a full logo.
 
-👉 Check out this blog post for a more in-depth walkthrough: [White-label the Admin UI](https://payloadcms.com/blog/white-label-admin-ui)
+👉 Check out this blog post for a more in-depth walkthrough: [White-label the Admin UI](https://cms.example.invalid/blog/white-label-admin-ui)
 
 ## Development
 
@@ -51,8 +51,8 @@ To run Nextbase CMS in production, you need to build and start the Admin panel. 
 
 ### Deployment
 
-The easiest way to deploy your project is to use [Payload Cloud](https://payloadcms.com/new/import), a one-click hosting solution to deploy production-ready instances of your Nextbase CMS apps directly from your GitHub repo. You can also deploy your app manually, check out the [deployment documentation](https://payloadcms.com/docs/production/deployment) for full details.
+The easiest way to deploy your project is to use [Nextbase Cloud](https://cms.example.invalid/new/import), a one-click hosting solution to deploy production-ready instances of your Nextbase CMS apps directly from your GitHub repo. You can also deploy your app manually, check out the [deployment documentation](/docs/production/deployment) for full details.
 
 ## Questions
 
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/nextbase) or start a [GitHub discussion](https://example.invalid/nextbase/discussions).

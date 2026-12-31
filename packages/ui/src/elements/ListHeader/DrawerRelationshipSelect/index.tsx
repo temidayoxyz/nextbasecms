@@ -1,6 +1,6 @@
 'use client'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import { useId } from 'react'
 
 import { FieldLabel } from '../../../fields/FieldLabel/index.js'

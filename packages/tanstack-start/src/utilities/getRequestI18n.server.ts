@@ -1,13 +1,13 @@
-import type { I18nClient } from '@payloadcms/translations'
-import type { SanitizedConfig } from 'payload'
+import type { I18nClient } from '@nextbasecms/translations'
+import type { SanitizedConfig } from 'nextbase'
 
-import { initI18n } from '@payloadcms/translations'
+import { initI18n } from '@nextbasecms/translations'
 import { getRequest } from '@tanstack/react-start/server'
-import { getRequestLanguage, parseCookies } from 'payload'
+import { getRequestLanguage, parseCookies } from 'nextbase'
 
 /**
  * Resolves the client `I18n` for the current TanStack Start request without a
- * full `initAdminContext` (no `getPayload`/auth/access). Mirrors the Next.js adapter's
+ * full `initAdminContext` (no `getNextbase`/auth/access). Mirrors the Next.js adapter's
  * `getNextRequestI18n` and feeds the shared `generatePageMetadata`, which only
  * needs `config` + `i18n` to translate admin-page titles.
  */

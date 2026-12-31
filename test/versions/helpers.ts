@@ -1,8 +1,8 @@
-import type { CollectionSlug, GlobalSlug, Payload } from 'payload'
+import type { CollectionSlug, GlobalSlug, Nextbase } from 'nextbase'
 
 import { toSnakeCase } from 'drizzle-orm/casing'
 
-import type { DraftPost } from './payload-types.js'
+import type { DraftPost } from './nextbase-types.js'
 
 import { isMongoose } from '../__helpers/shared/isMongoose.js'
 
@@ -11,7 +11,7 @@ import { isMongoose } from '../__helpers/shared/isMongoose.js'
  *
  * @example
  * const doc = await createVersions({
- *   payload,
+ *   nextbase,
  *   collection: 'draft-posts',
  *   data: { title: 'Test' },
  *   total: 10
@@ -23,7 +23,7 @@ import { isMongoose } from '../__helpers/shared/isMongoose.js'
  *
  * @example
  * const draft = await createDraftDocument({
- *   payload,
+ *   nextbase,
  *   collection: 'draft-posts',
  *   title: 'My Draft',
  *   description: 'Test description'
@@ -34,14 +34,14 @@ export async function createDraftDocument({
   blocksField,
   collection,
   description = 'Description',
-  payload,
+  nextbase,
   title,
 }: {
   additionalData?: Record<string, any>
   blocksField?: DraftPost['blocksField']
   collection: string
   description?: string
-  payload: Payload
+  nextbase: Nextbase
   title: string
 }) {
   const defaultBlocksField: DraftPost['blocksField'] = [
@@ -52,7 +52,7 @@ export async function createDraftDocument({
     },
   ]
 
-  return await payload.create({
+  return await nextbase.create({
     collection,
     data: {
       blocksField: blocksField || defaultBlocksField,
@@ -72,7 +72,7 @@ export async function createDraftDocument({
  *
  * @example
  * const { id, versions } = await createDocumentWithManyVersions({
- *   payload,
+ *   nextbase,
  *   collection: 'draft-posts',
  *   initialData: { title: 'Initial Title' },
  *   versionCount: 10,
@@ -84,7 +84,7 @@ export async function createDocumentWithManyVersions({
   collection,
   draft = false,
   initialData,
-  payload,
+  nextbase,
   updateField,
   updateValue,
   versionCount = 10,
@@ -92,12 +92,12 @@ export async function createDocumentWithManyVersions({
   collection: string
   draft?: boolean
   initialData: Record<string, any>
-  payload: Payload
+  nextbase: Nextbase
   updateField: string
   updateValue: (index: number) => any
   versionCount?: number
 }) {
-  const doc = await payload.create({
+  const doc = await nextbase.create({
     collection,
     data: initialData,
     depth: 0,
@@ -108,7 +108,7 @@ export async function createDocumentWithManyVersions({
   const versions = [doc]
 
   for (let i = 1; i < versionCount; i++) {
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: doc.id,
       collection,
       data: {
@@ -124,14 +124,14 @@ export async function createDocumentWithManyVersions({
 }
 
 export async function cleanupDocuments({
-  payload,
+  nextbase,
   collectionSlugs,
 }: {
   collectionSlugs: CollectionSlug[]
-  payload: Payload
+  nextbase: Nextbase
 }) {
   for (const collectionSlug of collectionSlugs) {
-    await payload.delete({
+    await nextbase.delete({
       collection: collectionSlug,
       where: {
         id: {
@@ -144,19 +144,19 @@ export async function cleanupDocuments({
 }
 
 export async function cleanupGlobal({
-  payload,
+  nextbase,
   globalSlug,
   deleteRecord = false,
 }: {
   deleteRecord?: boolean
   globalSlug: GlobalSlug
-  payload: Payload
+  nextbase: Nextbase
 }) {
-  if (isMongoose(payload)) {
+  if (isMongoose(nextbase)) {
     if (deleteRecord) {
-      await payload.db.globals.deleteOne({ globalType: globalSlug })
+      await nextbase.db.globals.deleteOne({ globalType: globalSlug })
     } else {
-      await payload.db.updateGlobal({
+      await nextbase.db.updateGlobal({
         slug: globalSlug,
         data: {
           title: {},
@@ -165,10 +165,10 @@ export async function cleanupGlobal({
       })
     }
   } else {
-    await payload.db.drizzle.delete(payload.db.tables[toSnakeCase(globalSlug)])
+    await nextbase.db.drizzle.delete(nextbase.db.tables[toSnakeCase(globalSlug)])
   }
 
-  await payload.db.deleteVersions({
+  await nextbase.db.deleteVersions({
     globalSlug,
     where: {},
   })

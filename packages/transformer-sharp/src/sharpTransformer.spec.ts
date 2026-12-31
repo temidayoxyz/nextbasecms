@@ -1,4 +1,4 @@
-import type { Config, UploadCollectionSlug } from 'payload'
+import type { Config, UploadCollectionSlug } from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 
@@ -23,7 +23,7 @@ describe('sharpTransformer', () => {
       doc: { _transforms: { crop: { height: 5, width: 5, x: 0, y: 0 } } },
       mimeType: 'image/png',
       operation: 'upload',
-      req: { payload: { collections: {}, config: {} } },
+      req: { nextbase: { collections: {}, config: {} } },
     } as const
 
     expect(await sharpTransformer().canTransform!(args as never)).toEqual({
@@ -92,7 +92,7 @@ describe('sharpTransformer', () => {
       doc: { _transforms: { crop: { height: 5, width: 5, x: 0, y: 0 } } },
       mimeType: 'image/png',
       operation: 'upload',
-      req: { payload: { collections: {}, config: {} } },
+      req: { nextbase: { collections: {}, config: {} } },
     } as const
 
     expect(await first.canTransform!(args as never)).toMatchObject({ canTransform: true })

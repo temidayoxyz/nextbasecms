@@ -1,7 +1,7 @@
 'use client'
-import type { CollapsibleFieldDiffClientProps } from 'payload'
+import type { CollapsibleFieldDiffClientProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React from 'react'
 
 import { useTranslation } from '../../../../../providers/Translation/index.js'

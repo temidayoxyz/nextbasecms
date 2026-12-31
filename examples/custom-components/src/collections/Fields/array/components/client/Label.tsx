@@ -1,7 +1,7 @@
 'use client'
-import type { ArrayFieldLabelClientProps } from 'payload'
+import type { ArrayFieldLabelClientProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomArrayFieldLabelClient: React.FC<ArrayFieldLabelClientProps> = ({

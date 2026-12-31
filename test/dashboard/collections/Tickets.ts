@@ -1,9 +1,9 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Tickets: CollectionConfig = {
   slug: 'tickets',
   access: {
-    read: ({ req: { user } }) => Boolean(user) && user.email !== 'pins-restricted@payloadcms.com',
+    read: ({ req: { user } }) => Boolean(user) && user.email !== 'pins-restricted@nextbasecms.com',
   },
   admin: {
     group: 'Dashboard Data',

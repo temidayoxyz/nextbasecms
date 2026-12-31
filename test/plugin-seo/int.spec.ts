@@ -1,7 +1,7 @@
-import { buildFormState } from '@payloadcms/ui/utilities/buildFormState'
+import { buildFormState } from '@nextbasecms/ui/utilities/buildFormState'
 import { randomBytes, randomUUID } from 'crypto'
 import path from 'path'
-import { createPayloadRequest, getFileByPath } from 'payload'
+import { createNextbaseRequest, getFileByPath } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -30,14 +30,14 @@ const generationEndpoints = [
   },
 ] as const
 
-test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
+test.suite('@nextbasecms/plugin-seo', { config: './config.ts' }, () => {
   let page = null
   let mediaDoc = null
   let mediaDoc2 = null
   let readablePage = null
   let trashedPage = null
 
-  test.beforeEach(async ({ payload }) => {
+  test.beforeEach(async ({ nextbase }) => {
     const uploadsDir = path.resolve(dirname, './media')
     removeFiles(path.normalize(uploadsDir))
 
@@ -45,14 +45,14 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
     const filePath = path.resolve(dirname, './image-1.jpg')
     const file = await getFileByPath(filePath)
 
-    mediaDoc = await payload.create({
+    mediaDoc = await nextbase.create({
       collection: mediaSlug,
       data: {},
       file,
       overrideAccess: true,
     })
 
-    page = await payload.create({
+    page = await nextbase.create({
       collection: 'pages',
       data: {
         slug: 'test-page',
@@ -66,7 +66,7 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    readablePage = await payload.create({
+    readablePage = await nextbase.create({
       collection: pagesSlug,
       data: {
         slug: 'readable-page',
@@ -79,7 +79,7 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    trashedPage = await payload.create({
+    trashedPage = await nextbase.create({
       collection: pagesSlug,
       data: {
         slug: 'trashed-page',
@@ -93,7 +93,7 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    mediaDoc2 = await payload.create({
+    mediaDoc2 = await nextbase.create({
       collection: mediaSlug,
       data: {},
       file,
@@ -468,12 +468,12 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
   })
 
   test('should return different previousValue and value in afterChange hooks when relationship changes', async ({
-    payload,
+    nextbase,
   }) => {
     // The existing page has mediaDoc as featuredMedia
     // Update it to mediaDoc2 and we expect to see different previousValue and value in the hook
     const context: { identicalCount?: number } = {}
-    await payload.update({
+    await nextbase.update({
       id: page.id,
       collection: 'pages',
       context,
@@ -491,8 +491,8 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
     expect(context.identicalCount).toBeUndefined()
   })
 
-  test('should add meta title', async ({ payload }) => {
-    const pageWithTitle = await payload.update({
+  test('should add meta title', async ({ nextbase }) => {
+    const pageWithTitle = await nextbase.update({
       id: page.id,
       collection: 'pages',
       data: {
@@ -509,8 +509,8 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
     expect(pageWithTitle.meta.title).toBe('Hello, world!')
   })
 
-  test('should add meta description', async ({ payload }) => {
-    const pageWithDescription = await payload.update({
+  test('should add meta description', async ({ nextbase }) => {
+    const pageWithDescription = await nextbase.update({
       id: page.id,
       collection: 'pages',
       data: {
@@ -527,8 +527,8 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
     expect(pageWithDescription.meta.description).toBe('This is a test page')
   })
 
-  test('should add meta image', async ({ payload }) => {
-    const pageWithImage = await payload.update({
+  test('should add meta image', async ({ nextbase }) => {
+    const pageWithImage = await nextbase.update({
       id: page.id,
       collection: 'pages',
       data: {
@@ -545,8 +545,8 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
     expect(pageWithImage.meta.image).toBe(mediaDoc.id)
   })
 
-  test('should add custom meta field', async ({ payload }) => {
-    const pageWithCustomField = await payload.update({
+  test('should add custom meta field', async ({ nextbase }) => {
+    const pageWithCustomField = await nextbase.update({
       id: page.id,
       collection: 'pages',
       data: {
@@ -563,8 +563,8 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
     expect(pageWithCustomField.meta.ogTitle).toBe('Hello, world!')
   })
 
-  test('should localize meta fields', async ({ payload }) => {
-    await payload.update({
+  test('should localize meta fields', async ({ nextbase }) => {
+    await nextbase.update({
       id: page.id,
       collection: 'pages',
       data: {
@@ -578,7 +578,7 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const pageWithLocalizedMeta = await payload.update({
+    const pageWithLocalizedMeta = await nextbase.update({
       id: page.id,
       collection: 'pages',
       data: {
@@ -599,7 +599,7 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
     expect(pageWithLocalizedMeta.meta.description).toBe('Esta es una página de prueba')
 
     // query the page in the default locale
-    const pageInDefaultLocale = await payload.findByID({
+    const pageInDefaultLocale = await nextbase.findByID({
       id: page.id,
       collection: 'pages',
       depth: 0,
@@ -614,9 +614,9 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
   })
 
   test('should return the frontend URL from the form state when it is requested', async ({
-    payload,
+    nextbase,
   }) => {
-    const req = await createPayloadRequest({ payload })
+    const req = await createNextbaseRequest({ nextbase })
 
     const formStateArgs = {
       id: page.id,
@@ -639,8 +639,8 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
     } as const
 
     // The SEO fields use custom components, which need an import map to build the client config.
-    const previousImportMap = payload.importMap
-    payload.importMap = {}
+    const previousImportMap = nextbase.importMap
+    nextbase.importMap = {}
 
     try {
       const { frontendURL } = await buildFormState({
@@ -656,7 +656,7 @@ test.suite('@payloadcms/plugin-seo', { config: './config.ts' }, () => {
       expect(frontendURL).toBe('/en/saved-slug')
       expect(frontendURLWhenNotRequested).toBeUndefined()
     } finally {
-      payload.importMap = previousImportMap
+      nextbase.importMap = previousImportMap
     }
   })
 })

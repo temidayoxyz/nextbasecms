@@ -1,6 +1,6 @@
 'use client'
 
-import { getDataByPath, getSiblingDataFromFormState } from 'payload/shared'
+import { getDataByPath, getSiblingDataFromFormState } from 'nextbase/shared'
 import React from 'react'
 
 import { useWatchForm } from '../../Form/context.js'

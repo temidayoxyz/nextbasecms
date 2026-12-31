@@ -1,9 +1,9 @@
-import type { MongooseAdapter } from '@payloadcms/db-mongodb'
-import type { Config, Field } from 'payload'
+import type { MongooseAdapter } from '@nextbasecms/db-mongodb'
+import type { Config, Field } from 'nextbase'
 
-import { mongooseAdapter } from '@payloadcms/db-mongodb'
-import { transform } from '@payloadcms/db-mongodb/internal'
-import { buildConfig, buildVersionCollectionFields, getPayload } from 'payload'
+import { mongooseAdapter } from '@nextbasecms/db-mongodb'
+import { transform } from '@nextbasecms/db-mongodb/internal'
+import { buildConfig, buildVersionCollectionFields, getNextbase } from 'nextbase'
 import { expect } from 'vitest'
 
 import { test } from '../__helpers/memory/vitest.js'
@@ -16,9 +16,9 @@ const maximumHeapIncrease = 10 * 1024 * 1024
 
 test('should not retain memory across MongoDB version reads', async ({ measureMemoryUsage }) => {
   const config = await buildConfig(createVersionedPostsConfig())
-  const payload = await getPayload({ config, disableDBConnect: true })
-  const adapter = payload.db as unknown as MongooseAdapter
-  const collectionConfig = payload.collections.posts.config
+  const nextbase = await getNextbase({ config, disableDBConnect: true })
+  const adapter = nextbase.db as unknown as MongooseAdapter
+  const collectionConfig = nextbase.collections.posts.config
 
   const { memoryUsage } = await measureMemoryUsage({
     run: () => {
@@ -27,14 +27,14 @@ test('should not retain memory across MongoDB version reads', async ({ measureMe
         transform({
           adapter,
           data: { _id: `version-${i}`, parent: 'post', version: { field_0: 'value' } },
-          fields: buildVersionCollectionFields(payload.config, collectionConfig),
+          fields: buildVersionCollectionFields(nextbase.config, collectionConfig),
           operation: 'read',
         })
       }
     },
   })
 
-  await payload.destroy()
+  await nextbase.destroy()
 
   expect(memoryUsage.heapUsed).toBeLessThan(maximumHeapIncrease)
 })

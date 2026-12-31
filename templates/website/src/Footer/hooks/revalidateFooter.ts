@@ -1,10 +1,10 @@
-import type { GlobalAfterChangeHook } from 'payload'
+import type { GlobalAfterChangeHook } from 'nextbase'
 
 import { revalidateTag } from 'next/cache'
 
-export const revalidateFooter: GlobalAfterChangeHook = ({ doc, req: { payload, context } }) => {
+export const revalidateFooter: GlobalAfterChangeHook = ({ doc, req: { nextbase, context } }) => {
   if (!context.disableRevalidate) {
-    payload.logger.info(`Revalidating footer`)
+    nextbase.logger.info(`Revalidating footer`)
 
     revalidateTag('global_footer', 'max')
   }

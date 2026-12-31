@@ -23,12 +23,12 @@ If you have an existing Form and want to render a richtext field within it, you 
 'use client'
 import type React from 'react'
 
-import type { JSONFieldClientProps } from 'payload'
+import type { JSONFieldClientProps } from 'nextbase'
 
 import {
   buildEditorState,
   RenderLexical,
-} from '@payloadcms/richtext-lexical/client'
+} from '@nextbasecms/richtext-lexical/client'
 
 import { lexicalFullyFeaturedSlug } from '../../slugs.js'
 
@@ -52,13 +52,13 @@ export const Component: React.FC<JSONFieldClientProps> = (args) => {
 ```tsx
 'use client'
 
-import type { DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
-import type { JSONFieldClientProps } from 'payload'
+import type { DefaultTypedEditorState } from '@nextbasecms/richtext-lexical'
+import type { JSONFieldClientProps } from 'nextbase'
 
 import {
   buildEditorState,
   RenderLexical,
-} from '@payloadcms/richtext-lexical/client'
+} from '@nextbasecms/richtext-lexical/client'
 import React, { useState } from 'react'
 
 import { lexicalFullyFeaturedSlug } from '../../slugs.js'

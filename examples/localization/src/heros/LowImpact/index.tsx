@@ -1,6 +1,6 @@
 import React from 'react'
 
-import type { Page } from '@/payload-types'
+import type { Page } from '@/nextbase-types'
 
 import RichText from '@/components/RichText'
 

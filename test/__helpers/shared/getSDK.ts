@@ -1,10 +1,10 @@
-import type { GeneratedTypes, SanitizedConfig } from 'payload'
+import type { GeneratedTypes, SanitizedConfig } from 'nextbase'
 
-import { PayloadSDK } from '@payloadcms/sdk'
+import { NextbaseSDK } from '@nextbasecms/sdk'
 
 import { createTestRequestHandler } from './createTestRequestHandler.js'
 
-export type TypedPayloadSDK = PayloadSDK<GeneratedTypes>
+export type TypedNextbaseSDK = NextbaseSDK<GeneratedTypes>
 
 /**
  * SDK with a custom fetch to run the routes directly without an HTTP server.
@@ -12,7 +12,7 @@ export type TypedPayloadSDK = PayloadSDK<GeneratedTypes>
 export const getSDK = (config: SanitizedConfig) => {
   const handleRequest = createTestRequestHandler({ config })
 
-  return new PayloadSDK<GeneratedTypes>({
+  return new NextbaseSDK<GeneratedTypes>({
     baseURL: ``,
     fetch: (path: string, init: RequestInit) => {
       const [slugs, search] = path.slice(1).split('?')

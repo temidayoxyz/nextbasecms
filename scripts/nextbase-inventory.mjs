@@ -42,11 +42,11 @@ for (const pkg of packages) {
   visit(pkg)
   console.log(pkg.file, pkg.name, '→', edges.get(pkg.name).join(', ') || '—')
 }
-const hits = git('grep', '-Iliz', 'payload', '--', '.').split('\0').filter(Boolean)
+const hits = git('grep', '-Iliz', 'nextbase', '--', '.').split('\0').filter(Boolean)
 const groups = new Map()
 for (const file of hits) {
   const group = file.includes('/') ? file.split('/')[0] : '(root)'
   groups.set(group, (groups.get(group) ?? 0) + 1)
 }
-console.log('Tracked text files mentioning Payload (case insensitive):', hits.length)
+console.log('Tracked text files mentioning Nextbase (case insensitive):', hits.length)
 console.table(Object.fromEntries(groups))

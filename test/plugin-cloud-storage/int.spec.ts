@@ -1,20 +1,20 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.options"] }] -- Tests use the shared fixture wrapper. */
-import type { R2StorageOptions } from '@payloadcms/storage-r2'
-import type { Payload, UploadInstructions } from 'payload'
+import type { R2StorageOptions } from '@nextbasecms/storage-r2'
+import type { Nextbase, UploadInstructions } from 'nextbase'
 import type { SuiteAPI } from 'vitest'
 import type { PlatformProxy } from 'wrangler'
 
 import * as AWS from '@aws-sdk/client-s3'
-import { getFilePrefix } from '@payloadcms/plugin-cloud-storage/utilities'
+import { getFilePrefix } from '@nextbasecms/plugin-cloud-storage/utilities'
 import fs from 'fs'
 import path from 'path'
-import { APIError } from 'payload'
-import { sanitizeFilename } from 'payload/shared'
+import { APIError } from 'nextbase'
+import { sanitizeFilename } from 'nextbase/shared'
 import shelljs from 'shelljs'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
-import type { Config } from './payload-types.js'
+import type { Config } from './nextbase-types.js'
 
 import { getStoredUploadKey, getStoredUploadKeys } from '../__helpers/int/storedUploadKeys.js'
 import { test } from '../__helpers/int/vitest.js'
@@ -40,37 +40,37 @@ const dirname = path.dirname(filename)
 
 async function getManagedKeys({
   collectionSlug,
-  payload,
+  nextbase,
   uploadId,
 }: {
   collectionSlug: keyof Config['collections']
-  payload: Payload
+  nextbase: Nextbase
   uploadId: number | string
 }): Promise<string[]> {
-  const uploadData = await payload.db.findOne({
+  const uploadData = await nextbase.db.findOne({
     collection: collectionSlug,
     where: { id: { equals: uploadId } },
   })
 
-  return getStoredUploadKeys({ collectionSlug, doc: uploadData, payload })
+  return getStoredUploadKeys({ collectionSlug, doc: uploadData, nextbase })
 }
 
 async function verifyUploads({
   client,
   collectionSlug,
-  payload,
+  nextbase,
   prefix = '',
   TEST_BUCKET,
   uploadId,
 }: {
   client: AWS.S3Client
   collectionSlug: keyof Config['collections']
-  payload: Payload
+  nextbase: Nextbase
   prefix?: string
   TEST_BUCKET: string
   uploadId: number | string
 }) {
-  const uploadData = await payload.db.findOne<{
+  const uploadData = await nextbase.db.findOne<{
     filename?: string
     original?: { filename?: string }
     variants?: Record<string, { filename?: string }>
@@ -78,7 +78,7 @@ async function verifyUploads({
     collection: collectionSlug,
     where: { id: { equals: uploadId } },
   })
-  const fileKeys = getStoredUploadKeys({ collectionSlug, doc: uploadData, payload })
+  const fileKeys = getStoredUploadKeys({ collectionSlug, doc: uploadData, nextbase })
   const filenames = [
     uploadData?.filename,
     uploadData?.original?.filename,
@@ -131,10 +131,10 @@ export function describeIfInCIOrHasLocalstack(): SuiteAPI | SuiteAPI['skip'] {
   return test.describe
 }
 
-test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => {
+test.suite('@nextbasecms/plugin-cloud-storage', { config: './config.ts' }, () => {
   test.describe('getFilePrefix', () => {
     const mockReq = {
-      payload: {
+      nextbase: {
         findOne: () => null,
       },
     } as any
@@ -241,7 +241,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
 
       test('should return prefix from DB when doc has a prefix', async () => {
         const reqWithDoc = {
-          payload: {
+          nextbase: {
             findOne: () => ({ prefix: 'db-prefix' }),
           },
         } as any
@@ -323,8 +323,8 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           await clearTestBucket(client)
         })
 
-        test('can upload', async ({ payload }) => {
-          const upload = await payload.create({
+        test('can upload', async ({ nextbase }) => {
+          const upload = await nextbase.create({
             collection: mediaSlug,
             data: {},
             filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -336,7 +336,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           await verifyUploads({
             client,
             collectionSlug: mediaSlug,
-            payload,
+            nextbase,
             TEST_BUCKET,
             uploadId: upload.id,
           })
@@ -345,50 +345,50 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         })
 
         test('should retain the first S3 object after a versioned replacement', async ({
-          payload,
+          nextbase,
         }) => {
-          const first = await payload.create({
+          const first = await nextbase.create({
             collection: versionedS3MediaSlug,
             data: {},
             filePath: path.resolve(dirname, '../uploads/image.png'),
             overrideAccess: true,
           })
-          const firstRow = await payload.db.findOne({
+          const firstRow = await nextbase.db.findOne({
             collection: versionedS3MediaSlug,
             where: { id: { equals: first.id } },
           })
           const firstFiles = getStoredUploadKeys({
             collectionSlug: versionedS3MediaSlug,
             doc: firstRow,
-            payload,
+            nextbase,
           })
           const firstKey = getStoredUploadKey({
             collectionSlug: versionedS3MediaSlug,
-            payload,
+            nextbase,
             representation: firstRow!,
           })!
 
           expect(firstRow?.variants?.small?.filename).toBeTruthy()
 
-          await payload.update({
+          await nextbase.update({
             id: first.id,
             collection: versionedS3MediaSlug,
             data: {},
             filePath: path.resolve(dirname, '../uploads/small.png'),
             overrideAccess: true,
           })
-          const secondRow = await payload.db.findOne({
+          const secondRow = await nextbase.db.findOne({
             collection: versionedS3MediaSlug,
             where: { id: { equals: first.id } },
           })
           const secondFiles = getStoredUploadKeys({
             collectionSlug: versionedS3MediaSlug,
             doc: secondRow,
-            payload,
+            nextbase,
           })
           const secondKey = getStoredUploadKey({
             collectionSlug: versionedS3MediaSlug,
-            payload,
+            nextbase,
             representation: secondRow!,
           })!
 
@@ -402,24 +402,24 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         })
 
         test('should reuse the original S3 object across edits without a new upload', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
           const bytes = await fs.promises.readFile(path.resolve(dirname, '../uploads/image.png'))
-          const created = await payload.create({
+          const created = await nextbase.create({
             collection: versionedS3MediaSlug,
             data: {},
             file: { name: 'landscape.png', data: bytes, mimetype: 'image/png', size: bytes.length },
             overrideAccess: true,
           })
           const initialOriginal = created.original
-          const initialRow = await payload.db.findOne({
+          const initialRow = await nextbase.db.findOne({
             collection: versionedS3MediaSlug,
             where: { id: { equals: created.id } },
           })
           const initialOriginalKey = getStoredUploadKey({
             collectionSlug: versionedS3MediaSlug,
-            payload,
+            nextbase,
             representation: initialRow!.original!,
           })!
 
@@ -441,7 +441,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
             expect(response.status).toBe(200)
           }
 
-          const current = await payload.findByID({
+          const current = await nextbase.findByID({
             id: created.id,
             collection: versionedS3MediaSlug,
             overrideAccess: true,
@@ -457,7 +457,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           expect(
             getStoredUploadKey({
               collectionSlug: versionedS3MediaSlug,
-              payload,
+              nextbase,
               representation: current.original!,
             }),
           ).toBe(initialOriginalKey)
@@ -474,33 +474,33 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           expect(Buffer.from(await originalResponse.arrayBuffer())).toEqual(bytes)
         })
 
-        test('should serve and restore historical S3 bytes', async ({ payload, restClient }) => {
+        test('should serve and restore historical S3 bytes', async ({ nextbase, restClient }) => {
           const firstBytes = await fs.promises.readFile(
             path.resolve(dirname, '../uploads/image.png'),
           )
-          const first = await payload.create({
+          const first = await nextbase.create({
             collection: versionedS3MediaSlug,
             data: {},
             filePath: path.resolve(dirname, '../uploads/image.png'),
           })
-          const firstStored = await payload.db.findOne({
+          const firstStored = await nextbase.db.findOne({
             collection: versionedS3MediaSlug,
             where: { id: { equals: first.id } },
           })
           const firstKey = getStoredUploadKey({
             collectionSlug: versionedS3MediaSlug,
-            payload,
+            nextbase,
             representation: firstStored!.original!,
           })!
 
-          await payload.update({
+          await nextbase.update({
             id: first.id,
             collection: versionedS3MediaSlug,
             data: {},
             filePath: path.resolve(dirname, '../uploads/small.png'),
           })
 
-          const { docs } = await payload.db.findVersions({
+          const { docs } = await nextbase.db.findVersions({
             collection: versionedS3MediaSlug,
             pagination: false,
             where: { parent: { equals: first.id } },
@@ -509,11 +509,11 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
             ({ version }) =>
               getStoredUploadKey({
                 collectionSlug: versionedS3MediaSlug,
-                payload,
+                nextbase,
                 representation: version.original!,
               }) === firstKey,
           )!
-          const historical = await payload.findVersionByID({
+          const historical = await nextbase.findVersionByID({
             id: selected.id,
             collection: versionedS3MediaSlug,
             overrideAccess: false,
@@ -526,13 +526,13 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           expect(historicalResponse.status).toBe(200)
           expect(Buffer.from(await historicalResponse.arrayBuffer())).toEqual(firstBytes)
 
-          await payload.restoreVersion({
+          await nextbase.restoreVersion({
             id: selected.id,
             collection: versionedS3MediaSlug,
             overrideAccess: false,
           })
 
-          const restored = await payload.findByID({
+          const restored = await nextbase.findByID({
             id: first.id,
             collection: versionedS3MediaSlug,
             overrideAccess: false,
@@ -540,7 +540,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           })
           const restoredOriginalKey = getStoredUploadKey({
             collectionSlug: versionedS3MediaSlug,
-            payload,
+            nextbase,
             representation: restored.original!,
           })!
           const restoredURL = new URL(restored.original!.url!, 'http://localhost')
@@ -553,8 +553,8 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           expect(Buffer.from(await restoredResponse.arrayBuffer())).toEqual(firstBytes)
         })
 
-        test('can upload with prefix', async ({ payload }) => {
-          const upload = await payload.create({
+        test('can upload with prefix', async ({ nextbase }) => {
+          const upload = await nextbase.create({
             collection: mediaWithPrefixSlug,
             data: {},
             filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -566,7 +566,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           await verifyUploads({
             client,
             collectionSlug: mediaWithPrefixSlug,
-            payload,
+            nextbase,
             prefix,
             TEST_BUCKET,
             uploadId: upload.id,
@@ -575,7 +575,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
             `/api/${mediaWithPrefixSlug}/file/${String(upload.filename)}?prefix=test-prefix`,
           )
 
-          const reloaded = await payload.findByID({
+          const reloaded = await nextbase.findByID({
             id: upload.id,
             collection: mediaWithPrefixSlug,
             overrideAccess: true,
@@ -584,7 +584,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           expect(upload.url).toBe(reloaded.url)
         })
 
-        test('should not upload to S3 when mimeType validation fails', async ({ payload }) => {
+        test('should not upload to S3 when mimeType validation fails', async ({ nextbase }) => {
           // Get initial bucket contents
           const listBefore = await client.send(
             new AWS.ListObjectsV2Command({ Bucket: TEST_BUCKET }),
@@ -593,7 +593,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
 
           // Try to upload a JSON file to a collection that only accepts PNG
           await expect(
-            payload.create({
+            nextbase.create({
               collection: restrictedMediaSlug,
               data: {},
               filePath: path.resolve(dirname, './test.json'),
@@ -608,9 +608,9 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           expect(fileCountAfter).toBe(fileCountBefore)
         })
 
-        test('should upload to S3 when mimeType validation passes', async ({ payload }) => {
+        test('should upload to S3 when mimeType validation passes', async ({ nextbase }) => {
           // Upload a valid PNG file
-          const upload = await payload.create({
+          const upload = await nextbase.create({
             collection: restrictedMediaSlug,
             data: {},
             filePath: path.resolve(dirname, './image.png'),
@@ -622,21 +622,21 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           await verifyUploads({
             client,
             collectionSlug: restrictedMediaSlug,
-            payload,
+            nextbase,
             TEST_BUCKET,
             uploadId: upload.id,
           })
         })
 
-        test('should store correct URLs for sized images', async ({ payload }) => {
-          const upload = await payload.create({
+        test('should store correct URLs for sized images', async ({ nextbase }) => {
+          const upload = await nextbase.create({
             collection: mediaSlug,
             data: {},
             filePath: path.resolve(dirname, '../uploads/image.png'),
             overrideAccess: true,
           })
 
-          const apiResponse = await payload.findByID({
+          const apiResponse = await nextbase.findByID({
             id: upload.id,
             collection: mediaSlug,
             overrideAccess: true,
@@ -653,7 +653,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
             expect(size.url).toEqual(`/api/${mediaSlug}/file/${size.filename}`)
           }
 
-          const rawDbData = await payload.db.findOne({
+          const rawDbData = await nextbase.db.findOne({
             collection: mediaSlug,
             where: { id: { equals: upload.id } },
           })
@@ -676,8 +676,8 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           }
         })
 
-        test('should handle collections without imageSizes correctly', async ({ payload }) => {
-          const upload = await payload.create({
+        test('should handle collections without imageSizes correctly', async ({ nextbase }) => {
+          const upload = await nextbase.create({
             collection: mediaWithPrefixSlug,
             data: {},
             filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -690,7 +690,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           )
           expect((upload as any).variants).toBeFalsy()
 
-          const rawDbData = await payload.db.findOne({
+          const rawDbData = await nextbase.db.findOne({
             collection: mediaWithPrefixSlug,
             where: { id: { equals: upload.id } },
           })
@@ -707,12 +707,12 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           expect((rawDbData as any)?.variants).toBeFalsy()
         })
 
-        test('should use custom generateFileURL in beforeChange when disablePayloadAccessControl is true', async ({
-          payload,
+        test('should use custom generateFileURL in beforeChange when disableNextbaseAccessControl is true', async ({
+          nextbase,
         }) => {
           // This test verifies that custom generateFileURL is used in beforeChange hook
-          // when disablePayloadAccessControl: true, preventing "undefined" from appearing in URLs
-          const upload = await payload.create({
+          // when disableNextbaseAccessControl: true, preventing "undefined" from appearing in URLs
+          const upload = await nextbase.create({
             collection: mediaWithCustomURLSlug,
             data: {},
             filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -723,7 +723,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           expect(upload.filename).toBeTruthy()
 
           // Get the raw DB data
-          const rawDbData = await payload.db.findOne({
+          const rawDbData = await nextbase.db.findOne({
             collection: mediaWithCustomURLSlug,
             where: { id: { equals: upload.id } },
           })
@@ -741,7 +741,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           expect(dbRecord.url).toMatch(/^https:\/\//)
 
           // Verify the API response also returns the custom URL
-          const apiResponse = await payload.findByID({
+          const apiResponse = await nextbase.findByID({
             id: upload.id,
             collection: mediaWithCustomURLSlug,
             overrideAccess: true,
@@ -751,10 +751,10 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           expect(apiResponse.url).toContain(prefix)
         })
 
-        test('should use custom generateFileURL even without disablePayloadAccessControl', async ({
-          payload,
+        test('should use custom generateFileURL even without disableNextbaseAccessControl', async ({
+          nextbase,
         }) => {
-          const upload = await payload.create({
+          const upload = await nextbase.create({
             collection: mediaWithGenerateFileURLSlug,
             data: {},
             filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -764,7 +764,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           expect(upload.id).toBeTruthy()
           expect(upload.filename).toBeTruthy()
 
-          const rawDbData = await payload.db.findOne({
+          const rawDbData = await nextbase.db.findOne({
             collection: mediaWithGenerateFileURLSlug,
             where: { id: { equals: upload.id } },
           })
@@ -781,7 +781,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           expect(dbRecord.url).toContain(encodeURIComponent(dbRecord.filename))
           expect(dbRecord.url).toMatch(/^https:\/\//)
 
-          const apiResponse = await payload.findByID({
+          const apiResponse = await nextbase.findByID({
             id: upload.id,
             collection: mediaWithGenerateFileURLSlug,
             overrideAccess: true,
@@ -796,10 +796,10 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
     test.describe('External data persistence', () => {
       const createdIDs: (number | string)[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of createdIDs) {
           try {
-            await payload.delete({ id, collection: testMetadataSlug, overrideAccess: true })
+            await nextbase.delete({ id, collection: testMetadataSlug, overrideAccess: true })
           } catch (e) {
             // Ignore
           }
@@ -810,12 +810,12 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
       })
 
       test('should preserve cleanup coordinates after a metadata-only update', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         await restClient.login({ slug: 'users' })
 
-        const upload = await payload.create({
+        const upload = await nextbase.create({
           collection: testMetadataSlug,
           data: {
             testNote: 'Cleanup ownership',
@@ -828,7 +828,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
 
         const originalKeys = await getManagedKeys({
           collectionSlug: testMetadataSlug,
-          payload,
+          nextbase,
           uploadId: upload.id,
         })
 
@@ -846,7 +846,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
 
         expect(updateResponse.status).toBe(200)
 
-        await payload.delete({
+        await nextbase.delete({
           collection: testMetadataSlug,
           overrideAccess: true,
           where: { id: { equals: upload.id } },
@@ -861,12 +861,12 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
       })
 
       test('should preserve cleanup metadata across a metadata override attempt and replacement', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         await restClient.login({ slug: 'users' })
 
-        const upload = await payload.create({
+        const upload = await nextbase.create({
           collection: testMetadataSlug,
           data: {
             testNote: 'Replacement cleanup ownership',
@@ -879,7 +879,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
 
         const originalKeys = await getManagedKeys({
           collectionSlug: testMetadataSlug,
-          payload,
+          nextbase,
           uploadId: upload.id,
         })
 
@@ -897,7 +897,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
 
         expect(metadataUpdateResponse.status).toBe(200)
 
-        const preservedUpload = await payload.findByID({
+        const preservedUpload = await nextbase.findByID({
           id: upload.id,
           collection: testMetadataSlug,
           overrideAccess: true,
@@ -910,7 +910,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         recordedCleanupTargets.length = 0
 
         const formData = new FormData()
-        formData.append('_payload', JSON.stringify({ testNote: 'Replacement uploaded' }))
+        formData.append('_nextbase', JSON.stringify({ testNote: 'Replacement uploaded' }))
         formData.append(
           'file',
           new Blob([fs.readFileSync(path.resolve(dirname, '../uploads/small.png'))], {
@@ -929,14 +929,14 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         )
         expect(originalKeys.every((key) => key.startsWith('test-metadata/'))).toBe(true)
 
-        const replacement = await payload.findByID({
+        const replacement = await nextbase.findByID({
           id: upload.id,
           collection: testMetadataSlug,
           overrideAccess: true,
         })
         const replacementKeys = await getManagedKeys({
           collectionSlug: testMetadataSlug,
-          payload,
+          nextbase,
           uploadId: upload.id,
         })
         const replacementFilenames = replacementKeys.map((key) => path.posix.basename(key))
@@ -945,7 +945,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         expect(replacementFilenames).not.toContain('submitted-thumbnail.png')
 
         recordedCleanupTargets.length = 0
-        await payload.delete({ id: upload.id, collection: testMetadataSlug, overrideAccess: true })
+        await nextbase.delete({ id: upload.id, collection: testMetadataSlug, overrideAccess: true })
         createdIDs.length = 0
 
         expect(recordedCleanupTargets.map(({ storageFilePath }) => storageFilePath).sort()).toEqual(
@@ -955,11 +955,11 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
       })
 
       test('should upload the original and image sizes when create only selects id', async ({
-        payload,
+        nextbase,
       }) => {
         expect(uploadedTestFiles.size).toBe(0)
 
-        const original = await payload.create({
+        const original = await nextbase.create({
           collection: testMetadataSlug,
           data: {},
           filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -968,7 +968,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
 
         createdIDs.push(original.id)
 
-        const upload = await payload.create({
+        const upload = await nextbase.create({
           collection: testMetadataSlug,
           data: {},
           filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -980,7 +980,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
 
         expect(upload).toEqual({ id: expect.anything() })
 
-        const saved = await payload.findByID({
+        const saved = await nextbase.findByID({
           id: upload.id,
           collection: testMetadataSlug,
           overrideAccess: true,
@@ -1006,8 +1006,8 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         )
       })
 
-      test('should keep overwritten files when update only selects id', async ({ payload }) => {
-        const upload = await payload.create({
+      test('should keep overwritten files when update only selects id', async ({ nextbase }) => {
+        const upload = await nextbase.create({
           collection: testMetadataSlug,
           data: {},
           filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -1018,10 +1018,10 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
 
         const originalKeys = await getManagedKeys({
           collectionSlug: testMetadataSlug,
-          payload,
+          nextbase,
           uploadId: upload.id,
         })
-        const updated = await payload.update({
+        const updated = await nextbase.update({
           id: upload.id,
           collection: testMetadataSlug,
           data: {},
@@ -1034,7 +1034,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         expect(updated).toEqual({ id: upload.id })
         const updatedKeys = await getManagedKeys({
           collectionSlug: testMetadataSlug,
-          payload,
+          nextbase,
           uploadId: upload.id,
         })
 
@@ -1045,9 +1045,9 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
       })
 
       test('should automatically persist metadata returned by custom adapters', async ({
-        payload,
+        nextbase,
       }) => {
-        const upload = await payload.create({
+        const upload = await nextbase.create({
           collection: testMetadataSlug,
           data: {
             testNote: 'Testing automatic metadata persistence',
@@ -1072,7 +1072,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         expect(upload.processingStatus).toBe('completed')
         expect(upload.uploadVersion).toBe('1.0.0')
 
-        const reloaded = await payload.findByID({
+        const reloaded = await nextbase.findByID({
           id: upload.id,
           collection: testMetadataSlug,
           overrideAccess: true,
@@ -1084,7 +1084,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
       })
 
       test('supports upload instructions when the adapter does not', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         await restClient.login({ slug: 'users' })
@@ -1108,7 +1108,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         }
 
         const uploadPath = new URL(instructions.request.url, restClient.serverURL).pathname.replace(
-          payload.config.routes.api,
+          nextbase.config.routes.api,
           '',
         ) as `/${string}`
         const uploadResponse = await restClient.PUT(uploadPath, {
@@ -1119,7 +1119,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         expect(uploadResponse.status).toBe(204)
 
         const formData = new FormData()
-        formData.append('_payload', JSON.stringify({ testNote: 'Staged adapter upload' }))
+        formData.append('_nextbase', JSON.stringify({ testNote: 'Staged adapter upload' }))
         formData.append('file', JSON.stringify(instructions.file))
 
         const createResponse = await restClient.POST(`/${testMetadataSlug}`, { body: formData })
@@ -1138,8 +1138,8 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         expect(doc.variants.thumbnail.filename).toBeTruthy()
       })
 
-      test('should persist metadata on update operations', async ({ payload }) => {
-        const upload = await payload.create({
+      test('should persist metadata on update operations', async ({ nextbase }) => {
+        const upload = await nextbase.create({
           collection: testMetadataSlug,
           data: {
             testNote: 'Testing update metadata persistence',
@@ -1153,7 +1153,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         const initialStorageId = upload.customStorageId
         const initialTimestamp = upload.uploadTimestamp
 
-        const updatedUpload = await payload.update({
+        const updatedUpload = await nextbase.update({
           id: upload.id,
           collection: testMetadataSlug,
           data: {
@@ -1174,7 +1174,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         expect(updatedUpload.processingStatus).toBe('completed')
         expect(updatedUpload.uploadVersion).toBe('1.0.0')
 
-        const reloadedUpload = await payload.findByID({
+        const reloadedUpload = await nextbase.findByID({
           id: upload.id,
           collection: testMetadataSlug,
           overrideAccess: true,
@@ -1196,10 +1196,10 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
     test.describe('User afterChange hook propagation', () => {
       const createdIDs: (number | string)[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of createdIDs) {
           try {
-            await payload.delete({
+            await nextbase.delete({
               id,
               collection: mediaWithThrowingHookSlug,
               overrideAccess: true,
@@ -1212,9 +1212,9 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
       })
 
       test('should skip a second update when an adapter only echoes upload data', async ({
-        payload,
+        nextbase,
       }) => {
-        const upload = await payload.create({
+        const upload = await nextbase.create({
           collection: mediaWithThrowingHookSlug,
           data: { shouldThrow: true },
           filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -1226,7 +1226,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
       })
 
       test('should surface user afterChange errors during reupload and preserve the previous file in S3', async ({
-        payload,
+        nextbase,
       }) => {
         const imagePath = path.resolve(dirname, '../uploads/image.png')
         const buildFile = (name: string) => ({
@@ -1236,7 +1236,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           size: fs.statSync(imagePath).size,
         })
 
-        const initial = await payload.create({
+        const initial = await nextbase.create({
           collection: mediaWithThrowingHookSlug,
           data: { shouldThrow: false },
           file: buildFile('initial.png'),
@@ -1247,7 +1247,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
 
         const initialKeys = await getManagedKeys({
           collectionSlug: mediaWithThrowingHookSlug,
-          payload,
+          nextbase,
           uploadId: initial.id,
         })
         const initialKey = initialKeys.find((key) => path.posix.basename(key) === initial.filename)!
@@ -1257,7 +1257,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         expect(before.$metadata.httpStatusCode).toBe(200)
 
         await expect(
-          payload.update({
+          nextbase.update({
             id: initial.id,
             collection: mediaWithThrowingHookSlug,
             data: { shouldThrow: true },
@@ -1276,10 +1276,10 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
     test.describe('Reupload with overwriteExistingFiles', () => {
       const createdIDs: (number | string)[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of createdIDs) {
           try {
-            await payload.delete({ id, collection: mediaWithOverwriteSlug, overrideAccess: true })
+            await nextbase.delete({ id, collection: mediaWithOverwriteSlug, overrideAccess: true })
           } catch (_) {
             // Ignore
           }
@@ -1288,7 +1288,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
       })
 
       test('should preserve size variants in S3 when reupload reuses the same filename', async ({
-        payload,
+        nextbase,
       }) => {
         const imagePath = path.resolve(dirname, '../uploads/image.png')
         const buildFile = (name: string) => ({
@@ -1298,7 +1298,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           size: fs.statSync(imagePath).size,
         })
 
-        const initial = (await payload.create({
+        const initial = (await nextbase.create({
           collection: mediaWithOverwriteSlug,
           data: {},
           file: buildFile('overwrite.png'),
@@ -1320,7 +1320,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
 
         const initialKeys = await getManagedKeys({
           collectionSlug: mediaWithOverwriteSlug,
-          payload,
+          nextbase,
           uploadId: initial.id,
         })
 
@@ -1331,7 +1331,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
           expect(head.$metadata.httpStatusCode).toBe(200)
         }
 
-        const updated = (await payload.update({
+        const updated = (await nextbase.update({
           id: initial.id,
           collection: mediaWithOverwriteSlug,
           data: {},
@@ -1354,7 +1354,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
 
         const updatedKeys = await getManagedKeys({
           collectionSlug: mediaWithOverwriteSlug,
-          payload,
+          nextbase,
           uploadId: initial.id,
         })
 
@@ -1497,9 +1497,9 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
 
     test.describe('disabled plugin', () => {
       test('inserts the prefix field by default even when the plugin is disabled', async ({
-        payload,
+        nextbase,
       }) => {
-        const upload = await payload.create({
+        const upload = await nextbase.create({
           collection: mediaWithDisabledPluginSlug,
           data: {
             prefix: 'test',
@@ -1511,7 +1511,7 @@ test.suite('@payloadcms/plugin-cloud-storage', { config: './config.ts' }, () => 
         expect(upload.id).toBeTruthy()
         expect(upload.prefix).toBe('test')
 
-        await payload.delete({
+        await nextbase.delete({
           id: upload.id,
           collection: mediaWithDisabledPluginSlug,
           overrideAccess: true,

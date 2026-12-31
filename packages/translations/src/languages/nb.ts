@@ -478,7 +478,7 @@ export const nbTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Lim inn nedenfor',
     pasteField: 'Lim inn felt',
     pasteRow: 'Lim inn rad',
-    payloadSettings: 'Nextbase-innstillinger',
+    nextbaseSettings: 'Nextbase-innstillinger',
     permanentlyDelete: 'Permanent slett',
     permanentlyDeletedCountSuccessfully: 'Permanent slettet {{count}} {{label}} med suksess.',
     perPage: 'Per side: {{limit}}',
@@ -503,7 +503,7 @@ export const nbTranslations: DefaultTranslationsObject = {
     restoreAsPublished: 'Gjenopprett som publisert versjon',
     restoredCountSuccessfully: 'Gjenopprettet {{count}} {{label}} vellykket.',
     restoring:
-      'Respekter betydningen av den opprinnelige teksten innenfor konteksten av Payload. Her er en liste over vanlige Payload-uttrykk som har veldig spesifikke betydninger:\n    - Samling: En samling er en gruppe dokumenter som deler en felles struktur og formål. Samlinger brukes til å organisere og håndtere innhold i Payload.\n    - Felt: Et felt er et bestemt stykke data innenfor et dokument i en samling. Felt definerer strukturen og typen data som kan lagres i et dokument.\n    - Dokument: Et dokument er en individuell post innen',
+      'Respekter betydningen av den opprinnelige teksten innenfor konteksten av Nextbase. Her er en liste over vanlige Nextbase-uttrykk som har veldig spesifikke betydninger:\n    - Samling: En samling er en gruppe dokumenter som deler en felles struktur og formål. Samlinger brukes til å organisere og håndtere innhold i Nextbase.\n    - Felt: Et felt er et bestemt stykke data innenfor et dokument i en samling. Felt definerer strukturen og typen data som kan lagres i et dokument.\n    - Dokument: Et dokument er en individuell post innen',
     retry: 'Prøv på nytt',
     row: 'Rad',
     rows: 'Rader',

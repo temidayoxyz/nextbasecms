@@ -1,5 +1,5 @@
-import { getPayload } from 'payload'
-import config from '../../src/payload.config.js'
+import { getNextbase } from 'nextbase'
+import config from '../../src/nextbase.config.js'
 
 export const testUser = {
   email: 'dev@nextbase.test',
@@ -10,10 +10,10 @@ export const testUser = {
  * Seeds a test user for e2e admin tests.
  */
 export async function seedTestUser(): Promise<void> {
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
   // Delete existing test user if any
-  await payload.delete({
+  await nextbase.delete({
     collection: 'users',
     where: {
       email: {
@@ -24,7 +24,7 @@ export async function seedTestUser(): Promise<void> {
   })
 
   // Create fresh test user
-  await payload.create({
+  await nextbase.create({
     collection: 'users',
     data: testUser,
     overrideAccess: true,
@@ -35,9 +35,9 @@ export async function seedTestUser(): Promise<void> {
  * Cleans up test user after tests
  */
 export async function cleanupTestUser(): Promise<void> {
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
-  await payload.delete({
+  await nextbase.delete({
     collection: 'users',
     where: {
       email: {

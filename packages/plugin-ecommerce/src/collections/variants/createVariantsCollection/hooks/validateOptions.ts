@@ -1,4 +1,4 @@
-import type { Validate } from 'payload'
+import type { Validate } from 'nextbase'
 
 type Props = {
   productsCollectionSlug?: string
@@ -22,7 +22,7 @@ export const validateOptions: (props?: Props) => Validate =
       return t('ecommerce:productRequired')
     }
 
-    const product = await req.payload.findByID({
+    const product = await req.nextbase.findByID({
       id: productID,
       collection: productsCollectionSlug,
       depth: 1,

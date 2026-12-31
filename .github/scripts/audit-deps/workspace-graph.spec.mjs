@@ -7,23 +7,23 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { listPublishedPackages, resolveAffects } from './workspace-graph.mjs'
 
 const graph = new Map([
-  ['graphql', { name: '@payloadcms/graphql', isPrivate: false, dependencies: [] }],
-  ['next', { name: '@payloadcms/next', isPrivate: false, dependencies: ['@payloadcms/graphql'] }],
+  ['graphql', { name: '@nextbasecms/graphql', isPrivate: false, dependencies: [] }],
+  ['next', { name: '@nextbasecms/next', isPrivate: false, dependencies: ['@nextbasecms/graphql'] }],
   [
     'tanstack-start',
-    { name: '@payloadcms/tanstack-start', isPrivate: false, dependencies: ['@payloadcms/next'] },
+    { name: '@nextbasecms/tanstack-start', isPrivate: false, dependencies: ['@nextbasecms/next'] },
   ],
-  ['test-app', { name: 'test-app', isPrivate: true, dependencies: ['@payloadcms/tanstack-start'] }],
-  ['ui', { name: '@payloadcms/ui', isPrivate: false, dependencies: [] }],
+  ['test-app', { name: 'test-app', isPrivate: true, dependencies: ['@nextbasecms/tanstack-start'] }],
+  ['ui', { name: '@nextbasecms/ui', isPrivate: false, dependencies: [] }],
 ])
 
 describe('resolveAffects', () => {
   it('should list published direct packages and published transitive dependents', () => {
     expect(resolveAffects({ graph, originDirs: ['graphql', 'test-app', 'nope'] })).toEqual({
-      direct: [{ name: '@payloadcms/graphql', dir: 'graphql' }],
+      direct: [{ name: '@nextbasecms/graphql', dir: 'graphql' }],
       via: [
-        { name: '@payloadcms/next', dir: 'next' },
-        { name: '@payloadcms/tanstack-start', dir: 'tanstack-start' },
+        { name: '@nextbasecms/next', dir: 'next' },
+        { name: '@nextbasecms/tanstack-start', dir: 'tanstack-start' },
       ],
     })
   })

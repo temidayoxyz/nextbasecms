@@ -1,4 +1,4 @@
-import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
+import { cloudStoragePlugin } from '@nextbasecms/plugin-cloud-storage'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
@@ -41,17 +41,17 @@ export default buildConfigWithDefaults({
         collections: {
           [publicCloudMediaSlug]: {
             adapter: publicVersionedCloudAdapter,
-            disablePayloadAccessControl: true,
+            disableNextbaseAccessControl: true,
           },
           [versionedCloudMediaSlug]: {
             adapter: publicVersionedCloudAdapter,
-            disablePayloadAccessControl: true,
+            disableNextbaseAccessControl: true,
           },
         },
       }),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
     upload: {
       transformers: [
@@ -62,8 +62,8 @@ export default buildConfigWithDefaults({
       ],
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,

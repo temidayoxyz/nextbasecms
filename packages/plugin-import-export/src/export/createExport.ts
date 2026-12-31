@@ -1,8 +1,8 @@
 /* eslint-disable perfectionist/sort-objects */
-import type { PayloadRequest, Sort, User, Where } from 'payload'
+import type { NextbaseRequest, Sort, User, Where } from 'nextbase'
 
 import { stringify } from 'csv-stringify/sync'
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 import { Readable } from 'stream'
 
 import type { ExportDoc } from '../types.js'
@@ -58,7 +58,7 @@ export type CreateExportArgs = {
   exportDoc: ExportDoc
   /** Saved document to attach the file to when processing a queued export. */
   id?: Export['id']
-  req: PayloadRequest
+  req: NextbaseRequest
 } & Omit<Export, 'id'>
 
 export const createExport = async (args: CreateExportArgs) => {
@@ -84,10 +84,10 @@ export const createExport = async (args: CreateExportArgs) => {
     userID,
     where: whereFromInput = {},
   } = args
-  const { locale: localeFromReq, payload } = req
+  const { locale: localeFromReq, nextbase } = req
 
   if (debug) {
-    req.payload.logger.debug({
+    req.nextbase.logger.debug({
       msg: '[createExport] Starting export process',
       exportDocId: id,
       exportName: nameArg,
@@ -100,7 +100,7 @@ export const createExport = async (args: CreateExportArgs) => {
   }
 
   const locale = localeFromInput ?? localeFromReq
-  const collectionConfig = payload.config.collections.find(({ slug }) => slug === collectionSlug)
+  const collectionConfig = nextbase.config.collections.find(({ slug }) => slug === collectionSlug)
 
   if (!collectionConfig) {
     throw new APIError(`Collection with slug ${collectionSlug} not found.`)
@@ -109,7 +109,7 @@ export const createExport = async (args: CreateExportArgs) => {
   let user: undefined | User
 
   if (userCollection && userID) {
-    user = (await req.payload.findByID({
+    user = (await req.nextbase.findByID({
       id: userID,
       collection: userCollection,
       overrideAccess: true,
@@ -140,7 +140,7 @@ export const createExport = async (args: CreateExportArgs) => {
   const select = Array.isArray(fields) && fields.length > 0 ? getSelect(fields) : undefined
 
   if (debug) {
-    req.payload.logger.debug({ isCSV, locale, msg: 'Export configuration:', name })
+    req.nextbase.logger.debug({ isCSV, locale, msg: 'Export configuration:', name })
   }
 
   // Determine maximum export documents:
@@ -166,7 +166,7 @@ export const createExport = async (args: CreateExportArgs) => {
   let totalDocs = 0
   let accessDenied = false
   try {
-    const countResult = await payload.count({
+    const countResult = await nextbase.count({
       collection: collectionSlug,
       user,
       locale,
@@ -178,7 +178,7 @@ export const createExport = async (args: CreateExportArgs) => {
     // We'll create an empty export file
     accessDenied = true
     if (debug) {
-      req.payload.logger.debug({
+      req.nextbase.logger.debug({
         collectionSlug,
         msg: 'Access denied for collection, creating empty export',
       })
@@ -204,7 +204,7 @@ export const createExport = async (args: CreateExportArgs) => {
   }
 
   if (debug) {
-    req.payload.logger.debug({ findArgs, msg: 'Find arguments:' })
+    req.nextbase.logger.debug({ findArgs, msg: 'Find arguments:' })
   }
 
   const exportFieldHooks = getExportFieldFunctions({
@@ -265,8 +265,8 @@ export const createExport = async (args: CreateExportArgs) => {
     let schemaColumns: string[] = []
     if (isCSV) {
       const localeCodes =
-        locale === 'all' && payload.config.localization
-          ? payload.config.localization.localeCodes
+        locale === 'all' && nextbase.config.localization
+          ? nextbase.config.localization.localeCodes
           : undefined
 
       schemaColumns = getSchemaColumns({
@@ -278,7 +278,7 @@ export const createExport = async (args: CreateExportArgs) => {
       })
 
       if (debug) {
-        req.payload.logger.debug({
+        req.nextbase.logger.debug({
           columnCount: schemaColumns.length,
           msg: 'Schema-based column inference complete',
         })
@@ -314,14 +314,14 @@ export const createExport = async (args: CreateExportArgs) => {
           return
         }
 
-        const result = await payload.find({
+        const result = await nextbase.find({
           ...findArgs,
           page: currentBatchPage,
           limit: Math.min(batchSize, remaining),
         })
 
         if (debug) {
-          req.payload.logger.debug(
+          req.nextbase.logger.debug(
             `Streaming batch ${currentBatchPage} with ${result.docs.length} docs`,
           )
         }
@@ -389,7 +389,7 @@ export const createExport = async (args: CreateExportArgs) => {
             columnsFinalized = true
 
             if (debug) {
-              req.payload.logger.debug({
+              req.nextbase.logger.debug({
                 dataColumnsCount: dataColumns.length,
                 finalColumnsCount: allColumns.length,
                 msg: 'Merged schema and data columns',
@@ -484,7 +484,7 @@ export const createExport = async (args: CreateExportArgs) => {
 
         if (!result.hasNextPage || fetched >= maxDocs) {
           if (debug) {
-            req.payload.logger.debug('Stream complete - no more pages')
+            req.nextbase.logger.debug('Stream complete - no more pages')
           }
           if (!isCSV) {
             this.push(encoder.encode(']'))
@@ -504,7 +504,7 @@ export const createExport = async (args: CreateExportArgs) => {
 
   // Non-download path (buffered export)
   if (debug) {
-    req.payload.logger.debug('Starting file generation')
+    req.nextbase.logger.debug('Starting file generation')
   }
 
   // Create export batch processor
@@ -564,8 +564,8 @@ export const createExport = async (args: CreateExportArgs) => {
   if (isCSV) {
     // Get schema-based columns for consistent ordering
     const localeCodes =
-      locale === 'all' && payload.config.localization
-        ? payload.config.localization.localeCodes
+      locale === 'all' && nextbase.config.localization
+        ? nextbase.config.localization.localeCodes
         : undefined
 
     const schemaColumns = getSchemaColumns({
@@ -614,12 +614,12 @@ export const createExport = async (args: CreateExportArgs) => {
   const content = format === 'json' ? `[${outputData.join(',')}]` : outputData.join('')
   const buffer = Buffer.from(content.length > 0 ? content : '\n')
   if (debug) {
-    req.payload.logger.debug(`${format} file generation complete`)
+    req.nextbase.logger.debug(`${format} file generation complete`)
   }
 
   if (!id) {
     if (debug) {
-      req.payload.logger.debug('Creating new export file')
+      req.nextbase.logger.debug('Creating new export file')
     }
     req.file = {
       name,
@@ -629,7 +629,7 @@ export const createExport = async (args: CreateExportArgs) => {
     }
   } else {
     if (debug) {
-      req.payload.logger.debug({
+      req.nextbase.logger.debug({
         msg: '[createExport] Updating export document with file',
         exportDocId: id,
         exportCollection,
@@ -639,7 +639,7 @@ export const createExport = async (args: CreateExportArgs) => {
       })
     }
     try {
-      await req.payload.update({
+      await req.nextbase.update({
         id,
         collection: exportCollection,
         data: {},
@@ -660,11 +660,11 @@ export const createExport = async (args: CreateExportArgs) => {
               message: error.message,
               name: error.name,
               stack: error.stack,
-              // @ts-expect-error - data might exist on Payload errors
+              // @ts-expect-error - data might exist on Nextbase errors
               data: error.data,
             }
           : error
-      req.payload.logger.error({
+      req.nextbase.logger.error({
         msg: '[createExport] Failed to update export document with file',
         err: errorDetails,
         exportDocId: id,
@@ -675,6 +675,6 @@ export const createExport = async (args: CreateExportArgs) => {
     }
   }
   if (debug) {
-    req.payload.logger.debug('Export process completed successfully')
+    req.nextbase.logger.debug('Export process completed successfully')
   }
 }

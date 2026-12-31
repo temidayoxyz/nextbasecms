@@ -1,12 +1,12 @@
 import type { PreviewSearchParams } from '@/app/(frontend)/next/preview/route'
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import { documentPath } from './documentPath'
 
 type Props = {
   collection: 'pages' | 'posts'
   slug?: unknown
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 
 export const generatePreviewPath = ({ collection, slug }: Props) => {

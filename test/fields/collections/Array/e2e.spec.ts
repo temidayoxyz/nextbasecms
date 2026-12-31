@@ -8,17 +8,17 @@ import { test } from '__helpers/e2e/playwright.js'
 import { scrollEntirePage } from '__helpers/e2e/scrollEntirePage.js'
 import { toggleBlockOrArrayRow } from '__helpers/e2e/toggleCollapsible.js'
 import path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
-import type { Config } from '../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { Config } from '../../nextbase-types.js'
 
 import { saveDocAndAssert } from '../../../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
 import { assertToastErrors } from '../../../__helpers/shared/assertToastErrors.js'
 import { reInitializeDB } from '../../../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../../../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
@@ -29,7 +29,7 @@ const dirname = path.resolve(currentFolder, '../../')
 
 const { beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let page: Page
 let serverURL: string
 // If we want to make this run in parallel: test.describe.configure({ mode: 'parallel' })
@@ -37,7 +37,7 @@ let serverURL: string
 describe('Array', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({
       dirname,
     }))
 
@@ -315,7 +315,7 @@ describe('Array', () => {
 
   // TODO: re-enable this test
   test.skip('should bulk update', async () => {
-    await payload.create({
+    await nextbase.create({
       collection: 'array-fields',
       data: {
         items: [
@@ -331,7 +331,7 @@ describe('Array', () => {
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'array-fields',
       data: {
         items: [
@@ -344,7 +344,7 @@ describe('Array', () => {
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'array-fields',
       data: {
         items: [
@@ -402,7 +402,7 @@ describe('Array', () => {
     await targetInput.fill(bulkText)
 
     await page.locator('#edit-array-fields .form-submit .edit-many__save').click()
-    await expect(page.locator('.payload-toast-container .toast-success')).toContainText(
+    await expect(page.locator('.nextbase-toast-container .toast-success')).toContainText(
       'Updated 3 Array Fields successfully.',
     )
   })
@@ -521,7 +521,7 @@ describe('Array', () => {
 
     test('should disable paste when the clipboard is empty', async () => {
       await page.goto(url.create)
-      await page.localStorage.removeItem('_payloadClipboard')
+      await page.localStorage.removeItem('_nextbaseClipboard')
 
       const fieldPopupBtn = page
         .locator('#field-items .popup.clipboard-action__popup button.popup-button')
@@ -546,7 +546,7 @@ describe('Array', () => {
 
     test('should enable paste after copying a compatible field', async () => {
       await page.goto(url.create)
-      await page.localStorage.removeItem('_payloadClipboard')
+      await page.localStorage.removeItem('_nextbaseClipboard')
 
       const fieldPopupBtn = page
         .locator('#field-items .popup.clipboard-action__popup button.popup-button')
@@ -832,7 +832,7 @@ describe('Array', () => {
 
     test('should disable paste on a nested array row when the clipboard is empty', async () => {
       await page.goto(url.create)
-      await page.localStorage.removeItem('_payloadClipboard')
+      await page.localStorage.removeItem('_nextbaseClipboard')
 
       await addArrayRow(page, { fieldName: 'items__0__subArray' })
 

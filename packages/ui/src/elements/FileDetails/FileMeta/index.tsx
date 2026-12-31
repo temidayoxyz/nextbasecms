@@ -1,5 +1,5 @@
 'use client'
-import { formatFileMeta } from 'payload/shared'
+import { formatFileMeta } from 'nextbase/shared'
 import React from 'react'
 
 export type FileMetaProps = {

@@ -1,8 +1,8 @@
 'use client'
 
-import type { DocumentViewClientProps } from 'payload'
+import type { DocumentViewClientProps } from 'nextbase'
 
-import { formatAdminURL, hasAutosaveEnabled } from 'payload/shared'
+import { formatAdminURL, hasAutosaveEnabled } from 'nextbase/shared'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -40,7 +40,7 @@ import { SetDocumentTitle } from './SetDocumentTitle/index.js'
 import './index.css'
 
 const baseClass = 'collection-edit'
-const PENDING_SUCCESS_TOAST_KEY = 'payload-pending-success-toast'
+const PENDING_SUCCESS_TOAST_KEY = 'nextbase-pending-success-toast'
 
 export type OnSaveContext = {
   getDocPermissions?: boolean

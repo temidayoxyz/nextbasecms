@@ -1,6 +1,6 @@
 'use client'
 
-import { InputStepper } from '@payloadcms/ui'
+import { InputStepper } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../shared.js'

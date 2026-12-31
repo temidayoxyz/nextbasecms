@@ -1,4 +1,4 @@
-import type { AcceptedLanguages } from '@payloadcms/translations'
+import type { AcceptedLanguages } from '@nextbasecms/translations'
 import type {
   AccessArgs,
   AccessResult,
@@ -9,7 +9,7 @@ import type {
   RelationshipField,
   SingleRelationshipField,
   User,
-} from 'payload'
+} from 'nextbase'
 
 export type TenantValue = (number | string)[] | (number | string)
 

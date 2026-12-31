@@ -1,4 +1,4 @@
-import type { Post } from '@/payload-types'
+import type { Post } from '@/nextbase-types'
 
 export const post1: Partial<Post> = {
   slug: 'digital-horizons',

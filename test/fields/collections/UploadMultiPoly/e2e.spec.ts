@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
-import type { Config } from '../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { Config } from '../../nextbase-types.js'
 
 import {
   closeAllToasts,
@@ -14,7 +14,7 @@ import {
 import { getSelectMenu } from '../../../__helpers/e2e/selectInput.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../../../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../../../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
@@ -26,7 +26,7 @@ const dirname = path.resolve(currentFolder, '../../')
 
 const { beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 // If we want to make this run in parallel: test.describe.configure({ mode: 'parallel' })
 let url: AdminUrlUtil
@@ -34,7 +34,7 @@ let url: AdminUrlUtil
 describe('Upload polymorphic with hasMany', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
     url = new AdminUrlUtil(serverURL, uploadsMultiPoly)
   })
   beforeEach(async ({ page }) => {
@@ -58,11 +58,11 @@ describe('Upload polymorphic with hasMany', () => {
 
     await uploadModal
       .locator('.dropzone input[type="file"]')
-      .setInputFiles(path.resolve(dirname, './collections/Upload/payload.jpg'))
+      .setInputFiles(path.resolve(dirname, './collections/Upload/nextbase.jpg'))
 
     const saveButton = uploadModal.locator('.bulk-upload--actions-bar__saveButtons button')
     await saveButton.click()
-    await expect(page.locator('.payload-toast-container')).toContainText(/Uploaded \d+ /)
+    await expect(page.locator('.nextbase-toast-container')).toContainText(/Uploaded \d+ /)
     await closeAllToasts(page)
 
     const firstFileInList = page.locator('.upload-field-card').first()
@@ -72,7 +72,7 @@ describe('Upload polymorphic with hasMany', () => {
     await expect(uploadModal).toBeVisible()
     await page.setInputFiles(
       'input[type="file"]',
-      path.resolve(dirname, './collections/Upload/payload.jpg'),
+      path.resolve(dirname, './collections/Upload/nextbase.jpg'),
     )
 
     const collectionSelector = uploadModal.locator(
@@ -89,7 +89,7 @@ describe('Upload polymorphic with hasMany', () => {
 
     await expect(collectionSelector.locator('.rs__single-value')).toContainText('Upload 2')
     await saveButton.click()
-    await expect(page.locator('.payload-toast-container')).toContainText(/Uploaded \d+ /)
+    await expect(page.locator('.nextbase-toast-container')).toContainText(/Uploaded \d+ /)
     await closeAllToasts(page)
 
     const svgItemInList = page.locator('.upload-field-card').nth(1)
@@ -112,11 +112,11 @@ describe('Upload polymorphic with hasMany', () => {
 
     await uploadModal
       .locator('.dropzone input[type="file"]')
-      .setInputFiles(path.resolve(dirname, './collections/Upload/payload.jpg'))
+      .setInputFiles(path.resolve(dirname, './collections/Upload/nextbase.jpg'))
 
     const saveButton = uploadModal.locator('.bulk-upload--actions-bar__saveButtons button')
     await saveButton.click()
-    await expect(page.locator('.payload-toast-container')).toContainText(/Uploaded \d+ /)
+    await expect(page.locator('.nextbase-toast-container')).toContainText(/Uploaded \d+ /)
     await closeAllToasts(page)
 
     const firstFileInList = page.locator('.upload-field-card').first()
@@ -126,7 +126,7 @@ describe('Upload polymorphic with hasMany', () => {
     await expect(uploadModal).toBeVisible()
     await page.setInputFiles(
       'input[type="file"]',
-      path.resolve(dirname, './collections/Upload/payload.jpg'),
+      path.resolve(dirname, './collections/Upload/nextbase.jpg'),
     )
 
     const collectionSelector = uploadModal.locator(
@@ -143,7 +143,7 @@ describe('Upload polymorphic with hasMany', () => {
 
     await expect(collectionSelector.locator('.rs__single-value')).toContainText('Upload 2')
     await saveButton.click()
-    await expect(page.locator('.payload-toast-container')).toContainText(/Uploaded \d+ /)
+    await expect(page.locator('.nextbase-toast-container')).toContainText(/Uploaded \d+ /)
     await closeAllToasts(page)
 
     const svgItemInList = page.locator('.upload-field-card').nth(1)
@@ -161,10 +161,10 @@ describe('Upload polymorphic with hasMany', () => {
 
     await uploadModal
       .locator('.dropzone input[type="file"]')
-      .setInputFiles(path.resolve(dirname, './collections/Upload/payload.jpg'))
+      .setInputFiles(path.resolve(dirname, './collections/Upload/nextbase.jpg'))
 
     await saveButton.click()
-    await expect(page.locator('.payload-toast-container')).toContainText(/Uploaded \d+ /)
+    await expect(page.locator('.nextbase-toast-container')).toContainText(/Uploaded \d+ /)
     await closeAllToasts(page)
 
     await expect(firstFileInList.locator('.upload-relationship-details__filename')).toBeVisible()
@@ -178,10 +178,10 @@ describe('Upload polymorphic with hasMany', () => {
     await expect(uploadModal).toBeVisible()
     await page.setInputFiles(
       'input[type="file"]',
-      path.resolve(dirname, './collections/Upload/payload.jpg'),
+      path.resolve(dirname, './collections/Upload/nextbase.jpg'),
     )
     await saveButton.click()
-    await expect(page.locator('.payload-toast-container')).toContainText(/Uploaded \d+ /)
+    await expect(page.locator('.nextbase-toast-container')).toContainText(/Uploaded \d+ /)
     await closeAllToasts(page)
 
     await saveDocAndAssert(page)

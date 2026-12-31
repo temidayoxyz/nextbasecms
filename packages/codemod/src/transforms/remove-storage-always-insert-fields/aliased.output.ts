@@ -1,4 +1,4 @@
-import { s3Storage as createS3Storage } from '@payloadcms/storage-s3'
+import { s3Storage as createS3Storage } from '@nextbasecms/storage-s3'
 
 const alwaysInsertFields = true
 

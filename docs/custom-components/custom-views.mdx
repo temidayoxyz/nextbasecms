@@ -28,7 +28,7 @@ The exact list of available keys depends on the scope of the view you are custom
 Here is an example of how to swap out a built-in view:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -71,7 +71,7 @@ To add a _new_ view to the [Admin Panel](../admin/overview), simply add your own
 New views require at least the `Component` and `path` properties:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -104,7 +104,7 @@ Custom Views are simply [Custom Components](./overview) rendered at the page-lev
 To understand how to build Custom Views, first review the [Building Custom Components](./overview#building-custom-components) guide. Once you have a Custom Component ready, you can use it as a Custom View.
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MyCollectionConfig: CollectionConfig = {
   // ...
@@ -128,14 +128,14 @@ Your Custom Views will be provided with the following props:
 
 | Prop             | Description                                                                                                                        |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `initPageResult` | An object containing `req`, `payload`, `permissions`, etc.                                                                         |
+| `initPageResult` | An object containing `req`, `nextbase`, `permissions`, etc.                                                                         |
 | `clientConfig`   | The Client Config object. [More details](./overview#accessing-the-nextbase-cms-config).                                                 |
 | `importMap`      | The import map object.                                                                                                             |
 | `params`         | An object containing the [Dynamic Route Parameters](https://nextjs.org/docs/app/building-your-application/routing/dynamic-routes). |
 | `searchParams`   | An object containing the [Search Parameters](https://developer.mozilla.org/docs/Learn/Common_questions/What_is_a_URL#parameters).  |
 | `doc`            | The document being edited. Only available in Document Views. [More details](./document-views).                                     |
 | `i18n`           | The [i18n](../configuration/i18n) object.                                                                                          |
-| `payload`        | The [Nextbase CMS](../local-api/overview) class.                                                                                        |
+| `nextbase`        | The [Nextbase CMS](../local-api/overview) class.                                                                                        |
 
 <Banner type="warning">
   **Note:** The props above apply to **Root Views** and any view added at the
@@ -148,9 +148,9 @@ Your Custom Views will be provided with the following props:
 Here is an example of a Custom View component:
 
 ```tsx
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { Gutter } from '@payloadcms/ui'
+import { Gutter } from '@nextbasecms/ui'
 import React from 'react'
 
 export function MyCustomView(props: AdminViewServerProps) {
@@ -175,10 +175,10 @@ Your Custom Root Views can optionally use one of the templates that Nextbase CMS
 Here is an example of how to use the Default Template in your Custom View:
 
 ```tsx
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { Gutter } from '@payloadcms/ui'
-import { DefaultTemplate } from '@payloadcms/ui/rsc'
+import { Gutter } from '@nextbasecms/ui'
+import { DefaultTemplate } from '@nextbasecms/ui/rsc'
 import React from 'react'
 
 export function MyCustomView({
@@ -192,7 +192,7 @@ export function MyCustomView({
       i18n={initPageResult.req.i18n}
       locale={initPageResult.locale}
       params={params}
-      payload={initPageResult.req.payload}
+      nextbase={initPageResult.req.nextbase}
       permissions={initPageResult.permissions}
       searchParams={searchParams}
       user={user}
@@ -216,9 +216,9 @@ All Custom Views are public by default. It's up to you to secure your custom vie
 Here is how you might secure a Custom View:
 
 ```tsx
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { Gutter } from '@payloadcms/ui'
+import { Gutter } from '@nextbasecms/ui'
 import React from 'react'
 
 export function MyCustomView({ initPageResult }: AdminViewServerProps) {
@@ -246,7 +246,7 @@ Root Views are the main views of the [Admin Panel](../admin/overview). These are
 To [swap out](#replacing-views) Root Views with your own, or to [create entirely new ones](#adding-new-views), use the `admin.components.views` property at the root of your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -285,7 +285,7 @@ Collection Views are views that are scoped under the `/collections` route, such 
 To [swap out](#replacing-views) Collection Views with your own, or to [create entirely new ones](#adding-new-views), use the `admin.components.views` property of your [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MyCollectionConfig: CollectionConfig = {
   // ...
@@ -332,7 +332,7 @@ Global Views are views that are scoped under the `/globals` route, such as the E
 To [swap out](#replacing-views) Global Views with your own or [create entirely new ones](#adding-new-views), use the `admin.components.views` property in your [Global Config](../configuration/globals):
 
 ```ts
-import type { SanitizedGlobalConfig } from 'payload'
+import type { SanitizedGlobalConfig } from 'nextbase'
 
 export const MyGlobalConfig: SanitizedGlobalConfig = {
   // ...

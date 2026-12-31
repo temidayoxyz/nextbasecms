@@ -2,7 +2,7 @@ import type { Page, Request } from '@playwright/test'
 
 import { expect } from '@playwright/test'
 
-const isTanStack = process.env.PAYLOAD_FRAMEWORK === 'tanstack-start'
+const isTanStack = process.env.NEXTBASE_FRAMEWORK === 'tanstack-start'
 
 /**
  * Counts the number of network requests every `interval` milliseconds until `timeout` is reached.
@@ -53,7 +53,7 @@ export const assertNetworkRequests = async (
   // begin tracking network requests
   page.on('request', async (request) => {
     const requestUrl = request.url()
-    // TanStack Start dispatches Payload server functions (form state, etc.)
+    // TanStack Start dispatches Nextbase server functions (form state, etc.)
     // through its `createServerFn` RPC at `/_serverFn/<base64-fn-id>` instead of
     // the document/admin URL that Next.js posts RSC form-state requests to. So
     // when a test asserts an *admin* URL (where Next routes form state), accept

@@ -1009,10 +1009,10 @@ class Context {
      */
     constructor() {
         var _a, _b, _c;
-        this.payload = {};
+        this.nextbase = {};
         if (process.env.GITHUB_EVENT_PATH) {
             if (fs_1.existsSync(process.env.GITHUB_EVENT_PATH)) {
-                this.payload = JSON.parse(fs_1.readFileSync(process.env.GITHUB_EVENT_PATH, { encoding: 'utf8' }));
+                this.nextbase = JSON.parse(fs_1.readFileSync(process.env.GITHUB_EVENT_PATH, { encoding: 'utf8' }));
             }
             else {
                 const path = process.env.GITHUB_EVENT_PATH;
@@ -1033,18 +1033,18 @@ class Context {
         this.graphqlUrl = (_c = process.env.GITHUB_GRAPHQL_URL) !== null && _c !== void 0 ? _c : `https://api.github.com/graphql`;
     }
     get issue() {
-        const payload = this.payload;
-        return Object.assign(Object.assign({}, this.repo), { number: (payload.issue || payload.pull_request || payload).number });
+        const nextbase = this.nextbase;
+        return Object.assign(Object.assign({}, this.repo), { number: (nextbase.issue || nextbase.pull_request || nextbase).number });
     }
     get repo() {
         if (process.env.GITHUB_REPOSITORY) {
             const [owner, repo] = process.env.GITHUB_REPOSITORY.split('/');
             return { owner, repo };
         }
-        if (this.payload.repository) {
+        if (this.nextbase.repository) {
             return {
-                owner: this.payload.repository.owner.login,
-                repo: this.payload.repository.name
+                owner: this.nextbase.repository.owner.login,
+                repo: this.nextbase.repository.name
             };
         }
         throw new Error("context.repo requires a GITHUB_REPOSITORY environment variable like 'owner/repo'");
@@ -10392,14 +10392,14 @@ async function getResolveErrorBodyCallback ({ callback, body, contentType, statu
 
   try {
     if (contentType.startsWith('application/json')) {
-      const payload = JSON.parse(toUSVString(Buffer.concat(chunks)))
-      process.nextTick(callback, new ResponseStatusCodeError(`Response status code ${statusCode}${statusMessage ? `: ${statusMessage}` : ''}`, statusCode, headers, payload))
+      const nextbase = JSON.parse(toUSVString(Buffer.concat(chunks)))
+      process.nextTick(callback, new ResponseStatusCodeError(`Response status code ${statusCode}${statusMessage ? `: ${statusMessage}` : ''}`, statusCode, headers, nextbase))
       return
     }
 
     if (contentType.startsWith('text/')) {
-      const payload = toUSVString(Buffer.concat(chunks))
-      process.nextTick(callback, new ResponseStatusCodeError(`Response status code ${statusCode}${statusMessage ? `: ${statusMessage}` : ''}`, statusCode, headers, payload))
+      const nextbase = toUSVString(Buffer.concat(chunks))
+      process.nextTick(callback, new ResponseStatusCodeError(`Response status code ${statusCode}${statusMessage ? `: ${statusMessage}` : ''}`, statusCode, headers, nextbase))
       return
     }
   } catch (err) {
@@ -13175,12 +13175,12 @@ function write (client, request) {
   // https://tools.ietf.org/html/rfc7231#section-4.3.2
   // https://tools.ietf.org/html/rfc7231#section-4.3.5
 
-  // Sending a payload body on a request that does not
+  // Sending a nextbase body on a request that does not
   // expect it can cause undefined behavior on some
   // servers and corrupt connection state. Do not
   // re-use the connection for further requests.
 
-  const expectsPayload = (
+  const expectsNextbase = (
     method === 'PUT' ||
     method === 'POST' ||
     method === 'PATCH'
@@ -13199,10 +13199,10 @@ function write (client, request) {
     contentLength = request.contentLength
   }
 
-  if (contentLength === 0 && !expectsPayload) {
+  if (contentLength === 0 && !expectsNextbase) {
     // https://tools.ietf.org/html/rfc7230#section-3.3.2
     // A user agent SHOULD NOT send a Content-Length header field when
-    // the request message does not contain a payload body and the method
+    // the request message does not contain a nextbase body and the method
     // semantics do not anticipate such a body.
 
     contentLength = null
@@ -13308,19 +13308,19 @@ function write (client, request) {
     socket.uncork()
     request.onBodySent(body)
     request.onRequestSent()
-    if (!expectsPayload) {
+    if (!expectsNextbase) {
       socket[kReset] = true
     }
   } else if (util.isBlobLike(body)) {
     if (typeof body.stream === 'function') {
-      writeIterable({ body: body.stream(), client, request, socket, contentLength, header, expectsPayload })
+      writeIterable({ body: body.stream(), client, request, socket, contentLength, header, expectsNextbase })
     } else {
-      writeBlob({ body, client, request, socket, contentLength, header, expectsPayload })
+      writeBlob({ body, client, request, socket, contentLength, header, expectsNextbase })
     }
   } else if (util.isStream(body)) {
-    writeStream({ body, client, request, socket, contentLength, header, expectsPayload })
+    writeStream({ body, client, request, socket, contentLength, header, expectsNextbase })
   } else if (util.isIterable(body)) {
-    writeIterable({ body, client, request, socket, contentLength, header, expectsPayload })
+    writeIterable({ body, client, request, socket, contentLength, header, expectsNextbase })
   } else {
     assert(false)
   }
@@ -13401,12 +13401,12 @@ function writeH2 (client, session, request) {
   // https://tools.ietf.org/html/rfc7231#section-4.3.2
   // https://tools.ietf.org/html/rfc7231#section-4.3.5
 
-  // Sending a payload body on a request that does not
+  // Sending a nextbase body on a request that does not
   // expect it can cause undefined behavior on some
   // servers and corrupt connection state. Do not
   // re-use the connection for further requests.
 
-  const expectsPayload = (
+  const expectsNextbase = (
     method === 'PUT' ||
     method === 'POST' ||
     method === 'PATCH'
@@ -13423,10 +13423,10 @@ function writeH2 (client, session, request) {
     contentLength = request.contentLength
   }
 
-  if (contentLength === 0 || !expectsPayload) {
+  if (contentLength === 0 || !expectsNextbase) {
     // https://tools.ietf.org/html/rfc7230#section-3.3.2
     // A user agent SHOULD NOT send a Content-Length header field when
-    // the request message does not contain a payload body and the method
+    // the request message does not contain a nextbase body and the method
     // semantics do not anticipate such a body.
 
     contentLength = null
@@ -13547,7 +13547,7 @@ function writeH2 (client, session, request) {
           request,
           contentLength,
           h2stream: stream,
-          expectsPayload,
+          expectsNextbase,
           body: body.stream(),
           socket: client[kSocket],
           header: ''
@@ -13558,7 +13558,7 @@ function writeH2 (client, session, request) {
           client,
           request,
           contentLength,
-          expectsPayload,
+          expectsNextbase,
           h2stream: stream,
           header: '',
           socket: client[kSocket]
@@ -13570,7 +13570,7 @@ function writeH2 (client, session, request) {
         client,
         request,
         contentLength,
-        expectsPayload,
+        expectsNextbase,
         socket: client[kSocket],
         h2stream: stream,
         header: ''
@@ -13581,7 +13581,7 @@ function writeH2 (client, session, request) {
         client,
         request,
         contentLength,
-        expectsPayload,
+        expectsNextbase,
         header: '',
         h2stream: stream,
         socket: client[kSocket]
@@ -13592,7 +13592,7 @@ function writeH2 (client, session, request) {
   }
 }
 
-function writeStream ({ h2stream, body, client, request, socket, contentLength, header, expectsPayload }) {
+function writeStream ({ h2stream, body, client, request, socket, contentLength, header, expectsNextbase }) {
   assert(contentLength !== 0 || client[kRunning] === 0, 'stream body cannot be pipelined')
 
   if (client[kHTTPConnVersion] === 'h2') {
@@ -13625,7 +13625,7 @@ function writeStream ({ h2stream, body, client, request, socket, contentLength, 
 
   let finished = false
 
-  const writer = new AsyncWriter({ socket, request, contentLength, client, expectsPayload, header })
+  const writer = new AsyncWriter({ socket, request, contentLength, client, expectsNextbase, header })
 
   const onData = function (chunk) {
     if (finished) {
@@ -13707,7 +13707,7 @@ function writeStream ({ h2stream, body, client, request, socket, contentLength, 
     .on('error', onFinished)
 }
 
-async function writeBlob ({ h2stream, body, client, request, socket, contentLength, header, expectsPayload }) {
+async function writeBlob ({ h2stream, body, client, request, socket, contentLength, header, expectsNextbase }) {
   assert(contentLength === body.size, 'blob body must have content length')
 
   const isH2 = client[kHTTPConnVersion] === 'h2'
@@ -13732,7 +13732,7 @@ async function writeBlob ({ h2stream, body, client, request, socket, contentLeng
     request.onBodySent(buffer)
     request.onRequestSent()
 
-    if (!expectsPayload) {
+    if (!expectsNextbase) {
       socket[kReset] = true
     }
 
@@ -13742,7 +13742,7 @@ async function writeBlob ({ h2stream, body, client, request, socket, contentLeng
   }
 }
 
-async function writeIterable ({ h2stream, body, client, request, socket, contentLength, header, expectsPayload }) {
+async function writeIterable ({ h2stream, body, client, request, socket, contentLength, header, expectsNextbase }) {
   assert(contentLength !== 0 || client[kRunning] === 0, 'iterator body cannot be pipelined')
 
   let callback = null
@@ -13799,7 +13799,7 @@ async function writeIterable ({ h2stream, body, client, request, socket, content
     .on('close', onDrain)
     .on('drain', onDrain)
 
-  const writer = new AsyncWriter({ socket, request, contentLength, client, expectsPayload, header })
+  const writer = new AsyncWriter({ socket, request, contentLength, client, expectsNextbase, header })
   try {
     // It's up to the user to somehow abort the async iterable.
     for await (const chunk of body) {
@@ -13823,20 +13823,20 @@ async function writeIterable ({ h2stream, body, client, request, socket, content
 }
 
 class AsyncWriter {
-  constructor ({ socket, request, contentLength, client, expectsPayload, header }) {
+  constructor ({ socket, request, contentLength, client, expectsNextbase, header }) {
     this.socket = socket
     this.request = request
     this.contentLength = contentLength
     this.client = client
     this.bytesWritten = 0
-    this.expectsPayload = expectsPayload
+    this.expectsNextbase = expectsNextbase
     this.header = header
 
     socket[kWriting] = true
   }
 
   write (chunk) {
-    const { socket, request, contentLength, client, bytesWritten, expectsPayload, header } = this
+    const { socket, request, contentLength, client, bytesWritten, expectsNextbase, header } = this
 
     if (socket[kError]) {
       throw socket[kError]
@@ -13863,7 +13863,7 @@ class AsyncWriter {
     socket.cork()
 
     if (bytesWritten === 0) {
-      if (!expectsPayload) {
+      if (!expectsNextbase) {
         socket[kReset] = true
       }
 
@@ -13899,7 +13899,7 @@ class AsyncWriter {
   }
 
   end () {
-    const { socket, contentLength, client, bytesWritten, expectsPayload, header, request } = this
+    const { socket, contentLength, client, bytesWritten, expectsNextbase, header, request } = this
     request.onRequestSent()
 
     socket[kWriting] = false
@@ -13913,11 +13913,11 @@ class AsyncWriter {
     }
 
     if (bytesWritten === 0) {
-      if (expectsPayload) {
+      if (expectsNextbase) {
         // https://tools.ietf.org/html/rfc7230#section-3.3.2
         // A user agent SHOULD send a Content-Length in a request message when
         // no Transfer-Encoding is sent and the request method defines a meaning
-        // for an enclosed payload body.
+        // for an enclosed nextbase body.
 
         socket.write(`${header}content-length: 0\r\n\r\n`, 'latin1')
       } else {
@@ -29245,8 +29245,8 @@ const maxUnsigned16Bit = 2 ** 16 - 1 // 65535
 
 const parserStates = {
   INFO: 0,
-  PAYLOADLENGTH_16: 2,
-  PAYLOADLENGTH_64: 3,
+  NEXTBASELENGTH_16: 2,
+  NEXTBASELENGTH_64: 3,
   READ_DATA: 4
 }
 
@@ -29605,15 +29605,15 @@ class WebsocketFrameSend {
     const bodyLength = this.frameData?.byteLength ?? 0
 
     /** @type {number} */
-    let payloadLength = bodyLength // 0-125
+    let nextbaseLength = bodyLength // 0-125
     let offset = 6
 
     if (bodyLength > maxUnsigned16Bit) {
-      offset += 8 // payload length is next 8 bytes
-      payloadLength = 127
+      offset += 8 // nextbase length is next 8 bytes
+      nextbaseLength = 127
     } else if (bodyLength > 125) {
-      offset += 2 // payload length is next 2 bytes
-      payloadLength = 126
+      offset += 2 // nextbase length is next 2 bytes
+      nextbaseLength = 126
     }
 
     const buffer = Buffer.allocUnsafe(bodyLength + offset)
@@ -29629,12 +29629,12 @@ class WebsocketFrameSend {
     buffer[offset - 2] = this.maskKey[2]
     buffer[offset - 1] = this.maskKey[3]
 
-    buffer[1] = payloadLength
+    buffer[1] = nextbaseLength
 
-    if (payloadLength === 126) {
+    if (nextbaseLength === 126) {
       buffer.writeUInt16BE(bodyLength, 2)
-    } else if (payloadLength === 127) {
-      // Clear extended payload length
+    } else if (nextbaseLength === 127) {
+      // Clear extended nextbase length
       buffer[2] = buffer[3] = 0
       buffer.writeUIntBE(bodyLength, 4, 6)
     }
@@ -29713,7 +29713,7 @@ class ByteParser extends Writable {
   run (callback) {
     while (true) {
       if (this.#state === parserStates.INFO) {
-        // If there aren't enough bytes to parse the payload length, etc.
+        // If there aren't enough bytes to parse the nextbase length, etc.
         if (this.#byteOffset < 2) {
           return callback()
         }
@@ -29735,18 +29735,18 @@ class ByteParser extends Writable {
           return
         }
 
-        const payloadLength = buffer[1] & 0x7F
+        const nextbaseLength = buffer[1] & 0x7F
 
-        if (payloadLength <= 125) {
-          this.#info.payloadLength = payloadLength
+        if (nextbaseLength <= 125) {
+          this.#info.nextbaseLength = nextbaseLength
           this.#state = parserStates.READ_DATA
-        } else if (payloadLength === 126) {
-          this.#state = parserStates.PAYLOADLENGTH_16
-        } else if (payloadLength === 127) {
-          this.#state = parserStates.PAYLOADLENGTH_64
+        } else if (nextbaseLength === 126) {
+          this.#state = parserStates.NEXTBASELENGTH_16
+        } else if (nextbaseLength === 127) {
+          this.#state = parserStates.NEXTBASELENGTH_64
         }
 
-        if (this.#info.fragmented && payloadLength > 125) {
+        if (this.#info.fragmented && nextbaseLength > 125) {
           // A fragmented frame can't be fragmented itself
           failWebsocketConnection(this.ws, 'Fragmented frame exceeded 125 bytes.')
           return
@@ -29754,18 +29754,18 @@ class ByteParser extends Writable {
           (this.#info.opcode === opcodes.PING ||
             this.#info.opcode === opcodes.PONG ||
             this.#info.opcode === opcodes.CLOSE) &&
-          payloadLength > 125
+          nextbaseLength > 125
         ) {
-          // Control frames can have a payload length of 125 bytes MAX
-          failWebsocketConnection(this.ws, 'Payload length for control frame exceeded 125 bytes.')
+          // Control frames can have a nextbase length of 125 bytes MAX
+          failWebsocketConnection(this.ws, 'Nextbase length for control frame exceeded 125 bytes.')
           return
         } else if (this.#info.opcode === opcodes.CLOSE) {
-          if (payloadLength === 1) {
+          if (nextbaseLength === 1) {
             failWebsocketConnection(this.ws, 'Received close frame with a 1-byte body.')
             return
           }
 
-          const body = this.consume(payloadLength)
+          const body = this.consume(nextbaseLength)
 
           this.#info.closeInfo = this.parseCloseBody(false, body)
 
@@ -29803,7 +29803,7 @@ class ByteParser extends Writable {
           // A Pong frame sent in response to a Ping frame must have identical
           // "Application data"
 
-          const body = this.consume(payloadLength)
+          const body = this.consume(nextbaseLength)
 
           if (!this.ws[kReceivedClose]) {
             const frame = new WebsocketFrameSend(body)
@@ -29812,7 +29812,7 @@ class ByteParser extends Writable {
 
             if (channels.ping.hasSubscribers) {
               channels.ping.publish({
-                payload: body
+                nextbase: body
               })
             }
           }
@@ -29830,11 +29830,11 @@ class ByteParser extends Writable {
           // unidirectional heartbeat.  A response to an unsolicited Pong frame is
           // not expected.
 
-          const body = this.consume(payloadLength)
+          const body = this.consume(nextbaseLength)
 
           if (channels.pong.hasSubscribers) {
             channels.pong.publish({
-              payload: body
+              nextbase: body
             })
           }
 
@@ -29845,16 +29845,16 @@ class ByteParser extends Writable {
             return
           }
         }
-      } else if (this.#state === parserStates.PAYLOADLENGTH_16) {
+      } else if (this.#state === parserStates.NEXTBASELENGTH_16) {
         if (this.#byteOffset < 2) {
           return callback()
         }
 
         const buffer = this.consume(2)
 
-        this.#info.payloadLength = buffer.readUInt16BE(0)
+        this.#info.nextbaseLength = buffer.readUInt16BE(0)
         this.#state = parserStates.READ_DATA
-      } else if (this.#state === parserStates.PAYLOADLENGTH_64) {
+      } else if (this.#state === parserStates.NEXTBASELENGTH_64) {
         if (this.#byteOffset < 8) {
           return callback()
         }
@@ -29869,22 +29869,22 @@ class ByteParser extends Writable {
         // https://source.chromium.org/chromium/chromium/src/+/main:v8/src/common/globals.h;drc=1946212ac0100668f14eb9e2843bdd846e510a1e;bpv=1;bpt=1;l=1275
         // https://source.chromium.org/chromium/chromium/src/+/main:v8/src/objects/js-array-buffer.h;l=34;drc=1946212ac0100668f14eb9e2843bdd846e510a1e
         if (upper > 2 ** 31 - 1) {
-          failWebsocketConnection(this.ws, 'Received payload length > 2^31 bytes.')
+          failWebsocketConnection(this.ws, 'Received nextbase length > 2^31 bytes.')
           return
         }
 
         const lower = buffer.readUInt32BE(4)
 
-        this.#info.payloadLength = (upper << 8) + lower
+        this.#info.nextbaseLength = (upper << 8) + lower
         this.#state = parserStates.READ_DATA
       } else if (this.#state === parserStates.READ_DATA) {
-        if (this.#byteOffset < this.#info.payloadLength) {
+        if (this.#byteOffset < this.#info.nextbaseLength) {
           // If there is still more data in this chunk that needs to be read
           return callback()
-        } else if (this.#byteOffset >= this.#info.payloadLength) {
+        } else if (this.#byteOffset >= this.#info.nextbaseLength) {
           // If the server sent multiple frames in a single chunk
 
-          const body = this.consume(this.#info.payloadLength)
+          const body = this.consume(this.#info.nextbaseLength)
 
           this.#fragments.push(body)
 
@@ -40137,7 +40137,7 @@ const IGNORED_PATTERNS = [
     /yarn\.lock$/,
     /\.snap$/,
     /(^|\/)dist\//,
-    /payload-types\.ts$/,
+    /nextbase-types\.ts$/,
 ];
 function isIgnoredFile(filePath) {
     return IGNORED_PATTERNS.some((pattern) => pattern.test(filePath));
@@ -40229,10 +40229,10 @@ async function run() {
     const promptPath = core.getInput('ai-prompt-path') || '.github/ai-reviewer-prompt.md';
     const maxDiffChars = parseInt(core.getInput('max-diff-chars') || '100000', 10);
     const octokit = github.getOctokit(token);
-    const { payload } = github.context;
-    const issueNumber = payload.issue?.number;
+    const { nextbase } = github.context;
+    const issueNumber = nextbase.issue?.number;
     if (!issueNumber) {
-        core.setFailed('Missing issue number in event payload');
+        core.setFailed('Missing issue number in event nextbase');
         return;
     }
     try {

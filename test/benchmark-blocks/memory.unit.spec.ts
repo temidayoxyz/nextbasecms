@@ -1,8 +1,8 @@
-import type { Block, BlockSlug, Config, Field } from 'payload'
+import type { Block, BlockSlug, Config, Field } from 'nextbase'
 
-import { mongooseAdapter } from '@payloadcms/db-mongodb'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
-import { buildConfig, getPayload } from 'payload'
+import { mongooseAdapter } from '@nextbasecms/db-mongodb'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
+import { buildConfig, getNextbase } from 'nextbase'
 import { expect } from 'vitest'
 
 import { test } from '../__helpers/memory/vitest.js'
@@ -14,11 +14,11 @@ test('should initialize nested referenced blocks within the memory limit', async
   measureMemoryUsage,
 }) => {
   const config = await buildConfig(createNestedBlocksConfig())
-  const { memoryUsage, result: payload } = await measureMemoryUsage({
-    run: () => getPayload({ config, disableDBConnect: true }),
+  const { memoryUsage, result: nextbase } = await measureMemoryUsage({
+    run: () => getNextbase({ config, disableDBConnect: true }),
   })
 
-  await payload.destroy()
+  await nextbase.destroy()
 
   expect(memoryUsage.heapUsed).toBeLessThan(maximumHeapIncrease)
 })

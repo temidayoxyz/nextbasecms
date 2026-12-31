@@ -1,7 +1,7 @@
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
-import { getMigrationDB, migratePostgresLocalizeStatus } from '@payloadcms/drizzle/postgres'
-import { toSnakeCase } from 'payload/migrations'
+import { getMigrationDB, migratePostgresLocalizeStatus } from '@nextbasecms/drizzle/postgres'
+import { toSnakeCase } from 'nextbase/migrations'
 
 /**
  * Migrate all collections and globals with per-locale status enabled to use per-locale _status.
@@ -13,74 +13,74 @@ import { toSnakeCase } from 'payload/migrations'
  */
 export async function migrateLocalizeStatus({
   db,
-  payload,
+  nextbase,
   req,
   sql,
 }: {
   db: any
-  payload: Payload
-  req: PayloadRequest
+  nextbase: Nextbase
+  req: NextbaseRequest
   sql: any
 }): Promise<void> {
-  if (!payload.config.localization) {
-    payload.logger.info({
+  if (!nextbase.config.localization) {
+    nextbase.logger.info({
       msg: 'Localization not enabled, skipping localize-status migration',
     })
     return
   }
 
-  const collections = payload.config.collections.filter(
+  const collections = nextbase.config.collections.filter(
     (c) =>
       c.versions?.drafts &&
       typeof c.versions.drafts === 'object' &&
       c.versions.drafts.localizeStatus,
   )
-  const globals = payload.config.globals.filter(
+  const globals = nextbase.config.globals.filter(
     (g) =>
       g.versions?.drafts &&
       typeof g.versions.drafts === 'object' &&
       g.versions.drafts.localizeStatus,
   )
 
-  payload.logger.info({
+  nextbase.logger.info({
     msg: `Starting localize-status migration for ${collections.length} collection(s) and ${globals.length} global(s)`,
   })
 
   for (const collection of collections) {
-    await migratePostgresLocalizeStatus({ collectionSlug: collection.slug, db, payload, req, sql })
+    await migratePostgresLocalizeStatus({ collectionSlug: collection.slug, db, nextbase, req, sql })
     await _cleanupSnapshotColumn({
       db,
-      payload,
+      nextbase,
       sql,
       versionsTable: `_${toSnakeCase(collection.slug)}_v`,
     })
   }
 
   for (const global of globals) {
-    await migratePostgresLocalizeStatus({ db, globalSlug: global.slug, payload, req, sql })
+    await migratePostgresLocalizeStatus({ db, globalSlug: global.slug, nextbase, req, sql })
     await _cleanupSnapshotColumn({
       db,
-      payload,
+      nextbase,
       sql,
       versionsTable: `_${toSnakeCase(global.slug)}_v`,
     })
   }
 
-  payload.logger.info({ msg: 'localize-status migration completed successfully' })
+  nextbase.logger.info({ msg: 'localize-status migration completed successfully' })
 }
 
 async function _cleanupSnapshotColumn({
   db: migrationHandle,
-  payload,
+  nextbase,
   sql,
   versionsTable,
 }: {
   db: any
-  payload: Payload
+  nextbase: Nextbase
   sql: any
   versionsTable: string
 }): Promise<void> {
-  const db: any = getMigrationDB({ db: migrationHandle, payload })
+  const db: any = getMigrationDB({ db: migrationHandle, nextbase })
   const schemaName = db.schemaName ?? 'public'
 
   const columnCheck = await db.execute({
@@ -107,7 +107,7 @@ async function _cleanupSnapshotColumn({
   })
 
   if (deleteResult.rowCount > 0) {
-    payload.logger.info({
+    nextbase.logger.info({
       msg: `Deleted ${deleteResult.rowCount} snapshot rows from ${versionsTable}`,
     })
   }
@@ -119,5 +119,5 @@ async function _cleanupSnapshotColumn({
     `,
   })
 
-  payload.logger.info({ msg: `Dropped snapshot column from ${versionsTable}` })
+  nextbase.logger.info({ msg: `Dropped snapshot column from ${versionsTable}` })
 }

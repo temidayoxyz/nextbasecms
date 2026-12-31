@@ -1,7 +1,7 @@
 'use client'
-import type { SelectType, TypeWithID } from 'payload'
+import type { SelectType, TypeWithID } from 'nextbase'
 
-import { appendUploadSelectFields, formatAdminURL } from 'payload/shared'
+import { appendUploadSelectFields, formatAdminURL } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { createContext, use, useCallback, useEffect, useReducer, useRef } from 'react'
 

@@ -1,7 +1,7 @@
 'use client'
-import type { CheckboxFieldClientProps, CheckboxFieldValidation } from 'payload'
+import type { CheckboxFieldClientProps, CheckboxFieldValidation } from 'nextbase'
 
-import { rtlLanguages } from '@payloadcms/translations'
+import { rtlLanguages } from '@nextbasecms/translations'
 import React, { useCallback, useMemo } from 'react'
 
 import type { CheckboxInputProps } from './Input.js'

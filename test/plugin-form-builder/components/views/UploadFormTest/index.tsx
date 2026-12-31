@@ -1,8 +1,8 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { ArrowIcon, Button } from '@payloadcms/ui'
-import { MinimalTemplate } from '@payloadcms/ui/rsc'
-import { formatAdminURL } from 'payload/shared'
+import { ArrowIcon, Button } from '@nextbasecms/ui'
+import { MinimalTemplate } from '@nextbasecms/ui/rsc'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import { UploadFormTestClient } from './index.client.js'
@@ -10,30 +10,30 @@ import './index.css'
 
 export function UploadFormTestView({ initPageResult }: AdminViewServerProps) {
   const { req } = initPageResult
-  const { payload } = req
+  const { nextbase } = req
 
-  const serverURL = payload.config.serverURL
+  const serverURL = nextbase.config.serverURL
 
   return (
     <MinimalTemplate>
-      <UploadFormTestViewAsync payload={payload} serverURL={serverURL} />
+      <UploadFormTestViewAsync nextbase={nextbase} serverURL={serverURL} />
     </MinimalTemplate>
   )
 }
 
 async function UploadFormTestViewAsync({
-  payload,
+  nextbase,
   serverURL,
 }: {
-  payload: AdminViewServerProps['initPageResult']['req']['payload']
+  nextbase: AdminViewServerProps['initPageResult']['req']['nextbase']
   serverURL: string
 }) {
   const dashboardURL = formatAdminURL({
-    adminRoute: payload.config.routes.admin,
+    adminRoute: nextbase.config.routes.admin,
     path: '/',
   })
 
-  const { docs } = await payload.find({
+  const { docs } = await nextbase.find({
     collection: 'forms',
     depth: 0,
     limit: 100,
@@ -60,7 +60,7 @@ async function UploadFormTestViewAsync({
       </Button>
       <h1 className="upload-form-test__title">Upload Form Test</h1>
       <p className="upload-form-test__description">
-        Use the forms below to test file uploads via the Payload REST API.
+        Use the forms below to test file uploads via the Nextbase REST API.
       </p>
       <UploadFormTestClient forms={uploadForms} serverURL={serverURL} />
     </div>

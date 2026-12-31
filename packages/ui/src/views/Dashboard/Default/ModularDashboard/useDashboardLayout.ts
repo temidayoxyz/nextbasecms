@@ -1,7 +1,7 @@
-import type { WidgetWidth } from 'payload'
+import type { WidgetWidth } from 'nextbase'
 
 import { arrayMove } from '@dnd-kit/sortable'
-import { PREFERENCE_KEYS } from 'payload/shared'
+import { PREFERENCE_KEYS } from 'nextbase/shared'
 import React, { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { v4 as uuid } from 'uuid'

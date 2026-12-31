@@ -10,11 +10,11 @@ import type {
   UploadFieldClient,
   UploadField as UploadFieldType,
   ValueWithRelation,
-} from 'payload'
+} from 'nextbase'
 import type { MarkOptional } from 'ts-essentials'
 
 import { useModal } from '@faceless-ui/modal'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useCallback, useEffect, useMemo } from 'react'
 import { toast } from 'sonner'
@@ -293,7 +293,7 @@ export function UploadInput(props: UploadInputProps) {
             headers: {
               'Accept-Language': i18n.language,
               'Content-Type': 'application/x-www-form-urlencoded',
-              'X-Payload-HTTP-Method-Override': 'GET',
+              'X-Nextbase-HTTP-Method-Override': 'GET',
             },
             method: 'POST',
             signal: options?.signal,

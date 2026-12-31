@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .list-drawer__header {
     margin-top: var(--spacer-6);
     width: 100%;

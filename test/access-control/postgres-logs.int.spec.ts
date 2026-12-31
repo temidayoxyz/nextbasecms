@@ -1,21 +1,21 @@
-import type { CollectionPermission, PayloadRequest } from 'payload'
+import type { CollectionPermission, NextbaseRequest } from 'nextbase'
 
-import { createPayloadRequest } from 'payload'
-import { getEntityPermissions } from 'payload/internal'
+import { createNextbaseRequest } from 'nextbase'
+import { getEntityPermissions } from 'nextbase/internal'
 import { expect, vitest } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
 import { whereCacheSameSlug, whereCacheUniqueSlug } from './shared.js'
 
-let req: PayloadRequest
+let req: NextbaseRequest
 
 test.suite(
   'Access Control - postgres logs',
   { config: './config.postgreslogs.ts', db: (adapter) => adapter.startsWith('postgres') },
   () => {
-    test.beforeEach(async ({ payload }) => {
-      req = await createPayloadRequest({
-        payload,
+    test.beforeEach(async ({ nextbase }) => {
+      req = await createNextbaseRequest({
+        nextbase,
         user: {
           id: 123 as any,
           collection: 'users',
@@ -30,9 +30,9 @@ test.suite(
     test.describe('Tests', () => {
       test.describe('where query cache - same where queries', () => {
         test('should cache identical where queries across operations, without passing data (2 DB calls total)', async ({
-          payload,
+          nextbase,
         }) => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: whereCacheSameSlug,
             data: {
               title: 'Test Document',
@@ -47,7 +47,7 @@ test.suite(
           const permissions = await getEntityPermissions({
             id: doc.id,
             blockReferencesPermissions: {} as any,
-            entity: payload.collections[whereCacheSameSlug].config,
+            entity: nextbase.collections[whereCacheSameSlug].config,
             entityType: 'collection',
             operations: ['read', 'update', 'delete'],
             fetchData: true,
@@ -75,9 +75,9 @@ test.suite(
         })
 
         test('should cache identical where queries across operations, with passing data (1 DB call total)', async ({
-          payload,
+          nextbase,
         }) => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: whereCacheSameSlug,
             data: {
               title: 'Test Document',
@@ -92,7 +92,7 @@ test.suite(
           const permissions = await getEntityPermissions({
             id: doc.id,
             blockReferencesPermissions: {} as any,
-            entity: payload.collections[whereCacheSameSlug].config,
+            entity: nextbase.collections[whereCacheSameSlug].config,
             entityType: 'collection',
             operations: ['read', 'update', 'delete'],
             fetchData: true,
@@ -123,9 +123,9 @@ test.suite(
 
       test.describe('where query cache - unique where queries', () => {
         test('should handle unique where queries per operation (1 DB call per operation)', async ({
-          payload,
+          nextbase,
         }) => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: whereCacheUniqueSlug,
             data: {
               title: 'Test Document',
@@ -142,7 +142,7 @@ test.suite(
           const permissions = await getEntityPermissions({
             id: doc.id,
             blockReferencesPermissions: {} as any,
-            entity: payload.collections[whereCacheUniqueSlug].config,
+            entity: nextbase.collections[whereCacheUniqueSlug].config,
             entityType: 'collection',
             operations: ['read', 'update', 'delete'],
             fetchData: true,
@@ -171,9 +171,9 @@ test.suite(
         })
 
         test('should handle unique where queries per operation (1 DB call per operation), no data fetch when passing data', async ({
-          payload,
+          nextbase,
         }) => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: whereCacheUniqueSlug,
             data: {
               title: 'Test Document',
@@ -190,7 +190,7 @@ test.suite(
           const permissions = await getEntityPermissions({
             id: doc.id,
             blockReferencesPermissions: {} as any,
-            entity: payload.collections[whereCacheUniqueSlug].config,
+            entity: nextbase.collections[whereCacheUniqueSlug].config,
             entityType: 'collection',
             operations: ['read', 'update', 'delete'],
             fetchData: true,
@@ -219,8 +219,8 @@ test.suite(
           } satisfies CollectionPermission)
         })
 
-        test('should return correct permissions with mixed results', async ({ payload }) => {
-          const doc = await payload.create({
+        test('should return correct permissions with mixed results', async ({ nextbase }) => {
+          const doc = await nextbase.create({
             collection: whereCacheUniqueSlug,
             data: {
               title: 'Test Document 2',
@@ -234,7 +234,7 @@ test.suite(
           const permissions = await getEntityPermissions({
             id: doc.id,
             blockReferencesPermissions: {} as any,
-            entity: payload.collections[whereCacheUniqueSlug].config,
+            entity: nextbase.collections[whereCacheUniqueSlug].config,
             entityType: 'collection',
             operations: ['read', 'update', 'delete'],
             fetchData: true,
@@ -258,8 +258,8 @@ test.suite(
           } satisfies CollectionPermission)
         })
 
-        test('ensure no db calls when fetchData is false', async ({ payload }) => {
-          const _doc = await payload.create({
+        test('ensure no db calls when fetchData is false', async ({ nextbase }) => {
+          const _doc = await nextbase.create({
             collection: whereCacheUniqueSlug,
             data: {
               title: 'Test Document',
@@ -275,7 +275,7 @@ test.suite(
           // Get permissions - each operation returns unique where query
           const permissions = await getEntityPermissions({
             blockReferencesPermissions: {} as any,
-            entity: payload.collections[whereCacheUniqueSlug].config,
+            entity: nextbase.collections[whereCacheUniqueSlug].config,
             entityType: 'collection',
             operations: ['read', 'update', 'delete'],
             fetchData: false,

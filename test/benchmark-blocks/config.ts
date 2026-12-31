@@ -1,4 +1,4 @@
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
 
@@ -41,11 +41,11 @@ export default buildConfigWithDefaults({
     // @ts-expect-error -- The benchmark intentionally produces more block types than generated types include.
     blocks: USE_BLOCK_REFERENCES ? generateBlocks(30 * 20, false) : undefined,
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -54,7 +54,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         title: 'example post',

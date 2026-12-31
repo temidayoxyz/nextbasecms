@@ -1,10 +1,10 @@
-import type { MigrateUpArgs } from '@payloadcms/db-mongodb'
+import type { MigrateUpArgs } from '@nextbasecms/db-mongodb'
 
-export async function up({ payload }: MigrateUpArgs): Promise<void> {
-  await payload.create({
+export async function up({ nextbase }: MigrateUpArgs): Promise<void> {
+  await nextbase.create({
     collection: 'users',
     data: {
-      email: 'demo@payloadcms.com',
+      email: 'demo@nextbasecms.com',
       password: 'demo',
       roles: ['admin'],
     },

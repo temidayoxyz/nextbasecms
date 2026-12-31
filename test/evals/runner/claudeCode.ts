@@ -19,7 +19,7 @@ import { cleanup, getAuditPath, gitInit, installSkill, materialize, readEntry } 
  */
 const AGENT_CONFIG_DIR = path.join(
   process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'),
-  'payload-evals',
+  'nextbase-evals',
   'claude-code',
 )
 
@@ -40,10 +40,10 @@ const DEFAULT_AGENT_MODEL = 'claude-opus-4-6'
 const DEFAULT_AGENT_IDLE_TIMEOUT_MS = 90_000
 const DEFAULT_TIMEOUT_MS = 600_000
 const PROMPT_SUFFIX =
-  'IMPORTANT: Do not run package managers (npm, pnpm, yarn) or build/test/dev commands. Modify only payload.config.ts. Just write the file.'
+  'IMPORTANT: Do not run package managers (npm, pnpm, yarn) or build/test/dev commands. Modify only nextbase.config.ts. Just write the file.'
 
 export const SKILL_SYSTEM_PROMPT =
-  'A `nextbase` skill is available in this workdir under .claude/skills/nextbase/. You MUST invoke it via the Skill tool before modifying payload.config.ts. The skill provides authoritative reference for collections, fields, hooks, access control, and other Nextbase CMS patterns.'
+  'A `nextbase` skill is available in this workdir under .claude/skills/nextbase/. You MUST invoke it via the Skill tool before modifying nextbase.config.ts. The skill provides authoritative reference for collections, fields, hooks, access control, and other Nextbase CMS patterns.'
 
 const limit = pLimit(Number(process.env.EVAL_AGENT_CONCURRENCY ?? '2'))
 
@@ -185,7 +185,7 @@ async function spawnAgent({
       '--mcp-config',
       mcpFile,
       '--strict-mcp-config',
-      '--allowedTools=mcp__payload__*',
+      '--allowedTools=mcp__nextbase__*',
     )
   }
   args.push(prompt)
@@ -317,7 +317,7 @@ async function initOnce(): Promise<{ sandboxDir: string; stripApiKey: boolean; v
   const version = captureVersion()
 
   // Try the API key first (fresh temp dir), copying ~/.claude/.credentials.json if needed.
-  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'payload-eval-claude-config-'))
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'nextbase-eval-claude-config-'))
   process.on('exit', () => {
     try {
       rmSync(tempDir, { force: true, recursive: true })

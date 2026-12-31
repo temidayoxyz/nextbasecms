@@ -4,9 +4,9 @@
  * predefined migrations via their package.json exports.
  */
 const imports = ``
-const upSQL = `  // Test predefined migration from @payloadcms/db-mongodb/__testing__
-  payload.logger.info('Test migration UP executed')`
+const upSQL = `  // Test predefined migration from @nextbasecms/db-mongodb/__testing__
+  nextbase.logger.info('Test migration UP executed')`
 const downSQL = `  // Test predefined migration DOWN
-  payload.logger.info('Test migration DOWN executed')`
+  nextbase.logger.info('Test migration DOWN executed')`
 
 export { downSQL, imports, upSQL }

@@ -1,9 +1,9 @@
-import { type PayloadHandler, commitTransaction, initTransaction } from 'payload'
+import { type NextbaseHandler, commitTransaction, initTransaction } from 'nextbase'
 
 import { seed as seedScript } from '@/endpoints/seed'
 
-export const seedHandler: PayloadHandler = async (req): Promise<Response> => {
-  const { payload, user } = req
+export const seedHandler: NextbaseHandler = async (req): Promise<Response> => {
+  const { nextbase, user } = req
 
   if (!user) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
@@ -13,7 +13,7 @@ export const seedHandler: PayloadHandler = async (req): Promise<Response> => {
     // Create a transaction so that all seeding happens in one transaction
     await initTransaction(req)
 
-    await seedScript({ payload, req })
+    await seedScript({ nextbase, req })
 
     // Finalise transactiojn
     await commitTransaction(req)
@@ -21,7 +21,7 @@ export const seedHandler: PayloadHandler = async (req): Promise<Response> => {
     return Response.json({ success: true })
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Unknown error'
-    payload.logger.error({ err: error, message: 'Error seeding data' })
+    nextbase.logger.error({ err: error, message: 'Error seeding data' })
     return Response.json({ error: message }, { status: 500 })
   }
 }

@@ -1,8 +1,8 @@
 import { cn } from '@/utilities/cn'
 import React from 'react'
 import { RichText } from '@/components/RichText'
-import type { DefaultDocumentIDType } from 'payload'
-import type { ContentBlock as ContentBlockProps } from '@/payload-types'
+import type { DefaultDocumentIDType } from 'nextbase'
+import type { ContentBlock as ContentBlockProps } from '@/nextbase-types'
 
 import { CMSLink } from '../../components/Link'
 

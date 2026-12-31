@@ -11,7 +11,7 @@ const MEDIUM_LABEL = 'engagement: medium'
 const MEDIUM_THRESHOLD = 5
 const ENGAGEMENT_LABELS = [HIGH_LABEL, MEDIUM_LABEL]
 
-const repository = { owner: 'payloadcms', repo: 'payload' }
+const repository = { owner: 'nextbasecms', repo: 'nextbase' }
 
 export async function run() {
   try {

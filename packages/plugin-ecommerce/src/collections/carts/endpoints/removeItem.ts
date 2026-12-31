@@ -1,6 +1,6 @@
-import type { CollectionSlug, Endpoint } from 'payload'
+import type { CollectionSlug, Endpoint } from 'nextbase'
 
-import { addDataAndFileToRequest } from 'payload'
+import { addDataAndFileToRequest } from 'nextbase'
 
 import { removeItem } from '../operations/removeItem.js'
 
@@ -39,7 +39,7 @@ export const removeItemEndpoint = ({ cartsSlug }: Args): Endpoint => ({
       cartID,
       cartsSlug,
       itemID: data.itemID,
-      payload: req.payload,
+      nextbase: req.nextbase,
       req,
       secret: data.secret,
     })

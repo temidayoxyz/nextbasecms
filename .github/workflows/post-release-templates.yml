@@ -58,9 +58,9 @@ jobs:
         env:
           RELEASE_TAG: ${{ steps.determine_tag.outputs.release_tag }}
         run: |
-          ./.github/workflows/wait-until-package-version.sh payload "$RELEASE_TAG"
-          ./.github/workflows/wait-until-package-version.sh @payloadcms/translations "$RELEASE_TAG"
-          ./.github/workflows/wait-until-package-version.sh @payloadcms/next "$RELEASE_TAG"
+          ./.github/workflows/wait-until-package-version.sh nextbase "$RELEASE_TAG"
+          ./.github/workflows/wait-until-package-version.sh @nextbasecms/translations "$RELEASE_TAG"
+          ./.github/workflows/wait-until-package-version.sh @nextbasecms/next "$RELEASE_TAG"
 
   update_templates:
     needs: wait_for_release
@@ -90,7 +90,7 @@ jobs:
         with:
           database: mongodb
 
-        # The template generation script runs import map generation which needs the built payload bin scripts
+        # The template generation script runs import map generation which needs the built nextbase bin scripts
       - run: pnpm run build:all
         env:
           DO_NOT_TRACK: 1 # Disable Turbopack telemetry
@@ -98,7 +98,7 @@ jobs:
           DATABASE_URL: ${{ steps.postgres.outputs.POSTGRES_URL }}
 
       - name: Update template lockfiles and migrations
-        run: pnpm script:gen-templates --payload-version "${RELEASE_TAG#v}"
+        run: pnpm script:gen-templates --nextbase-version "${RELEASE_TAG#v}"
         env:
           RELEASE_TAG: ${{ needs.wait_for_release.outputs.release_tag }}
           POSTGRES_URL: ${{ steps.postgres.outputs.POSTGRES_URL }}

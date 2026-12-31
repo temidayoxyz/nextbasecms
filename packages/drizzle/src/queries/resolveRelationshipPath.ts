@@ -1,4 +1,4 @@
-import type { FlattenedField, RelationshipField, UploadField } from 'payload'
+import type { FlattenedField, RelationshipField, UploadField } from 'nextbase'
 
 import type { DrizzleAdapter } from '../types.js'
 
@@ -55,8 +55,8 @@ export function resolveRelationshipPath({
   path: string
   pathPrefix?: string
 }): null | ResolvedRelationshipPath {
-  const localeCodes = adapter.payload.config.localization
-    ? adapter.payload.config.localization.localeCodes
+  const localeCodes = adapter.nextbase.config.localization
+    ? adapter.nextbase.config.localization.localeCodes
     : []
   const pathSegments = path.split('.')
   let currentField: FlattenedField | undefined
@@ -91,7 +91,7 @@ export function resolveRelationshipPath({
     } else if (field.type === 'blocks') {
       currentFields = field.blocks.flatMap((block) =>
         typeof block === 'string'
-          ? adapter.payload.blocks[block].flattenedFields
+          ? adapter.nextbase.blocks[block].flattenedFields
           : block.flattenedFields,
       )
     } else {

@@ -1,4 +1,4 @@
-import type { SanitizedCollectionConfig } from 'payload'
+import type { SanitizedCollectionConfig } from 'nextbase'
 
 export type DefaultListViewProps = {
   collectionSlug: SanitizedCollectionConfig['slug']

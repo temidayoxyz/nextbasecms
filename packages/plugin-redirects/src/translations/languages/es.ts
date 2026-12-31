@@ -1,4 +1,4 @@
-import type { GenericTranslationsObject } from '@payloadcms/translations'
+import type { GenericTranslationsObject } from '@nextbasecms/translations'
 
 export const es: GenericTranslationsObject = {
   $schema: '../translation-schema.json',

@@ -1,32 +1,32 @@
-import type { DrizzleAdapter } from '@payloadcms/drizzle'
+import type { DrizzleAdapter } from '@nextbasecms/drizzle'
 import type {
-  BasePayload,
+  BaseNextbase,
   EmailFieldValidation,
   FieldAffectingData,
-  Payload,
+  Nextbase,
   SanitizedConfig,
   User,
-} from 'payload'
+} from 'nextbase'
 
 import crypto from 'crypto'
 import { jwtDecode } from 'jwt-decode'
 import {
-  createPayloadRequest,
+  createNextbaseRequest,
   Forbidden,
   getFieldsToSign,
   refreshOperation,
   rotateSecret,
   traverseFields,
-} from 'payload'
-import { email as emailValidation } from 'payload/shared'
+} from 'nextbase'
+import { email as emailValidation } from 'nextbase/shared'
 import { v4 as uuid } from 'uuid'
 import { expect, vitest } from 'vitest'
 
 import type { RESTClient } from '../__helpers/shared/RESTClient.js'
 
-// eslint-disable-next-line payload/no-relative-monorepo-imports
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
 import { transformForWrite } from '../../packages/drizzle/src/transform/write/index.js'
-// eslint-disable-next-line payload/no-relative-monorepo-imports
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
 import { traverseFields as traverseDrizzleFields } from '../../packages/drizzle/src/transform/write/traverseFields.js'
 import { test } from '../__helpers/int/vitest.js'
 import { devUser } from '../credentials.js'
@@ -59,8 +59,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     let otherPreferenceID: number | string
     let ownerToken: string
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      const firstUser = await payload.create({
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      const firstUser = await nextbase.create({
         collection: slug,
         data: { email: 'preferences-owner@example.com', password },
         overrideAccess: true,
@@ -68,7 +68,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       createdUserIDs.push(firstUser.id)
       owner = { ...firstUser, collection: slug }
 
-      const secondUser = await payload.create({
+      const secondUser = await nextbase.create({
         collection: slug,
         data: { email: 'preferences-other@example.com', password },
         overrideAccess: true,
@@ -76,7 +76,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       createdUserIDs.push(secondUser.id)
       otherUser = { ...secondUser, collection: slug }
 
-      const login = await payload.login({
+      const login = await nextbase.login({
         collection: slug,
         data: { email: firstUser.email, password },
         overrideAccess: true,
@@ -84,9 +84,9 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       ownerToken = login.token!
     })
 
-    test.beforeEach(async ({ payloadInstance: payload }) => {
+    test.beforeEach(async ({ nextbaseInstance: nextbase }) => {
       for (const user of [owner, otherUser]) {
-        const preference = await payload.create({
+        const preference = await nextbase.create({
           collection: preferencesSlug,
           data: { key, value: { theme: 'light' } },
           overrideAccess: true,
@@ -97,16 +97,16 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       ;[ownerPreferenceID, otherPreferenceID] = createdPreferenceIDs
     })
 
-    test.afterEach(async ({ payloadInstance: payload }) => {
+    test.afterEach(async ({ nextbaseInstance: nextbase }) => {
       for (const id of createdPreferenceIDs) {
-        await payload.delete({ id, collection: preferencesSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: preferencesSlug, overrideAccess: true })
       }
       createdPreferenceIDs.length = 0
     })
 
-    test.afterAll(async ({ payloadInstance: payload }) => {
+    test.afterAll(async ({ nextbaseInstance: nextbase }) => {
       for (const id of createdUserIDs) {
-        await payload.delete({ id, collection: slug, overrideAccess: true })
+        await nextbase.delete({ id, collection: slug, overrideAccess: true })
       }
     })
 
@@ -123,7 +123,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should not update or return another user preference by ID', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const response = await restClient.PATCH(`/${preferencesSlug}/${otherPreferenceID}`, {
@@ -131,7 +131,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         headers: { Authorization: `JWT ${ownerToken}` },
       })
       const result = await response.json()
-      const unchanged = await payload.findByID({
+      const unchanged = await nextbase.findByID({
         id: otherPreferenceID,
         collection: preferencesSlug,
         depth: 0,
@@ -145,7 +145,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should only update and return owned preferences in a bulk update', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const response = await restClient.PATCH(`/${preferencesSlug}`, {
@@ -154,7 +154,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         query: { where: { key: { equals: key } } },
       })
       const result = await response.json()
-      const unchanged = await payload.findByID({
+      const unchanged = await nextbase.findByID({
         id: otherPreferenceID,
         collection: preferencesSlug,
         depth: 0,
@@ -303,21 +303,21 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     test.describe('password hashes', () => {
       const createdUserIDs: Array<number | string> = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of createdUserIDs) {
-          await payload.delete({ id, collection: slug, overrideAccess: true })
+          await nextbase.delete({ id, collection: slug, overrideAccess: true })
         }
         createdUserIDs.length = 0
       })
 
-      test('should update an existing password hash after login', async ({ payload }) => {
+      test('should update an existing password hash after login', async ({ nextbase }) => {
         const testEmail = 'existing-password-hash@example.com'
         const testPassword = 'test-password'
         const existingSalt = crypto.randomBytes(32).toString('hex')
         const existingHash = crypto
           .pbkdf2Sync(testPassword, existingSalt, 25000, 512, 'sha256')
           .toString('hex')
-        const user = await payload.create({
+        const user = await nextbase.create({
           collection: slug,
           data: {
             email: testEmail,
@@ -327,7 +327,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
         createdUserIDs.push(user.id)
 
-        await payload.db.updateOne({
+        await nextbase.db.updateOne({
           id: user.id,
           collection: slug,
           data: {
@@ -336,7 +336,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           },
         })
 
-        await payload.login({
+        await nextbase.login({
           collection: slug,
           data: {
             email: testEmail,
@@ -345,7 +345,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const updatedUser = await payload.db.findOne({
+        const updatedUser = await nextbase.db.findOne({
           collection: slug,
           select: {
             hash: true,
@@ -361,14 +361,14 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(updatedUser?.salt).not.toBe(existingSalt)
       })
 
-      test('should rehash a 100k password hash to 600k after login', async ({ payload }) => {
+      test('should rehash a 100k password hash to 600k after login', async ({ nextbase }) => {
         const testEmail = '100k-password-hash@example.com'
         const testPassword = 'test-password'
         const existingSalt = crypto.randomBytes(32).toString('hex')
         const existingHash = `pbkdf2-sha256-100k-v1:${crypto
           .pbkdf2Sync(testPassword, existingSalt, 100000, 32, 'sha256')
           .toString('hex')}`
-        const user = await payload.create({
+        const user = await nextbase.create({
           collection: slug,
           data: {
             email: testEmail,
@@ -378,7 +378,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
         createdUserIDs.push(user.id)
 
-        await payload.db.updateOne({
+        await nextbase.db.updateOne({
           id: user.id,
           collection: slug,
           data: {
@@ -387,7 +387,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           },
         })
 
-        await payload.login({
+        await nextbase.login({
           collection: slug,
           data: {
             email: testEmail,
@@ -396,7 +396,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const updatedUser = await payload.db.findOne({
+        const updatedUser = await nextbase.db.findOne({
           collection: slug,
           select: {
             hash: true,
@@ -409,7 +409,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(updatedUser?.hash).toMatch(/^pbkdf2-sha256-v1:[a-f0-9]{64}$/)
       })
 
-      test('should preserve a password changed during login', async ({ payload }) => {
+      test('should preserve a password changed during login', async ({ nextbase }) => {
         const testEmail = 'password-change-during-login@example.com'
         const testPassword = 'test-password'
         const changedPassword = 'changed-password'
@@ -421,7 +421,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         const changedHash = `pbkdf2-sha256-v1:${crypto
           .pbkdf2Sync(changedPassword, changedSalt, 600000, 32, 'sha256')
           .toString('hex')}`
-        const user = await payload.create({
+        const user = await nextbase.create({
           collection: slug,
           data: {
             email: testEmail,
@@ -431,7 +431,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
         createdUserIDs.push(user.id)
 
-        await payload.db.updateOne({
+        await nextbase.db.updateOne({
           id: user.id,
           collection: slug,
           data: {
@@ -440,15 +440,15 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           },
         })
 
-        const collectionConfig = payload.config.collections.find(
+        const collectionConfig = nextbase.config.collections.find(
           ({ slug: collectionSlug }) => collectionSlug === slug,
         )!
         const maxLoginAttempts = collectionConfig.auth.maxLoginAttempts
-        const originalUpdateOne = payload.db.updateOne
+        const originalUpdateOne = nextbase.db.updateOne
         let shouldChangePassword = true
 
         collectionConfig.auth.maxLoginAttempts = 0
-        payload.db.updateOne = async (args) => {
+        nextbase.db.updateOne = async (args) => {
           if (
             shouldChangePassword &&
             args.collection === slug &&
@@ -457,7 +457,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           ) {
             shouldChangePassword = false
             // Shares the login transaction so this write is not blocked by its row lock
-            await originalUpdateOne.call(payload.db, {
+            await originalUpdateOne.call(nextbase.db, {
               id: user.id,
               collection: slug,
               data: {
@@ -468,11 +468,11 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
             })
           }
 
-          return originalUpdateOne.call(payload.db, args)
+          return originalUpdateOne.call(nextbase.db, args)
         }
 
         try {
-          await payload.login({
+          await nextbase.login({
             collection: slug,
             data: {
               email: testEmail,
@@ -481,11 +481,11 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
             overrideAccess: true,
           })
         } finally {
-          payload.db.updateOne = originalUpdateOne
+          nextbase.db.updateOne = originalUpdateOne
           collectionConfig.auth.maxLoginAttempts = maxLoginAttempts
         }
 
-        const updatedUser = await payload.db.findOne({
+        const updatedUser = await nextbase.db.findOne({
           collection: slug,
           select: {
             hash: true,
@@ -500,9 +500,9 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(updatedUser?.salt).toBe(changedSalt)
       })
 
-      test.runIf(process.env.PAYLOAD_DATABASE === 'sqlite')(
+      test.runIf(process.env.NEXTBASE_DATABASE === 'sqlite')(
         'should preserve a password changed after updating an existing hash',
-        async ({ payload }) => {
+        async ({ nextbase }) => {
           const testEmail = 'password-change-after-hash-update@example.com'
           const testPassword = 'test-password'
           const changedPassword = 'changed-password'
@@ -514,7 +514,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           const changedHash = `pbkdf2-sha256-v1:${crypto
             .pbkdf2Sync(changedPassword, changedSalt, 600000, 32, 'sha256')
             .toString('hex')}`
-          const user = await payload.create({
+          const user = await nextbase.create({
             collection: slug,
             data: {
               email: testEmail,
@@ -524,7 +524,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           })
           createdUserIDs.push(user.id)
 
-          await payload.db.updateOne({
+          await nextbase.db.updateOne({
             id: user.id,
             collection: slug,
             data: {
@@ -533,11 +533,11 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
             },
           })
 
-          const originalUpdateOne = payload.db.updateOne
+          const originalUpdateOne = nextbase.db.updateOne
           let shouldChangePassword = true
 
-          payload.db.updateOne = async (args) => {
-            const updatedDoc = await originalUpdateOne.call(payload.db, args)
+          nextbase.db.updateOne = async (args) => {
+            const updatedDoc = await originalUpdateOne.call(nextbase.db, args)
 
             if (
               shouldChangePassword &&
@@ -547,7 +547,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
               'where' in args
             ) {
               shouldChangePassword = false
-              await originalUpdateOne.call(payload.db, {
+              await originalUpdateOne.call(nextbase.db, {
                 id: user.id,
                 collection: slug,
                 data: {
@@ -561,7 +561,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           }
 
           try {
-            await payload.login({
+            await nextbase.login({
               collection: slug,
               data: {
                 email: testEmail,
@@ -570,10 +570,10 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
               overrideAccess: true,
             })
           } finally {
-            payload.db.updateOne = originalUpdateOne
+            nextbase.db.updateOne = originalUpdateOne
           }
 
-          const updatedUser = await payload.db.findOne({
+          const updatedUser = await nextbase.db.findOne({
             collection: slug,
             select: {
               hash: true,
@@ -590,7 +590,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       )
 
       test('should update an existing password hash when the password is shorter than required', async ({
-        payload,
+        nextbase,
       }) => {
         const testEmail = 'short-existing-password@example.com'
         const testPassword = 'a'
@@ -598,7 +598,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         const existingHash = crypto
           .pbkdf2Sync(testPassword, existingSalt, 25000, 512, 'sha256')
           .toString('hex')
-        const user = await payload.create({
+        const user = await nextbase.create({
           collection: slug,
           data: {
             email: testEmail,
@@ -608,7 +608,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
         createdUserIDs.push(user.id)
 
-        await payload.db.updateOne({
+        await nextbase.db.updateOne({
           id: user.id,
           collection: slug,
           data: {
@@ -617,7 +617,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           },
         })
 
-        await payload.login({
+        await nextbase.login({
           collection: slug,
           data: {
             email: testEmail,
@@ -626,7 +626,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const updatedUser = await payload.db.findOne({
+        const updatedUser = await nextbase.db.findOne({
           collection: slug,
           select: {
             hash: true,
@@ -654,7 +654,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(response.status).toBe(403)
     })
 
-    test('should handle constrained dotted data', ({ payload }) => {
+    test('should handle constrained dotted data', ({ nextbase }) => {
       const marker = 'constrainedTraversalMarker'
       const inheritedMarker = 'constrainedInheritedTraversal'
       const inheritedTarget = Object.prototype.toString as unknown as Record<string, unknown>
@@ -680,7 +680,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       try {
         traverseFields({ fields: [], fillEmpty: false, ref: sharedData })
         const rowToInsert = transformForWrite({
-          adapter: payload.db,
+          adapter: nextbase.db,
           data: drizzleData,
           fields: [],
           tableName: 'session_users',
@@ -691,7 +691,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         // Inspect dotted-key expansion directly because transformForWrite preserves its input.
         traverseDrizzleFields({
           ...rowToInsert,
-          adapter: payload.db as DrizzleAdapter,
+          adapter: nextbase.db as DrizzleAdapter,
           baseTableName: 'session_users',
           columnPrefix: '',
           data: drizzleData,
@@ -748,7 +748,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(data.token).toBeDefined()
     })
 
-    test('should say which browser a login session is from', async ({ payload, restClient }) => {
+    test('should say which browser a login session is from', async ({ nextbase, restClient }) => {
       const response = await restClient.POST(`/${slug}/login`, {
         body: JSON.stringify({ email, password }),
         headers: {
@@ -758,7 +758,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       })
       const { user } = await response.json()
 
-      const { sessions } = await payload.findByID({
+      const { sessions } = await nextbase.findByID({
         id: user.id,
         collection: slug,
         overrideAccess: true,
@@ -768,11 +768,11 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should return a user with read access from the login operation', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const testEmail = `login-field-access-${uuid()}@example.com`
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: slug,
         data: {
           email: testEmail,
@@ -793,16 +793,16 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(authenticated.user.id).toBe(user.id)
         expect(authenticated.user).not.toHaveProperty('restrictedField')
       } finally {
-        await payload.delete({ id: user.id, collection: slug, overrideAccess: true })
+        await nextbase.delete({ id: user.id, collection: slug, overrideAccess: true })
       }
     })
 
-    test('should not lose data if login throws', async ({ payload, restClient }) => {
+    test('should not lose data if login throws', async ({ nextbase, restClient }) => {
       const testEmail = 'transaction-rollback-test@example.com'
       const testPassword = 'test123'
       const originalArrayData = [{ info: 'original-value-1' }, { info: 'original-value-2' }]
 
-      const testUser = await payload.create({
+      const testUser = await nextbase.create({
         collection: slug,
         data: {
           email: testEmail,
@@ -813,20 +813,20 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const userBefore: any = await payload.findByID({
+      const userBefore: any = await nextbase.findByID({
         id: testUser.id,
         collection: slug,
         overrideAccess: true,
       })
       const sessionCountBefore = userBefore.sessions?.length || 0
 
-      const originalHooks = payload.config.collections.find((c) => c.slug === slug)?.hooks
+      const originalHooks = nextbase.config.collections.find((c) => c.slug === slug)?.hooks
         ?.beforeLogin
       const throwingHook = () => {
         throw new Error('Simulated failure after session added')
       }
 
-      const collection = payload.config.collections.find((c) => c.slug === slug)
+      const collection = nextbase.config.collections.find((c) => c.slug === slug)
       if (collection) {
         collection.hooks = collection.hooks || {}
         collection.hooks.beforeLogin = [throwingHook]
@@ -850,7 +850,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         }
       }
 
-      const userAfter: any = await payload.findByID({
+      const userAfter: any = await nextbase.findByID({
         id: testUser.id,
         collection: slug,
         overrideAccess: true,
@@ -863,7 +863,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(sessionCountAfter).toBe(sessionCountBefore)
 
       // Clean up
-      await payload.delete({
+      await nextbase.delete({
         id: testUser.id,
         collection: slug,
         overrideAccess: true,
@@ -888,10 +888,10 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should allow a user to change password without returning password', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const result = await payload.update({
+        const result = await nextbase.update({
           id: loggedInUser.id,
           collection: slug,
           data: {
@@ -969,9 +969,9 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should not crash when building JWT for user with missing group/tab fields', ({
-        payload,
+        nextbase,
       }) => {
-        const collectionConfig = payload.collections[slug].config
+        const collectionConfig = nextbase.collections[slug].config
 
         // Simulate a user document that was created before group/tab fields were added.
         // Without the fix, getFieldsToSign would crash with:
@@ -1004,12 +1004,12 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should allow authentication with an API key with useAPIKey', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const apiKey = '0123456789ABCDEFGH'
 
-        const user = await payload.create({
+        const user = await nextbase.create({
           collection: slug,
           data: {
             apiKey,
@@ -1061,12 +1061,12 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should refresh a token and receive an up-to-date user', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         expect(loggedInUser?.custom).toBe('Hello, world!')
 
-        await payload.update({
+        await nextbase.update({
           id: loggedInUser?.id || '',
           collection: slug,
           data: {
@@ -1088,16 +1088,16 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('keeps apiKey encrypted in DB after refresh operation', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const apiKey = '987e6543-e21b-12d3-a456-426614174999'
-        const user = await payload.create({
+        const user = await nextbase.create({
           collection: slug,
           data: { apiKey, email: 'user@example.com', password: 'Password123' },
           overrideAccess: true,
         })
-        const { token } = await payload.login({
+        const { token } = await nextbase.login({
           collection: 'users',
           data: { email: 'user@example.com', password: 'Password123' },
           overrideAccess: true,
@@ -1105,7 +1105,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         await restClient.POST('/users/refresh-token', {
           headers: { Authorization: `JWT ${token}` },
         })
-        const raw = await payload.db.findOne<any>({
+        const raw = await nextbase.db.findOne<any>({
           collection: 'users',
           req: { locale: 'en' } as any,
           where: { id: { equals: user.id } },
@@ -1113,8 +1113,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(raw?.apiKey).not.toContain('-') // still ciphertext
       })
 
-      test('omits apiKey after refresh', async ({ payload, restClient }) => {
-        const { token } = await payload.login({
+      test('omits apiKey after refresh', async ({ nextbase, restClient }) => {
+        const { token } = await nextbase.login({
           collection: 'users',
           data: { email: 'user@example.com', password: 'Password123' },
           overrideAccess: true,
@@ -1154,7 +1154,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(doc).toHaveProperty('roles')
       })
 
-      test('should allow verification of a user', async ({ payload, restClient }) => {
+      test('should allow verification of a user', async ({ nextbase, restClient }) => {
         const emailToVerify = 'verify@me.com'
         const response = await restClient.POST(`/${publicUsersSlug}`, {
           body: JSON.stringify({
@@ -1169,7 +1169,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
         expect(response.status).toBe(201)
 
-        const userResult = await payload.find({
+        const userResult = await nextbase.find({
           collection: publicUsersSlug,
           limit: 1,
           overrideAccess: true,
@@ -1192,7 +1192,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
         expect(verificationResponse.status).toBe(200)
 
-        const afterVerifyResult = await payload.find({
+        const afterVerifyResult = await nextbase.find({
           collection: publicUsersSlug,
           limit: 1,
           overrideAccess: true,
@@ -1214,13 +1214,13 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         let alternateUserID: number | string | undefined
         let createdAlternateUser = false
 
-        test.beforeAll(async ({ payloadInstance }) => {
-          payloadInstance.db.allowIDOnCreate = true
-          payloadInstance.config.db.allowIDOnCreate = true
+        test.beforeAll(async ({ nextbaseInstance }) => {
+          nextbaseInstance.db.allowIDOnCreate = true
+          nextbaseInstance.config.db.allowIDOnCreate = true
 
           // On SQL adapters the admin user's integer ID can already be taken in
           // publicUsers by an earlier test, so reuse that row instead of colliding.
-          const existingAlternateUser = await payloadInstance.findByID({
+          const existingAlternateUser = await nextbaseInstance.findByID({
             id: loggedInUser!.id,
             collection: publicUsersSlug,
             disableErrors: true,
@@ -1230,7 +1230,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           if (existingAlternateUser) {
             alternateUserID = existingAlternateUser.id
           } else {
-            const alternateUser = await payloadInstance.create({
+            const alternateUser = await nextbaseInstance.create({
               collection: publicUsersSlug,
               data: {
                 id: loggedInUser!.id,
@@ -1245,15 +1245,15 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           }
         })
 
-        test.afterAll(async ({ payloadInstance }) => {
+        test.afterAll(async ({ nextbaseInstance }) => {
           if (createdAlternateUser && alternateUserID !== undefined) {
-            await payloadInstance
+            await nextbaseInstance
               .delete({ id: alternateUserID, collection: publicUsersSlug, overrideAccess: true })
               .catch(() => {})
           }
 
-          payloadInstance.db.allowIDOnCreate = false
-          payloadInstance.config.db.allowIDOnCreate = false
+          nextbaseInstance.db.allowIDOnCreate = false
+          nextbaseInstance.config.db.allowIDOnCreate = false
         })
 
         test('should create the alternate user with the same ID as the logged-in user', () => {
@@ -1323,7 +1323,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         let data
 
         test.beforeAll(async ({ restClientInstance: restClient }) => {
-          const response = await restClient.POST(`/payload-preferences/${key}`, {
+          const response = await restClient.POST(`/nextbase-preferences/${key}`, {
             body: JSON.stringify({
               value: { property },
             }),
@@ -1340,7 +1340,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         test('should read', async ({ restClient }) => {
-          const response = await restClient.GET(`/payload-preferences/${key}`, {
+          const response = await restClient.GET(`/nextbase-preferences/${key}`, {
             headers: {
               Authorization: `JWT ${token}`,
             },
@@ -1350,8 +1350,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           expect(data.value.property).toStrictEqual(property)
         })
 
-        test('should update', async ({ payload, restClient }) => {
-          const response = await restClient.POST(`/payload-preferences/${key}`, {
+        test('should update', async ({ nextbase, restClient }) => {
+          const response = await restClient.POST(`/nextbase-preferences/${key}`, {
             body: JSON.stringify({
               value: { property: 'updated', property2: 'test' },
             }),
@@ -1362,8 +1362,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
           data = await response.json()
 
-          const result = await payload.find({
-            collection: 'payload-preferences',
+          const result = await nextbase.find({
+            collection: 'nextbase-preferences',
             depth: 0,
             overrideAccess: true,
             where: {
@@ -1393,10 +1393,10 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         test('should only have one preference per user per key', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          await restClient.POST(`/payload-preferences/${key}`, {
+          await restClient.POST(`/nextbase-preferences/${key}`, {
             body: JSON.stringify({
               value: { property: 'test', property2: 'test' },
             }),
@@ -1404,7 +1404,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
               Authorization: `JWT ${token}`,
             },
           })
-          await restClient.POST(`/payload-preferences/${key}`, {
+          await restClient.POST(`/nextbase-preferences/${key}`, {
             body: JSON.stringify({
               value: { property: 'updated', property2: 'updated' },
             }),
@@ -1413,8 +1413,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
             },
           })
 
-          const result = await payload.find({
-            collection: 'payload-preferences',
+          const result = await nextbase.find({
+            collection: 'nextbase-preferences',
             depth: 0,
             overrideAccess: true,
             where: {
@@ -1442,16 +1442,16 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           expect(result.docs).toHaveLength(1)
         })
 
-        test('should delete', async ({ payload, restClient }) => {
-          const response = await restClient.DELETE(`/payload-preferences/${key}`, {
+        test('should delete', async ({ nextbase, restClient }) => {
+          const response = await restClient.DELETE(`/nextbase-preferences/${key}`, {
             headers: {
               Authorization: `JWT ${token}`,
             },
           })
           data = await response.json()
 
-          const result = await payload.find({
-            collection: 'payload-preferences',
+          const result = await nextbase.find({
+            collection: 'nextbase-preferences',
             depth: 0,
             overrideAccess: true,
             where: {
@@ -1484,9 +1484,9 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         let publicUserId: number | string
         const createdIDs: (number | string)[] = []
 
-        test.beforeAll(async ({ payloadInstance: payload, restClientInstance: restClient }) => {
+        test.beforeAll(async ({ nextbaseInstance: nextbase, restClientInstance: restClient }) => {
           // Admin creates preference
-          const adminPref = await restClient.POST(`/payload-preferences/${adminKey}`, {
+          const adminPref = await restClient.POST(`/nextbase-preferences/${adminKey}`, {
             body: JSON.stringify({ value: { data: 'admin-sensitive' } }),
             headers: { Authorization: `JWT ${token}` },
           })
@@ -1499,7 +1499,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           })
           publicUserId = (await userRes.json()).doc.id
 
-          const user = await payload.findByID({
+          const user = await nextbase.findByID({
             id: publicUserId,
             collection: publicUsersSlug,
             overrideAccess: true,
@@ -1514,30 +1514,30 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           publicUserToken = (await login.json()).token
 
           // Public user creates preference
-          const publicPref = await restClient.POST(`/payload-preferences/${publicKey}`, {
+          const publicPref = await restClient.POST(`/nextbase-preferences/${publicKey}`, {
             body: JSON.stringify({ value: { data: 'public-data' } }),
             headers: { Authorization: `JWT ${publicUserToken}` },
           })
           createdIDs.push((await publicPref.json()).doc.id)
         })
 
-        test.afterAll(async ({ payloadInstance }) => {
+        test.afterAll(async ({ nextbaseInstance }) => {
           await Promise.all(
             createdIDs.map((id) =>
-              payloadInstance
-                .delete({ id, collection: 'payload-preferences', overrideAccess: true })
+              nextbaseInstance
+                .delete({ id, collection: 'nextbase-preferences', overrideAccess: true })
                 .catch(() => {}),
             ),
           )
           if (publicUserId) {
-            await payloadInstance
+            await nextbaseInstance
               .delete({ id: publicUserId, collection: publicUsersSlug, overrideAccess: true })
               .catch(() => {})
           }
         })
 
         test('should only return own preferences via REST find', async ({ restClient }) => {
-          const res = await restClient.GET('/payload-preferences', {
+          const res = await restClient.GET('/nextbase-preferences', {
             headers: { Authorization: `JWT ${publicUserToken}` },
           })
           const data: any = await res.json()
@@ -1548,22 +1548,22 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         test('should not delete other collection preferences via REST', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          const before = await payload.find({
-            collection: 'payload-preferences',
+          const before = await nextbase.find({
+            collection: 'nextbase-preferences',
             overrideAccess: true,
             where: { 'user.relationTo': { equals: 'users' } },
           })
           expect(before.docs).toHaveLength(1)
 
-          await restClient.DELETE(`/payload-preferences?where[key][equals]=${adminKey}`, {
+          await restClient.DELETE(`/nextbase-preferences?where[key][equals]=${adminKey}`, {
             headers: { Authorization: `JWT ${publicUserToken}` },
           })
 
-          const after = await payload.find({
-            collection: 'payload-preferences',
+          const after = await nextbase.find({
+            collection: 'nextbase-preferences',
             overrideAccess: true,
             where: { 'user.relationTo': { equals: 'users' } },
           })
@@ -1571,16 +1571,16 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           expect((after.docs[0]?.value as any)?.data).toBe('admin-sensitive')
         })
 
-        test('should isolate preferences by user ID and collection', async ({ payload }) => {
-          const publicPrefs = await payload.find({
-            collection: 'payload-preferences',
+        test('should isolate preferences by user ID and collection', async ({ nextbase }) => {
+          const publicPrefs = await nextbase.find({
+            collection: 'nextbase-preferences',
             overrideAccess: true,
             where: { 'user.relationTo': { equals: publicUsersSlug } },
           })
           expect(publicPrefs.docs).toHaveLength(1)
 
-          const adminPrefs = await payload.find({
-            collection: 'payload-preferences',
+          const adminPrefs = await nextbase.find({
+            collection: 'nextbase-preferences',
             overrideAccess: true,
             where: { 'user.relationTo': { equals: 'users' } },
           })
@@ -1634,8 +1634,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           })
         })
 
-        test.beforeEach(async ({ payload }) => {
-          await payload.db.updateOne({
+        test.beforeEach(async ({ nextbase }) => {
+          await nextbase.db.updateOne({
             collection: slug,
             data: {
               lockUntil: null,
@@ -1652,7 +1652,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         const lockedMessage = 'This user is locked due to having too many failed login attempts.'
         const incorrectMessage = 'The email or password provided is incorrect.'
 
-        test('should lock the user after too many attempts', async ({ payload, restClient }) => {
+        test('should lock the user after too many attempts', async ({ nextbase, restClient }) => {
           const user1 = await tryLogin(undefined, { restClient })
           const user2 = await tryLogin(undefined, { restClient })
           const user3 = await tryLogin(undefined, { restClient }) // Let it call multiple times, therefore the unlock condition has no bug.
@@ -1661,7 +1661,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           expect(user2.errors[0].message).toBe(incorrectMessage)
           expect(user3.errors[0].message).toBe(lockedMessage)
 
-          const userResult = await payload.find({
+          const userResult = await nextbase.find({
             collection: slug,
             limit: 1,
             overrideAccess: true,
@@ -1685,7 +1685,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         test('should lock the user after too many parallel attempts', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
           const tryLoginAttempts = 100
@@ -1706,7 +1706,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
               result.value?.errors?.[0]?.message === incorrectMessage,
           )
 
-          const userResult = await payload.find({
+          const userResult = await nextbase.find({
             collection: slug,
             limit: 1,
             overrideAccess: true,
@@ -1776,7 +1776,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         test('should unlock account once lockUntil period is over', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
           // Lock user
@@ -1799,7 +1799,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
           expect(loginAfterLimit.errors.length).toBeGreaterThan(0)
 
-          const lockedUser = await payload.find({
+          const lockedUser = await nextbase.find({
             collection: slug,
             overrideAccess: true,
             showHiddenFields: true,
@@ -1814,7 +1814,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           expect(lockedUser.docs[0]!.lockUntil).toBeDefined()
 
           const manuallyReleaseLock = new Date(Date.now() - 605 * 1000).toISOString()
-          await payload.db.updateOne({
+          await nextbase.db.updateOne({
             id: lockedUser.docs[0]!.id,
             collection: slug,
             data: {
@@ -1822,7 +1822,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
             },
           })
 
-          const userAfterUpdate = await payload.findByID({
+          const userAfterUpdate = await nextbase.findByID({
             id: lockedUser.docs[0]!.id,
             collection: slug,
             overrideAccess: true,
@@ -1842,7 +1842,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
             },
           })
 
-          const userResult = await payload.find({
+          const userResult = await nextbase.find({
             collection: slug,
             limit: 1,
             overrideAccess: true,
@@ -1863,7 +1863,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should allow forgot-password by email', async ({ restClient }) => {
-      // TODO: Spy on payload sendEmail function
+      // TODO: Spy on nextbase sendEmail function
       const response = await restClient.POST(`/${slug}/forgot-password`, {
         body: JSON.stringify({
           email,
@@ -1875,13 +1875,13 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should enforce the minimum request interval when reserving an email', async ({
-      payload,
+      nextbase,
     }) => {
-      const authConfig = payload.collections[slug].config.auth
+      const authConfig = nextbase.collections[slug].config.auth
       const originalMinRequestInterval = authConfig.forgotPassword.minRequestInterval
       const users = await Promise.all(
         ['repeated', 'disabled-email', 'after-reset'].map((name) =>
-          payload.create({
+          nextbase.create({
             collection: slug,
             data: {
               email: `forgot-password-${name}-${uuid()}@example.com`,
@@ -1891,8 +1891,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           }),
         ),
       )
-      const sendEmail = vitest.spyOn(payload.email, 'sendEmail').mockResolvedValue(undefined)
-      const collectionHooks = payload.collections[slug].config.hooks
+      const sendEmail = vitest.spyOn(nextbase.email, 'sendEmail').mockResolvedValue(undefined)
+      const collectionHooks = nextbase.collections[slug].config.hooks
       const originalBeforeOperation = collectionHooks.beforeOperation
       const originalBeforeChange = collectionHooks.beforeChange
       const originalAfterChange = collectionHooks.afterChange
@@ -1921,13 +1921,13 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       authConfig.forgotPassword.minRequestInterval = 300000
 
       try {
-        const firstToken = await payload.forgotPassword({
+        const firstToken = await nextbase.forgotPassword({
           collection: slug,
           data: { email: users[0]!.email },
           overrideAccess: true,
           req: outerReq,
         })
-        const secondToken = await payload.forgotPassword({
+        const secondToken = await nextbase.forgotPassword({
           collection: slug,
           data: { email: users[0]!.email },
           overrideAccess: true,
@@ -1938,7 +1938,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(outerReq.transactionID).toBe('outer-transaction')
         expect(secondToken).toBeNull()
 
-        const tokenWithDisabledEmail = await payload.forgotPassword({
+        const tokenWithDisabledEmail = await nextbase.forgotPassword({
           collection: slug,
           data: { email: users[0]!.email },
           disableEmail: true,
@@ -1948,7 +1948,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
         beforeChange.mockClear()
         shouldDisableEmail = true
-        await payload.forgotPassword({
+        await nextbase.forgotPassword({
           collection: slug,
           data: { email: users[1]!.email },
           overrideAccess: true,
@@ -1956,19 +1956,19 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
         expect(beforeChange).toHaveBeenCalledWith(true)
         shouldDisableEmail = false
-        const tokenAfterDisabledEmail = await payload.forgotPassword({
+        const tokenAfterDisabledEmail = await nextbase.forgotPassword({
           collection: slug,
           data: { email: users[1]!.email },
           overrideAccess: true,
         })
         expect(tokenAfterDisabledEmail).not.toBeNull()
 
-        const resetToken = await payload.forgotPassword({
+        const resetToken = await nextbase.forgotPassword({
           collection: slug,
           data: { email: users[2]!.email },
           overrideAccess: true,
         })
-        await payload.resetPassword({
+        await nextbase.resetPassword({
           collection: slug,
           data: {
             password: `${password}-after-reset`,
@@ -1976,7 +1976,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           },
           overrideAccess: true,
         })
-        const tokenAfterReset = await payload.forgotPassword({
+        const tokenAfterReset = await nextbase.forgotPassword({
           collection: slug,
           data: { email: users[2]!.email },
           overrideAccess: true,
@@ -1991,16 +1991,16 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         sendEmail.mockRestore()
         await Promise.all(
           users.map((user) =>
-            payload.delete({ id: user.id, collection: slug, overrideAccess: true }),
+            nextbase.delete({ id: user.id, collection: slug, overrideAccess: true }),
           ),
         )
       }
     })
 
-    test('should serialize concurrent reset email requests', async ({ payload }) => {
-      const authConfig = payload.collections[slug].config.auth
+    test('should serialize concurrent reset email requests', async ({ nextbase }) => {
+      const authConfig = nextbase.collections[slug].config.auth
       const originalMinRequestInterval = authConfig.forgotPassword.minRequestInterval
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: slug,
         data: {
           email: `forgot-password-concurrent-${uuid()}@example.com`,
@@ -2013,14 +2013,14 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         releaseFirstEmail = resolve
       })
       const sendEmail = vitest
-        .spyOn(payload.email, 'sendEmail')
+        .spyOn(nextbase.email, 'sendEmail')
         .mockImplementationOnce(() => firstEmailPending)
         .mockResolvedValue(undefined)
 
       authConfig.forgotPassword.minRequestInterval = 300000
 
       try {
-        const firstRequest = payload.forgotPassword({
+        const firstRequest = nextbase.forgotPassword({
           collection: slug,
           data: { email: user.email },
           overrideAccess: true,
@@ -2028,7 +2028,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
         await vitest.waitFor(() => expect(sendEmail).toHaveBeenCalledTimes(1))
 
-        const secondRequest = payload.forgotPassword({
+        const secondRequest = nextbase.forgotPassword({
           collection: slug,
           data: { email: user.email },
           overrideAccess: true,
@@ -2046,14 +2046,14 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         authConfig.forgotPassword.minRequestInterval = originalMinRequestInterval
         releaseFirstEmail()
         sendEmail.mockRestore()
-        await payload.delete({ id: user.id, collection: slug, overrideAccess: true })
+        await nextbase.delete({ id: user.id, collection: slug, overrideAccess: true })
       }
     })
 
-    test('should release the request interval after an email error', async ({ payload }) => {
-      const authConfig = payload.collections[slug].config.auth
+    test('should release the request interval after an email error', async ({ nextbase }) => {
+      const authConfig = nextbase.collections[slug].config.auth
       const originalMinRequestInterval = authConfig.forgotPassword.minRequestInterval
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: slug,
         data: {
           email: `forgot-password-email-error-${uuid()}@example.com`,
@@ -2062,7 +2062,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
       const sendEmail = vitest
-        .spyOn(payload.email, 'sendEmail')
+        .spyOn(nextbase.email, 'sendEmail')
         .mockRejectedValueOnce(new Error('Email provider unavailable'))
         .mockResolvedValue(undefined)
 
@@ -2070,14 +2070,14 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       try {
         await expect(
-          payload.forgotPassword({
+          nextbase.forgotPassword({
             collection: slug,
             data: { email: user.email },
             overrideAccess: true,
           }),
         ).rejects.toThrow('Email provider unavailable')
 
-        const retryToken = await payload.forgotPassword({
+        const retryToken = await nextbase.forgotPassword({
           collection: slug,
           data: { email: user.email },
           overrideAccess: true,
@@ -2088,12 +2088,12 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       } finally {
         authConfig.forgotPassword.minRequestInterval = originalMinRequestInterval
         sendEmail.mockRestore()
-        await payload.delete({ id: user.id, collection: slug, overrideAccess: true })
+        await nextbase.delete({ id: user.id, collection: slug, overrideAccess: true })
       }
     })
 
-    test('should allow reset password', async ({ payload }) => {
-      const token = await payload.forgotPassword({
+    test('should allow reset password', async ({ nextbase }) => {
+      const token = await nextbase.forgotPassword({
         collection: 'users',
         data: {
           email: devUser.email,
@@ -2102,7 +2102,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload
+      const result = await nextbase
         .resetPassword({
           collection: 'users',
           data: {
@@ -2117,10 +2117,10 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should return a user with read access from the password reset operation', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: slug,
         data: {
           email: `reset-field-access-${uuid()}@example.com`,
@@ -2131,7 +2131,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       try {
-        const token = await payload.forgotPassword({
+        const token = await nextbase.forgotPassword({
           collection: slug,
           data: { email: user.email },
           disableEmail: true,
@@ -2147,12 +2147,12 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(result.user.id).toBe(user.id)
         expect(result.user).not.toHaveProperty('restrictedField')
       } finally {
-        await payload.delete({ id: user.id, collection: slug, overrideAccess: true })
+        await nextbase.delete({ id: user.id, collection: slug, overrideAccess: true })
       }
     })
 
-    test('should enforce access control on the me route', async ({ payload, restClient }) => {
-      const user = await payload.create({
+    test('should enforce access control on the me route', async ({ nextbase, restClient }) => {
+      const user = await nextbase.create({
         collection: slug,
         data: {
           adminOnlyField: 'admin secret',
@@ -2181,7 +2181,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(adminMe.user.adminOnlyField).toEqual('admin secret')
 
-      await payload.update({
+      await nextbase.update({
         id: user?.id || '',
         collection: slug,
         data: {
@@ -2215,15 +2215,15 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
   })
 
   test.describe('config defaults', () => {
-    test('should default auth.depth to 0 when the collection does not set it', ({ payload }) => {
-      expect(payload.collections[publicUsersSlug]?.config.auth.depth).toBe(0)
+    test('should default auth.depth to 0 when the collection does not set it', ({ nextbase }) => {
+      expect(nextbase.collections[publicUsersSlug]?.config.auth.depth).toBe(0)
     })
   })
 
   test.describe('disableLocalStrategy', () => {
-    test('should allow create of a user with disableLocalStrategy', async ({ payload }) => {
+    test('should allow create of a user with disableLocalStrategy', async ({ nextbase }) => {
       const email = 'test@example.com'
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: partialDisableLocalStrategiesSlug,
         data: {
           email,
@@ -2235,9 +2235,9 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should retain fields when auth.disableLocalStrategy.enableFields is true', ({
-      payload,
+      nextbase,
     }) => {
-      const authFields = payload.collections[partialDisableLocalStrategiesSlug].config.fields
+      const authFields = nextbase.collections[partialDisableLocalStrategiesSlug].config.fields
 
         .filter((field) => 'name' in field && field.name)
         .map((field) => (field as FieldAffectingData).name)
@@ -2259,8 +2259,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       ])
     })
 
-    test('should prevent login of user with disableLocalStrategy.', async ({ payload }) => {
-      await payload.create({
+    test('should prevent login of user with disableLocalStrategy.', async ({ nextbase }) => {
+      await nextbase.create({
         collection: partialDisableLocalStrategiesSlug,
         data: {
           email: devUser.email,
@@ -2270,7 +2270,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       await expect(
-        payload.login({
+        nextbase.login({
           collection: partialDisableLocalStrategiesSlug,
           data: {
             email: devUser.email,
@@ -2292,14 +2292,14 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(response.status).toBe(403)
     })
 
-    test('should allow to use password field', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should allow to use password field', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'disable-local-strategy-password',
         data: { password: '123' },
         overrideAccess: true,
       })
       expect(doc.password).toBe('123')
-      const updated = await payload.update({
+      const updated = await nextbase.update({
         id: doc.id,
         collection: 'disable-local-strategy-password',
         data: { password: '1234' },
@@ -2310,15 +2310,15 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
   })
 
   test.describe('API Key', () => {
-    test('should authenticate via the correct API key user', async ({ payload, restClient }) => {
+    test('should authenticate via the correct API key user', async ({ nextbase, restClient }) => {
       const firstAPIKey = uuid()
       const secondAPIKey = uuid()
-      const user1 = await payload.create({
+      const user1 = await nextbase.create({
         collection: apiKeysSlug,
         data: { apiKey: firstAPIKey },
         overrideAccess: true,
       })
-      const user2 = await payload.create({
+      const user2 = await nextbase.create({
         collection: apiKeysSlug,
         data: { apiKey: secondAPIKey },
         overrideAccess: true,
@@ -2343,24 +2343,24 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(fail.status).toStrictEqual(404)
 
-      await payload.delete({ id: user1.id, collection: apiKeysSlug, overrideAccess: true })
-      await payload.delete({ id: user2.id, collection: apiKeysSlug, overrideAccess: true })
+      await nextbase.delete({ id: user1.id, collection: apiKeysSlug, overrideAccess: true })
+      await nextbase.delete({ id: user2.id, collection: apiKeysSlug, overrideAccess: true })
     })
 
     test('should allow authentication with an API key saved with sha1', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const apiKey = uuid()
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: apiKeysSlug,
         data: { apiKey },
         overrideAccess: true,
       })
 
-      const sha1Index = crypto.createHmac('sha256', payload.secret).update(apiKey).digest('hex')
+      const sha1Index = crypto.createHmac('sha256', nextbase.secret).update(apiKey).digest('hex')
 
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         id: user.id,
         collection: apiKeysSlug,
         data: {
@@ -2378,15 +2378,15 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(response.id).toStrictEqual(user.id)
 
-      await payload.delete({ id: user.id, collection: apiKeysSlug, overrideAccess: true })
+      await nextbase.delete({ id: user.id, collection: apiKeysSlug, overrideAccess: true })
     })
 
     test('should not remove an API key from a user when updating other fields', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const apiKey = uuid()
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: apiKeysSlug,
         data: {
           apiKey,
@@ -2394,14 +2394,14 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const updatedUser = await payload.update({
+      const updatedUser = await nextbase.update({
         id: user.id,
         collection: apiKeysSlug,
         data: {},
         overrideAccess: true,
       })
 
-      const userResult = await payload.find({
+      const userResult = await nextbase.find({
         collection: apiKeysSlug,
         overrideAccess: true,
         where: {
@@ -2424,9 +2424,9 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(response.user.id).toStrictEqual(user.id)
     })
 
-    test('should disable api key after updating apiKey: null', async ({ payload, restClient }) => {
+    test('should disable api key after updating apiKey: null', async ({ nextbase, restClient }) => {
       const apiKey = uuid()
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: apiKeysSlug,
         data: {
           apiKey,
@@ -2434,7 +2434,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const updatedUser = await payload.update({
+      const updatedUser = await nextbase.update({
         id: user.id,
         collection: apiKeysSlug,
         data: {
@@ -2458,8 +2458,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
   })
 
   test.describe('Local API', () => {
-    test('should login via the local API', async ({ payload }) => {
-      const authenticated = await payload.login({
+    test('should login via the local API', async ({ nextbase }) => {
+      const authenticated = await nextbase.login({
         collection: slug,
         data: {
           email: devUser.email,
@@ -2471,10 +2471,10 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(authenticated.token).toBeTruthy()
     })
 
-    test('should return collection property on user documents', async ({ payload }) => {
+    test('should return collection property on user documents', async ({ nextbase }) => {
       const testEmail = `collection-test-${Date.now()}@example.com`
 
-      const createdUser = await payload.create({
+      const createdUser = await nextbase.create({
         collection: slug,
         data: {
           email: testEmail,
@@ -2486,7 +2486,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(createdUser.collection).toBe(slug)
 
-      const foundUser = await payload.findByID({
+      const foundUser = await nextbase.findByID({
         id: createdUser.id,
         collection: slug,
         overrideAccess: true,
@@ -2494,7 +2494,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(foundUser.collection).toBe(slug)
 
-      const foundUsers = await payload.find({
+      const foundUsers = await nextbase.find({
         collection: slug,
         overrideAccess: true,
         where: { id: { equals: createdUser.id } },
@@ -2502,7 +2502,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(foundUsers.docs[0]?.collection).toBe(slug)
 
-      const updatedUser = await payload.update({
+      const updatedUser = await nextbase.update({
         id: createdUser.id,
         collection: slug,
         data: { roles: ['admin'] },
@@ -2511,7 +2511,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(updatedUser.collection).toBe(slug)
 
-      const deletedUser = await payload.delete({
+      const deletedUser = await nextbase.delete({
         id: createdUser.id,
         collection: slug,
         overrideAccess: true,
@@ -2520,8 +2520,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(deletedUser.collection).toBe(slug)
     })
 
-    test('should return collection property on api-keys auth collection', async ({ payload }) => {
-      const createdApiKey = await payload.create({
+    test('should return collection property on api-keys auth collection', async ({ nextbase }) => {
+      const createdApiKey = await nextbase.create({
         collection: apiKeysSlug,
         data: {},
         overrideAccess: true,
@@ -2529,7 +2529,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(createdApiKey.collection).toBe(apiKeysSlug)
 
-      const foundApiKey = await payload.findByID({
+      const foundApiKey = await nextbase.findByID({
         id: createdApiKey.id,
         collection: apiKeysSlug,
         overrideAccess: true,
@@ -2537,7 +2537,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(foundApiKey.collection).toBe(apiKeysSlug)
 
-      const foundApiKeys = await payload.find({
+      const foundApiKeys = await nextbase.find({
         collection: apiKeysSlug,
         overrideAccess: true,
         where: { id: { equals: createdApiKey.id } },
@@ -2545,7 +2545,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(foundApiKeys.docs[0]?.collection).toBe(apiKeysSlug)
 
-      const updatedApiKey = await payload.update({
+      const updatedApiKey = await nextbase.update({
         id: createdApiKey.id,
         collection: apiKeysSlug,
         data: {},
@@ -2554,7 +2554,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(updatedApiKey.collection).toBe(apiKeysSlug)
 
-      const deletedApiKey = await payload.delete({
+      const deletedApiKey = await nextbase.delete({
         id: createdApiKey.id,
         collection: apiKeysSlug,
         overrideAccess: true,
@@ -2563,8 +2563,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(deletedApiKey.collection).toBe(apiKeysSlug)
     })
 
-    test('should forget and reset password', async ({ payload }) => {
-      const forgot = await payload.forgotPassword({
+    test('should forget and reset password', async ({ nextbase }) => {
+      const forgot = await nextbase.forgotPassword({
         collection: 'users',
         data: {
           email: 'dev@nextbase.test',
@@ -2572,7 +2572,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const reset = await payload.resetPassword({
+      const reset = await nextbase.resetPassword({
         collection: 'users',
         data: {
           password: 'test',
@@ -2585,10 +2585,10 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should not allow reset password if forgotPassword expiration token is expired', async ({
-      payload,
+      nextbase,
     }) => {
       // Mock Date.now() to simulate the forgotPassword call happening 6 minutes ago (current expiration is set to 5 minutes)
-      const authConfig = payload.collections[slug].config.auth
+      const authConfig = nextbase.collections[slug].config.auth
       const originalMinRequestInterval = authConfig.forgotPassword.minRequestInterval
       const originalDateNow = Date.now
       const mockDateNow = vitest.spyOn(Date, 'now').mockImplementation(() => {
@@ -2600,7 +2600,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       let forgot
       try {
         // Call forgotPassword while the mocked Date.now() is active
-        forgot = await payload.forgotPassword({
+        forgot = await nextbase.forgotPassword({
           collection: 'users',
           data: {
             email: 'dev@nextbase.test',
@@ -2615,7 +2615,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       // Attempt to reset password, which should fail because the token is expired
       await expect(
-        payload.resetPassword({
+        nextbase.resetPassword({
           collection: 'users',
           data: {
             password: 'test',
@@ -2627,11 +2627,11 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test.describe('reset password with a password field override', () => {
-      const userEmail = 'password-override@payloadcms.com'
+      const userEmail = 'password-override@nextbasecms.com'
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const collection of [passwordMinLengthSlug, passwordCustomValidateSlug] as const) {
-          await payload.delete({
+          await nextbase.delete({
             collection,
             overrideAccess: true,
             where: { email: { equals: userEmail } },
@@ -2639,14 +2639,14 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         }
       })
 
-      test('should reject a new password shorter than the field minLength', async ({ payload }) => {
-        await payload.create({
+      test('should reject a new password shorter than the field minLength', async ({ nextbase }) => {
+        await nextbase.create({
           collection: passwordMinLengthSlug,
           data: { email: userEmail, password: 'longenough1' },
           overrideAccess: true,
         })
 
-        const token = await payload.forgotPassword({
+        const token = await nextbase.forgotPassword({
           collection: passwordMinLengthSlug,
           data: { email: userEmail },
           disableEmail: true,
@@ -2654,7 +2654,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         await expect(
-          payload.resetPassword({
+          nextbase.resetPassword({
             collection: passwordMinLengthSlug,
             data: { password: 'abc', token },
             overrideAccess: true,
@@ -2663,15 +2663,15 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should reject a new password that fails the field custom validate', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.create({
+        await nextbase.create({
           collection: passwordCustomValidateSlug,
           data: { email: userEmail, password: 'hasnumber1' },
           overrideAccess: true,
         })
 
-        const token = await payload.forgotPassword({
+        const token = await nextbase.forgotPassword({
           collection: passwordCustomValidateSlug,
           data: { email: userEmail },
           disableEmail: true,
@@ -2679,7 +2679,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         await expect(
-          payload.resetPassword({
+          nextbase.resetPassword({
             collection: passwordCustomValidateSlug,
             data: { password: 'nonumber', token },
             overrideAccess: true,
@@ -2687,21 +2687,21 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         ).rejects.toThrow('The following field is invalid: password')
       })
 
-      test('should accept a new password that meets the field minLength', async ({ payload }) => {
-        await payload.create({
+      test('should accept a new password that meets the field minLength', async ({ nextbase }) => {
+        await nextbase.create({
           collection: passwordMinLengthSlug,
           data: { email: userEmail, password: 'longenough1' },
           overrideAccess: true,
         })
 
-        const token = await payload.forgotPassword({
+        const token = await nextbase.forgotPassword({
           collection: passwordMinLengthSlug,
           data: { email: userEmail },
           disableEmail: true,
           overrideAccess: true,
         })
 
-        const reset = await payload.resetPassword({
+        const reset = await nextbase.resetPassword({
           collection: passwordMinLengthSlug,
           data: { password: 'longenough2', token },
           overrideAccess: true,
@@ -2720,9 +2720,9 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       async function attemptLogin(
         email: string,
         password: string,
-        { payload }: { payload: Payload },
+        { nextbase }: { nextbase: Nextbase },
       ) {
-        return payload.login({
+        return nextbase.login({
           collection: slug,
           data: {
             email,
@@ -2736,14 +2736,14 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         id,
         collection = slug,
         email,
-        payload,
+        nextbase,
       }: {
         collection?: typeof publicUsersSlug | typeof slug
         email: string
         id?: string
-        payload: Payload
+        nextbase: Nextbase
       }) {
-        const user = await payload.create({
+        const user = await nextbase.create({
           collection,
           data: {
             email,
@@ -2761,13 +2761,13 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       async function getLoginAttemptUser({
         id,
         collection = slug,
-        payload,
+        nextbase,
       }: {
         collection?: typeof publicUsersSlug | typeof slug
         id: number | string
-        payload: Payload
+        nextbase: Nextbase
       }) {
-        return await payload.findByID({
+        return await nextbase.findByID({
           id,
           collection,
           overrideAccess: true,
@@ -2778,13 +2778,13 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       async function setLoginAttemptLock({
         id,
         collection = slug,
-        payload,
+        nextbase,
       }: {
         collection?: typeof publicUsersSlug | typeof slug
         id: number | string
-        payload: Payload
+        nextbase: Nextbase
       }) {
-        await payload.db.updateOne({
+        await nextbase.db.updateOne({
           id,
           collection,
           data: {
@@ -2794,9 +2794,9 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
       }
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const { id, collection } of createdLoginAttemptUsers) {
-          await payload.delete({
+          await nextbase.delete({
             id,
             collection,
             overrideAccess: true,
@@ -2806,32 +2806,32 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         createdLoginAttemptUsers.length = 0
       })
 
-      test('should reset the login attempts after a successful login', async ({ payload }) => {
+      test('should reset the login attempts after a successful login', async ({ nextbase }) => {
         // fail 1
         try {
-          const failedLogin = await attemptLogin(devUser.email, 'wrong-password', { payload })
+          const failedLogin = await attemptLogin(devUser.email, 'wrong-password', { nextbase })
           expect(failedLogin).toBeUndefined()
         } catch (error) {
           expect((error as Error).message).toBe('The email or password provided is incorrect.')
         }
 
         // successful login 1
-        const successfulLogin = await attemptLogin(devUser.email, devUser.password, { payload })
+        const successfulLogin = await attemptLogin(devUser.email, devUser.password, { nextbase })
         expect(successfulLogin).toBeDefined()
 
         // fail 2
         try {
-          const failedLogin = await attemptLogin(devUser.email, 'wrong-password', { payload })
+          const failedLogin = await attemptLogin(devUser.email, 'wrong-password', { nextbase })
           expect(failedLogin).toBeUndefined()
         } catch (error) {
           expect((error as Error).message).toBe('The email or password provided is incorrect.')
         }
 
         // successful login 2 without exceeding attempts
-        const successfulLogin2 = await attemptLogin(devUser.email, devUser.password, { payload })
+        const successfulLogin2 = await attemptLogin(devUser.email, devUser.password, { nextbase })
         expect(successfulLogin2).toBeDefined()
 
-        const user = await payload.findByID({
+        const user = await nextbase.findByID({
           id: successfulLogin2.user.id,
           collection: slug,
           overrideAccess: true,
@@ -2842,11 +2842,11 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(user.lockUntil).toBeNull()
       })
 
-      test('should lock the user after too many failed login attempts', async ({ payload }) => {
+      test('should lock the user after too many failed login attempts', async ({ nextbase }) => {
         const now = new Date()
         // fail 1
         try {
-          const failedLogin = await attemptLogin(devUser.email, 'wrong-password', { payload })
+          const failedLogin = await attemptLogin(devUser.email, 'wrong-password', { nextbase })
           expect(failedLogin).toBeUndefined()
         } catch (error) {
           expect((error as Error).message).toBe('The email or password provided is incorrect.')
@@ -2854,7 +2854,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
         // fail 2
         try {
-          const failedLogin = await attemptLogin(devUser.email, 'wrong-password', { payload })
+          const failedLogin = await attemptLogin(devUser.email, 'wrong-password', { nextbase })
           expect(failedLogin).toBeUndefined()
         } catch (error) {
           expect((error as Error).message).toBe('The email or password provided is incorrect.')
@@ -2862,7 +2862,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
         // fail 3
         try {
-          const failedLogin = await attemptLogin(devUser.email, 'wrong-password', { payload })
+          const failedLogin = await attemptLogin(devUser.email, 'wrong-password', { nextbase })
           expect(failedLogin).toBeUndefined()
         } catch (error) {
           expect((error as Error).message).toBe(
@@ -2870,7 +2870,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           )
         }
 
-        const userQuery = await payload.find({
+        const userQuery = await nextbase.find({
           collection: slug,
           overrideAccess: true,
           showHiddenFields: true,
@@ -2890,8 +2890,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(new Date(user!.lockUntil).getTime()).toBeGreaterThan(now.getTime())
       })
 
-      test('should allow force unlocking of a user', async ({ payload }) => {
-        await payload.unlock({
+      test('should allow force unlocking of a user', async ({ nextbase }) => {
+        await nextbase.unlock({
           collection: slug,
           data: {
             email: devUser.email,
@@ -2899,7 +2899,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const userQuery = await payload.find({
+        const userQuery = await nextbase.find({
           collection: slug,
           overrideAccess: true,
           showHiddenFields: true,
@@ -2917,13 +2917,13 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(user!.lockUntil).toBeNull()
       })
 
-      test('should always unlock a user after password reset', async ({ payload }) => {
-        const authConfig = payload.collections[slug].config.auth
+      test('should always unlock a user after password reset', async ({ nextbase }) => {
+        const authConfig = nextbase.collections[slug].config.auth
         const legacyAuthConfig = authConfig as {
           unlockOnPasswordReset?: boolean
         } & typeof authConfig
         legacyAuthConfig.unlockOnPasswordReset = false
-        const user = await payload.create({
+        const user = await nextbase.create({
           collection: slug,
           data: {
             email: `unlock-on-reset-${uuid()}@example.com`,
@@ -2933,7 +2933,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         try {
-          await payload.db.updateOne({
+          await nextbase.db.updateOne({
             id: user.id,
             collection: slug,
             data: {
@@ -2942,14 +2942,14 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
             },
           })
 
-          const resetToken = await payload.forgotPassword({
+          const resetToken = await nextbase.forgotPassword({
             collection: slug,
             data: { email: user.email },
             disableEmail: true,
             overrideAccess: true,
           })
 
-          await payload.resetPassword({
+          await nextbase.resetPassword({
             collection: slug,
             data: {
               password: 'password-after-reset',
@@ -2958,7 +2958,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
             overrideAccess: true,
           })
 
-          const unlockedUser = await payload.findByID({
+          const unlockedUser = await nextbase.findByID({
             id: user.id,
             collection: slug,
             overrideAccess: true,
@@ -2969,28 +2969,28 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           expect(unlockedUser.lockUntil).toBeNull()
         } finally {
           delete legacyAuthConfig.unlockOnPasswordReset
-          await payload.delete({ id: user.id, collection: slug, overrideAccess: true })
+          await nextbase.delete({ id: user.id, collection: slug, overrideAccess: true })
         }
       })
 
       test('should allow admin auth users to unlock any auth collection user by default', async ({
-        payload,
+        nextbase,
       }) => {
         const adminUser = await createLoginAttemptUser({
           email: `admin-${uuid()}@example.com`,
-          payload,
+          nextbase,
         })
         const publicUser = await createLoginAttemptUser({
           collection: publicUsersSlug,
           email: `public-${uuid()}@example.com`,
-          payload,
+          nextbase,
         })
 
-        await setLoginAttemptLock({ id: publicUser.id, collection: publicUsersSlug, payload })
+        await setLoginAttemptLock({ id: publicUser.id, collection: publicUsersSlug, nextbase })
 
-        const req = await createPayloadRequest({ payload, user: adminUser })
+        const req = await createNextbaseRequest({ nextbase, user: adminUser })
 
-        await payload.unlock({
+        await nextbase.unlock({
           collection: publicUsersSlug,
           data: {
             email: publicUser.email,
@@ -3002,31 +3002,31 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         const unlockedUser = await getLoginAttemptUser({
           id: publicUser.id,
           collection: publicUsersSlug,
-          payload,
+          nextbase,
         })
 
         expect(unlockedUser.loginAttempts).toBe(0)
         expect(unlockedUser.lockUntil).toBeNull()
       })
 
-      test('should deny default unlock access to non-admin auth users', async ({ payload }) => {
+      test('should deny default unlock access to non-admin auth users', async ({ nextbase }) => {
         const currentUser = await createLoginAttemptUser({
           collection: publicUsersSlug,
           email: `current-${uuid()}@example.com`,
-          payload,
+          nextbase,
         })
         const selectedUser = await createLoginAttemptUser({
           collection: publicUsersSlug,
           email: `selected-${uuid()}@example.com`,
-          payload,
+          nextbase,
         })
 
-        await setLoginAttemptLock({ id: selectedUser.id, collection: publicUsersSlug, payload })
+        await setLoginAttemptLock({ id: selectedUser.id, collection: publicUsersSlug, nextbase })
 
-        const req = await createPayloadRequest({ payload, user: currentUser })
+        const req = await createNextbaseRequest({ nextbase, user: currentUser })
 
         await expect(
-          payload.unlock({
+          nextbase.unlock({
             collection: publicUsersSlug,
             data: {
               email: selectedUser.email,
@@ -3039,7 +3039,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         const lockedUser = await getLoginAttemptUser({
           id: selectedUser.id,
           collection: publicUsersSlug,
-          payload,
+          nextbase,
         })
 
         expect(lockedUser.loginAttempts).toBe(2)
@@ -3058,10 +3058,10 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       path: ['email'],
       preferences: { fields: {} },
       req: {
-        payload: {
+        nextbase: {
           collections: {} as Record<string, never>,
           config: {} as SanitizedConfig,
-        } as unknown as BasePayload,
+        } as unknown as BaseNextbase,
         t: mockT,
       },
       required: true,
@@ -3072,7 +3072,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(emailValidation('user.name+alias@example.co.uk', mockContext)).toBe(true)
       expect(emailValidation('user-name@example.org', mockContext)).toBe(true)
       expect(emailValidation('user@ex--ample.com', mockContext)).toBe(true)
-      expect(emailValidation("user'payload@example.org", mockContext)).toBe(true)
+      expect(emailValidation("user'nextbase@example.org", mockContext)).toBe(true)
     })
 
     test('should not allow emails with double quotes', () => {
@@ -3111,8 +3111,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
   })
 
   test.describe('Sessions', () => {
-    test('should set a session on a user', async ({ payload }) => {
-      const authenticated = await payload.login({
+    test('should set a session on a user', async ({ nextbase }) => {
+      const authenticated = await nextbase.login({
         collection: slug,
         data: {
           email: devUser.email,
@@ -3123,7 +3123,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(authenticated.token).toBeTruthy()
 
-      const user = await payload.db.find<User>({
+      const user = await nextbase.db.find<User>({
         collection: slug,
         where: {
           id: {
@@ -3146,10 +3146,10 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should log out a user and delete only the session being logged out', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const authenticated = await payload.login({
+      const authenticated = await nextbase.login({
         collection: slug,
         data: {
           email: devUser.email,
@@ -3158,7 +3158,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const authenticated2 = await payload.login({
+      const authenticated2 = await nextbase.login({
         collection: slug,
         data: {
           email: devUser.email,
@@ -3173,7 +3173,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         },
       })
 
-      const user = await payload.db.find<User>({
+      const user = await nextbase.db.find<User>({
         collection: slug,
         where: {
           email: {
@@ -3197,8 +3197,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(existingSession?.id).toStrictEqual(decoded2.sid)
     })
 
-    test('should refresh an existing session', async ({ payload, restClient }) => {
-      const authenticated = await payload.login({
+    test('should refresh an existing session', async ({ nextbase, restClient }) => {
+      const authenticated = await nextbase.login({
         collection: slug,
         data: {
           email: devUser.email,
@@ -3209,7 +3209,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       const decoded = jwtDecode<{ sid: string }>(String(authenticated.token))
 
-      const user = await payload.db.find<User>({
+      const user = await nextbase.db.find<User>({
         collection: slug,
         where: {
           email: {
@@ -3228,7 +3228,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         })
         .then((res) => res.json())
 
-      const refreshedUser = await payload.db.find<User>({
+      const refreshedUser = await nextbase.db.find<User>({
         collection: slug,
         where: {
           email: {
@@ -3251,10 +3251,10 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should reject a refresh when its session is revoked after authentication', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const authenticated = await payload.login({
+      const authenticated = await nextbase.login({
         collection: slug,
         data: {
           email: devUser.email,
@@ -3269,8 +3269,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           Authorization: `JWT ${authenticated.token}`,
         },
       })
-      const req = await createPayloadRequest({
-        payload,
+      const req = await createNextbaseRequest({
+        nextbase,
         user: {
           ...authenticated.user,
           _sid: sid,
@@ -3280,17 +3280,17 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(logoutResponse.status).toBe(200)
       await expect(
         refreshOperation({
-          collection: payload.collections[slug],
+          collection: nextbase.collections[slug],
           req,
         }),
       ).rejects.toBeInstanceOf(Forbidden)
     })
 
     test('should not authenticate a user who has a JWT but its session has been terminated', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const authenticated = await payload.login({
+      const authenticated = await nextbase.login({
         collection: slug,
         data: {
           email: devUser.email,
@@ -3305,7 +3305,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         },
       })
 
-      const user = await payload.db.find<User>({
+      const user = await nextbase.db.find<User>({
         collection: slug,
         where: {
           email: {
@@ -3328,8 +3328,8 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(meQuery.user).toBeNull()
     })
 
-    test('should clean up expired sessions when logging in', async ({ payload }) => {
-      const userWithExpiredSession = await payload.create({
+    test('should clean up expired sessions when logging in', async ({ nextbase }) => {
+      const userWithExpiredSession = await nextbase.create({
         collection: slug,
         data: {
           email: `${devUser.email}.au`,
@@ -3348,7 +3348,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(userWithExpiredSession.sessions).toHaveLength(1)
 
-      await payload.login({
+      await nextbase.login({
         collection: slug,
         data: {
           email: devUser.email,
@@ -3357,7 +3357,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const user2 = await payload.db.find<User>({
+      const user2 = await nextbase.db.find<User>({
         collection: slug,
         where: {
           email: {
@@ -3369,9 +3369,9 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(user2.docs[0]?.sessions).toHaveLength(1)
     })
 
-    test('should not update updatedAt when creating a session', async ({ payload }) => {
+    test('should not update updatedAt when creating a session', async ({ nextbase }) => {
       // Create a user
-      const testUser = await payload.create({
+      const testUser = await nextbase.create({
         collection: slug,
         data: {
           email: `test.updatedAt.${Date.now()}@example.com`,
@@ -3387,7 +3387,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       await new Promise((resolve) => setTimeout(resolve, 100))
 
       // Login to create a session
-      await payload.login({
+      await nextbase.login({
         collection: slug,
         data: {
           email: testUser.email,
@@ -3397,7 +3397,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       // Fetch the user to check updatedAt
-      const userAfterLogin = await payload.db.findOne<User>({
+      const userAfterLogin = await nextbase.db.findOne<User>({
         collection: slug,
         where: {
           id: {
@@ -3412,9 +3412,9 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(userAfterLogin?.sessions?.length).toBeGreaterThan(0)
     })
 
-    test('should not update updatedAt when logging out', async ({ payload, restClient }) => {
+    test('should not update updatedAt when logging out', async ({ nextbase, restClient }) => {
       // Create and login
-      const testUser = await payload.create({
+      const testUser = await nextbase.create({
         collection: slug,
         data: {
           email: `test.logout.${Date.now()}@example.com`,
@@ -3424,7 +3424,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const authenticated = await payload.login({
+      const authenticated = await nextbase.login({
         collection: slug,
         data: {
           email: testUser.email,
@@ -3433,7 +3433,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const userAfterLogin = await payload.db.findOne<User>({
+      const userAfterLogin = await nextbase.db.findOne<User>({
         collection: slug,
         where: {
           id: {
@@ -3455,7 +3455,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       // Fetch the user to check updatedAt
-      const userAfterLogout = await payload.db.findOne<User>({
+      const userAfterLogout = await nextbase.db.findOne<User>({
         collection: slug,
         where: {
           id: {
@@ -3469,11 +3469,11 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should not update updatedAt when refreshing a session', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       // Create and login
-      const testUser = await payload.create({
+      const testUser = await nextbase.create({
         collection: slug,
         data: {
           email: `test.refresh.${Date.now()}@example.com`,
@@ -3483,7 +3483,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const authenticated = await payload.login({
+      const authenticated = await nextbase.login({
         collection: slug,
         data: {
           email: testUser.email,
@@ -3492,7 +3492,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const userAfterLogin = await payload.db.findOne<User>({
+      const userAfterLogin = await nextbase.db.findOne<User>({
         collection: slug,
         where: {
           id: {
@@ -3514,7 +3514,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       // Fetch the user to check updatedAt
-      const userAfterRefresh = await payload.db.findOne<User>({
+      const userAfterRefresh = await nextbase.db.findOne<User>({
         collection: slug,
         where: {
           id: {
@@ -3528,7 +3528,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
   })
 
-  test.describe('rotateSecret - PAYLOAD_SECRET rotation', () => {
+  test.describe('rotateSecret - NEXTBASE_SECRET rotation', () => {
     const OLD_SECRET = rotateSecretOldSecret
     const createdIDs: Array<{ collection: string; id: number | string }> = []
 
@@ -3559,20 +3559,20 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         data?: Record<string, unknown>
         rawApiKey: string
       },
-      { payload }: { payload: Payload },
+      { nextbase }: { nextbase: Nextbase },
     ) => {
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection,
         data: { apiKey: rawApiKey, ...data },
         overrideAccess: true,
       })
       createdIDs.push({ id: user.id, collection })
 
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         id: user.id,
         collection,
         data: {
-          apiKey: payload.encrypt(rawApiKey, { secret: OLD_SECRET }),
+          apiKey: nextbase.encrypt(rawApiKey, { secret: OLD_SECRET }),
           apiKeyIndex: indexFor(OLD_SECRET, rawApiKey),
         },
         returning: false,
@@ -3585,21 +3585,21 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     // secret, forcing rotateSecret to fail-closed.
     const seedCorruptUser = async (
       collection = rotateSecretSlug,
-      { payload }: { payload: Payload },
+      { nextbase }: { nextbase: Nextbase },
     ) => {
       const rawApiKey = uuid()
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection,
         data: { apiKey: rawApiKey },
         overrideAccess: true,
       })
       createdIDs.push({ id: user.id, collection })
 
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         id: user.id,
         collection,
         data: {
-          apiKey: payload.encrypt(rawApiKey, { secret: OLD_SECRET }),
+          apiKey: nextbase.encrypt(rawApiKey, { secret: OLD_SECRET }),
           apiKeyIndex: 'this-index-matches-no-secret',
         },
         returning: false,
@@ -3608,61 +3608,61 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       return user
     }
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       const idsByCollection = new Map<string, Array<number | string>>()
       for (const { id, collection } of createdIDs) {
         idsByCollection.set(collection, [...(idsByCollection.get(collection) ?? []), id])
       }
       for (const [collection, ids] of idsByCollection) {
-        await payload.delete({ collection, overrideAccess: true, where: { id: { in: ids } } })
+        await nextbase.delete({ collection, overrideAccess: true, where: { id: { in: ids } } })
       }
       createdIDs.length = 0
     })
 
     test('should re-key apiKey and apiKeyIndex from the old secret to the current secret', async ({
-      payload,
+      nextbase,
     }) => {
       const rawApiKey = uuid()
-      const user = await seedPreRotationV1User({ rawApiKey }, { payload })
+      const user = await seedPreRotationV1User({ rawApiKey }, { nextbase })
 
       const result = await rotateSecret({
         collections: [rotateSecretSlug],
         oldSecret: OLD_SECRET,
-        payload,
+        nextbase,
       })
 
       expect(result).toEqual({ migrated: 1, skipped: 0 })
 
-      const raw = await payload.db.findOne<any>({
+      const raw = await nextbase.db.findOne<any>({
         collection: rotateSecretSlug,
         where: { id: { equals: user.id } },
       })
 
-      expect(payload.decrypt(raw.apiKey)).toBe(rawApiKey)
-      expect(raw.apiKeyIndex).toBe(indexFor(payload.config.secret, rawApiKey))
+      expect(nextbase.decrypt(raw.apiKey)).toBe(rawApiKey)
+      expect(raw.apiKeyIndex).toBe(indexFor(nextbase.config.secret, rawApiKey))
     })
 
-    test('reencrypt should re-key a value to the active secret', ({ payload }) => {
+    test('reencrypt should re-key a value to the active secret', ({ nextbase }) => {
       const rawValue = 'super-sensitive-value'
-      const oldCiphertext = payload.encrypt(rawValue, { secret: OLD_SECRET })
+      const oldCiphertext = nextbase.encrypt(rawValue, { secret: OLD_SECRET })
 
-      const rekeyed = payload.reencrypt(oldCiphertext, { oldSecret: OLD_SECRET })
+      const rekeyed = nextbase.reencrypt(oldCiphertext, { oldSecret: OLD_SECRET })
 
-      expect(payload.decrypt(rekeyed)).toBe(rawValue)
+      expect(nextbase.decrypt(rekeyed)).toBe(rawValue)
 
       // The rekeyed value carries the active key id, not the previous secret's.
       const oldKeyId = oldCiphertext.split(':')[1]
       const newKeyId = rekeyed.split(':')[1]
       expect(newKeyId).not.toBe(oldKeyId)
-      expect(newKeyId).toBe(payload.encryptionKeyring.active.keyId)
+      expect(newKeyId).toBe(nextbase.encryptionKeyring.active.keyId)
     })
 
     test('should authenticate an api key indexed under a previous secret, then re-key it', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const rawApiKey = uuid()
-      const user = await seedPreRotationV1User({ rawApiKey }, { payload })
+      const user = await seedPreRotationV1User({ rawApiKey }, { nextbase })
 
       const authHeaders = { Authorization: `${rotateSecretSlug} API-Key ${rawApiKey}` }
 
@@ -3673,7 +3673,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       })
       expect(before.status).toBe(200)
 
-      await rotateSecret({ collections: [rotateSecretSlug], oldSecret: OLD_SECRET, payload })
+      await rotateSecret({ collections: [rotateSecretSlug], oldSecret: OLD_SECRET, nextbase })
 
       // Still authenticates, now via the current-secret index.
       const after = await restClient.GET(`/${rotateSecretSlug}/${user.id}`, {
@@ -3681,56 +3681,56 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       })
       expect(after.status).toBe(200)
 
-      const raw = await payload.db.findOne<any>({
+      const raw = await nextbase.db.findOne<any>({
         collection: rotateSecretSlug,
         where: { id: { equals: user.id } },
       })
-      expect(raw.apiKeyIndex).toBe(indexFor(payload.config.secret, rawApiKey))
+      expect(raw.apiKeyIndex).toBe(indexFor(nextbase.config.secret, rawApiKey))
     })
 
-    test('should be idempotent and skip already-migrated rows on re-run', async ({ payload }) => {
+    test('should be idempotent and skip already-migrated rows on re-run', async ({ nextbase }) => {
       const rawApiKey = uuid()
-      await seedPreRotationV1User({ rawApiKey }, { payload })
+      await seedPreRotationV1User({ rawApiKey }, { nextbase })
 
-      await rotateSecret({ collections: [rotateSecretSlug], oldSecret: OLD_SECRET, payload })
+      await rotateSecret({ collections: [rotateSecretSlug], oldSecret: OLD_SECRET, nextbase })
       const rerun = await rotateSecret({
         collections: [rotateSecretSlug],
         oldSecret: OLD_SECRET,
-        payload,
+        nextbase,
       })
 
       expect(rerun).toEqual({ migrated: 0, skipped: 1 })
     })
 
     test('should keep earlier migrations after an abort and complete on a fixed re-run', async ({
-      payload,
+      nextbase,
     }) => {
       const rawApiKey = uuid()
       // The migratable row and the corrupt row live in different collections, and
       // rotateSecret drains collections in the order passed. So the first
       // collection is fully re-keyed before the second aborts - deterministic for
       // any primary-key type (UUID ids don't order by creation like integers do).
-      const migratable = await seedPreRotationV1User({ rawApiKey }, { payload })
-      const corrupt = await seedCorruptUser(rotateSecretSecondarySlug, { payload })
+      const migratable = await seedPreRotationV1User({ rawApiKey }, { nextbase })
+      const corrupt = await seedCorruptUser(rotateSecretSecondarySlug, { nextbase })
 
       const rotateArgs = {
         collections: [rotateSecretSlug, rotateSecretSecondarySlug],
         oldSecret: OLD_SECRET,
-        payload,
+        nextbase,
       }
 
       await expect(rotateSecret(rotateArgs)).rejects.toThrow(/could not verify apiKey/)
 
       // The collection processed before the abort stays migrated to the current secret.
-      const raw = await payload.db.findOne<any>({
+      const raw = await nextbase.db.findOne<any>({
         collection: rotateSecretSlug,
         where: { id: { equals: migratable.id } },
       })
-      expect(raw.apiKeyIndex).toBe(indexFor(payload.config.secret, rawApiKey))
-      expect(payload.decrypt(raw.apiKey)).toBe(rawApiKey)
+      expect(raw.apiKeyIndex).toBe(indexFor(nextbase.config.secret, rawApiKey))
+      expect(nextbase.decrypt(raw.apiKey)).toBe(rawApiKey)
 
       // Remove the corrupt row; the re-run completes and skips the migrated row.
-      await payload.delete({
+      await nextbase.delete({
         id: corrupt.id,
         collection: rotateSecretSecondarySlug,
         overrideAccess: true,
@@ -3739,11 +3739,11 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(rerun).toEqual({ migrated: 0, skipped: 1 })
     })
 
-    test('should abort without writing when the old secret is wrong', async ({ payload }) => {
+    test('should abort without writing when the old secret is wrong', async ({ nextbase }) => {
       const rawApiKey = uuid()
-      const user = await seedPreRotationV1User({ rawApiKey }, { payload })
+      const user = await seedPreRotationV1User({ rawApiKey }, { nextbase })
 
-      const before = await payload.db.findOne<any>({
+      const before = await nextbase.db.findOne<any>({
         collection: rotateSecretSlug,
         where: { id: { equals: user.id } },
       })
@@ -3752,11 +3752,11 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         rotateSecret({
           collections: [rotateSecretSlug],
           oldSecret: 'the-wrong-old-secret',
-          payload,
+          nextbase,
         }),
       ).rejects.toThrow(/could not verify apiKey/)
 
-      const after = await payload.db.findOne<any>({
+      const after = await nextbase.db.findOne<any>({
         collection: rotateSecretSlug,
         where: { id: { equals: user.id } },
       })
@@ -3765,34 +3765,34 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(after.apiKeyIndex).toBe(before.apiKeyIndex)
     })
 
-    test('should not modify data during a dry run', async ({ payload }) => {
+    test('should not modify data during a dry run', async ({ nextbase }) => {
       const rawApiKey = uuid()
-      const user = await seedPreRotationV1User({ rawApiKey }, { payload })
+      const user = await seedPreRotationV1User({ rawApiKey }, { nextbase })
 
       const result = await rotateSecret({
         collections: [rotateSecretSlug],
         dryRun: true,
         oldSecret: OLD_SECRET,
-        payload,
+        nextbase,
       })
 
       expect(result).toEqual({ migrated: 1, skipped: 0 })
 
-      const raw = await payload.db.findOne<any>({
+      const raw = await nextbase.db.findOne<any>({
         collection: rotateSecretSlug,
         where: { id: { equals: user.id } },
       })
 
       // Both artifacts are still under the old secret - nothing was written.
       expect(raw.apiKeyIndex).toBe(indexFor(OLD_SECRET, rawApiKey))
-      expect(payload.decrypt(raw.apiKey, { secret: OLD_SECRET })).toBe(rawApiKey)
+      expect(nextbase.decrypt(raw.apiKey, { secret: OLD_SECRET })).toBe(rawApiKey)
     })
 
     test('should re-key and upgrade a legacy aes-256-ctr value to the v1 envelope', async ({
-      payload,
+      nextbase,
     }) => {
       const rawApiKey = uuid()
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: rotateSecretSlug,
         data: { apiKey: rawApiKey },
         overrideAccess: true,
@@ -3800,7 +3800,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       createdIDs.push({ id: user.id, collection: rotateSecretSlug })
 
       // Seed the pre-v1 (aes-256-ctr) format under the old secret.
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         id: user.id,
         collection: rotateSecretSlug,
         data: {
@@ -3813,41 +3813,41 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       const result = await rotateSecret({
         collections: [rotateSecretSlug],
         oldSecret: OLD_SECRET,
-        payload,
+        nextbase,
       })
       expect(result).toEqual({ migrated: 1, skipped: 0 })
 
-      const raw = await payload.db.findOne<any>({
+      const raw = await nextbase.db.findOne<any>({
         collection: rotateSecretSlug,
         where: { id: { equals: user.id } },
       })
       // Upgraded to the v1 envelope and readable under the current secret.
       expect(raw.apiKey.startsWith('v1:')).toBe(true)
-      expect(payload.decrypt(raw.apiKey)).toBe(rawApiKey)
-      expect(raw.apiKeyIndex).toBe(indexFor(payload.config.secret, rawApiKey))
+      expect(nextbase.decrypt(raw.apiKey)).toBe(rawApiKey)
+      expect(raw.apiKeyIndex).toBe(indexFor(nextbase.config.secret, rawApiKey))
     })
 
     test('should mask (not throw) an apiKey encrypted under a secret not in the keyring', async ({
-      payload,
+      nextbase,
     }) => {
       const rawApiKey = uuid()
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: rotateSecretSlug,
         data: { apiKey: rawApiKey },
         overrideAccess: true,
       })
       createdIDs.push({ id: user.id, collection: rotateSecretSlug })
 
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         id: user.id,
         collection: rotateSecretSlug,
-        data: { apiKey: payload.encrypt(rawApiKey, { secret: 'a-secret-not-in-the-keyring' }) },
+        data: { apiKey: nextbase.encrypt(rawApiKey, { secret: 'a-secret-not-in-the-keyring' }) },
         returning: false,
       })
 
       // Reading through the Local API runs the afterRead decrypt hook, which must
       // mask the undecryptable field rather than failing the whole document read.
-      const doc = await payload.findByID({
+      const doc = await nextbase.findByID({
         id: user.id,
         collection: rotateSecretSlug,
         overrideAccess: true,
@@ -3855,7 +3855,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(doc).not.toHaveProperty('apiKey')
     })
 
-    test('should leave password logins working on a rotated collection', async ({ payload }) => {
+    test('should leave password logins working on a rotated collection', async ({ nextbase }) => {
       const rawApiKey = uuid()
       const loginEmail = 'rotate-login@example.com'
       const loginPassword = 'Password123'
@@ -3866,19 +3866,19 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           data: { email: loginEmail, password: loginPassword },
           rawApiKey,
         },
-        { payload },
+        { nextbase },
       )
 
       const result = await rotateSecret({
         collections: [rotateSecretLoginSlug],
         oldSecret: OLD_SECRET,
-        payload,
+        nextbase,
       })
       expect(result.migrated).toBe(1)
 
       // Password login on the same collection still works after its api keys
       // were re-keyed - the salt/hash never involved the secret.
-      const { token } = await payload.login({
+      const { token } = await nextbase.login({
         collection: rotateSecretLoginSlug,
         data: { email: loginEmail, password: loginPassword },
         overrideAccess: true,
@@ -3887,13 +3887,13 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should skip rows that have an apiKey ciphertext but no apiKeyIndex', async ({
-      payload,
+      nextbase,
     }) => {
       const rawApiKey = uuid()
-      const user = await seedPreRotationV1User({ rawApiKey }, { payload })
+      const user = await seedPreRotationV1User({ rawApiKey }, { nextbase })
 
       // Simulate a disabled API key: ciphertext present, index cleared.
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         id: user.id,
         collection: rotateSecretSlug,
         data: { apiKeyIndex: null },
@@ -3903,7 +3903,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       const result = await rotateSecret({
         collections: [rotateSecretSlug],
         oldSecret: OLD_SECRET,
-        payload,
+        nextbase,
       })
 
       // Does not throw, and the index-less row is neither migrated nor skipped.
@@ -3919,33 +3919,33 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       return iv.toString('hex') + cipher.update(value, 'utf8', 'hex') + cipher.final('hex')
     }
 
-    test('should encrypt with the v1 aes-256-gcm envelope and round-trip', ({ payload }) => {
-      const encrypted = payload.encrypt('secret-value')
+    test('should encrypt with the v1 aes-256-gcm envelope and round-trip', ({ nextbase }) => {
+      const encrypted = nextbase.encrypt('secret-value')
 
       expect(encrypted.startsWith('v1:')).toBe(true)
-      expect(encrypted.split(':')[1]).toBe(payload.encryptionKeyring.active.keyId)
-      expect(payload.decrypt(encrypted)).toBe('secret-value')
+      expect(encrypted.split(':')[1]).toBe(nextbase.encryptionKeyring.active.keyId)
+      expect(nextbase.decrypt(encrypted)).toBe('secret-value')
     })
 
-    test('should still decrypt legacy aes-256-ctr values', ({ payload }) => {
-      const legacy = legacyCtrEncrypt('legacy-value', payload.config.secret)
+    test('should still decrypt legacy aes-256-ctr values', ({ nextbase }) => {
+      const legacy = legacyCtrEncrypt('legacy-value', nextbase.config.secret)
 
       expect(legacy.startsWith('v1:')).toBe(false)
-      expect(payload.decrypt(legacy)).toBe('legacy-value')
+      expect(nextbase.decrypt(legacy)).toBe('legacy-value')
     })
 
-    test('should throw when a v1 value has been tampered with', ({ payload }) => {
-      const encrypted = payload.encrypt('tamper-me')
+    test('should throw when a v1 value has been tampered with', ({ nextbase }) => {
+      const encrypted = nextbase.encrypt('tamper-me')
       const lastChar = encrypted.slice(-1)
       const tampered = encrypted.slice(0, -1) + (lastChar === 'a' ? 'b' : 'a')
 
-      expect(() => payload.decrypt(tampered)).toThrow()
+      expect(() => nextbase.decrypt(tampered)).toThrow()
     })
 
-    test('should throw when no keyring secret matches the value key id', ({ payload }) => {
-      const encrypted = payload.encrypt('x', { secret: 'a-secret-not-in-the-keyring' })
+    test('should throw when no keyring secret matches the value key id', ({ nextbase }) => {
+      const encrypted = nextbase.encrypt('x', { secret: 'a-secret-not-in-the-keyring' })
 
-      expect(() => payload.decrypt(encrypted)).toThrow(/no secret in the keyring/)
+      expect(() => nextbase.decrypt(encrypted)).toThrow(/no secret in the keyring/)
     })
 
     // Hand-signs an HS256 JWT (jose verifies with the utf8 bytes of the derived
@@ -3967,10 +3967,10 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     }
 
     test('should verify a JWT signed under a previous secret, and reject an unknown secret', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const { token, user } = await payload.login({
+      const { token, user } = await nextbase.login({
         collection: slug,
         data: { email, password },
         overrideAccess: true,
@@ -4002,10 +4002,10 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should reject a token without the authentication header version', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const { token } = await payload.login({
+      const { token } = await nextbase.login({
         collection: slug,
         data: { email, password },
         overrideAccess: true,
@@ -4018,7 +4018,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
           headers: {
             Authorization: `JWT ${signHS256({
               protectedHeader: { alg: 'HS256', typ: 'JWT' },
-              secret: payload.config.secret,
+              secret: nextbase.config.secret,
               tokenData: {
                 ...tokenData,
                 authVersion: 1,
@@ -4037,27 +4037,27 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
   test.describe('credential change sessions', () => {
     const createdUserIDs: Array<number | string> = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdUserIDs) {
-        await payload.delete({ id, collection: slug, overrideAccess: true }).catch(() => null)
+        await nextbase.delete({ id, collection: slug, overrideAccess: true }).catch(() => null)
       }
       createdUserIDs.length = 0
     })
 
     test('should remove pre-existing sessions after a password reset', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const userEmail = `session-reset-${Date.now()}@example.com`
 
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: slug,
         data: { email: userEmail, password: 'original-pw' },
         overrideAccess: true,
       })
       createdUserIDs.push(user.id)
 
-      const preReset = await payload.login({
+      const preReset = await nextbase.login({
         collection: slug,
         data: { email: userEmail, password: 'original-pw' },
         overrideAccess: true,
@@ -4065,20 +4065,20 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
 
       const preResetSid = jwtDecode<{ sid: string }>(String(preReset.token)).sid
 
-      const resetToken = await payload.forgotPassword({
+      const resetToken = await nextbase.forgotPassword({
         collection: slug,
         data: { email: userEmail },
         disableEmail: true,
         overrideAccess: true,
       })
 
-      await payload.resetPassword({
+      await nextbase.resetPassword({
         collection: slug,
         data: { password: 'new-pw', token: resetToken },
         overrideAccess: true,
       })
 
-      const dbUser = await payload.db.find<User>({
+      const dbUser = await nextbase.db.find<User>({
         collection: slug,
         where: { email: { equals: userEmail } },
       })
@@ -4093,12 +4093,12 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should remove other sessions when a user changes their own password', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const userEmail = `session-change-${Date.now()}@example.com`
 
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: slug,
         data: { email: userEmail, password: 'original-pw' },
         overrideAccess: true,
@@ -4134,32 +4134,32 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should remove all sessions when a password is changed without a live session', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const userEmail = `session-admin-change-${Date.now()}@example.com`
 
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: slug,
         data: { email: userEmail, password: 'original-pw' },
         overrideAccess: true,
       })
       createdUserIDs.push(user.id)
 
-      const existingSession = await payload.login({
+      const existingSession = await nextbase.login({
         collection: slug,
         data: { email: userEmail, password: 'original-pw' },
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: user.id,
         collection: slug,
         data: { password: 'admin-changed-pw' },
         overrideAccess: true,
       })
 
-      const dbUser = await payload.db.find<User>({
+      const dbUser = await nextbase.db.find<User>({
         collection: slug,
         where: { email: { equals: userEmail } },
       })
@@ -4172,20 +4172,20 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test("should keep the acting user signed in when changing another user's password", async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const actingUserEmail = `session-acting-${Date.now()}@example.com`
       const otherUserEmail = `session-other-${Date.now()}@example.com`
 
-      const actingUser = await payload.create({
+      const actingUser = await nextbase.create({
         collection: slug,
         data: { email: actingUserEmail, password: 'original-pw', roles: ['admin'] },
         overrideAccess: true,
       })
       createdUserIDs.push(actingUser.id)
 
-      const otherUser = await payload.create({
+      const otherUser = await nextbase.create({
         collection: slug,
         data: { email: otherUserEmail, password: 'original-pw' },
         overrideAccess: true,

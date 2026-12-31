@@ -8,8 +8,8 @@ export type NonFieldError = {
 
 /**
  * A callback that a plugin can provide to intercept non-field form errors before
- * Payload shows its default error toast. Return `true` to claim the error (the
- * default toast is suppressed). Return `false` to let Payload handle it normally.
+ * Nextbase shows its default error toast. Return `true` to claim the error (the
+ * default toast is suppressed). Return `false` to let Nextbase handle it normally.
  *
  * Set via `<FormErrorHandlerContext value={handler}>` inside an
  * `admin.components.providers` entry. The Form reads this automatically — no

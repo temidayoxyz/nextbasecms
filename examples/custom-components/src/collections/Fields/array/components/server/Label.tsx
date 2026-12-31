@@ -1,6 +1,6 @@
-import type { ArrayFieldLabelServerProps } from 'payload'
+import type { ArrayFieldLabelServerProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomArrayFieldLabelServer: React.FC<ArrayFieldLabelServerProps> = ({

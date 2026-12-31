@@ -1,6 +1,6 @@
 'use client'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext.js'
-import { useTranslation } from '@payloadcms/ui'
+import { useTranslation } from '@nextbasecms/ui'
 import { useMemo, useState } from 'react'
 import * as React from 'react'
 import * as ReactDOM from 'react-dom'

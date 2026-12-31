@@ -1,6 +1,6 @@
-import type { BlocksField, CollectionConfig } from 'payload'
+import type { BlocksField, CollectionConfig } from 'nextbase'
 
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
 
 import { blockFieldsSlug, textFieldsSlug } from '../../slugs.js'
 import { getBlocksFieldSeedData } from './shared.js'
@@ -11,7 +11,7 @@ export const getBlocksField = (prefix?: string): BlocksField => ({
   blocks: [
     {
       slug: prefix ? `${prefix}Content` : 'content',
-      imageURL: '/api/uploads/file/payload480x320.jpg',
+      imageURL: '/api/uploads/file/nextbase480x320.jpg',
       interfaceName: prefix ? `${prefix}ContentBlock` : 'ContentBlock',
       admin: {
         components: {
@@ -37,8 +37,8 @@ export const getBlocksField = (prefix?: string): BlocksField => ({
       interfaceName: prefix ? `${prefix}WithIconBlock` : 'WithIconBlock',
       admin: {
         images: {
-          icon: { url: '/api/uploads/file/payload20x20.png', alt: 'Block icon' },
-          thumbnail: { url: '/api/uploads/file/payload480x320.jpg', alt: 'Block thumbnail' },
+          icon: { url: '/api/uploads/file/nextbase20x20.png', alt: 'Block icon' },
+          thumbnail: { url: '/api/uploads/file/nextbase480x320.jpg', alt: 'Block thumbnail' },
         },
       },
       fields: [

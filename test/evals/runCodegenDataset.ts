@@ -1,10 +1,10 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { randomUUID } from 'node:crypto'
 import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { getPayload as getPayloadInstance } from 'payload'
+import { getNextbase as getNextbaseInstance } from 'nextbase'
 import ts from 'typescript'
 import { expect as vitestExpect } from 'vitest'
 
@@ -43,7 +43,7 @@ class VerifyFailure extends Error {
 
 /**
  * Runs the full codegen pipeline for a single eval case:
- *   1. LLM modifies the per-case starter payload.config.ts
+ *   1. LLM modifies the per-case starter nextbase.config.ts
  *   2. TypeScript compiler validates the result (hard check)
  *   3. `verify` performs deterministic config checks, runtime checks, scorer
  *      checks, or any combination of those through one readable function.
@@ -77,7 +77,7 @@ export async function runCodegenCase(
       : llmModelId
 
   const starterConfig = readFileSync(
-    path.join(fixturesDir, testCase.configPath, 'payload.config.ts'),
+    path.join(fixturesDir, testCase.configPath, 'nextbase.config.ts'),
     'utf-8',
   )
 
@@ -114,15 +114,15 @@ export async function runCodegenCase(
 
   const mcpDatabase = exposeMcpTools ? createMCPEvalDatabase() : undefined
 
-  let lazyPayload = testCase.bootConfig
-    ? createLazyPayload({ mcpDatabase, modifiedConfig: starterConfig, testCase })
+  let lazyNextbase = testCase.bootConfig
+    ? createLazyNextbase({ mcpDatabase, modifiedConfig: starterConfig, testCase })
     : undefined
   let runnerOutput: CodegenRunnerResult
 
   try {
-    const payload = await lazyPayload?.boot()
-    if (payload && testCase.setup) {
-      await testCase.setup({ payload })
+    const nextbase = await lazyNextbase?.boot()
+    if (nextbase && testCase.setup) {
+      await testCase.setup({ nextbase })
     }
     runnerOutput = await runCodegenEval(testCase.input, starterConfig, {
       additionalAllowedTools: testCase.additionalAllowedTools,
@@ -130,7 +130,7 @@ export async function runCodegenCase(
       configPath: testCase.configPath,
       exposeMcpTools,
       kind,
-      mcpConfigPath: exposeMcpTools ? lazyPayload?.configFilePath : undefined,
+      mcpConfigPath: exposeMcpTools ? lazyNextbase?.configFilePath : undefined,
       mcpDatabaseURL: mcpDatabase?.url,
       model: runnerModel,
       skillInstall,
@@ -138,7 +138,7 @@ export async function runCodegenCase(
       workspaceFiles: testCase.workspaceFiles,
     })
   } catch (error) {
-    await lazyPayload?.cleanup()
+    await lazyNextbase?.cleanup()
     throw error
   }
 
@@ -186,7 +186,7 @@ export async function runCodegenCase(
     for (const err of tscErrors) {
       console.log(`  TSC: ${err}`)
     }
-    await lazyPayload?.cleanup()
+    await lazyNextbase?.cleanup()
     return recordedResult
   }
 
@@ -208,12 +208,12 @@ export async function runCodegenCase(
       writeFailure({ label, modifiedConfig, paramsHash, result, starterConfig })
       console.log(`[${result.category}] ✗ FAIL [IMPORT]  ${testCase.configPath}`)
       console.log(`  Reason: ${result.reasoning}`)
-      await lazyPayload?.cleanup()
+      await lazyNextbase?.cleanup()
       return recordedResult
     }
   }
 
-  lazyPayload ??= createLazyPayload({ mcpDatabase, modifiedConfig, testCase })
+  lazyNextbase ??= createLazyNextbase({ mcpDatabase, modifiedConfig, testCase })
   let scorerResult: ConfigChangeScorerResult | undefined
 
   const score = async (expected: string, evidence?: unknown): Promise<ConfigChangeScorerResult> => {
@@ -228,9 +228,9 @@ export async function runCodegenCase(
   }
 
   try {
-    const verifyPayload = await resolveVerifyPayload({
-      boot: lazyPayload.boot,
-      lazyPayload: lazyPayload.payload,
+    const verifyNextbase = await resolveVerifyNextbase({
+      boot: lazyNextbase.boot,
+      lazyNextbase: lazyNextbase.nextbase,
       verify: testCase.verify,
     })
     const verifyResult = await testCase.verify({
@@ -238,7 +238,7 @@ export async function runCodegenCase(
       audit,
       config: evalConfig,
       expect: createEvalExpect(),
-      payload: verifyPayload,
+      nextbase: verifyNextbase,
       score,
       source: modifiedConfig,
       transcript: transcript ?? [],
@@ -252,15 +252,15 @@ export async function runCodegenCase(
           correctness: resolvedScore.correctness,
           pass: resolvedScore.pass,
           reasoning: resolvedScore.reasoning,
-          runtimeUsed: lazyPayload.didBoot(),
+          runtimeUsed: lazyNextbase.didBoot(),
           score: resolvedScore.score,
           usage: usageWithScorer(runnerUsage, resolvedScore.usage),
         }
       : {
           ...commonResult,
           pass: true,
-          reasoning: lazyPayload.didBoot() ? 'Runtime verification passed' : 'Verification passed',
-          runtimeUsed: lazyPayload.didBoot(),
+          reasoning: lazyNextbase.didBoot() ? 'Runtime verification passed' : 'Verification passed',
+          runtimeUsed: lazyNextbase.didBoot(),
           usage: runnerOnlyUsage(runnerUsage),
         }
 
@@ -279,7 +279,7 @@ export async function runCodegenCase(
       assertionErrors: verifyError.assertionErrors,
       pass: false,
       reasoning: verifyError.message,
-      runtimeUsed: lazyPayload.didBoot(),
+      runtimeUsed: lazyNextbase.didBoot(),
       score: 0,
       usage: runnerOnlyUsage(runnerUsage),
     }
@@ -291,20 +291,20 @@ export async function runCodegenCase(
     console.log(`  Reason: ${result.reasoning}`)
     return recordedResult
   } finally {
-    await lazyPayload.cleanup()
+    await lazyNextbase.cleanup()
   }
 }
 
-export async function resolveVerifyPayload({
+export async function resolveVerifyNextbase({
   boot,
-  lazyPayload,
+  lazyNextbase,
   verify,
 }: {
-  boot: () => Promise<Payload>
-  lazyPayload: Payload
+  boot: () => Promise<Nextbase>
+  lazyNextbase: Nextbase
   verify: EvalCase['verify']
-}): Promise<Payload> {
-  return verifyUsesArg(verify, 'payload') ? boot() : lazyPayload
+}): Promise<Nextbase> {
+  return verifyUsesArg(verify, 'nextbase') ? boot() : lazyNextbase
 }
 
 function createEvalExpect(): EvalExpect {
@@ -321,7 +321,7 @@ async function importGeneratedEvalConfig(
   modifiedConfig: string,
 ): Promise<Awaited<ReturnType<typeof buildEvalConfig>>> {
   const configDir = path.resolve(fixturesDir, testCase.configPath)
-  const configFile = `payload.generated.${randomUUID()}.config.ts`
+  const configFile = `nextbase.generated.${randomUUID()}.config.ts`
   const configFilePath = path.join(configDir, configFile)
 
   writeFileSync(configFilePath, modifiedConfig, 'utf-8')
@@ -427,7 +427,7 @@ function isArrowOrFunctionExpression(
   return ts.isArrowFunction(node) || ts.isFunctionExpression(node)
 }
 
-function createLazyPayload({
+function createLazyNextbase({
   mcpDatabase,
   modifiedConfig,
   testCase,
@@ -436,55 +436,55 @@ function createLazyPayload({
   modifiedConfig: string
   testCase: EvalCase
 }): {
-  boot: () => Promise<Payload>
+  boot: () => Promise<Nextbase>
   cleanup: () => Promise<void>
   configFilePath: string
   didBoot: () => boolean
-  payload: Payload
+  nextbase: Nextbase
 } {
-  let payload: Payload | undefined
-  let payloadPromise: Promise<Payload> | undefined
+  let nextbase: Nextbase | undefined
+  let nextbasePromise: Promise<Nextbase> | undefined
   let releaseRuntime: (() => void) | undefined
   const configDir = path.resolve(fixturesDir, testCase.configPath)
-  const configFile = `payload.generated.${randomUUID()}.config.ts`
+  const configFile = `nextbase.generated.${randomUUID()}.config.ts`
   const configFilePath = path.join(configDir, configFile)
   const suiteName = path.join('evals', 'fixtures', testCase.configPath)
 
-  const getPayload = async () => {
-    if (!payloadPromise) {
-      payloadPromise = (async () => {
+  const getNextbase = async () => {
+    if (!nextbasePromise) {
+      nextbasePromise = (async () => {
         const releaseBoot = await acquireRuntimeVerifyLock()
         releaseRuntime = releaseBoot
 
         writeFileSync(configFilePath, modifiedConfig, 'utf-8')
 
-        const previousDropDatabase = process.env.PAYLOAD_DROP_DATABASE
+        const previousDropDatabase = process.env.NEXTBASE_DROP_DATABASE
         const restoreMCPEnvironment = mcpDatabase
           ? setMCPEvalDatabaseEnvironment({ databaseURL: mcpDatabase.url })
           : undefined
 
         if (!mcpDatabase) {
-          process.env.PAYLOAD_DROP_DATABASE = 'true'
+          process.env.NEXTBASE_DROP_DATABASE = 'true'
         }
 
         try {
           await runInit(suiteName, false, true, configFile)
           const { default: configPromise } = (await import(pathToFileURL(configFilePath).href)) as {
-            default: Promise<import('payload').SanitizedConfig>
+            default: Promise<import('nextbase').SanitizedConfig>
           }
-          payload = await getPayloadInstance({
+          nextbase = await getNextbaseInstance({
             config: await configPromise,
             cron: true,
             key: configFile,
           })
-          return payload
+          return nextbase
         } finally {
           if (restoreMCPEnvironment) {
             restoreMCPEnvironment()
           } else if (previousDropDatabase === undefined) {
-            delete process.env.PAYLOAD_DROP_DATABASE
+            delete process.env.NEXTBASE_DROP_DATABASE
           } else {
-            process.env.PAYLOAD_DROP_DATABASE = previousDropDatabase
+            process.env.NEXTBASE_DROP_DATABASE = previousDropDatabase
           }
 
           if (mcpDatabase) {
@@ -495,7 +495,7 @@ function createLazyPayload({
       })()
     }
 
-    return payloadPromise
+    return nextbasePromise
   }
 
   const lazy = new Proxy(
@@ -507,25 +507,25 @@ function createLazyPayload({
         }
 
         return async (...args: unknown[]) => {
-          const realPayload = await getPayload()
-          const value = realPayload[prop as keyof Payload]
+          const realNextbase = await getNextbase()
+          const value = realNextbase[prop as keyof Nextbase]
 
           if (typeof value === 'function') {
-            return Reflect.apply(value as (...args: unknown[]) => unknown, realPayload, args)
+            return Reflect.apply(value as (...args: unknown[]) => unknown, realNextbase, args)
           }
 
           return value
         }
       },
     },
-  ) as Payload
+  ) as Nextbase
 
   return {
-    boot: getPayload,
+    boot: getNextbase,
     cleanup: async () => {
       try {
-        await payloadPromise?.catch(() => undefined)
-        await payload?.destroy()
+        await nextbasePromise?.catch(() => undefined)
+        await nextbase?.destroy()
       } finally {
         rmSync(configFilePath, { force: true })
         mcpDatabase?.cleanup()
@@ -534,8 +534,8 @@ function createLazyPayload({
       }
     },
     configFilePath,
-    didBoot: () => Boolean(payloadPromise),
-    payload: lazy,
+    didBoot: () => Boolean(nextbasePromise),
+    nextbase: lazy,
   }
 }
 

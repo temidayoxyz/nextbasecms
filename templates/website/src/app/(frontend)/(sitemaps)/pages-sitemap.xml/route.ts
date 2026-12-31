@@ -2,16 +2,16 @@ import { documentPath } from '@/utilities/documentPath'
 import { siteCacheKey } from '@/utilities/siteCache'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getServerSideSitemap } from 'next-sitemap'
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getNextbase } from 'nextbase'
+import config from '@nextbase-config'
 import { unstable_cache } from 'next/cache'
 
 const getPagesSitemap = unstable_cache(
   async () => {
-    const payload = await getPayload({ config })
+    const nextbase = await getNextbase({ config })
     const SITE_URL = getServerSideURL().replace(/\/+$/, '')
 
-    const results = await payload.find({
+    const results = await nextbase.find({
       collection: 'pages',
       overrideAccess: false,
       draft: false,

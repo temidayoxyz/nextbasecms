@@ -2,7 +2,7 @@ import * as p from '@clack/prompts'
 
 import { cleanAll } from './docker-lib.ts'
 
-p.intro('Cleaning payload docker services')
+p.intro('Cleaning nextbase docker services')
 
 const s = p.spinner()
 s.start('Removing containers and wiping volumes')

@@ -1,6 +1,6 @@
-import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
+import { nodemailerAdapter } from '@nextbasecms/email-nodemailer'
 import path from 'path'
-import { getFileByPath } from 'payload'
+import { getFileByPath } from 'nextbase'
 import { fileURLToPath } from 'url'
 
 import { mediaSharpTransformer } from '../__helpers/shared/mediaSharpTransformer.js'
@@ -25,14 +25,14 @@ export default buildConfigWithDefaults({
     email: nodemailerAdapter(),
     globals: [MenuGlobal],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
     upload: {
       transformers: [mediaSharpTransformer({ mediaSlug })],
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -41,7 +41,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         text: 'example post',
@@ -49,7 +49,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    const email = await payload.sendEmail({
+    const email = await nextbase.sendEmail({
       subject: 'This was sent on init',
       to: 'test@example.com',
     })
@@ -58,7 +58,7 @@ export default buildConfigWithDefaults({
     const imageFilePath = path.resolve(dirname, '../uploads/image.png')
     const imageFile = await getFileByPath(imageFilePath)
 
-    await payload.create({
+    await nextbase.create({
       collection: 'media',
       data: {},
       file: imageFile,

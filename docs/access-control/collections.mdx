@@ -11,7 +11,7 @@ Collection Access Control is [Access Control](../access-control/overview) used t
 To add Access Control to a Collection, use the `access` property in your [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const CollectionWithAccessControl: CollectionConfig = {
   // ...
@@ -29,7 +29,7 @@ Access Control is specific to the operation of the request.
 To add Access Control to a Collection, use the `access` property in your [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload';
+import type { CollectionConfig } from 'nextbase';
 
 export const CollectionWithAccessControl: CollectionConfig = {
   // ...
@@ -82,7 +82,7 @@ Returns a boolean which allows/denies access to the `create` request.
 To add create Access Control to a Collection, use the `create` property in the [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const CollectionWithCreateAccess: CollectionConfig = {
   // ...
@@ -111,7 +111,7 @@ Returns a boolean which allows/denies access to the `read` request.
 To add read Access Control to a Collection, use the `read` property in the [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const CollectionWithReadAccess: CollectionConfig = {
   // ...
@@ -134,8 +134,8 @@ export const CollectionWithReadAccess: CollectionConfig = {
 As your application becomes more complex, you may want to define your function in a separate file and import them into your Collection Config:
 
 ```ts
-import type { Access } from 'payload'
-import type { Page } from '@/payload-types'
+import type { Access } from 'nextbase'
+import type { Page } from '@/nextbase-types'
 
 export const canReadPage: Access<Page> = ({ req: { user } }) => {
   // Allow authenticated users
@@ -168,7 +168,7 @@ Returns a boolean which allows/denies access to the `update` request.
 To add update Access Control to a Collection, use the `update` property in the [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const CollectionWithUpdateAccess: CollectionConfig = {
   // ...
@@ -191,8 +191,8 @@ export const CollectionWithUpdateAccess: CollectionConfig = {
 As your application becomes more complex, you may want to define your function in a separate file and import them into your Collection Config:
 
 ```ts
-import type { Access } from 'payload'
-import type { User } from '@/payload-types'
+import type { Access } from 'nextbase'
+import type { User } from '@/nextbase-types'
 
 export const canUpdateUser: Access<User> = ({ req: { user } }) => {
   // Deny requests without a logged-in user
@@ -244,7 +244,7 @@ Similarly to the Update function, returns a boolean or a [query constraint](/doc
 To add delete Access Control to a Collection, use the `delete` property in the [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const CollectionWithDeleteAccess: CollectionConfig = {
   // ...
@@ -261,8 +261,8 @@ export const CollectionWithDeleteAccess: CollectionConfig = {
 As your application becomes more complex, you may want to define your function in a separate file and import them into your Collection Config:
 
 ```ts
-import type { Access } from 'payload'
-import type { Customer } from '@/payload-types'
+import type { Access } from 'nextbase'
+import type { Customer } from '@/nextbase-types'
 
 export const canDeleteCustomer: Access<Customer> = async ({ req, id }) => {
   if (!id) {
@@ -271,7 +271,7 @@ export const canDeleteCustomer: Access<Customer> = async ({ req, id }) => {
   }
 
   // Query another Collection using the `id`
-  const result = await req.payload.find({
+  const result = await req.nextbase.find({
     collection: 'contracts',
     overrideAccess: true,
     limit: 0,
@@ -308,7 +308,7 @@ If the Collection is used to access the [Admin Panel](../admin/overview#the-admi
 To add Admin Access Control to a Collection, use the `admin` property in the [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const CollectionWithAdminAccess: CollectionConfig = {
   // ...
@@ -336,7 +336,7 @@ Determines which users can [unlock](/docs/authentication/operations#unlock) othe
 To add Unlock Access Control to a Collection, use the `unlock` property in the [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const CollectionWithUnlockAccess: CollectionConfig = {
   // ...
@@ -368,7 +368,7 @@ For `findVersionByID`, the inherited `read` function receives the parent Documen
 To add Read Versions Access Control to a Collection, use the `readVersions` property in the [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const CollectionWithVersionsAccess: CollectionConfig = {
   // ...

@@ -1,6 +1,6 @@
-import type { CollectionSlug, Endpoint } from 'payload'
+import type { CollectionSlug, Endpoint } from 'nextbase'
 
-import { addDataAndFileToRequest } from 'payload'
+import { addDataAndFileToRequest } from 'nextbase'
 
 import { clearCart } from '../operations/clearCart.js'
 
@@ -32,7 +32,7 @@ export const clearCartEndpoint = ({ cartsSlug }: Args): Endpoint => ({
     const result = await clearCart({
       cartID,
       cartsSlug,
-      payload: req.payload,
+      nextbase: req.nextbase,
       req,
       secret: data?.secret,
     })

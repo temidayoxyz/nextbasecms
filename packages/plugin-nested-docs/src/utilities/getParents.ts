@@ -1,4 +1,4 @@
-import type { CollectionConfig, Document, PayloadRequest } from 'payload'
+import type { CollectionConfig, Document, NextbaseRequest } from 'nextbase'
 
 import type { NestedDocsPluginConfig } from '../types.js'
 
@@ -21,7 +21,7 @@ export const getDocumentID = ({ value }: { value: unknown }): number | string | 
 }
 
 export const getParents = async (
-  req: PayloadRequest,
+  req: NextbaseRequest,
   pluginConfig: Pick<
     NestedDocsPluginConfig,
     'generateLabel' | 'generateURL' | 'overrideAccess' | 'parentFieldSlug'
@@ -53,7 +53,7 @@ export const getParentChain = async ({
   doc: Record<string, unknown>
   docs?: Array<Record<string, unknown>>
   pluginConfig: Pick<NestedDocsPluginConfig, 'overrideAccess' | 'parentFieldSlug'>
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<GetParentChainResult> => {
   const parentSlug = pluginConfig?.parentFieldSlug || 'parent'
   const overrideAccess = pluginConfig?.overrideAccess ?? true
@@ -73,7 +73,7 @@ export const getParentChain = async ({
       const isCircularToSelf = startingDocID !== undefined && String(id) === String(startingDocID)
 
       if (!isCircularToSelf) {
-        req.payload.logger.warn(
+        req.nextbase.logger.warn(
           `Nested Docs plugin found a circular parent relationship in the "${collection.slug}" collection. Stopped building breadcrumbs at the document with ID ${String(id)}.`,
         )
       }
@@ -86,7 +86,7 @@ export const getParentChain = async ({
     const parent: Document =
       overrideAccess && value !== null && typeof value === 'object'
         ? value
-        : await req.payload.findByID({
+        : await req.nextbase.findByID({
             id,
             collection: collection.slug,
             depth: 0,

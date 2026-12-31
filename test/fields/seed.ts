@@ -1,8 +1,8 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-import { buildEditorState } from '@payloadcms/richtext-lexical'
+import { buildEditorState } from '@nextbasecms/richtext-lexical'
 import path from 'path'
-import { getFileByPath } from 'payload'
+import { getFileByPath } from 'nextbase'
 import { fileURLToPath } from 'url'
 
 import { seedDB } from '../__helpers/shared/clearAndSeed/seed.js'
@@ -61,12 +61,12 @@ import {
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-export const seed = async (_payload: Payload) => {
+export const seed = async (_nextbase: Nextbase) => {
   const fieldsDir = getTestSuiteDir({ fallbackDir: dirname, suitePath: 'fields' })
-  const jpgPath = path.resolve(fieldsDir, './collections/Upload/payload.jpg')
-  const jpg480x320Path = path.resolve(fieldsDir, './collections/Upload/payload480x320.jpg')
-  const pngPath = path.resolve(fieldsDir, './uploads/payload.png')
-  const png20x20Path = path.resolve(fieldsDir, './collections/Upload/payload20x20.png')
+  const jpgPath = path.resolve(fieldsDir, './collections/Upload/nextbase.jpg')
+  const jpg480x320Path = path.resolve(fieldsDir, './collections/Upload/nextbase480x320.jpg')
+  const pngPath = path.resolve(fieldsDir, './uploads/nextbase.png')
+  const png20x20Path = path.resolve(fieldsDir, './collections/Upload/nextbase20x20.png')
 
   const [jpgFile, jpg480x320File, pngFile, png20x20File] = await Promise.all([
     getFileByPath(jpgPath),
@@ -75,49 +75,49 @@ export const seed = async (_payload: Payload) => {
     getFileByPath(png20x20Path),
   ])
 
-  const createdArrayDoc = await _payload.create({
+  const createdArrayDoc = await _nextbase.create({
     collection: arrayFieldsSlug,
     data: arrayDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  const createdTextDoc = await _payload.create({
+  const createdTextDoc = await _nextbase.create({
     collection: textFieldsSlug,
     data: textDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  const createdAnotherTextDoc = await _payload.create({
+  const createdAnotherTextDoc = await _nextbase.create({
     collection: textFieldsSlug,
     data: anotherTextDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  const createdTextareaDoc = await _payload.create({
+  const createdTextareaDoc = await _nextbase.create({
     collection: textareaFieldsSlug,
     data: textareaDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  const createdAnotherTextareaDoc = await _payload.create({
+  const createdAnotherTextareaDoc = await _nextbase.create({
     collection: textareaFieldsSlug,
     data: anotherTextareaDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  const createdSlugDoc = await _payload.create({
+  const createdSlugDoc = await _nextbase.create({
     collection: slugFieldsSlug,
     data: slugFieldDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  const createdPNGDoc = await _payload.create({
+  const createdPNGDoc = await _nextbase.create({
     collection: uploadsSlug,
     data: {},
     depth: 0,
@@ -125,7 +125,7 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  const createdJPGDoc = await _payload.create({
+  const createdJPGDoc = await _nextbase.create({
     collection: uploadsSlug,
     data: {
       ...uploadsDoc,
@@ -136,7 +136,7 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: uploadsSlug,
     data: {},
     depth: 0,
@@ -144,7 +144,7 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: uploadsSlug,
     data: {},
     depth: 0,
@@ -152,7 +152,7 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  // const createdJPGDocSlug2 = await _payload.create({
+  // const createdJPGDocSlug2 = await _nextbase.create({
   //   collection: uploads2Slug,
   //   data: {
   //     ...uploadsDoc,
@@ -163,7 +163,7 @@ export const seed = async (_payload: Payload) => {
   // })
 
   // Create hasMany upload
-  await _payload.create({
+  await _nextbase.create({
     collection: uploadsMulti,
     data: {
       media: [createdPNGDoc.id],
@@ -172,7 +172,7 @@ export const seed = async (_payload: Payload) => {
   })
 
   // Create hasMany poly upload
-  // await _payload.create({
+  // await _nextbase.create({
   //   collection: uploadsMultiPoly,
   //   data: {
   //     media: [
@@ -183,7 +183,7 @@ export const seed = async (_payload: Payload) => {
   // })
 
   // Create poly upload
-  await _payload.create({
+  await _nextbase.create({
     collection: uploadsPoly,
     data: {
       media: { relationTo: uploadsSlug, value: createdJPGDoc.id },
@@ -191,7 +191,7 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
   // Create poly upload
-  // await _payload.create({
+  // await _nextbase.create({
   //   collection: uploadsPoly,
   //   data: {
   //     media: { value: createdJPGDocSlug2.id, relationTo: uploads2Slug },
@@ -206,21 +206,21 @@ export const seed = async (_payload: Payload) => {
   blocksDocWithRichText.blocks[0].richText = blockRichText
   blocksDocWithRichText.localizedBlocks[0].richText = blockRichText
 
-  await _payload.create({
+  await _nextbase.create({
     collection: emailFieldsSlug,
     data: emailDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: emailFieldsSlug,
     data: anotherEmailDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: usersSlug,
     data: {
       email: devUser.email,
@@ -230,63 +230,63 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: collapsibleFieldsSlug,
     data: collapsibleDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: conditionalLogicSlug,
     data: conditionalLogicDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: groupFieldsSlug,
     data: namedGroupDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: selectFieldsSlug,
     data: selectsDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: radioFieldsSlug,
     data: radiosDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: tabsFieldsSlug,
     data: tabsDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: pointFieldsSlug,
     data: pointDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: dateFieldsSlug,
     data: dateDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: checkboxFieldsSlug,
     data: {
       checkbox: true,
@@ -295,7 +295,7 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: checkboxFieldsSlug,
     data: {
       checkbox: false,
@@ -304,28 +304,28 @@ export const seed = async (_payload: Payload) => {
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: codeFieldsSlug,
     data: codeDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: jsonFieldsSlug,
     data: jsonDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: blockFieldsSlug,
     data: blocksDocWithRichText,
     depth: 0,
     overrideAccess: true,
   })
 
-  const relationshipField1 = await _payload.create({
+  const relationshipField1 = await _nextbase.create({
     collection: relationshipFieldsSlug,
     data: {
       relationship: {
@@ -339,7 +339,7 @@ export const seed = async (_payload: Payload) => {
   })
 
   try {
-    await _payload.create({
+    await _nextbase.create({
       collection: relationshipFieldsSlug,
       data: {
         relationship: {
@@ -356,28 +356,28 @@ export const seed = async (_payload: Payload) => {
     console.error(e)
   }
 
-  await _payload.create({
+  await _nextbase.create({
     collection: numberFieldsSlug,
     data: { number: 2 },
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: numberFieldsSlug,
     data: { number: 3 },
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: numberFieldsSlug,
     data: numberDoc,
     depth: 0,
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: uiSlug,
     data: {
       text: 'text',
@@ -387,7 +387,7 @@ export const seed = async (_payload: Payload) => {
   })
 
   await Promise.all([
-    _payload.create({
+    _nextbase.create({
       collection: customIDSlug,
       data: {
         id: nonStandardID,
@@ -395,7 +395,7 @@ export const seed = async (_payload: Payload) => {
       depth: 0,
       overrideAccess: true,
     }),
-    _payload.create({
+    _nextbase.create({
       collection: customTabIDSlug,
       data: {
         id: customTabID,
@@ -403,7 +403,7 @@ export const seed = async (_payload: Payload) => {
       depth: 0,
       overrideAccess: true,
     }),
-    _payload.create({
+    _nextbase.create({
       collection: customRowIDSlug,
       data: {
         id: customRowID,
@@ -414,9 +414,9 @@ export const seed = async (_payload: Payload) => {
   ])
 }
 
-export async function clearAndSeedEverything(_payload: Payload) {
+export async function clearAndSeedEverything(_nextbase: Nextbase) {
   return await seedDB({
-    _payload,
+    _nextbase,
     collectionSlugs,
     seedFunction: seed,
     snapshotKey: 'fieldsTest',

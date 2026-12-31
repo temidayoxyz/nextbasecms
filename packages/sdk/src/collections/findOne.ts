@@ -1,13 +1,13 @@
-import type { CollectionSlug, PayloadTypesShape } from 'payload'
+import type { CollectionSlug, NextbaseTypesShape } from 'nextbase'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 import type { SelectFromCollectionSlug, TransformCollectionWithSelect } from '../types.js'
 import type { FindOptions } from './find.js'
 
 import { find } from './find.js'
 
 export type FindOneOptions<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends CollectionSlug<T>,
   TSelect extends SelectFromCollectionSlug<T, TSlug>,
 > = {
@@ -37,11 +37,11 @@ export type FindOneOptions<
  * With `unique: true`, it fetches up to two documents so it can detect a duplicate match.
  */
 export async function findOne<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends CollectionSlug<T>,
   TSelect extends SelectFromCollectionSlug<T, TSlug>,
 >(
-  sdk: PayloadSDK<T>,
+  sdk: NextbaseSDK<T>,
   options: FindOneOptions<T, TSlug, TSelect>,
   init?: RequestInit,
 ): Promise<null | TransformCollectionWithSelect<T, TSlug, TSelect>> {

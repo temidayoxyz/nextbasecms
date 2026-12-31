@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   :root,
   :host {
     /* Fields — controls text inputs, selects, date pickers, code editors, etc. */

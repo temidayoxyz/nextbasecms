@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .nav {
     position: sticky;
     inset-block-start: 0;

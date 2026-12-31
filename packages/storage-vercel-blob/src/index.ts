@@ -2,10 +2,10 @@ import type {
   ClientUploadsConfig,
   PluginOptions as CloudStoragePluginOptions,
   CollectionOptions,
-} from '@payloadcms/plugin-cloud-storage/types'
-import type { Config, StorageAdapter, UploadCollectionSlug } from 'payload'
+} from '@nextbasecms/plugin-cloud-storage/types'
+import type { Config, StorageAdapter, UploadCollectionSlug } from 'nextbase'
 
-import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
+import { cloudStoragePlugin } from '@nextbasecms/plugin-cloud-storage'
 
 import { createVercelBlobAdapter } from './adapter.js'
 import {
@@ -25,7 +25,7 @@ export type VercelBlobStorageOptions = {
 
   /**
    * Must be false or omitted for enabled adapters with configured collections.
-   * Payload requires exact storage paths and allocates unique object folders.
+   * Nextbase requires exact storage paths and allocates unique object folders.
    *
    * @default false
    */
@@ -39,7 +39,7 @@ export type VercelBlobStorageOptions = {
   cacheControlMaxAge?: number
 
   /**
-   * Upload directly to Vercel Blob instead of through Payload.
+   * Upload directly to Vercel Blob instead of through Nextbase.
    *
    * Files at or above the upload session threshold (64MB by default) use resumable upload
    * sessions instead: each segment is uploaded to a temporary blob, and an interrupted upload
@@ -114,7 +114,7 @@ export const vercelBlobStorage: VercelBlobStorageFactory = (
         ...options,
       }
 
-      // support overriding the base URL for emulator https://github.com/payloadcms/vercel-blob-emulator
+      // support overriding the base URL for emulator https://github.com/nextbasecms/vercel-blob-emulator
       const baseUrl =
         process.env.STORAGE_VERCEL_BLOB_BASE_URL ||
         `https://${storeId}.${optionsWithDefaults.access}.blob.vercel-storage.com`
@@ -139,7 +139,7 @@ export const vercelBlobStorage: VercelBlobStorageFactory = (
 
       if (options.addRandomSuffix && storageAdapter.collections.length > 0) {
         throw new Error(
-          'Vercel Blob addRandomSuffix must be false. Payload requires exact storage paths and already allocates unique object folders.',
+          'Vercel Blob addRandomSuffix must be false. Nextbase requires exact storage paths and already allocates unique object folders.',
         )
       }
 

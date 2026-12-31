@@ -8,14 +8,14 @@ const WAIT_INTERVAL_MS = 10_000
 /**
  * Short names of the packages that stand for the whole publish. First and last cover
  * the set only because `runPublishSequence` publishes in list order and stops at the
- * first failure; `payload` is the package users install.
+ * first failure; `nextbase` is the package users install.
  */
 export const getSentinelShortNames = ({
   publishList,
 }: {
   publishList: readonly string[]
 }): string[] => {
-  const candidates = [publishList[0], 'payload', publishList.at(-1)]
+  const candidates = [publishList[0], 'nextbase', publishList.at(-1)]
   return [...new Set(candidates.filter((name): name is string => typeof name === 'string'))]
 }
 

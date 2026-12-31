@@ -33,7 +33,7 @@ _Currently_ the plugin does not handle shipping, taxes or subscriptions natively
 Install the plugin using any JavaScript package manager like [pnpm](https://pnpm.io), [npm](https://npmjs.com), or [Yarn](https://yarnpkg.com):
 
 ```bash
-  pnpm add @payloadcms/plugin-ecommerce
+  pnpm add @nextbasecms/plugin-ecommerce
 ```
 
 ## Basic Usage
@@ -41,8 +41,8 @@ Install the plugin using any JavaScript package manager like [pnpm](https://pnpm
 In the `plugins` array of your [CMS configuration](/docs/configuration/overview), call the plugin with:
 
 ```ts
-import { buildConfig } from 'payload'
-import { ecommercePlugin } from '@payloadcms/plugin-ecommerce'
+import { buildConfig } from 'nextbase'
+import { ecommercePlugin } from '@nextbasecms/plugin-ecommerce'
 
 const config = buildConfig({
   collections: [
@@ -120,9 +120,9 @@ The plugin will inherit the types from your generated CMS types where possible. 
 All types can be directly imported:
 
 ```ts
-import { EcommercePluginConfig } from '@payloadcms/plugin-ecommerce/types'
+import { EcommercePluginConfig } from '@nextbasecms/plugin-ecommerce/types'
 ```
 
 ## Template
 
-The [Templates Directory](https://github.com/payloadcms/payload/tree/main/templates) also contains an official [E-commerce Template](https://github.com/payloadcms/payload/tree/main/templates/ecommerce), which uses this plugin.
+The [Templates Directory](/templates) also contains an official [E-commerce Template](/templates/ecommerce), which uses this plugin.

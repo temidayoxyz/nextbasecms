@@ -1,6 +1,6 @@
 'use client'
 
-import { IDLabel } from '@payloadcms/ui'
+import { IDLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../shared.js'

@@ -1,4 +1,4 @@
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
 export type HierarchyAncestryItem = {
   id: number | string
@@ -13,8 +13,8 @@ export type HierarchyAncestryResult = {
 export type GetHierarchyAncestryArgs = {
   hierarchySlug: string
   ids: (number | string)[]
-  payload: Payload
-  user?: PayloadRequest['user']
+  nextbase: Nextbase
+  user?: NextbaseRequest['user']
 }
 
 /**
@@ -24,14 +24,14 @@ export type GetHierarchyAncestryArgs = {
 export async function getHierarchyAncestry({
   hierarchySlug,
   ids,
-  payload,
+  nextbase,
   user,
 }: GetHierarchyAncestryArgs): Promise<HierarchyAncestryResult> {
   if (ids.length === 0) {
     return { items: [] }
   }
 
-  const collectionConfig = payload.collections[hierarchySlug]?.config
+  const collectionConfig = nextbase.collections[hierarchySlug]?.config
   const hierarchyConfig =
     collectionConfig?.hierarchy && typeof collectionConfig.hierarchy === 'object'
       ? collectionConfig.hierarchy
@@ -54,7 +54,7 @@ export async function getHierarchyAncestry({
     }
 
     try {
-      const item = await payload.findByID({
+      const item = await nextbase.findByID({
         id,
         collection: hierarchySlug,
         depth: 0,

@@ -1,6 +1,6 @@
 'use client'
 import { useWindowInfo } from '@faceless-ui/window-info'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React, { useCallback, useEffect, useState } from 'react'
 
 import type { UserMenuSettingsGroup } from './SettingsMenu/index.js'

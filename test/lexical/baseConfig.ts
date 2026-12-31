@@ -1,9 +1,9 @@
-import { en } from '@payloadcms/translations/languages/en'
-import { es } from '@payloadcms/translations/languages/es'
-import { he } from '@payloadcms/translations/languages/he'
+import { en } from '@nextbasecms/translations/languages/en'
+import { es } from '@nextbasecms/translations/languages/es'
+import { he } from '@nextbasecms/translations/languages/he'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
-import { type Config } from 'payload'
+import { type Config } from 'nextbase'
 
 import { LexicalFullyFeatured } from './collections/_LexicalFullyFeatured/index.js'
 import ArrayFields from './collections/Array/index.js'
@@ -125,7 +125,7 @@ export const baseConfig: Partial<Config> = {
     locales: ['en', 'es', 'he'],
   },
   typescript: {
-    outputFile: path.resolve(dirname, 'payload-types.ts'),
+    outputFile: path.resolve(dirname, 'nextbase-types.ts'),
   },
 }
 

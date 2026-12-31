@@ -1,8 +1,8 @@
-import type { Payload, Where } from 'payload'
+import type { Nextbase, Where } from 'nextbase'
 
 import { expect } from 'vitest'
 
-import type { Category, Post } from './payload-types.js'
+import type { Category, Post } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { postsSlug } from './shared.js'
@@ -15,17 +15,17 @@ type Row = 'matching' | 'other'
  */
 const createPosts = async ({
   data,
-  payload,
+  nextbase,
 }: {
   data: (rows: Row[]) => Partial<Post>
-  payload: Payload
+  nextbase: Nextbase
 }): Promise<Post[]> => {
   const rowsByTitle: Record<string, Row[]> = { A: ['matching', 'other'], B: ['other'], C: [] }
   const posts: Post[] = []
 
   for (const [title, rows] of Object.entries(rowsByTitle)) {
     posts.push(
-      await payload.create({
+      await nextbase.create({
         collection: postsSlug,
         data: { ...data(rows), title },
         overrideAccess: true,
@@ -37,14 +37,14 @@ const createPosts = async ({
 }
 
 const createCategories = async ({
-  payload,
+  nextbase,
 }: {
-  payload: Payload
+  nextbase: Nextbase
 }): Promise<Record<Row, Category['id']>> => {
   const categories = {} as Record<Row, Category['id']>
 
   for (const title of ['matching', 'other'] as const) {
-    const category = await payload.create({
+    const category = await nextbase.create({
       collection: 'categories',
       data: { title },
       overrideAccess: true,
@@ -56,8 +56,8 @@ const createCategories = async ({
   return categories
 }
 
-const findTitles = async ({ payload, where }: { payload: Payload; where: Where }) => {
-  const result = await payload.find({
+const findTitles = async ({ nextbase, where }: { nextbase: Nextbase; where: Where }) => {
+  const result = await nextbase.find({
     collection: postsSlug,
     depth: 0,
     overrideAccess: true,
@@ -77,44 +77,44 @@ test.suite('Negated operators on fields with many rows', { config: './config.ts'
     { operator: 'not_equals', value: 'matching' },
     { operator: 'not_in', value: ['matching'] },
     { operator: 'not_like', value: 'matching' },
-  ])('should match no array rows with $operator', async ({ operator, value }, { payload }) => {
+  ])('should match no array rows with $operator', async ({ operator, value }, { nextbase }) => {
     await createPosts({
       data: (rows) => ({ arrayWithIDs: rows.map((text) => ({ text })) }),
-      payload,
+      nextbase,
     })
 
     await expect(
-      findTitles({ payload, where: { 'arrayWithIDs.text': { [operator]: value } } }),
+      findTitles({ nextbase, where: { 'arrayWithIDs.text': { [operator]: value } } }),
     ).resolves.toEqual(['B', 'C'])
   })
 
   test('should match no array rows that contain each word of a not_like value', async ({
-    payload,
+    nextbase,
   }) => {
     await createPosts({
       data: (rows) => ({ arrayWithIDs: rows.map((row) => ({ text: `${row} text` })) }),
-      payload,
+      nextbase,
     })
 
     await expect(
-      findTitles({ payload, where: { 'arrayWithIDs.text': { not_like: 'matching' } } }),
+      findTitles({ nextbase, where: { 'arrayWithIDs.text': { not_like: 'matching' } } }),
     ).resolves.toEqual(['B', 'C'])
   })
 
-  test('should match no null array rows with not_in null', async ({ payload }) => {
+  test('should match no null array rows with not_in null', async ({ nextbase }) => {
     await createPosts({
       data: (rows) => ({
         arrayWithIDs: rows.map((row) => ({ text: row === 'matching' ? null : row })),
       }),
-      payload,
+      nextbase,
     })
 
     await expect(
-      findTitles({ payload, where: { 'arrayWithIDs.text': { not_in: [null] } } }),
+      findTitles({ nextbase, where: { 'arrayWithIDs.text': { not_in: [null] } } }),
     ).resolves.toEqual(['B', 'C'])
   })
 
-  test('should not count a missing nested array row as null', async ({ payload }) => {
+  test('should not count a missing nested array row as null', async ({ nextbase }) => {
     const rowsByTitle: Record<string, (null | string)[][]> = {
       A: [[null, 'other']],
       B: [['other']],
@@ -124,7 +124,7 @@ test.suite('Negated operators on fields with many rows', { config: './config.ts'
     const titlesByID: Record<string, string> = {}
 
     for (const [title, outerRows] of Object.entries(rowsByTitle)) {
-      const alias = await payload.create({
+      const alias = await nextbase.create({
         collection: 'aliases',
         data: {
           thisIsALongFieldNameThatCanCauseAPostgresErrorEvenThoughWeSetAShorterDBName:
@@ -136,7 +136,7 @@ test.suite('Negated operators on fields with many rows', { config: './config.ts'
       titlesByID[alias.id] = title
     }
 
-    const result = await payload.find({
+    const result = await nextbase.find({
       collection: 'aliases',
       overrideAccess: true,
       where: {
@@ -148,27 +148,27 @@ test.suite('Negated operators on fields with many rows', { config: './config.ts'
     expect(result.docs.map(({ id }) => titlesByID[id]).sort()).toEqual(['B', 'C', 'D'])
   })
 
-  test('should match no localized array rows', async ({ payload }) => {
+  test('should match no localized array rows', async ({ nextbase }) => {
     await createPosts({
       data: (rows) => ({ arrayWithIDsLocalized: rows.map((text) => ({ text })) }),
-      payload,
+      nextbase,
     })
 
     await expect(
-      findTitles({ payload, where: { 'arrayWithIDsLocalized.text': { not_in: ['matching'] } } }),
+      findTitles({ nextbase, where: { 'arrayWithIDsLocalized.text': { not_in: ['matching'] } } }),
     ).resolves.toEqual(['B', 'C'])
   })
 
-  test('should match no block rows', async ({ payload }) => {
+  test('should match no block rows', async ({ nextbase }) => {
     await createPosts({
       data: (rows) => ({
         blocksWithIDs: rows.map((text) => ({ blockType: 'block-first' as const, text })),
       }),
-      payload,
+      nextbase,
     })
 
     await expect(
-      findTitles({ payload, where: { 'blocksWithIDs.text': { not_equals: 'matching' } } }),
+      findTitles({ nextbase, where: { 'blocksWithIDs.text': { not_equals: 'matching' } } }),
     ).resolves.toEqual(['B', 'C'])
   })
 
@@ -177,31 +177,31 @@ test.suite('Negated operators on fields with many rows', { config: './config.ts'
     { operator: 'not_in', value: [1] },
   ])(
     'should match no hasMany number values with $operator',
-    async ({ operator, value }, { payload }) => {
+    async ({ operator, value }, { nextbase }) => {
       await createPosts({
         data: (rows) => ({ numbersHasMany: rows.map((row) => (row === 'matching' ? 1 : 2)) }),
-        payload,
+        nextbase,
       })
 
       await expect(
-        findTitles({ payload, where: { numbersHasMany: { [operator]: value } } }),
+        findTitles({ nextbase, where: { numbersHasMany: { [operator]: value } } }),
       ).resolves.toEqual(['B', 'C'])
     },
   )
 
   test.for(['not_equals', 'not_in'])(
     'should match no hasMany relationship values with %s',
-    async (operator, { payload }) => {
-      const categories = await createCategories({ payload })
+    async (operator, { nextbase }) => {
+      const categories = await createCategories({ nextbase })
 
       await createPosts({
         data: (rows) => ({ categories: rows.map((row) => categories[row]) }),
-        payload,
+        nextbase,
       })
 
       await expect(
         findTitles({
-          payload,
+          nextbase,
           where: {
             categories: {
               [operator]: operator === 'not_in' ? [categories.matching] : categories.matching,
@@ -212,8 +212,8 @@ test.suite('Negated operators on fields with many rows', { config: './config.ts'
     },
   )
 
-  test('should match no polymorphic hasMany relationship values', async ({ payload }) => {
-    const categories = await createCategories({ payload })
+  test('should match no polymorphic hasMany relationship values', async ({ nextbase }) => {
+    const categories = await createCategories({ nextbase })
 
     await createPosts({
       data: (rows) => ({
@@ -222,28 +222,28 @@ test.suite('Negated operators on fields with many rows', { config: './config.ts'
           value: categories[row],
         })),
       }),
-      payload,
+      nextbase,
     })
 
     await expect(
       findTitles({
-        payload,
+        nextbase,
         where: { 'polymorphicRelations.value': { not_in: [categories.matching] } },
       }),
     ).resolves.toEqual(['B', 'C'])
   })
 
   test('should compare a negated operator independently of a positive one on the same array', async ({
-    payload,
+    nextbase,
   }) => {
     await createPosts({
       data: (rows) => ({ arrayWithIDs: rows.map((text) => ({ text })) }),
-      payload,
+      nextbase,
     })
 
     await expect(
       findTitles({
-        payload,
+        nextbase,
         where: {
           and: [
             { 'arrayWithIDs.text': { equals: 'other' } },
@@ -259,14 +259,14 @@ test.suite('Negated operators on fields with many rows', { config: './config.ts'
   test.options(
     'should keep matching any row with a value for not_equals null',
     { db: 'drizzle' },
-    async ({ payload }) => {
+    async ({ nextbase }) => {
       await createPosts({
         data: (rows) => ({ arrayWithIDs: rows.map((text) => ({ text })) }),
-        payload,
+        nextbase,
       })
 
       await expect(
-        findTitles({ payload, where: { 'arrayWithIDs.text': { not_equals: null } } }),
+        findTitles({ nextbase, where: { 'arrayWithIDs.text': { not_equals: null } } }),
       ).resolves.toEqual(['A', 'B'])
     },
   )
@@ -276,17 +276,17 @@ test.suite('Negated operators on fields with many rows', { config: './config.ts'
   // `not_equals` queries on the relationship match when none of them does.
   test.for(['title', 'id'] as const)(
     'should keep matching any related document through a hasMany relationship by %s',
-    async (relatedField, { payload }) => {
-      const categories = await createCategories({ payload })
+    async (relatedField, { nextbase }) => {
+      const categories = await createCategories({ nextbase })
 
       await createPosts({
         data: (rows) => ({ categories: rows.map((row) => categories[row]) }),
-        payload,
+        nextbase,
       })
 
       await expect(
         findTitles({
-          payload,
+          nextbase,
           where: {
             [`categories.${relatedField}`]: {
               not_equals: relatedField === 'id' ? categories.matching : 'matching',

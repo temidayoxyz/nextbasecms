@@ -1,23 +1,23 @@
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
 import { documentsSlug, formsSlug, formSubmissionsSlug, mediaSlug, pagesSlug } from '../shared.js'
 
-export const seed = async (payload: Payload): Promise<boolean> => {
-  payload.logger.info('Seeding data...')
-  const req = {} as PayloadRequest
+export const seed = async (nextbase: Nextbase): Promise<boolean> => {
+  nextbase.logger.info('Seeding data...')
+  const req = {} as NextbaseRequest
 
   try {
-    await payload.create({
+    await nextbase.create({
       collection: 'users',
       data: {
-        email: 'demo@payloadcms.com',
+        email: 'demo@nextbasecms.com',
         password: 'demo',
       },
       req,
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: pagesSlug,
       data: {
         slug: 'home',
@@ -27,7 +27,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
       overrideAccess: true,
     })
 
-    const { id: formID } = await payload.create({
+    const { id: formID } = await nextbase.create({
       collection: formsSlug,
       data: {
         confirmationType: 'message',
@@ -81,7 +81,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
       overrideAccess: true,
     })
 
-    const { id: dateFormID } = await payload.create({
+    const { id: dateFormID } = await nextbase.create({
       collection: formsSlug,
       data: {
         confirmationType: 'message',
@@ -141,7 +141,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: formSubmissionsSlug,
       data: {
         form: formID,
@@ -159,7 +159,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: pagesSlug,
       data: {
         slug: 'contact',
@@ -170,7 +170,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
     })
 
     // Create a form with upload field for e2e testing
-    await payload.create({
+    await nextbase.create({
       collection: formsSlug,
       data: {
         confirmationType: 'message',
@@ -226,7 +226,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
     })
 
     // Create a form with optional upload and MIME type restrictions
-    await payload.create({
+    await nextbase.create({
       collection: formsSlug,
       data: {
         confirmationType: 'message',
@@ -283,7 +283,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
 
     // Create a form with multiple-file upload field (media) + single upload field (documents)
     // Used to test hasMany + polymorphic submissionUploads coverage
-    await payload.create({
+    await nextbase.create({
       collection: formsSlug,
       data: {
         confirmationType: 'message',

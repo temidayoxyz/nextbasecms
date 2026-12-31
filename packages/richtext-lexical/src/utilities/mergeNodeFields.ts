@@ -1,11 +1,11 @@
-import type { FormState } from 'payload'
+import type { FormState } from 'nextbase'
 
 import {
   deepCopyObjectSimpleWithoutReactComponents,
   deepMerge,
   getDataFromFormState,
   isPlainObject,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 /** Applies initialized field values while preserving fields omitted by read access. */
 export const mergeNodeFields = <T extends object>({

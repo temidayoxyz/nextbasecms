@@ -3,9 +3,9 @@ import type {
   CollectionConfig,
   JsonObject,
   PaginatedDocs,
-} from 'payload'
+} from 'nextbase'
 
-import { generateCookie, mergeHeaders } from 'payload'
+import { generateCookie, mergeHeaders } from 'nextbase'
 
 import type { UserWithTenantsField } from '../types.js'
 
@@ -64,13 +64,13 @@ export const afterTenantDelete =
   async ({ id, req }) => {
     const idType = getCollectionIDType({
       collectionSlug: tenantsCollectionSlug,
-      payload: req.payload,
+      nextbase: req.nextbase,
     })
     const currentTenantCookieID = getTenantFromCookie(req.headers, idType)
     if (currentTenantCookieID === id) {
       const newHeaders = new Headers({
         'Set-Cookie': generateCookie<string>({
-          name: 'payload-tenant',
+          name: 'nextbase-tenant',
           expires: new Date(Date.now() - 1000),
           path: '/',
           returnCookieAsObject: false,
@@ -85,7 +85,7 @@ export const afterTenantDelete =
     const cleanupPromises: Promise<JsonObject>[] = []
     enabledSlugs.forEach((slug) => {
       cleanupPromises.push(
-        req.payload.delete({
+        req.nextbase.delete({
           collection: slug,
           overrideAccess: true,
           req,
@@ -99,7 +99,7 @@ export const afterTenantDelete =
     })
 
     try {
-      const usersWithTenant = (await req.payload.find({
+      const usersWithTenant = (await req.nextbase.find({
         collection: usersSlug,
         depth: 0,
         limit: 0,
@@ -114,7 +114,7 @@ export const afterTenantDelete =
 
       usersWithTenant?.docs?.forEach((user) => {
         cleanupPromises.push(
-          req.payload.update({
+          req.nextbase.update({
             id: user.id,
             collection: usersSlug,
             data: {

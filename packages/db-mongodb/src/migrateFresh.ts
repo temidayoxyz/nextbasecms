@@ -1,6 +1,6 @@
-import type { MigrationResult } from 'payload'
+import type { MigrationResult } from 'nextbase'
 
-import { commitTransaction, initTransaction, killTransaction, readMigrationFiles } from 'payload'
+import { commitTransaction, initTransaction, killTransaction, readMigrationFiles } from 'nextbase'
 import prompts from 'prompts'
 
 import type { MongooseAdapter } from './index.js'
@@ -15,7 +15,7 @@ export async function migrateFresh(
     shouldPrompt = true,
   }: { forceAcceptWarning?: boolean; shouldPrompt?: boolean },
 ): Promise<MigrationResult> {
-  const { payload } = this
+  const { nextbase } = this
 
   if (!forceAcceptWarning) {
     if (!shouldPrompt) {
@@ -34,29 +34,29 @@ export async function migrateFresh(
     }
   }
 
-  payload.logger.info({
+  nextbase.logger.info({
     msg: `Dropping database.`,
   })
 
   await this.connection.dropDatabase()
 
-  const migrationFiles = await readMigrationFiles({ payload })
-  payload.logger.debug({
+  const migrationFiles = await readMigrationFiles({ nextbase })
+  nextbase.logger.debug({
     msg: `Found ${migrationFiles.length} migration files.`,
   })
 
-  const req = { payload }
+  const req = { nextbase }
   const migrated: string[] = []
 
   // Run all migrate up
   for (const migration of migrationFiles) {
-    payload.logger.info({ msg: `Migrating: ${migration.name}` })
+    nextbase.logger.info({ msg: `Migrating: ${migration.name}` })
     try {
       const start = Date.now()
       await initTransaction(req)
-      await migration.up({ payload, req })
-      await payload.create({
-        collection: 'payload-migrations',
+      await migration.up({ nextbase, req })
+      await nextbase.create({
+        collection: 'nextbase-migrations',
         data: {
           name: migration.name,
           batch: 1,
@@ -68,10 +68,10 @@ export async function migrateFresh(
       await commitTransaction(req)
       migrated.push(migration.name)
 
-      payload.logger.info({ msg: `Migrated:  ${migration.name} (${Date.now() - start}ms)` })
+      nextbase.logger.info({ msg: `Migrated:  ${migration.name} (${Date.now() - start}ms)` })
     } catch (err: unknown) {
       await killTransaction(req)
-      payload.logger.error({
+      nextbase.logger.error({
         err,
         msg: `Error running migration ${migration.name}. Rolling back.`,
       })

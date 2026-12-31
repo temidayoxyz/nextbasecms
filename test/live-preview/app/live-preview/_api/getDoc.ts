@@ -1,7 +1,7 @@
-import type { CollectionSlug, Where } from 'payload'
+import type { CollectionSlug, Where } from 'nextbase'
 
-import config from '@payload-config'
-import { getPayload } from 'payload'
+import config from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 
 export const getDoc = async <T>(args: {
   collection: CollectionSlug
@@ -9,7 +9,7 @@ export const getDoc = async <T>(args: {
   draft?: boolean
   slug?: string
 }): Promise<T> => {
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
   const { slug, collection, depth = 2, draft } = args || {}
 
   const where: Where = {}
@@ -21,7 +21,7 @@ export const getDoc = async <T>(args: {
   }
 
   try {
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection,
       depth,
       where,

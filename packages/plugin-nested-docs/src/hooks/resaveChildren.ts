@@ -1,6 +1,6 @@
-import type { CollectionAfterChangeHook, JsonObject } from 'payload'
+import type { CollectionAfterChangeHook, JsonObject } from 'nextbase'
 
-import { APIError, ValidationError } from 'payload'
+import { APIError, ValidationError } from 'nextbase'
 
 import type { NestedDocsPluginConfig } from '../types.js'
 
@@ -21,7 +21,7 @@ export const resaveChildren =
       req,
     })
 
-    const initialDraftChildren = await req.payload.find({
+    const initialDraftChildren = await req.nextbase.find({
       collection: collection.slug,
       depth: 0,
       disableErrors: true,
@@ -39,7 +39,7 @@ export const resaveChildren =
 
     const draftChildren = initialDraftChildren.docs.filter((child) => child._status === 'draft')
 
-    const publishedChildren = await req.payload.find({
+    const publishedChildren = await req.nextbase.find({
       collection: collection.slug,
       depth: 0,
       disableErrors: true,
@@ -77,7 +77,7 @@ export const resaveChildren =
         for (const child of sortedChildren) {
           const isDraft = child._status !== 'published'
 
-          await req.payload.update({
+          await req.nextbase.update({
             id: child.id,
             collection: collection.slug,
             data: await populateBreadcrumbs({
@@ -98,10 +98,10 @@ export const resaveChildren =
           })
         }
       } catch (err: unknown) {
-        req.payload.logger.error(
+        req.nextbase.logger.error(
           `Nested Docs plugin encountered an error while re-saving a child document.`,
         )
-        req.payload.logger.error(err)
+        req.nextbase.logger.error(err)
 
         if (err instanceof ValidationError && err.data?.errors?.length) {
           throw new APIError(

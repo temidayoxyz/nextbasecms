@@ -1,7 +1,7 @@
 'use client'
 
-import { Form, FormSubmit } from '@payloadcms/ui'
-import { formatAdminURL } from 'payload/shared'
+import { Form, FormSubmit } from '@nextbasecms/ui'
+import { formatAdminURL } from 'nextbase/shared'
 import { useRef, useState } from 'react'
 
 const initialState = {}

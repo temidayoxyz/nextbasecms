@@ -1,5 +1,5 @@
 import type { DrizzleSnapshotJSON } from 'drizzle-kit/api'
-import type { DynamicMigrationTemplate } from 'payload'
+import type { DynamicMigrationTemplate } from 'nextbase'
 
 import { randomUUID } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -14,8 +14,8 @@ export const buildDynamicPredefinedRowIDMigration = ({
 }: {
   packageName: string
 }): DynamicMigrationTemplate => {
-  return async ({ filePath, payload }) => {
-    const adapter = payload.db as unknown as DrizzleAdapter
+  return async ({ filePath, nextbase }) => {
+    const adapter = nextbase.db as unknown as DrizzleAdapter
     const latestSnapshot = readdirSync(adapter.migrationDir)
       .filter((file) => file.endsWith('.json'))
       .sort()
@@ -24,7 +24,7 @@ export const buildDynamicPredefinedRowIDMigration = ({
     if (!latestSnapshot) {
       throw new Error(
         'The SQL row ID migration requires a previous migration snapshot matching the existing database. ' +
-          'Create a baseline with the previous Payload version before generating this migration.',
+          'Create a baseline with the previous Nextbase version before generating this migration.',
       )
     }
 

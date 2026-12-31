@@ -1,6 +1,6 @@
 ---
 name: Documentation Issue
-about: Suggest fix to Payload documentation
+about: Suggest fix to Nextbase documentation
 labels: 'documentation'
 assignees: 'zubricks'
 ---

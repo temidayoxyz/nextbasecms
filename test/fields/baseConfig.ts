@@ -1,4 +1,4 @@
-import type { CollectionConfig, Config } from 'payload'
+import type { CollectionConfig, Config } from 'nextbase'
 
 import { fileURLToPath } from 'node:url'
 import path from 'path'
@@ -257,7 +257,7 @@ export const baseConfig: Partial<Config> = {
     locales: ['en', 'es'],
   },
   typescript: {
-    outputFile: path.resolve(dirname, 'payload-types.ts'),
+    outputFile: path.resolve(dirname, 'nextbase-types.ts'),
   },
 }
 

@@ -20,7 +20,7 @@ The Hierarchy feature provides automatic tree structure management for any Nextb
 Enable hierarchy on any collection by adding the `hierarchy` property:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -75,7 +75,7 @@ When hierarchy is enabled, virtual path fields are automatically added to your c
 **Use for URLs:**
 
 ```ts
-const page = await payload.findByID({
+const page = await nextbase.findByID({
   collection: 'pages',
   overrideAccess: true,
   id: 'page-id',
@@ -108,7 +108,7 @@ const url = `/${page._h_slugPath}` // "/store/products/widgets"
 **Use for breadcrumbs:**
 
 ```tsx
-const page = await payload.findByID({
+const page = await nextbase.findByID({
   collection: 'pages',
   overrideAccess: true,
   id: 'page-id',
@@ -129,7 +129,7 @@ Pass `computeHierarchyPaths: true` in the context:
 
 ```ts
 // Single document
-const page = await payload.findByID({
+const page = await nextbase.findByID({
   collection: 'pages',
   overrideAccess: true,
   id: 'page-id',
@@ -137,7 +137,7 @@ const page = await payload.findByID({
 })
 
 // Query multiple documents
-const pages = await payload.find({
+const pages = await nextbase.find({
   collection: 'pages',
   overrideAccess: true,
   where: { parent: { equals: null } },
@@ -162,7 +162,7 @@ GET /api/pages?computeHierarchyPaths=true&where[parent][equals]=null
 Paths are automatically computed when you explicitly select them:
 
 ```ts
-const page = await payload.findByID({
+const page = await nextbase.findByID({
   collection: 'pages',
   overrideAccess: true,
   id: 'page-id',
@@ -185,7 +185,7 @@ const page = await payload.findByID({
 
 ```ts
 // Load 50 folders with same parent
-const folders = await payload.find({
+const folders = await nextbase.find({
   collection: 'folders',
   overrideAccess: true,
   where: { parent: { equals: 'parent-id' } },
@@ -308,7 +308,7 @@ Define the parent field yourself for custom validation or UI:
 ### Basic Example
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 // Pages collection - self-referential hierarchy
 export const Pages: CollectionConfig = {
@@ -369,7 +369,7 @@ When creating a document with a polymorphic parent, specify both the collection 
 
 ```ts
 // Create a page
-const blogPage = await payload.create({
+const blogPage = await nextbase.create({
   collection: 'pages',
   overrideAccess: true,
   data: {
@@ -379,7 +379,7 @@ const blogPage = await payload.create({
 })
 
 // Create a post under the page (cross-collection parent)
-const post = await payload.create({
+const post = await nextbase.create({
   collection: 'posts',
   overrideAccess: true,
   data: {
@@ -392,7 +392,7 @@ const post = await payload.create({
 })
 
 // Create a reply post under the post (same-collection parent)
-const reply = await payload.create({
+const reply = await nextbase.create({
   collection: 'posts',
   overrideAccess: true,
   data: {
@@ -411,7 +411,7 @@ Paths are computed across collections automatically:
 
 ```ts
 // Get post with computed paths
-const post = await payload.findByID({
+const post = await nextbase.findByID({
   collection: 'posts',
   overrideAccess: true,
   id: post.id,
@@ -422,7 +422,7 @@ const post = await payload.findByID({
 // post._h_titlePath: 'Blog/First Post'
 
 // Get reply with nested path
-const reply = await payload.findByID({
+const reply = await nextbase.findByID({
   collection: 'posts',
   overrideAccess: true,
   id: reply.id,
@@ -518,13 +518,13 @@ Circular reference detection works across collections:
 // This will fail:
 // Page A -> Post B -> Page A (circular)
 
-const pageA = await payload.create({
+const pageA = await nextbase.create({
   collection: 'pages',
   overrideAccess: true,
   data: { title: 'Page A', parent: null },
 })
 
-const postB = await payload.create({
+const postB = await nextbase.create({
   collection: 'posts',
   overrideAccess: true,
   data: {
@@ -534,7 +534,7 @@ const postB = await payload.create({
 })
 
 // ❌ This throws an error
-await payload.update({
+await nextbase.update({
   collection: 'pages',
   overrideAccess: true,
   id: pageA.id,
@@ -730,7 +730,7 @@ Hierarchy maintains parent-child relationships through a simple `parent` field:
 
 ```ts
 // Move "Page C" from under "Page A" to under "Page B"
-await payload.update({
+await nextbase.update({
   collection: 'pages',
   overrideAccess: true,
   id: 'page-c',
@@ -758,7 +758,7 @@ When you change a document's title, paths are automatically updated on the next 
 
 ```ts
 // Change a parent's title from "Products" to "Items"
-await payload.update({
+await nextbase.update({
   collection: 'pages',
   overrideAccess: true,
   id: 'parent-id',
@@ -766,7 +766,7 @@ await payload.update({
 })
 
 // Next time a child is read with path computation:
-const child = await payload.findByID({
+const child = await nextbase.findByID({
   collection: 'pages',
   overrideAccess: true,
   id: 'child-id',
@@ -796,7 +796,7 @@ When you move or rename a document, descendants are not updated:
 
 ```ts
 // Moving a folder with 50 descendant pages
-await payload.update({
+await nextbase.update({
   collection: 'pages',
   overrideAccess: true,
   id: 'folder-id',
@@ -829,7 +829,7 @@ When versioning with drafts is enabled, paths are computed based on the current 
 
 ```ts
 // Reading published version
-const published = await payload.findByID({
+const published = await nextbase.findByID({
   collection: 'pages',
   overrideAccess: true,
   id: 'page-id',
@@ -839,7 +839,7 @@ const published = await payload.findByID({
 // published._h_slugPath: 'products/clothing' (uses published parent title)
 
 // Reading draft version
-const draft = await payload.findByID({
+const draft = await nextbase.findByID({
   collection: 'pages',
   overrideAccess: true,
   id: 'page-id',
@@ -887,7 +887,7 @@ When you publish a draft with a changed parent for one locale:
 }
 
 // Draft changes parent
-await payload.update({
+await nextbase.update({
   collection: 'pages',
   overrideAccess: true,
   id: 'doc-id',
@@ -896,7 +896,7 @@ await payload.update({
 })
 
 // Publish only French
-await payload.update({
+await nextbase.update({
   collection: 'pages',
   overrideAccess: true,
   id: 'doc-id',
@@ -912,7 +912,7 @@ await payload.update({
 
 ```ts
 // ✅ Clear: publishes parent change for all locales
-await payload.update({
+await nextbase.update({
   collection: 'pages',
   overrideAccess: true,
   id: 'doc-id',
@@ -959,7 +959,7 @@ For collections with many documents:
 
 ```ts
 // ❌ Unnecessary path computation for a tag relationship
-const post = await payload.findByID({
+const post = await nextbase.findByID({
   collection: 'posts',
   overrideAccess: true,
   id: 'post-id',
@@ -968,7 +968,7 @@ const post = await payload.findByID({
 })
 
 // ✅ Only compute paths when you'll use them
-const post = await payload.findByID({
+const post = await nextbase.findByID({
   collection: 'posts',
   overrideAccess: true,
   id: 'post-id',
@@ -982,10 +982,10 @@ const post = await payload.findByID({
 The hierarchy fields are automatically included in your generated types:
 
 ```ts
-import type { Page } from './payload-types'
+import type { Page } from './nextbase-types'
 
 // Fetched document type includes all hierarchy fields
-const page = await payload.findByID({
+const page = await nextbase.findByID({
   collection: 'pages',
   overrideAccess: true,
   id: 'page-id',
@@ -1005,5 +1005,5 @@ const titlePath: string = page._h_titlePath // Virtual field, computed when requ
 If types aren't generated, regenerate them:
 
 ```bash
-payload generate:types
+nextbase generate:types
 ```

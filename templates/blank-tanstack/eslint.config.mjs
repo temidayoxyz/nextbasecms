@@ -6,8 +6,8 @@ export default [
     ignores: [
       '.tanstack/',
       'dist/',
-      'src/app/_payload/importMap.js',
-      'src/payload-types.ts',
+      'src/app/_nextbase/importMap.js',
+      'src/nextbase-types.ts',
       'src/routeTree.gen.ts',
     ],
   },

@@ -1,6 +1,6 @@
-import type { Endpoint } from 'payload'
+import type { Endpoint } from 'nextbase'
 
-import { definePlugin } from 'payload'
+import { definePlugin } from 'nextbase'
 
 import type { SanitizedStripePluginConfig, StripePluginConfig } from './types.js'
 
@@ -15,7 +15,7 @@ import { sanitizeStripeRESTConfig } from './utilities/sanitizeStripeRESTConfig.j
 export { stripeProxy } from './utilities/stripeProxy.js'
 
 export const stripePlugin = definePlugin<StripePluginConfig>({
-  slug: '@payloadcms/plugin-stripe',
+  slug: '@nextbasecms/plugin-stripe',
   plugin: ({ config, options: incomingStripeConfig }) => {
     const { collections } = config
 

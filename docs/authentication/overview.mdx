@@ -25,7 +25,7 @@ When Authentication is enabled on a [Collection](../configuration/collections), 
 To enable Authentication on a Collection, use the `auth` property in the [Collection Config](../configuration/collections#config-options):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Users: CollectionConfig = {
   // ...
@@ -33,7 +33,7 @@ export const Users: CollectionConfig = {
 }
 ```
 
-![Authentication Admin Panel functionality](https://payloadcms.com/images/docs/auth-overview.jpg)
+![Authentication Admin Panel functionality](https://cms.example.invalid/images/docs/auth-overview.jpg)
 _Admin Panel screenshot depicting an Admins Collection with Auth enabled_
 
 ## Config Options
@@ -49,7 +49,7 @@ Any [Collection](../configuration/collections) can opt-in to supporting Authenti
 To enable Authentication on a Collection, use the `auth` property in the [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Admins: CollectionConfig = {
   // ...
@@ -87,7 +87,7 @@ support more than 100,000 iterations. To support them, set `auth.passwordHashIte
 Nextbase CMS Config:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   auth: {
@@ -193,7 +193,7 @@ For testing and demo purposes you may want to skip forcing the user to login in 
 To enable auto-login, set the `autoLogin` property in the [Nextbase CMS Config](../admin/overview#admin-options):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -235,7 +235,7 @@ Turning this property on will allow users to stay logged in indefinitely while t
 To enable auto-refresh for user tokens, set `autoRefresh: true` in the [Nextbase CMS Config](../admin/overview#admin-options) to:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -252,7 +252,7 @@ export default buildConfig({
 Apps that aren't always running, like mobile apps or CLIs, can't refresh their token before it expires. With `refreshTokens`, login also returns a refresh token, which the [refresh operation](./operations#refresh) trades for a new token and a new refresh token, even after the token expired:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -294,10 +294,10 @@ By default, Nextbase CMS saves each login as a session on the user, and logging 
 A login sets `type` to `'login'`, and `label` to the browser and operating system from its User-Agent. Code that starts a session itself with `createAuthToken` can pass its own:
 
 ```ts
-import { createAuthToken } from 'payload'
+import { createAuthToken } from 'nextbase'
 
 const { token } = await createAuthToken({
-  collectionConfig: req.payload.collections.users.config,
+  collectionConfig: req.nextbase.collections.users.config,
   email: user.email,
   label: 'Claude Code',
   metadata: { redirectHost: 'localhost' },
@@ -344,7 +344,7 @@ Default auth fields including `email`, `username`, and `password` can be overrid
 Here's an example of how to restrict access to default auth fields:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Auth: CollectionConfig = {
   slug: 'users',

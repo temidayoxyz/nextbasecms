@@ -34,16 +34,16 @@ import { isGitHubReleasePublished, publishGitHubRelease } from './utils/publishG
 /**
  * Packages first published in v4, so they have no stable release for `latest`. A
  * plain install or `npx` resolves `latest`, so each beta publish moves it there to
- * keep plain installs matched with `payload@beta`. Remove once v4 stable publishes
+ * keep plain installs matched with `nextbase@beta`. Remove once v4 stable publishes
  * to `latest` directly.
  */
 export const V4_ONLY_PACKAGES = [
-  '@payloadcms/codemod',
-  '@payloadcms/tanstack-start',
-  '@payloadcms/transformer-sharp',
+  '@nextbasecms/codemod',
+  '@nextbasecms/tanstack-start',
+  '@nextbasecms/transformer-sharp',
 ]
 
-// Templates and Next.js apps need @payloadcms/next to resolve alongside payload.
+// Templates and Next.js apps need @nextbasecms/next to resolve alongside nextbase.
 export const releaseSentinelShortNames = [
   ...getSentinelShortNames({ publishList: packagePublishList }),
   'next',

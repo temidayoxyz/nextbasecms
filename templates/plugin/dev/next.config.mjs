@@ -1,4 +1,4 @@
-import { withPayload } from '@payloadcms/next/withPayload'
+import { withNextbase } from '@nextbasecms/next/withNextbase'
 import { fileURLToPath } from 'url'
 import path from 'path'
 
@@ -18,4 +18,4 @@ const nextConfig = {
   serverExternalPackages: ['mongodb-memory-server'],
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+export default withNextbase(nextConfig, { devBundleServerPackages: false })

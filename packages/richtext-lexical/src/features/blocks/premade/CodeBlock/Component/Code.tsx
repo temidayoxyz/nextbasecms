@@ -1,8 +1,8 @@
 'use client'
 
-import type { CodeFieldClient, CodeFieldClientProps } from 'payload'
+import type { CodeFieldClient, CodeFieldClientProps } from 'nextbase'
 
-import { CodeField, useFormFields } from '@payloadcms/ui'
+import { CodeField, useFormFields } from '@nextbasecms/ui'
 import React, { useId, useMemo } from 'react'
 
 import { defaultLanguages } from './defaultLanguages.js'
@@ -37,9 +37,9 @@ export type AdditionalCodeComponentProps = {
     /**
      * Additional types to fetch and include in the editor for autocompletion.
      *
-     * For example, to include types for payload, you would set this to
+     * For example, to include types for nextbase, you would set this to
      *
-     * [{ url: 'https://unpkg.com/payload@latest/dist/index.d.ts', filePath: 'file:///node_modules/payload/index.d.ts' }]
+     * [{ url: 'https://unpkg.com/nextbase@latest/dist/index.d.ts', filePath: 'file:///node_modules/nextbase/index.d.ts' }]
      */
     fetchTypes?: Array<{
       filePath: string

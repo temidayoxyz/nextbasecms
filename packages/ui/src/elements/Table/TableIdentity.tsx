@@ -22,8 +22,8 @@ export const TableIdentityProvider: React.FC<{
   return (
     <TableIdentityContext
       value={{
-        baseID: `payload-table-${collectionSlug}-${instanceID}`,
-        legacyBaseID: `payload-table-${collectionSlug}`,
+        baseID: `nextbase-table-${collectionSlug}-${instanceID}`,
+        legacyBaseID: `nextbase-table-${collectionSlug}`,
         navigationLabel,
       }}
     >

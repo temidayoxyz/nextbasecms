@@ -117,7 +117,7 @@ function defaultDispatchDeps(): DispatchDeps {
         command: resolveSelfCommand(),
         currentVersion: plan.project.currentVersion,
         hasNext: plan.project.dependencies.some(
-          ({ name }) => name === 'next' || name === '@payloadcms/next',
+          ({ name }) => name === 'next' || name === '@nextbasecms/next',
         ),
         kind: plan.kind,
         targetVersion: plan.targetVersion,
@@ -126,7 +126,7 @@ function defaultDispatchDeps(): DispatchDeps {
     runMechanical: (args) => runUpgrade(args),
     spawnAgent: spawnAgentInteractive,
     writePromptFile: (contents) => {
-      const dir = mkdtempSync(join(tmpdir(), 'payload-upgrade-'))
+      const dir = mkdtempSync(join(tmpdir(), 'nextbase-upgrade-'))
       const filePath = join(dir, 'prompt.md')
       writeFileSync(filePath, contents)
       return filePath
@@ -136,7 +136,7 @@ function defaultDispatchDeps(): DispatchDeps {
 
 /** Clack select: each installed agent, then run the slice or print the prompt. */
 async function promptChoiceFromTerminal(agents: Agent[]): Promise<DispatchChoice> {
-  p.intro('Payload upgrade')
+  p.intro('Nextbase upgrade')
   const selection = await p.select({
     message: 'How do you want to run it?',
     options: [
@@ -179,7 +179,7 @@ function spawnAgentInteractive({
   cwd: string
   promptFilePath: string
 }): Promise<{ code: number }> {
-  const launchPrompt = `Read ${promptFilePath} and follow it to carry out the selected Payload upgrade.`
+  const launchPrompt = `Read ${promptFilePath} and follow it to carry out the selected Nextbase upgrade.`
   return new Promise((resolveSpawn) => {
     const child = spawn(agent.command, [launchPrompt], { cwd, shell: false, stdio: 'inherit' })
     child.on('close', (code) => resolveSpawn({ code: code ?? 1 }))

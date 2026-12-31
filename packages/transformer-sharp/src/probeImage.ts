@@ -1,4 +1,4 @@
-import type { ProbedImageSize } from 'payload'
+import type { ProbedImageSize } from 'nextbase'
 
 import type { SharpDependency } from './types.js'
 

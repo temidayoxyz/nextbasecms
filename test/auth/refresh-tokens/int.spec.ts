@@ -1,4 +1,4 @@
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { expect, onTestFinished, vi } from 'vitest'
 
 import type { RESTClient } from '../../__helpers/shared/RESTClient.js'
@@ -86,12 +86,12 @@ test.suite('Refresh tokens', { config: './config.ts' }, () => {
     expect((await refresh({ refreshToken: second.refreshToken, restClient })).status).toBe(403)
   })
 
-  test('should stay logged in after refreshing twice at once', async ({ payload, restClient }) => {
+  test('should stay logged in after refreshing twice at once', async ({ nextbase, restClient }) => {
     const login = await restClient.login({ slug: collectionSlug, credentials: devUser })
 
     // A database that takes a moment to save, so both refreshes read the session before either saves
-    const updateOne = payload.db.updateOne.bind(payload.db)
-    vi.spyOn(payload.db, 'updateOne').mockImplementation(async (args) => {
+    const updateOne = nextbase.db.updateOne.bind(nextbase.db)
+    vi.spyOn(nextbase.db, 'updateOne').mockImplementation(async (args) => {
       await wait(100)
       return updateOne(args)
     })

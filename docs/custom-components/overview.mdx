@@ -35,7 +35,7 @@ As Nextbase CMS compiles the Admin Panel, it checks your config for Custom Compo
 To add a Custom Component, point to its file path in your Nextbase CMS Config:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -66,7 +66,7 @@ Components using named exports are identified either by appending `#` followed b
 **Both default exports and named exports are fully supported.** Choose the pattern that works best for your codebase.
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
 const filename = fileURLToPath(import.meta.url)
@@ -110,7 +110,7 @@ Button: {
 While Custom Components are usually defined as a string, you can also pass in an object with additional options:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -142,9 +142,9 @@ For details on how to build Custom Components, see [Building Custom Components](
 
 ### Import Map
 
-In order for Nextbase CMS to make use of [Component Paths](#component-paths), an "Import Map" is automatically generated at either `src/app/(payload)/admin/importMap.js` or `app/(payload)/admin/importMap.js`. This file contains every Custom Component in your config, keyed to their respective paths. When Nextbase CMS needs to lookup a component, it uses this file to find the correct import.
+In order for Nextbase CMS to make use of [Component Paths](#component-paths), an "Import Map" is automatically generated at either `src/app/(nextbase)/admin/importMap.js` or `app/(nextbase)/admin/importMap.js`. This file contains every Custom Component in your config, keyed to their respective paths. When Nextbase CMS needs to lookup a component, it uses this file to find the correct import.
 
-The Import Map is automatically regenerated at startup and whenever Hot Module Replacement (HMR) runs, or you can run `payload generate:importmap` to manually regenerate it.
+The Import Map is automatically regenerated at startup and whenever Hot Module Replacement (HMR) runs, or you can run `nextbase generate:importmap` to manually regenerate it.
 
 #### When Import Maps Are Regenerated
 
@@ -152,7 +152,7 @@ The import map file is automatically regenerated in these scenarios:
 
 - **Application startup** - Every time you start your development server or build your application
 - **Hot Module Replacement (HMR)** - When you save changes to component files during development
-- **Manual generation** - When you run `payload generate:importmap` or `pnpm payload generate:importmap`
+- **Manual generation** - When you run `nextbase generate:importmap` or `pnpm nextbase generate:importmap`
 
 The import map is **never regenerated** during:
 
@@ -171,7 +171,7 @@ The import map is **never regenerated** during:
 Using the `config.admin.importMap.importMapFile` property, you can override the location of the import map. This is useful if you want to place the import map in a different location, or if you want to use a custom file name.
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
 const filename = fileURLToPath(import.meta.url)
@@ -185,7 +185,7 @@ const config = buildConfig({
       importMapFile: path.resolve(
         dirname,
         'app',
-        '(payload)',
+        '(nextbase)',
         'custom-import-map.js',
       ), // highlight-line
     },
@@ -200,7 +200,7 @@ If needed, custom items can be appended onto the Import Map. This is mostly only
 To add a custom import to the Import Map, use the `admin.dependencies` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -226,19 +226,19 @@ All Custom Components in Nextbase CMS are [React Server Components](https://reac
 
 ### Default Props
 
-To make building Custom Components as easy as possible, Nextbase CMS automatically provides common props, such as the [`payload`](../local-api/overview) class and the [`i18n`](../configuration/i18n) object. This means that when building Custom Components within the Admin Panel, you do not have to get these yourself.
+To make building Custom Components as easy as possible, Nextbase CMS automatically provides common props, such as the [`nextbase`](../local-api/overview) class and the [`i18n`](../configuration/i18n) object. This means that when building Custom Components within the Admin Panel, you do not have to get these yourself.
 
 Here is an example:
 
 ```tsx
 import React from 'react'
-import type { ServerProps } from 'payload'
+import type { ServerProps } from 'nextbase'
 
 async function MyServerComponent({
-  payload, // highlight-line
+  nextbase, // highlight-line
   user, // highlight-line
-}: Pick<ServerProps, 'payload' | 'user'>) {
-  const page = await payload.findByID({
+}: Pick<ServerProps, 'nextbase' | 'user'>) {
+  const page = await nextbase.findByID({
     collection: 'pages',
     overrideAccess: false,
     user,
@@ -253,7 +253,7 @@ Each Custom Component receives the following props by default:
 
 | Prop      | Description                                                                                 |
 | --------- | ------------------------------------------------------------------------------------------- |
-| `payload` | The [Nextbase CMS](../local-api/overview) class.                                                 |
+| `nextbase` | The [Nextbase CMS](../local-api/overview) class.                                                 |
 | `i18n`    | The [i18n](../configuration/i18n) object.                                                   |
 | `user`    | The current user with [field read access](#server-principal-vs-read-filtered-user) applied. |
 
@@ -285,7 +285,7 @@ Server Components that render an authenticated user receive two representations 
 It is also possible to pass custom props to your Custom Components. To do this, you can use either the `clientProps` or `serverProps` properties depending on whether your prop is [serializable](https://react.dev/reference/rsc/use-client#serializable-types), and whether your component is a Server or Client Component.
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -309,7 +309,7 @@ Here is how your component might receive this prop:
 
 ```tsx
 import React from 'react'
-import { Link } from '@payloadcms/ui'
+import { Link } from '@nextbasecms/ui'
 
 export function MyComponent({ myCustomProp }: { myCustomProp: string }) {
   return <Link href="/admin/logout">{myCustomProp}</Link>
@@ -344,13 +344,13 @@ export function MyClientComponent() {
 
 ### Accessing the Nextbase CMS Config
 
-From any Server Component, the [Nextbase CMS Config](../configuration/overview) can be accessed directly from the `payload` prop:
+From any Server Component, the [Nextbase CMS Config](../configuration/overview) can be accessed directly from the `nextbase` prop:
 
 ```tsx
 import React from 'react'
 
 export default async function MyServerComponent({
-  payload: {
+  nextbase: {
     config, // highlight-line
   },
 }) {
@@ -365,7 +365,7 @@ For this reason, Nextbase CMS creates a Client Config and passes it into the Con
 ```tsx
 'use client'
 import React from 'react'
-import { useConfig } from '@payloadcms/ui'
+import { useConfig } from '@nextbasecms/ui'
 
 export function MyClientComponent() {
   // highlight-start
@@ -388,7 +388,7 @@ Within Server Components, this prop is named `field`:
 
 ```tsx
 import React from 'react'
-import type { TextFieldServerProps } from 'payload'
+import type { TextFieldServerProps } from 'nextbase'
 
 export const MyClientFieldComponent: React.FC<TextFieldServerProps> = ({
   field: { name },
@@ -402,7 +402,7 @@ Within Client Components, this prop is named `clientField` because its non-seria
 ```tsx
 'use client'
 import React from 'react'
-import type { TextFieldClientProps } from 'payload'
+import type { TextFieldClientProps } from 'nextbase'
 
 export const MyClientFieldComponent: React.FC<TextFieldClientProps> = ({
   clientField: { name },
@@ -415,13 +415,13 @@ export const MyClientFieldComponent: React.FC<TextFieldClientProps> = ({
 
 All Custom Components can support language translations to be consistent with Nextbase CMS's [I18n](../configuration/i18n). This will allow your Custom Components to display the correct language based on the user's preferences.
 
-To do this, first add your translation resources to the [I18n Config](../configuration/i18n). Then from any Server Component, you can translate resources using the `getTranslation` function from `@payloadcms/translations`.
+To do this, first add your translation resources to the [I18n Config](../configuration/i18n). Then from any Server Component, you can translate resources using the `getTranslation` function from `@nextbasecms/translations`.
 
 All Server Components automatically receive the `i18n` object as a prop by default:
 
 ```tsx
 import React from 'react'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 
 export default async function MyServerComponent({ i18n }) {
   const translatedTitle = getTranslation(myTranslation, i18n) // highlight-line
@@ -430,12 +430,12 @@ export default async function MyServerComponent({ i18n }) {
 }
 ```
 
-The best way to do this within a Client Component is to import the `useTranslation` hook from `@payloadcms/ui`:
+The best way to do this within a Client Component is to import the `useTranslation` hook from `@nextbasecms/ui`:
 
 ```tsx
 'use client'
 import React from 'react'
-import { useTranslation } from '@payloadcms/ui'
+import { useTranslation } from '@nextbasecms/ui'
 
 export function MyClientComponent() {
   const { t, i18n } = useTranslation() // highlight-line
@@ -464,8 +464,8 @@ All Server Components automatically receive the `locale` object as a prop by def
 ```tsx
 import React from 'react'
 
-export default async function MyServerComponent({ payload, locale, user }) {
-  const localizedPage = await payload.findByID({
+export default async function MyServerComponent({ nextbase, locale, user }) {
+  const localizedPage = await nextbase.findByID({
     collection: 'pages',
     overrideAccess: false,
     user,
@@ -477,12 +477,12 @@ export default async function MyServerComponent({ payload, locale, user }) {
 }
 ```
 
-The best way to do this within a Client Component is to import the `useLocale` hook from `@payloadcms/ui`. The hook returns `null` when localization is disabled or configured without any locales:
+The best way to do this within a Client Component is to import the `useLocale` hook from `@nextbasecms/ui`. The hook returns `null` when localization is disabled or configured without any locales:
 
 ```tsx
 'use client'
 import React from 'react'
-import { useLocale } from '@payloadcms/ui'
+import { useLocale } from '@nextbasecms/ui'
 
 function Greeting() {
   const locale = useLocale() // highlight-line
@@ -512,7 +512,7 @@ To make it easier to [build your Custom Components](#building-custom-components)
 ```tsx
 'use client'
 import React from 'react'
-import { useDocumentInfo } from '@payloadcms/ui'
+import { useDocumentInfo } from '@nextbasecms/ui'
 
 export function MyClientComponent() {
   const { slug } = useDocumentInfo() // highlight-line
@@ -604,8 +604,8 @@ To do this, use the [`useFormFields`](../admin/react-hooks) hook instead of `use
 ```ts
 'use client'
 import type React from 'react'
-import { useFormFields } from '@payloadcms/ui'
-import type { TextFieldClientProps } from 'payload'
+import { useFormFields } from '@nextbasecms/ui'
+import type { TextFieldClientProps } from 'nextbase'
 
 const MyComponent: React.FC<TextFieldClientProps> = ({ path }) => {
   const value = useFormFields(([fields, dispatch]) => fields[path])
@@ -617,10 +617,10 @@ const MyComponent: React.FC<TextFieldClientProps> = ({ path }) => {
 
 When building Custom Components it's important to be mindful of your bundle sizes sent to the client which are primarily affected by your imports. Generally speaking you can import third party packages as needed though it's best to avoid large packages that bloat your bundle size.
 
-The most common issue is importing from our `@payloadcms/ui` package in the wrong context. So here are the simple rules to follow:
+The most common issue is importing from our `@nextbasecms/ui` package in the wrong context. So here are the simple rules to follow:
 
-- In the **admin panel UI** you always want to import everything from `@payloadcms/ui` to ensure there's no package mismatch issues.
-- In the **frontend application** you must always import components and utilities from `@payloadcms/ui/path/to` for example `import { Button } from '@payloadcms/ui/elements/Button'` to ensure tree shaking is effective and your bundle sizes are minimized otherwise it will include the entire library with your frontend code and greatly bloat your bundle size.
+- In the **admin panel UI** you always want to import everything from `@nextbasecms/ui` to ensure there's no package mismatch issues.
+- In the **frontend application** you must always import components and utilities from `@nextbasecms/ui/path/to` for example `import { Button } from '@nextbasecms/ui/elements/Button'` to ensure tree shaking is effective and your bundle sizes are minimized otherwise it will include the entire library with your frontend code and greatly bloat your bundle size.
 
 <Banner type="success">
   See the [Performance](../performance/overview) documentation for more tips and

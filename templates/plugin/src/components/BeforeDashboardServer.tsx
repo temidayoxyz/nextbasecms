@@ -1,11 +1,11 @@
-import type { ServerComponentProps } from 'payload'
+import type { ServerComponentProps } from 'nextbase'
 
 import styles from './BeforeDashboardServer.module.css'
 
 export const BeforeDashboardServer = async (props: ServerComponentProps) => {
-  const { payload } = props
+  const { nextbase } = props
 
-  const { docs } = await payload.find({ collection: 'plugin-collection', overrideAccess: true })
+  const { docs } = await nextbase.find({ collection: 'plugin-collection', overrideAccess: true })
 
   return (
     <div className={styles.wrapper}>

@@ -7,18 +7,18 @@ export const removeLexicalInternalDocToHref: Transform = {
   apply: ({ project }) => {
     const { filesChanged, filesWithSpread } = removeCallOption({
       callees: [
-        { name: 'LinkFeature', packageNames: ['@payloadcms/richtext-lexical'] },
-        { name: 'LinkJSXConverter', packageNames: ['@payloadcms/richtext-lexical/react'] },
-        { name: 'LinkHTMLConverter', packageNames: ['@payloadcms/richtext-lexical/html'] },
+        { name: 'LinkFeature', packageNames: ['@nextbasecms/richtext-lexical'] },
+        { name: 'LinkJSXConverter', packageNames: ['@nextbasecms/richtext-lexical/react'] },
+        { name: 'LinkHTMLConverter', packageNames: ['@nextbasecms/richtext-lexical/html'] },
         {
           name: 'LinkHTMLConverterAsync',
-          packageNames: ['@payloadcms/richtext-lexical/html-async'],
+          packageNames: ['@nextbasecms/richtext-lexical/html-async'],
         },
       ],
       optionName: 'internalDocToHref',
       project,
       todoComment:
-        '// TODO: internalDocToHref was removed. Internal links now use generateFrontendURL of the linked collection: https://payloadcms.com/docs/configuration/collections#frontend-url',
+        '// TODO: internalDocToHref was removed. Internal links now use generateFrontendURL of the linked collection: /docs/configuration/collections#frontend-url',
     })
 
     const notes = [

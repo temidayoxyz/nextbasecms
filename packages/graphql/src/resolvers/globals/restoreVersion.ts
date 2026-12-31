@@ -1,6 +1,6 @@
-import type { Document, PayloadRequest, SanitizedGlobalConfig } from 'payload'
+import type { Document, NextbaseRequest, SanitizedGlobalConfig } from 'nextbase'
 
-import { isolateObjectProperty, restoreVersionOperationGlobal } from 'payload'
+import { isolateObjectProperty, restoreVersionOperationGlobal } from 'nextbase'
 
 import type { Context } from '../types.js'
 
@@ -11,7 +11,7 @@ type Resolver = (
     id: number | string
   },
   context: {
-    req: PayloadRequest
+    req: NextbaseRequest
   },
 ) => Promise<Document>
 export function restoreVersion(globalConfig: SanitizedGlobalConfig): Resolver {

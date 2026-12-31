@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .test-recorder-output {
     margin: var(--spacer-4) auto var(--spacer-4) auto;
     width: 100%;

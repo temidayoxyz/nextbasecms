@@ -1,5 +1,5 @@
-import type { Category, Media, Product, VariantOption, VariantType } from '@/payload-types'
-import { RequiredDataFromCollectionSlug } from 'payload'
+import type { Category, Media, Product, VariantOption, VariantType } from '@/nextbase-types'
+import { RequiredDataFromCollectionSlug } from 'nextbase'
 
 type ProductArgs = {
   galleryImages: NonNullable<Product['gallery']>

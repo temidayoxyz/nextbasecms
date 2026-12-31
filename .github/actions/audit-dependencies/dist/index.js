@@ -12014,8 +12014,8 @@ const runMonorepoAudit = async ({ cwd, run = runPnpm, }) => {
  * in their graph affects the consumer's dev environment, not shipped product.
  */
 const DEV_TOOLING_DENYLIST = [
-    '@payloadcms/eslint-config',
-    '@payloadcms/eslint-plugin',
+    '@nextbasecms/eslint-config',
+    '@nextbasecms/eslint-plugin',
 ];
 /** Top-level workspace directories that contain package.json manifests we may need to look up. */
 const WORKSPACE_GROUPS = ['packages', 'templates', 'examples', 'tools'];
@@ -12200,7 +12200,7 @@ const verifyCommand = (scope) => scope === 'monorepo' ? 'pnpm script:audit:deps:
 
 ;// CONCATENATED MODULE: ./src/lib/registry.ts
 const DEFAULT_REGISTRY = 'https://registry.npmjs.org';
-// Abbreviated packument: smaller payload that still carries per-version dependencies.
+// Abbreviated packument: smaller nextbase that still carries per-version dependencies.
 const ABBREVIATED = 'application/vnd.npm.install-v1+json';
 // A stalled request rejects after this, so the trace reports "unknown" instead of hanging the job.
 const REQUEST_TIMEOUT_MS = 30_000;

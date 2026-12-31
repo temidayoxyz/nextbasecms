@@ -1,8 +1,8 @@
 'use client'
-import type { FormState, SanitizedCollectionConfig, UploadEdits } from 'payload'
+import type { FormState, SanitizedCollectionConfig, UploadEdits } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { isImage } from 'payload/shared'
+import { isImage } from 'nextbase/shared'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { FieldError } from '../../fields/FieldError/index.js'

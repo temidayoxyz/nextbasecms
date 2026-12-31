@@ -1,7 +1,7 @@
-import type { AdminViewProps } from 'payload'
+import type { AdminViewProps } from 'nextbase'
 
-import { Gutter } from '@payloadcms/ui'
-import { MinimalTemplate } from '@payloadcms/ui/rsc'
+import { Gutter } from '@nextbasecms/ui'
+import { MinimalTemplate } from '@nextbasecms/ui/rsc'
 import React from 'react'
 
 export const CustomMinimalRootView: React.FC<AdminViewProps> = () => {

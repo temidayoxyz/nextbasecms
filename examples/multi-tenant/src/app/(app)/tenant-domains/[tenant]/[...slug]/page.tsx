@@ -1,9 +1,9 @@
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
-import configPromise from '@payload-config'
+import configPromise from '@nextbase-config'
 import { headers as getHeaders } from 'next/headers'
 import { notFound, redirect } from 'next/navigation'
-import { getPayload } from 'payload'
+import { getNextbase } from 'nextbase'
 import React from 'react'
 
 import { RenderPage } from '../../../../components/RenderPage'
@@ -23,11 +23,11 @@ export default async function Page({
   }
 
   const headers = await getHeaders()
-  const payload = await getPayload({ config: configPromise })
-  const { user } = await payload.auth({ headers })
+  const nextbase = await getNextbase({ config: configPromise })
+  const { user } = await nextbase.auth({ headers })
 
   try {
-    const tenantsQuery = await payload.find({
+    const tenantsQuery = await nextbase.find({
       collection: 'tenants',
       overrideAccess: false,
       user,
@@ -83,7 +83,7 @@ export default async function Page({
         ],
       }
 
-  const pageQuery = await payload.find({
+  const pageQuery = await nextbase.find({
     collection: 'pages',
     overrideAccess: false,
     user,

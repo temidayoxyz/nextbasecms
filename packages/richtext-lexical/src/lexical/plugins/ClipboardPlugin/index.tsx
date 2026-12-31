@@ -4,7 +4,7 @@ import { copyToClipboard } from '@lexical/clipboard'
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext.js'
 import { objectKlassEquals } from '@lexical/utils'
 import { $getSelection, $isNodeSelection, COMMAND_PRIORITY_LOW, COPY_COMMAND } from 'lexical'
-import { generateObjectIdHex } from 'payload/shared'
+import { generateObjectIdHex } from 'nextbase/shared'
 import { useEffect } from 'react'
 
 type SerializedUnknownLexicalNode = {

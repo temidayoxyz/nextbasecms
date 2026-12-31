@@ -1,6 +1,6 @@
 'use client'
 
-import type { SaveButtonClientProps } from 'payload'
+import type { SaveButtonClientProps } from 'nextbase'
 
 import React, { useRef } from 'react'
 

@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .collection-filter__list {
     display: flex;
     flex-direction: column;

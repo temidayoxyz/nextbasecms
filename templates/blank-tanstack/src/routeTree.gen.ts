@@ -9,15 +9,15 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './app/__root'
-import { Route as PayloadRouteImport } from './app/_payload'
+import { Route as NextbaseRouteImport } from './app/_nextbase'
 import { Route as FrontendRouteImport } from './app/_frontend'
 import { Route as FrontendIndexRouteImport } from './app/_frontend/index'
-import { Route as PayloadAdminIndexRouteImport } from './app/_payload/admin.index'
-import { Route as PayloadApiSplatRouteImport } from './app/_payload/api.$'
-import { Route as PayloadAdminSplatRouteImport } from './app/_payload/admin.$'
+import { Route as NextbaseAdminIndexRouteImport } from './app/_nextbase/admin.index'
+import { Route as NextbaseApiSplatRouteImport } from './app/_nextbase/api.$'
+import { Route as NextbaseAdminSplatRouteImport } from './app/_nextbase/admin.$'
 
-const PayloadRoute = PayloadRouteImport.update({
-  id: '/_payload',
+const NextbaseRoute = NextbaseRouteImport.update({
+  id: '/_nextbase',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FrontendRoute = FrontendRouteImport.update({
@@ -29,42 +29,42 @@ const FrontendIndexRoute = FrontendIndexRouteImport.update({
   path: '/',
   getParentRoute: () => FrontendRoute,
 } as any)
-const PayloadAdminIndexRoute = PayloadAdminIndexRouteImport.update({
+const NextbaseAdminIndexRoute = NextbaseAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
-  getParentRoute: () => PayloadRoute,
+  getParentRoute: () => NextbaseRoute,
 } as any)
-const PayloadApiSplatRoute = PayloadApiSplatRouteImport.update({
+const NextbaseApiSplatRoute = NextbaseApiSplatRouteImport.update({
   id: '/api/$',
   path: '/api/$',
-  getParentRoute: () => PayloadRoute,
+  getParentRoute: () => NextbaseRoute,
 } as any)
-const PayloadAdminSplatRoute = PayloadAdminSplatRouteImport.update({
+const NextbaseAdminSplatRoute = NextbaseAdminSplatRouteImport.update({
   id: '/admin/$',
   path: '/admin/$',
-  getParentRoute: () => PayloadRoute,
+  getParentRoute: () => NextbaseRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof FrontendIndexRoute
-  '/admin/$': typeof PayloadAdminSplatRoute
-  '/api/$': typeof PayloadApiSplatRoute
-  '/admin/': typeof PayloadAdminIndexRoute
+  '/admin/$': typeof NextbaseAdminSplatRoute
+  '/api/$': typeof NextbaseApiSplatRoute
+  '/admin/': typeof NextbaseAdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof FrontendIndexRoute
-  '/admin/$': typeof PayloadAdminSplatRoute
-  '/api/$': typeof PayloadApiSplatRoute
-  '/admin': typeof PayloadAdminIndexRoute
+  '/admin/$': typeof NextbaseAdminSplatRoute
+  '/api/$': typeof NextbaseApiSplatRoute
+  '/admin': typeof NextbaseAdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_frontend': typeof FrontendRouteWithChildren
-  '/_payload': typeof PayloadRouteWithChildren
+  '/_nextbase': typeof NextbaseRouteWithChildren
   '/_frontend/': typeof FrontendIndexRoute
-  '/_payload/admin/$': typeof PayloadAdminSplatRoute
-  '/_payload/api/$': typeof PayloadApiSplatRoute
-  '/_payload/admin/': typeof PayloadAdminIndexRoute
+  '/_nextbase/admin/$': typeof NextbaseAdminSplatRoute
+  '/_nextbase/api/$': typeof NextbaseApiSplatRoute
+  '/_nextbase/admin/': typeof NextbaseAdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -74,25 +74,25 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_frontend'
-    | '/_payload'
+    | '/_nextbase'
     | '/_frontend/'
-    | '/_payload/admin/$'
-    | '/_payload/api/$'
-    | '/_payload/admin/'
+    | '/_nextbase/admin/$'
+    | '/_nextbase/api/$'
+    | '/_nextbase/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   FrontendRoute: typeof FrontendRouteWithChildren
-  PayloadRoute: typeof PayloadRouteWithChildren
+  NextbaseRoute: typeof NextbaseRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_payload': {
-      id: '/_payload'
+    '/_nextbase': {
+      id: '/_nextbase'
       path: ''
       fullPath: '/'
-      preLoaderRoute: typeof PayloadRouteImport
+      preLoaderRoute: typeof NextbaseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_frontend': {
@@ -109,26 +109,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FrontendIndexRouteImport
       parentRoute: typeof FrontendRoute
     }
-    '/_payload/admin/': {
-      id: '/_payload/admin/'
+    '/_nextbase/admin/': {
+      id: '/_nextbase/admin/'
       path: '/admin'
       fullPath: '/admin/'
-      preLoaderRoute: typeof PayloadAdminIndexRouteImport
-      parentRoute: typeof PayloadRoute
+      preLoaderRoute: typeof NextbaseAdminIndexRouteImport
+      parentRoute: typeof NextbaseRoute
     }
-    '/_payload/api/$': {
-      id: '/_payload/api/$'
+    '/_nextbase/api/$': {
+      id: '/_nextbase/api/$'
       path: '/api/$'
       fullPath: '/api/$'
-      preLoaderRoute: typeof PayloadApiSplatRouteImport
-      parentRoute: typeof PayloadRoute
+      preLoaderRoute: typeof NextbaseApiSplatRouteImport
+      parentRoute: typeof NextbaseRoute
     }
-    '/_payload/admin/$': {
-      id: '/_payload/admin/$'
+    '/_nextbase/admin/$': {
+      id: '/_nextbase/admin/$'
       path: '/admin/$'
       fullPath: '/admin/$'
-      preLoaderRoute: typeof PayloadAdminSplatRouteImport
-      parentRoute: typeof PayloadRoute
+      preLoaderRoute: typeof NextbaseAdminSplatRouteImport
+      parentRoute: typeof NextbaseRoute
     }
   }
 }
@@ -143,23 +143,23 @@ const FrontendRouteChildren: FrontendRouteChildren = {
 
 const FrontendRouteWithChildren = FrontendRoute._addFileChildren(FrontendRouteChildren)
 
-interface PayloadRouteChildren {
-  PayloadAdminSplatRoute: typeof PayloadAdminSplatRoute
-  PayloadApiSplatRoute: typeof PayloadApiSplatRoute
-  PayloadAdminIndexRoute: typeof PayloadAdminIndexRoute
+interface NextbaseRouteChildren {
+  NextbaseAdminSplatRoute: typeof NextbaseAdminSplatRoute
+  NextbaseApiSplatRoute: typeof NextbaseApiSplatRoute
+  NextbaseAdminIndexRoute: typeof NextbaseAdminIndexRoute
 }
 
-const PayloadRouteChildren: PayloadRouteChildren = {
-  PayloadAdminSplatRoute: PayloadAdminSplatRoute,
-  PayloadApiSplatRoute: PayloadApiSplatRoute,
-  PayloadAdminIndexRoute: PayloadAdminIndexRoute,
+const NextbaseRouteChildren: NextbaseRouteChildren = {
+  NextbaseAdminSplatRoute: NextbaseAdminSplatRoute,
+  NextbaseApiSplatRoute: NextbaseApiSplatRoute,
+  NextbaseAdminIndexRoute: NextbaseAdminIndexRoute,
 }
 
-const PayloadRouteWithChildren = PayloadRoute._addFileChildren(PayloadRouteChildren)
+const NextbaseRouteWithChildren = NextbaseRoute._addFileChildren(NextbaseRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   FrontendRoute: FrontendRouteWithChildren,
-  PayloadRoute: PayloadRouteWithChildren,
+  NextbaseRoute: NextbaseRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

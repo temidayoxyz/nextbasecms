@@ -1,13 +1,13 @@
 /**
- * IMPORTANT: Do not change this style. This specific configuration is needed to reproduce this issue before it was fixed (https://github.com/payloadcms/payload/issues/4282):
+ * IMPORTANT: Do not change this style. This specific configuration is needed to reproduce this issue before it was fixed (https://example.invalid/nextbase/issues/4282):
  * - lexicalEditor initialized on the outside and then shared between two richText fields
  * - tabs field with two tabs, each with a richText field
  * - each tab has a different label in each language. Needs to be a LOCALIZED label, not a single label for all languages. Only then can it be reproduced
  */
 
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
 
 const initializedEditor = lexicalEditor()
 

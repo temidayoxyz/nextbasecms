@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .activity-widget,
   .activity-widget__pin-picker {
     --activity-text-secondary: color-mix(

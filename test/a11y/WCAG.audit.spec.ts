@@ -3,7 +3,7 @@ import type { Cookie, Locator, Page, Route } from '@playwright/test'
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { formatAdminURL, instructionsCollectionSlug } from 'payload/shared'
+import { formatAdminURL, instructionsCollectionSlug } from 'nextbase/shared'
 
 import type { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 
@@ -91,7 +91,7 @@ test.describe('WCAG 2.2 Level AA', () => {
   let postsURL: AdminUrlUtil
   let serverURL: string
   let preferenceCookies: Cookie[] = []
-  const preferenceCookieNames = /^(payload-theme|payload-high-contrast-mode)$/
+  const preferenceCookieNames = /^(nextbase-theme|nextbase-high-contrast-mode)$/
   const dashboardCleanup: Array<() => Promise<void>> = []
 
   test.beforeAll(async ({ browser }, testInfo) => {
@@ -129,7 +129,7 @@ test.describe('WCAG 2.2 Level AA', () => {
 
   test.describe('1.1.1 Non-text Content (A)', () => {
     test(
-      'should expose the default login logo as an image named Payload',
+      'should expose the default login logo as an image named Nextbase',
       { tag: ['@sign-in', '@auth'] },
       async ({ browser }) => {
         // PYLD-3609: expose the static logo without adding a keyboard Tab stop.
@@ -139,7 +139,7 @@ test.describe('WCAG 2.2 Level AA', () => {
 
         try {
           await loginPage.goto(formatAdminURL({ adminRoute: '/admin', path: '/login', serverURL }))
-          const logo = loginPage.getByRole('img', { name: 'Payload', exact: true })
+          const logo = loginPage.getByRole('img', { name: 'Nextbase', exact: true })
 
           await expect(logo).toBeVisible()
           expect(await logo.evaluate((element) => element.tabIndex)).toBe(-1)
@@ -563,7 +563,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         await page.goto(
           formatAdminURL({
             adminRoute: '/admin',
-            path: '/collections/payload-folders?view=hierarchy',
+            path: '/collections/nextbase-folders?view=hierarchy',
             serverURL,
           }),
         )
@@ -580,7 +580,7 @@ test.describe('WCAG 2.2 Level AA', () => {
           await page.goto(
             formatAdminURL({
               adminRoute: '/admin',
-              path: `/collections/payload-folders${search}`,
+              path: `/collections/nextbase-folders${search}`,
               serverURL,
             }),
           )
@@ -829,7 +829,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         await page.keyboard.press('ArrowDown')
         await page.keyboard.press('Enter')
         await expect(children.last()).toHaveAttribute('aria-selected', 'true')
-        await expect(page).toHaveURL(/_h_payload-folders=/)
+        await expect(page).toHaveURL(/_h_nextbase-folders=/)
         await expect(
           page.getByRole('heading', { name: 'Accessibility final child folder', exact: true }),
         ).toBeVisible()
@@ -1332,7 +1332,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         await expect(perPageButton).toHaveAttribute('aria-haspopup', /true|menu/)
         const controlledIds = (await perPageButton.getAttribute('aria-controls'))?.split(' ') || []
         const tableId = controlledIds.find((controlledId) =>
-          controlledId.startsWith('payload-table-'),
+          controlledId.startsWith('nextbase-table-'),
         )
 
         expect(tableId).toBeTruthy()
@@ -1352,10 +1352,10 @@ test.describe('WCAG 2.2 Level AA', () => {
         })
         try {
           await expect
-            .poll(() => page.locator('table[id^="payload-table-"]').count())
+            .poll(() => page.locator('table[id^="nextbase-table-"]').count())
             .toBeGreaterThan(1)
           const tableIds = await page
-            .locator('table[id^="payload-table-"]')
+            .locator('table[id^="nextbase-table-"]')
             .evaluateAll((tables) => tables.map((table) => table.id))
 
           expect(tableIds.length).toBeGreaterThan(1)
@@ -1620,7 +1620,7 @@ test.describe('WCAG 2.2 Level AA', () => {
       { tag: ['@admin-navigation'] },
       async () => {
         const preference = await (
-          await page.request.get(`${serverURL}/api/payload-preferences/recently-viewed`)
+          await page.request.get(`${serverURL}/api/nextbase-preferences/recently-viewed`)
         ).json()
         const documents = (await (await page.request.get(`${serverURL}/api/posts?limit=3`)).json())
           .docs
@@ -1632,12 +1632,12 @@ test.describe('WCAG 2.2 Level AA', () => {
               element.setAttribute('data-theme', value)
             }
           }, originalTheme)
-          await page.request.post(`${serverURL}/api/payload-preferences/recently-viewed`, {
+          await page.request.post(`${serverURL}/api/nextbase-preferences/recently-viewed`, {
             data: { value: preference?.value ?? { items: [] } },
           })
         })
 
-        await page.request.post(`${serverURL}/api/payload-preferences/recently-viewed`, {
+        await page.request.post(`${serverURL}/api/nextbase-preferences/recently-viewed`, {
           data: {
             value: {
               items: documents.map((doc) => ({
@@ -1679,21 +1679,21 @@ test.describe('WCAG 2.2 Level AA', () => {
     test('should give dashboard document metadata and empty states enhanced contrast', async () => {
       const [recentlyViewed, pinnedDocuments] = await Promise.all(
         ['recently-viewed', 'pinned-documents'].map(async (key) =>
-          (await page.request.get(`${serverURL}/api/payload-preferences/${key}`)).json(),
+          (await page.request.get(`${serverURL}/api/nextbase-preferences/${key}`)).json(),
         ),
       )
       const documents = (await (await page.request.get(`${serverURL}/api/posts?limit=3`)).json())
         .docs
 
       dashboardCleanup.push(async () => {
-        await page.request.post(`${serverURL}/api/payload-preferences/recently-viewed`, {
+        await page.request.post(`${serverURL}/api/nextbase-preferences/recently-viewed`, {
           data: { value: recentlyViewed?.value ?? { items: [] } },
         })
-        await page.request.post(`${serverURL}/api/payload-preferences/pinned-documents`, {
+        await page.request.post(`${serverURL}/api/nextbase-preferences/pinned-documents`, {
           data: { value: pinnedDocuments?.value ?? { items: [] } },
         })
       })
-      await page.request.post(`${serverURL}/api/payload-preferences/recently-viewed`, {
+      await page.request.post(`${serverURL}/api/nextbase-preferences/recently-viewed`, {
         data: {
           value: {
             items: documents.map((doc) => ({
@@ -1704,7 +1704,7 @@ test.describe('WCAG 2.2 Level AA', () => {
           },
         },
       })
-      await page.request.post(`${serverURL}/api/payload-preferences/pinned-documents`, {
+      await page.request.post(`${serverURL}/api/nextbase-preferences/pinned-documents`, {
         data: { value: { items: [] } },
       })
       await inContrastThemes({
@@ -1750,8 +1750,8 @@ test.describe('WCAG 2.2 Level AA', () => {
     for (const theme of ['light', 'dark'] as const) {
       test(`should apply enhanced contrast only while enabled in ${theme} mode`, async () => {
         await page.context().addCookies([
-          { name: 'payload-theme', url: serverURL, value: theme },
-          { name: 'payload-high-contrast-mode', url: serverURL, value: 'false' },
+          { name: 'nextbase-theme', url: serverURL, value: theme },
+          { name: 'nextbase-high-contrast-mode', url: serverURL, value: 'false' },
         ])
         await page.goto(postsURL.account)
         await page.locator('#field-email').fill('contrast-toggle@example.com')
@@ -1786,8 +1786,8 @@ test.describe('WCAG 2.2 Level AA', () => {
     for (const theme of ['light', 'dark'] as const) {
       test(`should restore nested dark menu paint after toggling contrast in ${theme} mode`, async () => {
         await page.context().addCookies([
-          { name: 'payload-theme', url: serverURL, value: theme },
-          { name: 'payload-high-contrast-mode', url: serverURL, value: 'false' },
+          { name: 'nextbase-theme', url: serverURL, value: theme },
+          { name: 'nextbase-high-contrast-mode', url: serverURL, value: 'false' },
         ])
         const menu = await openFirstBlockActions({ page, postsURL })
         const buttons = menu.locator('.popup-button-list__button:not(:disabled)')
@@ -1898,7 +1898,7 @@ test.describe('WCAG 2.2 Level AA', () => {
               .context()
               .addCookies(
                 cookies.filter(({ name }) =>
-                  ['payload-high-contrast-mode', 'payload-theme'].includes(name),
+                  ['nextbase-high-contrast-mode', 'nextbase-theme'].includes(name),
                 ),
               )
             await loginPage.goto(postsURL.login)
@@ -2073,7 +2073,7 @@ test.describe('WCAG 2.2 Level AA', () => {
               .context()
               .addCookies(
                 cookies.filter(({ name }) =>
-                  ['payload-high-contrast-mode', 'payload-theme'].includes(name),
+                  ['nextbase-high-contrast-mode', 'nextbase-theme'].includes(name),
                 ),
               )
             await loginPage.goto(postsURL.login)
@@ -2506,7 +2506,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         const icon = trigger.locator('.btn__icon')
 
         await label.evaluate((element) => {
-          element.textContent = 'devthisismynameandiloveit@payloadcms.com'
+          element.textContent = 'devthisismynameandiloveit@nextbasecms.com'
         })
 
         const [headerBox, triggerBox, labelBox, iconBox] = await Promise.all([
@@ -2648,17 +2648,17 @@ test.describe('WCAG 2.2 Level AA', () => {
   test.describe('1.4.11 Non-text Contrast (AA)', () => {
     test('should give the dashboard pin icon enhanced contrast', async () => {
       const pinnedDocuments = await (
-        await page.request.get(`${serverURL}/api/payload-preferences/pinned-documents`)
+        await page.request.get(`${serverURL}/api/nextbase-preferences/pinned-documents`)
       ).json()
       const document = (await (await page.request.get(`${serverURL}/api/posts?limit=1`)).json())
         .docs[0]
 
       dashboardCleanup.push(async () => {
-        await page.request.post(`${serverURL}/api/payload-preferences/pinned-documents`, {
+        await page.request.post(`${serverURL}/api/nextbase-preferences/pinned-documents`, {
           data: { value: pinnedDocuments?.value ?? { items: [] } },
         })
       })
-      await page.request.post(`${serverURL}/api/payload-preferences/pinned-documents`, {
+      await page.request.post(`${serverURL}/api/nextbase-preferences/pinned-documents`, {
         data: { value: { items: [{ id: document.id, collectionSlug: 'posts' }] } },
       })
       await inContrastThemes({
@@ -2806,8 +2806,8 @@ test.describe('WCAG 2.2 Level AA', () => {
       test(`should strengthen UI dividers only in enhanced ${theme} mode`, async () => {
         test.setTimeout(90_000)
         await page.context().addCookies([
-          { name: 'payload-theme', url: serverURL, value: theme },
-          { name: 'payload-high-contrast-mode', url: serverURL, value: 'false' },
+          { name: 'nextbase-theme', url: serverURL, value: theme },
+          { name: 'nextbase-high-contrast-mode', url: serverURL, value: 'false' },
         ])
         await gotoPostsList({ page, postsURL })
         await expect(page.locator('html')).not.toHaveAttribute('data-enhanced-contrast')
@@ -2856,7 +2856,7 @@ test.describe('WCAG 2.2 Level AA', () => {
           page,
           property: 'backgroundColor',
           pseudo: '::after',
-          targets: page.locator('.payload-settings'),
+          targets: page.locator('.nextbase-settings'),
         })
         const modifier = await page.evaluate(() =>
           navigator.userAgent.includes('Mac OS X') ? 'Meta' : 'Control',
@@ -2875,8 +2875,8 @@ test.describe('WCAG 2.2 Level AA', () => {
       test(`should strengthen chips, dropdowns and sidebar borders only in enhanced ${theme} mode`, async () => {
         test.setTimeout(90_000)
         await page.context().addCookies([
-          { name: 'payload-theme', url: serverURL, value: theme },
-          { name: 'payload-high-contrast-mode', url: serverURL, value: 'false' },
+          { name: 'nextbase-theme', url: serverURL, value: theme },
+          { name: 'nextbase-high-contrast-mode', url: serverURL, value: 'false' },
         ])
         await gotoCreatePost({ page, postsURL })
         await selectInput({
@@ -3349,7 +3349,7 @@ test.describe('WCAG 2.2 Level AA', () => {
           await expectFocusInside({ container: dialog, page })
 
           const scan = await runAxeScan({
-            include: ['[data-payload-modal-slug="restore-version"]'],
+            include: ['[data-nextbase-modal-slug="restore-version"]'],
             page,
             testInfo: test.info(),
           })
@@ -3622,7 +3622,7 @@ test.describe('WCAG 2.2 Level AA', () => {
           const renderID = await serverProvider.getAttribute('data-render-id')
           const saved = page.waitForResponse(
             (response) =>
-              response.url().includes('/payload-preferences/collection-posts') &&
+              response.url().includes('/nextbase-preferences/collection-posts') &&
               response.request().method() === 'POST',
           )
 
@@ -3633,7 +3633,7 @@ test.describe('WCAG 2.2 Level AA', () => {
 
         await resetLayout()
         await expect(page.locator('.custom-provider')).toHaveCount(1)
-        await expect(page.locator('.custom-provider-server')).toContainText('payload: true')
+        await expect(page.locator('.custom-provider-server')).toContainText('nextbase: true')
         const originalTable = await table.elementHandle()
         const originalGroup = await page.getByRole('radiogroup', { name: 'Layout' }).elementHandle()
         const originalNavigation = await page.locator('.nav').elementHandle()
@@ -3646,7 +3646,7 @@ test.describe('WCAG 2.2 Level AA', () => {
             const renderID = await serverProvider.getAttribute('data-render-id')
             const saved = page.waitForResponse(
               (response) =>
-                response.url().includes('/payload-preferences/collection-posts') &&
+                response.url().includes('/nextbase-preferences/collection-posts') &&
                 response.request().method() === 'POST',
             )
 
@@ -4762,11 +4762,11 @@ test.describe('WCAG 2.2 Level AA', () => {
         const document = (await (await page.request.get(`${serverURL}/api/posts?limit=1`)).json())
           .docs[0]
         const previousPins = await (
-          await page.request.get(`${serverURL}/api/payload-preferences/pinned-documents`)
+          await page.request.get(`${serverURL}/api/nextbase-preferences/pinned-documents`)
         ).json()
 
         dashboardCleanup.push(async () => {
-          await page.request.post(`${serverURL}/api/payload-preferences/pinned-documents`, {
+          await page.request.post(`${serverURL}/api/nextbase-preferences/pinned-documents`, {
             data: { value: previousPins.value ?? { items: [] } },
           })
         })
@@ -4832,7 +4832,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         await expect(widget.getByRole('button', { name: 'Pinned', exact: true })).toBeFocused()
         await expect(widget.locator('.document-card__title')).toContainText(document.title)
         const pins = await (
-          await page.request.get(`${serverURL}/api/payload-preferences/pinned-documents`)
+          await page.request.get(`${serverURL}/api/nextbase-preferences/pinned-documents`)
         ).json()
 
         expect(pins.value.items).toContainEqual({ id: document.id, collectionSlug: 'posts' })
@@ -4854,19 +4854,19 @@ test.describe('WCAG 2.2 Level AA', () => {
       async () => {
         const previousViewport = page.viewportSize()
         const preference = await (
-          await page.request.get(`${serverURL}/api/payload-preferences/recently-viewed`)
+          await page.request.get(`${serverURL}/api/nextbase-preferences/recently-viewed`)
         ).json()
         const documents: Array<{ id: number | string; title: string }> = []
 
         const previousPins = await (
-          await page.request.get(`${serverURL}/api/payload-preferences/pinned-documents`)
+          await page.request.get(`${serverURL}/api/nextbase-preferences/pinned-documents`)
         ).json()
 
         dashboardCleanup.push(async () => {
-          await page.request.post(`${serverURL}/api/payload-preferences/pinned-documents`, {
+          await page.request.post(`${serverURL}/api/nextbase-preferences/pinned-documents`, {
             data: { value: previousPins.value ?? { items: [] } },
           })
-          await page.request.post(`${serverURL}/api/payload-preferences/recently-viewed`, {
+          await page.request.post(`${serverURL}/api/nextbase-preferences/recently-viewed`, {
             data: { value: preference?.value ?? { items: [] } },
           })
           for (const document of documents) {
@@ -4892,14 +4892,14 @@ test.describe('WCAG 2.2 Level AA', () => {
         }
 
         const pinResponse = await page.request.post(
-          `${serverURL}/api/payload-preferences/pinned-documents`,
+          `${serverURL}/api/nextbase-preferences/pinned-documents`,
           {
             data: { value: { items: [{ id: documents[0].id, collectionSlug: 'posts' }] } },
           },
         )
 
         expect(pinResponse.ok()).toBe(true)
-        await page.request.post(`${serverURL}/api/payload-preferences/recently-viewed`, {
+        await page.request.post(`${serverURL}/api/nextbase-preferences/recently-viewed`, {
           data: {
             value: {
               items: documents.map((doc) => ({
@@ -5014,7 +5014,7 @@ test.describe('WCAG 2.2 Level AA', () => {
 
         const gridPreferenceSaved = page.waitForResponse(
           (response) =>
-            response.url().includes('/payload-preferences/collection-posts') &&
+            response.url().includes('/nextbase-preferences/collection-posts') &&
             response.request().method() === 'POST',
         )
 
@@ -5054,7 +5054,7 @@ test.describe('WCAG 2.2 Level AA', () => {
 
           const tablePreferenceSaved = page.waitForResponse(
             (response) =>
-              response.url().includes('/payload-preferences/collection-posts') &&
+              response.url().includes('/nextbase-preferences/collection-posts') &&
               response.request().method() === 'POST',
           )
 
@@ -6559,7 +6559,7 @@ test.describe('WCAG 2.2 Level AA', () => {
             await expect(skip).toBeInViewport()
             await skip.press('Enter')
             if (view === 'dashboard') {
-              await expect(page.locator('#payload-main-content')).toBeFocused()
+              await expect(page.locator('#nextbase-main-content')).toBeFocused()
             } else {
               await expect(page.getByRole('main')).toBeFocused()
             }
@@ -6957,12 +6957,12 @@ test.describe('WCAG 2.2 Level AA', () => {
       async () => {
         const previousViewport = page.viewportSize()
         const preference = await (
-          await page.request.get(`${serverURL}/api/payload-preferences/recently-viewed`)
+          await page.request.get(`${serverURL}/api/nextbase-preferences/recently-viewed`)
         ).json()
         const documents: Array<{ id: number | string; title: string }> = []
 
         dashboardCleanup.push(async () => {
-          await page.request.post(`${serverURL}/api/payload-preferences/recently-viewed`, {
+          await page.request.post(`${serverURL}/api/nextbase-preferences/recently-viewed`, {
             data: { value: preference?.value ?? { items: [] } },
           })
           for (const document of documents) {
@@ -6984,7 +6984,7 @@ test.describe('WCAG 2.2 Level AA', () => {
           documents.push((await response.json()).doc)
         }
         const preferenceResponse = await page.request.post(
-          `${serverURL}/api/payload-preferences/recently-viewed`,
+          `${serverURL}/api/nextbase-preferences/recently-viewed`,
           {
             data: {
               value: {
@@ -7993,7 +7993,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         await trigger.focus()
         await trigger.press('Enter')
 
-        const account = page.getByRole('menuitem', { name: /dev@payloadcms\.com/i })
+        const account = page.getByRole('menuitem', { name: /dev@nextbasecms\.com/i })
         const theme = page.getByRole('menuitem', { name: /theme/i })
         const language = page.getByRole('menuitem', { name: /language/i })
         const logout = page.getByRole('menuitem', { name: /log out/i })
@@ -8832,8 +8832,8 @@ test.describe('WCAG 2.2 Level AA', () => {
     for (const theme of ['light', 'dark'] as const) {
       test(`should preserve selected navigation keyboard focus in both contrast modes in ${theme} theme`, async () => {
         await page.context().addCookies([
-          { name: 'payload-theme', url: serverURL, value: theme },
-          { name: 'payload-high-contrast-mode', url: serverURL, value: 'false' },
+          { name: 'nextbase-theme', url: serverURL, value: theme },
+          { name: 'nextbase-high-contrast-mode', url: serverURL, value: 'false' },
         ])
         await gotoPostsList({ page, postsURL })
         await openNav(page)
@@ -8878,11 +8878,11 @@ test.describe('WCAG 2.2 Level AA', () => {
     test('should preserve the Spanish dashboard Add label in its accessible name', async () => {
       // Additional coverage for PYLD-3594.
       const originalCookies = (await page.context().cookies()).filter(
-        ({ name }) => name === 'payload-lng',
+        ({ name }) => name === 'nextbase-lng',
       )
 
       try {
-        await page.context().addCookies([{ name: 'payload-lng', url: serverURL, value: 'es' }])
+        await page.context().addCookies([{ name: 'nextbase-lng', url: serverURL, value: 'es' }])
         await page.goto(formatAdminURL({ adminRoute: '/admin', serverURL }))
         await page.locator('.dashboard-breadcrumb-dropdown .popup__trigger-wrap button').click()
         await page
@@ -8896,7 +8896,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         await expect(add).toHaveText('Añadir +')
         await expect(add).toHaveAccessibleName(/Añadir \+.*Agregar Widget/)
       } finally {
-        await page.context().clearCookies({ name: 'payload-lng' })
+        await page.context().clearCookies({ name: 'nextbase-lng' })
         await page.context().addCookies(originalCookies)
       }
     })
@@ -9983,7 +9983,7 @@ test.describe('WCAG 2.2 Level AA', () => {
       const viewport = page.viewportSize()!
       const preferenceURL = formatAdminURL({
         apiRoute: '/api',
-        path: '/payload-preferences/showHelpTooltips',
+        path: '/nextbase-preferences/showHelpTooltips',
         serverURL,
       })
       const releasePreference = Promise.withResolvers<void>()
@@ -10021,7 +10021,7 @@ test.describe('WCAG 2.2 Level AA', () => {
     test('should disable guidance while its preference loads or saves', async () => {
       const preferenceURL = formatAdminURL({
         apiRoute: '/api',
-        path: '/payload-preferences/showHelpTooltips',
+        path: '/nextbase-preferences/showHelpTooltips',
         serverURL,
       })
       const releaseLoad = Promise.withResolvers<void>()
@@ -10071,7 +10071,7 @@ test.describe('WCAG 2.2 Level AA', () => {
     test('should re-enable guidance without changing its value when saving fails', async () => {
       const preferenceURL = formatAdminURL({
         apiRoute: '/api',
-        path: '/payload-preferences/showHelpTooltips',
+        path: '/nextbase-preferences/showHelpTooltips',
         serverURL,
       })
       const handlePreference = async (route: Route) => {
@@ -10110,7 +10110,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         const requestStarted = Promise.withResolvers<void>()
         let storedValue: { showHelpTooltips: boolean } | null = { showHelpTooltips: true }
         let shouldHoldLoad = true
-        const preferenceURL = (url: URL) => url.pathname.startsWith('/api/payload-preferences')
+        const preferenceURL = (url: URL) => url.pathname.startsWith('/api/nextbase-preferences')
         const handlePreference = async (route: Route) => {
           const method = route.request().method()
           const path = new URL(route.request().url()).pathname
@@ -10128,7 +10128,7 @@ test.describe('WCAG 2.2 Level AA', () => {
             await releaseRequest.promise
             storedValue = route.request().postDataJSON().value
             await route.fulfill({ json: {} })
-          } else if (path === '/api/payload-preferences' && method === 'DELETE') {
+          } else if (path === '/api/nextbase-preferences' && method === 'DELETE') {
             shouldHoldLoad = false
             storedValue = null
             await route.fulfill({ json: { message: 'Preferences reset' } })
@@ -10180,14 +10180,14 @@ test.describe('WCAG 2.2 Level AA', () => {
         const resetFinished = Promise.withResolvers<void>()
         let hasResetStarted = false
         let storedValue: { showHelpTooltips: boolean } | null = { showHelpTooltips: false }
-        const preferenceURL = (url: URL) => url.pathname.startsWith('/api/payload-preferences')
+        const preferenceURL = (url: URL) => url.pathname.startsWith('/api/nextbase-preferences')
         const handlePreference = async (route: Route) => {
           const method = route.request().method()
           const path = new URL(route.request().url()).pathname
 
           if (path.endsWith('/showHelpTooltips') && method === 'GET') {
             await route.fulfill({ json: { value: storedValue } })
-          } else if (path === '/api/payload-preferences' && method === 'DELETE') {
+          } else if (path === '/api/nextbase-preferences' && method === 'DELETE') {
             hasResetStarted = true
             resetStarted.resolve()
             await releaseReset.promise
@@ -10245,7 +10245,7 @@ test.describe('WCAG 2.2 Level AA', () => {
       const accountURL = formatAdminURL({ adminRoute: '/admin', path: '/account', serverURL })
       const preferenceURL = formatAdminURL({
         apiRoute: '/api',
-        path: '/payload-preferences/showHelpTooltips',
+        path: '/nextbase-preferences/showHelpTooltips',
         serverURL,
       })
       const original = await page.request.get(preferenceURL)
@@ -10261,7 +10261,7 @@ test.describe('WCAG 2.2 Level AA', () => {
 
         expect(setup.ok()).toBe(true)
         await page.goto(accountURL)
-        const settings = page.locator('.payload-settings__accessibility')
+        const settings = page.locator('.nextbase-settings__accessibility')
         const help = settings.getByRole('checkbox', { name: 'Show Guidance Tips', exact: true })
 
         await expect(
@@ -10271,7 +10271,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         await help.focus()
         const saved = page.waitForResponse(
           (response) =>
-            response.url().includes('/payload-preferences/showHelpTooltips') &&
+            response.url().includes('/nextbase-preferences/showHelpTooltips') &&
             response.request().method() === 'POST',
         )
 
@@ -10315,7 +10315,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         await page.goto(accountURL)
         const restored = page.waitForResponse(
           (response) =>
-            response.url().includes('/payload-preferences/showHelpTooltips') &&
+            response.url().includes('/nextbase-preferences/showHelpTooltips') &&
             response.request().method() === 'POST',
         )
 
@@ -10504,11 +10504,11 @@ test.describe('WCAG 2.2 Level AA', () => {
     test('should include the current rich-text mode in the text selector accessible name', async () => {
       // PYLD-3675
       const originalCookies = (await page.context().cookies()).filter(
-        ({ name }) => name === 'payload-lng',
+        ({ name }) => name === 'nextbase-lng',
       )
 
       try {
-        await page.context().addCookies([{ name: 'payload-lng', url: serverURL, value: 'es' }])
+        await page.context().addCookies([{ name: 'nextbase-lng', url: serverURL, value: 'es' }])
         await gotoCreatePost({ page, postsURL })
         const field = page.locator('[data-field-path="content"]')
         const editor = field.locator('[contenteditable="true"]')
@@ -10548,7 +10548,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         await expect(inlineSelector).toHaveAccessibleName('Texto normal, Estilo de texto')
         await expect(fixedSelector).toHaveAccessibleName('Texto normal, Estilo de texto')
       } finally {
-        await page.context().clearCookies({ name: 'payload-lng' })
+        await page.context().clearCookies({ name: 'nextbase-lng' })
         await page.context().addCookies(originalCookies)
       }
     })
@@ -10883,11 +10883,11 @@ test.describe('WCAG 2.2 Level AA', () => {
 
     test('should translate crop handle names into Spanish', { tag: ['@media'] }, async () => {
       const originalCookies = (await page.context().cookies()).filter(
-        ({ name }) => name === 'payload-lng',
+        ({ name }) => name === 'nextbase-lng',
       )
       const doc = await createMediaFixture({ page, serverURL })
       try {
-        await page.context().addCookies([{ name: 'payload-lng', url: serverURL, value: 'es' }])
+        await page.context().addCookies([{ name: 'nextbase-lng', url: serverURL, value: 'es' }])
         await page.goto(
           formatAdminURL({ adminRoute: '/admin', path: `/collections/media/${doc.id}`, serverURL }),
         )
@@ -10904,7 +10904,7 @@ test.describe('WCAG 2.2 Level AA', () => {
           'Establecer área de recorte',
         )
       } finally {
-        await page.context().clearCookies({ name: 'payload-lng' })
+        await page.context().clearCookies({ name: 'nextbase-lng' })
         await page.context().addCookies(originalCookies)
       }
     })
@@ -11444,7 +11444,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         await expect(all).toBeFocused()
         await expect(sidebar.locator('[role=treeitem][tabindex="0"]')).toHaveCount(1)
         await all.press('Enter')
-        await expect(page).toHaveURL(/\/admin\/collections\/payload-folders(?:\?|$)/)
+        await expect(page).toHaveURL(/\/admin\/collections\/nextbase-folders(?:\?|$)/)
         await expect(page).toHaveURL(/[?&]view=hierarchy(?:&|$)/)
         await expect(page.locator('.hierarchy-list')).toBeVisible()
       },
@@ -11522,15 +11522,15 @@ test.describe('WCAG 2.2 Level AA', () => {
           const ancestorURL = new URL(ancestorHref, serverURL)
 
           expect(ancestorURL.searchParams.get('view')).toBe('hierarchy')
-          expect(ancestorURL.searchParams.get('_h_payload-folders')).toBeTruthy()
+          expect(ancestorURL.searchParams.get('_h_nextbase-folders')).toBeTruthy()
 
           await page.keyboard.press('Enter')
           await expect(
             page.getByRole('heading', { name: 'Accessibility folder', exact: true }),
           ).toBeVisible()
           await expect
-            .poll(() => new URL(page.url()).searchParams.get('_h_payload-folders'))
-            .toBe(ancestorURL.searchParams.get('_h_payload-folders'))
+            .poll(() => new URL(page.url()).searchParams.get('_h_nextbase-folders'))
+            .toBe(ancestorURL.searchParams.get('_h_nextbase-folders'))
           await expect(stepNav.getByText('Accessibility folder', { exact: true })).toBeVisible()
           await expect(
             stepNav.getByRole('link', { name: 'Accessibility folder', exact: true }),
@@ -12551,10 +12551,10 @@ test.describe('WCAG 2.2 Level AA', () => {
     })
 
     test('should translate row drag names instructions and announcements into Spanish', async () => {
-      const cookies = (await page.context().cookies()).filter(({ name }) => name === 'payload-lng')
+      const cookies = (await page.context().cookies()).filter(({ name }) => name === 'nextbase-lng')
 
       try {
-        await page.context().addCookies([{ name: 'payload-lng', url: serverURL, value: 'es' }])
+        await page.context().addCookies([{ name: 'nextbase-lng', url: serverURL, value: 'es' }])
         await gotoCreatePost({ page, postsURL })
         const field = page.locator('#field-customLabelRows')
 
@@ -12586,7 +12586,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         )
       } finally {
         await page.keyboard.press('Escape')
-        await page.context().clearCookies({ name: 'payload-lng' })
+        await page.context().clearCookies({ name: 'nextbase-lng' })
         await page.context().addCookies(cookies)
         await page.goto(postsURL.create)
       }
@@ -12891,7 +12891,7 @@ test.describe('WCAG 2.2 Level AA', () => {
 
           const preferenceURL = formatAdminURL({
             apiRoute: '/api',
-            path: '/payload-preferences/collection-posts',
+            path: '/nextbase-preferences/collection-posts',
             serverURL,
           })
           const previousPreference = await (await previewPage.request.get(preferenceURL)).json()
@@ -13118,7 +13118,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         const routePattern = (url: URL) =>
           url.pathname === new URL(postsURL.list).pathname ||
           (url.pathname.startsWith('/_serverFn/') &&
-            Boolean(url.searchParams.get('payload')?.includes('"collections/posts"')))
+            Boolean(url.searchParams.get('nextbase')?.includes('"collections/posts"')))
 
         await page.route(routePattern, async (route) => {
           hasPendingRequest = true

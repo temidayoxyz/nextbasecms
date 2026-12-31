@@ -1,7 +1,7 @@
 import type { Column } from 'drizzle-orm'
 
-import { type FlattenedField, getFieldByPath, type Where } from 'payload'
-import { hasDraftsEnabled } from 'payload/shared'
+import { type FlattenedField, getFieldByPath, type Where } from 'nextbase'
+import { hasDraftsEnabled } from 'nextbase/shared'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter, GenericTable } from '../types.js'
@@ -52,7 +52,7 @@ export const createPolymorphicJoinWherePlan = ({
   where: Where
 }): PolymorphicJoinWherePlan => {
   const collectionContexts = collections.map((collection) => {
-    const collectionConfig = adapter.payload.collections[collection]?.config
+    const collectionConfig = adapter.nextbase.collections[collection]?.config
 
     if (!collectionConfig) {
       throw new Error(`Unknown polymorphic join collection "${collection}"`)

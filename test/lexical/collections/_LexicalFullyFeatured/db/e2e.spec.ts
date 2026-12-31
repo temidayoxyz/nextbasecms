@@ -4,24 +4,24 @@ import {
   type RichTextNodes,
   type SerializedBlockNode,
   type SerializedInlineBlockNode,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 import { expect, type Page, type Response, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../../__helpers/shared/sdk/index.js'
+import type { NextbaseTestSDK } from '../../../../__helpers/shared/sdk/index.js'
 import type {
   Config,
   InlineBlockWithSelect,
   MyBlock,
   MyInlineBlock,
-} from '../../../payload-types.js'
+} from '../../../nextbase-types.js'
 
 import { assertNetworkRequests } from '../../../../__helpers/e2e/assertNetworkRequests.js'
 import { changeLocale, saveDocAndAssert } from '../../../../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../../../../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../../../../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../../__setup/e2e/ensureCompilationIsDone.js'
 import { TEST_TIMEOUT_LONG } from '../../../../playwright.config.js'
 import { lexicalFullyFeaturedSlug } from '../../../slugs.js'
@@ -34,7 +34,7 @@ const dirname = path.resolve(currentFolder, '../../../')
 type FullyFeaturedNode = RichTextNodes<Config['collections']['lexical-fully-featured']['richText']>
 type PastedTextBlockNode = Extract<FullyFeaturedNode, { type: 'heading' | 'paragraph' }>
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 
 const { beforeAll, beforeEach, describe } = test
@@ -51,7 +51,7 @@ const isFormStateResponse = ({ response }: { response: Response }): boolean => {
   }
 
   return (
-    process.env.PAYLOAD_FRAMEWORK === 'tanstack-start' &&
+    process.env.NEXTBASE_FRAMEWORK === 'tanstack-start' &&
     request.url().includes('/_serverFn/') &&
     (request.postData() ?? '').includes('form-state')
   )
@@ -64,7 +64,7 @@ describe('Lexical Fully Featured - database', () => {
   let url: AdminUrlUtil
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     const page = await browser.newPage()
     await ensureCompilationIsDone({ page, serverURL })
@@ -82,7 +82,7 @@ describe('Lexical Fully Featured - database', () => {
   })
 
   describe('auto upload', () => {
-    const filePath = path.resolve(dirname, './collections/Upload/payload.jpg')
+    const filePath = path.resolve(dirname, './collections/Upload/nextbase.jpg')
 
     async function uploadsTest(page: Page, mode: 'cmd+v' | PasteMode, expectedFileName?: string) {
       if (mode === 'cmd+v') {
@@ -101,11 +101,11 @@ describe('Lexical Fully Featured - database', () => {
       await expect(lexical.editor.locator('.LexicalEditorTheme__upload')).toHaveCount(1)
       await expect(
         lexical.editor.locator('.LexicalEditorTheme__upload__doc-drawer-toggler'),
-      ).toHaveText(expectedFileName || 'payload-1.jpg')
+      ).toHaveText(expectedFileName || 'nextbase-1.jpg')
 
-      const uploadedImage = await payload.find({
+      const uploadedImage = await nextbase.find({
         collection: 'uploads',
-        where: { filename: { equals: expectedFileName || 'payload-1.jpg' } },
+        where: { filename: { equals: expectedFileName || 'nextbase-1.jpg' } },
         overrideAccess: true,
       })
       expect(uploadedImage.totalDocs).toBe(1)
@@ -143,12 +143,12 @@ describe('Lexical Fully Featured - database', () => {
       await lexical.editor.first().focus()
       await expect(lexical.editor).toBeFocused()
 
-      await uploadsTest(page, 'cmd+v', 'payload-1.jpg')
+      await uploadsTest(page, 'cmd+v', 'nextbase-1.jpg')
 
       // Save page
       await saveDocAndAssert(page)
 
-      const lexicalFullyFeatured = await payload.find({
+      const lexicalFullyFeatured = await nextbase.find({
         collection: lexicalFullyFeaturedSlug,
         limit: 1,
         overrideAccess: true,
@@ -168,7 +168,7 @@ describe('Lexical Fully Featured - database', () => {
 
       const uploadNode = richText?.root?.children?.[1]?.children?.[0]
       // @ts-expect-error unsafe access is fine in tests
-      expect(uploadNode.value?.filename).toBe('payload-1.jpg')
+      expect(uploadNode.value?.filename).toBe('nextbase-1.jpg')
     })
 
     test('ensure block contents are not reset on save on both create and update', async ({
@@ -223,7 +223,7 @@ describe('Lexical Fully Featured - database', () => {
   test('ensure inline block initial form state is applied on load for inline blocks with select fields', async ({
     page,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: 'lexical-fully-featured',
       data: {
         richText: buildEditorState<
@@ -294,7 +294,7 @@ describe('Lexical Fully Featured - database', () => {
   test('should preserve null arrays when regular and inline block fields change', async ({
     page,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: lexicalFullyFeaturedSlug,
       data: {
         richText: buildEditorState<FullyFeaturedNode>({
@@ -373,7 +373,7 @@ describe('Lexical Fully Featured - database', () => {
     const updateRequest = await updateRequestPromise
     const serializedUpdateData = updateRequest
       .postData()
-      ?.match(/name="_payload"\r\n\r\n(.*?)\r\n--/s)?.[1]
+      ?.match(/name="_nextbase"\r\n\r\n(.*?)\r\n--/s)?.[1]
     expect(serializedUpdateData).toBeDefined()
     const updateData = JSON.parse(serializedUpdateData as string)
     const savedNodes = updateData.richText.root.children as FullyFeaturedNode[]
@@ -394,7 +394,7 @@ describe('Lexical Fully Featured - database', () => {
   })
 
   test('should keep a localized block array empty after fallback is disabled', async ({ page }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: lexicalFullyFeaturedSlug,
       data: {
         richText: buildEditorState<FullyFeaturedNode>({
@@ -441,7 +441,7 @@ describe('Lexical Fully Featured - database', () => {
     const updateRequest = await updateRequestPromise
     const serializedUpdateData = updateRequest
       .postData()
-      ?.match(/name="_payload"\r\n\r\n(.*?)\r\n--/s)?.[1]
+      ?.match(/name="_nextbase"\r\n\r\n(.*?)\r\n--/s)?.[1]
     expect(serializedUpdateData).toBeDefined()
     const updateData = JSON.parse(serializedUpdateData as string)
     const savedNodes = updateData.richText.root.children as FullyFeaturedNode[]

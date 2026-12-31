@@ -1,7 +1,7 @@
 'use client'
-import type { User } from 'payload'
+import type { User } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import { Fragment, useCallback, useState } from 'react'
 import { toast } from 'sonner'
@@ -51,7 +51,7 @@ export const ResetPreferences: React.FC<{
       const res = await fetch(
         formatAdminURL({
           apiRoute,
-          path: `/payload-preferences${stringifiedQuery}`,
+          path: `/nextbase-preferences${stringifiedQuery}`,
         }),
         {
           credentials: 'include',
@@ -80,7 +80,7 @@ export const ResetPreferences: React.FC<{
 
   return (
     <Fragment>
-      <div className="payload-reset-preferences">
+      <div className="nextbase-reset-preferences">
         <Button buttonStyle="secondary" onClick={() => openModal(confirmResetModalSlug)}>
           {t('general:resetPreferences')}
         </Button>

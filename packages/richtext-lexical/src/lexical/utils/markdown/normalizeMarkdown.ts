@@ -1,5 +1,5 @@
 /**
- * Payload-specific markdown normalization, run by `$convertFromMarkdownString`
+ * Nextbase-specific markdown normalization, run by `$convertFromMarkdownString`
  * before delegating the import to `@lexical/markdown`. Handles nested code
  * fences and preserves table-row whitespace.
  *

@@ -14,7 +14,7 @@ import { MCP_EVAL_DATABASE_URL_ENV } from '../mcpDatabase.js'
 // Resolve the skill source relative to this file so behavior is independent of cwd.
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const FIXTURES_DIR = path.resolve(__dirname, '../fixtures')
-const SKILL_SRC = path.resolve(__dirname, '../../../packages/payload/skills/nextbase')
+const SKILL_SRC = path.resolve(__dirname, '../../../packages/nextbase/skills/nextbase')
 const MCP_BIN = path.resolve(__dirname, '../../../packages/plugin-mcp/bin.js')
 
 export function getAuditPath(workdir: string): string {
@@ -30,7 +30,7 @@ export async function materialize({
   workspaceFiles,
 }: {
   configPath?: string
-  /** Write agent configuration that exposes the starter config's Payload MCP tools. */
+  /** Write agent configuration that exposes the starter config's Nextbase MCP tools. */
   exposeMcpTools?: boolean
   /** Absolute path to the frozen config booted by the parent eval process. */
   mcpConfigPath?: string
@@ -54,8 +54,8 @@ export async function materialize({
     }
   }
 
-  const workdir = await mkdtemp(path.join(os.tmpdir(), 'payload-eval-'))
-  await writeFile(path.join(workdir, 'payload.config.ts'), starterConfig, 'utf-8')
+  const workdir = await mkdtemp(path.join(os.tmpdir(), 'nextbase-eval-'))
+  await writeFile(path.join(workdir, 'nextbase.config.ts'), starterConfig, 'utf-8')
 
   await Promise.all(
     (workspaceFiles ?? []).map(async ({ sourcePath, targetPath }) => {
@@ -74,11 +74,11 @@ export async function materialize({
       [AUDIT_LOG_PATH_ENV]: getAuditPath(workdir),
       ...(mcpDatabaseURL ? { [MCP_EVAL_DATABASE_URL_ENV]: mcpDatabaseURL } : {}),
       NODE_ENV: 'development',
-      PAYLOAD_CONFIG_PATH:
-        mcpConfigPath ?? path.join(FIXTURES_DIR, configPath, 'payload.config.ts'),
-      PAYLOAD_DROP_DATABASE: 'false',
-      PAYLOAD_FORCE_DRIZZLE_PUSH: 'true',
-      PAYLOAD_MCP_OVERRIDE_ACCESS: 'true',
+      NEXTBASE_CONFIG_PATH:
+        mcpConfigPath ?? path.join(FIXTURES_DIR, configPath, 'nextbase.config.ts'),
+      NEXTBASE_DROP_DATABASE: 'false',
+      NEXTBASE_FORCE_DRIZZLE_PUSH: 'true',
+      NEXTBASE_MCP_OVERRIDE_ACCESS: 'true',
     }
     const codexDir = path.join(workdir, '.codex')
 
@@ -87,13 +87,13 @@ export async function materialize({
       writeFile(
         path.join(workdir, '.mcp.json'),
         JSON.stringify({
-          mcpServers: { payload: { args: [MCP_BIN], command: process.execPath, env } },
+          mcpServers: { nextbase: { args: [MCP_BIN], command: process.execPath, env } },
         }),
         'utf-8',
       ),
       writeFile(
         path.join(codexDir, 'config.toml'),
-        `[mcp_servers.payload]\ncommand = ${JSON.stringify(process.execPath)}\nargs = [${JSON.stringify(MCP_BIN)}]\n\n[mcp_servers.payload.env]\n${Object.entries(
+        `[mcp_servers.nextbase]\ncommand = ${JSON.stringify(process.execPath)}\nargs = [${JSON.stringify(MCP_BIN)}]\n\n[mcp_servers.nextbase.env]\n${Object.entries(
           env,
         )
           .map(([key, value]) => `${key} = ${JSON.stringify(value)}`)
@@ -130,7 +130,7 @@ export async function installSkill({
 }
 
 export async function readEntry(workdir: string): Promise<string> {
-  return readFile(path.join(workdir, 'payload.config.ts'), 'utf-8')
+  return readFile(path.join(workdir, 'nextbase.config.ts'), 'utf-8')
 }
 
 export async function cleanup(workdir: string): Promise<void> {

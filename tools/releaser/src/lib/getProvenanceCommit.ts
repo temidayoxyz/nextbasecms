@@ -5,7 +5,7 @@ const slsaPredicateType = 'https://slsa.dev/provenance/v1'
 /**
  * Reads the git commit a published version was built from, via its npm provenance
  * attestation. `undefined` when the version has no provenance (404, no SLSA entry,
- * no commit); any other registry failure or an unreadable payload throws.
+ * no commit); any other registry failure or an unreadable nextbase throws.
  */
 export const getProvenanceCommit = async ({
   fetchImpl = fetch,
@@ -33,14 +33,14 @@ export const getProvenanceCommit = async ({
   }
 
   const body: AttestationsResponse = await res.json()
-  const encodedPayload = body.attestations?.find(
+  const encodedNextbase = body.attestations?.find(
     (attestation) => attestation.predicateType === slsaPredicateType,
-  )?.bundle?.dsseEnvelope?.payload
-  if (!encodedPayload) {
+  )?.bundle?.dsseEnvelope?.nextbase
+  if (!encodedNextbase) {
     return undefined
   }
 
-  const statement: SlsaStatement = JSON.parse(Buffer.from(encodedPayload, 'base64').toString())
+  const statement: SlsaStatement = JSON.parse(Buffer.from(encodedNextbase, 'base64').toString())
   const gitCommit =
     statement.predicate?.buildDefinition?.resolvedDependencies?.[0]?.digest?.gitCommit
   return typeof gitCommit === 'string' ? gitCommit : undefined
@@ -48,7 +48,7 @@ export const getProvenanceCommit = async ({
 
 type AttestationsResponse = {
   attestations?: {
-    bundle?: { dsseEnvelope?: { payload?: string } }
+    bundle?: { dsseEnvelope?: { nextbase?: string } }
     predicateType?: string
   }[]
 }

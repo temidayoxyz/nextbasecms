@@ -3,11 +3,11 @@ import type {
   ClientUploadsConfig,
   PluginOptions as CloudStoragePluginOptions,
   CollectionOptions,
-} from '@payloadcms/plugin-cloud-storage/types'
-import type { Config, StorageAdapter, UploadCollectionSlug } from 'payload'
+} from '@nextbasecms/plugin-cloud-storage/types'
+import type { Config, StorageAdapter, UploadCollectionSlug } from 'nextbase'
 
 import { Storage } from '@google-cloud/storage'
-import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
+import { cloudStoragePlugin } from '@nextbasecms/plugin-cloud-storage'
 
 import { createGcsAdapter } from './adapter.js'
 
@@ -26,7 +26,7 @@ export interface GcsStorageOptions {
    */
   clientCacheKey?: string
   /**
-   * Upload directly to GCS instead of through Payload. You must allow CORS PUT requests from your website.
+   * Upload directly to GCS instead of through Nextbase. You must allow CORS PUT requests from your website.
    *
    * Files at or above the upload session threshold (64 MiB by default) use resumable upload
    * sessions instead: each segment is uploaded as a temporary object, and an interrupted upload

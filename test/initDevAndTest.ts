@@ -1,7 +1,7 @@
 import fs from 'fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { generateImportMap, type SanitizedConfig } from 'payload'
+import { generateImportMap, type SanitizedConfig } from 'nextbase'
 
 import type { DatabaseAdapterType } from './dbAdapters.js'
 
@@ -19,7 +19,7 @@ export async function initDevAndTest(
   skipGenImportMap: string,
   configFile?: string,
 ): Promise<void> {
-  const framework = process.env.PAYLOAD_FRAMEWORK || 'next'
+  const framework = process.env.NEXTBASE_FRAMEWORK || 'next'
 
   // A test suite that ships its own standalone TanStack app
   // (`test/<suite>/app-tanstack`) generates its importMap there; everyone else
@@ -33,8 +33,8 @@ export async function initDevAndTest(
 
   const importMapPath: string =
     framework === 'tanstack-start'
-      ? path.resolve(tanstackAppDir, 'app/_payload/importMap.js')
-      : path.resolve(getNextRootDir(testSuiteArg).rootDir, './app/(payload)/admin/importMap.js')
+      ? path.resolve(tanstackAppDir, 'app/_nextbase/importMap.js')
+      : path.resolve(getNextRootDir(testSuiteArg).rootDir, './app/(nextbase)/admin/importMap.js')
 
   try {
     fs.writeFileSync(importMapPath, 'export const importMap = {}')
@@ -44,7 +44,7 @@ export async function initDevAndTest(
 
   if (writeDBAdapter === 'true') {
     const dbAdapter: DatabaseAdapterType =
-      (process.env.PAYLOAD_DATABASE as DatabaseAdapterType) || 'mongodb'
+      (process.env.NEXTBASE_DATABASE as DatabaseAdapterType) || 'mongodb'
     generateDatabaseAdapter(dbAdapter)
   }
 
@@ -62,7 +62,7 @@ export async function initDevAndTest(
 
   if (framework === 'tanstack-start') {
     // ROOT_DIR drives import map auto-discovery; point it at the app that owns the
-    // generated importMap so the `app/_payload/` convention resolves on its own.
+    // generated importMap so the `app/_nextbase/` convention resolves on its own.
     process.env.ROOT_DIR = tanstackAppDir
   } else {
     process.env.ROOT_DIR = getNextRootDir(testSuiteArg).rootDir

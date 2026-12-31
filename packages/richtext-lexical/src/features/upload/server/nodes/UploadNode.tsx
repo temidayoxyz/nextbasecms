@@ -11,7 +11,7 @@ import type { JSX } from 'react'
 import { DecoratorBlockNode } from '@lexical/react/LexicalDecoratorBlockNode.js'
 import { addClassNamesToElement } from '@lexical/utils'
 import { $applyNodeReplacement } from 'lexical'
-import { generateObjectIdHex } from 'payload/shared'
+import { generateObjectIdHex } from 'nextbase/shared'
 
 import type { Internal_UploadData, SerializedUploadNode, UploadData } from '../schema.js'
 

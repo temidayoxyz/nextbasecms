@@ -1,4 +1,4 @@
-import type { ServerFunctionClient, ServerFunctionClientArgs } from 'payload'
+import type { ServerFunctionClient, ServerFunctionClientArgs } from 'nextbase'
 
 /** Builds the admin dispatcher with native Flight response decoding. */
 export function createServerFunctionClient({
@@ -10,15 +10,15 @@ export function createServerFunctionClient({
     const response = await runServerFn({ data: args })
 
     if (!response.ok) {
-      throw new Error(`Payload server function failed with status ${response.status}`)
+      throw new Error(`Nextbase server function failed with status ${response.status}`)
     }
 
     if (response.headers.get('content-type')?.split(';')[0]?.trim() !== 'text/x-component') {
-      throw new Error('Expected a React Flight response from the Payload server function')
+      throw new Error('Expected a React Flight response from the Nextbase server function')
     }
 
     if (!response.body) {
-      throw new Error('The Payload server function returned an empty Flight response')
+      throw new Error('The Nextbase server function returned an empty Flight response')
     }
 
     const { createFromReadableStream } = await import('@tanstack/react-start/rsc')

@@ -19,56 +19,56 @@ test.suite('API key reveal access', { config: './config.ts' }, () => {
     })
   }
 
-  test('should not backfill recognizable characters from short API keys', async ({ payload }) => {
+  test('should not backfill recognizable characters from short API keys', async ({ nextbase }) => {
     const apiKey = 'short-key'
-    const result = await payload.create({
+    const result = await nextbase.create({
       collection: apiKeysSlug,
       data: { apiKey },
       overrideAccess: true,
     })
-    const originalUpdateOne = payload.db.updateOne
+    const originalUpdateOne = nextbase.db.updateOne
     let backfillCount = 0
 
-    payload.db.updateOne = async (args) => {
+    nextbase.db.updateOne = async (args) => {
       if (args.collection === apiKeysSlug && 'apiKeyLast4' in args.data) {
         backfillCount++
       }
 
-      return originalUpdateOne.call(payload.db, args)
+      return originalUpdateOne.call(nextbase.db, args)
     }
 
     try {
       for (let attempt = 0; attempt < 2; attempt++) {
-        const { user } = await payload.auth({
+        const { user } = await nextbase.auth({
           headers: new Headers({ Authorization: `${apiKeysSlug} API-Key ${apiKey}` }),
         })
 
         expect(user?.id).toBe(result.id)
       }
     } finally {
-      payload.db.updateOne = originalUpdateOne
+      nextbase.db.updateOne = originalUpdateOne
     }
 
     expect(result.apiKeyLast4).toBe('••••')
     expect(backfillCount).toBe(0)
   })
 
-  test('should revoke API keys for submitted invalid or empty values', async ({ payload }) => {
+  test('should revoke API keys for submitted invalid or empty values', async ({ nextbase }) => {
     for (const apiKeyValue of [null, '', 0, true, {}, []]) {
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: apiKeysSlug,
         data: { apiKey: uuid() },
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: user.id,
         collection: apiKeysSlug,
         data: { apiKey: apiKeyValue } as never,
         overrideAccess: true,
       })
 
-      const storedUser = await payload.db.findOne({
+      const storedUser = await nextbase.db.findOne({
         collection: apiKeysSlug,
         req: {},
         where: { id: { equals: user.id } },
@@ -80,35 +80,35 @@ test.suite('API key reveal access', { config: './config.ts' }, () => {
     }
   })
 
-  test('should preserve API key fields for explicitly undefined values', async ({ payload }) => {
+  test('should preserve API key fields for explicitly undefined values', async ({ nextbase }) => {
     const apiKey = uuid()
-    const user = await payload.create({
+    const user = await nextbase.create({
       collection: apiKeysSlug,
       data: { apiKey },
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: user.id,
       collection: apiKeysSlug,
       data: { apiKey: undefined },
       overrideAccess: true,
     })
 
-    const storedUser = await payload.db.findOne({
+    const storedUser = await nextbase.db.findOne({
       collection: apiKeysSlug,
       req: {},
       where: { id: { equals: user.id } },
     })
 
-    expect(payload.decrypt(storedUser?.apiKey as string)).toBe(apiKey)
+    expect(nextbase.decrypt(storedUser?.apiKey as string)).toBe(apiKey)
     expect(storedUser?.apiKeyIndex).toBeTypeOf('string')
     expect(storedUser?.apiKeyLast4).toBe(apiKey.slice(-4))
   })
 
-  test('should not inject the reveal endpoint by default', async ({ payload, restClient }) => {
-    await loginAdmin({ payload, restClient })
-    const apiKeyUser = await payload.create({
+  test('should not inject the reveal endpoint by default', async ({ nextbase, restClient }) => {
+    await loginAdmin({ nextbase, restClient })
+    const apiKeyUser = await nextbase.create({
       collection: apiKeysSlug,
       data: { apiKey: uuid() },
       overrideAccess: true,
@@ -127,12 +127,12 @@ test.suite('API key reveal access', { config: './config.ts' }, () => {
   })
 
   test('should reject authenticated users without admin access', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const apiKey = uuid()
-    await payload.create({ collection: apiKeysSlug, data: { apiKey }, overrideAccess: true })
-    const revealableKey = await payload.create({
+    await nextbase.create({ collection: apiKeysSlug, data: { apiKey }, overrideAccess: true })
+    const revealableKey = await nextbase.create({
       collection: revealableKeysSlug,
       data: { apiKey: uuid() },
       overrideAccess: true,
@@ -150,11 +150,11 @@ test.suite('API key reveal access', { config: './config.ts' }, () => {
   })
 
   test('should not reveal a key for a document outside collection read access', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    await loginAdmin({ payload, restClient })
-    const revealableKey = await payload.create({
+    await loginAdmin({ nextbase, restClient })
+    const revealableKey = await nextbase.create({
       collection: restrictedRevealableKeysSlug,
       data: { apiKey: uuid(), denyCollectionReadAccess: true },
       overrideAccess: true,
@@ -167,11 +167,11 @@ test.suite('API key reveal access', { config: './config.ts' }, () => {
   })
 
   test('should respect the API key update access override when revealing', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    await loginAdmin({ payload, restClient })
-    const revealableKey = await payload.create({
+    await loginAdmin({ nextbase, restClient })
+    const revealableKey = await nextbase.create({
       collection: restrictedRevealableKeysSlug,
       data: { apiKey: uuid(), denyAPIKeyUpdateAccess: true },
       overrideAccess: true,
@@ -184,12 +184,12 @@ test.suite('API key reveal access', { config: './config.ts' }, () => {
   })
 
   test('should pass an access-filtered document to API key update access', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    await loginAdmin({ payload, restClient })
+    await loginAdmin({ nextbase, restClient })
     const apiKey = uuid()
-    const revealableKey = await payload.create({
+    const revealableKey = await nextbase.create({
       collection: restrictedRevealableKeysSlug,
       data: { apiKey },
       overrideAccess: true,
@@ -204,17 +204,17 @@ test.suite('API key reveal access', { config: './config.ts' }, () => {
   })
 
   test('should evaluate data-based collection update access against the stored document', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    await loginAdmin({ payload, restClient })
+    await loginAdmin({ nextbase, restClient })
     const apiKey = uuid()
-    const matching = await payload.create({
+    const matching = await nextbase.create({
       collection: tenantRevealableKeysSlug,
       data: { apiKey, tenant: 'match' },
       overrideAccess: true,
     })
-    const mismatched = await payload.create({
+    const mismatched = await nextbase.create({
       collection: tenantRevealableKeysSlug,
       data: { apiKey: uuid(), tenant: 'other' },
       overrideAccess: true,
@@ -233,11 +233,11 @@ test.suite('API key reveal access', { config: './config.ts' }, () => {
   })
 
   test('should not reveal a key without collection update access', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    await loginAdmin({ payload, restClient })
-    const revealableKey = await payload.create({
+    await loginAdmin({ nextbase, restClient })
+    const revealableKey = await nextbase.create({
       collection: restrictedRevealableKeysSlug,
       data: { apiKey: uuid(), denyCollectionUpdateAccess: true },
       overrideAccess: true,

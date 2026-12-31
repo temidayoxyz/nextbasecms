@@ -1,5 +1,5 @@
 import type { LanguageModel } from 'ai'
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 import type { ExpectStatic } from 'vitest'
 
 import type { AuditEvent } from '../__helpers/plugins/audit/index.js'
@@ -36,7 +36,7 @@ export type EvalCase = {
   bootConfig?: boolean
   category: EvalCategory
   /**
-   * Folder under `test/evals/fixtures/` that contains the `payload.config.ts`
+   * Folder under `test/evals/fixtures/` that contains the `nextbase.config.ts`
    * for this case.
    *
    * Eval cases read it as the starter config the model edits. Runtime cases
@@ -46,13 +46,13 @@ export type EvalCase = {
   configPath: string
   /** Task prompt given to the model. */
   input: string
-  /** Creates any data the case needs after Payload boots and before the agent runs. */
-  setup?: (args: { payload: Payload }) => Promise<void> | void
+  /** Creates any data the case needs after Nextbase boots and before the agent runs. */
+  setup?: (args: { nextbase: Nextbase }) => Promise<void> | void
   /**
    * Checks the generated config after TypeScript passes.
    *
    * Use `config` for deterministic checks against the imported generated
-   * config, `ast` for source-level checks, `payload.*` when the generated
+   * config, `ast` for source-level checks, `nextbase.*` when the generated
    * config must boot and write/read real data, and `return score(...)` when
    * the LLM scorer should judge the result.
    */
@@ -77,17 +77,17 @@ export type EvalVerifyContext = {
   config: EvalConfig
   expect: EvalExpect
   /**
-   * Lazy Payload Local API for the generated config. The eval only boots Payload
+   * Lazy Nextbase Local API for the generated config. The eval only boots Nextbase
    * if this object is actually used.
    */
-  payload: Payload
+  nextbase: Nextbase
   /**
    * Runs the LLM scorer. Return this from `verify` when the scorer should decide
    * the final score, optionally with runtime evidence to score instead of a pure
    * config diff.
    */
   score: EvalScore
-  /** Complete generated `payload.config.ts` source. */
+  /** Complete generated `nextbase.config.ts` source. */
   source: string
   /** Structured events emitted by the agent runner. */
   transcript: TranscriptEvent[]
@@ -184,7 +184,7 @@ export type EvalResult = {
   runId?: string
   /** Which runner produced this result. Surfaced in the dashboard. */
   runnerKind: RunnerKind
-  /** True when `verify` booted the generated config through the lazy Payload API. */
+  /** True when `verify` booted the generated config through the lazy Nextbase API. */
   runtimeUsed?: boolean
   /** Weighted score: (0.6 × correctness) + (0.4 × completeness) */
   score?: number
@@ -203,7 +203,7 @@ export type EvalResult = {
 }
 export type RunCodegenDatasetOptions = {
   agentModel?: string
-  /** Expose the starter config's Payload MCP tools to the runner. */
+  /** Expose the starter config's Nextbase MCP tools to the runner. */
   exposeMcpTools?: boolean
   kind?: RunnerKind
   runnerModel?: LanguageModel

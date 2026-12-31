@@ -1,7 +1,7 @@
 'use client'
 
-import type { FieldType } from '@payloadcms/ui'
-import type { RelationshipFieldClientProps } from 'payload'
+import type { FieldType } from '@nextbasecms/ui'
+import type { RelationshipFieldClientProps } from 'nextbase'
 
 import {
   FieldContext,
@@ -13,7 +13,7 @@ import {
   useForm,
   useFormModified,
   useModal,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 import React from 'react'
 
 import type { TenantValue } from '../../types.js'

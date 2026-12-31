@@ -1,6 +1,6 @@
-import type { MongooseAdapter } from '@payloadcms/db-mongodb'
+import type { MongooseAdapter } from '@nextbasecms/db-mongodb'
 
-import { createPayloadRequest, initTransaction, ValidationError } from 'payload'
+import { createNextbaseRequest, initTransaction, ValidationError } from 'nextbase'
 import { expect } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
@@ -13,14 +13,14 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
       db: (adapter) =>
         adapter === 'mongodb' || adapter === 'mongodb-atlas' || adapter === 'documentdb',
     },
-    async ({ payload }) => {
-      const req = await createPayloadRequest({ payload })
+    async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
 
       await initTransaction(req)
       expect(req.transactionID).toBeTruthy()
 
       try {
-        const result = await payload.validate({
+        const result = await nextbase.validate({
           collection: postsSlug,
           data: { code: 'new-code', gate: 'present', slug: 'new-slug', tenant: 'same' },
           overrideAccess: true,
@@ -29,7 +29,7 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
 
         expect(result).toMatchObject({ valid: true })
       } finally {
-        await payload.db.rollbackTransaction(await req.transactionID!)
+        await nextbase.db.rollbackTransaction(await req.transactionID!)
       }
     },
   )
@@ -48,40 +48,40 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
         db: (adapter) =>
           adapter === 'mongodb' || adapter === 'mongodb-atlas' || adapter === 'documentdb',
       },
-      async ({ payload }) => {
-        const transactionID = await payload.db.beginTransaction()
+      async ({ nextbase }) => {
+        const transactionID = await nextbase.db.beginTransaction()
 
         expect(transactionID).toBeTruthy()
 
-        const req = await createPayloadRequest({ payload, req: { transactionID } })
+        const req = await createNextbaseRequest({ nextbase, req: { transactionID } })
 
         try {
-          await payload.create({ collection: postsSlug, data, overrideAccess: true, req })
+          await nextbase.create({ collection: postsSlug, data, overrideAccess: true, req })
 
           expect(
-            await payload.validate({ collection: postsSlug, data, overrideAccess: true }),
+            await nextbase.validate({ collection: postsSlug, data, overrideAccess: true }),
           ).toMatchObject({ valid: true })
           expect(
-            await payload.validate({ collection: postsSlug, data, overrideAccess: true, req }),
+            await nextbase.validate({ collection: postsSlug, data, overrideAccess: true, req }),
           ).toMatchObject({ valid: false })
           expect(req.transactionID).toBe(transactionID)
         } finally {
-          await payload.db.rollbackTransaction(transactionID!)
+          await nextbase.db.rollbackTransaction(transactionID!)
         }
       },
     )
   }
 
   test('should validate shared key updates against indexes in other locales', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       collection: localizedPostsSlug,
       data: { tenant: 'first', slug: 'shared' },
       locale: 'de',
       overrideAccess: true,
     })
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: localizedPostsSlug,
       data: { tenant: 'second', slug: 'shared' },
       locale: 'de',
@@ -89,7 +89,7 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
     })
 
     expect(
-      await payload.validate({
+      await nextbase.validate({
         id: doc.id,
         collection: localizedPostsSlug,
         data: { tenant: 'first' },
@@ -98,7 +98,7 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
       }),
     ).toMatchObject({ valid: false })
     await expect(
-      payload.update({
+      nextbase.update({
         id: doc.id,
         collection: localizedPostsSlug,
         data: { tenant: 'first' },
@@ -109,22 +109,22 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
   })
 
   test('should retain distinct locale values and exclude itself during shared key validation', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       collection: localizedPostsSlug,
       data: { tenant: 'first', slug: 'english' },
       locale: 'de',
       overrideAccess: true,
     })
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: localizedPostsSlug,
       data: { tenant: 'second', slug: 'german' },
       locale: 'de',
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: doc.id,
       collection: localizedPostsSlug,
       data: { slug: 'english' },
@@ -133,7 +133,7 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
     })
 
     expect(
-      await payload.validate({
+      await nextbase.validate({
         id: doc.id,
         collection: localizedPostsSlug,
         data: { tenant: 'first' },
@@ -141,7 +141,7 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
         overrideAccess: true,
       }),
     ).toMatchObject({ valid: true })
-    await payload.update({
+    await nextbase.update({
       id: doc.id,
       collection: localizedPostsSlug,
       data: { tenant: 'first' },
@@ -149,7 +149,7 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
       overrideAccess: true,
     })
     expect(
-      await payload.validate({
+      await nextbase.validate({
         id: doc.id,
         collection: localizedPostsSlug,
         locale: 'en',
@@ -158,14 +158,14 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
     ).toMatchObject({ valid: true })
   })
 
-  test('should validate a changed current locale alongside stored locales', async ({ payload }) => {
-    await payload.create({
+  test('should validate a changed current locale alongside stored locales', async ({ nextbase }) => {
+    await nextbase.create({
       collection: localizedPostsSlug,
       data: { tenant: 'same', slug: 'english' },
       locale: 'en',
       overrideAccess: true,
     })
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: localizedPostsSlug,
       data: { tenant: 'same', slug: 'german' },
       locale: 'de',
@@ -173,7 +173,7 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
     })
 
     expect(
-      await payload.validate({
+      await nextbase.validate({
         id: doc.id,
         collection: localizedPostsSlug,
         data: { slug: 'english' },
@@ -182,7 +182,7 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
       }),
     ).toMatchObject({ valid: false })
     expect(
-      await payload.validate({
+      await nextbase.validate({
         id: doc.id,
         collection: localizedPostsSlug,
         data: { slug: 'new-english' },
@@ -193,23 +193,23 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
   })
 
   test('should validate existence filters when a later array row contains null', async ({
-    payload,
+    nextbase,
   }) => {
     const data = { tenant: 'same', code: 'shared', items: [{}, { gate: null }] }
 
-    await payload.create({ collection: arrayFilteredPostsSlug, data, overrideAccess: true })
+    await nextbase.create({ collection: arrayFilteredPostsSlug, data, overrideAccess: true })
     expect(
-      await payload.validate({ collection: arrayFilteredPostsSlug, data, overrideAccess: true }),
+      await nextbase.validate({ collection: arrayFilteredPostsSlug, data, overrideAccess: true }),
     ).toMatchObject({ valid: false })
     await expect(
-      payload.create({ collection: arrayFilteredPostsSlug, data, overrideAccess: true }),
+      nextbase.create({ collection: arrayFilteredPostsSlug, data, overrideAccess: true }),
     ).rejects.toThrow(ValidationError)
   })
 
   test('should ignore array rows without the filter path and exclude itself', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       collection: arrayFilteredPostsSlug,
       data: { tenant: 'same', code: 'shared', items: [{}] },
       overrideAccess: true,
@@ -217,24 +217,24 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
     const data = { tenant: 'same', code: 'shared', items: [{ gate: 'present' }] }
 
     expect(
-      await payload.validate({ collection: arrayFilteredPostsSlug, data, overrideAccess: true }),
+      await nextbase.validate({ collection: arrayFilteredPostsSlug, data, overrideAccess: true }),
     ).toMatchObject({ valid: true })
 
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: arrayFilteredPostsSlug,
       data,
       overrideAccess: true,
     })
 
     expect(
-      await payload.validate({
+      await nextbase.validate({
         id: doc.id,
         collection: arrayFilteredPostsSlug,
         overrideAccess: true,
       }),
     ).toMatchObject({ valid: true })
     expect(
-      await payload.validate({
+      await nextbase.validate({
         collection: arrayFilteredPostsSlug,
         data: { tenant: 'same', code: 'shared', items: [] },
         overrideAccess: true,
@@ -243,13 +243,13 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
   })
 
   test('should allow multiple documents missing an indexed field in the same tenant', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.create({ overrideAccess: true, collection: postsSlug, data: { tenant: 'same' } })
-    await payload.create({ overrideAccess: true, collection: postsSlug, data: { tenant: 'same' } })
+    await nextbase.create({ overrideAccess: true, collection: postsSlug, data: { tenant: 'same' } })
+    await nextbase.create({ overrideAccess: true, collection: postsSlug, data: { tenant: 'same' } })
 
     expect(
-      await payload.validate({
+      await nextbase.validate({
         collection: postsSlug,
         data: { tenant: 'same' },
         overrideAccess: true,
@@ -258,28 +258,28 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
   })
 
   test('should reject duplicate present values but allow the same value in another tenant', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       overrideAccess: true,
       collection: postsSlug,
       data: { slug: 'shared', tenant: 'first' },
     })
-    await payload.create({
+    await nextbase.create({
       overrideAccess: true,
       collection: postsSlug,
       data: { slug: 'shared', tenant: 'second' },
     })
 
     await expect(
-      payload.create({
+      nextbase.create({
         overrideAccess: true,
         collection: postsSlug,
         data: { slug: 'shared', tenant: 'first' },
       }),
     ).rejects.toThrow(ValidationError)
     expect(
-      await payload.validate({
+      await nextbase.validate({
         collection: postsSlug,
         data: { slug: 'shared', tenant: 'first' },
         overrideAccess: true,
@@ -287,22 +287,22 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
     ).toMatchObject({ valid: false })
   })
 
-  test('should include explicit null in the existence filter', async ({ payload }) => {
-    await payload.create({
+  test('should include explicit null in the existence filter', async ({ nextbase }) => {
+    await nextbase.create({
       overrideAccess: true,
       collection: postsSlug,
       data: { slug: null, tenant: 'same' },
     })
 
     await expect(
-      payload.create({
+      nextbase.create({
         overrideAccess: true,
         collection: postsSlug,
         data: { slug: null, tenant: 'same' },
       }),
     ).rejects.toThrow(ValidationError)
     expect(
-      await payload.validate({
+      await nextbase.validate({
         collection: postsSlug,
         data: { slug: null, tenant: 'same' },
         overrideAccess: true,
@@ -311,42 +311,42 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
   })
 
   test('should ignore excluded documents when validating a filter-only field', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       overrideAccess: true,
       collection: postsSlug,
       data: { code: 'shared', tenant: 'same' },
     })
-    await payload.create({
+    await nextbase.create({
       overrideAccess: true,
       collection: postsSlug,
       data: { code: 'shared', tenant: 'same' },
     })
 
     expect(
-      await payload.validate({
+      await nextbase.validate({
         collection: postsSlug,
         data: { code: 'shared', gate: 'present', tenant: 'same' },
         overrideAccess: true,
       }),
     ).toMatchObject({ valid: true })
 
-    await payload.create({
+    await nextbase.create({
       overrideAccess: true,
       collection: postsSlug,
       data: { code: 'shared', gate: 'present', tenant: 'same' },
     })
 
     expect(
-      await payload.validate({
+      await nextbase.validate({
         collection: postsSlug,
         data: { code: 'shared', tenant: 'same' },
         overrideAccess: true,
       }),
     ).toMatchObject({ valid: true })
     expect(
-      await payload.validate({
+      await nextbase.validate({
         collection: postsSlug,
         data: { code: 'shared', gate: 'present', tenant: 'same' },
         overrideAccess: true,
@@ -354,15 +354,15 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
     ).toMatchObject({ valid: false })
   })
 
-  test('should exclude the document being validated from raw candidates', async ({ payload }) => {
-    const doc = await payload.create({
+  test('should exclude the document being validated from raw candidates', async ({ nextbase }) => {
+    const doc = await nextbase.create({
       collection: postsSlug,
       data: { code: 'shared', gate: null, tenant: 'same' },
       overrideAccess: true,
     })
 
     expect(
-      await payload.validate({
+      await nextbase.validate({
         id: doc.id,
         collection: postsSlug,
         overrideAccess: true,
@@ -371,21 +371,21 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
   })
 
   test('should enforce uniqueness when a filtered document is updated to include the field', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       overrideAccess: true,
       collection: postsSlug,
       data: { slug: 'shared', tenant: 'same' },
     })
-    const excluded = await payload.create({
+    const excluded = await nextbase.create({
       overrideAccess: true,
       collection: postsSlug,
       data: { tenant: 'same' },
     })
 
     await expect(
-      payload.update({
+      nextbase.update({
         overrideAccess: true,
         id: excluded.id,
         collection: postsSlug,
@@ -394,17 +394,17 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
     ).rejects.toThrow(ValidationError)
   })
 
-  test('should filter nested field paths', async ({ payload }) => {
-    await payload.create({ overrideAccess: true, collection: postsSlug, data: { tenant: 'same' } })
-    await payload.create({ overrideAccess: true, collection: postsSlug, data: { tenant: 'same' } })
-    await payload.create({
+  test('should filter nested field paths', async ({ nextbase }) => {
+    await nextbase.create({ overrideAccess: true, collection: postsSlug, data: { tenant: 'same' } })
+    await nextbase.create({ overrideAccess: true, collection: postsSlug, data: { tenant: 'same' } })
+    await nextbase.create({
       overrideAccess: true,
       collection: postsSlug,
       data: { metadata: { code: 'shared' }, tenant: 'same' },
     })
 
     await expect(
-      payload.create({
+      nextbase.create({
         overrideAccess: true,
         collection: postsSlug,
         data: { metadata: { code: 'shared' }, tenant: 'same' },
@@ -412,15 +412,15 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
     ).rejects.toThrow(ValidationError)
   })
 
-  test('should preserve nested null values when selecting required paths', async ({ payload }) => {
-    await payload.create({
+  test('should preserve nested null values when selecting required paths', async ({ nextbase }) => {
+    await nextbase.create({
       collection: postsSlug,
       data: { metadata: { code: null }, tenant: 'same' },
       overrideAccess: true,
     })
 
     expect(
-      await payload.validate({
+      await nextbase.validate({
         collection: postsSlug,
         data: { metadata: { code: null }, tenant: 'same' },
         overrideAccess: true,
@@ -428,8 +428,8 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
     ).toMatchObject({ valid: false })
   })
 
-  test('should create partial indexes for each locale in MongoDB', async ({ payload }) => {
-    const model = (payload.db as MongooseAdapter).collections[localizedPostsSlug]
+  test('should create partial indexes for each locale in MongoDB', async ({ nextbase }) => {
+    const model = (nextbase.db as MongooseAdapter).collections[localizedPostsSlug]
 
     await model.init()
     const indexes = await model.collection.indexes()
@@ -446,9 +446,9 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
   })
 
   test('should validate localized explicit null against the stored locale path', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       collection: localizedPostsSlug,
       data: { slug: null, tenant: 'same' },
       locale: 'en',
@@ -456,7 +456,7 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
     })
 
     expect(
-      await payload.validate({
+      await nextbase.validate({
         collection: localizedPostsSlug,
         data: { slug: null, tenant: 'same' },
         locale: 'en',
@@ -464,7 +464,7 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
       }),
     ).toMatchObject({ valid: false })
     expect(
-      await payload.validate({
+      await nextbase.validate({
         collection: localizedPostsSlug,
         data: { slug: null, tenant: 'same' },
         locale: 'de',
@@ -473,15 +473,15 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
     ).toMatchObject({ valid: true })
   })
 
-  test('should treat a null filter-only field as present', async ({ payload }) => {
-    await payload.create({
+  test('should treat a null filter-only field as present', async ({ nextbase }) => {
+    await nextbase.create({
       collection: postsSlug,
       data: { code: 'shared', gate: null, tenant: 'same' },
       overrideAccess: true,
     })
 
     expect(
-      await payload.validate({
+      await nextbase.validate({
         collection: postsSlug,
         data: { code: 'shared', gate: 'present', tenant: 'same' },
         overrideAccess: true,
@@ -490,15 +490,15 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
   })
 
   test('should enforce uniqueness in one locale without requiring the other locale', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       overrideAccess: true,
       collection: localizedPostsSlug,
       data: { slug: 'shared', tenant: 'same' },
       locale: 'en',
     })
-    await payload.create({
+    await nextbase.create({
       overrideAccess: true,
       collection: localizedPostsSlug,
       data: { slug: 'shared', tenant: 'same' },
@@ -506,7 +506,7 @@ test.suite('Compound index existence filters', { config: './config.ts', db: 'mon
     })
 
     await expect(
-      payload.create({
+      nextbase.create({
         overrideAccess: true,
         collection: localizedPostsSlug,
         data: { slug: 'shared', tenant: 'same' },

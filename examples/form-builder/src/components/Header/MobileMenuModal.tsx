@@ -1,7 +1,7 @@
 import { Modal } from '@faceless-ui/modal'
 import React from 'react'
 
-import type { MainMenu } from '../../payload-types'
+import type { MainMenu } from '../../nextbase-types'
 
 import { HeaderBar } from '.'
 import { Gutter } from '../Gutter'

@@ -1,4 +1,4 @@
-import type { I18nClient } from '@payloadcms/translations'
+import type { I18nClient } from '@nextbasecms/translations'
 
 import { dequal } from 'dequal/lite'
 import {
@@ -11,19 +11,19 @@ import {
   type FieldTypes,
   type FlattenedBlock,
   MissingEditorProp,
-  type PayloadComponent,
-  type PayloadRequest,
+  type NextbaseComponent,
+  type NextbaseRequest,
   type SanitizedFieldPermissions,
   type SanitizedFieldsPermissions,
   type VersionField,
-} from 'payload'
+} from 'nextbase'
 import {
   fieldAffectsData,
   fieldIsID,
   fieldShouldBeLocalized,
   getFieldPaths,
   tabHasName,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 import { RenderServerComponent } from '../../../elements/RenderServerComponent/index.js'
 import { diffComponents } from './fields/index.js'
@@ -31,7 +31,7 @@ import { diffComponents } from './fields/index.js'
 export type BuildVersionFieldsArgs = {
   clientSchemaMap: ClientFieldSchemaMap
   customDiffComponents: Partial<
-    Record<FieldTypes, PayloadComponent<FieldDiffServerProps, FieldDiffClientProps>>
+    Record<FieldTypes, NextbaseComponent<FieldDiffServerProps, FieldDiffClientProps>>
   >
   entitySlug: string
   fields: Field[]
@@ -51,7 +51,7 @@ export type BuildVersionFieldsArgs = {
   parentIsLocalized: boolean
   parentPath: string
   parentSchemaPath: string
-  req: PayloadRequest
+  req: NextbaseRequest
   selectedLocales: string[]
   versionFromSiblingData: object
   versionToSiblingData: object
@@ -112,7 +112,7 @@ export const buildVersionFields = ({
     const clientField = clientSchemaMap.get(entitySlug + '.' + schemaPath)
 
     if (!clientField) {
-      req.payload.logger.error({
+      req.nextbase.logger.error({
         clientFieldKey: entitySlug + '.' + schemaPath,
         clientSchemaMapKeys: Array.from(clientSchemaMap.keys()),
         msg: 'No client field found for ' + entitySlug + '.' + schemaPath,
@@ -460,7 +460,7 @@ const buildVersionField = ({
 
       const blockSlugToMatch: string = toRow?.blockType ?? fromRow?.blockType
       const toBlock =
-        req.payload.blocks[blockSlugToMatch] ??
+        req.nextbase.blocks[blockSlugToMatch] ??
         (field.blocks.find(
           (block) => typeof block !== 'string' && block.slug === blockSlugToMatch,
         ) as FlattenedBlock | undefined)
@@ -471,7 +471,7 @@ const buildVersionField = ({
         const fromBlockSlugToMatch: string = fromRow?.blockType ?? toRow?.blockType
 
         const fromBlock =
-          req.payload.blocks[fromBlockSlugToMatch] ??
+          req.nextbase.blocks[fromBlockSlugToMatch] ??
           (field.blocks.find(
             (block) => typeof block !== 'string' && block.slug === fromBlockSlugToMatch,
           ) as FlattenedBlock | undefined)
@@ -566,7 +566,7 @@ const buildVersionField = ({
     clientProps: clientDiffProps,
     Component: CustomComponent,
     Fallback: DefaultComponent,
-    importMap: req.payload.importMap,
+    importMap: req.nextbase.importMap,
     key: 'diff component',
     serverProps: serverDiffProps,
   })

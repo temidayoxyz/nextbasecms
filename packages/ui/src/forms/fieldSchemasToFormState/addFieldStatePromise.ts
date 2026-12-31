@@ -10,7 +10,7 @@ import type {
   FlattenedBlock,
   FormState,
   FormStateWithoutComponents,
-  PayloadRequest,
+  NextbaseRequest,
   Row,
   SanitizedFieldPermissions,
   SanitizedFieldsPermissions,
@@ -18,9 +18,9 @@ import type {
   SelectType,
   TabAsField,
   Validate,
-} from 'payload'
+} from 'nextbase'
 
-import { getBlockSelect, stripUnselectedFields, validateBlocksFilterOptions } from 'payload'
+import { getBlockSelect, stripUnselectedFields, validateBlocksFilterOptions } from 'nextbase'
 import {
   deepCopyObjectSimple,
   fieldAffectsData,
@@ -30,7 +30,7 @@ import {
   fieldIsLocalized,
   generateObjectIdHex,
   tabHasName,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 import type { RenderFieldMethod } from './types.js'
 
@@ -91,7 +91,7 @@ export type AddFieldStatePromiseArgs = {
    * Req is used for validation and defaultValue calculation. If you don't need validation,
    * just create your own req and pass in the locale and the user
    */
-  req: PayloadRequest
+  req: NextbaseRequest
   schemaPath: string
   select?: SelectType
   selectMode?: SelectMode
@@ -215,10 +215,10 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
 
     if (typeof field?.access?.read === 'function') {
       const collection = collectionSlug
-        ? (req.payload.collections[collectionSlug]?.config ?? null)
+        ? (req.nextbase.collections[collectionSlug]?.config ?? null)
         : null
       const global = globalSlug
-        ? (req.payload.globals.config.find((g) => g.slug === globalSlug) ?? null)
+        ? (req.nextbase.globals.config.find((g) => g.slug === globalSlug) ?? null)
         : null
 
       hasPermission = await field.access.read({
@@ -260,7 +260,7 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
           collectionSlug,
           data: fullData,
           event: 'onChange',
-          // @AlessioGr added `jsonError` in https://github.com/payloadcms/payload/commit/c7ea62a39473408c3ea912c4fbf73e11be4b538d
+          // @AlessioGr added `jsonError` in https://example.invalid/nextbase/commit/c7ea62a39473408c3ea912c4fbf73e11be4b538d
           // @ts-expect-error-next-line
           jsonError,
           operation,
@@ -272,7 +272,7 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
       } catch (err) {
         validationResult = `Error validating field at path: ${path}`
 
-        req.payload.logger.error({
+        req.nextbase.logger.error({
           err,
           msg: validationResult,
         })
@@ -465,7 +465,7 @@ export const addFieldStatePromise = async (args: AddFieldStatePromiseArgs): Prom
             const blockTypeToMatch: string = row.blockType
 
             const block =
-              req.payload.blocks[blockTypeToMatch] ??
+              req.nextbase.blocks[blockTypeToMatch] ??
               (field.blocks.find(
                 (blockType) => typeof blockType !== 'string' && blockType.slug === blockTypeToMatch,
               ) as FlattenedBlock | undefined)

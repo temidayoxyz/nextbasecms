@@ -1,6 +1,6 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
 import { TanStackLoginForm } from '../login/tanstack.js'
 import { TanStackLogoutButton } from '../logout/tanstack.js'
@@ -10,7 +10,7 @@ import { ServerFunctionsView } from './index.js'
 export function TanStackServerFunctionsView({ initPageResult }: AdminViewServerProps) {
   const {
     req: {
-      payload: {
+      nextbase: {
         config: {
           admin: {
             routes: { login: loginRoute },

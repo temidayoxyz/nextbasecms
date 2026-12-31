@@ -2,30 +2,30 @@ import type { BrowserContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
-import { mapAsync } from 'payload'
-import { wait } from 'payload/shared'
+import { mapAsync } from 'nextbase'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
 import type {
   Autosave,
   Config,
   Page as PageType,
-  PayloadLockedDocument,
+  NextbaseLockedDocument,
   Post,
   ServerComponent,
   Simple,
   SimpleWithVersion,
   Test,
   User,
-} from './payload-types.js'
+} from './nextbase-types.js'
 
 import { goToNextPage } from '../__helpers/e2e/goToNextPage.js'
 import { exactText, saveDocAndAssert } from '../__helpers/e2e/helpers.js'
 import { getSelectMenu } from '../__helpers/e2e/selectInput.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 
@@ -34,7 +34,7 @@ const dirname = path.dirname(filename)
 
 const { beforeAll, beforeEach, describe } = test
 
-const lockedDocumentCollection = 'payload-locked-documents'
+const lockedDocumentCollection = 'nextbase-locked-documents'
 
 let page: Page
 let globalUrl: AdminUrlUtil
@@ -45,13 +45,13 @@ let testsUrl: AdminUrlUtil
 let simpleUrl: AdminUrlUtil
 let simpleWithVersionsUrl: AdminUrlUtil
 let autosaveUrl: AdminUrlUtil
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 
 describe('Locked Documents', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     globalUrl = new AdminUrlUtil(serverURL, 'menu')
     postsUrl = new AdminUrlUtil(serverURL, 'posts')
@@ -83,7 +83,7 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      const lockedDocs = await payload.find({
+      const lockedDocs = await nextbase.find({
         collection: lockedDocumentCollection,
         limit: 1,
         pagination: false,
@@ -101,9 +101,9 @@ describe('Locked Documents', () => {
     let postDoc: Post
     let anotherPostDoc: Post
     let user2: User
-    let lockedDoc: PayloadLockedDocument
+    let lockedDoc: NextbaseLockedDocument
     let testDoc: Test
-    let testLockedDoc: PayloadLockedDocument
+    let testLockedDoc: NextbaseLockedDocument
 
     beforeEach(async () => {
       postDoc = await createPostDoc({
@@ -118,17 +118,17 @@ describe('Locked Documents', () => {
         text: 'test doc',
       })
 
-      user2 = await payload.create({
+      user2 = await nextbase.create({
         collection: 'users',
         data: {
-          email: 'user2@payloadcms.com',
+          email: 'user2@nextbasecms.com',
           password: '1234',
           roles: ['is_user'],
         },
         overrideAccess: true,
       })
 
-      lockedDoc = await payload.create({
+      lockedDoc = await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           document: {
@@ -144,7 +144,7 @@ describe('Locked Documents', () => {
         overrideAccess: true,
       })
 
-      testLockedDoc = await payload.create({
+      testLockedDoc = await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           document: {
@@ -285,7 +285,7 @@ describe('Locked Documents', () => {
       await page.locator('.list-selection .list-selection__button#select-all-across-pages').click()
       await page.locator('.list-selection__button[aria-label="Unpublish"]').click()
       await page.locator('#unpublish-posts [data-dialog-action="confirm"]').click()
-      await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+      await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
         'Updated 10 Posts successfully.',
       )
     })
@@ -323,7 +323,7 @@ describe('Locked Documents', () => {
       await textInput.fill(bulkText)
 
       await page.locator('.form-submit button[type="submit"].edit-many__publish').click()
-      await expect(page.locator('.payload-toast-container .toast-error')).toContainText(
+      await expect(page.locator('.nextbase-toast-container .toast-error')).toContainText(
         'Unable to update 1 out of 11 Posts.',
       )
 
@@ -341,9 +341,9 @@ describe('Locked Documents', () => {
     let postDoc: Post
     let postDocTwo: Post
     let expiredDocOne: Test
-    let expiredLockedDocOne: PayloadLockedDocument
+    let expiredLockedDocOne: NextbaseLockedDocument
     let expiredDocTwo: Test
-    let expiredLockedDocTwo: PayloadLockedDocument
+    let expiredLockedDocTwo: NextbaseLockedDocument
     let testDoc: Test
     let user2: User
 
@@ -356,10 +356,10 @@ describe('Locked Documents', () => {
         text: 'post doc two',
       })
 
-      user2 = await payload.create({
+      user2 = await nextbase.create({
         collection: 'users',
         data: {
-          email: 'user2@payloadcms.com',
+          email: 'user2@nextbasecms.com',
           password: '1234',
           roles: ['is_user'],
         },
@@ -370,7 +370,7 @@ describe('Locked Documents', () => {
         text: 'expired doc one',
       })
 
-      expiredLockedDocOne = await payload.create({
+      expiredLockedDocOne = await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           document: {
@@ -390,7 +390,7 @@ describe('Locked Documents', () => {
         text: 'expired doc two',
       })
 
-      expiredLockedDocTwo = await payload.create({
+      expiredLockedDocTwo = await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           document: {
@@ -422,7 +422,7 @@ describe('Locked Documents', () => {
       await expect(page.locator('.table .row-2 .checkbox-input__input')).toBeVisible()
       await expect(page.locator('.table .row-3 .checkbox-input__input')).toBeVisible()
 
-      const lockedTestDocs = await payload.find({
+      const lockedTestDocs = await nextbase.find({
         collection: lockedDocumentCollection,
         pagination: false,
         overrideAccess: true,
@@ -437,7 +437,7 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      const lockedDocs = await payload.find({
+      const lockedDocs = await nextbase.find({
         collection: lockedDocumentCollection,
         pagination: false,
         overrideAccess: true,
@@ -454,7 +454,7 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      const lockedDocs = await payload.find({
+      const lockedDocs = await nextbase.find({
         collection: lockedDocumentCollection,
         limit: 1,
         pagination: false,
@@ -475,7 +475,7 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      const lockedDocs = await payload.find({
+      const lockedDocs = await nextbase.find({
         collection: lockedDocumentCollection,
         limit: 1,
         pagination: false,
@@ -491,7 +491,7 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      const unlockedDocs = await payload.find({
+      const unlockedDocs = await nextbase.find({
         collection: lockedDocumentCollection,
         limit: 1,
         pagination: false,
@@ -512,7 +512,7 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      const lockedDocs = await payload.find({
+      const lockedDocs = await nextbase.find({
         collection: lockedDocumentCollection,
         limit: 1,
         pagination: false,
@@ -527,7 +527,7 @@ describe('Locked Documents', () => {
       await page.getByRole('link', { name: 'API', exact: true }).click()
 
       // Locate the modal container
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
       // Click the "Leave anyway" button
@@ -535,7 +535,7 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      const unlockedDocs = await payload.find({
+      const unlockedDocs = await nextbase.find({
         collection: lockedDocumentCollection,
         limit: 1,
         pagination: false,
@@ -547,7 +547,7 @@ describe('Locked Documents', () => {
 
       expect(unlockedDocs.docs.length).toBe(1)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: lockedDocumentCollection,
         where: {
           'document.value': { equals: postDoc.id },
@@ -564,7 +564,7 @@ describe('Locked Documents', () => {
 
       await wait(1000)
 
-      const lockedDocs = await payload.find({
+      const lockedDocs = await nextbase.find({
         collection: lockedDocumentCollection,
         limit: 1,
         pagination: false,
@@ -579,7 +579,7 @@ describe('Locked Documents', () => {
       await page.locator('header.app-header a[href="/admin/collections/posts"]').click()
 
       // Locate the modal container
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
       // Click the "Leave anyway" button
@@ -589,7 +589,7 @@ describe('Locked Documents', () => {
 
       expect(page.url()).toContain(postsUrl.list)
 
-      const unlockedDocs = await payload.find({
+      const unlockedDocs = await nextbase.find({
         collection: lockedDocumentCollection,
         limit: 1,
         pagination: false,
@@ -606,21 +606,21 @@ describe('Locked Documents', () => {
   describe('document locking - incoming user', () => {
     let postDoc: Post
     let user2: User
-    let lockedDoc: PayloadLockedDocument
+    let lockedDoc: NextbaseLockedDocument
     let expiredTestDoc: Test
-    let expiredTestLockedDoc: PayloadLockedDocument
+    let expiredTestLockedDoc: NextbaseLockedDocument
     let expiredPostDoc: Post
-    let expiredPostLockedDoc: PayloadLockedDocument
+    let expiredPostLockedDoc: NextbaseLockedDocument
 
     let serverComponentDoc: ServerComponent
-    let lockedServerComponentDoc: PayloadLockedDocument
+    let lockedServerComponentDoc: NextbaseLockedDocument
 
     beforeEach(async () => {
       postDoc = await createPostDoc({
         text: 'new post doc',
       })
 
-      serverComponentDoc = await payload.create({
+      serverComponentDoc = await nextbase.create({
         collection: 'server-components',
         data: {},
         overrideAccess: true,
@@ -630,17 +630,17 @@ describe('Locked Documents', () => {
         text: 'expired doc',
       })
 
-      user2 = await payload.create({
+      user2 = await nextbase.create({
         collection: 'users',
         data: {
-          email: 'user2@payloadcms.com',
+          email: 'user2@nextbasecms.com',
           password: '1234',
           roles: ['is_user'],
         },
         overrideAccess: true,
       })
 
-      lockedDoc = await payload.create({
+      lockedDoc = await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           document: {
@@ -656,7 +656,7 @@ describe('Locked Documents', () => {
         overrideAccess: true,
       })
 
-      expiredTestLockedDoc = await payload.create({
+      expiredTestLockedDoc = await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           document: {
@@ -676,7 +676,7 @@ describe('Locked Documents', () => {
         text: 'expired post doc',
       })
 
-      expiredPostLockedDoc = await payload.create({
+      expiredPostLockedDoc = await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           createdAt: new Date(Date.now() - 1000 * 60 * 60).toISOString(),
@@ -694,7 +694,7 @@ describe('Locked Documents', () => {
         overrideAccess: true,
       })
 
-      lockedServerComponentDoc = await payload.create({
+      lockedServerComponentDoc = await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           document: {
@@ -718,7 +718,7 @@ describe('Locked Documents', () => {
 
       await page.goto(postsUrl.edit(postDoc.id))
 
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
       await page.locator('#document-locked-cancel').click()
@@ -735,7 +735,7 @@ describe('Locked Documents', () => {
       // First time: navigate to locked document
       await page.goto(postsUrl.edit(postDoc.id))
 
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
       // Click Go Back
@@ -766,7 +766,7 @@ describe('Locked Documents', () => {
 
       await page.goto(testsUrl.edit(expiredTestDoc.id))
 
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeHidden()
     })
 
@@ -787,7 +787,7 @@ describe('Locked Documents', () => {
     test('should show fields in read-only if incoming user views locked doc in read-only mode', async () => {
       await page.goto(postsUrl.edit(postDoc.id))
 
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
       // Click read-only button to view doc in read-only mode
@@ -821,7 +821,7 @@ describe('Locked Documents', () => {
     test('should show server rendered fields in read-only if incoming user views locked doc in read-only mode', async () => {
       await page.goto(serverComponentsUrl.edit(serverComponentDoc.id))
 
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
       // Click read-only button to view doc in read-only mode
@@ -838,32 +838,32 @@ describe('Locked Documents', () => {
   describe('document take over - modal - incoming user', () => {
     let postDoc: Post
     let user2: User
-    let lockedDoc: PayloadLockedDocument
+    let lockedDoc: NextbaseLockedDocument
     let serverComponentDoc: ServerComponent
-    let lockedServerComponentsDoc: PayloadLockedDocument
+    let lockedServerComponentsDoc: NextbaseLockedDocument
 
     beforeEach(async () => {
       postDoc = await createPostDoc({
         text: 'hello',
       })
 
-      serverComponentDoc = await payload.create({
+      serverComponentDoc = await nextbase.create({
         collection: 'server-components',
         data: {},
         overrideAccess: true,
       })
 
-      user2 = await payload.create({
+      user2 = await nextbase.create({
         collection: 'users',
         data: {
-          email: 'user2@payloadcms.com',
+          email: 'user2@nextbasecms.com',
           password: '1234',
           roles: ['is_user'],
         },
         overrideAccess: true,
       })
 
-      lockedDoc = await payload.create({
+      lockedDoc = await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           document: {
@@ -879,7 +879,7 @@ describe('Locked Documents', () => {
         overrideAccess: true,
       })
 
-      lockedServerComponentsDoc = await payload.create({
+      lockedServerComponentsDoc = await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           document: {
@@ -899,7 +899,7 @@ describe('Locked Documents', () => {
     test('should update user data if incoming user takes over from document modal', async () => {
       await page.goto(postsUrl.edit(postDoc.id))
 
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
       // Click take-over button to take over editing rights of locked doc
@@ -907,7 +907,7 @@ describe('Locked Documents', () => {
 
       await wait(1000)
 
-      const lockedDoc = await payload.find({
+      const lockedDoc = await nextbase.find({
         collection: lockedDocumentCollection,
         limit: 1,
         pagination: false,
@@ -934,7 +934,7 @@ describe('Locked Documents', () => {
     test('should render server rendered fields as editable on take over from document modal', async () => {
       await page.goto(serverComponentsUrl.edit(serverComponentDoc.id))
 
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
       // Click take-over button to take over editing rights of locked doc
@@ -951,32 +951,32 @@ describe('Locked Documents', () => {
   describe('document take over - doc - incoming user', () => {
     let postDoc: Post
     let user2: User
-    let lockedDoc: PayloadLockedDocument
+    let lockedDoc: NextbaseLockedDocument
     let serverComponentsDoc: ServerComponent
-    let lockedServerComponentsDoc: PayloadLockedDocument
+    let lockedServerComponentsDoc: NextbaseLockedDocument
 
     beforeEach(async () => {
       postDoc = await createPostDoc({
         text: 'hello',
       })
 
-      serverComponentsDoc = await payload.create({
+      serverComponentsDoc = await nextbase.create({
         collection: 'server-components',
         data: {},
         overrideAccess: true,
       })
 
-      user2 = await payload.create({
+      user2 = await nextbase.create({
         collection: 'users',
         data: {
-          email: 'user2@payloadcms.com',
+          email: 'user2@nextbasecms.com',
           password: '1234',
           roles: ['is_user'],
         },
         overrideAccess: true,
       })
 
-      lockedDoc = await payload.create({
+      lockedDoc = await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           document: {
@@ -992,7 +992,7 @@ describe('Locked Documents', () => {
         overrideAccess: true,
       })
 
-      lockedServerComponentsDoc = await payload.create({
+      lockedServerComponentsDoc = await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           document: {
@@ -1012,7 +1012,7 @@ describe('Locked Documents', () => {
     test('should update user data if incoming user takes over from within document', async () => {
       await page.goto(postsUrl.edit(postDoc.id))
 
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
       // Click read-only button to view doc in read-only mode
@@ -1022,7 +1022,7 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      const lockedDoc = await payload.find({
+      const lockedDoc = await nextbase.find({
         collection: lockedDocumentCollection,
         limit: 1,
         pagination: false,
@@ -1049,7 +1049,7 @@ describe('Locked Documents', () => {
     test('should render server rendered fields as editable after incoming user takes over from within document', async () => {
       await page.goto(serverComponentsUrl.edit(serverComponentsDoc.id))
 
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
       // Click read-only button to view doc in read-only mode
@@ -1078,16 +1078,16 @@ describe('Locked Documents', () => {
         text: 'hello',
       })
 
-      serverComponentsDoc = await payload.create({
+      serverComponentsDoc = await nextbase.create({
         collection: 'server-components',
         data: {},
         overrideAccess: true,
       })
 
-      user2 = await payload.create({
+      user2 = await nextbase.create({
         collection: 'users',
         data: {
-          email: 'user2@payloadcms.com',
+          email: 'user2@nextbasecms.com',
           password: '1234',
           roles: ['is_user'],
         },
@@ -1103,8 +1103,8 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      // Retrieve document id from payload locks collection
-      const lockedDoc = await payload.find({
+      // Retrieve document id from nextbase locks collection
+      const lockedDoc = await nextbase.find({
         collection: lockedDocumentCollection,
         limit: 1,
         pagination: false,
@@ -1116,8 +1116,8 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      // Update payload-locks collection document with different user
-      await payload.update({
+      // Update nextbase-locks collection document with different user
+      await nextbase.update({
         id: lockedDoc.docs[0]?.id as number | string,
         collection: lockedDocumentCollection,
         data: {
@@ -1135,10 +1135,10 @@ describe('Locked Documents', () => {
       await textInput.fill('goodbye')
 
       // Wait for Take Over modal to appear
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
-      await payload.delete({
+      await nextbase.delete({
         id: lockedDoc.docs[0]?.id,
         collection: lockedDocumentCollection,
         overrideAccess: true,
@@ -1153,8 +1153,8 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      // Retrieve document id from payload locks collection
-      const lockedDoc = await payload.find({
+      // Retrieve document id from nextbase locks collection
+      const lockedDoc = await nextbase.find({
         collection: lockedDocumentCollection,
         limit: 1,
         pagination: false,
@@ -1166,8 +1166,8 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      // Update payload-locks collection document with different user
-      await payload.update({
+      // Update nextbase-locks collection document with different user
+      await nextbase.update({
         id: lockedDoc.docs[0]?.id as number | string,
         collection: lockedDocumentCollection,
         data: {
@@ -1185,7 +1185,7 @@ describe('Locked Documents', () => {
       await textInput.fill('goodbye')
 
       // Wait for Take Over modal to appear
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
       // Click read-only button to view doc in read-only mode
@@ -1193,7 +1193,7 @@ describe('Locked Documents', () => {
 
       expect(page.url()).toContain(postsUrl.admin)
 
-      await payload.delete({
+      await nextbase.delete({
         id: lockedDoc.docs[0]?.id,
         collection: lockedDocumentCollection,
         overrideAccess: true,
@@ -1208,8 +1208,8 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      // Retrieve document id from payload locks collection
-      const lockedDoc = await payload.find({
+      // Retrieve document id from nextbase locks collection
+      const lockedDoc = await nextbase.find({
         collection: lockedDocumentCollection,
         limit: 1,
         pagination: false,
@@ -1221,8 +1221,8 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      // Update payload-locks collection document with different user
-      await payload.update({
+      // Update nextbase-locks collection document with different user
+      await nextbase.update({
         id: lockedDoc.docs[0]?.id as number | string,
         collection: lockedDocumentCollection,
         data: {
@@ -1240,7 +1240,7 @@ describe('Locked Documents', () => {
       await textInput.fill('goodbye')
 
       // Wait for Take Over modal to appear
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
       // Click read-only button to view doc in read-only mode
@@ -1262,8 +1262,8 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      // Retrieve document id from payload locks collection
-      const lockedDoc = await payload.find({
+      // Retrieve document id from nextbase locks collection
+      const lockedDoc = await nextbase.find({
         collection: lockedDocumentCollection,
         limit: 1,
         pagination: false,
@@ -1275,8 +1275,8 @@ describe('Locked Documents', () => {
 
       await wait(500)
 
-      // Update payload-locks collection document with different user
-      await payload.update({
+      // Update nextbase-locks collection document with different user
+      await nextbase.update({
         id: lockedDoc.docs[0]?.id as number | string,
         collection: lockedDocumentCollection,
         data: {
@@ -1294,7 +1294,7 @@ describe('Locked Documents', () => {
       await textInput.fill('goodbye')
 
       // Wait for Take Over modal to appear
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeVisible()
 
       // Click read-only button to view doc in read-only mode
@@ -1307,21 +1307,21 @@ describe('Locked Documents', () => {
 
   describe('dashboard - globals', () => {
     let user2: User
-    let lockedMenuGlobal: PayloadLockedDocument
-    let lockedAdminGlobal: PayloadLockedDocument
+    let lockedMenuGlobal: NextbaseLockedDocument
+    let lockedAdminGlobal: NextbaseLockedDocument
 
     beforeEach(async () => {
-      user2 = await payload.create({
+      user2 = await nextbase.create({
         collection: 'users',
         data: {
-          email: 'user2@payloadcms.com',
+          email: 'user2@nextbasecms.com',
           password: '1234',
           roles: ['is_user'],
         },
         overrideAccess: true,
       })
 
-      lockedAdminGlobal = await payload.create({
+      lockedAdminGlobal = await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           document: undefined,
@@ -1334,7 +1334,7 @@ describe('Locked Documents', () => {
         overrideAccess: true,
       })
 
-      lockedMenuGlobal = await payload.create({
+      lockedMenuGlobal = await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           document: undefined,
@@ -1357,7 +1357,7 @@ describe('Locked Documents', () => {
     })
 
     test('should not show lock on document card in dashboard view if unlocked', async () => {
-      await payload.delete({
+      await nextbase.delete({
         id: lockedMenuGlobal.id,
         collection: lockedDocumentCollection,
         overrideAccess: true,
@@ -1371,7 +1371,7 @@ describe('Locked Documents', () => {
     })
 
     test('should not show lock on document card in dashboard view if locked by current user', async () => {
-      await payload.delete({
+      await nextbase.delete({
         id: lockedMenuGlobal.id,
         collection: lockedDocumentCollection,
         overrideAccess: true,
@@ -1404,7 +1404,7 @@ describe('Locked Documents', () => {
 
       await expect(page.locator('.collections__card-list #card-admin .locked')).toBeHidden()
 
-      await payload.delete({
+      await nextbase.delete({
         id: lockedAdminGlobal.id,
         collection: lockedDocumentCollection,
         overrideAccess: true,
@@ -1412,7 +1412,7 @@ describe('Locked Documents', () => {
     })
 
     test('should not show Document Locked modal when entering global with an expired lock', async () => {
-      await payload.create({
+      await nextbase.create({
         collection: lockedDocumentCollection,
         data: {
           document: undefined,
@@ -1441,7 +1441,7 @@ describe('Locked Documents', () => {
 
       await page.locator('.card-admin a').click()
 
-      const modalContainer = page.locator('.payload__modal-container')
+      const modalContainer = page.locator('.nextbase__modal-container')
       await expect(modalContainer).toBeHidden()
     })
   })
@@ -1455,7 +1455,7 @@ describe('Locked Documents', () => {
     beforeEach(async ({ browser }, testInfo) => {
       testInfo.setTimeout(TEST_TIMEOUT_LONG)
 
-      simpleDoc = await payload.create({
+      simpleDoc = await nextbase.create({
         collection: 'simple',
         data: {
           fieldA: 'Original A',
@@ -1464,7 +1464,7 @@ describe('Locked Documents', () => {
         overrideAccess: true,
       })
 
-      simpleWithVersionsDoc = await payload.create({
+      simpleWithVersionsDoc = await nextbase.create({
         collection: 'simple-with-versions',
         data: {
           fieldA: 'Original A',
@@ -1510,7 +1510,7 @@ describe('Locked Documents', () => {
         await wait(500)
 
         // Stale data modal should appear for user 2
-        const modalContainer = user2Page.locator('.payload__modal-container')
+        const modalContainer = user2Page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
         await expect(user2Page.locator('#document-stale-data .dialog-title')).toHaveText(
           'Document modified',
@@ -1540,7 +1540,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        const modalContainer = user2Page.locator('.payload__modal-container')
+        const modalContainer = user2Page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeHidden()
 
         // User 2 should now see User 1's changes
@@ -1565,7 +1565,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        let modalContainer = user2Page.locator('.payload__modal-container')
+        let modalContainer = user2Page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
 
         // User 2 reloads
@@ -1586,7 +1586,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        modalContainer = page.locator('.payload__modal-container')
+        modalContainer = page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
 
         // User 1 reloads
@@ -1607,7 +1607,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        modalContainer = user2Page.locator('.payload__modal-container')
+        modalContainer = user2Page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
 
         // User 2 reloads
@@ -1628,7 +1628,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        modalContainer = page.locator('.payload__modal-container')
+        modalContainer = page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
       })
 
@@ -1650,7 +1650,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        let modalContainer = user2Page.locator('.payload__modal-container')
+        let modalContainer = user2Page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
 
         // User 2 reloads
@@ -1671,7 +1671,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        modalContainer = page.locator('.payload__modal-container')
+        modalContainer = page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
 
         // User 1 reloads
@@ -1692,7 +1692,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        modalContainer = user2Page.locator('.payload__modal-container')
+        modalContainer = user2Page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
 
         // User 2 reloads
@@ -1713,7 +1713,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        modalContainer = page.locator('.payload__modal-container')
+        modalContainer = page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
       })
 
@@ -1733,7 +1733,7 @@ describe('Locked Documents', () => {
         await wait(500)
 
         // Modal should NOT appear
-        const modalContainer = page.locator('.payload__modal-container')
+        const modalContainer = page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeHidden()
 
         // User 1 saves draft again
@@ -1754,7 +1754,7 @@ describe('Locked Documents', () => {
         const createdAutosaveIDs: string[] = []
 
         // Create an autosave document
-        const autosaveDoc = await payload.create({
+        const autosaveDoc = await nextbase.create({
           collection: 'autosave',
           data: {
             fieldA: 'Initial Value',
@@ -1773,7 +1773,7 @@ describe('Locked Documents', () => {
 
         try {
           const fieldA = page.locator('#field-fieldA')
-          const modalContainer = page.locator('.payload__modal-container')
+          const modalContainer = page.locator('.nextbase__modal-container')
 
           // Make many rapid edits to create multiple queued autosaves
           for (let i = 1; i <= 10; i++) {
@@ -1799,7 +1799,7 @@ describe('Locked Documents', () => {
 
           // Clean up created autosave document
           for (const id of createdAutosaveIDs) {
-            await payload.delete({ id, collection: 'autosave', overrideAccess: true }).catch(() => {
+            await nextbase.delete({ id, collection: 'autosave', overrideAccess: true }).catch(() => {
               // Ignore deletion errors (document might already be deleted)
             })
           }
@@ -1814,7 +1814,7 @@ describe('Locked Documents', () => {
         // `waitForRequest(POST editUrl)` never match and the test times out. The
         // race-condition guard itself is framework-agnostic shared UI logic.
         test.skip(
-          process.env.PAYLOAD_FRAMEWORK === 'tanstack-start',
+          process.env.NEXTBASE_FRAMEWORK === 'tanstack-start',
           'Intercepts the Next.js server-action POST to the page URL; form-state uses a different transport on TanStack.',
         )
 
@@ -1822,7 +1822,7 @@ describe('Locked Documents', () => {
 
         const fieldA = page.locator('#field-fieldA')
         const editUrl = simpleUrl.edit(simpleDoc.id)
-        const modalContainer = page.locator('.payload__modal-container')
+        const modalContainer = page.locator('.nextbase__modal-container')
 
         // Delay only the first POST (form-state from typing) by 3s to simulate the race:
         // type → form-state starts (delayed) → save → DB updatedAt advances → delayed
@@ -1852,7 +1852,7 @@ describe('Locked Documents', () => {
         await formStateInFlight
 
         await page.click('#action-save')
-        await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+        await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
 
         await page.unroute(editUrl)
 
@@ -1890,7 +1890,7 @@ describe('Locked Documents', () => {
         await wait(500)
 
         // Stale data modal should appear for user 2
-        const modalContainer = user2Page.locator('.payload__modal-container')
+        const modalContainer = user2Page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
         await expect(user2Page.locator('#document-stale-data .dialog-title')).toHaveText(
           'Document modified',
@@ -1928,7 +1928,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        const modalContainer = user2Page.locator('.payload__modal-container')
+        const modalContainer = user2Page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeHidden()
 
         // User 2 should now see User 1's changes
@@ -1961,7 +1961,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        let modalContainer = user2Page.locator('.payload__modal-container')
+        let modalContainer = user2Page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
 
         // User 2 reloads
@@ -1982,7 +1982,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        modalContainer = page.locator('.payload__modal-container')
+        modalContainer = page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
 
         // User 1 reloads
@@ -2003,7 +2003,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        modalContainer = user2Page.locator('.payload__modal-container')
+        modalContainer = user2Page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
 
         // User 2 reloads
@@ -2024,7 +2024,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        modalContainer = page.locator('.payload__modal-container')
+        modalContainer = page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
       })
 
@@ -2061,7 +2061,7 @@ describe('Locked Documents', () => {
         await wait(500)
 
         // Stale data modal should appear for user 2
-        const modalContainer = user2Page.locator('.payload__modal-container')
+        const modalContainer = user2Page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
         await expect(user2Page.locator('#document-stale-data .dialog-title')).toHaveText(
           'Document modified',
@@ -2100,7 +2100,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        let modalContainer = user2Page.locator('.payload__modal-container')
+        let modalContainer = user2Page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
 
         // User 2 reloads
@@ -2121,7 +2121,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        modalContainer = page.locator('.payload__modal-container')
+        modalContainer = page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
 
         // User 1 reloads
@@ -2142,7 +2142,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        modalContainer = user2Page.locator('.payload__modal-container')
+        modalContainer = user2Page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
 
         // User 2 reloads
@@ -2163,7 +2163,7 @@ describe('Locked Documents', () => {
 
         await wait(500)
 
-        modalContainer = page.locator('.payload__modal-container')
+        modalContainer = page.locator('.nextbase__modal-container')
         await expect(modalContainer).toBeVisible()
       })
 
@@ -2176,7 +2176,7 @@ describe('Locked Documents', () => {
 
         try {
           const textField = page.locator('#field-text')
-          const modalContainer = page.locator('.payload__modal-container')
+          const modalContainer = page.locator('.nextbase__modal-container')
 
           // Make many rapid edits to create multiple queued autosaves
           for (let i = 1; i <= 10; i++) {
@@ -2206,7 +2206,7 @@ describe('Locked Documents', () => {
 })
 
 async function createPageDoc(data: Partial<PageType>): Promise<PageType> {
-  return payload.create({
+  return nextbase.create({
     collection: 'pages',
     data,
     overrideAccess: true,
@@ -2214,7 +2214,7 @@ async function createPageDoc(data: Partial<PageType>): Promise<PageType> {
 }
 
 async function createPostDoc(data: Partial<Post>): Promise<Post> {
-  return payload.create({
+  return nextbase.create({
     collection: 'posts',
     data,
     overrideAccess: true,
@@ -2222,7 +2222,7 @@ async function createPostDoc(data: Partial<Post>): Promise<Post> {
 }
 
 async function createTestDoc(data: Partial<Test>): Promise<Test> {
-  return payload.create({
+  return nextbase.create({
     collection: 'tests',
     data,
     overrideAccess: true,

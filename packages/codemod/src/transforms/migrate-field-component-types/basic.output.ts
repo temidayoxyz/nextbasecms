@@ -1,7 +1,7 @@
 import type {
   TextFieldClientProps,
   UploadFieldServerProps,
-} from 'payload'
+} from 'nextbase'
 import type React from 'react'
 
 export const CustomTextField: React.FC<TextFieldClientProps> = (props) => {

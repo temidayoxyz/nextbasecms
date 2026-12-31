@@ -25,7 +25,7 @@ fetch('https://localhost:3000/api/pages') // highlight-line
   .then((data) => console.log(data))
 ```
 
-To enhance DX, you can use [Payload SDK](#nextbase-cms-rest-api-sdk) to query your REST API.
+To enhance DX, you can use [Nextbase SDK](#nextbase-cms-rest-api-sdk) to query your REST API.
 
 **REST query parameters:**
 
@@ -284,7 +284,7 @@ Auth enabled collections are also given the following endpoints:
           credentials: true,
           headers: true,
           body: {
-            email: "dev@payloadcms.com",
+            email: "dev@nextbasecms.com",
             password: "password",
           },
         },
@@ -292,7 +292,7 @@ Auth enabled collections are also given the following endpoints:
           message: "Auth Passed",
           user: {
             id: "644b8453cd20c7857da5a9b0",
-            email: "dev@payloadcms.com",
+            email: "dev@nextbasecms.com",
             _verified: true,
             createdAt: "2023-04-28T08:31:15.788Z",
             updatedAt: "2023-04-28T11:11:03.716Z",
@@ -329,7 +329,7 @@ Auth enabled collections are also given the following endpoints:
           credentials: true,
           headers: true,
           body: {
-            email: "dev@payloadcms.com",
+            email: "dev@nextbasecms.com",
           },
         },
         res: {
@@ -353,7 +353,7 @@ Auth enabled collections are also given the following endpoints:
           refreshedToken: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
           exp: 1682689362,
           user: {
-            email: "dev@payloadcms.com",
+            email: "dev@nextbasecms.com",
             id: "644b8453cd20c7857da5a9b0",
             collection: "users",
           },
@@ -390,7 +390,7 @@ Auth enabled collections are also given the following endpoints:
         res: {
           user: {
             id: "644b8453cd20c7857da5a9b0",
-            email: "dev@payloadcms.com",
+            email: "dev@nextbasecms.com",
             _verified: true,
             createdAt: "2023-04-28T08:31:15.788Z",
             updatedAt: "2023-04-28T11:45:23.926Z",
@@ -413,7 +413,7 @@ Auth enabled collections are also given the following endpoints:
           headers: true,
           credentials: true,
           body: {
-            email: "dev@payloadcms.com",
+            email: "dev@nextbasecms.com",
           },
         },
         res: {
@@ -441,7 +441,7 @@ Auth enabled collections are also given the following endpoints:
           token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
           user: {
             id: "644baa473ea9538765cc30fc",
-            email: "dev@payloadcms.com",
+            email: "dev@nextbasecms.com",
             _verified: true,
             createdAt: "2023-04-28T11:13:11.569Z",
             updatedAt: "2023-04-28T11:49:23.860Z",
@@ -514,7 +514,7 @@ In addition to the dynamically generated endpoints above Nextbase CMS also has R
     {
       operation: 'Get Preference',
       method: 'GET',
-      path: '/api/payload-preferences/{key}',
+      path: '/api/nextbase-preferences/{key}',
       description: 'Get a preference by key',
       example: {
         slug: 'getPreference',
@@ -537,7 +537,7 @@ In addition to the dynamically generated endpoints above Nextbase CMS also has R
     {
       operation: 'Create Preference',
       method: 'POST',
-      path: '/api/payload-preferences/{key}',
+      path: '/api/nextbase-preferences/{key}',
       description: 'Create or update a preference by key',
       example: {
         slug: 'createPreference',
@@ -562,7 +562,7 @@ In addition to the dynamically generated endpoints above Nextbase CMS also has R
     {
       operation: 'Delete Preference',
       method: 'DELETE',
-      path: '/api/payload-preferences/{key}',
+      path: '/api/nextbase-preferences/{key}',
       description: 'Delete a preference by key',
       example: {
         slug: 'deletePreference',
@@ -592,14 +592,14 @@ Each endpoint object needs to have:
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`path`**        | A string for the endpoint route after the collection or globals slug                                                                                                                                                              |
 | **`method`**      | The lowercase HTTP verb to use: 'get', 'head', 'post', 'put', 'delete', 'connect' or 'options'                                                                                                                                    |
-| **`handler`**     | A function that accepts **req** - `PayloadRequest` object which contains [Web Request](https://developer.mozilla.org/en-US/docs/Web/API/Request) properties, currently authenticated `user` and the Local API instance `payload`. |
-| **`disableAuth`** | When `true`, Nextbase CMS doesn't authenticate the request before calling the handler, so `req.user` is `null`. Use it when the handler authenticates the request itself, e.g. with `req.payload.auth()`.                              |
+| **`handler`**     | A function that accepts **req** - `NextbaseRequest` object which contains [Web Request](https://developer.mozilla.org/en-US/docs/Web/API/Request) properties, currently authenticated `user` and the Local API instance `nextbase`. |
+| **`disableAuth`** | When `true`, Nextbase CMS doesn't authenticate the request before calling the handler, so `req.user` is `null`. Use it when the handler authenticates the request itself, e.g. with `req.nextbase.auth()`.                              |
 | **`custom`**      | Extension point for adding custom data (e.g. for plugins)                                                                                                                                                                         |
 
 Example:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 // a collection of 'orders' with an additional route for tracking details, reachable at /api/orders/:id/tracking
 export const Orders: CollectionConfig = {
@@ -630,7 +630,7 @@ export const Orders: CollectionConfig = {
         // if you would like to read the body of the request
         // you can use `data = await req.json()`
         const data = await req.json()
-        await req.payload.update({
+        await req.nextbase.update({
           collection: 'tracking',
           overrideAccess: false,
           req,
@@ -665,8 +665,8 @@ export const Orders: CollectionConfig = {
 ```
 
 <Banner>
-  **Note:** **req** will have the **payload** object and can be used inside your
-  endpoint handlers for making calls like req.payload.find() that will make use
+  **Note:** **req** will have the **nextbase** object and can be used inside your
+  endpoint handlers for making calls like req.nextbase.find() that will make use
   of [Access Control](../access-control/overview) and
   [Hooks](../hooks/overview).
 </Banner>
@@ -680,7 +680,7 @@ Data is not automatically appended to the request. You can read the body data by
 Or you could use our helper function that mutates the request and appends data and file if found.
 
 ```ts
-import { addDataAndFileToRequest } from 'payload'
+import { addDataAndFileToRequest } from 'nextbase'
 
 // custom endpoint example
 {
@@ -688,7 +688,7 @@ import { addDataAndFileToRequest } from 'payload'
   method: 'post',
   handler: async (req) => {
     await addDataAndFileToRequest(req)
-    await req.payload.update({
+    await req.nextbase.update({
       collection: 'tracking',
       overrideAccess: false,
       req,
@@ -708,7 +708,7 @@ import { addDataAndFileToRequest } from 'payload'
 The locale and the fallback locale are not automatically appended to custom endpoint requests. If you would like to add them you can use this helper function.
 
 ```ts
-import { addLocalesToRequestFromData } from 'payload'
+import { addLocalesToRequestFromData } from 'nextbase'
 
 // custom endpoint example
 {
@@ -727,7 +727,7 @@ import { addLocalesToRequestFromData } from 'payload'
 By default, custom endpoints don't handle CORS headers in responses. The `headersWithCors` function checks the Nextbase CMS config and sets the appropriate CORS headers in the response accordingly.
 
 ```ts
-import { headersWithCors } from 'payload'
+import { headersWithCors } from 'nextbase'
 
 // custom endpoint example
 {
@@ -753,7 +753,7 @@ Nextbase CMS supports a method override feature that allows you to send GET requ
 
 ### How to Use
 
-To use this feature, include the `X-Payload-HTTP-Method-Override` header set to `GET` in your POST request. The parameters should be sent in the body of the request with the `Content-Type` set to `application/x-www-form-urlencoded`.
+To use this feature, include the `X-Nextbase-HTTP-Method-Override` header set to `GET` in your POST request. The parameters should be sent in the body of the request with the `Content-Type` set to `application/x-www-form-urlencoded`.
 
 ### Example
 
@@ -768,7 +768,7 @@ const res = await fetch(`${api}/${collectionSlug}`, {
   headers: {
     'Accept-Language': i18n.language,
     'Content-Type': 'application/x-www-form-urlencoded',
-    'X-Payload-HTTP-Method-Override': 'GET',
+    'X-Nextbase-HTTP-Method-Override': 'GET',
   },
   body: qs.stringify({
     depth: 1,
@@ -791,7 +791,7 @@ const res = await fetch(`${api}/${collectionSlug}?depth=1&locale=en`, {
 
 ### Passing as JSON
 
-When using `X-Payload-HTTP-Method-Override`, it expects the body to be a query string. If you want to pass JSON instead, you can set the `Content-Type` to `application/json` and include the JSON body in the request.
+When using `X-Nextbase-HTTP-Method-Override`, it expects the body to be a query string. If you want to pass JSON instead, you can set the `Content-Type` to `application/json` and include the JSON body in the request.
 
 #### Example
 
@@ -803,7 +803,7 @@ const res = await fetch(`${api}/${collectionSlug}/${id}`, {
   headers: {
     'Accept-Language': i18n.language,
     'Content-Type': 'application/json',
-    'X-Payload-HTTP-Method-Override': 'GET',
+    'X-Nextbase-HTTP-Method-Override': 'GET',
   },
   body: JSON.stringify({
     depth: 1,
@@ -812,7 +812,7 @@ const res = await fetch(`${api}/${collectionSlug}/${id}`, {
 })
 ```
 
-This can be more efficient for large JSON payloads, as you avoid converting data to and from query strings. However, only certain endpoints support this. Supported endpoints will read the parsed body under a `data` property, instead of reading from query parameters as with standard GET requests.
+This can be more efficient for large JSON nextbases, as you avoid converting data to and from query strings. However, only certain endpoints support this. Supported endpoints will read the parsed body under a `data` property, instead of reading from query parameters as with standard GET requests.
 
 ## Parsing Error Responses
 
@@ -846,10 +846,10 @@ A REST error response can contain field validation errors and general API errors
 }
 ```
 
-Use `parseErrorResponse` from `payload/shared` to interpret a decoded REST error response in a browser or on the server:
+Use `parseErrorResponse` from `nextbase/shared` to interpret a decoded REST error response in a browser or on the server:
 
 ```ts
-import { parseErrorResponse } from 'payload/shared'
+import { parseErrorResponse } from 'nextbase/shared'
 
 const response = await fetch('/api/posts', {
   body: JSON.stringify({ title: '' }),
@@ -917,7 +917,7 @@ This utility parses REST error bodies, including `errors[].data.errors`. It does
 The best, fully type-safe way to query Nextbase CMS REST API is to use the SDK package, which can be installed with:
 
 ```bash
-pnpm add @payloadcms/sdk
+pnpm add @nextbasecms/sdk
 ```
 
 Its usage is very similar to [the Local API](../local-api/overview).
@@ -930,20 +930,20 @@ Its usage is very similar to [the Local API](../local-api/overview).
 Example:
 
 ```ts
-import { PayloadSDK } from '@payloadcms/sdk'
+import { NextbaseSDK } from '@nextbasecms/sdk'
 
-const sdk = new PayloadSDK({
+const sdk = new NextbaseSDK({
   baseURL: 'https://example.com/api',
 })
 ```
 
-For projects without a `payload-types.ts` file, or when working with multiple Nextbase CMS configs, you can manually pass the types as a generic:
+For projects without a `nextbase-types.ts` file, or when working with multiple Nextbase CMS configs, you can manually pass the types as a generic:
 
 ```ts
-import { PayloadSDK } from '@payloadcms/sdk'
-import type { Config } from './payload-types'
+import { NextbaseSDK } from '@nextbasecms/sdk'
+import type { Config } from './nextbase-types'
 
-const sdk = new PayloadSDK<Config>({
+const sdk = new NextbaseSDK<Config>({
   baseURL: 'https://example.com/api',
 })
 ```
@@ -980,7 +980,7 @@ const post = await sdk.findOne({
 const result = await sdk.login({
   collection: 'users',
   data: {
-    email: 'dev@payloadcms.com',
+    email: 'dev@nextbasecms.com',
     password: '12345',
   },
 })
@@ -1042,7 +1042,7 @@ const result = await sdk.updateGlobal({
 // Auth Login operation
 const result = await sdk.login({
   collection: 'users',
-  data: { email: 'dev@payloadcms.com', password: '123456' },
+  data: { email: 'dev@nextbasecms.com', password: '123456' },
 })
 
 // Auth Me operation
@@ -1193,7 +1193,7 @@ await sdk.request({
 Custom `fetch` implementation and `baseInit` for shared `RequestInit` properties:
 
 ```ts
-const sdk = new PayloadSDK<Config>({
+const sdk = new NextbaseSDK<Config>({
   baseInit: { credentials: 'include' },
   baseURL: 'https://example.com/api',
   fetch: async (url, init) => {
@@ -1208,15 +1208,15 @@ const sdk = new PayloadSDK<Config>({
 Example of a custom `fetch` implementation for testing the REST API without needing to spin up a next development server:
 
 ```ts
-import config from '@payload-config'
+import config from '@nextbase-config'
 import {
   REST_DELETE,
   REST_GET,
   REST_PATCH,
   REST_POST,
   REST_PUT,
-} from '@payloadcms/next/routes'
-import { PayloadSDK } from '@payloadcms/sdk'
+} from '@nextbasecms/next/routes'
+import { NextbaseSDK } from '@nextbasecms/sdk'
 
 const api = {
   GET: REST_GET(config),
@@ -1228,7 +1228,7 @@ const api = {
 
 const awaitedConfig = await config
 
-export const sdk = new PayloadSDK({
+export const sdk = new NextbaseSDK({
   baseURL: ``,
   fetch: (path: string, init: RequestInit) => {
     const [slugs, search] = path.slice(1).split('?')

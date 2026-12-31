@@ -1,11 +1,11 @@
 import type {
-  PayloadRequest,
+  NextbaseRequest,
   RelationshipField,
   RelationshipFieldDiffServerProps,
   TypeWithID,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation, type I18nClient } from '@payloadcms/translations'
+import { getTranslation, type I18nClient } from '@nextbasecms/translations'
 import React from 'react'
 
 import { FieldDiffContainer } from '../../../../../elements/FieldDiffContainer/index.js'
@@ -74,7 +74,7 @@ export const SingleRelationshipDiff: React.FC<{
   nestingLevel?: number
   parentIsLocalized: boolean
   polymorphic: boolean
-  req: PayloadRequest
+  req: NextbaseRequest
   valueFrom: RelationshipValue
   valueTo: RelationshipValue
 }> = async (args) => {
@@ -94,7 +94,7 @@ export const SingleRelationshipDiff: React.FC<{
 
   const localeToUse =
     locale ??
-    (req.payload.config?.localization && req.payload.config?.localization?.defaultLocale) ??
+    (req.nextbase.config?.localization && req.nextbase.config?.localization?.defaultLocale) ??
     'en'
 
   // Generate titles asynchronously before creating components
@@ -198,7 +198,7 @@ const ManyRelationshipDiff: React.FC<{
   nestingLevel?: number
   parentIsLocalized: boolean
   polymorphic: boolean
-  req: PayloadRequest
+  req: NextbaseRequest
   valueFrom: RelationshipValue[] | undefined
   valueTo: RelationshipValue[] | undefined
 }> = async ({
@@ -219,7 +219,7 @@ const ManyRelationshipDiff: React.FC<{
 
   const localeToUse =
     locale ??
-    (req.payload.config?.localization && req.payload.config?.localization?.defaultLocale) ??
+    (req.nextbase.config?.localization && req.nextbase.config?.localization?.defaultLocale) ??
     'en'
 
   // Generate all titles asynchronously before creating components
@@ -328,14 +328,14 @@ const RelationshipDocumentDiff = ({
   parentIsLocalized: boolean
   polymorphic: boolean
   relationTo: string
-  req: PayloadRequest
+  req: NextbaseRequest
   showPill?: boolean
   title: null | string
   value: RelationshipValue
 }) => {
   let pillLabel: null | string = null
   if (showPill) {
-    const collectionConfig = req.payload.collections[relationTo].config
+    const collectionConfig = req.nextbase.collections[relationTo].config
     pillLabel = collectionConfig.labels?.singular
       ? getTranslation(collectionConfig.labels.singular, i18n)
       : collectionConfig.slug

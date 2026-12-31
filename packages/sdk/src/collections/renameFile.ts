@@ -1,12 +1,12 @@
-import type { PayloadTypesShape, UploadCollectionSlug } from 'payload'
+import type { NextbaseTypesShape, UploadCollectionSlug } from 'nextbase'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 import type { DataFromCollectionSlug } from '../types.js'
 
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
 export type RenameFileOptions<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends UploadCollectionSlug<T>,
 > = {
   /**
@@ -28,10 +28,10 @@ export type RenameFileOptions<
 }
 
 export async function renameFile<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends UploadCollectionSlug<T>,
 >(
-  sdk: PayloadSDK<T>,
+  sdk: NextbaseSDK<T>,
   options: RenameFileOptions<T, TSlug>,
   init?: RequestInit,
 ): Promise<DataFromCollectionSlug<T, TSlug>> {

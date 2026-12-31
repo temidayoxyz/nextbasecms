@@ -5,7 +5,7 @@ import { getConfig, seed } from './getConfig.js'
 
 const config = getConfig()
 
-import { postgresAdapter } from '@payloadcms/db-postgres'
+import { postgresAdapter } from '@nextbasecms/db-postgres'
 
 export const databaseAdapter = postgresAdapter({
   pool: {

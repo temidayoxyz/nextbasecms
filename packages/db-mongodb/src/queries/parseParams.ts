@@ -1,7 +1,7 @@
 import type { QueryFilter } from 'mongoose'
-import type { FlattenedField, Operator, Payload, Where } from 'payload'
+import type { FlattenedField, Operator, Nextbase, Where } from 'nextbase'
 
-import { validOperatorSet } from 'payload/shared'
+import { validOperatorSet } from 'nextbase/shared'
 
 import { buildAndOrConditions } from './buildAndOrConditions.js'
 import { buildSearchParam } from './buildSearchParams.js'
@@ -36,7 +36,7 @@ export async function parseParams({
   globalSlug,
   locale,
   parentIsLocalized,
-  payload,
+  nextbase,
   where,
 }: {
   collectionSlug?: string
@@ -44,7 +44,7 @@ export async function parseParams({
   globalSlug?: string
   locale?: string
   parentIsLocalized: boolean
-  payload: Payload
+  nextbase: Nextbase
   where: Where
 }): Promise<Record<string, unknown>> {
   const result = {} as QueryFilter<any>
@@ -66,7 +66,7 @@ export async function parseParams({
           globalSlug,
           locale,
           parentIsLocalized,
-          payload,
+          nextbase,
           where: condition,
         })
         if (builtConditions.length > 0 && conditionOperator !== null) {
@@ -91,7 +91,7 @@ export async function parseParams({
               locale,
               operator,
               parentIsLocalized,
-              payload,
+              nextbase,
               val: (pathOperators as Record<string, Where>)[operator],
             })
 

@@ -1,4 +1,4 @@
-import type { ClientConfig, RichTextFieldClient } from 'payload'
+import type { ClientConfig, RichTextFieldClient } from 'nextbase'
 
 import type {
   BaseClientFeatureProps,

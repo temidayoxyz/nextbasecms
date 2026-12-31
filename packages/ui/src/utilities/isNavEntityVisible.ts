@@ -1,4 +1,4 @@
-import type { SanitizedDocumentPermissions } from 'payload'
+import type { SanitizedDocumentPermissions } from 'nextbase'
 
 type IsNavEntityVisibleArgs = {
   /** The entity's `admin.group`; an explicit `false` removes it from nav grouping. */

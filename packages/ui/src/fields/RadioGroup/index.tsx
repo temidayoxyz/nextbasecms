@@ -1,7 +1,7 @@
 'use client'
-import type { RadioFieldClientProps } from 'payload'
+import type { RadioFieldClientProps } from 'nextbase'
 
-import { optionIsObject } from 'payload/shared'
+import { optionIsObject } from 'nextbase/shared'
 import React, { useCallback, useMemo } from 'react'
 
 import { RenderCustomComponent } from '../../elements/RenderCustomComponent/index.js'

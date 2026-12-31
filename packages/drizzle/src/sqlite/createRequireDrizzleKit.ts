@@ -1,7 +1,7 @@
 import type * as DrizzleKit from 'drizzle-kit/api'
 
 import nodeModule from 'node:module'
-import { dynamicImport } from 'payload'
+import { dynamicImport } from 'nextbase'
 
 import type { RequireDrizzleKit } from '../types.js'
 

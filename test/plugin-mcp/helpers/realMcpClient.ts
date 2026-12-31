@@ -7,7 +7,7 @@ import type { RESTClient } from '../../__helpers/shared/RESTClient.js'
 /**
  * Connects a real MCP client and returns it after the initialize handshake.
  *
- * The integration tests run Payload in-process with no HTTP server, so the
+ * The integration tests run Nextbase in-process with no HTTP server, so the
  * transport's `fetch` calls the route handlers directly: POSTs to the `/mcp`
  * POST handler, and the client's optional GET stream to the GET handler (which
  * answers 405, telling the client there's no server-push stream).

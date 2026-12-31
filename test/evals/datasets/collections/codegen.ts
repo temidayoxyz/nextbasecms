@@ -140,10 +140,10 @@ export const collectionsCodegenDataset: EvalCase[] = [
     category: 'collections',
     configPath: 'collections/runtime/simple-post',
     input:
-      'Add an onInit hook that uses the Payload Local API to create a post titled "Seeded by runtime eval".',
-    verify: async ({ expect, payload }) => {
+      'Add an onInit hook that uses the Nextbase Local API to create a post titled "Seeded by runtime eval".',
+    verify: async ({ expect, nextbase }) => {
       const seededTitle = 'Seeded by runtime eval'
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'posts',
         where: { title: { equals: seededTitle } },
         overrideAccess: true,

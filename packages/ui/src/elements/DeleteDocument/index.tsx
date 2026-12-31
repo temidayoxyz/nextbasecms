@@ -1,9 +1,9 @@
 'use client'
-import type { SanitizedCollectionConfig } from 'payload'
+import type { SanitizedCollectionConfig } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
-import { formatAdminURL } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatAdminURL } from 'nextbase/shared'
 import React, { Fragment, useCallback, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 

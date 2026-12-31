@@ -1,5 +1,5 @@
 'use client'
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
 import * as qs from 'qs-esm'
 import React, { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'

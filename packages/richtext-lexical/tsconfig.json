@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "references": [
-    { "path": "../payload" },
+    { "path": "../nextbase" },
     { "path": "../translations" },
     { "path": "../ui" },
     { "path": "../next" }

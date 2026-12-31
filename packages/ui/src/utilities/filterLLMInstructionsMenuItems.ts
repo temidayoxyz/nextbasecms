@@ -1,7 +1,7 @@
-import type { PayloadComponent, PayloadRequest, SanitizedPermissions } from 'payload'
+import type { NextbaseComponent, NextbaseRequest, SanitizedPermissions } from 'nextbase'
 
-import { docAccessOperation, isolateObjectProperty, logError } from 'payload'
-import { instructionsCollectionSlug } from 'payload/shared'
+import { docAccessOperation, isolateObjectProperty, logError } from 'nextbase'
+import { instructionsCollectionSlug } from 'nextbase/shared'
 
 export const filterLLMInstructionsMenuItems = async ({
   collectionSlug,
@@ -12,11 +12,11 @@ export const filterLLMInstructionsMenuItems = async ({
 }: {
   collectionSlug?: string
   globalSlug?: string
-  menuItems?: PayloadComponent[]
+  menuItems?: NextbaseComponent[]
   permissions: SanitizedPermissions
-  req: PayloadRequest
-}): Promise<PayloadComponent[] | undefined> => {
-  if (!menuItems?.includes('@payloadcms/ui#LLMInstructionsMenuItem')) {
+  req: NextbaseRequest
+}): Promise<NextbaseComponent[] | undefined> => {
+  if (!menuItems?.includes('@nextbasecms/ui#LLMInstructionsMenuItem')) {
     return menuItems
   }
 
@@ -25,7 +25,7 @@ export const filterLLMInstructionsMenuItems = async ({
     : globalSlug
       ? permissions.globals?.[globalSlug]
       : undefined
-  const collection = req.payload.collections[instructionsCollectionSlug]
+  const collection = req.nextbase.collections[instructionsCollectionSlug]
   let canEdit = false
 
   if (collection && targetPermissions?.read && targetPermissions.update) {
@@ -42,9 +42,9 @@ export const filterLLMInstructionsMenuItems = async ({
 
       canEdit = Boolean(docPermissions.read && docPermissions.update)
     } catch (err) {
-      logError({ err, payload: req.payload })
+      logError({ err, nextbase: req.nextbase })
     }
   }
 
-  return menuItems?.filter((item) => item !== '@payloadcms/ui#LLMInstructionsMenuItem' || canEdit)
+  return menuItems?.filter((item) => item !== '@nextbasecms/ui#LLMInstructionsMenuItem' || canEdit)
 }

@@ -1,10 +1,10 @@
 import type mongoose from 'mongoose'
 // @ts-expect-error
-import type { SanitizedCollectionConfig } from 'payload'
+import type { SanitizedCollectionConfig } from 'nextbase'
 
 // @ts-expect-error
-import { type MongooseAdapter } from '@payloadcms/db-mongodb'
-import { buildConfig, buildVersionCollectionFields, getPayload } from 'payload'
+import { type MongooseAdapter } from '@nextbasecms/db-mongodb'
+import { buildConfig, buildVersionCollectionFields, getNextbase } from 'nextbase'
 import { expect } from 'vitest'
 
 import { buildJoinAggregation } from '../../packages/db-mongodb/src/utilities/buildJoinAggregation.js'
@@ -16,7 +16,7 @@ test.suite(
   { db: (adapter) => adapter === 'mongodb' || adapter === 'mongodb-atlas' },
   () => {
     const getAdapter = async (): Promise<MongooseAdapter> => {
-      const payload = await getPayload({
+      const nextbase = await getNextbase({
         key: '_buildJoinAggregation',
         config: await buildConfig({
           secret: '______',
@@ -100,15 +100,15 @@ test.suite(
         }),
       })
 
-      return payload.db as unknown as MongooseAdapter
+      return nextbase.db as unknown as MongooseAdapter
     }
 
     const getCollection = (adapter: MongooseAdapter): SanitizedCollectionConfig =>
-      adapter.payload.collections.categories.config
+      adapter.nextbase.collections.categories.config
 
     const getVersionedCollection = (adapter: MongooseAdapter): SanitizedCollectionConfig =>
       // @ts-expect-error not generated
-      adapter.payload.collections['versioned-categories'].config
+      adapter.nextbase.collections['versioned-categories'].config
 
     const getLookups = (aggregation: mongoose.PipelineStage[]) =>
       aggregation.filter((each) => '$lookup' in each).map((each) => each.$lookup)
@@ -244,7 +244,7 @@ test.suite(
     test('should add only 1 join because of the projection (include) with versions', async () => {
       const adapter = await getAdapter()
       const fields = buildVersionCollectionFields(
-        adapter.payload.config,
+        adapter.nextbase.config,
         getVersionedCollection(adapter),
         true,
       )
@@ -280,7 +280,7 @@ test.suite(
     test('should add only 1 join because of the projection (exclude) with versions', async () => {
       const adapter = await getAdapter()
       const fields = buildVersionCollectionFields(
-        adapter.payload.config,
+        adapter.nextbase.config,
         getVersionedCollection(adapter),
         true,
       )
@@ -316,7 +316,7 @@ test.suite(
     test('should not add any joins because of the projection with versions', async () => {
       const adapter = await getAdapter()
       const fields = buildVersionCollectionFields(
-        adapter.payload.config,
+        adapter.nextbase.config,
         getVersionedCollection(adapter),
         true,
       )

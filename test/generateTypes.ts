@@ -2,13 +2,13 @@ import fs from 'fs'
 import { spawn } from 'node:child_process'
 import os from 'node:os'
 import path from 'path'
-import { generateTypes } from 'payload/node'
+import { generateTypes } from 'nextbase/node'
 
 import { setTestEnvPaths } from './__helpers/shared/setTestEnvPaths.js'
 
 const [testConfigDir] = process.argv.slice(2)
 
-import type { SanitizedConfig } from 'payload'
+import type { SanitizedConfig } from 'nextbase'
 
 import { fileURLToPath } from 'url'
 
@@ -22,7 +22,7 @@ let testDir: string
 const writeDBAdapter = process.env.WRITE_DB_ADAPTER !== 'false'
 async function run() {
   if (writeDBAdapter) {
-    generateDatabaseAdapter(process.env.PAYLOAD_DATABASE || 'mongodb')
+    generateDatabaseAdapter(process.env.NEXTBASE_DATABASE || 'mongodb')
     process.env.WRITE_DB_ADAPTER = 'false'
   }
 

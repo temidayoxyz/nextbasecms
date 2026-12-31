@@ -22,8 +22,8 @@ shelljs.env.DISABLE_LOGGING = 'true'
 // against the packed dist packages. Without it, the dev server runs against source.
 const prodServer = process.argv.includes('--prod-server')
 if (prodServer) {
-  process.env.PAYLOAD_TEST_PROD = 'true'
-  shelljs.env.PAYLOAD_TEST_PROD = 'true'
+  process.env.NEXTBASE_TEST_PROD = 'true'
+  shelljs.env.NEXTBASE_TEST_PROD = 'true'
 }
 
 const turbo = process.argv.includes('--no-turbo') ? false : true
@@ -185,7 +185,7 @@ testRunCodes.forEach((tr) => {
 })
 console.log('\n')
 
-// baseTestFolder is the most top level folder of the test suite, that contains the payload config.
+// baseTestFolder is the most top level folder of the test suite, that contains the nextbase config.
 // We need this because pnpm dev for a given test suite will always be run from the top level test folder,
 // not from a nested suite folder.
 async function executePlaywright({

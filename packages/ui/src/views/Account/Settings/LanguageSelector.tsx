@@ -1,6 +1,6 @@
 'use client'
-import type { AcceptedLanguages } from '@payloadcms/translations'
-import type { LanguageOptions } from 'payload'
+import type { AcceptedLanguages } from '@nextbasecms/translations'
+import type { LanguageOptions } from 'nextbase'
 
 import React from 'react'
 

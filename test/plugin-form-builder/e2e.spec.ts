@@ -5,13 +5,13 @@ import * as fs from 'fs'
 import * as path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import { saveDocAndAssert } from '../__helpers/e2e/helpers.js'
 import { selectInput } from '../__helpers/e2e/selectInput.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { documentsSlug, formsSlug, formSubmissionsSlug, mediaSlug } from './shared.js'
@@ -27,20 +27,20 @@ test.describe('Form Builder Plugin', () => {
   let page: Page
   let formsUrl: AdminUrlUtil
   let submissionsUrl: AdminUrlUtil
-  let payload: PayloadTestSDK<Config>
+  let nextbase: NextbaseTestSDK<Config>
   let serverURL: string
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    const { payload: payloadFromInit, serverURL: serverURLFromInit } =
-      await initPayloadE2ENoConfig<Config>({
+    const { nextbase: nextbaseFromInit, serverURL: serverURLFromInit } =
+      await initNextbaseE2ENoConfig<Config>({
         dirname,
       })
     serverURL = serverURLFromInit
 
     formsUrl = new AdminUrlUtil(serverURL, 'forms')
     submissionsUrl = new AdminUrlUtil(serverURL, 'form-submissions')
-    payload = payloadFromInit
+    nextbase = nextbaseFromInit
 
     const context = await browser.newContext()
     ;({ page } = await initPage({ context, serverURL }))
@@ -92,13 +92,13 @@ test.describe('Form Builder Plugin', () => {
       await expect(page.locator('.table .cell-id a').first()).toBeVisible()
 
       // Find the seeded submission via SDK to avoid ordering issues from accumulated test data
-      const { docs: contactForms } = await payload.find({
+      const { docs: contactForms } = await nextbase.find({
         collection: formsSlug,
         limit: 1,
         where: { title: { equals: 'Contact Form' } },
         overrideAccess: true,
       })
-      const { docs: submissions } = await payload.find({
+      const { docs: submissions } = await nextbase.find({
         collection: formSubmissionsSlug,
         limit: 1,
         sort: 'createdAt',
@@ -119,7 +119,7 @@ test.describe('Form Builder Plugin', () => {
     })
 
     test('can create form submission', async () => {
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'forms',
         where: {
           title: {
@@ -129,7 +129,7 @@ test.describe('Form Builder Plugin', () => {
         overrideAccess: true,
       })
 
-      const createdSubmission = await payload.create({
+      const createdSubmission = await nextbase.create({
         collection: 'form-submissions',
         data: {
           form: docs[0].id,
@@ -178,7 +178,7 @@ test.describe('Form Builder Plugin', () => {
     })
 
     test('can create form submission - with date field', async () => {
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'forms',
         where: {
           title: {
@@ -188,7 +188,7 @@ test.describe('Form Builder Plugin', () => {
         overrideAccess: true,
       })
 
-      const createdSubmission = await payload.create({
+      const createdSubmission = await nextbase.create({
         collection: 'form-submissions',
         data: {
           form: docs[0].id,
@@ -223,7 +223,7 @@ test.describe('Form Builder Plugin', () => {
   test.describe('REST API - Upload Fields', () => {
     test('can submit form with direct file upload via REST API', async ({ request }) => {
       // Get the upload form
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'forms',
         where: {
           title: {
@@ -240,7 +240,7 @@ test.describe('Form Builder Plugin', () => {
 
       const response = await request.post(`${serverURL}/api/${formSubmissionsSlug}`, {
         multipart: {
-          _payload: JSON.stringify({
+          _nextbase: JSON.stringify({
             form: uploadForm.id,
             submissionData: [{ field: 'fullName', value: 'E2E Test User' }],
           }),
@@ -258,7 +258,7 @@ test.describe('Form Builder Plugin', () => {
       expect(result.doc).toBeDefined()
 
       // Fetch at depth=0 so submissionUploads value is a raw ID, not a populated document
-      const { docs: submissionDocs } = await payload.find({
+      const { docs: submissionDocs } = await nextbase.find({
         collection: formSubmissionsSlug,
         depth: 0,
         limit: 1,
@@ -275,7 +275,7 @@ test.describe('Form Builder Plugin', () => {
       expect(mediaRelation?.relationTo).toBe(mediaSlug)
 
       // Verify the media document was created
-      const { docs: mediaDocs } = await payload.find({
+      const { docs: mediaDocs } = await nextbase.find({
         collection: mediaSlug,
         where: { id: { equals: mediaId } },
         overrideAccess: true,
@@ -284,16 +284,16 @@ test.describe('Form Builder Plugin', () => {
       expect(mediaDocs[0]?.filename).toContain('test-avatar')
 
       // Cleanup
-      await payload.delete({
+      await nextbase.delete({
         id: String(result.doc.id),
         collection: formSubmissionsSlug,
         overrideAccess: true,
       })
-      await payload.delete({ id: mediaId, collection: mediaSlug, overrideAccess: true })
+      await nextbase.delete({ id: mediaId, collection: mediaSlug, overrideAccess: true })
     })
 
     test('validates required upload field via REST API', async ({ request }) => {
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'forms',
         where: {
           title: {
@@ -324,7 +324,7 @@ test.describe('Form Builder Plugin', () => {
     })
 
     test('validates MIME type restrictions via REST API', async ({ request }) => {
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'forms',
         where: {
           title: {
@@ -342,7 +342,7 @@ test.describe('Form Builder Plugin', () => {
 
       const response = await request.post(`${serverURL}/api/${formSubmissionsSlug}`, {
         multipart: {
-          _payload: JSON.stringify({
+          _nextbase: JSON.stringify({
             form: imageForm?.id,
             submissionData: [{ field: 'description', value: 'Test with wrong file type' }],
           }),
@@ -371,7 +371,7 @@ test.describe('Form Builder Plugin', () => {
     test('accepts valid image upload with MIME type restrictions via REST API', async ({
       request,
     }) => {
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'forms',
         where: {
           title: {
@@ -386,7 +386,7 @@ test.describe('Form Builder Plugin', () => {
 
       const response = await request.post(`${serverURL}/api/${formSubmissionsSlug}`, {
         multipart: {
-          _payload: JSON.stringify({
+          _nextbase: JSON.stringify({
             form: imageForm.id,
             submissionData: [{ field: 'description', value: 'Valid image upload' }],
           }),
@@ -404,7 +404,7 @@ test.describe('Form Builder Plugin', () => {
       expect(result.doc).toBeDefined()
 
       // Upload fields are in submissionUploads; fetch at depth=0 for raw IDs
-      const { docs: submissionDocs } = await payload.find({
+      const { docs: submissionDocs } = await nextbase.find({
         collection: formSubmissionsSlug,
         depth: 0,
         limit: 1,
@@ -421,18 +421,18 @@ test.describe('Form Builder Plugin', () => {
       expect(imageRelation?.relationTo).toBe(mediaSlug)
 
       // Cleanup
-      await payload.delete({
+      await nextbase.delete({
         id: String(result.doc.id),
         collection: formSubmissionsSlug,
         overrideAccess: true,
       })
-      await payload.delete({ id: imageMediaId, collection: mediaSlug, overrideAccess: true })
+      await nextbase.delete({ id: imageMediaId, collection: mediaSlug, overrideAccess: true })
     })
 
     test('supports pre-uploaded file IDs for backwards compatibility via REST API', async ({
       request,
     }) => {
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'forms',
         where: {
           title: {
@@ -476,7 +476,7 @@ test.describe('Form Builder Plugin', () => {
       const result = await response.json()
 
       // Pre-uploaded file IDs are now in submissionUploads; fetch at depth=0 for raw IDs
-      const { docs: submissionDocs } = await payload.find({
+      const { docs: submissionDocs } = await nextbase.find({
         collection: formSubmissionsSlug,
         depth: 0,
         limit: 1,
@@ -492,12 +492,12 @@ test.describe('Form Builder Plugin', () => {
       expect(String(avatarRelation?.value)).toBe(String(preUploadedFileId))
 
       // Cleanup
-      await payload.delete({
+      await nextbase.delete({
         id: String(result.doc.id),
         collection: formSubmissionsSlug,
         overrideAccess: true,
       })
-      await payload.delete({
+      await nextbase.delete({
         id: String(preUploadedFileId),
         collection: mediaSlug,
         overrideAccess: true,
@@ -505,7 +505,7 @@ test.describe('Form Builder Plugin', () => {
     })
 
     test('can submit form with mixed fields (text + upload) via REST API', async ({ request }) => {
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'forms',
         where: {
           title: {
@@ -520,7 +520,7 @@ test.describe('Form Builder Plugin', () => {
 
       const response = await request.post(`${serverURL}/api/${formSubmissionsSlug}`, {
         multipart: {
-          _payload: JSON.stringify({
+          _nextbase: JSON.stringify({
             form: uploadForm.id,
             submissionData: [{ field: 'fullName', value: 'Mixed Fields User' }],
           }),
@@ -544,7 +544,7 @@ test.describe('Form Builder Plugin', () => {
       expect(nameData.value).toBe('Mixed Fields User')
 
       // Upload field is in submissionUploads; fetch at depth=0 for raw IDs
-      const { docs: submissionDocs } = await payload.find({
+      const { docs: submissionDocs } = await nextbase.find({
         collection: formSubmissionsSlug,
         depth: 0,
         limit: 1,
@@ -561,18 +561,18 @@ test.describe('Form Builder Plugin', () => {
       expect(avatarRelation?.relationTo).toBe(mediaSlug)
 
       // Cleanup
-      await payload.delete({
+      await nextbase.delete({
         id: String(result.doc.id),
         collection: formSubmissionsSlug,
         overrideAccess: true,
       })
-      await payload.delete({ id: avatarMediaId, collection: mediaSlug, overrideAccess: true })
+      await nextbase.delete({ id: avatarMediaId, collection: mediaSlug, overrideAccess: true })
     })
 
     test('can submit multi-file upload form via REST API and stores one entry per field', async ({
       request,
     }) => {
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: 'forms',
         where: { title: { equals: 'Multi-File Upload Form' } },
         overrideAccess: true,
@@ -586,7 +586,7 @@ test.describe('Form Builder Plugin', () => {
       // Upload two images to photos + one PDF to doc in a single request
       const response = await request.post(`${serverURL}/api/${formSubmissionsSlug}`, {
         multipart: {
-          _payload: JSON.stringify({
+          _nextbase: JSON.stringify({
             form: multiFileForm.id,
             submissionData: [],
           }),
@@ -601,7 +601,7 @@ test.describe('Form Builder Plugin', () => {
       const result = await response.json()
 
       // Fetch at depth=0 for raw IDs
-      const { docs: submissionDocs } = await payload.find({
+      const { docs: submissionDocs } = await nextbase.find({
         collection: formSubmissionsSlug,
         depth: 0,
         limit: 1,
@@ -629,17 +629,17 @@ test.describe('Form Builder Plugin', () => {
       expect(docItems[0]?.relationTo).toBe(documentsSlug)
 
       // Cleanup
-      await payload.delete({
+      await nextbase.delete({
         id: String(result.doc.id),
         collection: formSubmissionsSlug,
         overrideAccess: true,
       })
-      await payload.delete({
+      await nextbase.delete({
         id: photosItems[0]!.value,
         collection: mediaSlug,
         overrideAccess: true,
       })
-      await payload.delete({
+      await nextbase.delete({
         id: docItems[0]!.value,
         collection: documentsSlug,
         overrideAccess: true,
@@ -654,17 +654,17 @@ test.describe('Form Builder Plugin', () => {
     let multiFileFormId: string
 
     test.beforeAll(async () => {
-      const { docs: uploadForms } = await payload.find({
+      const { docs: uploadForms } = await nextbase.find({
         collection: formsSlug,
         where: { title: { equals: 'Upload Form' } },
         overrideAccess: true,
       })
-      const { docs: imageForms } = await payload.find({
+      const { docs: imageForms } = await nextbase.find({
         collection: formsSlug,
         where: { title: { equals: 'Image Upload Form' } },
         overrideAccess: true,
       })
-      const { docs: multiFileForms } = await payload.find({
+      const { docs: multiFileForms } = await nextbase.find({
         collection: formsSlug,
         where: { title: { equals: 'Multi-File Upload Form' } },
         overrideAccess: true,
@@ -706,12 +706,12 @@ test.describe('Form Builder Plugin', () => {
 
       expect(submissionId).toBeTruthy()
       expect(mediaId).toBeTruthy()
-      await payload.delete({
+      await nextbase.delete({
         id: submissionId!,
         collection: formSubmissionsSlug,
         overrideAccess: true,
       })
-      await payload.delete({ id: mediaId!, collection: mediaSlug, overrideAccess: true })
+      await nextbase.delete({ id: mediaId!, collection: mediaSlug, overrideAccess: true })
     })
 
     test('Upload Form: submission is visible in admin with submissionUploads image', async () => {
@@ -745,12 +745,12 @@ test.describe('Form Builder Plugin', () => {
       })
 
       // Cleanup
-      await payload.delete({
+      await nextbase.delete({
         id: submissionId!,
         collection: formSubmissionsSlug,
         overrideAccess: true,
       })
-      await payload.delete({ id: mediaId!, collection: mediaSlug, overrideAccess: true })
+      await nextbase.delete({ id: mediaId!, collection: mediaSlug, overrideAccess: true })
     })
 
     test('Image Upload Form: shows MIME type error when uploading PDF', async () => {
@@ -791,12 +791,12 @@ test.describe('Form Builder Plugin', () => {
 
       expect(submissionId).toBeTruthy()
       expect(mediaId).toBeTruthy()
-      await payload.delete({
+      await nextbase.delete({
         id: submissionId!,
         collection: formSubmissionsSlug,
         overrideAccess: true,
       })
-      await payload.delete({ id: mediaId!, collection: mediaSlug, overrideAccess: true })
+      await nextbase.delete({ id: mediaId!, collection: mediaSlug, overrideAccess: true })
     })
 
     test('Multi-File Upload Form: submits two images + one document and shows both collections in result', async () => {
@@ -827,7 +827,7 @@ test.describe('Form Builder Plugin', () => {
       expect(submissionId).toBeTruthy()
 
       // Collect uploaded media/document IDs from the submission so we can clean them up
-      const { docs: submissionDocs } = await payload.find({
+      const { docs: submissionDocs } = await nextbase.find({
         collection: formSubmissionsSlug,
         depth: 0,
         limit: 1,
@@ -845,7 +845,7 @@ test.describe('Form Builder Plugin', () => {
         }
       }
 
-      await payload.delete({
+      await nextbase.delete({
         id: submissionId!,
         collection: formSubmissionsSlug,
         overrideAccess: true,
@@ -853,7 +853,7 @@ test.describe('Form Builder Plugin', () => {
 
       for (const [collection, ids] of uploadedIdsByCollection.entries()) {
         for (const id of ids) {
-          await payload.delete({
+          await nextbase.delete({
             id,
             collection: collection as 'documents' | 'media',
             overrideAccess: true,

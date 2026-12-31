@@ -1,9 +1,9 @@
 import LinkWithDefault from 'next/link.js'
 import React, { Fragment } from 'react'
 
-import type { Post } from '../../../../payload-types.js'
+import type { Post } from '../../../../nextbase-types.js'
 
-import { PAYLOAD_SERVER_URL } from '../../_api/serverURL.js'
+import { NEXTBASE_SERVER_URL } from '../../_api/serverURL.js'
 import { Gutter } from '../../_components/Gutter/index.js'
 import { Media } from '../../_components/Media/index.js'
 import RichText from '../../_components/RichText/index.js'
@@ -33,7 +33,7 @@ export const PostHero: React.FC<{
           <div>
             <p className={classes.description}>
               {`${description ? `${description} ` : ''}To edit this post, `}
-              <Link href={`${PAYLOAD_SERVER_URL}/admin/collections/posts/${id}`}>
+              <Link href={`${NEXTBASE_SERVER_URL}/admin/collections/posts/${id}`}>
                 navigate to the admin dashboard
               </Link>
               .

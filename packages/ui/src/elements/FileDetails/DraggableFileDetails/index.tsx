@@ -8,7 +8,7 @@ import './index.css'
 
 const baseClass = 'file-details-draggable'
 
-import type { Data, FileSizes, SanitizedCollectionConfig } from 'payload'
+import type { Data, FileSizes, SanitizedCollectionConfig } from 'nextbase'
 
 import { DraggableSortableItem } from '../../../elements/DraggableSortable/DraggableSortableItem/index.js'
 import { AlignJustifiedIcon } from '../../../icons/AlignJustified/index.js'

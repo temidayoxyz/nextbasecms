@@ -1,6 +1,6 @@
-import type { Collection } from 'payload'
+import type { Collection } from 'nextbase'
 
-import { generatePayloadCookie, isolateObjectProperty, resetPasswordOperation } from 'payload'
+import { generateNextbaseCookie, isolateObjectProperty, resetPasswordOperation } from 'nextbase'
 
 import type { Context } from '../types.js'
 
@@ -22,9 +22,9 @@ export function resetPassword(collection: Collection): any {
     }
 
     const result = await resetPasswordOperation(options)
-    const cookie = generatePayloadCookie({
+    const cookie = generateNextbaseCookie({
       collectionAuthConfig: collection.config.auth,
-      cookiePrefix: context.req.payload.config.cookiePrefix,
+      cookiePrefix: context.req.nextbase.config.cookiePrefix,
       token: result.token,
     })
     context.headers['Set-Cookie'] = cookie

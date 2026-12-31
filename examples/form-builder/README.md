@@ -1,6 +1,6 @@
 # Nextbase CMS Form Builder Example
 
-The Nextbase CMS Form Builder Example demonstrates how to implement the official [Form Builder Plugin](https://payloadcms.com/docs/plugins/form-builder) in Nextbase CMS.
+The Nextbase CMS Form Builder Example demonstrates how to implement the official [Form Builder Plugin](/docs/plugins/form-builder) in Nextbase CMS.
 
 **IMPORTANT—This example includes a fully integrated Next.js App Router front-end that runs on the same server as Nextbase CMS.**
 
@@ -8,24 +8,24 @@ The Nextbase CMS Form Builder Example demonstrates how to implement the official
 
 1. Run the following command to create a project from the example:
 
-- `npx create-payload-app --example form-builder`
+- `npx create-nextbase-app --example form-builder`
 
 2. `cp .env.example .env` to copy the example environment variables
-3. Ensure MongoDB is running and `DATABASE_URL` points to it (for example `mongodb://127.0.0.1/payload-example-form-builder`)
+3. Ensure MongoDB is running and `DATABASE_URL` points to it (for example `mongodb://127.0.0.1/nextbase-example-form-builder`)
 
 4. `pnpm dev`, `yarn dev` or `npm run dev` to start the server
    - Press `y` when prompted to seed the database
 5. `open http://localhost:3000` to access the home page
 6. `open http://localhost:3000/admin` to access the admin panel
-   - Login with email `demo@payloadcms.com` and password `demo`
+   - Login with email `demo@nextbasecms.com` and password `demo`
 
 That's it! Changes made in `./src` will be
 
 ## How it works
 
-The [Form Builder Plugin](https://payloadcms.com/docs/plugins/form-builder) automatically adds the `forms` and `formSubmissions` collections to your config which your front-end can use to query forms and submit form data. You can embed forms into layout building blocks by referring a `forms` document in a relationship field.
+The [Form Builder Plugin](/docs/plugins/form-builder) automatically adds the `forms` and `formSubmissions` collections to your config which your front-end can use to query forms and submit form data. You can embed forms into layout building blocks by referring a `forms` document in a relationship field.
 
-See the official [Form Builder Plugin](https://payloadcms.com/docs/plugins/form-builder) for full details.
+See the official [Form Builder Plugin](/docs/plugins/form-builder) for full details.
 
 ## Development
 
@@ -33,7 +33,7 @@ To spin up this example locally, follow the [Quick Start](#quick-start).
 
 ### Seed
 
-On boot, a seed script is included to scaffold a basic database for you to use as an example. You can remove `pnpm seed` from the `dev` script in the `package.json` to prevent this behavior. You can also freshly seed your project at any time by running `pnpm seed`. This seed creates a user with email `demo@payloadcms.com` and password `demo` along with a home page and an example page with two versions, one published and the other draft.
+On boot, a seed script is included to scaffold a basic database for you to use as an example. You can remove `pnpm seed` from the `dev` script in the `package.json` to prevent this behavior. You can also freshly seed your project at any time by running `pnpm seed`. This seed creates a user with email `demo@nextbasecms.com` and password `demo` along with a home page and an example page with two versions, one published and the other draft.
 
 > NOTICE: seeding the database is destructive because it drops your current database to populate a fresh one from the seed template. Only run this command if you are starting a new project or can afford to lose your current data.
 
@@ -46,8 +46,8 @@ To run Nextbase CMS in production, you need to build and serve the Admin panel. 
 
 ### Deployment
 
-The easiest way to deploy your project is to use [Payload Cloud](https://payloadcms.com/new/import), a one-click hosting solution to deploy production-ready instances of your Nextbase CMS apps directly from your GitHub repo. You can also choose to self-host your app, check out the [Deployment](https://payloadcms.com/docs/production/deployment) docs for more details.
+The easiest way to deploy your project is to use [Nextbase Cloud](https://cms.example.invalid/new/import), a one-click hosting solution to deploy production-ready instances of your Nextbase CMS apps directly from your GitHub repo. You can also choose to self-host your app, check out the [Deployment](/docs/production/deployment) docs for more details.
 
 ## Questions
 
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/nextbase) or start a [GitHub discussion](https://example.invalid/nextbase/discussions).

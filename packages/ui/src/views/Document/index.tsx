@@ -6,24 +6,24 @@ import type {
   DocumentViewServerProps,
   DocumentViewServerPropsOnly,
   EditViewComponent,
-  PayloadComponent,
+  NextbaseComponent,
   RenderDocumentVersionsProperties,
-} from 'payload'
+} from 'nextbase'
 
-import { isolateObjectProperty, logError } from 'payload'
-import { formatAdminURL, hasAutosaveEnabled, hasDraftsEnabled } from 'payload/shared'
+import { isolateObjectProperty, logError } from 'nextbase'
+import { formatAdminURL, hasAutosaveEnabled, hasDraftsEnabled } from 'nextbase/shared'
 import React from 'react'
 
 import { DocumentHeader } from '../../elements/DocumentHeader/index.js'
 import { RenderServerComponent } from '../../elements/RenderServerComponent/index.js'
-/* eslint-disable payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
+/* eslint-disable nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
 import {
   DocumentInfoProvider,
   EditDepthProvider,
   HydrateAuthProvider,
   LivePreviewProvider,
 } from '../../exports/client/index.js'
-/* eslint-enable payload/no-imports-from-exports-dir */
+/* eslint-enable nextbase/no-imports-from-exports-dir */
 import { buildFormState } from '../../utilities/buildFormState.js'
 import { getDocPreferences } from '../../utilities/getDocPreferences.js'
 import { getDocumentData } from '../../utilities/getDocumentData.js'
@@ -46,7 +46,7 @@ export { getDocumentView } from './getDocumentView.js'
 
 export type ViewToRender =
   | EditViewComponent
-  | PayloadComponent<DocumentViewServerProps>
+  | NextbaseComponent<DocumentViewServerProps>
   | React.FC
   | React.FC<DocumentViewClientProps>
 
@@ -94,8 +94,8 @@ export const renderDocument = async ({
     req,
     req: {
       i18n,
-      payload,
-      payload: {
+      nextbase,
+      nextbase: {
         config,
         config: {
           routes: { admin: adminRoute, api: apiRoute },
@@ -120,7 +120,7 @@ export const renderDocument = async ({
           collectionSlug,
           globalSlug,
           locale,
-          payload,
+          nextbase,
           req,
           segments,
           user,
@@ -181,7 +181,7 @@ export const renderDocument = async ({
       id: idFromArgs,
       collectionSlug,
       globalSlug,
-      payload,
+      nextbase,
       user,
     }),
 
@@ -206,7 +206,7 @@ export const renderDocument = async ({
     // get entity preferences
     getPreferences<CollectionPreferences>(
       collectionSlug ? `collection-${collectionSlug}` : `global-${globalSlug}`,
-      payload,
+      nextbase,
       req.user.id,
       req.user.collection,
     ),
@@ -233,7 +233,7 @@ export const renderDocument = async ({
       docPermissions,
       globalConfig,
       locale: locale?.code,
-      payload,
+      nextbase,
       user,
     }),
     buildFormState({
@@ -258,7 +258,7 @@ export const renderDocument = async ({
       collectionConfig,
       globalConfig,
       hasPublishPermission,
-      payload,
+      nextbase,
     }),
   ])
 
@@ -271,7 +271,7 @@ export const renderDocument = async ({
     initPageResult,
     locale,
     params,
-    payload,
+    nextbase,
     permissions,
     routeSegments: segments,
     searchParams,
@@ -356,7 +356,7 @@ export const renderDocument = async ({
   let id = idFromArgs
 
   if (shouldAutosave && !validateDraftData && !idFromArgs && collectionSlug) {
-    doc = await payload.create({
+    doc = await nextbase.create({
       collection: collectionSlug,
       data: initialData || {},
       depth: 0,
@@ -518,7 +518,7 @@ export async function DocumentView(props: AdminViewServerProps) {
       return
     }
 
-    logError({ err: error, payload: props.initPageResult.req.payload })
+    logError({ err: error, nextbase: props.initPageResult.req.nextbase })
 
     if (error.message === 'not-found') {
       props.initPageResult.req.server.notFound()

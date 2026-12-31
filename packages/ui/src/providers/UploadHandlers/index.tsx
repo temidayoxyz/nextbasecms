@@ -1,7 +1,7 @@
 'use client'
-import type { OnUploadProgress, UploadCollectionSlug, UploadInstructions } from 'payload'
+import type { OnUploadProgress, UploadCollectionSlug, UploadInstructions } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import type { UploadSessionIntentData } from '../../utilities/uploadWithSession.js'
@@ -97,7 +97,7 @@ export const UploadHandlersProvider = ({ children }) => {
 
       if (instructions.type === 'http') {
         const { headers, method, url } = instructions.request
-        // No cross-origin cookies: the URL is signed for storage, not a Payload endpoint.
+        // No cross-origin cookies: the URL is signed for storage, not a Nextbase endpoint.
         const upload = await uploadRequest({ body: file, headers, method, onProgress, url })
 
         if (!upload.ok) {
@@ -108,7 +108,7 @@ export const UploadHandlersProvider = ({ children }) => {
       }
 
       const result = await new Promise<unknown>((resolve, reject) => {
-        const event = new CustomEvent(`payload:upload:${instructions.name}`, {
+        const event = new CustomEvent(`nextbase:upload:${instructions.name}`, {
           cancelable: true,
           detail: {
             collectionSlug,

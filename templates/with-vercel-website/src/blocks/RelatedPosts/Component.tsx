@@ -2,10 +2,10 @@ import clsx from 'clsx'
 import React from 'react'
 import RichText from '@/components/RichText'
 
-import type { Post } from '@/payload-types'
+import type { Post } from '@/nextbase-types'
 
 import { Card } from '../../components/Card'
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
+import type { SerializedEditorState } from '@nextbasecms/richtext-lexical/lexical'
 
 export type RelatedPostsProps = {
   className?: string

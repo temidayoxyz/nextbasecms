@@ -1,11 +1,11 @@
 ---
 name: record-pr-demo
-description: Use when a Payload pull request needs a concise visual walkthrough for reviewers.
+description: Use when a Nextbase pull request needs a concise visual walkthrough for reviewers.
 ---
 
 # Record a PR Demo
 
-Create a short, reviewer-focused screen recording of the current Payload feature. Produce and review the video locally before uploading anything to GitHub.
+Create a short, reviewer-focused screen recording of the current Nextbase feature. Produce and review the video locally before uploading anything to GitHub.
 
 This skill is for feature demonstrations, not committed screenshot regression baselines.
 
@@ -39,17 +39,17 @@ Set `presentation.accessibility: true` when keyboard commands are part of the ev
 
 ## Workflow
 
-1. Inspect the feature, relevant diff, and available test configs. Choose the smallest existing Payload config that demonstrates the real feature. Create a temporary config only when no existing config can show it clearly.
+1. Inspect the feature, relevant diff, and available test configs. Choose the smallest existing Nextbase config that demonstrates the real feature. Create a temporary config only when no existing config can show it clearly.
 2. Write a brief plan in `/tmp` with the opening state, 2–6 visible actions, and the final proof a reviewer should see. For a fix with a visible before, plan Before/After recordings of the bug and the fix; otherwise default to one current-state feature demo. For annotation content and APIs, use [recording.md](references/recording.md#editorial-annotations-over-the-recording).
 3. Start the relevant dev server and make its initial state deterministic. Do not expose credentials, personal data, tokens, or unrelated records.
 4. Read [recording.md](references/recording.md) and create a temporary scenario module in `/tmp`. Write readable, multi-line JavaScript with clear preparation and visible-step sections so the script is easy to review. Call `ready()` once after the opening UI is visible; this marks where the finished video starts. Make preparation repeatable so validation and recording each begin in the same state. Use optional `setup`/`teardown` hooks for API fixtures, or prepare content through the UI before `ready()`. Keep recording-only data in a disposable database. If creating content is part of the story, show that creation through the Admin.
-5. When recording through an agent, use the [recording job API](references/recording-jobs.md) and renew its lease only while the prompt is active. Use a take-specific label. For direct terminal use, run the candidate command from the repository root, for example `node .agents/skills/record-pr-demo/scripts/prepare-demo.mjs candidate --scenario /tmp/payload-pr-demo-feature.mjs --label feature-take-1`. It performs preflight checks, fast validation, human-paced recording, conversion, full decode verification, contact-sheet generation, hashing, manifest creation, and raw-video cleanup. Keep the demo concise enough to stay below the converter's default 10 MB budget.
+5. When recording through an agent, use the [recording job API](references/recording-jobs.md) and renew its lease only while the prompt is active. Use a take-specific label. For direct terminal use, run the candidate command from the repository root, for example `node .agents/skills/record-pr-demo/scripts/prepare-demo.mjs candidate --scenario /tmp/nextbase-pr-demo-feature.mjs --label feature-take-1`. It performs preflight checks, fast validation, human-paced recording, conversion, full decode verification, contact-sheet generation, hashing, manifest creation, and raw-video cleanup. Keep the demo concise enough to stay below the converter's default 10 MB budget.
 6. Watch the entire MP4, use the contact sheet for a quick state check, and show the exact local video inline using its absolute path. Include a clickable link to its take-specific `.scenario.mjs` snapshot beside the video and open that file in the Codex editor when available:
 
    ```md
-   ![Feature demo](/absolute/path/to/payload-pr-demo-feature.mp4)
+   ![Feature demo](/absolute/path/to/nextbase-pr-demo-feature.mp4)
 
-   [Review recording script](/absolute/path/to/payload-pr-demo-feature.scenario.mjs)
+   [Review recording script](/absolute/path/to/nextbase-pr-demo-feature.scenario.mjs)
    ```
 
 7. Stop and ask the user to approve, reject, or request another take. Do not call `gh`, open an upload UI, or otherwise upload the file yet.

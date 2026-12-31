@@ -1,17 +1,17 @@
-import type { MigrationStatus } from 'payload'
+import type { MigrationStatus } from 'nextbase'
 
 import { Table } from 'console-table-printer'
-import { getMigrations, readMigrationFiles } from 'payload'
+import { getMigrations, readMigrationFiles } from 'nextbase'
 
 import type { DrizzleAdapter } from './types.js'
 
 import { migrationTableExists } from './utilities/migrationTableExists.js'
 
 export async function migrateStatus(this: DrizzleAdapter): Promise<MigrationStatus[]> {
-  const { payload } = this
-  const migrationFiles = await readMigrationFiles({ payload })
+  const { nextbase } = this
+  const migrationFiles = await readMigrationFiles({ nextbase })
 
-  payload.logger.debug({
+  nextbase.logger.debug({
     msg: `Found ${migrationFiles.length} migration files.`,
   })
 
@@ -19,11 +19,11 @@ export async function migrateStatus(this: DrizzleAdapter): Promise<MigrationStat
   const hasMigrationTable = await migrationTableExists(this)
 
   if (hasMigrationTable) {
-    ;({ existingMigrations } = await getMigrations({ payload }))
+    ;({ existingMigrations } = await getMigrations({ nextbase }))
   }
 
   if (!migrationFiles.length) {
-    payload.logger.info({ msg: 'No migrations found.' })
+    nextbase.logger.info({ msg: 'No migrations found.' })
     return []
   }
 

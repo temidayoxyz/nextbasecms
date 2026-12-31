@@ -1,6 +1,6 @@
 import type { ContainerClient } from '@azure/storage-blob'
 import type { Page } from '@playwright/test'
-import type { UntypedPayloadTypes } from 'payload'
+import type { UntypedNextbaseTypes } from 'nextbase'
 
 import { BlobServiceClient } from '@azure/storage-blob'
 import { expect, test } from '@playwright/test'
@@ -8,7 +8,7 @@ import dotenv from 'dotenv'
 import * as path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../__helpers/shared/sdk/index.js'
+import type { NextbaseTestSDK } from '../../__helpers/shared/sdk/index.js'
 
 import { gotoAndWaitForForm, saveDocAndAssert } from '../../__helpers/e2e/helpers.js'
 import {
@@ -17,7 +17,7 @@ import {
   throttleUploads,
 } from '../../__helpers/e2e/uploadProgress.js'
 import { AdminUrlUtil } from '../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../__setup/e2e/ensureCompilationIsDone.js'
 import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../../playwright.config.js'
 import { mediaWithDocPrefixSlug } from './collections/MediaWithDocPrefix.js'
@@ -30,14 +30,14 @@ dotenv.config({ path: path.resolve(dirname, '../../plugin-cloud-storage/.env.emu
 test.describe('storage-azure client uploads E2E', () => {
   let page: Page
   let mediaWithDocPrefixURL: AdminUrlUtil
-  let payloadSDK: PayloadTestSDK<UntypedPayloadTypes>
+  let nextbaseSDK: NextbaseTestSDK<UntypedNextbaseTypes>
   let containerClient: ContainerClient
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    const { payload, serverURL } = await initPayloadE2ENoConfig<UntypedPayloadTypes>({ dirname })
+    const { nextbase, serverURL } = await initNextbaseE2ENoConfig<UntypedNextbaseTypes>({ dirname })
 
-    payloadSDK = payload
+    nextbaseSDK = nextbase
     mediaWithDocPrefixURL = new AdminUrlUtil(serverURL, mediaWithDocPrefixSlug)
 
     const blobService = BlobServiceClient.fromConnectionString(
@@ -100,7 +100,7 @@ test.describe('storage-azure client uploads E2E', () => {
       await stopThrottling()
     }
 
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully', {
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully', {
       timeout: POLL_TOPASS_TIMEOUT,
     })
 
@@ -121,7 +121,7 @@ test.describe('storage-azure client uploads E2E', () => {
 
     const docId = page.url().split('/').pop()!
 
-    const result = await payloadSDK.find({
+    const result = await nextbaseSDK.find({
       collection: mediaWithDocPrefixSlug,
       where: { id: { equals: docId } },
       overrideAccess: true,

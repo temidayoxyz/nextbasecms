@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .compare-version-moreVersions {
     color: var(--color-text-secondary);
   }

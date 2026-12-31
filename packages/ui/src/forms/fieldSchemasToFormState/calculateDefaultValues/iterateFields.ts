@@ -1,4 +1,4 @@
-import type { Data, Field, PayloadRequest, SelectMode, SelectType, TabAsField, User } from 'payload'
+import type { Data, Field, NextbaseRequest, SelectMode, SelectType, TabAsField, User } from 'nextbase'
 
 import { defaultValuePromise } from './promise.js'
 
@@ -7,7 +7,7 @@ type Args<T> = {
   fields: (Field | TabAsField)[]
   id?: number | string
   locale: string | undefined
-  req: PayloadRequest
+  req: NextbaseRequest
   select?: SelectType
   selectMode?: SelectMode
   siblingData: Data

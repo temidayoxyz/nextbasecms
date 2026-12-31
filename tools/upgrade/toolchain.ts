@@ -5,19 +5,19 @@ import type { FetchRegistry, UpgradePlan } from './index.js'
 
 import { applyUpgradePlan, readRegistryVersion } from './index.js'
 
-/** Required TypeScript floor from the Payload v4 migration guide. */
+/** Required TypeScript floor from the Nextbase v4 migration guide. */
 export const TS_FLOOR = '6.0.3'
 
 export const V4_MIGRATION_GUIDE_URL =
-  'https://github.com/payloadcms/payload/blob/main/docs/migration-guide/v4.mdx'
+  '/docs/migration-guide/v4.mdx'
 
 export type ResolvedVersions = {
   /** Copied verbatim into engines.node. */
   enginesNode: string
-  /** Newest patch within @payloadcms/next's peer range. REPORT ONLY, never written. */
+  /** Newest patch within @nextbasecms/next's peer range. REPORT ONLY, never written. */
   nextTarget: null | string
   /** Exact target for the core publish-list packages. */
-  payloadVersion: string
+  nextbaseVersion: string
   /** TypeScript floor (guide-sourced constant). */
   typescript: string
   /** Newest @types/node patch within the Node major. */
@@ -33,8 +33,8 @@ type ResolveVersionsArgs = {
 const DEP_FIELDS = ['dependencies', 'devDependencies'] as const
 
 /**
- * Resolve the v4 target version set from the registry. Reads payload's engines
- * and, for Next projects, @payloadcms/next's peers at the same exact release, then picks the
+ * Resolve the v4 target version set from the registry. Reads nextbase's engines
+ * and, for Next projects, @nextbasecms/next's peers at the same exact release, then picks the
  * newest satisfying patch for @types/node and next. `nextTarget` is report-only.
  */
 export async function resolveVersions({
@@ -42,16 +42,16 @@ export async function resolveVersions({
   hasNext = true,
   tag,
 }: ResolveVersionsArgs): Promise<ResolvedVersions> {
-  const payloadDoc = await fetchRegistry('payload')
-  const payloadVersion = semver.valid(tag) ?? payloadDoc['dist-tags']?.[tag]
-  if (!payloadVersion) {
-    throw new Error(`payload has no dist-tag "${tag}" on the npm registry.`)
+  const nextbaseDoc = await fetchRegistry('nextbase')
+  const nextbaseVersion = semver.valid(tag) ?? nextbaseDoc['dist-tags']?.[tag]
+  if (!nextbaseVersion) {
+    throw new Error(`nextbase has no dist-tag "${tag}" on the npm registry.`)
   }
 
-  const payloadManifest = await readRegistryVersion({ doc: payloadDoc, version: payloadVersion })
-  const enginesNode = payloadManifest?.engines?.node
+  const nextbaseManifest = await readRegistryVersion({ doc: nextbaseDoc, version: nextbaseVersion })
+  const enginesNode = nextbaseManifest?.engines?.node
   if (!enginesNode) {
-    throw new Error(`payload@${payloadVersion} does not declare engines.node.`)
+    throw new Error(`nextbase@${nextbaseVersion} does not declare engines.node.`)
   }
 
   const typesNode = await newestWithinMajor({
@@ -60,13 +60,13 @@ export async function resolveVersions({
     major: nodeMajor({ enginesNode }),
   })
   const nextTarget = hasNext
-    ? await resolveNextTarget({ fetchRegistry, tag: payloadVersion })
+    ? await resolveNextTarget({ fetchRegistry, tag: nextbaseVersion })
     : null
 
   return {
     enginesNode,
     nextTarget,
-    payloadVersion,
+    nextbaseVersion,
     typescript: TS_FLOOR,
     typesNode,
   }
@@ -84,7 +84,7 @@ export function assertMigrationNodeVersion({
   const requirement = typeof projectNode === 'string' ? projectNode : resolved.enginesNode
   if (!semver.satisfies(running, resolved.enginesNode) || !semver.satisfies(running, requirement)) {
     throw new Error(
-      `Node v${running} detected.\nPayload v${semver.major(resolved.payloadVersion)} requires Node ${resolved.enginesNode}.${requirement !== resolved.enginesNode ? `\nThis project requires Node ${requirement}.` : ''}\n\nSwitch to a supported Node version, then rerun this command.\nNo files have been changed.`,
+      `Node v${running} detected.\nNextbase v${semver.major(resolved.nextbaseVersion)} requires Node ${resolved.enginesNode}.${requirement !== resolved.enginesNode ? `\nThis project requires Node ${requirement}.` : ''}\n\nSwitch to a supported Node version, then rerun this command.\nNo files have been changed.`,
     )
   }
 }
@@ -107,7 +107,7 @@ export function writeFloors({
     (!nodeRange || !semver.subset(resolved.enginesNode, nodeRange))
   ) {
     throw new Error(
-      `package.json engines.node ${JSON.stringify(nodeSpec)} conflicts with Payload's requirement ${resolved.enginesNode}. Update this constraint manually, then rerun the upgrade. No files have been changed.`,
+      `package.json engines.node ${JSON.stringify(nodeSpec)} conflicts with Nextbase's requirement ${resolved.enginesNode}. Update this constraint manually, then rerun the upgrade. No files have been changed.`,
     )
   }
   const written: string[] = []
@@ -154,10 +154,10 @@ export function getUpgradePlanHash({ plan }: { plan: UpgradePlan }): string {
 }
 
 export function assertApprovedUpgradePlan({ plan }: { plan: UpgradePlan }): void {
-  const expected = process.env.PAYLOAD_UPGRADE_PLAN_HASH
+  const expected = process.env.NEXTBASE_UPGRADE_PLAN_HASH
   if (expected && getUpgradePlanHash({ plan }) !== expected) {
     throw new Error(
-      'The upgrade plan changed after approval. Rerun create-payload-app to review a fresh preview.',
+      'The upgrade plan changed after approval. Rerun create-nextbase-app to review a fresh preview.',
     )
   }
 }
@@ -222,7 +222,7 @@ async function resolveNextTarget({
   fetchRegistry: FetchRegistry
   tag: string
 }): Promise<null | string> {
-  const nextDoc = await fetchRegistry('@payloadcms/next')
+  const nextDoc = await fetchRegistry('@nextbasecms/next')
   const version = semver.valid(tag) ?? nextDoc['dist-tags']?.[tag]
   const manifest = version ? await readRegistryVersion({ doc: nextDoc, version }) : undefined
   const range = manifest?.peerDependencies?.next

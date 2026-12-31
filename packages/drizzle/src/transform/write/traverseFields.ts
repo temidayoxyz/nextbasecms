@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
-import { APIError, type FlattenedField } from 'payload'
-import { expandOwnDottedKey, fieldIsVirtual, fieldShouldBeLocalized } from 'payload/shared'
+import { APIError, type FlattenedField } from 'nextbase'
+import { expandOwnDottedKey, fieldIsVirtual, fieldShouldBeLocalized } from 'nextbase/shared'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter } from '../../types.js'

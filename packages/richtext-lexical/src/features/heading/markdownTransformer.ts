@@ -1,10 +1,10 @@
 import type { ElementTransformer } from '@lexical/markdown'
 import type { HeadingTagType } from '@lexical/rich-text'
 
-// eslint-disable-next-line payload/no-conflicting-lexical-markdown-imports -- PAYLOAD_HEADING intentionally extends upstream HEADING, overriding only its regExp to respect the enabled heading levels
+// eslint-disable-next-line nextbase/no-conflicting-lexical-markdown-imports -- NEXTBASE_HEADING intentionally extends upstream HEADING, overriding only its regExp to respect the enabled heading levels
 import { HEADING } from '@lexical/markdown'
 
-export const PAYLOAD_HEADING: (enabledHeadingSizes: HeadingTagType[]) => ElementTransformer = (
+export const NEXTBASE_HEADING: (enabledHeadingSizes: HeadingTagType[]) => ElementTransformer = (
   enabledHeadingSizes,
 ) => {
   // Convert enabledHeadingSizes to a list of numbers (1 for h1, 2 for h2, etc.)

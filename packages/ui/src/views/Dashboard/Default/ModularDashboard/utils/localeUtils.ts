@@ -1,6 +1,6 @@
-import type { ClientField, Field } from 'payload'
+import type { ClientField, Field } from 'nextbase'
 
-import { fieldAffectsData, fieldHasSubFields, tabHasName } from 'payload/shared'
+import { fieldAffectsData, fieldHasSubFields, tabHasName } from 'nextbase/shared'
 
 type AnyField = ClientField | Field
 

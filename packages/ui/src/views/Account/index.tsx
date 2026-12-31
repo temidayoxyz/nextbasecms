@@ -1,11 +1,11 @@
-import type { AdminViewServerProps, DocumentViewServerPropsOnly } from 'payload'
+import type { AdminViewServerProps, DocumentViewServerPropsOnly } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import { DocumentHeader } from '../../elements/DocumentHeader/index.js'
 import { RenderServerComponent } from '../../elements/RenderServerComponent/index.js'
-/* eslint-disable payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
+/* eslint-disable nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
 import {
   AccountClient,
   DefaultEditView,
@@ -13,7 +13,7 @@ import {
   EditDepthProvider,
   HydrateAuthProvider,
 } from '../../exports/client/index.js'
-/* eslint-enable payload/no-imports-from-exports-dir */
+/* eslint-enable nextbase/no-imports-from-exports-dir */
 import { buildFormState } from '../../utilities/buildFormState.js'
 import { getDocPreferences } from '../../utilities/getDocPreferences.js'
 import { getDocumentData } from '../../utilities/getDocumentData.js'
@@ -35,8 +35,8 @@ export async function AccountView({
     req,
     req: {
       i18n,
-      payload,
-      payload: { config },
+      nextbase,
+      nextbase: { config },
       user,
     },
   } = initPageResult
@@ -46,7 +46,7 @@ export async function AccountView({
     routes: { api },
   } = config
 
-  const collectionConfig = payload?.collections?.[userSlug]?.config
+  const collectionConfig = nextbase?.collections?.[userSlug]?.config
 
   if (collectionConfig && user?.id) {
     // Fetch the data required for the view
@@ -54,7 +54,7 @@ export async function AccountView({
       id: user.id,
       collectionSlug: collectionConfig.slug,
       locale,
-      payload,
+      nextbase,
       req,
       user,
     })
@@ -67,7 +67,7 @@ export async function AccountView({
     const docPreferences = await getDocPreferences({
       id: user.id,
       collectionSlug: collectionConfig.slug,
-      payload,
+      nextbase,
       user,
     })
 
@@ -117,7 +117,7 @@ export async function AccountView({
         doc: data,
         docPermissions,
         locale: locale?.code,
-        payload,
+        nextbase,
         user,
       })
 
@@ -127,7 +127,7 @@ export async function AccountView({
           <Settings
             i18n={i18n}
             languageOptions={languageOptions}
-            payload={payload}
+            nextbase={nextbase}
             theme={theme}
             user={userWithReadAccess}
           />
@@ -166,7 +166,7 @@ export async function AccountView({
           {RenderServerComponent({
             Component: config.admin?.components?.views?.account?.Component,
             Fallback: DefaultEditView,
-            importMap: payload.importMap,
+            importMap: nextbase.importMap,
             serverProps: {
               doc: data,
               hasPublishedDoc,
@@ -174,7 +174,7 @@ export async function AccountView({
               initPageResult,
               locale,
               params,
-              payload,
+              nextbase,
               permissions,
               routeSegments: [],
               searchParams,

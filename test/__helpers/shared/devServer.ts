@@ -95,11 +95,11 @@ function getDevServerEnv({ port }: { port: number }): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     NODE_ENV: 'development',
-    PAYLOAD_DROP_DATABASE: 'true',
+    NEXTBASE_DROP_DATABASE: 'true',
     PORT: String(port),
   }
 
-  delete env.PAYLOAD_DISABLE_ADMIN
+  delete env.NEXTBASE_DISABLE_ADMIN
 
   for (const key of Object.keys(env)) {
     if (key.startsWith('VITEST')) {

@@ -1,16 +1,16 @@
-import type { DocumentViewServerProps, PaginatedDocs } from 'payload'
+import type { DocumentViewServerProps, PaginatedDocs } from 'nextbase'
 
-import { formatAdminURL, hasDraftsEnabled, isNumber } from 'payload/shared'
+import { formatAdminURL, hasDraftsEnabled, isNumber } from 'nextbase/shared'
 import React from 'react'
 
-/* eslint-disable payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
+/* eslint-disable nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
 import {
   ListQueryProvider,
   SetDocumentStepNav,
   VersionDrawerCreatedAtCell,
   VersionsViewClient,
 } from '../../exports/client/index.js'
-/* eslint-enable payload/no-imports-from-exports-dir */
+/* eslint-enable nextbase/no-imports-from-exports-dir */
 import { buildVersionColumns } from './buildColumns.js'
 import { fetchLatestVersion, fetchVersions } from './fetchVersions.js'
 import './index.css'
@@ -27,7 +27,7 @@ export async function VersionsView(props: DocumentViewServerProps) {
       req,
       req: {
         i18n,
-        payload: { config },
+        nextbase: { config },
         t,
         user,
       },

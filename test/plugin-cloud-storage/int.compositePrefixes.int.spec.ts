@@ -34,7 +34,7 @@ function describeIfInCIOrHasLocalstack(): SuiteAPI | SuiteAPI['skip'] {
 
 const configPath = './config.compositePrefixes.ts'
 
-test.suite('@payloadcms/plugin-cloud-storage (composite prefixes)', { config: configPath }, () => {
+test.suite('@nextbasecms/plugin-cloud-storage (composite prefixes)', { config: configPath }, () => {
   let TEST_BUCKET: string
 
   test.beforeEach(() => {
@@ -64,10 +64,10 @@ test.suite('@payloadcms/plugin-cloud-storage (composite prefixes)', { config: co
         await clearTestBucket(client)
       })
 
-      test('can upload with composite prefixes (collection + doc prefix)', async ({ payload }) => {
+      test('can upload with composite prefixes (collection + doc prefix)', async ({ nextbase }) => {
         const docPrefix = 'user-123'
 
-        const upload = await payload.create({
+        const upload = await nextbase.create({
           collection: mediaWithCompositePrefixesSlug,
           data: {
             prefix: docPrefix,
@@ -78,7 +78,7 @@ test.suite('@payloadcms/plugin-cloud-storage (composite prefixes)', { config: co
 
         expect(upload.id).toBeTruthy()
 
-        const stored = await payload.db.findOne({
+        const stored = await nextbase.db.findOne({
           collection: mediaWithCompositePrefixesSlug,
           where: { id: { equals: upload.id } },
         })
@@ -86,7 +86,7 @@ test.suite('@payloadcms/plugin-cloud-storage (composite prefixes)', { config: co
           stored &&
           getStoredUploadKey({
             collectionSlug: mediaWithCompositePrefixesSlug,
-            payload,
+            nextbase,
             representation: stored,
           })
 
@@ -109,8 +109,8 @@ test.suite('@payloadcms/plugin-cloud-storage (composite prefixes)', { config: co
         expect(upload.original?.url).toBe(upload.url)
       })
 
-      test('can upload with composite prefixes (collection prefix only)', async ({ payload }) => {
-        const upload = await payload.create({
+      test('can upload with composite prefixes (collection prefix only)', async ({ nextbase }) => {
+        const upload = await nextbase.create({
           collection: mediaWithCompositePrefixesSlug,
           data: {},
           filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -119,7 +119,7 @@ test.suite('@payloadcms/plugin-cloud-storage (composite prefixes)', { config: co
 
         expect(upload.id).toBeTruthy()
 
-        const stored = await payload.db.findOne({
+        const stored = await nextbase.db.findOne({
           collection: mediaWithCompositePrefixesSlug,
           where: { id: { equals: upload.id } },
         })
@@ -127,7 +127,7 @@ test.suite('@payloadcms/plugin-cloud-storage (composite prefixes)', { config: co
           stored &&
           getStoredUploadKey({
             collectionSlug: mediaWithCompositePrefixesSlug,
-            payload,
+            nextbase,
             representation: stored,
           })
 

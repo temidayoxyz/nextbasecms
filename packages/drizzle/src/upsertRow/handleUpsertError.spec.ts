@@ -1,4 +1,4 @@
-import { ValidationError } from 'payload'
+import { ValidationError } from 'nextbase'
 import { describe, expect, it } from 'vitest'
 
 import type { DrizzleAdapter } from '../types.js'

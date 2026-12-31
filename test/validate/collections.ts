@@ -1,7 +1,7 @@
-import type { Block, CollectionConfig } from 'payload'
+import type { Block, CollectionConfig } from 'nextbase'
 
-import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
-import { createCreatedByField, defaultUserCollection, ValidationError } from 'payload'
+import { BlocksFeature, lexicalEditor } from '@nextbasecms/richtext-lexical'
+import { createCreatedByField, defaultUserCollection, ValidationError } from 'nextbase'
 
 import {
   accessEvents,
@@ -374,7 +374,7 @@ const validationFallbackCollection: CollectionConfig = {
 
       return req.operation !== 'validate'
         ? true
-        : req.payloadAPI === 'REST' || req.context.allowUpdateFallback === true
+        : req.nextbaseAPI === 'REST' || req.context.allowUpdateFallback === true
     },
   },
   fields: [

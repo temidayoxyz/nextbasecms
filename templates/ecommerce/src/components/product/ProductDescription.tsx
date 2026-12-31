@@ -1,5 +1,5 @@
 'use client'
-import type { Product, Variant } from '@/payload-types'
+import type { Product, Variant } from '@/nextbase-types'
 
 import { RichText } from '@/components/RichText'
 import { AddToCart } from '@/components/Cart/AddToCart'
@@ -7,7 +7,7 @@ import { Price } from '@/components/Price'
 import React, { Suspense } from 'react'
 
 import { VariantSelector } from './VariantSelector'
-import { useCurrency } from '@payloadcms/plugin-ecommerce/client/react'
+import { useCurrency } from '@nextbasecms/plugin-ecommerce/client/react'
 import { StockIndicator } from '@/components/product/StockIndicator'
 
 export function ProductDescription({ product }: { product: Product }) {

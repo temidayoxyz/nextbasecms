@@ -47,7 +47,7 @@ describe('tenantField default value', () => {
     const find = vi.fn().mockResolvedValue({ docs: [{ id: 'blue-dog' }], totalDocs: 1 })
     const req = {
       headers: new Headers(),
-      payload: { collections: { tenants: { customIDType: 'text' } }, db: {}, find },
+      nextbase: { collections: { tenants: { customIDType: 'text' } }, db: {}, find },
       user: { collection: 'users' },
     }
 
@@ -71,7 +71,7 @@ describe('tenantField default value', () => {
     const find = vi.fn().mockResolvedValue({ docs: [{ id: 'blue-dog' }, { id: 'red-cat' }] })
     const req = {
       headers: new Headers(),
-      payload: { collections: { tenants: { customIDType: 'text' } }, db: {}, find },
+      nextbase: { collections: { tenants: { customIDType: 'text' } }, db: {}, find },
       user: { collection: 'users' },
     }
 

@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .condition-value-relationship__error-loading {
     border: var(--stroke-width-small) solid var(--color-border-danger);
     min-height: var(--spacer-6);

@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .date-diff[data-match-type] {
     /* stylelint-disable-next-line plugin/no-important -- TODO: pre-existing; revisit whether specificity can win instead */
     background-color: unset !important;

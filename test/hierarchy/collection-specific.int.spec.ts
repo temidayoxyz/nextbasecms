@@ -6,16 +6,16 @@ import { foldersSlug, folderTagDocumentsSlug, organizationsSlug, productsSlug } 
 
 test.suite('Collection-specific hierarchy scope inheritance', { config: './config.ts' }, () => {
   test('should reject a child whose allowed types are broader than its parent', async ({
-    payload,
+    nextbase,
   }) => {
-    const parent = await payload.create({
+    const parent = await nextbase.create({
       collection: foldersSlug,
       data: { name: 'Restricted parent', allowedTypes: [organizationsSlug] },
       overrideAccess: true,
     })
 
     await expect(
-      payload.create({
+      nextbase.create({
         collection: foldersSlug,
         data: {
           name: 'Broader child',
@@ -27,14 +27,14 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
     ).rejects.toThrow('cannot allow collection types that its parent does not allow')
   })
 
-  test('should reject widening an existing child beyond its parent scope', async ({ payload }) => {
-    const parent = await payload.create({
+  test('should reject widening an existing child beyond its parent scope', async ({ nextbase }) => {
+    const parent = await nextbase.create({
       collection: foldersSlug,
       data: { name: 'Widening parent', allowedTypes: [organizationsSlug] },
       overrideAccess: true,
     })
 
-    const child = await payload.create({
+    const child = await nextbase.create({
       collection: foldersSlug,
       data: {
         name: 'Widening child',
@@ -45,7 +45,7 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
     })
 
     await expect(
-      payload.update({
+      nextbase.update({
         id: child.id,
         collection: foldersSlug,
         data: { allowedTypes: [organizationsSlug, productsSlug] },
@@ -54,14 +54,14 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
     ).rejects.toThrow('cannot allow collection types that its parent does not allow')
   })
 
-  test('should reject moving a broader folder beneath a narrower parent', async ({ payload }) => {
-    const parent = await payload.create({
+  test('should reject moving a broader folder beneath a narrower parent', async ({ nextbase }) => {
+    const parent = await nextbase.create({
       collection: foldersSlug,
       data: { name: 'Move parent', allowedTypes: [organizationsSlug] },
       overrideAccess: true,
     })
 
-    const child = await payload.create({
+    const child = await nextbase.create({
       collection: foldersSlug,
       data: {
         name: 'Moved child',
@@ -71,7 +71,7 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
     })
 
     await expect(
-      payload.update({
+      nextbase.update({
         id: child.id,
         collection: foldersSlug,
         data: { parentFolder: parent.id },
@@ -80,15 +80,15 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
     ).rejects.toThrow('cannot allow collection types that its parent does not allow')
   })
 
-  test('should reject an unrestricted child beneath a restricted parent', async ({ payload }) => {
-    const parent = await payload.create({
+  test('should reject an unrestricted child beneath a restricted parent', async ({ nextbase }) => {
+    const parent = await nextbase.create({
       collection: foldersSlug,
       data: { name: 'Restricted parent', allowedTypes: [organizationsSlug] },
       overrideAccess: true,
     })
 
     await expect(
-      payload.create({
+      nextbase.create({
         collection: foldersSlug,
         data: { name: 'Unrestricted child', parentFolder: parent.id },
         overrideAccess: true,
@@ -101,15 +101,15 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
   })
 
   test('should skip parent scope validation when hierarchy fields are unchanged', async ({
-    payload,
+    nextbase,
   }) => {
-    const parent = await payload.create({
+    const parent = await nextbase.create({
       collection: foldersSlug,
       data: { name: 'Unchanged parent', allowedTypes: [organizationsSlug] },
       overrideAccess: true,
     })
 
-    const child = await payload.create({
+    const child = await nextbase.create({
       collection: foldersSlug,
       data: {
         name: 'Unchanged child',
@@ -119,10 +119,10 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
       overrideAccess: true,
     })
 
-    const findByID = vi.spyOn(payload, 'findByID')
+    const findByID = vi.spyOn(nextbase, 'findByID')
 
     try {
-      await payload.update({
+      await nextbase.update({
         id: child.id,
         collection: foldersSlug,
         data: {
@@ -144,9 +144,9 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
   })
 
   test('should allow a child whose allowed types are a subset of its parent', async ({
-    payload,
+    nextbase,
   }) => {
-    const parent = await payload.create({
+    const parent = await nextbase.create({
       collection: foldersSlug,
       data: {
         name: 'Broad parent',
@@ -155,7 +155,7 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
       overrideAccess: true,
     })
 
-    const child = await payload.create({
+    const child = await nextbase.create({
       collection: foldersSlug,
       data: {
         name: 'Narrow child',
@@ -165,7 +165,7 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
       overrideAccess: true,
     })
 
-    const childWithEqualScope = await payload.create({
+    const childWithEqualScope = await nextbase.create({
       collection: foldersSlug,
       data: {
         name: 'Equal child',
@@ -179,14 +179,14 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
     expect(childWithEqualScope.allowedTypes).toEqual([organizationsSlug, productsSlug])
   })
 
-  test('should allow any child scope beneath an unrestricted parent', async ({ payload }) => {
-    const parent = await payload.create({
+  test('should allow any child scope beneath an unrestricted parent', async ({ nextbase }) => {
+    const parent = await nextbase.create({
       collection: foldersSlug,
       data: { name: 'Unrestricted parent' },
       overrideAccess: true,
     })
 
-    const child = await payload.create({
+    const child = await nextbase.create({
       collection: foldersSlug,
       data: {
         name: 'Restricted child',
@@ -200,9 +200,9 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
   })
 
   test('should allow an unrestricted child beneath a parent that allows every collection type', async ({
-    payload,
+    nextbase,
   }) => {
-    const parent = await payload.create({
+    const parent = await nextbase.create({
       collection: foldersSlug,
       data: {
         name: 'All-types parent',
@@ -211,7 +211,7 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
       overrideAccess: true,
     })
 
-    const child = await payload.create({
+    const child = await nextbase.create({
       collection: foldersSlug,
       data: { name: 'Unrestricted child', parentFolder: parent.id },
       overrideAccess: true,
@@ -222,9 +222,9 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
   })
 
   test('should reject narrowing an all-types parent that contains an unrestricted child', async ({
-    payload,
+    nextbase,
   }) => {
-    const parent = await payload.create({
+    const parent = await nextbase.create({
       collection: foldersSlug,
       data: {
         name: 'All-types parent',
@@ -233,14 +233,14 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: foldersSlug,
       data: { name: 'Unrestricted child', parentFolder: parent.id },
       overrideAccess: true,
     })
 
     await expect(
-      payload.update({
+      nextbase.update({
         id: parent.id,
         collection: foldersSlug,
         data: { allowedTypes: [organizationsSlug, productsSlug] },
@@ -250,22 +250,22 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
   })
 
   test('should reject restricting an unrestricted folder that contains a disallowed document type', async ({
-    payload,
+    nextbase,
   }) => {
-    const parent = await payload.create({
+    const parent = await nextbase.create({
       collection: foldersSlug,
       data: { name: 'Unrestricted parent' },
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: productsSlug,
       data: { name: 'Product in unrestricted parent', parentFolder: parent.id },
       overrideAccess: true,
     })
 
     await expect(
-      payload.update({
+      nextbase.update({
         id: parent.id,
         collection: foldersSlug,
         data: { allowedTypes: [organizationsSlug] },
@@ -274,14 +274,14 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
     ).rejects.toThrow('contains documents that still belong to the following collections')
   })
 
-  test('should allow a folder moved to root to become unrestricted', async ({ payload }) => {
-    const parent = await payload.create({
+  test('should allow a folder moved to root to become unrestricted', async ({ nextbase }) => {
+    const parent = await nextbase.create({
       collection: foldersSlug,
       data: { name: 'Previous parent', allowedTypes: [organizationsSlug] },
       overrideAccess: true,
     })
 
-    const child = await payload.create({
+    const child = await nextbase.create({
       collection: foldersSlug,
       data: {
         name: 'Root child',
@@ -291,7 +291,7 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
       overrideAccess: true,
     })
 
-    const updatedChild = await payload.update({
+    const updatedChild = await nextbase.update({
       id: child.id,
       collection: foldersSlug,
       data: { allowedTypes: [], parentFolder: null },
@@ -302,8 +302,8 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
     expect(updatedChild.parentFolder).toBeNull()
   })
 
-  test('should allow an empty hasMany hierarchy selection', async ({ payload }) => {
-    const document = await payload.create({
+  test('should allow an empty hasMany hierarchy selection', async ({ nextbase }) => {
+    const document = await nextbase.create({
       collection: folderTagDocumentsSlug,
       data: { parentFolder: [], title: 'Untagged document' },
       overrideAccess: true,
@@ -313,27 +313,27 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
   })
 
   test('should validate newly added values in a hasMany hierarchy selection', async ({
-    payload,
+    nextbase,
   }) => {
-    const firstFolder = await payload.create({
+    const firstFolder = await nextbase.create({
       collection: foldersSlug,
       data: { name: 'First allowed folder', allowedTypes: [folderTagDocumentsSlug] },
       overrideAccess: true,
     })
 
-    const secondFolder = await payload.create({
+    const secondFolder = await nextbase.create({
       collection: foldersSlug,
       data: { name: 'Second allowed folder', allowedTypes: [folderTagDocumentsSlug] },
       overrideAccess: true,
     })
 
-    const document = await payload.create({
+    const document = await nextbase.create({
       collection: folderTagDocumentsSlug,
       data: { parentFolder: [firstFolder.id], title: 'Tagged document' },
       overrideAccess: true,
     })
 
-    const updatedDocument = await payload.update({
+    const updatedDocument = await nextbase.update({
       id: document.id,
       collection: folderTagDocumentsSlug,
       data: { parentFolder: [firstFolder.id, secondFolder.id] },
@@ -344,22 +344,22 @@ test.suite('Collection-specific hierarchy scope inheritance', { config: './confi
   })
 
   test('should reject a later incompatible value in a hasMany hierarchy selection', async ({
-    payload,
+    nextbase,
   }) => {
-    const allowedFolder = await payload.create({
+    const allowedFolder = await nextbase.create({
       collection: foldersSlug,
       data: { name: 'Allowed folder', allowedTypes: [folderTagDocumentsSlug] },
       overrideAccess: true,
     })
 
-    const incompatibleFolder = await payload.create({
+    const incompatibleFolder = await nextbase.create({
       collection: foldersSlug,
       data: { name: 'Incompatible folder', allowedTypes: [organizationsSlug] },
       overrideAccess: true,
     })
 
     await expect(
-      payload.create({
+      nextbase.create({
         collection: folderTagDocumentsSlug,
         data: {
           parentFolder: [allowedFolder.id, incompatibleFolder.id],

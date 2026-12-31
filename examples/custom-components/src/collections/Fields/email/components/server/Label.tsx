@@ -1,6 +1,6 @@
-import type { EmailFieldLabelServerProps } from 'payload'
+import type { EmailFieldLabelServerProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomEmailFieldLabelServer: React.FC<EmailFieldLabelServerProps> = ({

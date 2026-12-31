@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgsStringToArgv } from 'string-argv'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
-const runnerPath = path.resolve(dirname, 'runPayloadCLI.ts')
+const runnerPath = path.resolve(dirname, 'runNextbaseCLI.ts')
 
 type CLIInput =
   | {
@@ -13,7 +13,7 @@ type CLIInput =
     }
   | string
 
-/** Runs the real Payload CLI in an isolated process against a test project. */
+/** Runs the real Nextbase CLI in an isolated process against a test project. */
 export const runCLICommand = async (
   input: CLIInput,
   { configPath, cwd = process.cwd() }: { configPath: string; cwd?: string },
@@ -28,7 +28,7 @@ export const runCLICommand = async (
       cwd,
       env: {
         ...process.env,
-        PAYLOAD_CONFIG_PATH: configPath,
+        NEXTBASE_CONFIG_PATH: configPath,
       },
       reject,
     },

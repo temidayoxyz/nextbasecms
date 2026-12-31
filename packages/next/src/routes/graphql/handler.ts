@@ -1,34 +1,34 @@
 import type { GraphQLError, GraphQLFormattedError } from 'graphql'
-import type { APIError, Payload, PayloadRequest, SanitizedConfig } from 'payload'
+import type { APIError, Nextbase, NextbaseRequest, SanitizedConfig } from 'nextbase'
 
-import { configToSchema } from '@payloadcms/graphql'
+import { configToSchema } from '@nextbasecms/graphql'
 import { createHandler } from 'graphql-http/lib/use/fetch'
 import {
   addDataAndFileToRequest,
   addLocalesToRequestFromData,
-  createPayloadRequestFromWebRequest,
+  createNextbaseRequestFromWebRequest,
   headersWithCors,
   logError,
   mergeHeaders,
-} from 'payload'
-import { httpStatus } from 'payload/internal'
+} from 'nextbase'
+import { httpStatus } from 'nextbase/internal'
 
 const handleError = async ({
   err,
-  payload,
+  nextbase,
   req,
 }: {
   err: GraphQLError
-  payload: Payload
-  req: PayloadRequest
+  nextbase: Nextbase
+  req: NextbaseRequest
 }): Promise<GraphQLFormattedError> => {
   const status = (err.originalError as APIError).status || httpStatus.INTERNAL_SERVER_ERROR
   let errorMessage = err.message
-  logError({ err, payload })
+  logError({ err, nextbase })
 
   // Internal server errors can contain anything, including potentially sensitive data.
   // Therefore, error details will be hidden from the response unless `config.debug` is `true`
-  if (!payload.config.debug && status === httpStatus.INTERNAL_SERVER_ERROR) {
+  if (!nextbase.config.debug && status === httpStatus.INTERNAL_SERVER_ERROR) {
     errorMessage = 'Something went wrong.'
   }
 
@@ -36,7 +36,7 @@ const handleError = async ({
     extensions: {
       name: err?.originalError?.name || undefined,
       data: (err && err.originalError && (err.originalError as APIError).data) || undefined,
-      stack: payload.config.debug ? err.stack : undefined,
+      stack: nextbase.config.debug ? err.stack : undefined,
       statusCode: status,
     },
     locations: err.locations,
@@ -44,7 +44,7 @@ const handleError = async ({
     path: err.path,
   }
 
-  await payload.config.hooks.afterError?.reduce(async (promise, hook) => {
+  await nextbase.config.hooks.afterError?.reduce(async (promise, hook) => {
     await promise
 
     const result = await hook({
@@ -62,15 +62,15 @@ const handleError = async ({
   return response
 }
 
-let cached = global._payload_graphql
+let cached = global._nextbase_graphql
 
 if (!cached) {
-  cached = global._payload_graphql = { graphql: null, promise: null }
+  cached = global._nextbase_graphql = { graphql: null, promise: null }
 }
 
 export const getGraphql = async (config: Promise<SanitizedConfig> | SanitizedConfig) => {
   if (process.env.NODE_ENV === 'development') {
-    cached = global._payload_graphql = { graphql: null, promise: null }
+    cached = global._nextbase_graphql = { graphql: null, promise: null }
   }
 
   if (cached.graphql) {
@@ -98,15 +98,15 @@ export const getGraphql = async (config: Promise<SanitizedConfig> | SanitizedCon
 export const POST =
   (config: Promise<SanitizedConfig> | SanitizedConfig) => async (request: Request) => {
     const originalRequest = request.clone()
-    const req = await createPayloadRequestFromWebRequest({
+    const req = await createNextbaseRequestFromWebRequest({
       canSetHeaders: true,
       config,
       request,
     })
 
-    const { payload } = req
+    const { nextbase } = req
 
-    if (payload.config.graphQL?.disable) {
+    if (nextbase.config.graphQL?.disable) {
       return new Response(null, {
         status: 404,
       })
@@ -122,8 +122,8 @@ export const POST =
       context: { headers, req },
       onOperation: async (request, args, result) => {
         const response =
-          typeof payload.extensions === 'function'
-            ? await payload.extensions({
+          typeof nextbase.extensions === 'function'
+            ? await nextbase.extensions({
                 args,
                 req: request,
                 result,
@@ -132,7 +132,7 @@ export const POST =
         if (response.errors) {
           const errors = (await Promise.all(
             result.errors.map((error) => {
-              return handleError({ err: error, payload, req })
+              return handleError({ err: error, nextbase, req })
             }),
           )) as GraphQLError[]
           // errors type should be FormattedGraphQLError[] but onOperation has a return type of ExecutionResult instead of FormattedExecutionResult

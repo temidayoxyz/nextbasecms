@@ -1,7 +1,7 @@
-import type { PayloadRequest, SanitizedPermissions } from 'payload'
+import type { NextbaseRequest, SanitizedPermissions } from 'nextbase'
 
-import { executeAuthStrategies, Forbidden, getAccessResults, UnauthorizedError } from 'payload'
-import { extractBearerToken } from 'payload/shared'
+import { executeAuthStrategies, Forbidden, getAccessResults, UnauthorizedError } from 'nextbase'
+import { extractBearerToken } from 'nextbase/shared'
 
 import type { AuthorizedMCP, MCPItem } from '../types.js'
 
@@ -15,19 +15,19 @@ export type GetAuthorizedMCPArgs = {
    */
   isHTTP?: boolean
   overrideAccess: boolean
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 
 /**
  * Authenticates an MCP request, rejects users the plugin's `access` denies, and removes items the
- * user cannot access. `overrideAccess` skips Payload and MCP access checks.
+ * user cannot access. `overrideAccess` skips Nextbase and MCP access checks.
  */
 export const getAuthorizedMCP: (args: GetAuthorizedMCPArgs) => Promise<AuthorizedMCP> = async ({
   isHTTP = false,
   overrideAccess,
   req,
 }) => {
-  const pluginConfig = getPluginConfig({ config: req.payload.config })
+  const pluginConfig = getPluginConfig({ config: req.nextbase.config })
   const isChallengedWhenSignedOut = isHTTP && Boolean(pluginConfig.oauth)
 
   if (pluginConfig.overrideGetAuthorizedMCP) {
@@ -43,11 +43,11 @@ export const getAuthorizedMCP: (args: GetAuthorizedMCPArgs) => Promise<Authorize
     const hasAuthorization = headers.has('Authorization')
 
     headers.set('DisableAutologin', 'true')
-    // Not `payload.auth()`, which also computes permissions that filterMCPItems computes anyway
+    // Not `nextbase.auth()`, which also computes permissions that filterMCPItems computes anyway
     const { responseHeaders, user } = await executeAuthStrategies({
       canSetHeaders: isHTTP,
       headers,
-      payload: req.payload,
+      nextbase: req.nextbase,
       req,
     })
     req.user = user
@@ -58,7 +58,7 @@ export const getAuthorizedMCP: (args: GetAuthorizedMCPArgs) => Promise<Authorize
     // Only bearer tokens that no auth strategy accepted get here, e.g. an OAuth access token.
     // API keys use the `<collection> API-Key <key>` scheme instead of `Bearer`, so they never do.
     const bearerToken = extractBearerToken({ headers })
-    // Sealed Payload login tokens from the built-in OAuth server
+    // Sealed Nextbase login tokens from the built-in OAuth server
     if (
       !req.user &&
       bearerToken &&
@@ -111,9 +111,9 @@ export const canUseMCP = async ({
 }: {
   /** Computed when missing and `access` is set. */
   permissions?: SanitizedPermissions
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<boolean> => {
-  const { access } = getPluginConfig({ config: req.payload.config })
+  const { access } = getPluginConfig({ config: req.nextbase.config })
 
   return (
     !access ||
@@ -131,9 +131,9 @@ export const filterMCPItems = async ({
   overrideAccess: boolean
   /** Computed when missing. */
   permissions?: SanitizedPermissions
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<MCPItem[]> => {
-  // Match Payload core: overrideAccess bypasses access evaluation
+  // Match Nextbase core: overrideAccess bypasses access evaluation
   if (overrideAccess) {
     return items
   }
@@ -162,7 +162,7 @@ const checkItemAccess = async ({
 }: {
   item: MCPItem
   permissions?: SanitizedPermissions
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<boolean> => {
   switch (item.type) {
     case 'collectionTool':

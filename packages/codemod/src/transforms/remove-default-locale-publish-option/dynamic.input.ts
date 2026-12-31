@@ -1,4 +1,4 @@
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const localization = createLocalization()
 

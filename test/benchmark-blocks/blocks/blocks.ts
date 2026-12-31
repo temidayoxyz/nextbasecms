@@ -1,4 +1,4 @@
-import type { Block, BlocksField, BlockSlug } from 'payload'
+import type { Block, BlocksField, BlockSlug } from 'nextbase'
 
 export const generateBlocks = (
   blockCount: number,

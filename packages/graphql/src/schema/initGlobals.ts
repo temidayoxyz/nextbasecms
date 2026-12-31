@@ -2,10 +2,10 @@ import { GraphQLBoolean, GraphQLInt, GraphQLNonNull, GraphQLString } from 'graph
 import pluralize from 'pluralize'
 const { singular } = pluralize
 
-import type { Field, GraphQLInfo, SanitizedConfig, SanitizedGlobalConfig } from 'payload'
+import type { Field, GraphQLInfo, SanitizedConfig, SanitizedGlobalConfig } from 'nextbase'
 
-import { buildVersionGlobalFields, toWords } from 'payload'
-import { hasDraftsEnabled } from 'payload/shared'
+import { buildVersionGlobalFields, toWords } from 'nextbase'
+import { hasDraftsEnabled } from 'nextbase/shared'
 
 import { docAccessResolver } from '../resolvers/globals/docAccess.js'
 import { findOne } from '../resolvers/globals/findOne.js'

@@ -1,9 +1,9 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { getSafeRedirect } from 'payload/shared'
+import { getSafeRedirect } from 'nextbase/shared'
 import React from 'react'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
 import { LogoutClient } from '../../exports/client/index.js'
 import './index.css'
 
@@ -17,7 +17,7 @@ export const LogoutView: React.FC<
   const {
     req,
     req: {
-      payload: {
+      nextbase: {
         config: {
           routes: { admin: adminRoute },
         },

@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import { describe, expect, it, vi } from 'vitest'
 
@@ -17,7 +17,7 @@ describe('getHandleMultiPartUpload', () => {
       head: vi.fn().mockResolvedValue({ key: 'reference.png' }),
     } as unknown as R2Bucket
     const req = {
-      payload: {
+      nextbase: {
         collections: {
           media: { config: { access: {}, upload: true } },
         },
@@ -29,7 +29,7 @@ describe('getHandleMultiPartUpload', () => {
         fileType: 'image/png',
       }),
       user: { id: 'user' },
-    } as unknown as PayloadRequest
+    } as unknown as NextbaseRequest
     const handler = getHandleMultiPartUpload({
       access: async () => true,
       bucket,

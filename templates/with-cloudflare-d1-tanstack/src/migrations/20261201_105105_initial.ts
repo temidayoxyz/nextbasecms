@@ -1,6 +1,6 @@
-import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-d1-sqlite'
+import { MigrateUpArgs, MigrateDownArgs, sql } from '@nextbasecms/db-d1-sqlite'
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
   await db.run(sql`CREATE TABLE \`users_sessions\` (
   	\`_order\` integer NOT NULL,
   	\`_parent_id\` integer NOT NULL,
@@ -159,14 +159,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.run(
     sql`CREATE INDEX \`_media_v_rels_users_id_idx\` ON \`_media_v_rels\` (\`users_id\`);`,
   )
-  await db.run(sql`CREATE TABLE \`payload_kv\` (
+  await db.run(sql`CREATE TABLE \`nextbase_kv\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`key\` text NOT NULL,
   	\`data\` text NOT NULL
   );
   `)
-  await db.run(sql`CREATE UNIQUE INDEX \`payload_kv_key_idx\` ON \`payload_kv\` (\`key\`);`)
-  await db.run(sql`CREATE TABLE \`payload_locked_documents\` (
+  await db.run(sql`CREATE UNIQUE INDEX \`nextbase_kv_key_idx\` ON \`nextbase_kv\` (\`key\`);`)
+  await db.run(sql`CREATE TABLE \`nextbase_locked_documents\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`global_slug\` text,
   	\`updated_at\` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
@@ -174,42 +174,42 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   `)
   await db.run(
-    sql`CREATE INDEX \`payload_locked_documents_global_slug_idx\` ON \`payload_locked_documents\` (\`global_slug\`);`,
+    sql`CREATE INDEX \`nextbase_locked_documents_global_slug_idx\` ON \`nextbase_locked_documents\` (\`global_slug\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_locked_documents_updated_at_idx\` ON \`payload_locked_documents\` (\`updated_at\`);`,
+    sql`CREATE INDEX \`nextbase_locked_documents_updated_at_idx\` ON \`nextbase_locked_documents\` (\`updated_at\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_locked_documents_created_at_idx\` ON \`payload_locked_documents\` (\`created_at\`);`,
+    sql`CREATE INDEX \`nextbase_locked_documents_created_at_idx\` ON \`nextbase_locked_documents\` (\`created_at\`);`,
   )
-  await db.run(sql`CREATE TABLE \`payload_locked_documents_rels\` (
+  await db.run(sql`CREATE TABLE \`nextbase_locked_documents_rels\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`order\` integer,
   	\`parent_id\` integer NOT NULL,
   	\`path\` text NOT NULL,
   	\`users_id\` integer,
   	\`media_id\` integer,
-  	FOREIGN KEY (\`parent_id\`) REFERENCES \`payload_locked_documents\`(\`id\`) ON UPDATE no action ON DELETE cascade,
+  	FOREIGN KEY (\`parent_id\`) REFERENCES \`nextbase_locked_documents\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`users_id\`) REFERENCES \`users\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`media_id\`) REFERENCES \`media\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
   await db.run(
-    sql`CREATE INDEX \`payload_locked_documents_rels_order_idx\` ON \`payload_locked_documents_rels\` (\`order\`);`,
+    sql`CREATE INDEX \`nextbase_locked_documents_rels_order_idx\` ON \`nextbase_locked_documents_rels\` (\`order\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_locked_documents_rels_parent_idx\` ON \`payload_locked_documents_rels\` (\`parent_id\`);`,
+    sql`CREATE INDEX \`nextbase_locked_documents_rels_parent_idx\` ON \`nextbase_locked_documents_rels\` (\`parent_id\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_locked_documents_rels_path_idx\` ON \`payload_locked_documents_rels\` (\`path\`);`,
+    sql`CREATE INDEX \`nextbase_locked_documents_rels_path_idx\` ON \`nextbase_locked_documents_rels\` (\`path\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_locked_documents_rels_users_id_idx\` ON \`payload_locked_documents_rels\` (\`users_id\`);`,
+    sql`CREATE INDEX \`nextbase_locked_documents_rels_users_id_idx\` ON \`nextbase_locked_documents_rels\` (\`users_id\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_locked_documents_rels_media_id_idx\` ON \`payload_locked_documents_rels\` (\`media_id\`);`,
+    sql`CREATE INDEX \`nextbase_locked_documents_rels_media_id_idx\` ON \`nextbase_locked_documents_rels\` (\`media_id\`);`,
   )
-  await db.run(sql`CREATE TABLE \`payload_preferences\` (
+  await db.run(sql`CREATE TABLE \`nextbase_preferences\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`key\` text,
   	\`value\` text,
@@ -218,37 +218,37 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   `)
   await db.run(
-    sql`CREATE INDEX \`payload_preferences_key_idx\` ON \`payload_preferences\` (\`key\`);`,
+    sql`CREATE INDEX \`nextbase_preferences_key_idx\` ON \`nextbase_preferences\` (\`key\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_preferences_updated_at_idx\` ON \`payload_preferences\` (\`updated_at\`);`,
+    sql`CREATE INDEX \`nextbase_preferences_updated_at_idx\` ON \`nextbase_preferences\` (\`updated_at\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_preferences_created_at_idx\` ON \`payload_preferences\` (\`created_at\`);`,
+    sql`CREATE INDEX \`nextbase_preferences_created_at_idx\` ON \`nextbase_preferences\` (\`created_at\`);`,
   )
-  await db.run(sql`CREATE TABLE \`payload_preferences_rels\` (
+  await db.run(sql`CREATE TABLE \`nextbase_preferences_rels\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`order\` integer,
   	\`parent_id\` integer NOT NULL,
   	\`path\` text NOT NULL,
   	\`users_id\` integer,
-  	FOREIGN KEY (\`parent_id\`) REFERENCES \`payload_preferences\`(\`id\`) ON UPDATE no action ON DELETE cascade,
+  	FOREIGN KEY (\`parent_id\`) REFERENCES \`nextbase_preferences\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`users_id\`) REFERENCES \`users\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
   await db.run(
-    sql`CREATE INDEX \`payload_preferences_rels_order_idx\` ON \`payload_preferences_rels\` (\`order\`);`,
+    sql`CREATE INDEX \`nextbase_preferences_rels_order_idx\` ON \`nextbase_preferences_rels\` (\`order\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_preferences_rels_parent_idx\` ON \`payload_preferences_rels\` (\`parent_id\`);`,
+    sql`CREATE INDEX \`nextbase_preferences_rels_parent_idx\` ON \`nextbase_preferences_rels\` (\`parent_id\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_preferences_rels_path_idx\` ON \`payload_preferences_rels\` (\`path\`);`,
+    sql`CREATE INDEX \`nextbase_preferences_rels_path_idx\` ON \`nextbase_preferences_rels\` (\`path\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_preferences_rels_users_id_idx\` ON \`payload_preferences_rels\` (\`users_id\`);`,
+    sql`CREATE INDEX \`nextbase_preferences_rels_users_id_idx\` ON \`nextbase_preferences_rels\` (\`users_id\`);`,
   )
-  await db.run(sql`CREATE TABLE \`payload_migrations\` (
+  await db.run(sql`CREATE TABLE \`nextbase_migrations\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`name\` text,
   	\`batch\` numeric,
@@ -257,12 +257,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   `)
   await db.run(
-    sql`CREATE INDEX \`payload_migrations_updated_at_idx\` ON \`payload_migrations\` (\`updated_at\`);`,
+    sql`CREATE INDEX \`nextbase_migrations_updated_at_idx\` ON \`nextbase_migrations\` (\`updated_at\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_migrations_created_at_idx\` ON \`payload_migrations\` (\`created_at\`);`,
+    sql`CREATE INDEX \`nextbase_migrations_created_at_idx\` ON \`nextbase_migrations\` (\`created_at\`);`,
   )
-  await db.run(sql`CREATE TABLE \`payload_llm_instructions\` (
+  await db.run(sql`CREATE TABLE \`nextbase_llm_instructions\` (
   	\`id\` text PRIMARY KEY NOT NULL,
   	\`entity_slug\` text NOT NULL,
   	\`entity_type\` text NOT NULL,
@@ -272,39 +272,39 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   `)
   await db.run(
-    sql`CREATE INDEX \`payload_llm_instructions_entity_slug_idx\` ON \`payload_llm_instructions\` (\`entity_slug\`);`,
+    sql`CREATE INDEX \`nextbase_llm_instructions_entity_slug_idx\` ON \`nextbase_llm_instructions\` (\`entity_slug\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_llm_instructions_updated_at_idx\` ON \`payload_llm_instructions\` (\`updated_at\`);`,
+    sql`CREATE INDEX \`nextbase_llm_instructions_updated_at_idx\` ON \`nextbase_llm_instructions\` (\`updated_at\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_llm_instructions_created_at_idx\` ON \`payload_llm_instructions\` (\`created_at\`);`,
+    sql`CREATE INDEX \`nextbase_llm_instructions_created_at_idx\` ON \`nextbase_llm_instructions\` (\`created_at\`);`,
   )
-  await db.run(sql`CREATE TABLE \`payload_llm_instructions_rels\` (
+  await db.run(sql`CREATE TABLE \`nextbase_llm_instructions_rels\` (
   	\`id\` integer PRIMARY KEY NOT NULL,
   	\`order\` integer,
   	\`parent_id\` text NOT NULL,
   	\`path\` text NOT NULL,
   	\`users_id\` integer,
-  	FOREIGN KEY (\`parent_id\`) REFERENCES \`payload_llm_instructions\`(\`id\`) ON UPDATE no action ON DELETE cascade,
+  	FOREIGN KEY (\`parent_id\`) REFERENCES \`nextbase_llm_instructions\`(\`id\`) ON UPDATE no action ON DELETE cascade,
   	FOREIGN KEY (\`users_id\`) REFERENCES \`users\`(\`id\`) ON UPDATE no action ON DELETE cascade
   );
   `)
   await db.run(
-    sql`CREATE INDEX \`payload_llm_instructions_rels_order_idx\` ON \`payload_llm_instructions_rels\` (\`order\`);`,
+    sql`CREATE INDEX \`nextbase_llm_instructions_rels_order_idx\` ON \`nextbase_llm_instructions_rels\` (\`order\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_llm_instructions_rels_parent_idx\` ON \`payload_llm_instructions_rels\` (\`parent_id\`);`,
+    sql`CREATE INDEX \`nextbase_llm_instructions_rels_parent_idx\` ON \`nextbase_llm_instructions_rels\` (\`parent_id\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_llm_instructions_rels_path_idx\` ON \`payload_llm_instructions_rels\` (\`path\`);`,
+    sql`CREATE INDEX \`nextbase_llm_instructions_rels_path_idx\` ON \`nextbase_llm_instructions_rels\` (\`path\`);`,
   )
   await db.run(
-    sql`CREATE INDEX \`payload_llm_instructions_rels_users_id_idx\` ON \`payload_llm_instructions_rels\` (\`users_id\`);`,
+    sql`CREATE INDEX \`nextbase_llm_instructions_rels_users_id_idx\` ON \`nextbase_llm_instructions_rels\` (\`users_id\`);`,
   )
 }
 
-export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
+export async function down({ db, nextbase, req }: MigrateDownArgs): Promise<void> {
   await db.run(sql`DROP TABLE \`users_sessions\`;`)
   await db.run(sql`DROP TABLE \`users\`;`)
   await db.run(sql`DROP TABLE \`users_rels\`;`)
@@ -312,12 +312,12 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   await db.run(sql`DROP TABLE \`media_rels\`;`)
   await db.run(sql`DROP TABLE \`_media_v\`;`)
   await db.run(sql`DROP TABLE \`_media_v_rels\`;`)
-  await db.run(sql`DROP TABLE \`payload_kv\`;`)
-  await db.run(sql`DROP TABLE \`payload_locked_documents\`;`)
-  await db.run(sql`DROP TABLE \`payload_locked_documents_rels\`;`)
-  await db.run(sql`DROP TABLE \`payload_preferences\`;`)
-  await db.run(sql`DROP TABLE \`payload_preferences_rels\`;`)
-  await db.run(sql`DROP TABLE \`payload_migrations\`;`)
-  await db.run(sql`DROP TABLE \`payload_llm_instructions\`;`)
-  await db.run(sql`DROP TABLE \`payload_llm_instructions_rels\`;`)
+  await db.run(sql`DROP TABLE \`nextbase_kv\`;`)
+  await db.run(sql`DROP TABLE \`nextbase_locked_documents\`;`)
+  await db.run(sql`DROP TABLE \`nextbase_locked_documents_rels\`;`)
+  await db.run(sql`DROP TABLE \`nextbase_preferences\`;`)
+  await db.run(sql`DROP TABLE \`nextbase_preferences_rels\`;`)
+  await db.run(sql`DROP TABLE \`nextbase_migrations\`;`)
+  await db.run(sql`DROP TABLE \`nextbase_llm_instructions\`;`)
+  await db.run(sql`DROP TABLE \`nextbase_llm_instructions_rels\`;`)
 }

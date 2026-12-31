@@ -1,6 +1,6 @@
 'use client'
 
-import type { DefaultCellComponentProps } from 'payload'
+import type { DefaultCellComponentProps } from 'nextbase'
 
 import React from 'react'
 

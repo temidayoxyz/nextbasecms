@@ -1,6 +1,6 @@
-import type { DocumentViewServerProps } from 'payload'
+import type { DocumentViewServerProps } from 'nextbase'
 
-import { SetStepNav } from '@payloadcms/ui'
+import { SetStepNav } from '@nextbasecms/ui'
 import React, { Fragment } from 'react'
 
 export function CustomDefaultEditView({ initPageResult }: DocumentViewServerProps) {
@@ -11,7 +11,7 @@ export function CustomDefaultEditView({ initPageResult }: DocumentViewServerProp
   const {
     permissions: { canAccessAdmin },
     req: {
-      payload: {
+      nextbase: {
         config: {
           routes: { admin: adminRoute },
         },
@@ -41,7 +41,7 @@ export function CustomDefaultEditView({ initPageResult }: DocumentViewServerProp
         }}
       >
         <h1>Custom Default View</h1>
-        <p>This custom Default view was added through one of the following Payload configs:</p>
+        <p>This custom Default view was added through one of the following Nextbase configs:</p>
         <ul>
           <li>
             <code>components.views.edit.default</code>

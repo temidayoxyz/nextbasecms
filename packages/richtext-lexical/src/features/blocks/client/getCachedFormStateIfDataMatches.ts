@@ -1,7 +1,7 @@
-import type { Data, FormState } from 'payload'
+import type { Data, FormState } from 'nextbase'
 
 import { dequal } from 'dequal/lite'
-import { getDataFromFormState } from 'payload/shared'
+import { getDataFromFormState } from 'nextbase/shared'
 
 export const getCachedFormStateIfDataMatches = ({
   cachedFormState,

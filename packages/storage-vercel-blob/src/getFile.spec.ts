@@ -1,8 +1,8 @@
-import type { CollectionConfig, PayloadRequest } from 'payload'
+import type { CollectionConfig, NextbaseRequest } from 'nextbase'
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-vi.mock('@payloadcms/plugin-cloud-storage/utilities', () => ({
+vi.mock('@nextbasecms/plugin-cloud-storage/utilities', () => ({
   buildStoragePathData: vi.fn((args: { filename: string }) => ({
     storageFilePath: args.filename,
   })),
@@ -32,11 +32,11 @@ const makeHeadResult = () => ({
   uploadedAt: new Date('2024-01-01T00:00:00.000Z'),
 })
 
-const makeReq = (): PayloadRequest =>
+const makeReq = (): NextbaseRequest =>
   ({
     headers: new Headers(),
-    payload: { logger: { error: vi.fn() } },
-  }) as unknown as PayloadRequest
+    nextbase: { logger: { error: vi.fn() } },
+  }) as unknown as NextbaseRequest
 
 const collection = {} as CollectionConfig
 

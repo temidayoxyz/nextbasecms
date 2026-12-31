@@ -9,8 +9,8 @@ keywords: select, multi-select, fields, config, configuration, documentation, Co
 The Select Field provides a dropdown-style interface for choosing options from a predefined list as an enumeration.
 
 <LightDarkImage
-  srcLight="https://payloadcms.com/images/docs/fields/select.png"
-  srcDark="https://payloadcms.com/images/docs/fields/select-dark.png"
+  srcLight="https://cms.example.invalid/images/docs/fields/select.png"
+  srcDark="https://cms.example.invalid/images/docs/fields/select-dark.png"
   alt="Shows a Select field in the Nextbase CMS Admin Panel"
   caption="Admin Panel screenshot of a Select field"
 />
@@ -18,7 +18,7 @@ The Select Field provides a dropdown-style interface for choosing options from a
 To add a Select Field, set the `type` to `select` in your [Field Config](./overview):
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MySelectField: Field = {
   // ...
@@ -56,7 +56,7 @@ export const MySelectField: Field = {
 | **`interfaceName`** | Create a top level, reusable [Typescript interface](/docs/typescript/generating-types#custom-field-interfaces) & [GraphQL type](/docs/graphql/graphql-schema#custom-field-schemas).                                                                                                  |
 | **`filterOptions`** | Dynamically filter which options are available based on the user, data, etc. [More details](#filteroptions)                                                                                                                                                                          |
 | **`jsonSchema`**    | Override field JSON Schema used for type generation and MCP validation                                                                                                                                                                                                               |
-| **`virtual`**       | Provide `true` to disable field in the database, or provide a string path to [link the field with a relationship](/docs/fields/overview#string-path-virtual-fields). See [Virtual Fields](https://payloadcms.com/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges) |
+| **`virtual`**       | Provide `true` to disable field in the database, or provide a string path to [link the field with a relationship](/docs/fields/overview#string-path-virtual-fields). See [Virtual Fields](https://cms.example.invalid/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges) |
 
 _\* An asterisk denotes that a property is required._
 
@@ -87,7 +87,7 @@ This function can be synchronous or asynchronous, i.e. it can return `Option[]` 
 To do this, use the `filterOptions` property in your [Field Config](./overview):
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MySelectField: Field = {
   // ...
@@ -130,7 +130,7 @@ export const MySelectField: Field = {
 To customize the appearance and behavior of the Select Field in the [Admin Panel](../admin/overview), you can use the `admin` option:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MySelectField: Field = {
   // ...
@@ -152,7 +152,7 @@ The Select Field inherits all of the default admin options from the base [Field 
 ## Example
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const ExampleCollection: CollectionConfig = {
   slug: 'example-collection',
@@ -191,10 +191,10 @@ export const ExampleCollection: CollectionConfig = {
 #### Server Component
 
 ```tsx
-import type { SelectFieldServerProps } from 'payload'
+import type { SelectFieldServerProps } from 'nextbase'
 import type React from 'react'
 
-import { SelectField } from '@payloadcms/ui'
+import { SelectField } from '@nextbasecms/ui'
 
 export const CustomSelectFieldServer: React.FC<SelectFieldServerProps> = ({
   clientField,
@@ -217,9 +217,9 @@ export const CustomSelectFieldServer: React.FC<SelectFieldServerProps> = ({
 
 ```tsx
 'use client'
-import type { SelectFieldClientProps } from 'payload'
+import type { SelectFieldClientProps } from 'nextbase'
 
-import { SelectField } from '@payloadcms/ui'
+import { SelectField } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomSelectFieldClient: React.FC<SelectFieldClientProps> = (
@@ -235,8 +235,8 @@ export const CustomSelectFieldClient: React.FC<SelectFieldClientProps> = (
 
 ```tsx
 import React from 'react'
-import { FieldLabel } from '@payloadcms/ui'
-import type { SelectFieldLabelServerProps } from 'payload'
+import { FieldLabel } from '@nextbasecms/ui'
+import type { SelectFieldLabelServerProps } from 'nextbase'
 
 export const CustomSelectFieldLabelServer: React.FC<
   SelectFieldLabelServerProps
@@ -256,8 +256,8 @@ export const CustomSelectFieldLabelServer: React.FC<
 ```tsx
 'use client'
 import React from 'react'
-import { FieldLabel } from '@payloadcms/ui'
-import type { SelectFieldLabelClientProps } from 'payload'
+import { FieldLabel } from '@nextbasecms/ui'
+import type { SelectFieldLabelClientProps } from 'nextbase'
 
 export const CustomSelectFieldLabelClient: React.FC<
   SelectFieldLabelClientProps

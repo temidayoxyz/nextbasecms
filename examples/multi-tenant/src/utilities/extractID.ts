@@ -1,5 +1,5 @@
-import { Config } from '@/payload-types'
-import type { CollectionSlug } from 'payload'
+import { Config } from '@/nextbase-types'
+import type { CollectionSlug } from 'nextbase'
 
 export const extractID = <T extends Config['collections'][CollectionSlug]>(
   objectOrID: T | T['id'],

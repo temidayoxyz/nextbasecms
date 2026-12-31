@@ -4,7 +4,7 @@ import type {
   GraphQLInfo,
   SanitizedCollectionConfig,
   SanitizedConfig,
-} from 'payload'
+} from 'nextbase'
 
 import {
   GraphQLBoolean,
@@ -13,8 +13,8 @@ import {
   GraphQLObjectType,
   GraphQLString,
 } from 'graphql'
-import { buildVersionCollectionFields, flattenTopLevelFields, formatNames, toWords } from 'payload'
-import { fieldAffectsData, getLoginOptions } from 'payload/shared'
+import { buildVersionCollectionFields, flattenTopLevelFields, formatNames, toWords } from 'nextbase'
+import { fieldAffectsData, getLoginOptions } from 'nextbase/shared'
 
 import type { ObjectTypeConfig } from './buildObjectType.js'
 

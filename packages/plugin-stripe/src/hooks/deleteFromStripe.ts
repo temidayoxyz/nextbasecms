@@ -1,6 +1,6 @@
-import type { CollectionAfterDeleteHook, CollectionConfig } from 'payload'
+import type { CollectionAfterDeleteHook, CollectionConfig } from 'nextbase'
 
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 import Stripe from 'stripe'
 
 import type { StripePluginConfig } from '../types.js'
@@ -21,18 +21,18 @@ export const deleteFromStripe: CollectionAfterDeleteHookWithArgs = async (args) 
 
   const { logs, sync } = pluginConfig || {}
 
-  const { payload } = req
+  const { nextbase } = req
   const { slug: collectionSlug } = collection || {}
 
   if (logs) {
-    payload.logger.info(
+    nextbase.logger.info(
       `Document with ID: '${doc?.id}' in collection: '${collectionSlug}' has been deleted, deleting from Stripe...`,
     )
   }
 
   if (process.env.NODE_ENV !== 'test') {
     if (logs) {
-      payload.logger.info(`- Deleting Stripe document with ID: '${doc.stripeID}'...`)
+      nextbase.logger.info(`- Deleting Stripe document with ID: '${doc.stripeID}'...`)
     }
 
     const syncConfig = sync?.find((conf) => conf.collection === collectionSlug)
@@ -47,13 +47,13 @@ export const deleteFromStripe: CollectionAfterDeleteHookWithArgs = async (args) 
         if (found) {
           await stripe?.[syncConfig.stripeResourceType]?.del(doc.stripeID)
           if (logs) {
-            payload.logger.info(
+            nextbase.logger.info(
               `✅ Successfully deleted Stripe document with ID: '${doc.stripeID}'.`,
             )
           }
         } else {
           if (logs) {
-            payload.logger.info(
+            nextbase.logger.info(
               `- Stripe document with ID: '${doc.stripeID}' not found, skipping...`,
             )
           }

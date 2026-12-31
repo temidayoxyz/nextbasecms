@@ -8,13 +8,13 @@ To spin up this example locally, follow the steps below:
 
 1. Run the following command to create a project from the example:
 
-- `npx create-payload-app --example custom-components`
+- `npx create-nextbase-app --example custom-components`
 
 2. Ensure MongoDB is running:
 
    - This example uses the MongoDB adapter and requires an accessible MongoDB instance.
    - Configure `DATABASE_URL` in your `.env` (you can start from `.env.example`), for example:
-     - `DATABASE_URL=mongodb://127.0.0.1/payload-example-custom-components`
+     - `DATABASE_URL=mongodb://127.0.0.1/nextbase-example-custom-components`
    - If your MongoDB instance requires authentication, include your credentials in `DATABASE_URL`.
 
 3. Start the server:
@@ -26,19 +26,19 @@ To spin up this example locally, follow the steps below:
 5. Login:
 
 - Use the following credentials to log into the admin panel:
-  > `Email: demo@payloadcms.com` > `Password: demo`
+  > `Email: demo@nextbasecms.com` > `Password: demo`
 
 ## How it works
 
 ### Collections
 
-[Collections](https://payloadcms.com/docs/configuration/collections) in Nextbase CMS allow you to define structured content types. This example includes multiple collections, with a focus on:
+[Collections](/docs/configuration/collections) in Nextbase CMS allow you to define structured content types. This example includes multiple collections, with a focus on:
 
 - #### Users
 
   The `users` collection is **auth-enabled**, providing access to the admin panel and enabling user authentication. This collection shows how to implement a basic user collection with authentication.
 
-  - For more details on setting up authentication, checkout the [Auth Example](https://github.com/payloadcms/payload/tree/main/examples/auth) and the [Authentication Overview](https://payloadcms.com/docs/authentication/overview#authentication-overview).
+  - For more details on setting up authentication, checkout the [Auth Example](/examples/auth) and the [Authentication Overview](/docs/authentication/overview#authentication-overview).
 
 - #### Fields
 
@@ -66,6 +66,6 @@ If you encounter any issues during setup or while running the example, here are 
 
 ## Questions
 
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/nextbase) or start a [GitHub discussion](https://example.invalid/nextbase/discussions).
 
 For more detailed documentation on how to extend and customize Nextbase CMS, check out the full Nextbase CMS documentation.

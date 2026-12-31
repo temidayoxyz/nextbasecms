@@ -1,6 +1,6 @@
-import type { UploadTransformer } from 'payload'
+import type { UploadTransformer } from 'nextbase'
 
-import { registerUploadVariants } from 'payload'
+import { registerUploadVariants } from 'nextbase'
 import sharp from 'sharp'
 
 import {

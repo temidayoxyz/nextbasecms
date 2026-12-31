@@ -1,4 +1,4 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 import {
   accessEvents,
@@ -115,7 +115,7 @@ const validationFallbackGlobal: GlobalConfig = {
 
       return req.operation !== 'validate'
         ? true
-        : req.payloadAPI === 'REST' || req.context.allowUpdateFallback === true
+        : req.nextbaseAPI === 'REST' || req.context.allowUpdateFallback === true
     },
   },
   fields: [

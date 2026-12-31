@@ -1,7 +1,7 @@
 'use client'
-import type { ClientCollectionConfig, PaginatedDocs } from 'payload'
+import type { ClientCollectionConfig, PaginatedDocs } from 'nextbase'
 
-import { isNumber } from 'payload/shared'
+import { isNumber } from 'nextbase/shared'
 import React, { useLayoutEffect, useRef, useState } from 'react'
 
 import type { IListQueryContext } from '../../providers/ListQuery/types.js'

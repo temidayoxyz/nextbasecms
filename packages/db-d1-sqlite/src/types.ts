@@ -1,6 +1,6 @@
 import type { ResultSet } from '@libsql/client'
-import type { BuildQueryJoinAliases, DrizzleAdapter, extendDrizzleTable } from '@payloadcms/drizzle'
-import type { BaseSQLiteAdapter, BaseSQLiteArgs } from '@payloadcms/drizzle/sqlite'
+import type { BuildQueryJoinAliases, DrizzleAdapter, extendDrizzleTable } from '@nextbasecms/drizzle'
+import type { BaseSQLiteAdapter, BaseSQLiteArgs } from '@nextbasecms/drizzle/sqlite'
 import type { DrizzleConfig, Relation, Relations, SQL } from 'drizzle-orm'
 import type { AnyD1Database, DrizzleD1Database } from 'drizzle-orm/d1'
 import type { LibSQLDatabase } from 'drizzle-orm/libsql'
@@ -11,7 +11,7 @@ import type {
   SQLiteTransactionConfig,
 } from 'drizzle-orm/sqlite-core'
 import type { SQLiteRaw } from 'drizzle-orm/sqlite-core/query-builders/raw'
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
 type SQLiteSchema = {
   relations: Record<string, GenericRelation>
@@ -127,65 +127,65 @@ export type MigrateUpArgs = {
    * The SQLite Drizzle instance that you can use to execute SQL directly within the current transaction.
    * @example
    * ```ts
-   * import { type MigrateUpArgs, sql } from '@payloadcms/db-sqlite'
+   * import { type MigrateUpArgs, sql } from '@nextbasecms/db-sqlite'
    *
-   * export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+   * export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
    *   const { rows: posts } = await db.run(sql`SELECT * FROM posts`)
    * }
    * ```
    */
   db: Drizzle
   /**
-   * The Payload instance that you can use to execute Local API methods
+   * The Nextbase instance that you can use to execute Local API methods
    * To use the current transaction you must pass `req` to arguments
    * @example
    * ```ts
-   * import { type MigrateUpArgs } from '@payloadcms/db-sqlite'
+   * import { type MigrateUpArgs } from '@nextbasecms/db-sqlite'
    *
-   * export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
-   *   const posts = await payload.find({ collection: 'posts', req })
+   * export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
+   *   const posts = await nextbase.find({ collection: 'posts', req })
    * }
    * ```
    */
-  payload: Payload
+  nextbase: Nextbase
   /**
-   * The `PayloadRequest` object that contains the current transaction
+   * The `NextbaseRequest` object that contains the current transaction
    */
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 export type MigrateDownArgs = {
   /**
    * The SQLite Drizzle instance that you can use to execute SQL directly within the current transaction.
    * @example
    * ```ts
-   * import { type MigrateDownArgs, sql } from '@payloadcms/db-sqlite'
+   * import { type MigrateDownArgs, sql } from '@nextbasecms/db-sqlite'
    *
-   * export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
+   * export async function down({ db, nextbase, req }: MigrateDownArgs): Promise<void> {
    *   const { rows: posts } = await db.run(sql`SELECT * FROM posts`)
    * }
    * ```
    */
   db: Drizzle
   /**
-   * The Payload instance that you can use to execute Local API methods
+   * The Nextbase instance that you can use to execute Local API methods
    * To use the current transaction you must pass `req` to arguments
    * @example
    * ```ts
-   * import { type MigrateDownArgs } from '@payloadcms/db-sqlite'
+   * import { type MigrateDownArgs } from '@nextbasecms/db-sqlite'
    *
-   * export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
-   *   const posts = await payload.find({ collection: 'posts', req })
+   * export async function down({ db, nextbase, req }: MigrateDownArgs): Promise<void> {
+   *   const posts = await nextbase.find({ collection: 'posts', req })
    * }
    * ```
    */
-  payload: Payload
+  nextbase: Nextbase
   /**
-   * The `PayloadRequest` object that contains the current transaction
+   * The `NextbaseRequest` object that contains the current transaction
    */
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 
-declare module 'payload' {
+declare module 'nextbase' {
   export interface DatabaseAdapter
     extends
       Omit<Args, 'idType' | 'logger' | 'migrationDir' | 'pool' | 'prodMigrations'>,

@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import { customersSlug } from '../shared.js'
 
@@ -30,10 +30,10 @@ export const Customers: CollectionConfig = {
           type: 'ui',
           admin: {
             components: {
-              Field: '@payloadcms/plugin-stripe/client#LinkToDoc',
+              Field: '@nextbasecms/plugin-stripe/client#LinkToDoc',
             },
             custom: {
-              isTestKey: process.env.PAYLOAD_PUBLIC_IS_STRIPE_TEST_KEY === 'true',
+              isTestKey: process.env.NEXTBASE_PUBLIC_IS_STRIPE_TEST_KEY === 'true',
               nameOfIDField: `stripeSubscriptionID`,
               stripeResourceType: 'subscriptions',
             },

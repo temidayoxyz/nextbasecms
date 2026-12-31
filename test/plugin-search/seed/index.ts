@@ -1,14 +1,14 @@
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
-export const seed = async (payload: Payload): Promise<boolean> => {
-  payload.logger.info('Seeding data...')
-  const req = {} as PayloadRequest
+export const seed = async (nextbase: Nextbase): Promise<boolean> => {
+  nextbase.logger.info('Seeding data...')
+  const req = {} as NextbaseRequest
 
   try {
-    await payload.create({
+    await nextbase.create({
       collection: 'users',
       data: {
-        email: 'demo@payloadcms.com',
+        email: 'demo@nextbasecms.com',
         password: 'demo',
       },
       req,

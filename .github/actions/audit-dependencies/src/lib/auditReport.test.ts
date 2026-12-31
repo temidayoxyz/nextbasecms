@@ -114,19 +114,19 @@ describe('mergeHits', () => {
         chainPackages: ['b', 'b-dep'],
         directDeps: [
           { dependency: 'a-dep', workspacePackage: 'ui' },
-          { dependency: 'b-dep', workspacePackage: 'payload' },
+          { dependency: 'b-dep', workspacePackage: 'nextbase' },
         ],
-        originPackages: ['payload'],
-        paths: ['payload > b', 'ui > a'],
+        originPackages: ['nextbase'],
+        paths: ['nextbase > b', 'ui > a'],
       },
     ])
 
-    expect(merged.originPackages).toEqual(['payload', 'ui'])
-    expect(merged.paths).toEqual(['payload > b', 'ui > a'])
+    expect(merged.originPackages).toEqual(['nextbase', 'ui'])
+    expect(merged.paths).toEqual(['nextbase > b', 'ui > a'])
     expect(merged.chainPackages).toEqual(['a', 'a-dep', 'b', 'b-dep'])
     expect(merged.directDeps).toEqual([
       { dependency: 'a-dep', workspacePackage: 'ui' },
-      { dependency: 'b-dep', workspacePackage: 'payload' },
+      { dependency: 'b-dep', workspacePackage: 'nextbase' },
     ])
   })
 })

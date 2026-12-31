@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
-| 10 | Developer experience | [NB-0123](#nb-0123) · Examples and package guides |
+| 10 | Developer experience | [NB-0124](#nb-0124) · Workspace namespace |
 | 11 | Quality and security | [NB-0119](#nb-0119) · Provider verification and local R2 lifecycle |
 | 12 | Final polish | [NB-0122](#nb-0122) · PostgreSQL and production verification |
 
@@ -101,7 +101,7 @@ Previous commit — f60506cd9d7529c8a6bb93c7bd339c52b0efd398 feat(ui): replace f
 
 2026-12-30 · Phase 1 · Windows test baseline
 
-**test(payload): exercise upload protections with native Windows directory links**
+**test(nextbase): exercise upload protections with native Windows directory links**
 
 Aligned file descriptor and temporary write expectations with the existing path contract and Node platform error. Used native directory junctions on Windows and retained Unix symlinks. The baseline failed five upload cases. Rerunning the four suites passed 74 of 75, including both directory escape checks. The remaining file symlink fixture requires Windows privileges and remains enabled. Identity foundations are in place. Registry and full browser validation remain release gates.
 
@@ -111,11 +111,11 @@ Previous commit — 43da1c3915de87c96ac66d08e58426469c991b57 ci: validate Nextba
 
 2026-12-30 · Phase 2 · Plugin prerequisites
 
-**feat(payload): resolve plugin dependencies before configuration side effects**
+**feat(nextbase): resolve plugin dependencies before configuration side effects**
 
 Added typed prerequisite slugs to definePlugin and deterministic planning to buildConfig. Corrected storage initialization docs. See [configuration](../adr/0001-configuration.md) and [persistence](../adr/0002-persistence.md). Four new public contract cases failed on the old implementation. All eight tests passed afterward. Core TypeScript and affected source formatting passed. No database schema changed. Database integration coverage remains open.
 
-Previous commit — 580dce568d5daa81c2ad2afd09676afaad4207cb test(payload): exercise upload protections with native Windows directory links
+Previous commit — 580dce568d5daa81c2ad2afd09676afaad4207cb test(nextbase): exercise upload protections with native Windows directory links
 
 ## NB-0010
 
@@ -125,7 +125,7 @@ Previous commit — 580dce568d5daa81c2ad2afd09676afaad4207cb test(payload): exer
 
 Documented the [component decision](../adr/0003-ui.md). Shared table styling now aligns linked and plain cells at 48px on narrow screens and 40px on desktop, with logical header alignment. Stylelint reported no issues. Chromium CSS fixtures confirmed both heights and themed headers across document and shadow roots at 390px and 1280px in both themes with enhanced contrast on and off. Real data and keyboard checks remain open.
 
-Previous commit — ac2d65fe011c802ef7564a804eb9de7780a62177 feat(payload): resolve plugin dependencies before configuration side effects
+Previous commit — ac2d65fe011c802ef7564a804eb9de7780a62177 feat(nextbase): resolve plugin dependencies before configuration side effects
 
 ## NB-0011
 
@@ -251,7 +251,7 @@ Previous commit — 56b8fe22f28e35cf9d0877a4cbd2482b938c7140 build: update start
 
 2026-12-30 · Phase 10 · Nextbase CLI alias
 
-**feat(payload): expose nextbase alongside the legacy cli**
+**feat(nextbase): expose nextbase alongside the legacy cli**
 
 Both executables share the same runtime and registration. Checked both help screens against a temporary config and the installed nextbase command against the website. The core run passed 1,907 tests and failed four CLI timeouts and one Windows symlink EPERM. All 20 CLI tests passed on a separate run with a 30s test timeout. The symlink test remains enabled and unresolved.
 
@@ -265,7 +265,7 @@ Previous commit — 028777bc8911d8e715751e9568d2b9b965c33d4c build: patch databa
 
 Added NEXT_PUBLIC_SITE_NAME and local artwork to the website. Regenerated assets and verified SSR logo alt text, seed metadata, page titles, explicit SEO overrides, fallback images and external media URLs. Custom titles stay intact. See [themes](../themes.md).
 
-Previous commit — d7654daa58d9e37ff6c9c947a7f7880b66d33524 feat(payload): expose nextbase alongside the legacy cli
+Previous commit — d7654daa58d9e37ff6c9c947a7f7880b66d33524 feat(nextbase): expose nextbase alongside the legacy cli
 
 ## NB-0025
 
@@ -281,7 +281,7 @@ Previous commit — 497c3bf3b949a2d1df19e1384a5fa0c649cfc567 feat(templates): sh
 
 2026-12-30 · Phase 10 · Unix executable verification
 
-**fix(payload): preserve executable permissions for the nextbase command**
+**fix(nextbase): preserve executable permissions for the nextbase command**
 
 Correction to NB-0025. Git on Windows left the executable bit staged after the path-limited commit. Compared both launchers in the index and committed mode 100755. The CLI help checks in NB-0023 cover their runtime behavior.
 
@@ -295,7 +295,7 @@ Previous commit — 8c5c29b51ac6aad525b267998d752c00f2ad1d3e feat: scaffold priv
 
 Added an optional bind host to the Next test harness. Verified loopback port 3179 with Node 24, HTTP 200, first-user registration and the signed-in community dashboard in the visible browser. Tested the final options form with an ephemeral listener. [Local preview instructions](../testing.md) describe the isolated setup. The website starter is a separate application.
 
-Previous commit — e83a97f0c964973935bd3362dfea9cf8da4ad70e fix(payload): preserve executable permissions for the nextbase command
+Previous commit — e83a97f0c964973935bd3362dfea9cf8da4ad70e fix(nextbase): preserve executable permissions for the nextbase command
 
 ## NB-0028
 
@@ -391,7 +391,7 @@ Previous commit — e1a87e2310ee4831390a5ac07df34e8a6cb65573 docs(templates): al
 
 2026-12-30 · Phase 10 · Fresh checkout launcher
 
-**fix(payload): load cli sources before the initial workspace build**
+**fix(nextbase): load cli sources before the initial workspace build**
 
 Installed the scaffold in a separate checkout on Node 24 with pnpm 11.28.6 and lifecycle scripts disabled. Installation completed in 20m 14s. Help failed with a missing dist/cli/index.js before this change. After copying just bin.js into the same unbuilt checkout, pnpm exec nextbase --help returned 0 and listed the registered commands. Compiled output remains preferred. See [CLI](../configuration/cli.mdx).
 
@@ -405,7 +405,7 @@ Previous commit — 41d5bd9a06c88ad35e70c775698e0d50d25768d9 fix(templates): enf
 
 Consumer type-checking rejected the broad CollectionSlug option because system collections are unavailable to collection-query. Derived plugin targets from the generated widget contract. The error went away with the same compiler and the full declaration-based starter check passed. No stored plugin data changed.
 
-Previous commit — 88063e5880ebe01df8279a85e5359c0af0a4ba14 fix(payload): load cli sources before the initial workspace build
+Previous commit — 88063e5880ebe01df8279a85e5359c0af0a4ba14 fix(nextbase): load cli sources before the initial workspace build
 
 ## NB-0039
 
@@ -481,7 +481,7 @@ Previous commit — 5191e2af4dc9b38ecd6c496f6bb9f7c0f15895c7 fix(templates): inv
 
 2026-12-30 · Phase 11 · Usage reporting consent
 
-**fix(payload): make upstream telemetry opt-in and respect deployment overrides**
+**fix(nextbase): make upstream telemetry opt-in and respect deployment overrides**
 
 The core default previously enabled upstream startup events. The website now also opts out explicitly for compatibility with older package builds. With fetch stubbed, the omitted setting failed the expected-off assertion before the change. Node 24 then passed omitted, false, true and forced-off checks. Existing explicit opt-ins remain effective unless disabled by environment. Prior delivery was not audited.
 
@@ -495,7 +495,7 @@ Previous commit — a4a6cbfcb491097cafb4d7f4d1bcb3d6257649ba ci: verify current 
 
 The generated SQLite site picked up the root instrumentation module. Turbopack failed on the explicit .js extension for the TypeScript config. With an extensionless import the production compiler completed in 21.5 seconds using staged package exports. The existing DSN and runtime guards remain. No events were deliberately sent and the DSN-enabled branch is unverified. Type and rendering stages remain separate checks.
 
-Previous commit — bbe10283a773db0ab3efd3878a79710ee73f6ced fix(payload): make upstream telemetry opt-in and respect deployment overrides
+Previous commit — bbe10283a773db0ab3efd3878a79710ee73f6ced fix(nextbase): make upstream telemetry opt-in and respect deployment overrides
 
 ## NB-0048
 
@@ -1256,3 +1256,13 @@ Previous commit — 03ba429850b01b51ed4d9d4323905c5d133b4ec9 chore: align produc
 Updated documentation examples, code comments and guide titles across 90 files. Repaired the upload options anchor and distinguished upstream versions. Verified the target heading, git diff --check and the 1,422-file brand scan. Registry IDs, configuration contracts and links to external services are still in use.
 
 Previous commit — 6b25303da28404fd467a1004b53dc81ee3a35026 chore: verify website behavior against disposable postgres
+
+## NB-0124
+
+2026-12-31 · Phase 10 · Workspace namespace
+
+**refactor!: migrate the workspace and public contracts to nextbase**
+
+The owner authorized the breaking namespace transition. See the [migration decision](../adr/nextbase-namespace.md). Renamed the core, scope, paths, imports, environment keys, types and fixtures as one contract change. Retained the distributed copyright notices byte for byte. The frozen graph passed the supply-chain policy check. Use a clean database for verification. Public distribution and existing database migration remain separate work. Historical paths in this ledger now use current terminology. Commit hashes remain authoritative.
+
+Previous commit — a25d2dbea9794f16562e7d875808bdaf747fbe57 chore: update nextbase examples and package guides

@@ -1,4 +1,4 @@
-import type { ClientBlock, ClientField } from 'payload'
+import type { ClientBlock, ClientField } from 'nextbase'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -6,7 +6,7 @@ import type { ClipboardPasteData } from './types.js'
 
 import { canPasteClipboardData } from './clipboardUtilities.js'
 
-const localStorageClipboardKey = '_payloadClipboard'
+const localStorageClipboardKey = '_nextbaseClipboard'
 
 const textField = { name: 'text', type: 'text' } as ClientField
 const numberField = { name: 'num', type: 'number' } as ClientField

@@ -1,4 +1,4 @@
-import type { CollectionSlug, Payload } from 'payload'
+import type { CollectionSlug, Nextbase } from 'nextbase'
 
 type StoredRepresentation = {
   _objectKey?: null | string
@@ -13,18 +13,18 @@ export type StoredUpload = {
 
 export const getStoredUploadKey = ({
   collectionSlug,
-  payload,
+  nextbase,
   representation,
 }: {
   collectionSlug: string
-  payload: Payload
+  nextbase: Nextbase
   representation: StoredRepresentation
 }): string | undefined => {
   if (!representation.filename) {
     return
   }
   const operations =
-    payload.collections[collectionSlug as CollectionSlug]?.config.upload.fileOperations
+    nextbase.collections[collectionSlug as CollectionSlug]?.config.upload.fileOperations
   return operations
     ? operations.resolveStorageKey({
         _objectKey: representation._objectKey ?? undefined,
@@ -37,11 +37,11 @@ export const getStoredUploadKey = ({
 export const getStoredUploadKeys = ({
   collectionSlug,
   doc,
-  payload,
+  nextbase,
 }: {
   collectionSlug: string
   doc: null | StoredUpload | undefined
-  payload: Payload
+  nextbase: Nextbase
 }): string[] => {
   if (!doc) {
     return []
@@ -51,7 +51,7 @@ export const getStoredUploadKeys = ({
     ...new Set(
       representations.flatMap((representation) => {
         const key =
-          representation && getStoredUploadKey({ collectionSlug, payload, representation })
+          representation && getStoredUploadKey({ collectionSlug, nextbase, representation })
         return key ? [key] : []
       }),
     ),

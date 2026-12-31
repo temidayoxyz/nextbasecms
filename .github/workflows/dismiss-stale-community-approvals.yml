@@ -23,7 +23,7 @@ jobs:
           retries: 3
           script: |
             const { owner, repo } = context.repo
-            const { action, pull_request, sender } = context.payload
+            const { action, pull_request, sender } = context.nextbase
             const pull_number = pull_request.number
             const isReopened = action === 'reopened'
 

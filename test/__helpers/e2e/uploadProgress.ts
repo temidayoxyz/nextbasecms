@@ -59,7 +59,7 @@ export async function recordToastHistory({
       }
     }
 
-    ;(window as { __payloadToastHistory?: string[] } & Window).__payloadToastHistory = history
+    ;(window as { __nextbaseToastHistory?: string[] } & Window).__nextbaseToastHistory = history
     record()
     new MutationObserver(record).observe(document.body, {
       characterData: true,
@@ -70,7 +70,7 @@ export async function recordToastHistory({
 
   return () =>
     page.evaluate(
-      () => (window as { __payloadToastHistory?: string[] } & Window).__payloadToastHistory ?? [],
+      () => (window as { __nextbaseToastHistory?: string[] } & Window).__nextbaseToastHistory ?? [],
     )
 }
 

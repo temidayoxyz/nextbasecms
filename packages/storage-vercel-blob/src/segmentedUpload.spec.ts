@@ -1,4 +1,4 @@
-import type { PayloadRequest, ReservedObject } from 'payload'
+import type { NextbaseRequest, ReservedObject } from 'nextbase'
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   uploadPart: vi.fn(),
 }))
 
-vi.mock('@payloadcms/plugin-cloud-storage/utilities', () => ({
+vi.mock('@nextbasecms/plugin-cloud-storage/utilities', () => ({
   resolveReservedObject: mocks.resolveReservedObject,
 }))
 
@@ -32,8 +32,8 @@ vi.mock('@vercel/blob/client', () => ({
 }))
 
 import { BlobNotFoundError, BlobStoreNotFoundError } from '@vercel/blob'
-import { APIError } from 'payload'
-import { UPLOAD_STAGING_PREFIX } from 'payload/internal'
+import { APIError } from 'nextbase'
+import { UPLOAD_STAGING_PREFIX } from 'nextbase/internal'
 
 import { createSegmentedUpload } from './segmentedUpload.js'
 
@@ -48,7 +48,7 @@ const object: ReservedObject = {
 
 const stagingPrefix = `${UPLOAD_STAGING_PREFIX}key/video.mp4/`
 
-const req = { payload: { config: { upload: {} } } } as unknown as PayloadRequest
+const req = { nextbase: { config: { upload: {} } } } as unknown as NextbaseRequest
 
 const providerState = { contentType: 'video/mp4' }
 

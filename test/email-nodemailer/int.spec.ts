@@ -1,6 +1,6 @@
-import type { NodemailerAdapterArgs } from '@payloadcms/email-nodemailer'
+import type { NodemailerAdapterArgs } from '@nextbasecms/email-nodemailer'
 
-import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
+import { nodemailerAdapter } from '@nextbasecms/email-nodemailer'
 import { expect, type Mock, vi } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
@@ -15,13 +15,13 @@ type EmailReturnType = {
   to: string
 }
 
-test.suite('@payloadcms/email-nodemailer', { config: './config.ts' }, () => {
+test.suite('@nextbasecms/email-nodemailer', { config: './config.ts' }, () => {
   test.beforeEach(() => {
     mockedSendEmail = vi.fn()
   })
 
   test.describe('without basic config', () => {
-    test.beforeEach(async ({ payload }) => {
+    test.beforeEach(async ({ nextbase }) => {
       // Partially mocked transport
       const mockedTransport = {
         sendMail: (message) => {
@@ -37,13 +37,13 @@ test.suite('@payloadcms/email-nodemailer', { config: './config.ts' }, () => {
         transport: mockedTransport,
       })
 
-      const mockedAdapter = adapter({ payload })
+      const mockedAdapter = adapter({ nextbase })
 
-      payload.email = mockedAdapter
+      nextbase.email = mockedAdapter
     })
 
-    test('sends email with overrideRecipientAddress', async ({ payload }) => {
-      const email = (await payload.email.sendEmail({
+    test('sends email with overrideRecipientAddress', async ({ nextbase }) => {
+      const email = (await nextbase.email.sendEmail({
         to: 'dev@example.com',
         text: 'Hello, world!',
         subject: 'Test email',
@@ -54,7 +54,7 @@ test.suite('@payloadcms/email-nodemailer', { config: './config.ts' }, () => {
   })
 
   test.describe('with overrideRecipientAddress', () => {
-    test.beforeEach(async ({ payload }) => {
+    test.beforeEach(async ({ nextbase }) => {
       // Partially mocked transport
       const mockedTransport = {
         sendMail: (message) => {
@@ -71,13 +71,13 @@ test.suite('@payloadcms/email-nodemailer', { config: './config.ts' }, () => {
         transport: mockedTransport,
       })
 
-      const mockedAdapter = adapter({ payload })
+      const mockedAdapter = adapter({ nextbase })
 
-      payload.email = mockedAdapter
+      nextbase.email = mockedAdapter
     })
 
-    test('sends email with overrideRecipientAddress', async ({ payload }) => {
-      const email = (await payload.email.sendEmail({
+    test('sends email with overrideRecipientAddress', async ({ nextbase }) => {
+      const email = (await nextbase.email.sendEmail({
         to: 'dev@example.com',
         text: 'Hello, world!',
         subject: 'Test email',

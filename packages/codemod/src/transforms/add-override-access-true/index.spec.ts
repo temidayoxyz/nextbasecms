@@ -50,13 +50,13 @@ describe('add-override-access-true', () => {
   })
 
   it('should preserve a block comment before an existing trailing comma', async () => {
-    const input = `await payload.find({
+    const input = `await nextbase.find({
   collection: 'posts' /* note */,
 })`
 
     const result = await runTransform({ source: input, transform: addOverrideAccessTrue })
 
-    expect(result).toBe(`await payload.find({
+    expect(result).toBe(`await nextbase.find({
   collection: 'posts' /* note */,
   overrideAccess: true,
 })`)
@@ -80,7 +80,7 @@ describe('add-override-access-true', () => {
     expect(result).toBe(output)
   })
 
-  it('should leave internal operations, already-required operations, spreads and non-Payload receivers untouched', async () => {
+  it('should leave internal operations, already-required operations, spreads and non-Nextbase receivers untouched', async () => {
     const input = await fixture({ name: 'non-matching.input.ts' })
     const output = await fixture({ name: 'non-matching.output.ts' })
 

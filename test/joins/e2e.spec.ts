@@ -4,8 +4,8 @@ import { expect, test } from '@playwright/test'
 import * as path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import { reorderColumns } from '../__helpers/e2e/columns/index.js'
 import {
@@ -18,7 +18,7 @@ import { navigateToDoc } from '../__helpers/e2e/navigateToDoc.js'
 import { waitForAutoSaveToRunAndComplete } from '../__helpers/e2e/waitForAutoSaveToRunAndComplete.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { EXPECT_TIMEOUT, TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import {
@@ -33,7 +33,7 @@ import {
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 
 const { beforeAll, beforeEach, describe } = test
@@ -51,7 +51,7 @@ describe('Join Field', () => {
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({
       dirname,
     }))
 
@@ -73,7 +73,7 @@ describe('Join Field', () => {
       serverURL,
     })
 
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection: categoriesSlug,
       where: {
         name: {
@@ -89,7 +89,7 @@ describe('Join Field', () => {
 
     ;({ id: categoryID } = docs[0])
 
-    const folder = await payload.find({
+    const folder = await nextbase.find({
       collection: 'folders',
       depth: 0,
       sort: 'createdAt',
@@ -122,7 +122,7 @@ describe('Join Field', () => {
   })
 
   test('should apply defaultLimit and defaultSort on relationship table', async () => {
-    const result = await payload.find({
+    const result = await nextbase.find({
       collection: categoriesSlug,
       limit: 1,
       overrideAccess: true,
@@ -134,7 +134,7 @@ describe('Join Field', () => {
     }
 
     // seed additional posts to test defaultLimit (5)
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         category: category.id,
@@ -143,7 +143,7 @@ describe('Join Field', () => {
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         category: category.id,
@@ -152,7 +152,7 @@ describe('Join Field', () => {
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         category: category.id,
@@ -523,7 +523,7 @@ describe('Join Field', () => {
     const title = 'Poly Sibling Delete Post'
 
     // Seed a post linked to this category so it appears in both polymorphic tables.
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         category: categoryID as string,
@@ -578,7 +578,7 @@ describe('Join Field', () => {
   test('should keep the drawer closed after deleting through a polymorphic join table', async () => {
     const title = 'Polymorphic Drawer Delete Post'
 
-    await payload.create({
+    await nextbase.create({
       collection: postsSlug,
       data: {
         title,
@@ -635,7 +635,7 @@ describe('Join Field', () => {
   })
 
   test('should edit joined document and update relationship table when autosave is enabled', async () => {
-    const categoryVersionsDoc = await payload.create({
+    const categoryVersionsDoc = await nextbase.create({
       collection: categoriesVersionsSlug,
       data: {
         title: 'Test Category (With Versions)',
@@ -643,7 +643,7 @@ describe('Join Field', () => {
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: versionsSlug,
       data: {
         categoryVersion: categoryVersionsDoc.id,
@@ -886,7 +886,7 @@ describe('Join Field', () => {
   })
 
   test('should render create-first-user with when users collection has a join field and hide it', async () => {
-    await payload.delete({ collection: 'users', where: {}, overrideAccess: true })
+    await nextbase.delete({ collection: 'users', where: {}, overrideAccess: true })
     const url = new AdminUrlUtil(serverURL, 'users')
     await page.goto(url.admin + '/create-first-user')
     await expect(page.locator('.field-type.join')).toBeHidden()
@@ -918,7 +918,7 @@ describe('Join Field', () => {
   })
 
   test('should fetch draft documents in joins', async () => {
-    const categoryVersionsDoc = await payload.create({
+    const categoryVersionsDoc = await nextbase.create({
       collection: categoriesVersionsSlug,
       data: {
         title: 'Category Versions',
@@ -926,7 +926,7 @@ describe('Join Field', () => {
       overrideAccess: true,
     })
 
-    const versionDoc = await payload.create({
+    const versionDoc = await nextbase.create({
       collection: versionsSlug,
       data: {
         categoryVersion: categoryVersionsDoc.id,
@@ -935,7 +935,7 @@ describe('Join Field', () => {
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: versionDoc.id,
       collection: versionsSlug,
       data: {

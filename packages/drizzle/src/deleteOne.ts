@@ -1,4 +1,4 @@
-import type { DeleteOne } from 'payload'
+import type { DeleteOne } from 'nextbase'
 
 import { eq } from 'drizzle-orm'
 import toSnakeCase from 'to-snake-case'
@@ -17,7 +17,7 @@ export const deleteOne: DeleteOne = async function deleteOne(
   this: DrizzleAdapter,
   { collection: collectionSlug, req, returning, select, where: whereArg },
 ) {
-  const collection = this.payload.collections[collectionSlug].config
+  const collection = this.nextbase.collections[collectionSlug].config
 
   const tableName = this.tableNameMap.get(toSnakeCase(collection.slug))
 
@@ -71,7 +71,7 @@ export const deleteOne: DeleteOne = async function deleteOne(
       ? null
       : transform({
           adapter: this,
-          config: this.payload.config,
+          config: this.nextbase.config,
           data: docToDelete,
           fields: collection.flattenedFields,
           joinQuery: false,

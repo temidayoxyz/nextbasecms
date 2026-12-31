@@ -1,16 +1,16 @@
 'use server'
 
-import type { ImportMap, SanitizedConfig } from 'payload'
+import type { ImportMap, SanitizedConfig } from 'nextbase'
 
-import { applyLocaleFiltering, formatAdminURL } from 'payload/shared'
+import { applyLocaleFiltering, formatAdminURL } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React from 'react'
 
 import type { InitAdminContextFn } from '../Root/index.js'
 
-/* eslint-disable payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
+/* eslint-disable nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
 import { NotFoundClient, PageConfigProvider } from '../../exports/client/index.js'
-/* eslint-enable payload/no-imports-from-exports-dir */
+/* eslint-enable nextbase/no-imports-from-exports-dir */
 import { DefaultTemplate } from '../../templates/Default/index.js'
 import { getClientConfig } from '../../utilities/getClientConfig.js'
 import { getVisibleEntities } from '../../utilities/getVisibleEntities.js'
@@ -40,7 +40,7 @@ export const renderNotFoundPage = async ({
     locale,
     permissions,
     req,
-    req: { payload },
+    req: { nextbase },
     user,
   } = await initAdminContext({
     configPromise: config,
@@ -81,7 +81,7 @@ export const renderNotFoundPage = async ({
         i18n={req.i18n}
         locale={locale}
         params={params}
-        payload={payload}
+        nextbase={nextbase}
         permissions={permissions}
         req={req}
         searchParams={searchParams}

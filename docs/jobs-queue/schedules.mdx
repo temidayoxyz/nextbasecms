@@ -11,7 +11,7 @@ Nextbase CMS's `schedule` property lets you enqueue Jobs regularly according to 
 Scheduling Jobs differs significantly from running them:
 
 - **Queueing**: Scheduling only creates (enqueues) the Job according to your cron expression. It does not immediately execute any business logic.
-- **Running**: Execution happens separately through your Jobs runner - such as autorun, or manual invocation using `payload.jobs.run()` or the `payload-jobs/run` endpoint.
+- **Running**: Execution happens separately through your Jobs runner - such as autorun, or manual invocation using `nextbase.jobs.run()` or the `nextbase-jobs/run` endpoint.
 
 Use the `schedule` property specifically when you have recurring tasks or workflows. To enqueue a single Job to run once in the future, use the `waitUntil` property instead.
 
@@ -53,7 +53,7 @@ Configure how queued jobs are executed. For dedicated servers, use bin scripts (
 
 ```sh
 # Recommended: Bin script runs in separate process
-pnpm payload jobs:run --cron "* * * * *" --queue daily --handle-schedules
+pnpm nextbase jobs:run --cron "* * * * *" --queue daily --handle-schedules
 ```
 
 Or use autoRun (alternative):
@@ -84,7 +84,7 @@ If any checkbox is missing, your scheduled jobs won't work properly.
 schedule: [{ cron: '0 15 * * *', queue: 'default' }] // Runs every day at 3pm
 
 // Best practice - Use waitUntil for one-time future job
-await payload.jobs.queue({
+await nextbase.jobs.queue({
   task: 'publishPost',
   input: { postId: '123' },
   overrideAccess: true,
@@ -107,16 +107,16 @@ For dedicated servers, the recommended approach is to use Nextbase CMS's bin scr
 
 ```sh
 # This will both schedule jobs according to the configuration AND run them
-pnpm payload jobs:run --cron "*/5 * * * *" --queue myQueue --handle-schedules
+pnpm nextbase jobs:run --cron "*/5 * * * *" --queue myQueue --handle-schedules
 ```
 
 **Schedule-only (if you want separate processes for scheduling vs running):**
 
 ```sh
 # This only handles scheduling - you'll need a separate process to run jobs
-pnpm payload jobs:handle-schedules --cron "*/5 * * * *" --queue myQueue
+pnpm nextbase jobs:handle-schedules --cron "*/5 * * * *" --queue myQueue
 # or for all queues:
-pnpm payload jobs:handle-schedules --cron "*/5 * * * *" --all-queues
+pnpm nextbase jobs:handle-schedules --cron "*/5 * * * *" --all-queues
 ```
 
 **Benefits of bin scripts:**
@@ -146,17 +146,17 @@ You can disable this behavior by setting `disableScheduling: true` in your `auto
 
 ### API Endpoint (For Serverless)
 
-For serverless environments, you can trigger scheduling via the `/api/payload-jobs/run` endpoint (which handles scheduling by default) or use the dedicated `/api/payload-jobs/handle-schedules` endpoint:
+For serverless environments, you can trigger scheduling via the `/api/nextbase-jobs/run` endpoint (which handles scheduling by default) or use the dedicated `/api/nextbase-jobs/handle-schedules` endpoint:
 
 ```ts
 // This endpoint handles both scheduling and running
-await fetch('/api/payload-jobs/run?queue=myQueue')
+await fetch('/api/nextbase-jobs/run?queue=myQueue')
 
 // Or disable scheduling if you want to handle it separately
-await fetch('/api/payload-jobs/run?queue=myQueue&disableScheduling=true')
+await fetch('/api/nextbase-jobs/run?queue=myQueue&disableScheduling=true')
 
 // Dedicated scheduling endpoint
-await fetch('/api/payload-jobs/handle-schedules?queue=myQueue')
+await fetch('/api/nextbase-jobs/handle-schedules?queue=myQueue')
 ```
 
 ### Local API (For Programmatic Control)
@@ -164,7 +164,7 @@ await fetch('/api/payload-jobs/handle-schedules?queue=myQueue')
 You can also handle scheduling programmatically:
 
 ```ts
-await payload.jobs.handleSchedules()
+await nextbase.jobs.handleSchedules()
 ```
 
 ## Defining schedules on Tasks or Workflows
@@ -188,7 +188,7 @@ export type ScheduleConfig = {
 The following example demonstrates scheduling a Job to enqueue every day at midnight:
 
 ```ts
-import type { TaskConfig } from 'payload'
+import type { TaskConfig } from 'nextbase'
 
 export const SendDigestEmail: TaskConfig<'SendDigestEmail'> = {
   slug: 'SendDigestEmail',
@@ -210,7 +210,7 @@ This configuration only queues the Job - it does not execute it immediately. To 
 
 ```sh
 # This will both schedule and run jobs from the nightly queue
-pnpm payload jobs:run --cron "* * * * *" --queue nightly --handle-schedules
+pnpm nextbase jobs:run --cron "* * * * *" --queue nightly --handle-schedules
 ```
 
 **Option 2: autoRun (alternative for dedicated servers):**
@@ -234,7 +234,7 @@ export default buildConfig({
 Configure Vercel Cron or similar to trigger:
 
 ```
-GET /api/payload-jobs/run?queue=nightly
+GET /api/nextbase-jobs/run?queue=nightly
 ```
 
 With any of these options, Nextbase CMS's scheduler will automatically enqueue the job into the `nightly` queue every day at midnight, and the runner will check the `nightly` queue every minute to execute any Jobs that are due to run.
@@ -244,14 +244,14 @@ With any of these options, Nextbase CMS's scheduler will automatically enqueue t
 Here's how the scheduling process operates in detail:
 
 1. **Cron evaluation**: Nextbase CMS (or your external trigger in `manual` mode) identifies which schedules are due to run. To do that, it will
-   read the `payload-jobs-stats` global which contains information about the last time each scheduled task or workflow was run.
+   read the `nextbase-jobs-stats` global which contains information about the last time each scheduled task or workflow was run.
 2. **BeforeSchedule hook**:
    - The default beforeSchedule hook checks how many active or runnable jobs of the same type that have been queued by the scheduling system currently exist.
      If such a job exists, it will skip scheduling a new one.
    - You can provide your own `beforeSchedule` hook to customize this behavior. For example, you might want to allow multiple overlapping Jobs or dynamically set the Job input data.
 3. **Enqueue Job**: Nextbase CMS queues up a new job. This job will have `waitUntil` set to the next scheduled time based on the cron expression.
 4. **AfterSchedule hook**:
-   - The default afterSchedule hook updates the `payload-jobs-stats` global metadata with the last scheduled time for the Job.
+   - The default afterSchedule hook updates the `nextbase-jobs-stats` global metadata with the last scheduled time for the Job.
    - You can provide your own afterSchedule hook to it for custom logging, metrics, or other post-scheduling actions.
 
 ## Customizing concurrency and input
@@ -259,7 +259,7 @@ Here's how the scheduling process operates in detail:
 You may want more control over concurrency or dynamically set Job inputs at scheduling time. For instance, allowing multiple overlapping Jobs to be scheduled, even if a previously scheduled job has not completed yet, or preparing dynamic data to pass to your Job handler:
 
 ```ts
-import { countRunnableOrActiveJobsForQueue } from 'payload'
+import { countRunnableOrActiveJobsForQueue } from 'nextbase'
 
 schedule: [
   {
@@ -293,13 +293,13 @@ This allows fine-grained control over how many Jobs can run simultaneously and p
 
 On serverless platforms, scheduling must be triggered externally since Nextbase CMS does not automatically run cron schedules in ephemeral environments. You have two main ways to trigger scheduling manually:
 
-- **Invoke via Nextbase CMS's API:** `payload.jobs.handleSchedules()`
-- **Use the REST API endpoint:** `/api/payload-jobs/handle-schedules`
-- **Use the run endpoint, which also handles scheduling by default:** `GET /api/payload-jobs/run`
+- **Invoke via Nextbase CMS's API:** `nextbase.jobs.handleSchedules()`
+- **Use the REST API endpoint:** `/api/nextbase-jobs/handle-schedules`
+- **Use the run endpoint, which also handles scheduling by default:** `GET /api/nextbase-jobs/run`
 
 For example, on Vercel, you can set up a Vercel Cron to regularly trigger scheduling:
 
-- **Vercel Cron Job:** Configure Vercel Cron to periodically call `GET /api/payload-jobs/handle-schedules`. If you would like to auto-run your scheduled jobs as well, you can use the `GET /api/payload-jobs/run` endpoint.
+- **Vercel Cron Job:** Configure Vercel Cron to periodically call `GET /api/nextbase-jobs/handle-schedules`. If you would like to auto-run your scheduled jobs as well, you can use the `GET /api/nextbase-jobs/run` endpoint.
 
 Once Jobs are queued, their execution depends entirely on your configured runner setup (e.g., autorun, or manual invocation).
 
@@ -363,7 +363,7 @@ export const DailyDigestTask: TaskConfig<'DailyDigest'> = {
     },
   ],
   handler: async ({ req }) => {
-    const users = await req.payload.find({
+    const users = await req.nextbase.find({
       collection: 'users',
       overrideAccess: true,
       where: { digestEnabled: { equals: true } },
@@ -391,7 +391,7 @@ export const WeeklyReportTask: TaskConfig<'WeeklyReport'> = {
   ],
   handler: async ({ req }) => {
     const report = await generateWeeklyReport()
-    await req.payload.create({
+    await req.nextbase.create({
       collection: 'reports',
       overrideAccess: true,
       data: report,
@@ -415,7 +415,7 @@ export const SyncDataTask: TaskConfig<'SyncData'> = {
   ],
   handler: async ({ req }) => {
     const data = await fetchFromExternalAPI()
-    await req.payload.create({
+    await req.nextbase.create({
       collection: 'synced-data',
       overrideAccess: true,
       data,
@@ -460,11 +460,11 @@ schedule: [{ cron: '0 0 0 * * *', queue: 'default' }]
 
 Test your cron expressions at [crontab.guru](https://crontab.guru) (for 5-field format).
 
-**Check the payload-jobs-stats global**
+**Check the nextbase-jobs-stats global**
 
 ```ts
-const stats = await payload.findGlobal({
-  slug: 'payload-jobs-stats',
+const stats = await nextbase.findGlobal({
+  slug: 'nextbase-jobs-stats',
   overrideAccess: true,
 })
 
@@ -522,7 +522,7 @@ jobs: {
 If you have a custom `beforeSchedule` hook, make sure it properly checks for existing jobs:
 
 ```ts
-import { countRunnableOrActiveJobsForQueue } from 'payload'
+import { countRunnableOrActiveJobsForQueue } from 'nextbase'
 
 hooks: {
   beforeSchedule: async ({ queueable, req }) => {

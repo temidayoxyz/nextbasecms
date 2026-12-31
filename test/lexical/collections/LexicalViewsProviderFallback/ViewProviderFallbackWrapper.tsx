@@ -1,9 +1,9 @@
 'use client'
-import type { GroupFieldClientProps } from 'payload'
+import type { GroupFieldClientProps } from 'nextbase'
 import type React from 'react'
 
-import { RichTextViewProvider } from '@payloadcms/richtext-lexical/client'
-import { GroupField } from '@payloadcms/ui'
+import { RichTextViewProvider } from '@nextbasecms/richtext-lexical/client'
+import { GroupField } from '@nextbasecms/ui'
 
 /**
  * Custom group field component that forces currentView="frontend" with inheritable={true}.

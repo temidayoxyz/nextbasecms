@@ -1,4 +1,4 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 import { childrenSlug, globalSlug, recordAccess, recordUpdateOperation } from '../shared.js'
 

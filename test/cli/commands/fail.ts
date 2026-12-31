@@ -1,5 +1,5 @@
-import { strictObject } from 'payload'
-import { defineCLICommand } from 'payload/cli'
+import { strictObject } from 'nextbase'
+import { defineCLICommand } from 'nextbase/cli'
 
 export const createFailCommand = defineCLICommand({
   description: 'Log a diagnostic and fail.',

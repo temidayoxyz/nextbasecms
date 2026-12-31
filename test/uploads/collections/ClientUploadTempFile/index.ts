@@ -1,8 +1,8 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import fs from 'fs/promises'
 import path from 'path'
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 import { fileURLToPath } from 'url'
 
 import { clientUploadTempFileSlug } from '../../shared.js'
@@ -15,7 +15,7 @@ const dirname = path.dirname(filename)
  * (see getFileContentRequirement.ts), so a client-uploaded file always gets its own temp file
  * via `getFileFromUploadInstructions`. The `handlers` function stands in for a real storage
  * adapter's fetch handler (e.g. S3/Azure) - it always returns the same fixture image, since
- * these tests exercise Payload's own temp-file lifecycle rather than a real upload round trip.
+ * these tests exercise Nextbase's own temp-file lifecycle rather than a real upload round trip.
  */
 export const ClientUploadTempFileCollection: CollectionConfig = {
   slug: clientUploadTempFileSlug,

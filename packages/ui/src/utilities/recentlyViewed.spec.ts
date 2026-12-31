@@ -1,4 +1,4 @@
-import type { RecentlyViewedItem } from 'payload'
+import type { RecentlyViewedItem } from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 

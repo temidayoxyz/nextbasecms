@@ -1,7 +1,7 @@
 import type { JSONSchema4 } from 'json-schema'
 
 import { createHash } from 'crypto'
-import { InvalidConfiguration, isSameShape, registerExplicitInterface } from 'payload'
+import { InvalidConfiguration, isSameShape, registerExplicitInterface } from 'nextbase'
 
 import type { JSONSchemaArgs } from '../features/typesServer.js'
 import type { SanitizedServerEditorConfig } from '../lexical/config/types.js'

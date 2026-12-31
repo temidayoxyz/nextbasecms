@@ -1,5 +1,5 @@
 'use client'
-import type { JSONFieldClientProps, Where } from 'payload'
+import type { JSONFieldClientProps, Where } from 'nextbase'
 
 import React from 'react'
 

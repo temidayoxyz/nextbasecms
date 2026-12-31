@@ -1,11 +1,11 @@
-import type { MongooseAdapter } from '@payloadcms/db-mongodb'
+import type { MongooseAdapter } from '@nextbasecms/db-mongodb'
 import type { IndexDirection, IndexOptions, Schema } from 'mongoose'
-import type { FlattenedField, Payload, SanitizedConfig } from 'payload'
+import type { FlattenedField, Nextbase, SanitizedConfig } from 'nextbase'
 
 import assert from 'node:assert/strict'
-import { reload } from 'payload'
+import { reload } from 'nextbase'
 
-import type { SchemaCachePage } from './payload-types.js'
+import type { SchemaCachePage } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import {
@@ -19,9 +19,9 @@ import {
 type NestedLayout = NonNullable<SchemaCachePage['layout']>
 
 test.suite('MongoDB schema build cache', { config: './config.ts', db: 'mongo' }, () => {
-  test('should create and read nested referenced blocks', async ({ payload }) => {
-    const target = await createTarget({ payload })
-    const page = await payload.create({
+  test('should create and read nested referenced blocks', async ({ nextbase }) => {
+    const target = await createTarget({ nextbase })
+    const page = await nextbase.create({
       collection: pagesSlug,
       data: {
         layout: createNestedLayout({ targetID: target.id, value: 'initial value' }),
@@ -32,7 +32,7 @@ test.suite('MongoDB schema build cache', { config: './config.ts', db: 'mongo' },
       overrideAccess: true,
     })
 
-    const result = await payload.findByID({
+    const result = await nextbase.findByID({
       id: page.id,
       collection: pagesSlug,
       depth: 0,
@@ -46,9 +46,9 @@ test.suite('MongoDB schema build cache', { config: './config.ts', db: 'mongo' },
     assert.deepEqual(leaf.location, [10, 20])
   })
 
-  test('should update a value inside a nested referenced block', async ({ payload }) => {
-    const target = await createTarget({ payload })
-    const page = await payload.create({
+  test('should update a value inside a nested referenced block', async ({ nextbase }) => {
+    const target = await createTarget({ nextbase })
+    const page = await nextbase.create({
       collection: pagesSlug,
       data: {
         layout: createNestedLayout({ targetID: target.id, value: 'before update' }),
@@ -59,7 +59,7 @@ test.suite('MongoDB schema build cache', { config: './config.ts', db: 'mongo' },
       overrideAccess: true,
     })
 
-    const result = await payload.update({
+    const result = await nextbase.update({
       id: page.id,
       collection: pagesSlug,
       data: {
@@ -73,9 +73,9 @@ test.suite('MongoDB schema build cache', { config: './config.ts', db: 'mongo' },
     assert.equal(getFirstLeaf(result.layout).value, 'after update')
   })
 
-  test('should keep localized nested blocks independent in en and de', async ({ payload }) => {
-    const target = await createTarget({ payload })
-    const page = await payload.create({
+  test('should keep localized nested blocks independent in en and de', async ({ nextbase }) => {
+    const target = await createTarget({ nextbase })
+    const page = await nextbase.create({
       collection: pagesSlug,
       data: {
         localizedLayout: createNestedLayout({
@@ -89,7 +89,7 @@ test.suite('MongoDB schema build cache', { config: './config.ts', db: 'mongo' },
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: page.id,
       collection: pagesSlug,
       data: {
@@ -103,7 +103,7 @@ test.suite('MongoDB schema build cache', { config: './config.ts', db: 'mongo' },
       overrideAccess: true,
     })
 
-    const result = await payload.findByID({
+    const result = await nextbase.findByID({
       id: page.id,
       collection: pagesSlug,
       depth: 0,
@@ -119,9 +119,9 @@ test.suite('MongoDB schema build cache', { config: './config.ts', db: 'mongo' },
     assert.equal(getFirstLeaf(localizedLayout.de).localizedText, 'German localized leaf')
   })
 
-  test('should create and read a version with nested referenced blocks', async ({ payload }) => {
-    const target = await createTarget({ payload })
-    const page = await payload.create({
+  test('should create and read a version with nested referenced blocks', async ({ nextbase }) => {
+    const target = await createTarget({ nextbase })
+    const page = await nextbase.create({
       collection: pagesSlug,
       data: {
         layout: createNestedLayout({ targetID: target.id, value: 'version value' }),
@@ -133,7 +133,7 @@ test.suite('MongoDB schema build cache', { config: './config.ts', db: 'mongo' },
       overrideAccess: true,
     })
 
-    const versions = await payload.findVersions({
+    const versions = await nextbase.findVersions({
       collection: pagesSlug,
       depth: 0,
       locale: 'en',
@@ -149,9 +149,9 @@ test.suite('MongoDB schema build cache', { config: './config.ts', db: 'mongo' },
     assert.equal(getFirstLeaf(versions.docs[0]!.version.layout).value, 'version value')
   })
 
-  test('should preserve numeric relationship values inside cached blocks', async ({ payload }) => {
-    const target = await createTarget({ payload })
-    const page = await payload.create({
+  test('should preserve numeric relationship values inside cached blocks', async ({ nextbase }) => {
+    const target = await createTarget({ nextbase })
+    const page = await nextbase.create({
       collection: pagesSlug,
       data: {
         layout: createNestedLayout({ targetID: target.id, value: 'numeric relationship' }),
@@ -167,8 +167,8 @@ test.suite('MongoDB schema build cache', { config: './config.ts', db: 'mongo' },
     assert.equal(typeof getFirstLeaf(page.layout).target, 'number')
   })
 
-  test('should preserve unique and geospatial index definitions', ({ payload }) => {
-    const leafSchema = getCompiledLeafSchema({ payload })
+  test('should preserve unique and geospatial index definitions', ({ nextbase }) => {
+    const leafSchema = getCompiledLeafSchema({ nextbase })
     const indexes = leafSchema.indexes() as [Record<string, IndexDirection>, IndexOptions][]
     const indexesByPath = Object.fromEntries(
       indexes.map(([definition, options]) => [Object.keys(definition)[0], { definition, options }]),
@@ -182,7 +182,7 @@ test.suite('MongoDB schema build cache', { config: './config.ts', db: 'mongo' },
 
   test('should rebuild block templates after a configuration reload', async ({
     config,
-    payload,
+    nextbase,
   }) => {
     const secondConfigField: FlattenedField = { name: 'secondConfigValue', type: 'text' }
     const alternateConfig: SanitizedConfig = {
@@ -199,14 +199,14 @@ test.suite('MongoDB schema build cache', { config: './config.ts', db: 'mongo' },
     }
 
     try {
-      await reload(alternateConfig, payload, true, {
+      await reload(alternateConfig, nextbase, true, {
         config: alternateConfig,
         disableDBConnect: true,
       })
 
-      assert.ok(getCompiledLeafSchema({ payload }).path('secondConfigValue'))
+      assert.ok(getCompiledLeafSchema({ nextbase }).path('secondConfigValue'))
     } finally {
-      await reload(config, payload, true, { config, disableDBConnect: true })
+      await reload(config, nextbase, true, { config, disableDBConnect: true })
     }
   })
 })
@@ -241,11 +241,11 @@ const createNestedLayout = ({
 ]
 
 const createTarget = async ({
-  payload,
+  nextbase,
 }: {
-  payload: Parameters<typeof getCompiledLeafSchema>[0]['payload']
+  nextbase: Parameters<typeof getCompiledLeafSchema>[0]['nextbase']
 }) =>
-  payload.create({
+  nextbase.create({
     collection: numericTargetsSlug,
     data: {
       id: 100,
@@ -276,8 +276,8 @@ const getFirstLeaf = (layout: NestedLayout | null | undefined) => {
   return leaf
 }
 
-const getCompiledLeafSchema = ({ payload }: { payload: Payload }): Schema => {
-  const pagesModel = (payload.db as unknown as MongooseAdapter).collections[pagesSlug]
+const getCompiledLeafSchema = ({ nextbase }: { nextbase: Nextbase }): Schema => {
+  const pagesModel = (nextbase.db as unknown as MongooseAdapter).collections[pagesSlug]
 
   if (!pagesModel) {
     throw new Error(`Expected a compiled model for ${pagesSlug}.`)

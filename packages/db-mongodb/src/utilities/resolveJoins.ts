@@ -1,7 +1,7 @@
-import type { JoinQuery, SanitizedJoins, Where } from 'payload'
+import type { JoinQuery, SanitizedJoins, Where } from 'nextbase'
 
-import { appendVersionToQueryKey, buildVersionCollectionFields, combineQueries } from 'payload'
-import { fieldShouldBeLocalized } from 'payload/shared'
+import { appendVersionToQueryKey, buildVersionCollectionFields, combineQueries } from 'nextbase'
+import { fieldShouldBeLocalized } from 'nextbase/shared'
 
 import type { MongooseAdapter } from '../index.js'
 
@@ -49,7 +49,7 @@ export async function resolveJoins({
   }
 
   // Get the collection configuration from the adapter
-  const collectionConfig = adapter.payload.collections[collectionSlug]?.config
+  const collectionConfig = adapter.nextbase.collections[collectionSlug]?.config
   if (!collectionConfig) {
     return
   }
@@ -94,7 +94,7 @@ export async function resolveJoins({
       : [joinDef.field.collection]
 
     // Use the provided locale or fall back to the default locale for localized fields
-    const localizationConfig = adapter.payload.config.localization
+    const localizationConfig = adapter.nextbase.config.localization
     const effectiveLocale =
       locale ||
       (typeof localizationConfig === 'object' &&
@@ -111,7 +111,7 @@ export async function resolveJoins({
 
     // Process collections concurrently
     const collectionPromises = allCollections.map(async (joinCollectionSlug) => {
-      const targetConfig = adapter.payload.collections[joinCollectionSlug]?.config
+      const targetConfig = adapter.nextbase.collections[joinCollectionSlug]?.config
       if (!targetConfig) {
         return null
       }
@@ -140,7 +140,7 @@ export async function resolveJoins({
         const condition = resolveWhereForCollection({
           collectionSlug: joinCollectionSlug,
           flattenedFields: targetConfig.flattenedFields,
-          usesObjectIDs: !adapter.payload.collections[joinCollectionSlug]?.customIDType,
+          usesObjectIDs: !adapter.nextbase.collections[joinCollectionSlug]?.customIDType,
           where: joinQuery.where || {},
         })
 
@@ -160,7 +160,7 @@ export async function resolveJoins({
       whereQuery = readLatestChildVersion
         ? await JoinModel.buildQuery({
             locale,
-            payload: adapter.payload,
+            nextbase: adapter.nextbase,
             where: combineQueries(appendVersionToQueryKey(whereQuery as Where), {
               latest: {
                 equals: true,
@@ -230,7 +230,7 @@ export async function resolveJoins({
       // Resolve document fields and fallback sorting before translating to the version schema.
       const documentSort = buildSortParam({
         adapter,
-        config: adapter.payload.config,
+        config: adapter.nextbase.config,
         fields: targetConfig.flattenedFields,
         locale,
         sort: requestedSort,
@@ -266,7 +266,7 @@ export async function resolveJoins({
         adapter,
         data: results,
         fields: readLatestChildVersion
-          ? buildVersionCollectionFields(adapter.payload.config, targetConfig, false)
+          ? buildVersionCollectionFields(adapter.nextbase.config, targetConfig, false)
           : targetConfig.fields,
         operation: 'read',
       })
@@ -391,7 +391,7 @@ export async function resolveJoins({
         field: joinDef.field,
         parentIsLocalized: joinDef.parentIsLocalized,
       }) &&
-      adapter.payload.config.localization &&
+      adapter.nextbase.config.localization &&
       effectiveLocale
         ? `.${effectiveLocale}`
         : ''

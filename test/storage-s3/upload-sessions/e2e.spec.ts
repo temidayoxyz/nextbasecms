@@ -17,7 +17,7 @@ import {
   throttleUploads,
 } from '../../__helpers/e2e/uploadProgress.js'
 import { AdminUrlUtil } from '../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../__setup/e2e/ensureCompilationIsDone.js'
 import { TEST_TIMEOUT_LONG } from '../../playwright.config.js'
 import { imagesTransformedSlug, videosSlug, videosWithDraftsSlug } from '../shared.js'
@@ -53,7 +53,7 @@ test.describe('storage-s3 upload sessions E2E', () => {
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ serverURL } = await initPayloadE2ENoConfig({ dirname }))
+    ;({ serverURL } = await initNextbaseE2ENoConfig({ dirname }))
     videosURL = new AdminUrlUtil(serverURL, videosSlug)
     videosWithDraftsURL = new AdminUrlUtil(serverURL, videosWithDraftsSlug)
     imagesURL = new AdminUrlUtil(serverURL, imagesTransformedSlug)
@@ -151,10 +151,10 @@ test.describe('storage-s3 upload sessions E2E', () => {
     page.on('request', (request) => {
       const url = new URL(request.url())
 
-      if (url.pathname.startsWith('/api/payload-upload-sessions')) {
+      if (url.pathname.startsWith('/api/nextbase-upload-sessions')) {
         log.sessionCalls.push(`${request.method()} ${url.pathname}`)
 
-        if (request.method() === 'POST' && url.pathname === '/api/payload-upload-sessions') {
+        if (request.method() === 'POST' && url.pathname === '/api/nextbase-upload-sessions') {
           log.sessionBodies.push(request.postDataJSON() as Record<string, unknown>)
         }
 
@@ -168,7 +168,7 @@ test.describe('storage-s3 upload sessions E2E', () => {
 
       if (
         response.request().method() === 'POST' &&
-        pathname.startsWith('/api/payload-upload-sessions') &&
+        pathname.startsWith('/api/nextbase-upload-sessions') &&
         pathname.endsWith('/storage') &&
         response.ok()
       ) {
@@ -195,7 +195,7 @@ test.describe('storage-s3 upload sessions E2E', () => {
 
   /** Uses the context's request client, so the deletions stay out of the page's request log. */
   const deleteSessions = async (context: BrowserContext) => {
-    const sessionsURL = `${serverURL}/api/payload-upload-sessions`
+    const sessionsURL = `${serverURL}/api/nextbase-upload-sessions`
     const response = await context.request.get(sessionsURL)
 
     expect(response.ok()).toBe(true)
@@ -232,7 +232,7 @@ test.describe('storage-s3 upload sessions E2E', () => {
     await pickFile(page)
 
     await expect.poll(() => log.partPuts).toBe(3)
-    expect(log.sessionCalls).toContain('POST /api/payload-upload-sessions')
+    expect(log.sessionCalls).toContain('POST /api/nextbase-upload-sessions')
 
     await context.close()
   })
@@ -464,7 +464,7 @@ test.describe('storage-s3 upload sessions E2E', () => {
       releaseLookup = resolve
     })
 
-    await page.route(/\/api\/payload-upload-sessions\/[^/]+$/, async (route) => {
+    await page.route(/\/api\/nextbase-upload-sessions\/[^/]+$/, async (route) => {
       if (route.request().method() === 'GET') {
         await lookupHeld
       }
@@ -607,7 +607,7 @@ test.describe('storage-s3 upload sessions E2E', () => {
     await expect(page.getByRole('button', { name: 'Leave anyway' })).toBeHidden()
     // Client-side navigation keeps the background save running.
     await page.locator('a[href$="/collections/users/create"]').first().click()
-    await page.locator('#field-email').fill(`unsaved-${Date.now()}@payloadcms.com`)
+    await page.locator('#field-email').fill(`unsaved-${Date.now()}@nextbasecms.com`)
 
     // Another form with unsaved changes must still prompt while that save runs.
     await page.getByRole('link', { name: 'Videos' }).first().click()
@@ -628,7 +628,7 @@ test.describe('storage-s3 upload sessions E2E', () => {
       releaseCreation = resolve
     })
 
-    await page.route('**/api/payload-upload-sessions', async (route) => {
+    await page.route('**/api/nextbase-upload-sessions', async (route) => {
       if (route.request().method() !== 'POST') {
         return route.fallback()
       }
@@ -652,7 +652,7 @@ test.describe('storage-s3 upload sessions E2E', () => {
     await expect
       .poll(async () => {
         const { docs } = await page.evaluate(() =>
-          fetch('/api/payload-upload-sessions').then((res) => res.json()),
+          fetch('/api/nextbase-upload-sessions').then((res) => res.json()),
         )
 
         return docs.length
@@ -674,7 +674,7 @@ test.describe('storage-s3 upload sessions E2E', () => {
     const sessionsListed = otherTab.waitForResponse(
       (response) =>
         response.request().method() === 'GET' &&
-        new URL(response.url()).pathname === '/api/payload-upload-sessions',
+        new URL(response.url()).pathname === '/api/nextbase-upload-sessions',
     )
 
     await otherTab.goto(videosURL.list)
@@ -778,11 +778,11 @@ test.describe('storage-s3 upload sessions E2E', () => {
 
     expect((await expectVideo(title)).filesize).toBe(FILE_SIZE)
     expect(
-      log.sessionCalls.filter((call) => call === 'POST /api/payload-upload-sessions'),
+      log.sessionCalls.filter((call) => call === 'POST /api/nextbase-upload-sessions'),
     ).toHaveLength(1)
 
     const unfinished = await page.evaluate(async () =>
-      fetch('/api/payload-upload-sessions')
+      fetch('/api/nextbase-upload-sessions')
         .then((res) => res.json())
         .then(({ docs }) => docs.length),
     )
@@ -837,7 +837,7 @@ test.describe('storage-s3 upload sessions E2E', () => {
 
     await pickFile(page)
     await expect
-      .poll(() => log.sessionCalls.includes('POST /api/payload-upload-sessions'))
+      .poll(() => log.sessionCalls.includes('POST /api/nextbase-upload-sessions'))
       .toBe(true)
     await page.getByRole('button', { name: 'Cancel', exact: true }).first().click()
 

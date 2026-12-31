@@ -1,8 +1,8 @@
 'use client'
-import type { OnUploadProgress } from 'payload'
+import type { OnUploadProgress } from 'nextbase'
 
-import { uploadRequest } from '@payloadcms/plugin-cloud-storage/client'
-import { formatAdminURL } from 'payload/shared'
+import { uploadRequest } from '@nextbasecms/plugin-cloud-storage/client'
+import { formatAdminURL } from 'nextbase/shared'
 
 import type {
   R2MultipartUpload,

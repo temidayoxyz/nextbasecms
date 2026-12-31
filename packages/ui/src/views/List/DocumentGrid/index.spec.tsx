@@ -1,4 +1,4 @@
-import type { LinkAdapterProps } from 'payload'
+import type { LinkAdapterProps } from 'nextbase'
 
 import { expect, test, vi } from 'vitest'
 import { render } from 'vitest-browser-react'

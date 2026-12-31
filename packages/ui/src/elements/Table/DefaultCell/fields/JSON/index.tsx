@@ -1,5 +1,5 @@
 'use client'
-import type { DefaultCellComponentProps, JSONFieldClient } from 'payload'
+import type { DefaultCellComponentProps, JSONFieldClient } from 'nextbase'
 
 import React from 'react'
 

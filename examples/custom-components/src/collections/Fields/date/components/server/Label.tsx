@@ -1,6 +1,6 @@
-import type { DateFieldLabelServerProps } from 'payload'
+import type { DateFieldLabelServerProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomDateFieldLabelServer: React.FC<DateFieldLabelServerProps> = ({

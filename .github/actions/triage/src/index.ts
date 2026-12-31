@@ -84,7 +84,7 @@ function getLabelMatch(value: string | undefined): 'name' | 'description' {
 
 // Function to check if an issue contains a valid reproduction link
 async function checkValidReproduction(): Promise<void> {
-  const { issue, action } = context.payload as {
+  const { issue, action } = context.nextbase as {
     issue: { number: number; body: string; labels: { name: string }[] } | undefined
     action: string
   }
@@ -224,7 +224,7 @@ async function checkAreaLabels(): Promise<void> {
     return
   }
 
-  const { issue, action } = context.payload as {
+  const { issue, action } = context.nextbase as {
     issue: { number: number; body: string } | undefined
     action: string
   }

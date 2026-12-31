@@ -1,16 +1,16 @@
-import { DefaultTemplate, MinimalTemplate } from '@payloadcms/next/templates'
-import { CollectionCards, DefaultNav, DocumentHeader, Logo } from '@payloadcms/next/rsc'
-import { HierarchyTypeField, SlugField } from '@payloadcms/next/client'
-import type { CollectionConfig } from 'payload'
+import { DefaultTemplate, MinimalTemplate } from '@nextbasecms/next/templates'
+import { CollectionCards, DefaultNav, DocumentHeader, Logo } from '@nextbasecms/next/rsc'
+import { HierarchyTypeField, SlugField } from '@nextbasecms/next/client'
+import type { CollectionConfig } from 'nextbase'
 
-export const widget = { Component: '@payloadcms/next/rsc#CollectionCards' }
+export const widget = { Component: '@nextbasecms/next/rsc#CollectionCards' }
 export const slug: CollectionConfig['fields'][number] = {
   name: 'slug',
   type: 'text',
   admin: {
     components: {
       Field: {
-        path: '@payloadcms/next/client#SlugField',
+        path: '@nextbasecms/next/client#SlugField',
       },
     },
   },

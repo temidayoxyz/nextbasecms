@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .document-card {
     --document-card-icon-color: var(--color-text-tertiary);
 

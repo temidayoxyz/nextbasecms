@@ -5,7 +5,7 @@ export let child
 
 /**
  * Sometimes, running certain functions in certain scripts from the command line will cause the script to be terminated
- * with a "Detected unsettled top-level await" error. This often happens if that function imports the payload config.
+ * with a "Detected unsettled top-level await" error. This often happens if that function imports the nextbase config.
  * It seems to be a bug in Node.js and I do not know how to properly fix it. As a workaround, this script automatically re-runs
  * the script if said function is not resolved within a certain time frame, and prevents the "Detected unsettled top-level await" error.
  */

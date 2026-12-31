@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import { textareaFieldsSlug } from '../../slugs.js'
 
@@ -27,7 +27,7 @@ const TextareaFields: CollectionConfig = {
       type: 'textarea',
       label: 'Content Read Only',
       defaultValue:
-        'Payload is the open-source, fullstack Next.js framework, giving you instant backend superpowers.',
+        'Nextbase is the open-source, fullstack Next.js framework, giving you instant backend superpowers.',
       admin: {
         readOnly: true,
         description: 'This field is read-only',
@@ -38,7 +38,7 @@ const TextareaFields: CollectionConfig = {
       type: 'textarea',
       label: 'Content Disabled',
       defaultValue:
-        'Payload is the open-source, fullstack Next.js framework, giving you instant backend superpowers.',
+        'Nextbase is the open-source, fullstack Next.js framework, giving you instant backend superpowers.',
       admin: {
         disabled: true,
         description: 'This field is disabled',

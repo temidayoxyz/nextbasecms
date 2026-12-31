@@ -1,6 +1,6 @@
-import type { FindGlobalVersions, SanitizedGlobalConfig } from 'payload'
+import type { FindGlobalVersions, SanitizedGlobalConfig } from 'nextbase'
 
-import { buildVersionGlobalFields } from 'payload'
+import { buildVersionGlobalFields } from 'nextbase'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter } from './types.js'
@@ -11,7 +11,7 @@ export const findGlobalVersions: FindGlobalVersions = async function findGlobalV
   this: DrizzleAdapter,
   { global, limit, locale, page, pagination, req, select, sort: sortArg, where },
 ) {
-  const globalConfig: SanitizedGlobalConfig = this.payload.globals.config.find(
+  const globalConfig: SanitizedGlobalConfig = this.nextbase.globals.config.find(
     ({ slug }) => slug === global,
   )
   const sort = sortArg !== undefined && sortArg !== null ? sortArg : '-createdAt'
@@ -20,7 +20,7 @@ export const findGlobalVersions: FindGlobalVersions = async function findGlobalV
     `_${toSnakeCase(globalConfig.slug)}${this.versionsSuffix}`,
   )
 
-  const fields = buildVersionGlobalFields(this.payload.config, globalConfig, true)
+  const fields = buildVersionGlobalFields(this.nextbase.config, globalConfig, true)
 
   return findMany({
     adapter: this,

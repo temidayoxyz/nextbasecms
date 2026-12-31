@@ -1,6 +1,6 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { TableFeature, FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { TableFeature, FixedToolbarFeature, lexicalEditor } from '@nextbasecms/richtext-lexical'
 
 export const RichText: CollectionConfig = {
   fields: [

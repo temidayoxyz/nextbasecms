@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const mediaHeaderOnlyVideoSlug = 'media-header-only-video'
 export const mediaVideoAllowListSlug = 'media-video-allow-list'

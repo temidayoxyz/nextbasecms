@@ -1,4 +1,4 @@
-import { useDocumentInfo, useDocumentTitle } from '@payloadcms/ui'
+import { useDocumentInfo, useDocumentTitle } from '@nextbasecms/ui'
 
 export const Mixed = () => {
   const { id, collectionSlug } = useDocumentInfo()

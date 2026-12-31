@@ -5,7 +5,7 @@ import noImportsFromExportsDir from './customRules/no-imports-from-exports-dir.j
 import noFlakyAssertions from './customRules/no-flaky-assertions.js'
 import noImportsFromSelf from './customRules/no-imports-from-self.js'
 import noConflictingLexicalMarkdownImports from './customRules/no-conflicting-lexical-markdown-imports.js'
-import properPinoLoggerErrorUsage from './customRules/proper-payload-logger-usage.js'
+import properPinoLoggerErrorUsage from './customRules/proper-nextbase-logger-usage.js'
 
 /**
  * @type {import('@oxlint/plugins').Plugin}
@@ -17,7 +17,7 @@ const index = {
     'no-imports-from-exports-dir': noImportsFromExportsDir,
     'no-imports-from-self': noImportsFromSelf,
     'no-conflicting-lexical-markdown-imports': noConflictingLexicalMarkdownImports,
-    'proper-payload-logger-usage': properPinoLoggerErrorUsage,
+    'proper-nextbase-logger-usage': properPinoLoggerErrorUsage,
 
     // Testing-related
     'no-non-retryable-assertions': noNonRetryableAssertions,

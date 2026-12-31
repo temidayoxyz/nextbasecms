@@ -1,8 +1,8 @@
 'use client'
-import type { ReactSelectOption } from '@payloadcms/ui'
-import type { TextFieldClientProps } from 'payload'
+import type { ReactSelectOption } from '@nextbasecms/ui'
+import type { TextFieldClientProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   FieldDescription,
   FieldError,
@@ -12,7 +12,7 @@ import {
   useDocumentInfo,
   useField,
   useTranslation,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 import { useCallback, useEffect, useMemo } from 'react'
 
 import { useImportExport } from '../ImportExportProvider/index.js'

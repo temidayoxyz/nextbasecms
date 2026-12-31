@@ -4,9 +4,9 @@ import type {
   FormState,
   LoginWithUsernameOptions,
   SanitizedDocumentPermissions,
-} from 'payload'
+} from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import type { UserWithToken } from '../../providers/Auth/index.js'

@@ -2,19 +2,19 @@
 /* eslint-disable @typescript-eslint/require-await -- Storage callbacks are asynchronous in production; these fakes record synchronous effects. */
 import { expect } from 'vitest'
 
-/* eslint-disable payload/no-relative-monorepo-imports -- The file operation manager is internal until upload writers use it. */
+/* eslint-disable nextbase/no-relative-monorepo-imports -- The file operation manager is internal until upload writers use it. */
 import {
   deferFileCleanup,
   runFileOperationPlan,
-} from '../../packages/payload/src/uploads/fileVersioning/fileOperationManager.js'
-/* eslint-enable payload/no-relative-monorepo-imports */
+} from '../../packages/nextbase/src/uploads/fileVersioning/fileOperationManager.js'
+/* eslint-enable nextbase/no-relative-monorepo-imports */
 import { test } from '../__helpers/int/vitest.js'
 import { mediaSlug } from './shared.js'
 
 test.suite('File operation manager', { config: './config.ts' }, () => {
-  test('should wait for a no-transaction outer update and its hooks', async ({ payload }) => {
-    const doc = await payload.db.create({ collection: mediaSlug, data: { alt: 'before' } })
-    const hooks = payload.collections[mediaSlug].config.hooks
+  test('should wait for a no-transaction outer update and its hooks', async ({ nextbase }) => {
+    const doc = await nextbase.db.create({ collection: mediaSlug, data: { alt: 'before' } })
+    const hooks = nextbase.collections[mediaSlug].config.hooks
     const originalBeforeChange = hooks.beforeChange
     const originalAfterChange = hooks.afterChange
     const events: string[] = []
@@ -55,7 +55,7 @@ test.suite('File operation manager', { config: './config.ts' }, () => {
 
     try {
       await expect(
-        payload.update({
+        nextbase.update({
           id: doc.id,
           collection: mediaSlug,
           data: { alt: 'first attempt' },
@@ -68,7 +68,7 @@ test.suite('File operation manager', { config: './config.ts' }, () => {
       shouldFail = false
       events.length = 0
 
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: mediaSlug,
         data: { alt: 'second attempt' },

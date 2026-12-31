@@ -1,8 +1,8 @@
 import { fileURLToPath } from 'node:url'
 import path from 'path'
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
-import './payload-types.js'
+import './nextbase-types.js'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
@@ -11,8 +11,8 @@ const { databaseAdapter } = await import('../../databaseAdapter.js')
 const adapterFactory = ({ blocksAsJSON = false }: { blocksAsJSON?: boolean }) => {
   const init = databaseAdapter.init
 
-  databaseAdapter.init = ({ payload }) => {
-    const res = init({ payload })
+  databaseAdapter.init = ({ nextbase }) => {
+    const res = init({ nextbase })
     res.blocksAsJSON = blocksAsJSON
     res.migrationDir = path.resolve(dirname, 'migrations')
     res.push = false

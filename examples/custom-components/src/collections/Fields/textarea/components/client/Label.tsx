@@ -1,7 +1,7 @@
 'use client'
-import type { TextareaFieldLabelClientProps } from 'payload'
+import type { TextareaFieldLabelClientProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomTextareaFieldLabelClient: React.FC<TextareaFieldLabelClientProps> = ({

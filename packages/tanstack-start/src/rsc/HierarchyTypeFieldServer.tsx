@@ -1,7 +1,7 @@
-import type { Option, SelectFieldServerProps } from 'payload'
+import type { Option, SelectFieldServerProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { HierarchyTypeField } from '@payloadcms/ui'
+import { getTranslation } from '@nextbasecms/translations'
+import { HierarchyTypeField } from '@nextbasecms/ui'
 import React from 'react'
 
 type HierarchyTypeFieldServerProps = {

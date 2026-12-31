@@ -1,4 +1,4 @@
-import type { Block } from 'payload'
+import type { Block } from 'nextbase'
 
 import type { PopulationPromise } from '../../typesServer.js'
 import type { SerializedBlockNode, SerializedInlineBlockNode } from './schema.js'

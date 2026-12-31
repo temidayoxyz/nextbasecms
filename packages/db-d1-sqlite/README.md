@@ -2,19 +2,19 @@
 
 Official D1 SQLite adapter for Nextbase CMS.
 
-- [Main Repository](https://github.com/payloadcms/payload)
+- [Main Repository](https://example.invalid/nextbase)
 - Nextbase CMS Docs
 
 ## Installation
 
 ```bash
-npm install @payloadcms/db-d1-sqlite
+npm install @nextbasecms/db-d1-sqlite
 ```
 
 ## Usage
 
 ```ts
-import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
+import { sqliteD1Adapter } from '@nextbasecms/db-d1-sqlite'
 
 export default buildConfig({
   // Your config goes here

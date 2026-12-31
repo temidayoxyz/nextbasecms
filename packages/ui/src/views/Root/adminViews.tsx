@@ -1,4 +1,4 @@
-import type { AdminViewAdapter, AdminViewServerProps, MetaConfig } from 'payload'
+import type { AdminViewAdapter, AdminViewServerProps, MetaConfig } from 'nextbase'
 
 import React from 'react'
 

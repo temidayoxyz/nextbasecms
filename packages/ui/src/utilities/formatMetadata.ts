@@ -1,9 +1,9 @@
-import type { MetaConfig } from 'payload'
+import type { MetaConfig } from 'nextbase'
 
-import { productName } from 'payload/shared'
+import { productName } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 
-import { payloadFaviconDark, payloadFaviconLight, staticOGImage } from '../assets/index.js'
+import { nextbaseFaviconDark, nextbaseFaviconLight, staticOGImage } from '../assets/index.js'
 
 // Replicates the Icon type structure from next/dist/lib/metadata/types/metadata-types
 type Icon = {
@@ -64,8 +64,8 @@ export const formatMetadata = async (
   const { defaultOGImageType, serverURL, titleSuffix, ...rest } = args
   const incomingMetadata: MetaConfig = rest
 
-  const faviconDark = payloadFaviconDark as { src: string } | string
-  const faviconLight = payloadFaviconLight as { src: string } | string
+  const faviconDark = nextbaseFaviconDark as { src: string } | string
+  const faviconLight = nextbaseFaviconLight as { src: string } | string
   const ogImage = staticOGImage as { src: string } | string
 
   const icons: MetaConfig['icons'] =
@@ -139,7 +139,7 @@ export const formatMetadata = async (
     icons,
     metadataBase: new URL(
       serverURL ||
-        process.env.PAYLOAD_PUBLIC_SERVER_URL ||
+        process.env.NEXTBASE_PUBLIC_SERVER_URL ||
         `http://localhost:${process.env.PORT || 3000}`,
     ),
     openGraph: mergedOpenGraph,

@@ -1,6 +1,6 @@
 'use client'
 
-import type { Column, SanitizedCollectionConfig } from 'payload'
+import type { Column, SanitizedCollectionConfig } from 'nextbase'
 
 import React from 'react'
 

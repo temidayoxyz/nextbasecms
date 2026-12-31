@@ -1,4 +1,4 @@
-import type { UploadInstructions, UploadTransferProgress } from 'payload'
+import type { UploadInstructions, UploadTransferProgress } from 'nextbase'
 
 import { randomBytes } from 'node:crypto'
 import { expect } from 'vitest'
@@ -17,7 +17,7 @@ const chunkSize = 5 * MiB
 const fileBytes = randomBytes(11 * MiB)
 const endpointPath = '/storage-r2-multi-part-upload'
 
-test.suite('@payloadcms/storage-r2', { config: './config.ts' }, () => {
+test.suite('@nextbasecms/storage-r2', { config: './config.ts' }, () => {
   storageR2Tests()
 
   test.describe('client uploads', () => {
@@ -129,7 +129,7 @@ const uploadToR2 = ({
 
 /**
  * Runs browser upload code with `fetch` routed like a browser would: `/api` requests go to the
- * in-process Payload handler. `onRequest` can answer a request itself, e.g. to fail one part.
+ * in-process Nextbase handler. `onRequest` can answer a request itself, e.g. to fail one part.
  * Restores `fetch` after.
  */
 const withBrowserFetch = async <T>({

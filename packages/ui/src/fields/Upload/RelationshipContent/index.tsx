@@ -1,9 +1,9 @@
 'use client'
 
-import type { TypeWithID } from 'payload'
+import type { TypeWithID } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { formatFilesize } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatFilesize } from 'nextbase/shared'
 import React from 'react'
 
 import type { ReloadDoc } from '../types.js'

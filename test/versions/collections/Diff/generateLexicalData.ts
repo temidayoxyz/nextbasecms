@@ -1,4 +1,4 @@
-import type { DefaultTypedEditorState, SerializedBlockNode } from '@payloadcms/richtext-lexical'
+import type { DefaultTypedEditorState, SerializedBlockNode } from '@nextbasecms/richtext-lexical'
 
 import { mediaCollectionSlug, textCollectionSlug } from '../../slugs.js'
 
@@ -116,7 +116,7 @@ export function generateLexicalData(args: {
               type: 'link',
               version: 3,
               fields: {
-                url: args.updated ? 'https://www.payloadcms.com' : 'https://www.google.com',
+                url: args.updated ? 'https://cms.example.invalid' : 'https://www.google.com',
                 newTab: true,
                 linkType: 'custom',
               },
@@ -149,7 +149,7 @@ export function generateLexicalData(args: {
               type: 'link',
               version: 3,
               fields: {
-                url: 'https://www.payload.ai',
+                url: 'https://www.nextbase.ai',
                 newTab: args.updated ? true : false,
                 linkType: 'custom',
               },
@@ -182,7 +182,7 @@ export function generateLexicalData(args: {
               type: 'link',
               version: 3,
               fields: {
-                url: 'https://www.payloadcms.com/docs',
+                url: 'https://cms.example.invalid/docs',
                 newTab: true,
                 linkType: 'custom',
               },
@@ -215,7 +215,7 @@ export function generateLexicalData(args: {
               type: 'link',
               version: 3,
               fields: {
-                url: 'https://www.payloadcms.com/docs',
+                url: 'https://cms.example.invalid/docs',
                 description: args.updated ? 'updated description' : 'description',
                 newTab: true,
                 linkType: 'custom',
@@ -249,7 +249,7 @@ export function generateLexicalData(args: {
               type: 'link',
               version: 3,
               fields: {
-                url: 'https://www.payloadcms.com/docs2',
+                url: 'https://cms.example.invalid/docs2',
                 description: 'description',
                 newTab: true,
                 linkType: 'custom',

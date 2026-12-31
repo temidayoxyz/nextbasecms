@@ -29,7 +29,7 @@ export type ParsedConfig = {
 }
 
 /**
- * Parses an LLM-generated payload.config.ts source string into a structural
+ * Parses an LLM-generated nextbase.config.ts source string into a structural
  * model focused on what the assertion DSL needs (collection slugs, fields,
  * hooks at each level, access functions, block definitions). Resolves
  * top-level identifier references so configs that pull collections out into

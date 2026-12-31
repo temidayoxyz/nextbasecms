@@ -1,8 +1,8 @@
-import type { CookieStore, ServerAdapter } from 'payload'
+import type { CookieStore, ServerAdapter } from 'nextbase'
 
 import { notFound, redirect } from '@tanstack/react-router'
 import { getRequest, setCookie as setResponseCookie } from '@tanstack/react-start/server'
-import { parseCookies } from 'payload'
+import { parseCookies } from 'nextbase'
 
 function buildCookieStore(headers: Headers): CookieStore {
   const cookies = parseCookies(headers)

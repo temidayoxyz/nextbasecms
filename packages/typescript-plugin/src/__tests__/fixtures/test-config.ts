@@ -1,4 +1,4 @@
-import './payload-types.d.ts'
+import './nextbase-types.d.ts'
 
 const validField: FieldConfig = {
   name: 'test',

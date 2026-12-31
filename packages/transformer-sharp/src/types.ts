@@ -1,4 +1,4 @@
-import type { ImageSize, PayloadRequest, UploadCollectionSlug } from 'payload'
+import type { ImageSize, NextbaseRequest, UploadCollectionSlug } from 'nextbase'
 import type { FitEnum, ResizeOptions, Sharp, Metadata as SharpMetadata, SharpOptions } from 'sharp'
 
 /**
@@ -17,11 +17,11 @@ export type ImageUploadFormatOptions = {
 export type ImageUploadTrimOptions = Parameters<Sharp['trim']>[0]
 
 export type WithMetadata =
-  | ((options: { metadata: SharpMetadata; req: PayloadRequest }) => Promise<boolean>)
+  | ((options: { metadata: SharpMetadata; req: NextbaseRequest }) => Promise<boolean>)
   | boolean
 
 /**
- * Image size options implemented by Payload's default Sharp image processor.
+ * Image size options implemented by Nextbase's default Sharp image processor.
  */
 export type SharpImageSizeOptions = {
   /**
@@ -42,7 +42,7 @@ export type SharpImageSizeOptions = {
   withoutEnlargement?: ResizeOptions['withoutEnlargement']
 } & Omit<ResizeOptions, 'withoutEnlargement'>
 
-declare module 'payload' {
+declare module 'nextbase' {
   interface RegisteredImageSizeOptions {
     sharp: SharpImageSizeOptions
   }

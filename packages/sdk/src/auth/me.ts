@@ -1,15 +1,15 @@
-import type { AuthCollectionSlug, PayloadTypesShape } from 'payload'
+import type { AuthCollectionSlug, NextbaseTypesShape } from 'nextbase'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 import type { DataFromAuthSlug } from '../types.js'
 
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
-export type MeOptions<T extends PayloadTypesShape, TSlug extends AuthCollectionSlug<T>> = {
+export type MeOptions<T extends NextbaseTypesShape, TSlug extends AuthCollectionSlug<T>> = {
   collection: TSlug
 }
 
-export type MeResult<T extends PayloadTypesShape, TSlug extends AuthCollectionSlug<T>> = {
+export type MeResult<T extends NextbaseTypesShape, TSlug extends AuthCollectionSlug<T>> = {
   collection?: TSlug
   exp?: number
   message: string
@@ -17,8 +17,8 @@ export type MeResult<T extends PayloadTypesShape, TSlug extends AuthCollectionSl
   user: { _strategy?: string } & DataFromAuthSlug<T, TSlug>
 }
 
-export async function me<T extends PayloadTypesShape, TSlug extends AuthCollectionSlug<T>>(
-  sdk: PayloadSDK<T>,
+export async function me<T extends NextbaseTypesShape, TSlug extends AuthCollectionSlug<T>>(
+  sdk: NextbaseSDK<T>,
   options: MeOptions<T, TSlug>,
   init?: RequestInit,
 ): Promise<MeResult<T, TSlug>> {

@@ -4,7 +4,7 @@ import type {
   PasswordFieldValidation,
   StaticDescription,
   TextFieldClient,
-} from 'payload'
+} from 'nextbase'
 import type { ChangeEvent, CSSProperties } from 'react'
 import type React from 'react'
 import type { MarkOptional } from 'ts-essentials'

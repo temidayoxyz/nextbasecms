@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .view-version {
     width: 100%;
     padding-bottom: var(--spacing-view-bottom);

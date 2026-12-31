@@ -1,6 +1,6 @@
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
-import type { useAuth } from '@payloadcms/ui'
-import type { fieldSchemasToFormState } from '@payloadcms/ui/forms/fieldSchemasToFormState'
+import type { SerializedEditorState } from '@nextbasecms/richtext-lexical/lexical'
+import type { useAuth } from '@nextbasecms/ui'
+import type { fieldSchemasToFormState } from '@nextbasecms/ui/forms/fieldSchemasToFormState'
 import type {
   Access,
   ArrayField,
@@ -46,10 +46,10 @@ import type {
   NamedTab,
   Operation,
   PaginatedDocs,
-  PayloadClientComponentProps,
-  PayloadRequest,
-  PayloadServerComponentProps,
-  PayloadTypesShape,
+  NextbaseClientComponentProps,
+  NextbaseRequest,
+  NextbaseServerComponentProps,
+  NextbaseTypesShape,
   RowField,
   SanitizedCollectionConfig,
   SanitizedGlobalConfig,
@@ -64,13 +64,13 @@ import type {
   TypeWithVersion,
   UnnamedGroupField,
   UnnamedTab,
-  UntypedPayloadTypes,
+  UntypedNextbaseTypes,
   UploadFieldErrorServerProps,
   Validate,
   ValidationFieldError,
   ValidationResult,
   Where,
-} from 'payload'
+} from 'nextbase'
 import type { FC } from 'react'
 
 import {
@@ -92,10 +92,10 @@ import {
   type SerializedTextNode,
   type TypedEditorState,
   type WithDefaultNodes,
-} from '@payloadcms/richtext-lexical'
-import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
-import { PayloadSDK } from '@payloadcms/sdk'
-import payload, { generateFrontendURL } from 'payload'
+} from '@nextbasecms/richtext-lexical'
+import { convertLexicalToPlaintext } from '@nextbasecms/richtext-lexical/plaintext'
+import { NextbaseSDK } from '@nextbasecms/sdk'
+import nextbase, { generateFrontendURL } from 'nextbase'
 import { describe, expect, test } from 'tstyche'
 
 import type {
@@ -131,7 +131,7 @@ import type {
   SupportedTimezones,
   User,
   UserInput,
-} from './payload-types.js'
+} from './nextbase-types.js'
 
 describe('Types testing', () => {
   describe('validate operation types', () => {
@@ -139,7 +139,7 @@ describe('Types testing', () => {
       expect<BeforeValidateOperation>().type.toBe<'create' | 'update' | 'validate'>()
       expect<FieldOperation>().type.toBe<'create' | 'read' | 'update' | 'validate'>()
       expect<Operation>().type.toBe<'create' | 'delete' | 'read' | 'update' | 'validate'>()
-      expect<PayloadRequest['operation']>().type.toBe<Operation | undefined>()
+      expect<NextbaseRequest['operation']>().type.toBe<Operation | undefined>()
     })
 
     test('should limit form state operations to field operations', () => {
@@ -155,7 +155,7 @@ describe('Types testing', () => {
         message: string
         path: string
       }>().type.toBeAssignableTo<ValidationFieldError>()
-      expect<'validate'>().type.toBeAssignableTo<PayloadRequest['operation']>()
+      expect<'validate'>().type.toBeAssignableTo<NextbaseRequest['operation']>()
       expect<'validate'>().type.toBeAssignableTo<FieldHookArgs['operation']>()
       expect<'validate'>().type.toBeAssignableTo<Parameters<Validate>[1]['operation']>()
       expect<'validate'>().type.toBeAssignableTo<
@@ -197,20 +197,20 @@ describe('Types testing', () => {
     })
 
     test('should require collection create data and allow the locale to be omitted', () => {
-      expect(payload.validate).type.toBeCallableWith({
+      expect(nextbase.validate).type.toBeCallableWith({
         collection: 'pages',
         data: {},
         locale: null,
       })
-      expect(payload.validate).type.toBeCallableWith({
+      expect(nextbase.validate).type.toBeCallableWith({
         collection: 'pages',
         data: {},
       })
-      expect(payload.validate).type.not.toBeCallableWith({
+      expect(nextbase.validate).type.not.toBeCallableWith({
         collection: 'pages',
         locale: null,
       })
-      expect(payload.validate).type.not.toBeCallableWith({
+      expect(nextbase.validate).type.not.toBeCallableWith({
         collection: 'pages',
         data: {},
         fallbackLocale: null,
@@ -219,36 +219,36 @@ describe('Types testing', () => {
     })
 
     test('should allow collection update and global validation data to be omitted', () => {
-      expect(payload.validate).type.toBeCallableWith({
+      expect(nextbase.validate).type.toBeCallableWith({
         id: 'document-id',
         collection: 'pages',
       })
-      expect(payload.validate).type.toBeCallableWith({
+      expect(nextbase.validate).type.toBeCallableWith({
         id: 'document-id',
         collection: 'pages',
         locale: null,
       })
-      expect(payload.validateGlobal).type.toBeCallableWith({
+      expect(nextbase.validateGlobal).type.toBeCallableWith({
         slug: 'menu',
       })
-      expect(payload.validateGlobal).type.toBeCallableWith({
+      expect(nextbase.validateGlobal).type.toBeCallableWith({
         slug: 'menu',
         locale: null,
       })
-      expect(payload.validateGlobal).type.not.toBeCallableWith({
+      expect(nextbase.validateGlobal).type.not.toBeCallableWith({
         slug: 'menu',
         fallbackLocale: null,
         locale: null,
       })
       expect(
-        payload.validate({
+        nextbase.validate({
           collection: 'pages',
           data: {},
           locale: null,
         }),
       ).type.toBe<Promise<ValidationResult>>()
       expect(
-        payload.validateGlobal({
+        nextbase.validateGlobal({
           slug: 'menu',
           locale: null,
         }),
@@ -259,32 +259,32 @@ describe('Types testing', () => {
       const mutableLocales: [null, ...null[]] = [null]
       const readonlyLocales = [null] as const
 
-      expect(payload.validate).type.toBeCallableWith({
+      expect(nextbase.validate).type.toBeCallableWith({
         collection: 'pages',
         data: {},
         locale: mutableLocales,
       })
-      expect(payload.validate).type.toBeCallableWith({
+      expect(nextbase.validate).type.toBeCallableWith({
         collection: 'pages',
         data: {},
         locale: readonlyLocales,
       })
-      expect(payload.validate).type.toBeCallableWith({
+      expect(nextbase.validate).type.toBeCallableWith({
         collection: 'pages',
         data: {},
         locale: 'all',
       })
-      expect(payload.validateGlobal).type.toBeCallableWith({
+      expect(nextbase.validateGlobal).type.toBeCallableWith({
         slug: 'menu',
         locale: 'all',
       })
-      expect(payload.validate).type.not.toBeCallableWith({
+      expect(nextbase.validate).type.not.toBeCallableWith({
         collection: 'pages',
         concurrency: 4,
         data: {},
         locale: 'all',
       })
-      expect(payload.validate).type.not.toBeCallableWith({
+      expect(nextbase.validate).type.not.toBeCallableWith({
         collection: 'pages',
         data: {},
         locale: [],
@@ -347,18 +347,18 @@ describe('Types testing', () => {
       type BlockLabel = NonNullable<NonNullable<NonNullable<Block['admin']>['components']>['Label']>
 
       expect<
-        PayloadServerComponentProps<BlocksLabel>
+        NextbaseServerComponentProps<BlocksLabel>
       >().type.toBeAssignableTo<BlocksFieldLabelServerProps>()
       expect<
-        PayloadClientComponentProps<BlocksLabel>
+        NextbaseClientComponentProps<BlocksLabel>
       >().type.toBeAssignableTo<BlocksFieldLabelClientProps>()
-      expect<PayloadServerComponentProps<GenericField>>().type.toBeAssignableTo<FieldServerProps>()
-      expect<PayloadClientComponentProps<GenericField>>().type.toBeAssignableTo<FieldClientProps>()
+      expect<NextbaseServerComponentProps<GenericField>>().type.toBeAssignableTo<FieldServerProps>()
+      expect<NextbaseClientComponentProps<GenericField>>().type.toBeAssignableTo<FieldClientProps>()
       expect<
-        PayloadServerComponentProps<BlockLabel>
+        NextbaseServerComponentProps<BlockLabel>
       >().type.toBeAssignableTo<BlockRowLabelServerProps>()
       expect<
-        PayloadClientComponentProps<BlockLabel>
+        NextbaseClientComponentProps<BlockLabel>
       >().type.toBeAssignableTo<BlockRowLabelClientProps>()
     })
 
@@ -376,458 +376,458 @@ describe('Types testing', () => {
 
     test('should not export concrete field component aliases', () => {
       type RemovedFieldComponentAliases = [
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').ArrayFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').ArrayFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').BlocksFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').BlocksFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').CheckboxFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').CheckboxFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').CodeFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').CodeFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').CollapsibleFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').CollapsibleFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').DateFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').DateFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').EmailFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').EmailFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').GroupFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').GroupFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').JoinFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').JoinFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').JSONFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').JSONFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').NumberFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').NumberFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').PointFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').PointFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').RadioFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').RadioFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').RelationshipFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').RelationshipFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').RichTextFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').RichTextFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').RowFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').RowFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').SelectFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').SelectFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').TabsFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').TabsFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').TextFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').TextFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').TextareaFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').TextareaFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').UIFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').UIFieldServerComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').UploadFieldClientComponent,
-        // @ts-expect-error! -- Concrete field component aliases were removed in Payload 4.
-        import('payload').UploadFieldServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').FieldClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').FieldServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').FieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').FieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').FieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').FieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').FieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').FieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').FieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').FieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').BlockRowLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').BlockRowLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').ArrayFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').ArrayFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').ArrayFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').ArrayFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').ArrayFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').ArrayFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').ArrayFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').ArrayFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').BlocksFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').BlocksFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').BlocksFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').BlocksFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').BlocksFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').BlocksFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').BlocksFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').BlocksFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CheckboxFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CheckboxFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CheckboxFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CheckboxFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CheckboxFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CheckboxFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CheckboxFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CheckboxFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CodeFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CodeFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CodeFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CodeFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CodeFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CodeFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CodeFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CodeFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CollapsibleFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CollapsibleFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CollapsibleFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CollapsibleFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CollapsibleFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CollapsibleFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CollapsibleFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').CollapsibleFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').DateFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').DateFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').DateFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').DateFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').DateFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').DateFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').DateFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').DateFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').EmailFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').EmailFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').EmailFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').EmailFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').EmailFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').EmailFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').EmailFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').EmailFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').GroupFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').GroupFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').GroupFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').GroupFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').GroupFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').GroupFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').GroupFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').GroupFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JSONFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JSONFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JSONFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JSONFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JSONFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JSONFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JSONFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JSONFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JoinFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JoinFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JoinFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JoinFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JoinFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JoinFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JoinFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').JoinFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').NumberFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').NumberFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').NumberFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').NumberFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').NumberFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').NumberFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').NumberFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').NumberFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').PointFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').PointFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').PointFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').PointFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').PointFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').PointFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').PointFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').PointFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RadioFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RadioFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RadioFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RadioFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RadioFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RadioFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RadioFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RadioFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RelationshipFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RelationshipFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RelationshipFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RelationshipFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RelationshipFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RelationshipFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RelationshipFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RelationshipFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RichTextFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RichTextFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RichTextFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RichTextFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RichTextFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RichTextFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RichTextFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RichTextFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RowFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RowFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RowFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RowFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RowFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RowFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RowFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').RowFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').SelectFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').SelectFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').SelectFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').SelectFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').SelectFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').SelectFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').SelectFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').SelectFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TabsFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TabsFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TabsFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TabsFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TabsFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TabsFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TabsFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TabsFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextareaFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextareaFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextareaFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextareaFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextareaFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextareaFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextareaFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').TextareaFieldLabelServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').UIFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').UIFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').UploadFieldDescriptionClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').UploadFieldDescriptionServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').UploadFieldDiffClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').UploadFieldDiffServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').UploadFieldErrorClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').UploadFieldErrorServerComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').UploadFieldLabelClientComponent,
-        // @ts-expect-error! -- Field component aliases were removed in Payload 4.
-        import('payload').UploadFieldLabelServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').ArrayFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').ArrayFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').BlocksFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').BlocksFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').CheckboxFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').CheckboxFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').CodeFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').CodeFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').CollapsibleFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').CollapsibleFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').DateFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').DateFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').EmailFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').EmailFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').GroupFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').GroupFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').JoinFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').JoinFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').JSONFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').JSONFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').NumberFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').NumberFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').PointFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').PointFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').RadioFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').RadioFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').RelationshipFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').RelationshipFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').RichTextFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').RichTextFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').RowFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').RowFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').SelectFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').SelectFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').TabsFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').TabsFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').TextFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').TextFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').TextareaFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').TextareaFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').UIFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').UIFieldServerComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').UploadFieldClientComponent,
+        // @ts-expect-error! -- Concrete field component aliases were removed in Nextbase 4.
+        import('nextbase').UploadFieldServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').FieldClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').FieldServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').FieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').FieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').FieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').FieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').FieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').FieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').FieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').FieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').BlockRowLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').BlockRowLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').ArrayFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').ArrayFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').ArrayFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').ArrayFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').ArrayFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').ArrayFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').ArrayFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').ArrayFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').BlocksFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').BlocksFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').BlocksFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').BlocksFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').BlocksFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').BlocksFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').BlocksFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').BlocksFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CheckboxFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CheckboxFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CheckboxFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CheckboxFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CheckboxFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CheckboxFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CheckboxFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CheckboxFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CodeFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CodeFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CodeFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CodeFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CodeFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CodeFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CodeFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CodeFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CollapsibleFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CollapsibleFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CollapsibleFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CollapsibleFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CollapsibleFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CollapsibleFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CollapsibleFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').CollapsibleFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').DateFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').DateFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').DateFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').DateFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').DateFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').DateFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').DateFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').DateFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').EmailFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').EmailFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').EmailFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').EmailFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').EmailFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').EmailFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').EmailFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').EmailFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').GroupFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').GroupFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').GroupFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').GroupFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').GroupFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').GroupFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').GroupFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').GroupFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JSONFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JSONFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JSONFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JSONFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JSONFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JSONFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JSONFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JSONFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JoinFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JoinFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JoinFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JoinFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JoinFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JoinFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JoinFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').JoinFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').NumberFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').NumberFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').NumberFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').NumberFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').NumberFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').NumberFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').NumberFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').NumberFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').PointFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').PointFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').PointFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').PointFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').PointFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').PointFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').PointFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').PointFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RadioFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RadioFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RadioFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RadioFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RadioFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RadioFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RadioFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RadioFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RelationshipFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RelationshipFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RelationshipFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RelationshipFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RelationshipFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RelationshipFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RelationshipFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RelationshipFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RichTextFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RichTextFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RichTextFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RichTextFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RichTextFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RichTextFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RichTextFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RichTextFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RowFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RowFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RowFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RowFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RowFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RowFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RowFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').RowFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').SelectFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').SelectFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').SelectFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').SelectFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').SelectFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').SelectFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').SelectFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').SelectFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TabsFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TabsFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TabsFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TabsFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TabsFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TabsFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TabsFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TabsFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextareaFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextareaFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextareaFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextareaFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextareaFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextareaFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextareaFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').TextareaFieldLabelServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').UIFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').UIFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').UploadFieldDescriptionClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').UploadFieldDescriptionServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').UploadFieldDiffClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').UploadFieldDiffServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').UploadFieldErrorClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').UploadFieldErrorServerComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').UploadFieldLabelClientComponent,
+        // @ts-expect-error! -- Field component aliases were removed in Nextbase 4.
+        import('nextbase').UploadFieldLabelServerComponent,
       ]
 
       expect<RemovedFieldComponentAliases>().type.toBeAssignableTo<unknown[]>()
@@ -838,12 +838,12 @@ describe('Types testing', () => {
     expect<Job['id']>().type.toBe<number | string>()
     expect<Job['processingToken']>().type.toBe<null | string | undefined>()
     expect<Job['taskStatus']>().type.toBe<JobTaskStatus>()
-    expect<'payload-jobs'>().type.not.toBeAssignableTo<CollectionSlug>()
+    expect<'nextbase-jobs'>().type.not.toBeAssignableTo<CollectionSlug>()
   })
 
   describe('authenticated user', () => {
     test('should use AuthenticatedUser for request and me operation users', () => {
-      expect<PayloadRequest['user']>().type.toBe<AuthenticatedUser | null>()
+      expect<NextbaseRequest['user']>().type.toBe<AuthenticatedUser | null>()
       expect<MeOperationResult['user']>().type.toBe<AuthenticatedUser | null | undefined>()
     })
 
@@ -853,27 +853,27 @@ describe('Types testing', () => {
     })
   })
 
-  test('payload.find', () => {
-    expect(payload.find({ collection: 'users', overrideAccess: true })).type.toBe<
+  test('nextbase.find', () => {
+    expect(nextbase.find({ collection: 'users', overrideAccess: true })).type.toBe<
       Promise<PaginatedDocs<User>>
     >()
   })
 
-  test('payload.findByID', () => {
-    expect(payload.findByID({ id: 1, collection: 'users', overrideAccess: true })).type.toBe<
+  test('nextbase.findByID', () => {
+    expect(nextbase.findByID({ id: 1, collection: 'users', overrideAccess: true })).type.toBe<
       Promise<User>
     >()
   })
 
-  test('payload.findByID with disableErrors: true', () => {
+  test('nextbase.findByID with disableErrors: true', () => {
     expect(
-      payload.findByID({ id: 1, collection: 'users', disableErrors: true, overrideAccess: true }),
+      nextbase.findByID({ id: 1, collection: 'users', disableErrors: true, overrideAccess: true }),
     ).type.toBe<Promise<null | User>>()
   })
 
-  test('payload.create', () => {
+  test('nextbase.create', () => {
     expect(
-      payload.create({
+      nextbase.create({
         collection: 'users',
         data: { email: 'user@email.com' },
         overrideAccess: true,
@@ -881,74 +881,74 @@ describe('Types testing', () => {
     ).type.toBe<Promise<User>>()
   })
 
-  test('payload.update by ID', () => {
+  test('nextbase.update by ID', () => {
     expect(
-      payload.update({ id: 1, collection: 'users', data: {}, overrideAccess: true }),
+      nextbase.update({ id: 1, collection: 'users', data: {}, overrideAccess: true }),
     ).type.toBe<Promise<User>>()
   })
 
-  test('payload.update many', () => {
+  test('nextbase.update many', () => {
     expect(
-      payload.update({ collection: 'users', data: {}, where: {}, overrideAccess: true }),
+      nextbase.update({ collection: 'users', data: {}, where: {}, overrideAccess: true }),
     ).type.toBe<Promise<BulkOperationResult<'users', SelectType>>>()
   })
 
-  test('payload.delete by ID', () => {
-    expect(payload.delete({ id: 1, collection: 'users', overrideAccess: true })).type.toBe<
+  test('nextbase.delete by ID', () => {
+    expect(nextbase.delete({ id: 1, collection: 'users', overrideAccess: true })).type.toBe<
       Promise<User>
     >()
   })
 
-  test('payload.delete many', () => {
-    expect(payload.delete({ collection: 'users', where: {}, overrideAccess: true })).type.toBe<
+  test('nextbase.delete many', () => {
+    expect(nextbase.delete({ collection: 'users', where: {}, overrideAccess: true })).type.toBe<
       Promise<BulkOperationResult<'users', SelectType>>
     >()
   })
 
-  test('payload.findGlobal', () => {
-    expect(payload.findGlobal({ slug: 'menu', overrideAccess: true })).type.toBe<Promise<Menu>>()
+  test('nextbase.findGlobal', () => {
+    expect(nextbase.findGlobal({ slug: 'menu', overrideAccess: true })).type.toBe<Promise<Menu>>()
   })
 
-  test('payload.updateGlobal', () => {
-    expect(payload.updateGlobal({ slug: 'menu', data: {}, overrideAccess: true })).type.toBe<
+  test('nextbase.updateGlobal', () => {
+    expect(nextbase.updateGlobal({ slug: 'menu', data: {}, overrideAccess: true })).type.toBe<
       Promise<Menu>
     >()
   })
 
-  test('payload.findVersions', () => {
-    expect(payload.findVersions({ collection: 'posts', overrideAccess: true })).type.toBe<
+  test('nextbase.findVersions', () => {
+    expect(nextbase.findVersions({ collection: 'posts', overrideAccess: true })).type.toBe<
       Promise<PaginatedDocs<TypeWithVersion<Post>>>
     >()
   })
 
-  test('payload.findVersionByID', () => {
+  test('nextbase.findVersionByID', () => {
     expect(
-      payload.findVersionByID({ id: 'id', collection: 'posts', overrideAccess: true }),
+      nextbase.findVersionByID({ id: 'id', collection: 'posts', overrideAccess: true }),
     ).type.toBe<Promise<TypeWithVersion<Post>>>()
   })
 
-  test('payload.findGlobalVersions', () => {
-    expect(payload.findGlobalVersions({ slug: 'menu', overrideAccess: true })).type.toBe<
+  test('nextbase.findGlobalVersions', () => {
+    expect(nextbase.findGlobalVersions({ slug: 'menu', overrideAccess: true })).type.toBe<
       Promise<PaginatedDocs<TypeWithVersion<Menu>>>
     >()
   })
 
-  test('payload.findGlobalVersionByID', () => {
+  test('nextbase.findGlobalVersionByID', () => {
     expect(
-      payload.findGlobalVersionByID({ id: 'id', slug: 'menu', overrideAccess: true }),
+      nextbase.findGlobalVersionByID({ id: 'id', slug: 'menu', overrideAccess: true }),
     ).type.toBe<Promise<TypeWithVersion<Menu>>>()
   })
 
   describe('select', () => {
     test('should include only ID if select is an empty object', () => {
       expect(
-        payload.findByID({ id: 'id', collection: 'posts', select: {}, overrideAccess: true }),
+        nextbase.findByID({ id: 'id', collection: 'posts', select: {}, overrideAccess: true }),
       ).type.toBe<Promise<{ id: Post['id'] }>>()
     })
 
     test('should include only title and ID', () => {
       expect(
-        payload.findByID({
+        nextbase.findByID({
           id: 'id',
           collection: 'posts',
           select: { title: true },
@@ -959,7 +959,7 @@ describe('Types testing', () => {
 
     test('should exclude title', () => {
       expect(
-        payload.findByID({
+        nextbase.findByID({
           id: 'id',
           collection: 'posts',
           select: { title: false },
@@ -974,33 +974,33 @@ describe('Types testing', () => {
       expect(generateFrontendURL).type.toBeCallableWith({
         collection: 'posts',
         doc: { title: 'Title' },
-        payload,
+        nextbase,
       })
       expect(generateFrontendURL).type.not.toBeCallableWith({
         collection: 'posts',
         doc: { title: 1 },
-        payload,
+        nextbase,
       })
     })
 
     test('should type doc from the global slug', () => {
-      expect(generateFrontendURL).type.toBeCallableWith({ doc: {}, global: 'menu', payload })
+      expect(generateFrontendURL).type.toBeCallableWith({ doc: {}, global: 'menu', nextbase })
       expect(generateFrontendURL).type.not.toBeCallableWith({
         doc: { text: 1 },
         global: 'menu',
-        payload,
+        nextbase,
       })
     })
 
-    test('should take either payload or a full req', () => {
-      const req = {} as PayloadRequest
+    test('should take either nextbase or a full req', () => {
+      const req = {} as NextbaseRequest
 
       expect(generateFrontendURL).type.toBeCallableWith({ collection: 'posts', doc: {}, req })
       expect(generateFrontendURL).type.not.toBeCallableWith({ collection: 'posts', doc: {} })
       expect(generateFrontendURL).type.not.toBeCallableWith({
         collection: 'posts',
         doc: {},
-        req: {} as Partial<PayloadRequest>,
+        req: {} as Partial<NextbaseRequest>,
       })
     })
 
@@ -1039,23 +1039,23 @@ describe('Types testing', () => {
     })
 
     test('generated User is assignable to the untyped fallback user type', () => {
-      // Payload uses this auth contract when generated types are unavailable, so every generated
+      // Nextbase uses this auth contract when generated types are unavailable, so every generated
       // user must be readable through it.
-      type UntypedFallbackUser = UntypedPayloadTypes['user']
+      type UntypedFallbackUser = UntypedNextbaseTypes['user']
 
       expect<User>().type.toBeAssignableTo<UntypedFallbackUser>()
       expect<FallbackUser>().type.toBeAssignableTo<UntypedFallbackUser>()
     })
 
-    test('payload operations return users with collection property', async () => {
-      const user = await payload.findByID({ id: 'id', collection: 'users', overrideAccess: true })
+    test('nextbase operations return users with collection property', async () => {
+      const user = await nextbase.findByID({ id: 'id', collection: 'users', overrideAccess: true })
       expect(user.collection).type.toBe<'users'>()
     })
 
     test('collection property is not required in update data for auth collections', () => {
       // The collection property should not be required when updating users
       // It is auto-populated by the system
-      expect(payload.update).type.toBeCallableWith({
+      expect(nextbase.update).type.toBeCallableWith({
         id: 'id',
         collection: 'users',
         data: {
@@ -1082,7 +1082,7 @@ describe('Types testing', () => {
 
   test('ResolveFallback allows generic indexing', () => {
     type Select<
-      T extends PayloadTypesShape,
+      T extends NextbaseTypesShape,
       S extends CollectionSlug<T>,
     > = TypedCollectionSelect<T>[S]
     expect<Select<GeneratedTypes, 'users'>>().type.not.toBe<never>()
@@ -1523,7 +1523,7 @@ describe('Types testing', () => {
                   fields: {
                     linkType: 'custom',
                     newTab: false,
-                    url: 'https://www.payloadcms.com',
+                    url: 'https://cms.example.invalid',
                   },
                   format: 'left',
                   indent: 0,
@@ -1990,12 +1990,12 @@ describe('Types testing', () => {
   })
 
   describe('sdk', () => {
-    test('ensure generated types can be manually assigned to PayloadSDK generic', () => {
-      expect(PayloadSDK<LocalConfig>).type.toBeConstructableWith({ baseURL: '' })
+    test('ensure generated types can be manually assigned to NextbaseSDK generic', () => {
+      expect(NextbaseSDK<LocalConfig>).type.toBeConstructableWith({ baseURL: '' })
     })
 
     test('ensure SDK without generic automatically uses GeneratedTypes', () => {
-      const _sdk = new PayloadSDK({ baseURL: '' })
+      const _sdk = new NextbaseSDK({ baseURL: '' })
       expect<Parameters<typeof _sdk.create>[0]['collection']>().type.toBe<
         | 'draft-posts'
         | 'fallback-users'
@@ -2004,18 +2004,18 @@ describe('Types testing', () => {
         | 'media'
         | 'pages'
         | 'pages-categories'
-        | 'payload-kv'
-        | 'payload-llm-instructions'
-        | 'payload-locked-documents'
-        | 'payload-migrations'
-        | 'payload-preferences'
+        | 'nextbase-kv'
+        | 'nextbase-llm-instructions'
+        | 'nextbase-locked-documents'
+        | 'nextbase-migrations'
+        | 'nextbase-preferences'
         | 'posts'
         | 'users'
       >()
     })
 
     test('should expose strategy only on SDK auth result users', async () => {
-      const _sdk = new PayloadSDK<LocalConfig>({ baseURL: '' })
+      const _sdk = new NextbaseSDK<LocalConfig>({ baseURL: '' })
       const meResult = await _sdk.me({ collection: 'users' })
       const refreshResult = await _sdk.refreshToken({ collection: 'users' })
 
@@ -2026,7 +2026,7 @@ describe('Types testing', () => {
     })
 
     test('ensure SDK with explicit generic uses has correct collection types', () => {
-      const _sdk = new PayloadSDK<LocalConfig>({ baseURL: '' })
+      const _sdk = new NextbaseSDK<LocalConfig>({ baseURL: '' })
       // ensure collection property of sdk.create has posts in the union type
       expect<Parameters<typeof _sdk.create>[0]['collection']>().type.toBe<
         | 'draft-posts'
@@ -2036,18 +2036,18 @@ describe('Types testing', () => {
         | 'media'
         | 'pages'
         | 'pages-categories'
-        | 'payload-kv'
-        | 'payload-llm-instructions'
-        | 'payload-locked-documents'
-        | 'payload-migrations'
-        | 'payload-preferences'
+        | 'nextbase-kv'
+        | 'nextbase-llm-instructions'
+        | 'nextbase-locked-documents'
+        | 'nextbase-migrations'
+        | 'nextbase-preferences'
         | 'posts'
         | 'users'
       >()
     })
 
     test('ensure SDK with explicit generic uses has correct data for collection in create', async () => {
-      const _sdk = new PayloadSDK<LocalConfig>({ baseURL: '' })
+      const _sdk = new NextbaseSDK<LocalConfig>({ baseURL: '' })
       const result = await _sdk.create({
         collection: 'posts',
         data: {
@@ -2070,7 +2070,7 @@ describe('Types testing', () => {
     })
 
     test('SDK create should not require the collection field on auth collections', () => {
-      const _sdk = new PayloadSDK<LocalConfig>({ baseURL: '' })
+      const _sdk = new NextbaseSDK<LocalConfig>({ baseURL: '' })
       expect(_sdk.create).type.toBeCallableWith({
         collection: 'users',
         data: {
@@ -2081,7 +2081,7 @@ describe('Types testing', () => {
     })
 
     test('SDK create data should be typed and reject invalid properties', () => {
-      const _sdk = new PayloadSDK<LocalConfig>({ baseURL: '' })
+      const _sdk = new NextbaseSDK<LocalConfig>({ baseURL: '' })
       expect(_sdk.create).type.not.toBeCallableWith({
         collection: 'posts',
         data: {
@@ -2104,7 +2104,7 @@ describe('Types testing', () => {
     })
 
     test('SDK with select in findByID returns correct types', async () => {
-      const _sdk = new PayloadSDK<LocalConfig>({ baseURL: '' })
+      const _sdk = new NextbaseSDK<LocalConfig>({ baseURL: '' })
       const result = await _sdk.findByID({
         id: 'id',
         collection: 'posts',
@@ -2114,7 +2114,7 @@ describe('Types testing', () => {
     })
 
     test('SDK with empty select only returns id', async () => {
-      const _sdk = new PayloadSDK<LocalConfig>({ baseURL: '' })
+      const _sdk = new NextbaseSDK<LocalConfig>({ baseURL: '' })
 
       const result = await _sdk.findByID({
         id: 'id',
@@ -2125,7 +2125,7 @@ describe('Types testing', () => {
     })
 
     test('SDK with select excluding field in findByID returns correct types', async () => {
-      const _sdk = new PayloadSDK<LocalConfig>({ baseURL: '' })
+      const _sdk = new NextbaseSDK<LocalConfig>({ baseURL: '' })
       const result = await _sdk.findByID({
         id: 'id',
         collection: 'posts',
@@ -2135,7 +2135,7 @@ describe('Types testing', () => {
     })
 
     test('SDK findOne returns the selected document or null', async () => {
-      const _sdk = new PayloadSDK<LocalConfig>({ baseURL: '' })
+      const _sdk = new NextbaseSDK<LocalConfig>({ baseURL: '' })
       const result = await _sdk.findOne({
         collection: 'posts',
         select: { namedGroup: true, title: true },
@@ -2144,7 +2144,7 @@ describe('Types testing', () => {
     })
 
     test('SDK findOne rejects limit, page and pagination', () => {
-      const _sdk = new PayloadSDK<LocalConfig>({ baseURL: '' })
+      const _sdk = new NextbaseSDK<LocalConfig>({ baseURL: '' })
       expect(_sdk.findOne).type.not.toBeCallableWith({ collection: 'posts', limit: 5 })
       expect(_sdk.findOne).type.not.toBeCallableWith({ collection: 'posts', page: 2 })
       expect(_sdk.findOne).type.not.toBeCallableWith({ collection: 'posts', pagination: true })
@@ -2152,8 +2152,8 @@ describe('Types testing', () => {
   })
 
   describe('richText enforcement in local API and SDK', () => {
-    test('payload.create accepts buildEditorState output as richText', () => {
-      expect(payload.create).type.toBeCallableWith({
+    test('nextbase.create accepts buildEditorState output as richText', () => {
+      expect(nextbase.create).type.toBeCallableWith({
         collection: 'posts',
         data: {
           radioField: 'option-1',
@@ -2163,8 +2163,8 @@ describe('Types testing', () => {
       })
     })
 
-    test('payload.create accepts inline richText with correct node structure', () => {
-      expect(payload.create).type.toBeCallableWith({
+    test('nextbase.create accepts inline richText with correct node structure', () => {
+      expect(nextbase.create).type.toBeCallableWith({
         collection: 'posts',
         data: {
           radioField: 'option-1',
@@ -2204,8 +2204,8 @@ describe('Types testing', () => {
       })
     })
 
-    test('payload.update accepts richText via buildEditorState', () => {
-      expect(payload.update).type.toBeCallableWith({
+    test('nextbase.update accepts richText via buildEditorState', () => {
+      expect(nextbase.update).type.toBeCallableWith({
         id: 1,
         collection: 'posts',
         data: {
@@ -2214,8 +2214,8 @@ describe('Types testing', () => {
       })
     })
 
-    test('payload.updateGlobal accepts richText via buildEditorState', () => {
-      expect(payload.updateGlobal).type.toBeCallableWith({
+    test('nextbase.updateGlobal accepts richText via buildEditorState', () => {
+      expect(nextbase.updateGlobal).type.toBeCallableWith({
         slug: 'menu',
         data: {
           richText: buildEditorState<Menu['richText']>({ text: 'nav content' }),
@@ -2224,7 +2224,7 @@ describe('Types testing', () => {
     })
 
     test('SDK create accepts buildEditorState output as richText', () => {
-      const _sdk = new PayloadSDK<LocalConfig>({ baseURL: '' })
+      const _sdk = new NextbaseSDK<LocalConfig>({ baseURL: '' })
 
       expect(_sdk.create).type.toBeCallableWith({
         collection: 'posts',
@@ -2306,20 +2306,20 @@ describe('Types testing', () => {
   // The Local API's `create`/`update` type `data` against the read shape, not the input shape.
   // The input types are a valid subset, so a value typed as `*Input` is always accepted there.
   describe('input types are assignable to create / update data (which expect the read shape)', () => {
-    test('a full PostInput is valid payload.create and payload.update data', () => {
+    test('a full PostInput is valid nextbase.create and nextbase.update data', () => {
       const data = {} as PostInput
-      expect(payload.create).type.toBeCallableWith({ collection: 'posts', data })
-      expect(payload.update).type.toBeCallableWith({ id: 1, collection: 'posts', data })
+      expect(nextbase.create).type.toBeCallableWith({ collection: 'posts', data })
+      expect(nextbase.update).type.toBeCallableWith({ id: 1, collection: 'posts', data })
     })
 
-    test('a full InputTypeInput is valid payload.update data', () => {
+    test('a full InputTypeInput is valid nextbase.update data', () => {
       const data = {} as InputTypeInput
-      expect(payload.update).type.toBeCallableWith({ id: 1, collection: 'input-types', data })
+      expect(nextbase.update).type.toBeCallableWith({ id: 1, collection: 'input-types', data })
     })
 
     test('input field values (relationship, hasMany, polymorphic, upload, defaulted) are valid update data', () => {
       const input = {} as InputTypeInput
-      expect(payload.update).type.toBeCallableWith({
+      expect(nextbase.update).type.toBeCallableWith({
         id: 1,
         collection: 'input-types',
         data: {
@@ -2334,7 +2334,7 @@ describe('Types testing', () => {
 
     test('input rich text (ID-only relationship + block nodes) is valid update data', () => {
       const richText = {} as InputTypeInput['richText']
-      expect(payload.update).type.toBeCallableWith({
+      expect(nextbase.update).type.toBeCallableWith({
         id: 1,
         collection: 'input-types',
         data: { richText },
@@ -2345,7 +2345,7 @@ describe('Types testing', () => {
   describe('strictDraftTypes flag', () => {
     describe('query operations', () => {
       test('draft find query returns optional required fields when flag is enabled', async () => {
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'draft-posts',
           draft: true,
           overrideAccess: true,
@@ -2364,7 +2364,7 @@ describe('Types testing', () => {
       })
 
       test('non-draft find query returns required fields as required', async () => {
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'draft-posts',
           overrideAccess: true,
         })
@@ -2384,7 +2384,7 @@ describe('Types testing', () => {
 
     describe('create operations', () => {
       test('create with draft:true on draft-enabled collection allows partial data', () => {
-        expect(payload.create).type.toBeCallableWith({
+        expect(nextbase.create).type.toBeCallableWith({
           collection: 'draft-posts',
           data: {
             title: 'Test', // Only one required field
@@ -2395,7 +2395,7 @@ describe('Types testing', () => {
 
       test('create with draft:false on draft-enabled collection requires all required fields', () => {
         // Missing description - should error
-        expect(payload.create).type.not.toBeCallableWith({
+        expect(nextbase.create).type.not.toBeCallableWith({
           collection: 'draft-posts',
           data: {
             title: 'Test',
@@ -2404,7 +2404,7 @@ describe('Types testing', () => {
         })
 
         // All required fields present - should not error
-        expect(payload.create).type.toBeCallableWith({
+        expect(nextbase.create).type.toBeCallableWith({
           collection: 'draft-posts',
           data: {
             title: 'Test',
@@ -2416,7 +2416,7 @@ describe('Types testing', () => {
 
       test('create without draft property on draft-enabled collection requires all required fields', () => {
         // Missing description - should error
-        expect(payload.create).type.not.toBeCallableWith({
+        expect(nextbase.create).type.not.toBeCallableWith({
           collection: 'draft-posts',
           data: {
             title: 'Test',
@@ -2424,7 +2424,7 @@ describe('Types testing', () => {
         })
 
         // All required fields present - should not error
-        expect(payload.create).type.toBeCallableWith({
+        expect(nextbase.create).type.toBeCallableWith({
           collection: 'draft-posts',
           data: {
             title: 'Test',
@@ -2434,7 +2434,7 @@ describe('Types testing', () => {
       })
 
       test('create on non-draft collection forbids draft property', () => {
-        expect(payload.create).type.not.toBeCallableWith({
+        expect(nextbase.create).type.not.toBeCallableWith({
           collection: 'pages',
           data: {
             title: 'Test',
@@ -2442,7 +2442,7 @@ describe('Types testing', () => {
           draft: true,
         })
 
-        expect(payload.create).type.not.toBeCallableWith({
+        expect(nextbase.create).type.not.toBeCallableWith({
           collection: 'pages',
           data: {
             title: 'Test',
@@ -2451,7 +2451,7 @@ describe('Types testing', () => {
         })
 
         // Without draft property - should not error
-        expect(payload.create).type.toBeCallableWith({
+        expect(nextbase.create).type.toBeCallableWith({
           collection: 'pages',
           data: {
             title: 'Test',
@@ -2460,7 +2460,7 @@ describe('Types testing', () => {
       })
 
       test('create with invalid property should error regardless of draft mode', () => {
-        expect(payload.create).type.not.toBeCallableWith({
+        expect(nextbase.create).type.not.toBeCallableWith({
           collection: 'draft-posts',
           data: {
             title: 'Test',
@@ -2470,7 +2470,7 @@ describe('Types testing', () => {
           draft: false,
         })
 
-        expect(payload.create).type.not.toBeCallableWith({
+        expect(nextbase.create).type.not.toBeCallableWith({
           collection: 'draft-posts',
           data: {
             title: 'Test',
@@ -2481,7 +2481,7 @@ describe('Types testing', () => {
       })
 
       test('create on pages (non-draft) collection with all fields should work', () => {
-        expect(payload.create).type.toBeCallableWith({
+        expect(nextbase.create).type.toBeCallableWith({
           collection: 'pages',
           data: {
             title: 'Page Title',
@@ -2490,7 +2490,7 @@ describe('Types testing', () => {
       })
 
       test('create on pages (non-draft) with missing optional fields should work', () => {
-        expect(payload.create).type.toBeCallableWith({
+        expect(nextbase.create).type.toBeCallableWith({
           collection: 'pages',
           data: {
             title: 'Page Title',
@@ -2501,23 +2501,23 @@ describe('Types testing', () => {
 
       // Additional operations tests
       test('find with draft:true on non-draft collection should error', () => {
-        expect(payload.find).type.not.toBeCallableWith({ collection: 'pages', draft: true })
+        expect(nextbase.find).type.not.toBeCallableWith({ collection: 'pages', draft: true })
       })
 
       test('find with draft:false on non-draft collection should error', () => {
-        expect(payload.find).type.not.toBeCallableWith({ collection: 'pages', draft: false })
+        expect(nextbase.find).type.not.toBeCallableWith({ collection: 'pages', draft: false })
       })
 
       test('find with draft:true on draft-enabled collection should work', () => {
-        expect(payload.find).type.toBeCallableWith({ collection: 'draft-posts', draft: true })
+        expect(nextbase.find).type.toBeCallableWith({ collection: 'draft-posts', draft: true })
       })
 
       test('find with draft:false on draft-enabled collection should work', () => {
-        expect(payload.find).type.toBeCallableWith({ collection: 'draft-posts', draft: false })
+        expect(nextbase.find).type.toBeCallableWith({ collection: 'draft-posts', draft: false })
       })
 
       test('findByID with draft:true on non-draft collection should error', () => {
-        expect(payload.findByID).type.not.toBeCallableWith({
+        expect(nextbase.findByID).type.not.toBeCallableWith({
           collection: 'pages',
           id: 1,
           draft: true,
@@ -2525,7 +2525,7 @@ describe('Types testing', () => {
       })
 
       test('findByID with draft:false on non-draft collection should error', () => {
-        expect(payload.findByID).type.not.toBeCallableWith({
+        expect(nextbase.findByID).type.not.toBeCallableWith({
           collection: 'pages',
           id: 1,
           draft: false,
@@ -2533,7 +2533,7 @@ describe('Types testing', () => {
       })
 
       test('findByID with draft:true on draft-enabled collection should work', () => {
-        expect(payload.findByID).type.toBeCallableWith({
+        expect(nextbase.findByID).type.toBeCallableWith({
           collection: 'draft-posts',
           id: 1,
           draft: true,
@@ -2541,7 +2541,7 @@ describe('Types testing', () => {
       })
 
       test('update with draft:true on non-draft collection should error', () => {
-        expect(payload.update).type.not.toBeCallableWith({
+        expect(nextbase.update).type.not.toBeCallableWith({
           collection: 'pages',
           id: 1,
           data: { title: 'Test' },
@@ -2550,7 +2550,7 @@ describe('Types testing', () => {
       })
 
       test('update with draft:false on non-draft collection should error', () => {
-        expect(payload.update).type.not.toBeCallableWith({
+        expect(nextbase.update).type.not.toBeCallableWith({
           collection: 'pages',
           id: 1,
           data: { title: 'Test' },
@@ -2559,7 +2559,7 @@ describe('Types testing', () => {
       })
 
       test('update with draft:true on draft-enabled collection should work', () => {
-        expect(payload.update).type.toBeCallableWith({
+        expect(nextbase.update).type.toBeCallableWith({
           collection: 'draft-posts',
           id: 1,
           data: { title: 'Test' },
@@ -2568,7 +2568,7 @@ describe('Types testing', () => {
       })
 
       test('duplicate with draft:true on non-draft collection should error', () => {
-        expect(payload.duplicate).type.not.toBeCallableWith({
+        expect(nextbase.duplicate).type.not.toBeCallableWith({
           collection: 'pages',
           id: 1,
           draft: true,
@@ -2576,7 +2576,7 @@ describe('Types testing', () => {
       })
 
       test('duplicate with draft:false on non-draft collection should error', () => {
-        expect(payload.duplicate).type.not.toBeCallableWith({
+        expect(nextbase.duplicate).type.not.toBeCallableWith({
           collection: 'pages',
           id: 1,
           draft: false,
@@ -2584,7 +2584,7 @@ describe('Types testing', () => {
       })
 
       test('duplicate with draft:true on draft-enabled collection should work', () => {
-        expect(payload.duplicate).type.toBeCallableWith({
+        expect(nextbase.duplicate).type.toBeCallableWith({
           collection: 'draft-posts',
           id: 1,
           draft: true,
@@ -2592,19 +2592,19 @@ describe('Types testing', () => {
       })
 
       test('global findOne with draft:true on non-draft global should error', () => {
-        expect(payload.findGlobal).type.not.toBeCallableWith({ slug: 'menu', draft: true })
+        expect(nextbase.findGlobal).type.not.toBeCallableWith({ slug: 'menu', draft: true })
       })
 
       test('global findOne with draft:false on non-draft global should error', () => {
-        expect(payload.findGlobal).type.not.toBeCallableWith({ slug: 'menu', draft: false })
+        expect(nextbase.findGlobal).type.not.toBeCallableWith({ slug: 'menu', draft: false })
       })
 
       test('global findOne with draft:true on draft-enabled global should work', () => {
-        expect(payload.findGlobal).type.toBeCallableWith({ slug: 'settings', draft: true })
+        expect(nextbase.findGlobal).type.toBeCallableWith({ slug: 'settings', draft: true })
       })
 
       test('global update with draft:true on non-draft global should error', () => {
-        expect(payload.updateGlobal).type.not.toBeCallableWith({
+        expect(nextbase.updateGlobal).type.not.toBeCallableWith({
           slug: 'menu',
           data: {},
           draft: true,
@@ -2612,7 +2612,7 @@ describe('Types testing', () => {
       })
 
       test('global update with draft:false on non-draft global should error', () => {
-        expect(payload.updateGlobal).type.not.toBeCallableWith({
+        expect(nextbase.updateGlobal).type.not.toBeCallableWith({
           slug: 'menu',
           data: {},
           draft: false,
@@ -2620,7 +2620,7 @@ describe('Types testing', () => {
       })
 
       test('global update with draft:true on draft-enabled global should work', () => {
-        expect(payload.updateGlobal).type.toBeCallableWith({
+        expect(nextbase.updateGlobal).type.toBeCallableWith({
           slug: 'settings',
           data: {},
           draft: true,

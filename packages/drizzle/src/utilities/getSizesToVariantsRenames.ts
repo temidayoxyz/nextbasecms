@@ -109,7 +109,7 @@ const generatedVariantMetadataFieldNames = [
  * Plans the column and index renames that move every upload collection's stored image sizes
  * between the legacy `sizes` group and `variants`. Reads the current (`variants`) schema the
  * adapter built from the config, so it covers each collection's main and versions tables without
- * re-deriving Payload's column naming.
+ * re-deriving Nextbase's column naming.
  *
  * Index names come from the schema on `up`, and on `down` are rebuilt the way `buildIndexName`
  * named them before the rename. The runner still has to locate the verified generated legacy name
@@ -124,7 +124,7 @@ export function getSizesToVariantsRenames({
 }): SizesToVariantsTableRenames[] {
   const plan: SizesToVariantsTableRenames[] = []
 
-  for (const collection of adapter.payload.config.collections) {
+  for (const collection of adapter.nextbase.config.collections) {
     if (!collection.upload) {
       continue
     }

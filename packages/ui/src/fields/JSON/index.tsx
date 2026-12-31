@@ -1,8 +1,8 @@
 'use client'
-import type { JSONFieldClientProps, JsonObject } from 'payload'
+import type { JSONFieldClientProps, JsonObject } from 'nextbase'
 
 import { type OnMount } from '@monaco-editor/react'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 

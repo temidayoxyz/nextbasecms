@@ -6,7 +6,7 @@ import { test } from '../__helpers/int/vitest.js'
 test.suite('Custom GraphQL', { config: './config.ts' }, () => {
   if (
     !['cosmosdb', 'firestore', 'sqlite', 'sqlite-uuid', 'sqlite-uuidv7'].includes(
-      process.env.PAYLOAD_DATABASE || '',
+      process.env.NEXTBASE_DATABASE || '',
     )
   ) {
     test.describe('Isolated Transaction ID', () => {

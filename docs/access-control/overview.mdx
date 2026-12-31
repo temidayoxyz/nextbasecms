@@ -40,10 +40,10 @@ This means that adding a second [Authentication](../authentication/overview)-ena
 Here is the default Access Control that Nextbase CMS provides:
 
 ```ts
-const defaultPayloadAccess = ({ req: { payload, user } }) => {
+const defaultNextbaseAccess = ({ req: { nextbase, user } }) => {
   // Return `true` only if a user is found
   // and that user belongs to the admin user collection
-  return Boolean(user) && user.collection === payload.config.admin.user // highlight-line
+  return Boolean(user) && user.collection === nextbase.config.admin.user // highlight-line
 }
 ```
 

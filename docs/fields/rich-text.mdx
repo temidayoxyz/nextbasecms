@@ -12,7 +12,7 @@ Consistent with Nextbase CMS's goal of making you learn as little of Nextbase CM
 
 Instead, you can invest your time and effort into learning the underlying open-source tools that will allow you to apply your learnings elsewhere as well.
 
-<PayloadMedia
+<NextbaseMedia
   mediaID="69444ac1cca4069327f4fad2"
   caption="Admin Panel screenshot of a Rich Text field"
 />
@@ -35,7 +35,7 @@ Instead, you can invest your time and effort into learning the underlying open-s
 | **`editor`**       | Customize or override the rich text editor. [More details](../rich-text/overview).                                                                                                                                                                                                   |
 | **`custom`**       | Extension point for adding custom data (e.g. for plugins)                                                                                                                                                                                                                            |
 | **`jsonSchema`**   | Override field JSON Schema used for type generation and MCP validation                                                                                                                                                                                                               |
-| **`virtual`**      | Provide `true` to disable field in the database, or provide a string path to [link the field with a relationship](/docs/fields/overview#string-path-virtual-fields). See [Virtual Fields](https://payloadcms.com/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges) |
+| **`virtual`**      | Provide `true` to disable field in the database, or provide a string path to [link the field with a relationship](/docs/fields/overview#string-path-virtual-fields). See [Virtual Fields](https://cms.example.invalid/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges) |
 
 \* _An asterisk denotes that a property is required._
 
@@ -44,7 +44,7 @@ Instead, you can invest your time and effort into learning the underlying open-s
 To customize the appearance and behavior of the Rich Text Field in the [Admin Panel](../admin/overview), you can use the `admin` option. The Rich Text Field inherits all the default options from the base [Field Admin Config](./overview#admin-options).
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyRichTextField: Field = {
   // ...

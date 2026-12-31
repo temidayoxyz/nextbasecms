@@ -3,10 +3,10 @@ import type {
   CollectionSlug,
   RequiredDataFromCollectionSlug,
   ValidationResult,
-} from 'payload'
+} from 'nextbase'
 import type { DeepPartial } from 'ts-essentials'
 
-import { isolateObjectProperty } from 'payload'
+import { isolateObjectProperty } from 'nextbase'
 
 import type { Context } from '../types.js'
 
@@ -32,10 +32,10 @@ export function validateResolver<TSlug extends CollectionSlug>(
   return async function resolver(_, args, context: Context) {
     const { req } = context
     const collectionSlug = collection.config.slug as TSlug
-    const locale = req.payload.config.localization ? args.locale || req.locale : null
+    const locale = req.nextbase.config.localization ? args.locale || req.locale : null
 
     if (args.id === undefined) {
-      return req.payload.validate({
+      return req.nextbase.validate({
         collection: collectionSlug,
         data: args.data ?? {},
         draft: args.draft,
@@ -45,7 +45,7 @@ export function validateResolver<TSlug extends CollectionSlug>(
       })
     }
 
-    return req.payload.validate({
+    return req.nextbase.validate({
       id: args.id,
       collection: collectionSlug,
       data: args.data,

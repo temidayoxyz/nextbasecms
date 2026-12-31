@@ -8,7 +8,7 @@ import {
   type ServerFunctionsContextType,
   ShimmerEffect,
   useServerFunctions,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 import React, { useCallback, useEffect, useRef } from 'react'
 
 import type { LexicalRichTextField } from '../../types/index.js'

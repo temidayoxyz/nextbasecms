@@ -1,4 +1,4 @@
-import type { Endpoint } from 'payload'
+import type { Endpoint } from 'nextbase'
 
 import Stripe from 'stripe'
 
@@ -25,8 +25,7 @@ export const webhooksEndpoint: (props: Props) => Endpoint = (props) => {
         // @ts-ignore - ignoring since possible versions are not type safe, only the latest version is recognised
         apiVersion: apiVersion || '2025-03-31.basil',
         appInfo: appInfo || {
-          name: 'Stripe Payload Plugin',
-          url: 'https://payloadcms.com',
+          name: 'Stripe Nextbase Plugin',
         },
       })
 
@@ -40,7 +39,7 @@ export const webhooksEndpoint: (props: Props) => Endpoint = (props) => {
           event = stripe.webhooks.constructEvent(body, stripeSignature, webhookSecret)
         } catch (err: unknown) {
           const msg: string = err instanceof Error ? err.message : JSON.stringify(err)
-          req.payload.logger.error(`Error constructing Stripe event: ${msg}`)
+          req.nextbase.logger.error(`Error constructing Stripe event: ${msg}`)
           returnStatus = 400
         }
 

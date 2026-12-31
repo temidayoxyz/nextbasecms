@@ -4,10 +4,10 @@ import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { Config, Page as PayloadPage } from './payload-types.js'
+import type { Config, Page as NextbasePage } from './nextbase-types.js'
 
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { regularUser } from '../credentials.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
@@ -26,7 +26,7 @@ let childID: string
 describe('Nested Docs Plugin', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    const { payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname })
+    const { nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname })
     url = new AdminUrlUtil(serverURL, 'pages')
     const context = await browser.newContext()
     ;({ page } = await initPage({ context, serverURL }))
@@ -36,8 +36,8 @@ describe('Nested Docs Plugin', () => {
       _status = 'published',
       parent,
       title = 'Title page',
-    }: Partial<PayloadPage>): Promise<PayloadPage> {
-      return payload.create({
+    }: Partial<NextbasePage>): Promise<NextbasePage> {
+      return nextbase.create({
         collection: 'pages',
         data: {
           slug,
@@ -97,7 +97,7 @@ describe('Nested Docs Plugin', () => {
       await slug.fill('updated-parent-slug')
       await expect(slug).toHaveValue('updated-parent-slug')
       await page.locator(publishButtonClass).nth(0).click()
-      await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+      await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
       await page.goto(url.edit(childID))
 
       // TODO: remove when error states are fixed
@@ -126,7 +126,7 @@ describe('Nested Docs Plugin', () => {
       await page.goto(url.edit(parentID))
       await page.locator(slugClass).nth(0).fill('parent-updated-draft')
       await page.locator(draftButtonClass).nth(0).click()
-      await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+      await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
       await page.goto(url.edit(draftChildID))
 
       await apiTabButton.click()
@@ -153,14 +153,14 @@ describe('Nested Docs Plugin', () => {
 })
 
 describe('Category breadcrumbs', () => {
-  let sdk: Awaited<ReturnType<typeof initPayloadE2ENoConfig<Config>>>['payload']
+  let sdk: Awaited<ReturnType<typeof initNextbaseE2ENoConfig<Config>>>['nextbase']
   let categoryURL: AdminUrlUtil
   let sectionID: string
   let articleID: string
 
   beforeAll(async () => {
-    const { payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname })
-    sdk = payload
+    const { nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname })
+    sdk = nextbase
     categoryURL = new AdminUrlUtil(serverURL, 'categories')
   })
 
@@ -189,7 +189,7 @@ describe('Category breadcrumbs', () => {
     await page.goto(categoryURL.edit(id))
     await page.locator('#field-name').fill(name)
     await page.locator('#action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
   }
 
   async function readTrail({ id }: { id: string }) {

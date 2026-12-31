@@ -16,7 +16,7 @@ import type {
   UpdateByIDOptions,
   UpdateGlobalOptions,
   UpdateManyOptions,
-} from '@payloadcms/sdk'
+} from '@nextbasecms/sdk'
 import type {
   ApplyDisableErrors,
   AuthCollectionSlug,
@@ -24,14 +24,14 @@ import type {
   GlobalSlug,
   File as LocalAPIFile,
   PaginatedDocs,
-  PayloadTypesShape,
+  NextbaseTypesShape,
   RequestContext,
   SelectType,
   SendEmailOptions,
   TypeWithVersion,
-} from 'payload'
+} from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
 /**
  * Local API options that REST can't express. They pass straight through `/api/local-api`.
@@ -71,7 +71,7 @@ type LocalAPIOperation =
  * seeding and inspecting data. Requests carry no token, so the endpoint runs as the config's
  * `admin.autoLogin` user. Pass `overrideAccess: true` to skip access control.
  */
-export class PayloadTestSDK<T extends PayloadTypesShape> {
+export class NextbaseTestSDK<T extends NextbaseTypesShape> {
   serverURL: string
 
   constructor({ serverURL }: { serverURL: string }) {

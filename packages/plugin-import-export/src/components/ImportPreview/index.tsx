@@ -1,7 +1,7 @@
 'use client'
-import type { ClientField, Column, PaginatedDocs } from 'payload'
+import type { ClientField, Column, PaginatedDocs } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   Pagination,
   PerPage,
@@ -14,9 +14,9 @@ import {
   useForm,
   useFormFields,
   useTranslation,
-} from '@payloadcms/ui'
-import { formatDocTitle } from '@payloadcms/ui/shared'
-import { fieldAffectsData, getObjectDotNotation } from 'payload/shared'
+} from '@nextbasecms/ui'
+import { formatDocTitle } from '@nextbasecms/ui/shared'
+import { fieldAffectsData, getObjectDotNotation } from 'nextbase/shared'
 import React, { useState, useTransition } from 'react'
 
 import type {

@@ -3,7 +3,7 @@ import type {
   ClientUploadsConfig,
   DeleteFile,
   GeneratedAdapter,
-} from '@payloadcms/plugin-cloud-storage/types'
+} from '@nextbasecms/plugin-cloud-storage/types'
 
 import type { R2StorageOptions } from './index.js'
 import type { R2Bucket } from './types.js'
@@ -38,7 +38,7 @@ export function createR2Adapter({
   })
   const uploadInstructions: NonNullable<GeneratedAdapter['uploadInstructions']> = {
     adminHandler: {
-      path: '@payloadcms/storage-r2/client#R2ClientUploadHandler',
+      path: '@nextbasecms/storage-r2/client#R2ClientUploadHandler',
     },
     enabled: Boolean(clientUploads),
     endpoint: {
@@ -83,7 +83,7 @@ export function createR2Adapter({
 
       const [{ S3 }, { copyS3File }] = await Promise.all([
         import('@aws-sdk/client-s3'),
-        import('@payloadcms/storage-s3/copy-file'),
+        import('@nextbasecms/storage-s3/copy-file'),
       ])
       const client = new S3({
         credentials: {

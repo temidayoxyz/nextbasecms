@@ -1,13 +1,13 @@
-import type { I18nClient } from '@payloadcms/translations'
+import type { I18nClient } from '@nextbasecms/translations'
 import type {
   ClientCollectionConfig,
   ClientGlobalConfig,
   SanitizedPermissions,
   VisibleEntities,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { formatAdminURL } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatAdminURL } from 'nextbase/shared'
 
 import type { CommandPaletteAction, CommandPaletteGroup } from './types.js'
 

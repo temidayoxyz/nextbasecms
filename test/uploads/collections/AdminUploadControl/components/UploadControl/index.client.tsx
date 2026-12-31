@@ -1,5 +1,5 @@
 'use client'
-import { Button, useUploadControls } from '@payloadcms/ui'
+import { Button, useUploadControls } from '@nextbasecms/ui'
 import React, { useCallback } from 'react'
 
 export const UploadControl = () => {
@@ -7,7 +7,7 @@ export const UploadControl = () => {
 
   const loadFromFile = useCallback(async () => {
     const response = await fetch(
-      'https://raw.githubusercontent.com/payloadcms/website/refs/heads/main/public/images/universal-truth.jpg',
+      'https://raw.githubusercontent.com/nextbasecms/website/refs/heads/main/public/images/universal-truth.jpg',
     )
     const blob = await response.blob()
     const file = new File([blob], 'universal-truth.jpg', { type: 'image/jpeg' })
@@ -16,7 +16,7 @@ export const UploadControl = () => {
 
   const loadFromUrl = useCallback(() => {
     setUploadControlFileUrl(
-      'https://raw.githubusercontent.com/payloadcms/website/refs/heads/main/public/images/universal-truth.jpg',
+      'https://raw.githubusercontent.com/nextbasecms/website/refs/heads/main/public/images/universal-truth.jpg',
     )
   }, [setUploadControlFileUrl])
 

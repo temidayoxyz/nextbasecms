@@ -1,4 +1,4 @@
-import { payloadParseSearch, payloadStringifySearch } from '@payloadcms/tanstack-start/shared'
+import { nextbaseParseSearch, nextbaseStringifySearch } from '@nextbasecms/tanstack-start/shared'
 import { createRouter } from '@tanstack/react-router'
 
 import { routeTree } from './routeTree.gen'
@@ -15,10 +15,10 @@ function DefaultNotFound() {
 export function getRouter() {
   return createRouter({
     defaultNotFoundComponent: DefaultNotFound,
-    parseSearch: payloadParseSearch,
+    parseSearch: nextbaseParseSearch,
     routeTree,
     scrollRestoration: true,
-    stringifySearch: payloadStringifySearch,
+    stringifySearch: nextbaseStringifySearch,
   })
 }
 

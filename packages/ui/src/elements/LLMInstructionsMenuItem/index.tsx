@@ -1,6 +1,6 @@
 'use client'
 
-import { formatAdminURL, instructionsCollectionSlug } from 'payload/shared'
+import { formatAdminURL, instructionsCollectionSlug } from 'nextbase/shared'
 import React from 'react'
 
 import { useConfig } from '../../providers/Config/index.js'

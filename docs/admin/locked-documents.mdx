@@ -33,7 +33,7 @@ The `lockDocuments` property exists on both the Collection Config and the Global
 Here's an example configuration for document locking:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -70,7 +70,7 @@ For operations like `update` and `delete`, Nextbase CMS includes an `overrideLoc
 By default, `overrideLock` is set to `true`, which means that document locks are ignored, and the operation will proceed even if the document is locked. To enforce locks and prevent updates or deletes on locked documents, set `overrideLock: false`.
 
 ```ts
-const result = await payload.update({
+const result = await nextbase.update({
   collection: 'posts',
   overrideAccess: true,
   id: '123',

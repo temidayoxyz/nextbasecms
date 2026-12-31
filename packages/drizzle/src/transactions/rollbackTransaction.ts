@@ -1,4 +1,4 @@
-import type { RollbackTransaction } from 'payload'
+import type { RollbackTransaction } from 'nextbase'
 
 export const rollbackTransaction: RollbackTransaction = async function rollbackTransaction(
   incomingID = '',

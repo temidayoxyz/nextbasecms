@@ -1,5 +1,5 @@
 'use client'
-import { Button } from '@payloadcms/ui'
+import { Button } from '@nextbasecms/ui'
 import React from 'react'
 
 export const HeaderAction: React.FC = () => {

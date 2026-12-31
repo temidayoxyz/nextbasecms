@@ -1,4 +1,4 @@
-import { restoreVersionInputSchema } from 'payload'
+import { restoreVersionInputSchema } from 'nextbase'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineCollectionTool } from '../../../defineTool.js'
@@ -20,14 +20,14 @@ export const restoreVersionTool = defineCollectionTool({
   description: DEFAULT_DESCRIPTION,
   input: restoreVersionInputSchema,
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const payload = req.payload
-  const logger = getLogger({ payload })
+  const nextbase = req.nextbase
+  const logger = getLogger({ nextbase })
   const { id, depth, draft, fallbackLocale, locale, populate, select } = input
 
   logger.info(`Restoring version in collection: ${slug} with ID: ${id}`)
 
   try {
-    const result = await payload.restoreVersion({
+    const result = await nextbase.restoreVersion({
       id: String(id),
       collection: slug,
       depth,

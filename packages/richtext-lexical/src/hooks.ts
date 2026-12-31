@@ -6,7 +6,7 @@ import {
   beforeChangeTraverseFields,
   beforeValidateTraverseFields,
   type RichTextHooks,
-} from 'payload'
+} from 'nextbase'
 
 import type { SanitizedServerEditorConfig } from './lexical/config/types.js'
 

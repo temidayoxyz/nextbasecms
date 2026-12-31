@@ -1,11 +1,11 @@
-import type { Media, Product } from '@/payload-types'
+import type { Media, Product } from '@/nextbase-types'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { GridTileImage } from '@/components/Grid/tile'
 import { Gallery } from '@/components/product/Gallery'
 import { ProductDescription } from '@/components/product/ProductDescription'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import { draftMode } from 'next/headers'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -185,9 +185,9 @@ function RelatedProducts({ products }: { products: Product[] }) {
 const queryProductBySlug = async ({ slug }: { slug: string }) => {
   const { isEnabled: draft } = await draftMode()
 
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
 
-  const result = await payload.find({
+  const result = await nextbase.find({
     collection: 'products',
     depth: 3,
     draft,

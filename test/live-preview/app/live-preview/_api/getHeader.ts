@@ -1,13 +1,13 @@
-import config from '@payload-config'
-import { getPayload } from 'payload'
+import config from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 
-import type { Header } from '../../../payload-types.js'
+import type { Header } from '../../../nextbase-types.js'
 
 export async function getHeader(): Promise<Header> {
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
   try {
-    const header = await payload.findGlobal({
+    const header = await nextbase.findGlobal({
       slug: 'header',
       overrideAccess: true,
     })

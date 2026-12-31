@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .before-login {
     margin-bottom: var(--spacer-5);
   }

@@ -2,7 +2,7 @@
 // creation functions to be passed in to stay compatible with both client and server code.
 import type { DOMConversionOutput } from 'lexical'
 
-import { generateObjectIdHex } from 'payload/shared'
+import { generateObjectIdHex } from 'nextbase/shared'
 
 import type { $createUploadNode } from '../../client/nodes/UploadNode.js'
 import type { Internal_UploadData } from '../schema.js'

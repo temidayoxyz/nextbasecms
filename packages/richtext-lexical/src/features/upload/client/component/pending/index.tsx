@@ -1,6 +1,6 @@
 'use client'
 
-import { ShimmerEffect } from '@payloadcms/ui'
+import { ShimmerEffect } from '@nextbasecms/ui'
 
 export const PendingUploadComponent = (): React.ReactNode => {
   return (

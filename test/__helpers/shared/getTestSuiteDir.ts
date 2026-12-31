@@ -18,7 +18,7 @@ export function getTestSuiteDir({
   fallbackDir: string
   suitePath: string
 }): string {
-  if (process.env.PAYLOAD_FRAMEWORK === 'tanstack-start' && process.env.ROOT_DIR) {
+  if (process.env.NEXTBASE_FRAMEWORK === 'tanstack-start' && process.env.ROOT_DIR) {
     return path.resolve(process.env.ROOT_DIR, suitePath)
   }
 

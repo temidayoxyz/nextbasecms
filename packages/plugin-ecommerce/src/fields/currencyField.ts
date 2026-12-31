@@ -1,4 +1,4 @@
-import type { SelectField } from 'payload'
+import type { SelectField } from 'nextbase'
 
 import type { CurrenciesConfig } from '../types/index.js'
 
@@ -22,7 +22,7 @@ export const currencyField: (props: Props) => SelectField = ({ currenciesConfig,
       ? currenciesConfig.supportedCurrencies[0]?.code
       : undefined
 
-  // @ts-expect-error - issue with payload types
+  // @ts-expect-error - issue with nextbase types
   const field: SelectField = {
     name: 'currency',
     type: 'select',

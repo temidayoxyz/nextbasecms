@@ -1,5 +1,5 @@
 'use client'
-import type { User } from 'payload'
+import type { User } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
 import React, { useEffect } from 'react'

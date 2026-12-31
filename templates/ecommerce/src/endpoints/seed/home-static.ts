@@ -1,4 +1,4 @@
-import type { RequiredDataFromCollectionSlug } from 'payload'
+import type { RequiredDataFromCollectionSlug } from 'nextbase'
 
 export const homeStaticData: () => RequiredDataFromCollectionSlug<'pages'> = () => {
   return {

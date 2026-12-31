@@ -1,4 +1,4 @@
-import type { CollectionConfig, Field, GroupField, SanitizedUploadConfig, TextField } from 'payload'
+import type { CollectionConfig, Field, GroupField, SanitizedUploadConfig, TextField } from 'nextbase'
 
 import path from 'path'
 
@@ -11,7 +11,7 @@ import { getNormalizeUploadPrefixFieldHook } from '../hooks/normalizeUploadPrefi
 interface Args {
   adapter?: GeneratedAdapter
   collection: CollectionConfig
-  disablePayloadAccessControl?: true
+  disableNextbaseAccessControl?: true
   generateFileURL?: GenerateFileURL
   prefix?: string
   /**
@@ -24,7 +24,7 @@ interface Args {
 export const getFields = ({
   adapter,
   collection,
-  disablePayloadAccessControl,
+  disableNextbaseAccessControl,
   generateFileURL,
   prefix,
   useCompositePrefixes = false,
@@ -103,14 +103,14 @@ export const getFields = ({
       ...(existingURLField || {}),
       hooks: {
         afterRead: [
-          getAfterReadHook({ adapter, collection, disablePayloadAccessControl, generateFileURL }),
+          getAfterReadHook({ adapter, collection, disableNextbaseAccessControl, generateFileURL }),
           ...(existingURLField?.hooks?.afterRead || []),
         ],
         beforeChange: [
           getBeforeChangeHook({
             adapter,
             collection,
-            disablePayloadAccessControl,
+            disableNextbaseAccessControl,
             generateFileURL,
           }),
           ...(existingURLField?.hooks?.beforeChange || []),
@@ -158,7 +158,7 @@ export const getFields = ({
           getAfterReadHook({
             adapter,
             collection,
-            disablePayloadAccessControl,
+            disableNextbaseAccessControl,
             generateFileURL,
             isOriginal: true,
           }),
@@ -168,7 +168,7 @@ export const getFields = ({
           getBeforeChangeHook({
             adapter,
             collection,
-            disablePayloadAccessControl,
+            disableNextbaseAccessControl,
             generateFileURL,
             isOriginal: true,
           }),
@@ -227,7 +227,7 @@ export const getFields = ({
                   getAfterReadHook({
                     adapter,
                     collection,
-                    disablePayloadAccessControl,
+                    disableNextbaseAccessControl,
                     generateFileURL,
                     size,
                   }),
@@ -240,7 +240,7 @@ export const getFields = ({
                   getBeforeChangeHook({
                     adapter,
                     collection,
-                    disablePayloadAccessControl,
+                    disableNextbaseAccessControl,
                     generateFileURL,
                     size,
                   }),

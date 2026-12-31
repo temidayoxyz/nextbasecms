@@ -15,7 +15,7 @@ export { useDelay } from '../../hooks/useDelay.js'
 export { useDelayedRender } from '../../hooks/useDelayedRender.js'
 export { useHotkey } from '../../hooks/useHotkey.js'
 export { useIntersect } from '../../hooks/useIntersect.js'
-export { usePayloadAPI } from '../../hooks/usePayloadAPI.js'
+export { useNextbaseAPI } from '../../hooks/useNextbaseAPI.js'
 export { useResize } from '../../hooks/useResize.js'
 export { useThrottledEffect } from '../../hooks/useThrottledEffect.js'
 export { useEffectEvent } from '../../hooks/useEffectEvent.js'
@@ -376,7 +376,7 @@ export { WatchCondition } from '../../forms/withCondition/WatchCondition.js'
 
 // graphics
 export { Account } from '../../graphics/Account/index.js'
-export { PayloadIcon } from '../../graphics/Icon/index.js'
+export { NextbaseIcon } from '../../graphics/Icon/index.js'
 
 export { DefaultBlockImage } from '../../graphics/DefaultBlockImage/index.js'
 export { File } from '../../graphics/File/index.js'
@@ -498,7 +498,7 @@ export { PreferencesProvider, usePreferences } from '../../providers/Preferences
 export { RootProviders } from '../../layouts/Root/RootProviders.js'
 export type { RootProviderProps } from '../../layouts/Root/RootProviders.js'
 export {
-  PayloadLink,
+  NextbaseLink,
   RouterAdapterContext,
   useParams,
   usePathname,

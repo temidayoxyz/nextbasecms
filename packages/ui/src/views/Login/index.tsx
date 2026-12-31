@@ -1,11 +1,11 @@
-import type { AdminViewServerProps, ServerProps } from 'payload'
+import type { AdminViewServerProps, ServerProps } from 'nextbase'
 
-import { getSafeRedirect } from 'payload/shared'
+import { getSafeRedirect } from 'nextbase/shared'
 import React, { Fragment } from 'react'
 
 import { Logo } from '../../elements/Logo/index.js'
 import { RenderServerComponent } from '../../elements/RenderServerComponent/index.js'
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
 import { LoginForm } from '../../exports/client/index.js'
 import './index.css'
 
@@ -16,8 +16,8 @@ export function LoginView({ initPageResult, params, searchParams }: AdminViewSer
 
   const {
     i18n,
-    payload: { config },
-    payload,
+    nextbase: { config },
+    nextbase,
     user,
   } = req
 
@@ -32,7 +32,7 @@ export function LoginView({ initPageResult, params, searchParams }: AdminViewSer
     req.server.redirect(redirectUrl)
   }
 
-  const collectionConfig = payload?.collections?.[userSlug]?.config
+  const collectionConfig = nextbase?.collections?.[userSlug]?.config
 
   const prefillAutoLogin =
     typeof config.admin?.autoLogin === 'object' && config.admin?.autoLogin.prefillOnly
@@ -59,7 +59,7 @@ export function LoginView({ initPageResult, params, searchParams }: AdminViewSer
           i18n={i18n}
           locale={locale}
           params={params}
-          payload={payload}
+          nextbase={nextbase}
           permissions={permissions}
           searchParams={searchParams}
           server={req.server}
@@ -68,12 +68,12 @@ export function LoginView({ initPageResult, params, searchParams }: AdminViewSer
       </div>
       {RenderServerComponent({
         Component: beforeLogin,
-        importMap: payload.importMap,
+        importMap: nextbase.importMap,
         serverProps: {
           i18n,
           locale,
           params,
-          payload,
+          nextbase,
           permissions,
           searchParams,
           server: req.server,
@@ -90,12 +90,12 @@ export function LoginView({ initPageResult, params, searchParams }: AdminViewSer
       )}
       {RenderServerComponent({
         Component: afterLogin,
-        importMap: payload.importMap,
+        importMap: nextbase.importMap,
         serverProps: {
           i18n,
           locale,
           params,
-          payload,
+          nextbase,
           permissions,
           searchParams,
           server: req.server,

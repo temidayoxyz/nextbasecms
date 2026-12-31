@@ -1,4 +1,4 @@
-import type { CollectionSlug, Payload } from 'payload'
+import type { CollectionSlug, Nextbase } from 'nextbase'
 
 import { createHash } from 'crypto'
 import { readFileSync } from 'fs'
@@ -31,7 +31,7 @@ export function runTransformReadsRealSourceTest({
   etagRequestHeaders?: Record<string, string>
 }): void {
   test('should read the real object body for a transform-source request, ignoring Range and If-None-Match', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const originalHash = createHash('sha256').update(readFileSync(sourceImagePath)).digest('hex')
@@ -41,8 +41,8 @@ export function runTransformReadsRealSourceTest({
       data: {},
       filePath: sourceImagePath,
       overrideAccess: true,
-    } as unknown as Parameters<Payload['create']>[0]
-    const doc = (await payload.create(createArgs)) as unknown as {
+    } as unknown as Parameters<Nextbase['create']>[0]
+    const doc = (await nextbase.create(createArgs)) as unknown as {
       id: number | string
       url: string
     }
@@ -70,7 +70,7 @@ export function runTransformReadsRealSourceTest({
       expect(response.status).toBe(200)
       expect(response.headers.get('X-Source-Hash')).toBe(originalHash)
     } finally {
-      await payload.delete({ id: doc.id, collection, overrideAccess: true })
+      await nextbase.delete({ id: doc.id, collection, overrideAccess: true })
     }
   })
 }

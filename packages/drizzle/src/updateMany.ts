@@ -1,5 +1,5 @@
 import type { LibSQLDatabase } from 'drizzle-orm/libsql'
-import type { UpdateMany } from 'payload'
+import type { UpdateMany } from 'nextbase'
 
 import toSnakeCase from 'to-snake-case'
 
@@ -26,7 +26,7 @@ export const updateMany: UpdateMany = async function updateMany(
     where: whereToUse,
   },
 ) {
-  const collection = this.payload.collections[collectionSlug].config
+  const collection = this.nextbase.collections[collectionSlug].config
   const tableName = this.tableNameMap.get(toSnakeCase(collection.slug))
 
   const sort = sortArg !== undefined && sortArg !== null ? sortArg : collection.defaultSort

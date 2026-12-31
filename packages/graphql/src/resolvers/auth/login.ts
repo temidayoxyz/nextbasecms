@@ -1,6 +1,6 @@
-import type { Collection } from 'payload'
+import type { Collection } from 'nextbase'
 
-import { generatePayloadCookie, isolateObjectProperty, loginOperation } from 'payload'
+import { generateNextbaseCookie, isolateObjectProperty, loginOperation } from 'nextbase'
 
 import type { Context } from '../types.js'
 
@@ -18,9 +18,9 @@ export function login(collection: Collection): any {
     }
 
     const result = await loginOperation(options)
-    const cookie = generatePayloadCookie({
+    const cookie = generateNextbaseCookie({
       collectionAuthConfig: collection.config.auth,
-      cookiePrefix: context.req.payload.config.cookiePrefix,
+      cookiePrefix: context.req.nextbase.config.cookiePrefix,
       token: result.token,
     })
 

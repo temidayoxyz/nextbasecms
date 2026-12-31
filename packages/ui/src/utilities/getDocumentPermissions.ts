@@ -1,13 +1,13 @@
 import type {
   Data,
-  PayloadRequest,
+  NextbaseRequest,
   SanitizedCollectionConfig,
   SanitizedDocumentPermissions,
   SanitizedGlobalConfig,
-} from 'payload'
+} from 'nextbase'
 
-import { docAccessOperation, docAccessOperationGlobal, logError } from 'payload'
-import { hasDraftsEnabled } from 'payload/shared'
+import { docAccessOperation, docAccessOperationGlobal, logError } from 'nextbase'
+import { hasDraftsEnabled } from 'nextbase/shared'
 
 import { hasSavePermission as getHasSavePermission } from './hasSavePermission.js'
 import { isEditing as getIsEditing } from './isEditing.js'
@@ -20,7 +20,7 @@ export const getDocumentPermissions = async (args: {
    * When called for creating a new document, id is not provided.
    */
   id?: number | string
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<{
   docPermissions: SanitizedDocumentPermissions
   hasDeletePermission: boolean
@@ -98,7 +98,7 @@ export const getDocumentPermissions = async (args: {
         hasTrashPermission = false
       }
     } catch (err) {
-      logError({ err, payload: req.payload })
+      logError({ err, nextbase: req.nextbase })
     }
   }
 
@@ -130,7 +130,7 @@ export const getDocumentPermissions = async (args: {
       hasDeletePermission = false
       hasTrashPermission = false
     } catch (err) {
-      logError({ err, payload: req.payload })
+      logError({ err, nextbase: req.nextbase })
     }
   }
 

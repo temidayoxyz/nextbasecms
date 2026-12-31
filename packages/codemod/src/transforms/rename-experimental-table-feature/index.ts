@@ -2,7 +2,7 @@ import { Node } from 'ts-morph'
 
 import type { Transform } from '../../types.js'
 
-const PACKAGE_NAME = '@payloadcms/richtext-lexical'
+const PACKAGE_NAME = '@nextbasecms/richtext-lexical'
 const OLD_NAME = 'EXPERIMENTAL_TableFeature'
 const NEW_NAME = 'TableFeature'
 
@@ -55,5 +55,5 @@ export const renameExperimentalTableFeature: Transform = {
     return { filesChanged: [...filesChanged] }
   },
   description:
-    'Renames imports of `EXPERIMENTAL_TableFeature` from `@payloadcms/richtext-lexical` to `TableFeature` (the table feature is now stable) and updates all local usages.',
+    'Renames imports of `EXPERIMENTAL_TableFeature` from `@nextbasecms/richtext-lexical` to `TableFeature` (the table feature is now stable) and updates all local usages.',
 }

@@ -12,7 +12,7 @@ import {
   type LexicalNode,
   type NodeKey,
 } from 'lexical'
-import { generateObjectIdHex } from 'payload/shared'
+import { generateObjectIdHex } from 'nextbase/shared'
 
 import type { BlockFields, BlockFieldsOptionalID, SerializedBlockNode } from '../schema.js'
 

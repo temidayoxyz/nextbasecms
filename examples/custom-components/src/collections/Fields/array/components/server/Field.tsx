@@ -1,7 +1,7 @@
-import type { ArrayFieldServerProps } from 'payload'
+import type { ArrayFieldServerProps } from 'nextbase'
 import type React from 'react'
 
-import { ArrayField } from '@payloadcms/ui'
+import { ArrayField } from '@nextbasecms/ui'
 
 export const CustomArrayFieldServer: React.FC<ArrayFieldServerProps> = ({
   clientField,

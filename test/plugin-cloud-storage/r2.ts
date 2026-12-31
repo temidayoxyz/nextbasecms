@@ -1,5 +1,5 @@
-import type { R2StorageOptions } from '@payloadcms/storage-r2'
-import type { Endpoint } from 'payload'
+import type { R2StorageOptions } from '@nextbasecms/storage-r2'
+import type { Endpoint } from 'nextbase'
 
 import { getHandleMultiPartUpload } from '../../packages/storage-r2/src/handleMultiPartUpload.js'
 import { mediaSlug } from './shared.js'

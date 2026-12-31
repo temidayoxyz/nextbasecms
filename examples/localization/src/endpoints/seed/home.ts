@@ -1,4 +1,4 @@
-import type { RequiredDataFromCollectionSlug } from 'payload'
+import type { RequiredDataFromCollectionSlug } from 'nextbase'
 
 export const home = (locale: 'en' | 'es' | 'ja'): RequiredDataFromCollectionSlug<'pages'> => ({
   slug: 'home',
@@ -41,8 +41,8 @@ export const home = (locale: 'en' | 'es' | 'ja'): RequiredDataFromCollectionSlug
                 style: '',
                 text:
                   locale === 'en'
-                    ? 'Payload Website Template'
-                    : 'Plantilla de sitio web de Payload',
+                    ? 'Nextbase Website Template'
+                    : 'Plantilla de sitio web de Nextbase',
                 version: 1,
               },
             ],
@@ -110,7 +110,7 @@ export const home = (locale: 'en' | 'es' | 'ja'): RequiredDataFromCollectionSlug
                 fields: {
                   linkType: 'custom',
                   newTab: true,
-                  url: 'https://github.com/payloadcms/payload/tree/beta/templates/website',
+                  url: 'https://example.invalid/nextbase/tree/beta/templates/website',
                 },
                 format: '',
                 indent: 0,
@@ -696,11 +696,11 @@ export const home = (locale: 'en' | 'es' | 'ja'): RequiredDataFromCollectionSlug
   meta: {
     description:
       locale === 'en'
-        ? 'An open-source website built with Payload and Next.js.'
-        : 'Un sitio web open source construido con Payload y Next.js',
+        ? 'An open-source website built with Nextbase and Next.js.'
+        : 'Un sitio web open source construido con Nextbase y Next.js',
     // @ts-ignore
     image: '{{IMAGE_1}}',
-    title: locale === 'en' ? 'Payload Website Template' : 'Plantilla de sitio web de Payload',
+    title: locale === 'en' ? 'Nextbase Website Template' : 'Plantilla de sitio web de Nextbase',
   },
   title: locale === 'en' ? 'Home' : 'Inicio',
 })

@@ -1,7 +1,7 @@
 import { OrderStatus } from '@/components/OrderStatus'
 import { Price } from '@/components/Price'
 import { Button } from '@/components/ui/button'
-import { Order } from '@/payload-types'
+import { Order } from '@/nextbase-types'
 import { formatDateTime } from '@/utilities/formatDateTime'
 import Link from 'next/link'
 

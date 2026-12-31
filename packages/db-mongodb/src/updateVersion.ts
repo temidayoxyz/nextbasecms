@@ -1,6 +1,6 @@
 import type { QueryOptions } from 'mongoose'
 
-import { buildVersionCollectionFields, type UpdateVersion } from 'payload'
+import { buildVersionCollectionFields, type UpdateVersion } from 'nextbase'
 
 import type { MongooseAdapter } from './index.js'
 
@@ -31,9 +31,9 @@ export const updateVersion: UpdateVersion = async function updateVersion(
   })
 
   const whereToUse = where || { id: { equals: id } }
-  const fields = buildVersionCollectionFields(this.payload.config, collectionConfig)
+  const fields = buildVersionCollectionFields(this.nextbase.config, collectionConfig)
 
-  const flattenedFields = buildVersionCollectionFields(this.payload.config, collectionConfig, true)
+  const flattenedFields = buildVersionCollectionFields(this.nextbase.config, collectionConfig, true)
 
   const query = await buildQuery({
     adapter: this,

@@ -1,6 +1,6 @@
-import type { ViewTypes } from 'payload'
+import type { ViewTypes } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
 import { getHierarchyListURL } from '../HierarchyList/getHierarchyListURL.js'
 

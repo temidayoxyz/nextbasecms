@@ -1,8 +1,8 @@
-import type { CreateGlobalVersionArgs, JsonObject, TypeWithVersion } from 'payload'
+import type { CreateGlobalVersionArgs, JsonObject, TypeWithVersion } from 'nextbase'
 
 import { sql } from 'drizzle-orm'
-import { buildVersionGlobalFields } from 'payload'
-import { hasDraftsEnabled } from 'payload/shared'
+import { buildVersionGlobalFields } from 'nextbase'
+import { hasDraftsEnabled } from 'nextbase/shared'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter } from './types.js'
@@ -26,7 +26,7 @@ export async function createGlobalVersion<T extends JsonObject = JsonObject>(
     versionData,
   }: CreateGlobalVersionArgs,
 ): Promise<TypeWithVersion<T>> {
-  const global = this.payload.globals.config.find(({ slug }) => slug === globalSlug)
+  const global = this.nextbase.globals.config.find(({ slug }) => slug === globalSlug)
 
   const tableName = this.tableNameMap.get(`_${toSnakeCase(global.slug)}${this.versionsSuffix}`)
 
@@ -44,7 +44,7 @@ export async function createGlobalVersion<T extends JsonObject = JsonObject>(
       version: versionData,
     },
     db,
-    fields: buildVersionGlobalFields(this.payload.config, global, true),
+    fields: buildVersionGlobalFields(this.nextbase.config, global, true),
     globalSlug,
     ignoreResult: returning === false ? 'idOnly' : false,
     operation: 'create',

@@ -63,7 +63,7 @@ Everything Nextbase CMS does (create, read, update, delete, login, logout, etc.)
 <CardGroup>
   <Card
     title="Local API"
-    description="Direct-to-database access with no HTTP overhead — call payload.find from any server context, including React Server Components."
+    description="Direct-to-database access with no HTTP overhead — call nextbase.find from any server context, including React Server Components."
     link="/docs/local-api/overview"
   />
   <Card
@@ -85,7 +85,7 @@ Everything Nextbase CMS does (create, read, update, delete, login, logout, etc.)
 
 ## Package Structure
 
-Nextbase CMS is abstracted into a set of dedicated packages to keep the core `payload` package as lightweight as possible. This allows you to only install the parts of Nextbase CMS based on your unique project requirements.
+Nextbase CMS is abstracted into a set of dedicated packages to keep the core `nextbase` package as lightweight as possible. This allows you to only install the parts of Nextbase CMS based on your unique project requirements.
 
 <Banner type="warning">
   **Important:** Version numbers of all official Nextbase CMS packages are always
@@ -93,37 +93,37 @@ Nextbase CMS is abstracted into a set of dedicated packages to keep the core `pa
   for all official Nextbase CMS packages.
 </Banner>
 
-`payload`
+`nextbase`
 
-The `payload` package is where core business logic for Nextbase CMS lives. You can think of Nextbase CMS as an ORM with superpowers—it contains the logic for all Nextbase CMS "operations" like `find`, `create`, `update`, and `delete` and exposes a [Local API](../local-api/overview). It executes [Access Control](../access-control/overview), [Hooks](../hooks/overview), [Validation](../fields/overview#validation), and more.
+The `nextbase` package is where core business logic for Nextbase CMS lives. You can think of Nextbase CMS as an ORM with superpowers—it contains the logic for all Nextbase CMS "operations" like `find`, `create`, `update`, and `delete` and exposes a [Local API](../local-api/overview). It executes [Access Control](../access-control/overview), [Hooks](../hooks/overview), [Validation](../fields/overview#validation), and more.
 
-Nextbase CMS itself is extremely compact, and can be used in any Node environment. As long as you have `payload` installed and you have access to your Nextbase CMS Config, you can query and mutate your database directly without going through an unnecessary HTTP layer.
+Nextbase CMS itself is extremely compact, and can be used in any Node environment. As long as you have `nextbase` installed and you have access to your Nextbase CMS Config, you can query and mutate your database directly without going through an unnecessary HTTP layer.
 
-Nextbase CMS also contains all TypeScript definitions, which can be imported from `payload` directly.
+Nextbase CMS also contains all TypeScript definitions, which can be imported from `nextbase` directly.
 
 Here's how to import some common Nextbase CMS types:
 
 ```ts
-import { Config, CollectionConfig, GlobalConfig, Field } from 'payload'
+import { Config, CollectionConfig, GlobalConfig, Field } from 'nextbase'
 ```
 
-`@payloadcms/next`
+`@nextbasecms/next`
 
-Whereas Nextbase CMS itself is responsible for direct database access, and control over Nextbase CMS business logic, the `@payloadcms/next` package is responsible for the Admin Panel and the entire HTTP layer that Nextbase CMS exposes, including the [REST API](../rest-api/overview) and [GraphQL API](../graphql/overview). The `@payloadcms/tanstack-start` package provides that same Admin Panel and HTTP layer for apps built on TanStack Start.
+Whereas Nextbase CMS itself is responsible for direct database access, and control over Nextbase CMS business logic, the `@nextbasecms/next` package is responsible for the Admin Panel and the entire HTTP layer that Nextbase CMS exposes, including the [REST API](../rest-api/overview) and [GraphQL API](../graphql/overview). The `@nextbasecms/tanstack-start` package provides that same Admin Panel and HTTP layer for apps built on TanStack Start.
 
-`@payloadcms/graphql`
+`@nextbasecms/graphql`
 
-All of Nextbase CMS's GraphQL functionality is abstracted into a separate package. Nextbase CMS, its Admin UI, and REST API have absolutely no overlap with GraphQL, and you will incur no performance overhead from GraphQL if you are not using it. However, it's installed within the `@payloadcms/next` package so you don't have to install it manually. You do, however, need to have GraphQL installed separately in your `package.json` if you are using GraphQL.
+All of Nextbase CMS's GraphQL functionality is abstracted into a separate package. Nextbase CMS, its Admin UI, and REST API have absolutely no overlap with GraphQL, and you will incur no performance overhead from GraphQL if you are not using it. However, it's installed within the `@nextbasecms/next` package so you don't have to install it manually. You do, however, need to have GraphQL installed separately in your `package.json` if you are using GraphQL.
 
-`@payloadcms/ui`
+`@nextbasecms/ui`
 
 This is the UI library that Nextbase CMS's Admin Panel uses. All components are exported from this package and can be re-used as you build extensions to the Nextbase CMS admin UI, or want to use Nextbase CMS components in your own React apps. Some exports are server components and some are client components.
 
-`@payloadcms/db-postgres`, `@payloadcms/db-vercel-postgres`, `@payloadcms/db-mongodb`, `@payloadcms/db-sqlite`
+`@nextbasecms/db-postgres`, `@nextbasecms/db-vercel-postgres`, `@nextbasecms/db-mongodb`, `@nextbasecms/db-sqlite`
 
 You can choose which Database Adapter you'd like to use for your project, and no matter which you choose, the entire data layer for Nextbase CMS is contained within these packages. You can only use one at a time for any given project.
 
-`@payloadcms/richtext-lexical`
+`@nextbasecms/richtext-lexical`
 
 Nextbase CMS's Rich Text functionality is abstracted into a separate package. If you want to enable Rich Text in your project, you'll need to install this package.
 

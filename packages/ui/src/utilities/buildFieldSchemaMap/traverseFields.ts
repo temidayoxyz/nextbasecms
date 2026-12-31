@@ -1,8 +1,8 @@
-import type { I18n } from '@payloadcms/translations'
-import type { Field, FieldSchemaMap, SanitizedConfig, TabAsField } from 'payload'
+import type { I18n } from '@nextbasecms/translations'
+import type { Field, FieldSchemaMap, SanitizedConfig, TabAsField } from 'nextbase'
 
-import { MissingEditorProp } from 'payload'
-import { fieldAffectsData, getFieldPaths, tabHasName } from 'payload/shared'
+import { MissingEditorProp } from 'nextbase'
+import { fieldAffectsData, getFieldPaths, tabHasName } from 'nextbase/shared'
 
 type Args = {
   config: SanitizedConfig
@@ -46,7 +46,7 @@ export const traverseFields = ({
 
       case 'blocks':
         field.blocks.map((_block) => {
-          // TODO: iterate over blocks mapped to block slug in v4, or pass through payload.blocks
+          // TODO: iterate over blocks mapped to block slug in v4, or pass through nextbase.blocks
           const block =
             typeof _block === 'string' ? config.blocks.find((b) => b.slug === _block) : _block
 

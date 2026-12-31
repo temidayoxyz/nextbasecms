@@ -1,4 +1,4 @@
-import type { BannerBlock as BannerBlockProps } from '@/payload-types'
+import type { BannerBlock as BannerBlockProps } from '@/nextbase-types'
 
 import { cn } from '@/utilities/ui'
 import React from 'react'

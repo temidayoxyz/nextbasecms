@@ -6,7 +6,7 @@ import type {
   LexicalNodeReplacement,
   TextFormatType,
 } from 'lexical'
-import type { ClientConfig, RichTextFieldClient } from 'payload'
+import type { ClientConfig, RichTextFieldClient } from 'nextbase'
 import type React from 'react'
 import type { JSX } from 'react'
 

@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import { createAccess } from './access/create'
 import { readAccess } from './access/read'
@@ -7,7 +7,7 @@ import { externalUsersLogin } from './endpoints/externalUsersLogin'
 import { ensureUniqueUsername } from './hooks/ensureUniqueUsername'
 import { isSuperAdmin } from '@/access/isSuperAdmin'
 import { setCookieBasedOnDomain } from './hooks/setCookieBasedOnDomain'
-import { tenantsArrayField } from '@payloadcms/plugin-multi-tenant/fields'
+import { tenantsArrayField } from '@nextbasecms/plugin-multi-tenant/fields'
 
 const defaultTenantArrayField = tenantsArrayField({
   tenantsArrayFieldName: 'tenants',
@@ -109,7 +109,7 @@ const Users: CollectionConfig = {
   ],
   // The following hook sets a cookie based on the domain a user logs in from.
   // It checks the domain and matches it to a tenant in the system, then sets
-  // a 'payload-tenant' cookie for that tenant.
+  // a 'nextbase-tenant' cookie for that tenant.
 
   hooks: {
     afterLogin: [setCookieBasedOnDomain],

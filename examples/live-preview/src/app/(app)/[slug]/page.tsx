@@ -1,10 +1,10 @@
 import { notFound } from 'next/navigation'
-import { getPayload } from 'payload'
+import { getNextbase } from 'nextbase'
 import React, { Fragment } from 'react'
 
-import type { Page as PageType } from '../../../payload-types'
+import type { Page as PageType } from '../../../nextbase-types'
 
-import config from '../../../payload.config'
+import config from '../../../nextbase.config'
 import { Gutter } from '../_components/Gutter'
 import RichText from '../_components/RichText'
 import classes from './index.module.scss'
@@ -19,9 +19,9 @@ interface PageParams {
 // eslint-disable-next-line no-restricted-exports
 export default async function Page({ params: paramsPromise }: PageParams) {
   const { slug = 'home' } = await paramsPromise
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
-  const pageRes = await payload.find({
+  const pageRes = await nextbase.find({
     collection: 'pages',
     draft: true,
     limit: 1,
@@ -52,9 +52,9 @@ export default async function Page({ params: paramsPromise }: PageParams) {
 }
 
 export async function generateStaticParams() {
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
-  const pagesRes = await payload.find({
+  const pagesRes = await nextbase.find({
     collection: 'pages',
     depth: 0,
     draft: true,

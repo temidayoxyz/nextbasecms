@@ -3,12 +3,12 @@ import { Node, SyntaxKind } from 'ts-morph'
 import type { Transform } from '../../types.js'
 
 const storageFactoryByPackage = new Map([
-  ['@payloadcms/plugin-cloud-storage', 'cloudStoragePlugin'],
-  ['@payloadcms/storage-azure', 'azureStorage'],
-  ['@payloadcms/storage-gcs', 'gcsStorage'],
-  ['@payloadcms/storage-r2', 'r2Storage'],
-  ['@payloadcms/storage-s3', 's3Storage'],
-  ['@payloadcms/storage-vercel-blob', 'vercelBlobStorage'],
+  ['@nextbasecms/plugin-cloud-storage', 'cloudStoragePlugin'],
+  ['@nextbasecms/storage-azure', 'azureStorage'],
+  ['@nextbasecms/storage-gcs', 'gcsStorage'],
+  ['@nextbasecms/storage-r2', 'r2Storage'],
+  ['@nextbasecms/storage-s3', 's3Storage'],
+  ['@nextbasecms/storage-vercel-blob', 'vercelBlobStorage'],
 ])
 
 export const removeStorageAlwaysInsertFields: Transform = {

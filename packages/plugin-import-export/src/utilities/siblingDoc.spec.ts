@@ -1,4 +1,4 @@
-import { FlattenedField, PayloadRequest } from 'payload'
+import { FlattenedField, NextbaseRequest } from 'nextbase'
 
 import type { FieldBeforeExportHook, FieldBeforeImportHook } from '../types.js'
 
@@ -11,12 +11,12 @@ import { unflattenObject } from './unflattenObject.js'
 import { describe, expect, it, vi } from 'vitest'
 
 const mockReq = {
-  payload: {
+  nextbase: {
     logger: {
       error: vi.fn(),
     },
   },
-} as unknown as PayloadRequest
+} as unknown as NextbaseRequest
 
 describe('beforeExport / beforeImport siblingDoc arg', () => {
   describe('CSV export (flattenObject)', () => {

@@ -1,5 +1,5 @@
 'use client'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { useEffect, useRef, useState } from 'react'
 
 import { useElementHeightVariable } from '../../hooks/useElementHeightVariable.js'

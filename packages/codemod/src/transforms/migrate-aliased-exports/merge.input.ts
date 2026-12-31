@@ -1,7 +1,7 @@
-import type { Column } from '@payloadcms/ui'
-import { APIError } from 'payload'
+import type { Column } from '@nextbasecms/ui'
+import { APIError } from 'nextbase'
 
-import { headersWithCors } from '@payloadcms/next/utilities'
+import { headersWithCors } from '@nextbasecms/next/utilities'
 
 export const fail = () => new APIError('boom', 500)
 export const cors = headersWithCors

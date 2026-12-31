@@ -1,4 +1,4 @@
-import type { PaginatedDocs, TypeWithID, Where } from 'payload'
+import type { PaginatedDocs, TypeWithID, Where } from 'nextbase'
 
 export type HierarchyDocument = {
   [key: string]: unknown

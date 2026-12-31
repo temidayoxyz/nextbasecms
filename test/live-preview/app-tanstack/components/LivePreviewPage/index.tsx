@@ -1,4 +1,4 @@
-import { useLivePreview } from '@payloadcms/live-preview-react'
+import { useLivePreview } from '@nextbasecms/live-preview-react'
 import React from 'react'
 
 export const LivePreviewPage: React.FC<{

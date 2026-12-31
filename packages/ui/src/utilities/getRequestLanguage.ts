@@ -1,4 +1,4 @@
-import type { CookieStore } from 'payload'
+import type { CookieStore } from 'nextbase'
 
 type GetRequestLanguageArgs = {
   cookies: CookieStore | Map<string, string>

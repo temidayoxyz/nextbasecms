@@ -1,6 +1,6 @@
-import type { PayloadRequest, SelectType } from 'payload'
+import type { NextbaseRequest, SelectType } from 'nextbase'
 
-import { createDataloaderCacheKey } from 'payload'
+import { createDataloaderCacheKey } from 'nextbase'
 
 type PopulateArguments = {
   collectionSlug: string
@@ -11,7 +11,7 @@ type PopulateArguments = {
   id: number | string
   key: number | string
   overrideAccess: boolean
-  req: PayloadRequest
+  req: NextbaseRequest
   select?: SelectType
   showHiddenFields: boolean
 }
@@ -39,7 +39,7 @@ export const populate: PopulateFn = async ({
 
   const dataRef = data as Record<string, unknown>
 
-  const doc = await req.payloadDataLoader?.load(
+  const doc = await req.nextbaseDataLoader?.load(
     createDataloaderCacheKey({
       collectionSlug,
       currentDepth: currentDepth! + 1,

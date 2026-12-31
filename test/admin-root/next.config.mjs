@@ -1,11 +1,11 @@
-import { withPayload } from '../../packages/next/src/withPayload/withPayload.js'
+import { withNextbase } from '../../packages/next/src/withNextbase/withNextbase.js'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
-export default withPayload({
+export default withNextbase({
   typescript: {
     ignoreBuildErrors: true,
   },
@@ -17,7 +17,7 @@ export default withPayload({
     ],
   },
   env: {
-    PAYLOAD_CORE_DEV: 'true',
+    NEXTBASE_CORE_DEV: 'true',
     ROOT_DIR: path.resolve(dirname),
   },
   webpack: (webpackConfig) => {

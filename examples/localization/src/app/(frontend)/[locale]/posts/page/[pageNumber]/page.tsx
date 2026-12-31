@@ -3,13 +3,13 @@ import type { Metadata } from 'next/types'
 import { CollectionArchive } from '@/components/CollectionArchive'
 import { PageRange } from '@/components/PageRange'
 import { Pagination } from '@/components/Pagination'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import React from 'react'
 import PageClient from './page.client'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { TypedLocale } from 'payload'
+import { TypedLocale } from 'nextbase'
 
 export const revalidate = 600
 
@@ -22,14 +22,14 @@ type Args = {
 
 export default async function Page({ params: paramsPromise }: Args) {
   const { pageNumber, locale } = await paramsPromise
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
   const t = await getTranslations()
 
   const sanitizedPageNumber = Number(pageNumber)
 
   if (!Number.isInteger(sanitizedPageNumber)) notFound()
 
-  const posts = await payload.find({
+  const posts = await nextbase.find({
     collection: 'posts',
     depth: 1,
     limit: 12,
@@ -70,13 +70,13 @@ export default async function Page({ params: paramsPromise }: Args) {
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { pageNumber } = await paramsPromise
   return {
-    title: `Payload Website Template Posts Page ${pageNumber || ''}`,
+    title: `Nextbase Website Template Posts Page ${pageNumber || ''}`,
   }
 }
 
 export async function generateStaticParams() {
-  const payload = await getPayload({ config: configPromise })
-  const posts = await payload.find({
+  const nextbase = await getNextbase({ config: configPromise })
+  const posts = await nextbase.find({
     collection: 'posts',
     depth: 0,
     limit: 10,

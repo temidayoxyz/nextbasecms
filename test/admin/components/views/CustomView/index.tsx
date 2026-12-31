@@ -1,6 +1,6 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { Button } from '@payloadcms/ui'
+import { Button } from '@nextbasecms/ui'
 import React from 'react'
 
 import { customNestedViewPath, customViewTitle } from '../../../shared.js'
@@ -8,7 +8,7 @@ import { customNestedViewPath, customViewTitle } from '../../../shared.js'
 export function CustomView({ initPageResult }: AdminViewServerProps) {
   const {
     req: {
-      payload: {
+      nextbase: {
         config: {
           routes: { admin: adminRoute },
         },
@@ -25,7 +25,7 @@ export function CustomView({ initPageResult }: AdminViewServerProps) {
       }}
     >
       <h1 id="custom-view-title">{customViewTitle}</h1>
-      <p>This custom view was added through the Payload config:</p>
+      <p>This custom view was added through the Nextbase config:</p>
       <ul>
         <li>
           <code>components.views[key].Component</code>

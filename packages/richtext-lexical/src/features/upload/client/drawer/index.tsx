@@ -1,10 +1,10 @@
 'use client'
-import type { ListDrawerProps } from '@payloadcms/ui'
+import type { ListDrawerProps } from '@nextbasecms/ui'
 import type { LexicalEditor } from 'lexical'
-import type { UploadCollectionSlug } from 'payload'
+import type { UploadCollectionSlug } from 'nextbase'
 
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext.js'
-import { toast } from '@payloadcms/ui'
+import { toast } from '@nextbasecms/ui'
 import { $getNodeByKey, COMMAND_PRIORITY_EDITOR } from 'lexical'
 import React, { useCallback, useEffect, useState } from 'react'
 
@@ -69,8 +69,8 @@ const UploadDrawerComponent: React.FC<Props> = ({ enabledCollectionSlugs }) => {
       replace: { nodeKey: string } | false
     }>(
       INSERT_UPLOAD_WITH_DRAWER_COMMAND,
-      (payload) => {
-        setReplaceNodeKey(payload?.replace ? payload?.replace.nodeKey : null)
+      (nextbase) => {
+        setReplaceNodeKey(nextbase?.replace ? nextbase?.replace.nodeKey : null)
         openListDrawer()
         return true
       },

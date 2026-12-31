@@ -1,9 +1,9 @@
-import { withPayload } from '@payloadcms/next/withPayload'
+import { withNextbase } from '@nextbasecms/next/withNextbase'
 
 import { redirects } from './redirects'
 
 // Use the integration's Next peer when the workspace resolves several peer sets.
-type NextConfig = NonNullable<Parameters<typeof withPayload>[0]>
+type NextConfig = NonNullable<Parameters<typeof withNextbase>[0]>
 
 const NEXT_PUBLIC_SERVER_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
@@ -45,4 +45,4 @@ const nextConfig: NextConfig = {
   redirects,
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+export default withNextbase(nextConfig, { devBundleServerPackages: false })

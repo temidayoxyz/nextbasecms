@@ -1,6 +1,6 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
 
@@ -86,7 +86,7 @@ export const getConfig: () => Partial<Config> = () => ({
       hooks: {
         afterChange: [
           async ({ context, doc, req }) => {
-            await req.payload.jobs.queue({
+            await req.nextbase.jobs.queue({
               input: {
                 message: 'hello',
                 post: doc.id,
@@ -185,7 +185,7 @@ export const getConfig: () => Partial<Config> = () => ({
     ],
   },
   typescript: {
-    outputFile: path.resolve(dirname, 'payload-types.ts'),
+    outputFile: path.resolve(dirname, 'nextbase-types.ts'),
   },
 })
 

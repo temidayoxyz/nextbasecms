@@ -1,6 +1,6 @@
 'use client'
 
-import { useForm } from '@payloadcms/ui'
+import { useForm } from '@nextbasecms/ui'
 import React from 'react'
 
 const GetDataByPathTest: React.FC = () => {

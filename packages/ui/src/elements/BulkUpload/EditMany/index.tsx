@@ -1,6 +1,6 @@
 'use client'
 
-import type { ClientCollectionConfig } from 'payload'
+import type { ClientCollectionConfig } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
 import React from 'react'

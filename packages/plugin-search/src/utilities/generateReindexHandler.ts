@@ -1,4 +1,4 @@
-import type { PayloadHandler, Where } from 'payload'
+import type { NextbaseHandler, Where } from 'nextbase'
 
 import {
   addLocalesToRequestFromData,
@@ -7,7 +7,7 @@ import {
   headersWithCors,
   initTransaction,
   killTransaction,
-} from 'payload'
+} from 'nextbase'
 
 import type { SanitizedSearchPluginConfig } from '../types.js'
 
@@ -19,7 +19,7 @@ type ValidationResult = {
 }
 
 export const generateReindexHandler =
-  (pluginConfig: SanitizedSearchPluginConfig): PayloadHandler =>
+  (pluginConfig: SanitizedSearchPluginConfig): NextbaseHandler =>
   async (req) => {
     addLocalesToRequestFromData(req)
     if (!req.json) {
@@ -76,11 +76,11 @@ export const generateReindexHandler =
       return Response.json({ message: collectionError }, { headers, status: 400 })
     }
 
-    const payload = req.payload
+    const nextbase = req.nextbase
     const { reindexBatchSize: batchSize, syncDrafts } = pluginConfig
 
-    const defaultLocale = payload.config.localization
-      ? payload.config.localization.defaultLocale
+    const defaultLocale = nextbase.config.localization
+      ? nextbase.config.localization.defaultLocale
       : req.locale
 
     const defaultLocalApiProps = {
@@ -94,7 +94,7 @@ export const generateReindexHandler =
       },
     }
     async function countDocuments(collection: string, drafts?: boolean): Promise<number> {
-      const { totalDocs } = await payload.count({
+      const { totalDocs } = await nextbase.count({
         collection,
         ...defaultLocalApiProps,
         locale: defaultLocale,
@@ -105,7 +105,7 @@ export const generateReindexHandler =
     }
 
     async function deleteIndexes(collection: string) {
-      await payload.delete({
+      await nextbase.delete({
         collection: searchSlug,
         depth: 0,
         select: { id: true },
@@ -117,7 +117,7 @@ export const generateReindexHandler =
     async function reindexCollection(
       collection: string,
     ): Promise<{ docs: number; docsWithDrafts: number; errors: number }> {
-      const draftsEnabled = Boolean(payload.collections[collection]?.config.versions?.drafts)
+      const draftsEnabled = Boolean(nextbase.collections[collection]?.config.versions?.drafts)
 
       const totalDocsWithDrafts = await countDocuments(collection, true)
       const totalDocs =
@@ -130,7 +130,7 @@ export const generateReindexHandler =
 
       // Loop through batches, then documents, then locales per document
       for (let i = 0; i < totalBatches; i++) {
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection,
           depth: 0,
           limit: batchSize,
@@ -143,8 +143,8 @@ export const generateReindexHandler =
         for (const doc of docs) {
           // Get all configured locales
           // If no localization, use [undefined] to sync once without a locale
-          const allLocales = req.payload.config.localization
-            ? req.payload.config.localization.localeCodes
+          const allLocales = req.nextbase.config.localization
+            ? req.nextbase.config.localization.localeCodes
             : [undefined]
 
           // Loop through all locales and check each one
@@ -161,7 +161,7 @@ export const generateReindexHandler =
                   req,
                 })
               } catch (err) {
-                req.payload.logger.error({
+                req.nextbase.logger.error({
                   err,
                   msg: 'Search plugin: Error executing skipSync. Proceeding with sync.',
                 })
@@ -206,7 +206,7 @@ export const generateReindexHandler =
           results.push(await reindexCollection(collection))
         } catch (err) {
           const message = t('error:unableToReindexCollection', { collection })
-          payload.logger.error({ err, msg: message })
+          nextbase.logger.error({ err, msg: message })
           results.push({ docs: 0, docsWithDrafts: 0, errors: 0 })
         }
       }

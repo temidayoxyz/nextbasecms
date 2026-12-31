@@ -1,6 +1,6 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-import { createFileSource } from 'payload/internal'
+import { createFileSource } from 'nextbase/internal'
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 
@@ -8,7 +8,7 @@ import type { SharpCollectionConfig } from './types.js'
 
 import { createTransformFile } from './transformFile.js'
 
-const makeReq = (): PayloadRequest => ({}) as PayloadRequest
+const makeReq = (): NextbaseRequest => ({}) as NextbaseRequest
 
 const toBuffer = async (file: File): Promise<Buffer> => Buffer.from(await file.arrayBuffer())
 

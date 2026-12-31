@@ -5,31 +5,31 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "cross-env NODE_OPTIONS=--no-deprecation payload build",
+    "build": "cross-env NODE_OPTIONS=--no-deprecation nextbase build",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "devsafe": "rm -rf .next && cross-env NODE_OPTIONS=--no-deprecation next dev",
-    "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
-    "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
+    "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation nextbase generate:importmap",
+    "generate:types": "cross-env NODE_OPTIONS=--no-deprecation nextbase generate:types",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
-    "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
+    "nextbase": "cross-env NODE_OPTIONS=--no-deprecation nextbase",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
-    "ci": "payload migrate && pnpm build"
+    "ci": "nextbase migrate && pnpm build"
   },
   "dependencies": {
-    "@payloadcms/next": "4.0.0-beta.15",
-    "@payloadcms/richtext-lexical": "4.0.0-beta.15",
-    "@payloadcms/ui": "4.0.0-beta.15",
+    "@nextbasecms/next": "4.0.0-beta.15",
+    "@nextbasecms/richtext-lexical": "4.0.0-beta.15",
+    "@nextbasecms/ui": "4.0.0-beta.15",
     "cross-env": "10.1.0",
     "graphql": "^16.8.1",
     "next": "16.5.0",
-    "payload": "4.0.0-beta.15",
+    "nextbase": "4.0.0-beta.15",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "@payloadcms/db-vercel-postgres": "4.0.0-beta.15",
-    "@payloadcms/storage-vercel-blob": "4.0.0-beta.15"
+    "@nextbasecms/db-vercel-postgres": "4.0.0-beta.15",
+    "@nextbasecms/storage-vercel-blob": "4.0.0-beta.15"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",

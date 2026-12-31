@@ -8,7 +8,7 @@ import { expectScreenshot } from '../../../__helpers/e2e/expectScreenshot.js'
 import { closeNav } from '../../../__helpers/e2e/toggleNav.js'
 import { visual } from '../../../__helpers/e2e/visual.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../../../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
 import { postsCollectionSlug } from '../../slugs.js'
@@ -24,7 +24,7 @@ test.describe('Visual', () => {
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
 
-    const { serverURL } = await initPayloadE2ENoConfig({ dirname })
+    const { serverURL } = await initNextbaseE2ENoConfig({ dirname })
     url = new AdminUrlUtil(serverURL, postsCollectionSlug)
 
     const context = await browser.newContext()

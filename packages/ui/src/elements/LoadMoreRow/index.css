@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .load-more-row {
     display: flex;
     align-items: center;

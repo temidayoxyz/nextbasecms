@@ -12,11 +12,11 @@ type ResolveSelfCommandArgs = {
  * The command a follower types to re-invoke this CLI. A published install lives
  * under node_modules and is reached with npx pinned to this version; a source checkout is reached with
  * `node <bin>` so local testing runs the local build, not a published version.
- * `PAYLOAD_CODEMOD_COMMAND` overrides both.
+ * `NEXTBASE_CODEMOD_COMMAND` overrides both.
  */
 export function resolveSelfCommand({
   argv1 = process.argv[1],
-  override = process.env.PAYLOAD_CODEMOD_COMMAND,
+  override = process.env.NEXTBASE_CODEMOD_COMMAND,
 }: ResolveSelfCommandArgs = {}): string {
   if (override) {
     return override
@@ -27,8 +27,8 @@ export function resolveSelfCommand({
   const version = readOwnVersion()
   if (!version || !semver.valid(version)) {
     throw new Error(
-      'Cannot determine this codemod version. Set PAYLOAD_CODEMOD_COMMAND to the command used to invoke it.',
+      'Cannot determine this codemod version. Set NEXTBASE_CODEMOD_COMMAND to the command used to invoke it.',
     )
   }
-  return `npx @payloadcms/codemod@${version}`
+  return `npx @nextbasecms/codemod@${version}`
 }

@@ -1,8 +1,8 @@
 import type { ConnectOptions } from 'mongoose'
-import type { Connect, Migration } from 'payload'
+import type { Connect, Migration } from 'nextbase'
 
 import mongoose from 'mongoose'
-import { defaultBeginTransaction } from 'payload'
+import { defaultBeginTransaction } from 'nextbase'
 
 import type { MongooseAdapter } from './index.js'
 
@@ -70,7 +70,7 @@ export const connect: Connect = async function connect(
     // If we are running a replica set with MongoDB Memory Server,
     // wait until the replica set elects a primary before proceeding
     if (this.mongoMemoryServer) {
-      this.payload.logger.info(
+      this.nextbase.logger.info(
         'Waiting for MongoDB Memory Server replica set to elect a primary...',
       )
       await new Promise((resolve) => setTimeout(resolve, 2000))
@@ -82,22 +82,22 @@ export const connect: Connect = async function connect(
     }
 
     if (!hotReload) {
-      if (process.env.PAYLOAD_DROP_DATABASE === 'true') {
-        this.payload.logger.info('---- DROPPING DATABASE ----')
+      if (process.env.NEXTBASE_DROP_DATABASE === 'true') {
+        this.nextbase.logger.info('---- DROPPING DATABASE ----')
         await this.connection.dropDatabase()
 
-        this.payload.logger.info('---- DROPPED DATABASE ----')
+        this.nextbase.logger.info('---- DROPPED DATABASE ----')
       }
     }
 
     if (this.ensureIndexes) {
       await Promise.all(
         [
-          ...this.payload.config.collections.flatMap((collection) => [
+          ...this.nextbase.config.collections.flatMap((collection) => [
             this.collections[collection.slug],
             this.versions[collection.slug],
           ]),
-          ...this.payload.config.globals.map((global) => this.versions[global.slug]),
+          ...this.nextbase.config.globals.map((global) => this.versions[global.slug]),
         ].map(async (model) => {
           await model?.ensureIndexes()
         }),
@@ -114,7 +114,7 @@ export const connect: Connect = async function connect(
       msg = `${msg} Details: ${err.message}`
     }
 
-    this.payload.logger.error({
+    this.nextbase.logger.error({
       err,
       msg,
     })

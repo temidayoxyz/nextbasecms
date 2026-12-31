@@ -1,4 +1,4 @@
-import type { TabsField } from '../../payload-types.js'
+import type { TabsField } from '../../nextbase-types.js'
 
 import { getBlocksFieldSeedData } from '../Blocks/shared.js'
 import { localizedTextValue, namedTabText } from './constants.js'

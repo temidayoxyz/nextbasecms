@@ -8,14 +8,14 @@ keywords:
 
 Query Presets allow you to save and share filters, columns, and sort orders for your [Collections](../configuration/collections). This is useful for reusing common or complex filtering patterns and/or sharing them across your team.
 
-Each Query Preset is saved as a new record in the database under the `payload-query-presets` collection. This allows for an endless number of preset configurations, where the users of your app define the presets that are most useful to them, rather than being hard coded into the Nextbase CMS Config.
+Each Query Preset is saved as a new record in the database under the `nextbase-query-presets` collection. This allows for an endless number of preset configurations, where the users of your app define the presets that are most useful to them, rather than being hard coded into the Nextbase CMS Config.
 
 Within the [Admin Panel](../admin/overview), Query Presets are applied to the List View. When enabled, new controls are displayed for users to manage presets. Once saved, these presets can be loaded up at any time and optionally shared with others.
 
 To enable Query Presets on a Collection, use the `enableQueryPresets` property in your [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MyCollection: CollectionConfig = {
   // ...
@@ -32,7 +32,7 @@ While not required, you may want to customize the behavior of Query Presets to s
 Settings for Query Presets are managed on the `queryPresets` property at the root of your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -69,7 +69,7 @@ Collection-level access control applies to _all_ presets within the Query Preset
 To add Collection Access Control, use the `queryPresets.access` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -121,7 +121,7 @@ Adding custom access control rules requires:
 To do this, use the `queryPresets.constraints` property in your [Nextbase CMS Config](../configuration/overview).
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -187,7 +187,7 @@ When a user lacks the permission to set a constraint, the option will either be 
 To do this, you can use the `filterConstraints` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...

@@ -1,6 +1,6 @@
 'use client'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { Fragment, useEffect, useRef, useState } from 'react'
 
 import type { StepNavItem } from './types.js'

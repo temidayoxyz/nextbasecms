@@ -1,8 +1,8 @@
-import type { I18n } from '@payloadcms/translations'
-import type { ClientCollectionConfig, SanitizedConfig } from 'payload'
+import type { I18n } from '@nextbasecms/translations'
+import type { ClientCollectionConfig, SanitizedConfig } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { formatDocTitle } from '@payloadcms/ui/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatDocTitle } from '@nextbasecms/ui/shared'
 
 /**
  * Labels rendered per collection before the rest collapse into `and N more`,

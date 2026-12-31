@@ -42,7 +42,7 @@ But it's important to remember that most Nextbase CMS projects will also need a 
 
 ## Basics
 
-Nextbase CMS's build is driven by whichever framework hosts the Admin Panel. On Next.js it uses the [Next.js build process](https://nextjs.org/docs/app/building-your-application/deploying); on TanStack Start it uses the [Vite](https://vite.dev) build. Either way, if you've used `create-payload-app` to create your project, executing the `build` npm script will build Nextbase CMS for production. The Next.js-specific `next.config` and `standalone` details below apply only to Next.js deployments.
+Nextbase CMS's build is driven by whichever framework hosts the Admin Panel. On Next.js it uses the [Next.js build process](https://nextjs.org/docs/app/building-your-application/deploying); on TanStack Start it uses the [Vite](https://vite.dev) build. Either way, if you've used `create-nextbase-app` to create your project, executing the `build` npm script will build Nextbase CMS for production. The Next.js-specific `next.config` and `standalone` details below apply only to Next.js deployments.
 
 ## Security
 
@@ -124,7 +124,7 @@ passed to the `mongooseAdapter`.
 To improve compatibility, spread the `compatibilityOptions.cosmosdb` preset into your adapter. This applies all recommended settings at once:
 
 ```ts
-import { mongooseAdapter, compatibilityOptions } from '@payloadcms/db-mongodb'
+import { mongooseAdapter, compatibilityOptions } from '@nextbasecms/db-mongodb'
 
 export default buildConfig({
   db: mongooseAdapter({
@@ -192,27 +192,27 @@ But, if you do, and you still want to use an ephemeral filesystem provider, you 
 
 Nextbase CMS provides a list of official cloud storage adapters for you to use:
 
-- [Azure Blob Storage](https://github.com/payloadcms/payload/tree/main/packages/storage-azure)
-- [Google Cloud Storage](https://github.com/payloadcms/payload/tree/main/packages/storage-gcs)
-- [AWS S3](https://github.com/payloadcms/payload/tree/main/packages/storage-s3)
-- [Vercel Blob Storage](https://github.com/payloadcms/payload/tree/main/packages/storage-vercel-blob)
+- [Azure Blob Storage](/packages/storage-azure)
+- [Google Cloud Storage](/packages/storage-gcs)
+- [AWS S3](/packages/storage-s3)
+- [Vercel Blob Storage](/packages/storage-vercel-blob)
 
 Follow the docs to configure any one of these storage providers. For local development, it might be handy to simply store uploads on your own computer, and then when it comes to production, simply enable the plugin for the cloud storage vendor of your choice.
 
 ## Docker
 
 This is an example of a multi-stage docker build of Nextbase CMS for production. Ensure you are setting your environment
-variables on deployment, like `PAYLOAD_SECRET`, `PAYLOAD_CONFIG_PATH`, and `DATABASE_URL` if needed. If you don't want to have a DB connection and your build requires that, learn [here](./building-without-a-db-connection) how to prevent that.
+variables on deployment, like `NEXTBASE_SECRET`, `NEXTBASE_CONFIG_PATH`, and `DATABASE_URL` if needed. If you don't want to have a DB connection and your build requires that, learn [here](./building-without-a-db-connection) how to prevent that.
 
 ### Next.js
 
-Pass `output: 'standalone'` to `withPayload` so Next.js includes the dependencies Nextbase CMS uses to detect file types for uploads stored on disk.
+Pass `output: 'standalone'` to `withNextbase` so Next.js includes the dependencies Nextbase CMS uses to detect file types for uploads stored on disk.
 
 ```js
 // next.config.js
-import { withPayload } from '@payloadcms/next/withPayload'
+import { withNextbase } from '@nextbasecms/next/withNextbase'
 
-export default withPayload({
+export default withNextbase({
   output: 'standalone',
 })
 ```
@@ -298,7 +298,7 @@ TanStack Start builds with Vite, so there's no `next.config` or `standalone` out
 
 ```dockerfile
 # Dockerfile
-# From https://github.com/payloadcms/payload/blob/main/templates/blank-tanstack/Dockerfile
+# From /templates/blank-tanstack/Dockerfile
 
 FROM node:24.22.3-alpine AS base
 
@@ -332,14 +332,14 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 payload
-RUN mkdir -p /app/media && chown payload:nodejs /app/media
+RUN adduser --system --uid 1001 nextbase
+RUN mkdir -p /app/media && chown nextbase:nodejs /app/media
 
-COPY --from=builder --chown=payload:nodejs /app/package.json ./package.json
-COPY --from=builder --chown=payload:nodejs /app/node_modules ./node_modules
-COPY --from=builder --chown=payload:nodejs /app/dist ./dist
+COPY --from=builder --chown=nextbase:nodejs /app/package.json ./package.json
+COPY --from=builder --chown=nextbase:nodejs /app/node_modules ./node_modules
+COPY --from=builder --chown=nextbase:nodejs /app/dist ./dist
 
-USER payload
+USER nextbase
 
 EXPOSE 3000
 
@@ -356,7 +356,7 @@ Here is an example of a docker-compose.yml file that can be used for development
 version: '3'
 
 services:
-  payload:
+  nextbase:
     image: node:24.22.3-alpine
     ports:
       - '3000:3000'
@@ -400,23 +400,23 @@ volumes:
 
 ## Cloudflare Workers
 
-Nextbase CMS runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/) with a [D1](https://developers.cloudflare.com/d1/) database (`@payloadcms/db-d1-sqlite`) and [R2](https://developers.cloudflare.com/r2/) storage (`@payloadcms/storage-r2`). Workers can't run `sharp`, so turn off `crop` and `focalPoint` on upload collections.
+Nextbase CMS runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/) with a [D1](https://developers.cloudflare.com/d1/) database (`@nextbasecms/db-d1-sqlite`) and [R2](https://developers.cloudflare.com/r2/) storage (`@nextbasecms/storage-r2`). Workers can't run `sharp`, so turn off `crop` and `focalPoint` on upload collections.
 
 The Workers Free plan allows 10 ms of CPU time per request, which logging in and rendering the Admin Panel exceed. Plan on [Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/) to run the Admin Panel.
 
 ### Next.js
 
-Next.js deploys to Workers through [OpenNext](https://opennext.js.org/cloudflare). Start from the [Cloudflare D1 template](https://github.com/payloadcms/payload/tree/main/templates/with-cloudflare-d1).
+Next.js deploys to Workers through [OpenNext](https://opennext.js.org/cloudflare). Start from the [Cloudflare D1 template](/templates/with-cloudflare-d1).
 
 ### TanStack Start
 
-TanStack Start deploys to Workers through the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), which runs your server inside `workerd` during `vite dev` as well as in production. Start from the [TanStack Start Cloudflare template](https://github.com/payloadcms/payload/tree/main/templates/with-cloudflare-d1-tanstack), or add the plugin to an existing app:
+TanStack Start deploys to Workers through the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), which runs your server inside `workerd` during `vite dev` as well as in production. Start from the [TanStack Start Cloudflare template](/templates/with-cloudflare-d1-tanstack), or add the plugin to an existing app:
 
 ```ts
 // vite.config.ts
 import { cloudflare } from '@cloudflare/vite-plugin'
 
-export default withPayload(
+export default withNextbase(
   ({ pluginOptions }) => ({
     plugins: [
       // `rsc` runs in the same Worker as `ssr`
@@ -430,11 +430,11 @@ export default withPayload(
       viteReact(pluginOptions.react),
     ],
   }),
-  { payloadConfigPath: path.resolve(dirname, 'src', 'payload.config.ts') },
+  { nextbaseConfigPath: path.resolve(dirname, 'src', 'nextbase.config.ts') },
 )
 ```
 
-`withPayload` detects the Worker environments and bundles all of Nextbase CMS into them, since `workerd` can't load packages from `node_modules` at runtime.
+`withNextbase` detects the Worker environments and bundles all of Nextbase CMS into them, since `workerd` can't load packages from `node_modules` at runtime.
 
 Your `wrangler.jsonc` needs these compatibility flags:
 
@@ -454,6 +454,6 @@ export default buildConfig({
 })
 ```
 
-The Nextbase CMS CLI provides `cloudflare:workers` through wrangler's [`getPlatformProxy()`](https://developers.cloudflare.com/workers/wrangler/api/#getplatformproxy), so commands like `payload migrate` use the same local bindings as `vite dev`. Set `PAYLOAD_CLOUDFLARE_REMOTE=true` to use the bindings marked `"remote": true` in your wrangler config instead, for example to migrate your deployed D1 database. Secrets still come from `.dev.vars`, since wrangler can't read them back from Cloudflare. If a migration encrypts or signs anything, run it with the Worker's `PAYLOAD_SECRET`, for example by reading `process.env.PAYLOAD_SECRET` first in your config like the template does. If you set `persistState: { path }` in the Cloudflare Vite plugin, set `PAYLOAD_CLOUDFLARE_PERSIST_TO` to the same path so the CLI opens the same local data. The CLI waits for promises passed to `waitUntil` before it exits.
+The Nextbase CMS CLI provides `cloudflare:workers` through wrangler's [`getPlatformProxy()`](https://developers.cloudflare.com/workers/wrangler/api/#getplatformproxy), so commands like `nextbase migrate` use the same local bindings as `vite dev`. Set `NEXTBASE_CLOUDFLARE_REMOTE=true` to use the bindings marked `"remote": true` in your wrangler config instead, for example to migrate your deployed D1 database. Secrets still come from `.dev.vars`, since wrangler can't read them back from Cloudflare. If a migration encrypts or signs anything, run it with the Worker's `NEXTBASE_SECRET`, for example by reading `process.env.NEXTBASE_SECRET` first in your config like the template does. If you set `persistState: { path }` in the Cloudflare Vite plugin, set `NEXTBASE_CLOUDFLARE_PERSIST_TO` to the same path so the CLI opens the same local data. The CLI waits for promises passed to `waitUntil` before it exits.
 
-Drizzle Kit needs Node, so Nextbase CMS can't push schema changes from inside `workerd`. During `vite dev`, `@payloadcms/tanstack-start` pushes them from a Node process when the dev server starts and whenever your config changes, and requests wait until it's done. Production doesn't push, so create migrations with `payload migrate:create` before you deploy.
+Drizzle Kit needs Node, so Nextbase CMS can't push schema changes from inside `workerd`. During `vite dev`, `@nextbasecms/tanstack-start` pushes them from a Node process when the dev server starts and whenever your config changes, and requests wait until it's done. Production doesn't push, so create migrations with `nextbase migrate:create` before you deploy.

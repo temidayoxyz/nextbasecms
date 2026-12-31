@@ -4,16 +4,16 @@ import type {
   FileData,
   FileHandlerOperation,
   ImageSize,
-  PayloadHandler,
-  PayloadRequest,
+  NextbaseHandler,
+  NextbaseRequest,
   SanitizedCollectionConfig,
   TypeWithID,
   UploadCollectionSlug,
   UploadInstructionsAccess,
   UploadInstructionsCapability,
-} from 'payload'
+} from 'nextbase'
 
-export type { FileHandlerOperation } from 'payload'
+export type { FileHandlerOperation } from 'nextbase'
 
 export interface File {
   buffer: Buffer
@@ -45,7 +45,7 @@ export type HandleUpload = (args: {
   collection: CollectionConfig
   data: any
   file: File
-  req: PayloadRequest
+  req: NextbaseRequest
   /**
    * Pre-resolved storage path (`_objectKey` folded in, contained beneath the collection prefix).
    */
@@ -64,7 +64,7 @@ export type HandleDelete = (args: {
   collection: CollectionConfig
   doc: FileData & TypeWithID & TypeWithPrefix
   filename: string
-  req: PayloadRequest
+  req: NextbaseRequest
   /**
    * Pre-resolved storage path of the object to delete.
    */
@@ -74,7 +74,7 @@ export type HandleDelete = (args: {
 /** Deletes a stored object without requiring a saved document. */
 export type DeleteFile = (args: {
   collection: CollectionConfig
-  req: PayloadRequest
+  req: NextbaseRequest
   /** Complete storage path, with prefixes and `_objectKey` already resolved. */
   storageFilePath: string
 }) => Promise<void> | void
@@ -84,7 +84,7 @@ export type FileOperationArgs = {
   collection: SanitizedCollectionConfig
   from: string
   mimeType?: string
-  req: PayloadRequest
+  req: NextbaseRequest
   to: string
 }
 
@@ -99,7 +99,7 @@ export type GenerateURL = (args: {
 }) => Promise<string> | string
 
 export type StaticHandler = (
-  req: PayloadRequest,
+  req: NextbaseRequest,
   args: {
     doc?: TypeWithID
     headers?: Headers
@@ -143,7 +143,7 @@ export interface GeneratedAdapter {
     }
     enabled: boolean
     endpoint?: {
-      handler: PayloadHandler
+      handler: NextbaseHandler
       path: `/${string}`
     }
   } & UploadInstructionsCapability
@@ -169,7 +169,7 @@ export type GenerateFileURL = (args: {
 export interface CollectionOptions {
   adapter: Adapter | null
   disableLocalStorage?: boolean
-  disablePayloadAccessControl?: true
+  disableNextbaseAccessControl?: true
   generateFileURL?: GenerateFileURL
   prefix?: string
 }

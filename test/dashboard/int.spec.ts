@@ -9,7 +9,7 @@ import type {
   PrivateWidget,
   RevenueWidget,
   Ticket,
-} from './payload-types.js'
+} from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 

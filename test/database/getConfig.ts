@@ -1,6 +1,6 @@
-import type { Block, Config, Field, RichTextField, TextField } from 'payload'
+import type { Block, Config, Field, RichTextField, TextField } from 'nextbase'
 
-import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { BlocksFeature, lexicalEditor } from '@nextbasecms/richtext-lexical'
 import { randomUUID } from 'crypto'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
@@ -548,7 +548,7 @@ export const getConfig: () => Partial<Config> = () => ({
         beforeOperation: [
           ({ args, operation, req }) => {
             if (operation === 'update') {
-              const defaultIDType = req.payload.db.defaultIDType
+              const defaultIDType = req.nextbase.db.defaultIDType
 
               if (defaultIDType === 'number' && typeof args.id === 'string') {
                 throw new Error('ID was not sanitized to a number properly')
@@ -1526,7 +1526,7 @@ export const getConfig: () => Partial<Config> = () => ({
     locales: ['en', 'es', 'uk'],
   },
   typescript: {
-    outputFile: path.resolve(dirname, 'payload-types.ts'),
+    outputFile: path.resolve(dirname, 'nextbase-types.ts'),
   },
 })
 

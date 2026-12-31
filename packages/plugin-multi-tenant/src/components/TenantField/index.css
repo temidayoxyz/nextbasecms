@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .document-fields__sidebar-fields .render-fields .tenantField,
   .document-fields__main .render-fields .tenantField {
     width: calc(100% + var(--gutter-h) * 2);

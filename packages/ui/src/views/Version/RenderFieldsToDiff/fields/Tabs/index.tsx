@@ -5,9 +5,9 @@ import type {
   TabsFieldClient,
   TabsFieldDiffClientProps,
   VersionTab,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React from 'react'
 
 import { useTranslation } from '../../../../../providers/Translation/index.js'

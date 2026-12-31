@@ -1,5 +1,5 @@
 'use client'
-import type { Option, OptionObject, SelectFieldClientProps } from 'payload'
+import type { Option, OptionObject, SelectFieldClientProps } from 'nextbase'
 
 import React, { useCallback, useMemo } from 'react'
 

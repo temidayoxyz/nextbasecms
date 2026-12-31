@@ -27,7 +27,7 @@ const auditJson = (advisories: Array<{ ghsa: string; module: string }>): string 
 
 const pkg = (shortName: string, dependencies: Record<string, string>): ConsumerPackage => ({
   dependencies,
-  name: `@payloadcms/${shortName}`,
+  name: `@nextbasecms/${shortName}`,
   shortName,
 })
 
@@ -77,7 +77,7 @@ describe('runConsumerAudit', () => {
     })
 
     await expect(runConsumerAudit({ packages: [pkg('a', { foo: '1' })], run })).rejects.toThrow(
-      /@payloadcms\/a[\s\S]*unresolved workspace:\* spec/,
+      /@nextbasecms\/a[\s\S]*unresolved workspace:\* spec/,
     )
     expect(run).not.toHaveBeenCalledWith(
       expect.objectContaining({ args: expect.arrayContaining(['audit']) }),
@@ -108,7 +108,7 @@ describe('runConsumerAudit', () => {
     })
 
     await expect(runConsumerAudit({ packages: [pkg('a', { foo: '1' })], run })).rejects.toThrow(
-      /@payloadcms\/a.*exit code 1[\s\S]*ERR_PNPM_AUDIT_NO_LOCKFILE/,
+      /@nextbasecms\/a.*exit code 1[\s\S]*ERR_PNPM_AUDIT_NO_LOCKFILE/,
     )
   })
 

@@ -1,11 +1,11 @@
-import type { StorageAdapter } from 'payload'
+import type { StorageAdapter } from 'nextbase'
 
-import { s3Storage } from '@payloadcms/storage-s3'
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { s3Storage } from '@nextbasecms/storage-s3'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 import sharp from 'sharp'
 
 import { buildConfigWithDefaults } from '../../buildConfigWithDefaults.js'
@@ -100,7 +100,7 @@ export default buildConfigWithDefaults({
       }),
       failInitiationStorage,
       s3Storage({
-        bucket: 'payload-upload-sessions-missing-bucket',
+        bucket: 'nextbase-upload-sessions-missing-bucket',
         clientUploads: true,
         collections: {
           [videosMissingBucketSlug]: true,
@@ -117,7 +117,7 @@ export default buildConfigWithDefaults({
       }),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
     upload: {
       sessions: {
@@ -131,9 +131,9 @@ export default buildConfigWithDefaults({
       ],
     },
   },
-  seed: async (payload) => {
+  seed: async (nextbase) => {
     for (const user of [devUser, regularUser]) {
-      await payload.create({
+      await nextbase.create({
         collection: 'users',
         data: { email: user.email, password: user.password },
         overrideAccess: true,

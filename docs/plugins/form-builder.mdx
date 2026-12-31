@@ -6,7 +6,7 @@ desc: Easily build and manage forms from the Admin Panel. Send dynamic, personal
 keywords: plugins, plugin, form, forms, form builder
 ---
 
-![https://www.npmjs.com/package/@payloadcms/plugin-form-builder](https://img.shields.io/npm/v/@payloadcms/plugin-form-builder)
+![https://www.npmjs.com/package/@nextbasecms/plugin-form-builder](https://img.shields.io/npm/v/@nextbasecms/plugin-form-builder)
 
 This plugin allows you to build and manage custom forms directly within the [Admin Panel](../admin/overview). Instead of hard-coding a new form into your website or application every time you need one, admins can simply define the schema for each form they need on-the-fly, and your front-end can map over this schema, render its own UI components, and match your brand's design system.
 
@@ -16,11 +16,11 @@ Forms can be as simple or complex as you need, from a basic contact form, to a m
 
 <Banner type="info">
   This plugin is completely open-source and the [source code can be found
-  here](https://github.com/payloadcms/payload/tree/main/packages/plugin-form-builder).
+  here](/packages/plugin-form-builder).
   If you need help, check out our [Community
-  Help](https://payloadcms.com/community-help). If you think you've found a bug,
+  Help](https://cms.example.invalid/community-help). If you think you've found a bug,
   please [open a new
-  issue](https://github.com/payloadcms/payload/issues/new?assignees=&labels=plugin%3A%20form-builder&template=bug_report.md&title=plugin-form-builder%3A)
+  issue](https://example.invalid/nextbase/issues/new?assignees=&labels=plugin%3A%20form-builder&template=bug_report.md&title=plugin-form-builder%3A)
   with as much detail as possible.
 </Banner>
 
@@ -39,7 +39,7 @@ The `forms` and `form-submissions` collections track [authorship](../configurati
 Install the plugin using any JavaScript package manager like [pnpm](https://pnpm.io), [npm](https://npmjs.com), or [Yarn](https://yarnpkg.com):
 
 ```bash
-pnpm add @payloadcms/plugin-form-builder
+pnpm add @nextbasecms/plugin-form-builder
 ```
 
 ## Basic Usage
@@ -47,8 +47,8 @@ pnpm add @payloadcms/plugin-form-builder
 In the `plugins` array of your [Nextbase CMS Config](/docs/configuration/overview), call the plugin with [options](#options):
 
 ```ts
-import { buildConfig } from 'payload'
-import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
+import { buildConfig } from 'nextbase'
+import { formBuilderPlugin } from '@nextbasecms/plugin-form-builder'
 
 const config = buildConfig({
   collections: [
@@ -74,7 +74,7 @@ export default config
 The `fields` property is an object of field types to allow your admin editors to build forms with. To override default settings, pass either a boolean value or a partial [Nextbase CMS Block](/docs/fields/blocks#block-config-options) _keyed to the block's slug_. See [Fields](#fields) for more details.
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 formBuilderPlugin({
   // ...
   fields: {
@@ -102,7 +102,7 @@ formBuilderPlugin({
 The `redirectRelationships` property is an array of collection slugs that, when enabled, are populated as options in the form's `redirect` field. This field is used to redirect the user to a dedicated confirmation page upon form submission (optional).
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 formBuilderPlugin({
   // ...
   redirectRelationships: ['pages'],
@@ -114,7 +114,7 @@ formBuilderPlugin({
 The `beforeEmail` property is a [beforeChange](/docs/hooks/globals#beforechange) hook that is called just after emails are prepared, but before they are sent. This is a great place to inject your own HTML template to add custom styles.
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 formBuilderPlugin({
   // ...
   beforeEmail: (emailsToSend, beforeChangeParams) => {
@@ -130,9 +130,9 @@ formBuilderPlugin({
 For full types with `beforeChangeParams`, you can import the types from the plugin:
 
 ```ts
-import type { BeforeEmail } from '@payloadcms/plugin-form-builder'
+import type { BeforeEmail } from '@nextbasecms/plugin-form-builder'
 // Your generated FormSubmission type
-import type { FormSubmission } from '@payload-types'
+import type { FormSubmission } from '@nextbase-types'
 
 // Pass it through and 'data' or 'originalDoc' will now be typed
 const beforeEmail: BeforeEmail<FormSubmission> = (
@@ -152,7 +152,7 @@ const beforeEmail: BeforeEmail<FormSubmission> = (
 Provide a fallback for the email address to send form submissions to. If the email in form configuration does not have a to email set, this email address will be used. If this is not provided then it falls back to the `defaultFromAddress` in your [email configuration](../email/overview).
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 formBuilderPlugin({
   // ...
   defaultToEmail: 'test@example.com',
@@ -174,7 +174,7 @@ Note that the `fields` property is a function that receives the default fields a
 </Banner>
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 formBuilderPlugin({
   // ...
   formOverrides: {
@@ -211,7 +211,7 @@ Override anything on the `form-submissions` collection by sending a [Nextbase CM
 </Banner>
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 formBuilderPlugin({
   // ...
   formSubmissionOverrides: {
@@ -236,14 +236,14 @@ The `handlePayment` property is a [beforeChange](/docs/hooks/globals#beforechang
 First import the utility function. This will execute all of the price conditions that you have set in your form's `payment` field and returns the total price.
 
 ```ts
-// payload.config.ts
-import { getPaymentTotal } from '@payloadcms/plugin-form-builder'
+// nextbase.config.ts
+import { getPaymentTotal } from '@nextbasecms/plugin-form-builder'
 ```
 
 Then in your plugin's config:
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 formBuilderPlugin({
   // ...
   handlePayment: async ({ form, submissionData }) => {
@@ -466,7 +466,7 @@ Add this field to your form to collect file uploads. Files are stored in a speci
 To use upload fields, enable the `upload` field and provide `uploadCollections` at the top level of the plugin config:
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 formBuilderPlugin({
   fields: {
     upload: true,
@@ -503,7 +503,7 @@ async function submitFormWithFiles(
 
   // Add the form ID and non-file submission data as JSON
   formData.append(
-    '_payload',
+    '_nextbase',
     JSON.stringify({
       form: formId,
       submissionData,
@@ -609,9 +609,9 @@ async function uploadWithInstructions(file: File, collectionSlug: string) {
     throw new Error('Upload failed')
   }
 
-  // 3. Create document in Payload (file already in storage)
+  // 3. Create document in Nextbase (file already in storage)
   const formData = new FormData()
-  formData.append('_payload', JSON.stringify({}))
+  formData.append('_nextbase', JSON.stringify({}))
   formData.append('file', JSON.stringify(instructions.file))
 
   const docResponse = await fetch(`/api/${collectionSlug}`, {
@@ -631,13 +631,13 @@ Other adapters may return a named instruction for their own browser helper inste
 You can provide your own custom fields by passing a new [Nextbase CMS Block](/docs/fields/blocks#block-config-options) object into `fields`. You can override or extend any existing fields by first importing the `fields` from the plugin:
 
 ```ts
-import { fields } from '@payloadcms/plugin-form-builder'
+import { fields } from '@nextbasecms/plugin-form-builder'
 ```
 
 Then merging it into your own custom field:
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 formBuilderPlugin({
   // ...
   fields: {
@@ -658,9 +658,9 @@ You can custommise the default value of the date field and any other aspects of 
 Note that the end submission source will be responsible for the timezone of the date. Nextbase CMS only stores the date in UTC format.
 
 ```ts
-import { fields as formFields } from '@payloadcms/plugin-form-builder'
+import { fields as formFields } from '@nextbasecms/plugin-form-builder'
 
-// payload.config.ts
+// nextbase.config.ts
 formBuilderPlugin({
   fields: {
     // date: true, // just enable it without any customizations
@@ -703,7 +703,7 @@ You can resolve this by overriding:
 - `interfaceName` in the plugin field config
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 formBuilderPlugin({
   fields: {
     country: {
@@ -744,12 +744,12 @@ import type {
   UploadField,
   UploadFieldMimeType,
   ...
-} from "@payloadcms/plugin-form-builder/types";
+} from "@nextbasecms/plugin-form-builder/types";
 ```
 
 ## Examples
 
-The [Examples Directory](https://github.com/payloadcms/payload/tree/main/examples) contains an official [Form Builder Plugin Example](https://github.com/payloadcms/payload/tree/main/examples/form-builder) which demonstrates exactly how to configure this plugin in Nextbase CMS and implement it on your front-end. We've also included an in-depth walk-through of how to build a form from scratch in our [Form Builder Plugin Blog Post](https://payloadcms.com/blog/create-custom-forms-with-the-official-form-builder-plugin).
+The [Examples Directory](/examples) contains an official [Form Builder Plugin Example](/examples/form-builder) which demonstrates exactly how to configure this plugin in Nextbase CMS and implement it on your front-end. We've also included an in-depth walk-through of how to build a form from scratch in our [Form Builder Plugin Blog Post](https://cms.example.invalid/blog/create-custom-forms-with-the-official-form-builder-plugin).
 
 ## Troubleshooting
 
@@ -761,14 +761,14 @@ Below are some common troubleshooting tips. To help other developers, please con
 
 ## Screenshots
 
-![screenshot 1](https://github.com/payloadcms/plugin-form-builder/blob/main/images/screenshot-1.jpg?raw=true)
+![screenshot 1](https://github.com/nextbasecms/plugin-form-builder/blob/main/images/screenshot-1.jpg?raw=true)
 
-![screenshot 2](https://github.com/payloadcms/plugin-form-builder/blob/main/images/screenshot-2.jpg?raw=true)
+![screenshot 2](https://github.com/nextbasecms/plugin-form-builder/blob/main/images/screenshot-2.jpg?raw=true)
 
-![screenshot 3](https://github.com/payloadcms/plugin-form-builder/blob/main/images/screenshot-3.jpg?raw=true)
+![screenshot 3](https://github.com/nextbasecms/plugin-form-builder/blob/main/images/screenshot-3.jpg?raw=true)
 
-![screenshot 4](https://github.com/payloadcms/plugin-form-builder/blob/main/images/screenshot-4.jpg?raw=true)
+![screenshot 4](https://github.com/nextbasecms/plugin-form-builder/blob/main/images/screenshot-4.jpg?raw=true)
 
-![screenshot 5](https://github.com/payloadcms/plugin-form-builder/blob/main/images/screenshot-5.jpg?raw=true)
+![screenshot 5](https://github.com/nextbasecms/plugin-form-builder/blob/main/images/screenshot-5.jpg?raw=true)
 
-![screenshot 6](https://github.com/payloadcms/plugin-form-builder/blob/main/images/screenshot-6.jpg?raw=true)
+![screenshot 6](https://github.com/nextbasecms/plugin-form-builder/blob/main/images/screenshot-6.jpg?raw=true)

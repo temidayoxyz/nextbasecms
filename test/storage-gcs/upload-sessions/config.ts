@@ -1,4 +1,4 @@
-import { gcsStorage } from '@payloadcms/storage-gcs'
+import { gcsStorage } from '@nextbasecms/storage-gcs'
 import dotenv from 'dotenv'
 import { generateKeyPairSync } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
@@ -28,7 +28,7 @@ const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
 const options = {
   apiEndpoint: process.env.GCS_ENDPOINT,
   credentials: {
-    client_email: 'payload-test@test.iam.gserviceaccount.com',
+    client_email: 'nextbase-test@test.iam.gserviceaccount.com',
     private_key: privateKey.export({ format: 'pem', type: 'pkcs8' }).toString(),
   },
   projectId: process.env.GCS_PROJECT_ID,
@@ -64,11 +64,11 @@ export default buildConfigWithDefaults({
       }),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: { email: devUser.email, password: devUser.password },
       overrideAccess: true,

@@ -1,11 +1,11 @@
-import type { I18nClient } from '@payloadcms/translations'
+import type { I18nClient } from '@nextbasecms/translations'
 import type {
   ClientCollectionConfig,
   PaginatedDocs,
   RelationshipFieldClient,
   ResolvedFilterOptions,
   UploadFieldClient,
-} from 'payload'
+} from 'nextbase'
 
 import type { DefaultFilterProps } from '../types.js'
 

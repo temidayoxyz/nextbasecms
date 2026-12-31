@@ -1,4 +1,4 @@
-import type { TypeWithID } from 'payload'
+import type { TypeWithID } from 'nextbase'
 
 import type { Documents } from './index.js'
 

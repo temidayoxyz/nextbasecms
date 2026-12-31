@@ -87,7 +87,7 @@ export async function assertDbReachable(adapter: DatabaseAdapterType): Promise<v
     `    \x1b[36mpnpm docker:start ${target.profile}\x1b[0m`,
     '',
     `  \x1b[2mOr pick a different adapter (sqlite needs no docker):\x1b[0m`,
-    `    \x1b[36mPAYLOAD_DATABASE=sqlite pnpm dev\x1b[0m`,
+    `    \x1b[36mNEXTBASE_DATABASE=sqlite pnpm dev\x1b[0m`,
     '\x1b[31m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\x1b[0m',
     '',
   ]

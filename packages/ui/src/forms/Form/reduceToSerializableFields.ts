@@ -1,6 +1,6 @@
-import type { FormField, FormState } from 'payload'
+import type { FormField, FormState } from 'nextbase'
 
-import { setOwnProperty } from 'payload/shared'
+import { setOwnProperty } from 'nextbase/shared'
 
 type BlacklistedKeys = 'customComponents' | 'validate'
 const blacklistedKeys: BlacklistedKeys[] = ['validate', 'customComponents']

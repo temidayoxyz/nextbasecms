@@ -1,4 +1,4 @@
-import type { Config, ImportMap, ServerProps } from 'payload'
+import type { Config, ImportMap, ServerProps } from 'nextbase'
 
 import React from 'react'
 

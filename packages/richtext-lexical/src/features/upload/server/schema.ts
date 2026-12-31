@@ -5,10 +5,10 @@ import type {
   JsonObject,
   TypedUploadCollection,
   UploadCollectionSlug,
-} from 'payload'
+} from 'nextbase'
 
 import { createHash } from 'crypto'
-import { fieldsToJSONSchema, flattenAllFields } from 'payload'
+import { fieldsToJSONSchema, flattenAllFields } from 'nextbase'
 
 import type { JSONSchemaHashKeyFn } from '../../../types/jsonSchemaHashKey.js'
 import type { LexicalElementFormat } from '../../../types/nodeTypes.js'

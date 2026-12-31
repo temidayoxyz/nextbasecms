@@ -1,6 +1,6 @@
-import type { User } from '@/payload-types'
-import type { Access, Where } from 'payload'
-import { getTenantFromCookie } from '@payloadcms/plugin-multi-tenant/utilities'
+import type { User } from '@/nextbase-types'
+import type { Access, Where } from 'nextbase'
+import { getTenantFromCookie } from '@nextbasecms/plugin-multi-tenant/utilities'
 
 import { isSuperAdmin } from '../../../access/isSuperAdmin'
 import { getUserTenantIDs } from '../../../utilities/getUserTenantIDs'
@@ -19,7 +19,7 @@ export const readAccess: Access<User> = ({ req, id }) => {
   const superAdmin = isSuperAdmin(req.user)
   const selectedTenant = getTenantFromCookie(
     req.headers,
-    getCollectionIDType({ payload: req.payload, collectionSlug: 'tenants' }),
+    getCollectionIDType({ nextbase: req.nextbase, collectionSlug: 'tenants' }),
   )
   const adminTenantAccessIDs = getUserTenantIDs(req.user, 'tenant-admin')
 

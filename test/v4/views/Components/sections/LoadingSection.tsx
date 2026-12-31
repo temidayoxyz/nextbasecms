@@ -1,6 +1,6 @@
 'use client'
 
-import { LoadingOverlay } from '@payloadcms/ui'
+import { LoadingOverlay } from '@nextbasecms/ui'
 import React, { useCallback, useState } from 'react'
 
 import { Section, Variant } from '../shared.js'

@@ -1,6 +1,6 @@
-import type { SanitizedCollectionConfig, SelectType } from 'payload'
+import type { SanitizedCollectionConfig, SelectType } from 'nextbase'
 
-import { appendUploadSelectFields } from 'payload/shared'
+import { appendUploadSelectFields } from 'nextbase/shared'
 
 /** Custom thumbnail callbacks can depend on any configured upload field. */
 export function getDocumentThumbnailSelect({

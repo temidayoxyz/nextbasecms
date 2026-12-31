@@ -1,10 +1,10 @@
-import type { ClientField } from 'payload'
+import type { ClientField } from 'nextbase'
 import { describe, it, expect } from 'vitest'
 
 import { countChangedFields, countChangedFieldsInRows } from './countChangedFields.js'
 
 describe('countChangedFields', () => {
-  // locales can be undefined when not configured in payload.config.js
+  // locales can be undefined when not configured in nextbase.config.js
   const locales = undefined
   it('should return 0 when no fields have changed', () => {
     const fields: ClientField[] = [

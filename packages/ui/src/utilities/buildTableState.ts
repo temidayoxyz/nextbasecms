@@ -9,10 +9,10 @@ import type {
   SanitizedCollectionConfig,
   ServerFunction,
   Where,
-} from 'payload'
+} from 'nextbase'
 
-import { APIError, formatErrors } from 'payload'
-import { applyLocaleFiltering, isNumber } from 'payload/shared'
+import { APIError, formatErrors } from 'nextbase'
+import { applyLocaleFiltering, isNumber } from 'nextbase/shared'
 
 import { getClientConfig } from './getClientConfig.js'
 import { getColumns } from './getColumns.js'
@@ -53,7 +53,7 @@ export const buildTableStateHandler: ServerFunction<
     const res = await buildTableState(args)
     return res
   } catch (err) {
-    req.payload.logger.error({ err, msg: `There was an error building form state` })
+    req.nextbase.logger.error({ err, msg: `There was an error building form state` })
 
     if (err.message === 'Could not find field schema for given path') {
       return {
@@ -86,8 +86,8 @@ const buildTableState: ServerFunction<
     req,
     req: {
       i18n,
-      payload,
-      payload: { config },
+      nextbase,
+      nextbase: { config },
       user,
     },
     tableAppearance,
@@ -96,7 +96,7 @@ const buildTableState: ServerFunction<
   const clientConfig = getClientConfig({
     config,
     i18n,
-    importMap: payload.importMap,
+    importMap: nextbase.importMap,
     user,
   })
 
@@ -106,8 +106,8 @@ const buildTableState: ServerFunction<
   let clientCollectionConfig: ClientCollectionConfig
 
   if (!Array.isArray(collectionSlug)) {
-    if (req.payload.collections[collectionSlug]) {
-      collectionConfig = req.payload.collections[collectionSlug].config
+    if (req.nextbase.collections[collectionSlug]) {
+      collectionConfig = req.nextbase.collections[collectionSlug].config
       clientCollectionConfig = clientConfig.collections.find(
         (collection) => collection.slug === collectionSlug,
       )
@@ -163,7 +163,7 @@ const buildTableState: ServerFunction<
         }
       }
 
-      let parentDoc = await payload.findByID({
+      let parentDoc = await nextbase.findByID({
         id: parent.id,
         collection: parent.collectionSlug,
         depth: 1,
@@ -183,7 +183,7 @@ const buildTableState: ServerFunction<
         }
       }
     } else {
-      data = await payload.find({
+      data = await nextbase.find({
         collection: collectionSlug,
         depth: 0,
         draft: true,
@@ -218,20 +218,20 @@ const buildTableState: ServerFunction<
       : permissions.collections[collectionSlug].fields,
     i18n: req.i18n,
     orderableFieldName,
-    payload,
+    nextbase,
     query,
     renderRowTypes,
     req,
     tableAppearance,
     useAsTitle: Array.isArray(collectionSlug)
-      ? payload.collections[collectionSlug[0]]?.config?.admin?.useAsTitle
+      ? nextbase.collections[collectionSlug[0]]?.config?.admin?.useAsTitle
       : collectionConfig?.admin?.useAsTitle,
   })
 
   let renderedFilters
 
   if (collectionConfig) {
-    renderedFilters = renderFilters(collectionConfig.fields, req.payload.importMap)
+    renderedFilters = renderFilters(collectionConfig.fields, req.nextbase.importMap)
   }
 
   return {

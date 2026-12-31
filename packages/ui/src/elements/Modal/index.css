@@ -1,5 +1,5 @@
-@layer payload-default {
-  [data-payload-modal-slug] {
+@layer nextbase-default {
+  [data-nextbase-modal-slug] {
     box-sizing: border-box;
     width: 100%;
     min-height: 100%;
@@ -10,24 +10,24 @@
     background: transparent;
   }
 
-  dialog:where(.payload__modal-item) {
+  dialog:where(.nextbase__modal-item) {
     width: 100%;
     border: 0;
     padding: 0;
     color: inherit;
   }
 
-  .payload__modal-item {
+  .nextbase__modal-item {
     min-height: 100%;
     background: transparent;
   }
 
-  .payload__modal-container--enterDone {
+  .nextbase__modal-container--enterDone {
     overflow: auto;
   }
 
-  .payload__modal-item--enter,
-  .payload__modal-item--enterDone {
+  .nextbase__modal-item--enter,
+  .nextbase__modal-item--enterDone {
     z-index: var(--z-modal);
   }
 }

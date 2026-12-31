@@ -1,6 +1,6 @@
-import type { Field, JsonObject, PayloadRequest, RequestContext } from 'payload'
+import type { Field, JsonObject, NextbaseRequest, RequestContext } from 'nextbase'
 
-import { afterReadTraverseFields } from 'payload'
+import { afterReadTraverseFields } from 'nextbase'
 
 import type { PopulationPromise } from '../features/typesServer.js'
 
@@ -24,7 +24,7 @@ type NestedRichTextFieldsArgs = {
   overrideAccess: boolean
   parentIsLocalized: boolean
   populationPromises: Promise<void>[]
-  req: PayloadRequest
+  req: NextbaseRequest
   showHiddenFields: boolean
   siblingDoc: JsonObject
 }

@@ -4,13 +4,13 @@ import { rm, rmdir } from 'node:fs/promises'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-// eslint-disable-next-line payload/no-relative-monorepo-imports -- Share the batch size used by the widget.
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports -- Share the batch size used by the widget.
 import { DOCUMENTS_BATCH_SIZE } from '../../packages/ui/src/widgets/Activity/utils/constants.js'
 import { changeLocale } from '../__helpers/e2e/helpers.js'
 import { getSelectMenu, openSelectMenu, selectInput } from '../__helpers/e2e/selectInput.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import {
@@ -27,7 +27,7 @@ const dirname = path.resolve(currentFolder, '../../')
 
 const { beforeAll, beforeEach, describe } = test
 
-const { serverURL } = await initPayloadE2ENoConfig({
+const { serverURL } = await initNextbaseE2ENoConfig({
   dirname,
 })
 
@@ -55,7 +55,7 @@ describe('Dashboard', () => {
       .docs
 
     for (const key of ['pinned-documents', 'recently-viewed']) {
-      const response = await page.request.post(`${serverURL}/api/payload-preferences/${key}`, {
+      const response = await page.request.post(`${serverURL}/api/nextbase-preferences/${key}`, {
         data: {
           value: {
             items: documents.map(({ id }) => ({
@@ -198,7 +198,7 @@ describe('Dashboard', () => {
       await expectStableHeight()
       expect(documentRequests).toBe(3)
 
-      await page.request.post(`${serverURL}/api/payload-preferences/recently-viewed`, {
+      await page.request.post(`${serverURL}/api/nextbase-preferences/recently-viewed`, {
         data: { value: { items: [] } },
       })
       await page.clock.resume()
@@ -212,7 +212,7 @@ describe('Dashboard', () => {
           (await widget.locator('.activity-empty-state').boundingBox())!.height - cardHeight,
         ),
       ).toBeLessThanOrEqual(1)
-      await page.request.post(`${serverURL}/api/payload-preferences/recently-viewed`, {
+      await page.request.post(`${serverURL}/api/nextbase-preferences/recently-viewed`, {
         data: {
           value: {
             items: documents.map(({ id }) => ({
@@ -230,7 +230,7 @@ describe('Dashboard', () => {
     test.setTimeout(TEST_TIMEOUT_LONG)
     const tickets = (await (await page.request.get(`${serverURL}/api/tickets?limit=9`)).json()).docs
     const response = await page.request.post(
-      `${serverURL}/api/payload-preferences/pinned-documents`,
+      `${serverURL}/api/nextbase-preferences/pinned-documents`,
       {
         data: {
           value: { items: tickets.map(({ id }) => ({ id, collectionSlug: 'tickets' })) },
@@ -319,7 +319,7 @@ describe('Dashboard', () => {
 
     for (const pinCount of [0, 1, 2]) {
       const response = await page.request.post(
-        `${serverURL}/api/payload-preferences/pinned-documents`,
+        `${serverURL}/api/nextbase-preferences/pinned-documents`,
         {
           data: {
             value: {
@@ -372,7 +372,7 @@ describe('Dashboard', () => {
     await expect(pinned).toHaveAttribute('aria-pressed', 'false')
     expect(
       (
-        await page.request.post(`${serverURL}/api/payload-preferences/pinned-documents`, {
+        await page.request.post(`${serverURL}/api/nextbase-preferences/pinned-documents`, {
           data: { value: { items: [{ id: ticket.id, collectionSlug: 'tickets' }] } },
         })
       ).ok(),
@@ -392,7 +392,7 @@ describe('Dashboard', () => {
     const widget = page.locator('.activity-widget')
     const viewport = widget.locator('.activity-widget__viewport')
     const pin = (pinnedTickets: typeof tickets) =>
-      page.request.post(`${serverURL}/api/payload-preferences/pinned-documents`, {
+      page.request.post(`${serverURL}/api/nextbase-preferences/pinned-documents`, {
         data: {
           value: {
             items: pinnedTickets.map(({ id }) => ({ id, collectionSlug: 'tickets' })),
@@ -596,10 +596,10 @@ describe('Dashboard', () => {
 
   test('collection-query renders relative dates in the active admin language', async ({ page }) => {
     // Force the admin UI language to Spanish for this request. The server resolves the
-    // language from the `payload-lng` cookie, which the widget reads via req.i18n.language.
+    // language from the `nextbase-lng` cookie, which the widget reads via req.i18n.language.
     await page.context().addCookies([
       {
-        name: 'payload-lng',
+        name: 'nextbase-lng',
         domain: new URL(serverURL).hostname,
         path: '/',
         value: 'es',
@@ -756,7 +756,7 @@ describe('Dashboard', () => {
     await expect(rowTitles.nth(1)).toHaveText(firstDoc.title)
     await expect(activityCard.locator('.activity-widget__meta').first()).toContainText('Tickets')
     const recentlyViewed = await (
-      await page.request.get(`${serverURL}/api/payload-preferences/recently-viewed`)
+      await page.request.get(`${serverURL}/api/nextbase-preferences/recently-viewed`)
     ).json()
 
     await expect(activityCard.locator('.activity-widget__meta time').first()).toHaveAttribute(
@@ -769,7 +769,7 @@ describe('Dashboard', () => {
     const ticket = (await (await page.request.get(`${serverURL}/api/tickets?limit=1`)).json())
       .docs[0]
     const preferenceResponse = await page.request.post(
-      `${serverURL}/api/payload-preferences/recently-viewed`,
+      `${serverURL}/api/nextbase-preferences/recently-viewed`,
       {
         data: {
           value: {
@@ -819,7 +819,7 @@ describe('Dashboard', () => {
     await expect(unpinButton).toHaveCSS('opacity', '1')
 
     const pins = await (
-      await page.request.get(`${serverURL}/api/payload-preferences/pinned-documents`)
+      await page.request.get(`${serverURL}/api/nextbase-preferences/pinned-documents`)
     ).json()
 
     expect(pins.value.items).toHaveLength(1)
@@ -854,7 +854,7 @@ describe('Dashboard', () => {
   }) => {
     const documents = (await (await page.request.get(`${serverURL}/api/tickets?limit=2`)).json())
       .docs
-    const saved = await page.request.post(`${serverURL}/api/payload-preferences/pinned-documents`, {
+    const saved = await page.request.post(`${serverURL}/api/nextbase-preferences/pinned-documents`, {
       data: { value: { items: documents.map(({ id }) => ({ id, collectionSlug: 'tickets' })) } },
     })
 
@@ -868,7 +868,7 @@ describe('Dashboard', () => {
     await waitForDashboardHydration({ page: otherPage })
     for (const tab of [page, otherPage]) {
       await expect(tab.locator('.activity-widget .document-card__title')).toHaveCount(2)
-      await tab.route('**/api/payload-preferences/pinned-documents', async (route) => {
+      await tab.route('**/api/nextbase-preferences/pinned-documents', async (route) => {
         if (route.request().method() === 'GET') {
           const response = await route.fetch()
 
@@ -891,7 +891,7 @@ describe('Dashboard', () => {
     await expect
       .poll(async () => {
         const preference = await (
-          await page.request.get(`${serverURL}/api/payload-preferences/pinned-documents`)
+          await page.request.get(`${serverURL}/api/nextbase-preferences/pinned-documents`)
         ).json()
 
         return preference.value.items
@@ -964,7 +964,7 @@ describe('Dashboard', () => {
       await expect(widget.getByRole('link', { name: new RegExp(document.title) })).toBeVisible()
       await expect(widget.getByRole('button', { name: 'Pinned', exact: true })).toBeFocused()
       const pins = await (
-        await page.request.get(`${serverURL}/api/payload-preferences/pinned-documents`)
+        await page.request.get(`${serverURL}/api/nextbase-preferences/pinned-documents`)
       ).json()
 
       expect(
@@ -974,7 +974,7 @@ describe('Dashboard', () => {
       ).toHaveLength(1)
     }
     const pins = await (
-      await page.request.get(`${serverURL}/api/payload-preferences/pinned-documents`)
+      await page.request.get(`${serverURL}/api/nextbase-preferences/pinned-documents`)
     ).json()
 
     expect(pins.value.items).toHaveLength(2)
@@ -1007,7 +1007,7 @@ describe('Dashboard', () => {
     const tickets = (await (await page.request.get(`${serverURL}/api/tickets?limit=5`)).json()).docs
 
     const response = await page.request.post(
-      `${serverURL}/api/payload-preferences/pinned-documents`,
+      `${serverURL}/api/nextbase-preferences/pinned-documents`,
       {
         data: {
           value: {
@@ -1067,7 +1067,7 @@ describe('Dashboard', () => {
     await expect(widget.locator('.activity-widget__pagination')).toContainText('2 of 2')
     await expect(widget.locator('.activity-widget__item--add-pin')).toHaveCount(1)
     await expect(widget.locator('.activity-widget__item--empty')).toHaveCount(0)
-    await page.route('**/api/payload-preferences/pinned-documents', async (route) => {
+    await page.route('**/api/nextbase-preferences/pinned-documents', async (route) => {
       if (route.request().method() === 'POST') {
         await route.fulfill({ body: '{}', contentType: 'application/json', status: 403 })
       } else {
@@ -1096,7 +1096,7 @@ describe('Dashboard', () => {
       'Could not save pinned documents.',
     )
     await expect(widget.locator('.document-card__title')).toHaveCount(0)
-    await page.unroute('**/api/payload-preferences/pinned-documents')
+    await page.unroute('**/api/nextbase-preferences/pinned-documents')
     await addPin.click()
     await selectInput({
       multiSelect: false,
@@ -1118,7 +1118,7 @@ describe('Dashboard', () => {
     const tickets = (await (await page.request.get(`${serverURL}/api/tickets?limit=7`)).json()).docs
 
     expect(tickets).toHaveLength(7)
-    await page.request.post(`${serverURL}/api/payload-preferences/recently-viewed`, {
+    await page.request.post(`${serverURL}/api/nextbase-preferences/recently-viewed`, {
       data: {
         value: {
           items: tickets.map((ticket) => ({
@@ -1164,7 +1164,7 @@ describe('Dashboard', () => {
     })
     expect(response.ok()).toBe(true)
     const { doc } = await response.json()
-    const pin = await page.request.post(`${serverURL}/api/payload-preferences/pinned-documents`, {
+    const pin = await page.request.post(`${serverURL}/api/nextbase-preferences/pinned-documents`, {
       data: { value: { items: [{ id: doc.id, collectionSlug: 'draft-posts' }] } },
     })
     expect(pin.ok()).toBe(true)
@@ -1194,7 +1194,7 @@ describe('Dashboard', () => {
     const ticket = (await (await page.request.get(`${serverURL}/api/tickets?limit=1`)).json())
       .docs[0]
     const event = (await (await page.request.get(`${serverURL}/api/events?limit=1`)).json()).docs[0]
-    const pin = await page.request.post(`${serverURL}/api/payload-preferences/pinned-documents`, {
+    const pin = await page.request.post(`${serverURL}/api/nextbase-preferences/pinned-documents`, {
       data: { value: { items: [{ id: ticket.id, collectionSlug: 'tickets' }] } },
     })
 

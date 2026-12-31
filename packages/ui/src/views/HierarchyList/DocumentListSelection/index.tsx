@@ -1,6 +1,6 @@
 'use client'
 
-import type { ViewTypes } from 'payload'
+import type { ViewTypes } from 'nextbase'
 
 import React, { Fragment, useMemo } from 'react'
 

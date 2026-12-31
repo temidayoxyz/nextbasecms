@@ -5,10 +5,10 @@ import type {
   ClientConfig,
   CollectionPreferences,
   ViewTypes,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { formatAdminURL } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import { usePreferences } from '../../providers/Preferences/index.js'

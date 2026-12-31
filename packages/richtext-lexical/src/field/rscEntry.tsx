@@ -5,12 +5,12 @@ import type {
   RichTextFieldClient,
   RichTextField as RichTextFieldType,
   ServerComponentProps,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { RenderServerComponent } from '@payloadcms/ui/elements/RenderServerComponent'
-import { renderField } from '@payloadcms/ui/forms/renderField'
-import { getFromImportMap } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { RenderServerComponent } from '@nextbasecms/ui/elements/RenderServerComponent'
+import { renderField } from '@nextbasecms/ui/forms/renderField'
+import { getFromImportMap } from 'nextbase/shared'
 import React from 'react'
 
 import type { SanitizedServerEditorConfig } from '../lexical/config/types.js'
@@ -21,7 +21,7 @@ import type {
   LexicalRichTextFieldProps,
 } from '../types/index.js'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir
 import { RichTextField } from '../exports/client/index.js'
 import { buildInitialState } from '../utilities/buildInitialState.js'
 import { initLexicalFeatures } from '../utilities/initLexicalFeatures.js'
@@ -49,7 +49,7 @@ export const RscEntryLexicalField: React.FC<
     fieldSchemaMap: args.fieldSchemaMap,
     i18n: args.i18n,
     path,
-    payload: args.payload,
+    nextbase: args.nextbase,
     sanitizedEditorConfig: args.sanitizedEditorConfig,
     schemaPath,
   })
@@ -114,8 +114,8 @@ export const RscEntryLexicalField: React.FC<
   }
   if (args?.views) {
     const viewMap = getFromImportMap<LexicalEditorViewMap>({
-      importMap: args.payload.importMap,
-      PayloadComponent: args.views,
+      importMap: args.nextbase.importMap,
+      NextbaseComponent: args.views,
       schemaPath: 'lexical-viewMap',
       silent: true,
     })

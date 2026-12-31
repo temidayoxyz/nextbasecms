@@ -1,8 +1,8 @@
 'use client'
-import type { User } from 'payload'
+import type { User } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { EntityType, formatAdminURL } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { EntityType, formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import type { CollectionCardsData } from './getCollectionCardsData.js'

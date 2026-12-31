@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .activity-status-pill {
     position: absolute;
     inset-block-start: var(--spacer-3);

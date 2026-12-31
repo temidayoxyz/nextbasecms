@@ -1,30 +1,30 @@
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
 import { fileURLToPath } from 'node:url'
 import path from 'path'
-import { getFileByPath } from 'payload'
+import { getFileByPath } from 'nextbase'
 
 import { mediaSlug } from '../shared.js'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-export const seed = async (payload: Payload): Promise<boolean> => {
-  payload.logger.info('Seeding data...')
-  const req = {} as PayloadRequest
+export const seed = async (nextbase: Nextbase): Promise<boolean> => {
+  nextbase.logger.info('Seeding data...')
+  const req = {} as NextbaseRequest
 
   try {
     // Create image
     const filePath = path.resolve(dirname, '../image-1.jpg')
     const file = await getFileByPath(filePath)
 
-    const mediaDoc = await payload.create({
+    const mediaDoc = await nextbase.create({
       collection: mediaSlug,
       data: {},
       file,
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'pages',
       data: {
         slug: 'test-page',

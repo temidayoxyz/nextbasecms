@@ -1,6 +1,6 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.options", "test.for", "test.each"] }] -- Tests use the shared fixture wrapper. */
 import type { ContainerClient } from '@azure/storage-blob'
-import type { CollectionSlug, Payload } from 'payload'
+import type { CollectionSlug, Nextbase } from 'nextbase'
 
 import { BlobServiceClient } from '@azure/storage-blob'
 import { readFile } from 'node:fs/promises'
@@ -15,7 +15,7 @@ import { mediaSlug, mediaWithPrefixSlug, prefix } from './shared.js'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-test.suite('@payloadcms/storage-azure streamingUploads', { config: './config.ts' }, () => {
+test.suite('@nextbasecms/storage-azure streamingUploads', { config: './config.ts' }, () => {
   let TEST_CONTAINER: string
   let client: ContainerClient
 
@@ -49,8 +49,8 @@ test.suite('@payloadcms/storage-azure streamingUploads', { config: './config.ts'
     expect(response.headers.get('content-type')).toEqual('image/png')
   })
 
-  test('can upload', async ({ payload }) => {
-    const upload = await payload.create({
+  test('can upload', async ({ nextbase }) => {
+    const upload = await nextbase.create({
       collection: mediaSlug,
       data: {},
       filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -58,12 +58,12 @@ test.suite('@payloadcms/storage-azure streamingUploads', { config: './config.ts'
     })
 
     expect(upload.id).toBeTruthy()
-    await verifyUploads({ payload }, { collectionSlug: mediaSlug, uploadId: upload.id })
+    await verifyUploads({ nextbase }, { collectionSlug: mediaSlug, uploadId: upload.id })
     expect(upload.url).toEqual(`/api/${mediaSlug}/file/${String(upload.filename)}`)
   })
 
-  test('can upload with prefix', async ({ payload }) => {
-    const upload = await payload.create({
+  test('can upload with prefix', async ({ nextbase }) => {
+    const upload = await nextbase.create({
       collection: mediaWithPrefixSlug,
       data: {},
       filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -72,7 +72,7 @@ test.suite('@payloadcms/storage-azure streamingUploads', { config: './config.ts'
 
     expect(upload.id).toBeTruthy()
     await verifyUploads(
-      { payload },
+      { nextbase },
       {
         collectionSlug: mediaWithPrefixSlug,
         prefix,
@@ -96,7 +96,7 @@ test.suite('@payloadcms/storage-azure streamingUploads', { config: './config.ts'
   }
 
   async function verifyUploads(
-    { payload }: { payload: Payload },
+    { nextbase }: { nextbase: Nextbase },
     {
       collectionSlug,
       prefix = '',
@@ -107,7 +107,7 @@ test.suite('@payloadcms/storage-azure streamingUploads', { config: './config.ts'
       uploadId: number | string
     },
   ) {
-    const uploadData = (await payload.db.findOne({
+    const uploadData = (await nextbase.db.findOne({
       collection: collectionSlug,
       where: { id: { equals: uploadId } },
     })) as unknown as {
@@ -115,7 +115,7 @@ test.suite('@payloadcms/storage-azure streamingUploads', { config: './config.ts'
       original?: { filename?: string }
       variants: Record<string, { filename: string }>
     }
-    const fileKeys = getStoredUploadKeys({ collectionSlug, doc: uploadData, payload })
+    const fileKeys = getStoredUploadKeys({ collectionSlug, doc: uploadData, nextbase })
     const filenames = [
       uploadData.filename,
       uploadData.original?.filename,

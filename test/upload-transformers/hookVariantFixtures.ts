@@ -1,8 +1,8 @@
-import type { FileSource, TransformVariantResult, UploadTransformer } from 'payload'
+import type { FileSource, TransformVariantResult, UploadTransformer } from 'nextbase'
 
 import fs from 'fs/promises'
 import path from 'path'
-import { registerUploadVariants } from 'payload'
+import { registerUploadVariants } from 'nextbase'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 

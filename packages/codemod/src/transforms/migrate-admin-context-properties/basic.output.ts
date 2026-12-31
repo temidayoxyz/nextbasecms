@@ -1,8 +1,8 @@
-import type { AdminContext } from 'payload'
-import type { InitAdminContextArgs } from 'payload/internal'
+import type { AdminContext } from 'nextbase'
+import type { InitAdminContextArgs } from 'nextbase/internal'
 
-import { getRootLayoutData } from '@payloadcms/ui/layouts/Root/getRootLayoutData'
-import { initAdminContext } from 'payload/internal'
+import { getRootLayoutData } from '@nextbasecms/ui/layouts/Root/getRootLayoutData'
+import { initAdminContext } from 'nextbase/internal'
 
 type LayoutArgs = Pick<AdminContext, 'cookies' | 'req'>
 

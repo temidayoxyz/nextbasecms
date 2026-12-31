@@ -5,7 +5,7 @@ export default {
     '.vercel',
     '.next',
     'pnpm-lock.yaml',
-    '**/payload-types.ts',
+    '**/nextbase-types.ts',
     '.tmp',
     '**/.git',
     '**/.hg',

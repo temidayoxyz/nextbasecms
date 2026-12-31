@@ -2,16 +2,16 @@ import type { BrowserContext, Page, Request } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 import { v4 as uuid } from 'uuid'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import { saveDocAndAssert } from '../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { apiKeysSlug, restrictedRevealableKeysSlug, revealableKeysSlug } from './shared.js'
@@ -27,14 +27,14 @@ let apiURL: string
 let context: BrowserContext
 let existingAPIKey: string
 let page: Page
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 let url: AdminUrlUtil
 let user: { id: number | string }
 
 test.beforeAll(async ({ browser }, testInfo) => {
   testInfo.setTimeout(TEST_TIMEOUT_LONG)
-  ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+  ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
   apiURL = formatAdminURL({ apiRoute: '/api', path: '', serverURL })
   url = new AdminUrlUtil(serverURL, apiKeysSlug)
 
@@ -42,7 +42,7 @@ test.beforeAll(async ({ browser }, testInfo) => {
   ;({ page } = await initPage({ context, serverURL }))
 
   existingAPIKey = uuid()
-  user = await payload.create({
+  user = await nextbase.create({
     collection: apiKeysSlug,
     data: {
       name: 'Existing API key user',
@@ -168,7 +168,7 @@ test.describe('API key fields', () => {
     await expect(page.getByRole('heading', { name: 'Revoke API key?' })).toBeVisible()
     await page.getByRole('button', { name: 'Revoke', exact: true }).click()
     await expect(
-      page.locator('.payload-toast-item.toast-success', {
+      page.locator('.nextbase-toast-item.toast-success', {
         hasText: 'API key revoked successfully.',
       }),
     ).toBeVisible()
@@ -211,7 +211,7 @@ test.describe('revealable keys', () => {
     await expect(page.locator('#field-email')).toHaveCount(0)
     await expect(page.locator('#field-password')).toHaveCount(0)
 
-    const revealableKey = await payload.create({
+    const revealableKey = await nextbase.create({
       collection: restrictedRevealableKeysSlug,
       data: {},
       draft: true,
@@ -225,7 +225,7 @@ test.describe('revealable keys', () => {
     await expect(apiKeyLocator).toHaveValue(/[0-9a-f-]{36}/)
     const apiKey = await apiKeyLocator.inputValue()
 
-    const draft = await payload.find({
+    const draft = await nextbase.find({
       collection: restrictedRevealableKeysSlug,
       draft: true,
       overrideAccess: true,
@@ -244,7 +244,7 @@ test.describe('revealable keys', () => {
 
   test('should reveal a stored key inline', async () => {
     const apiKey = uuid()
-    const revealableKey = await payload.create({
+    const revealableKey = await nextbase.create({
       collection: revealableKeysSlug,
       data: {
         apiKey,
@@ -264,7 +264,7 @@ test.describe('revealable keys', () => {
   })
 
   test('should report a reveal request failure', async () => {
-    const revealableKey = await payload.create({
+    const revealableKey = await nextbase.create({
       collection: revealableKeysSlug,
       data: { apiKey: uuid() },
       overrideAccess: true,
@@ -281,7 +281,7 @@ test.describe('revealable keys', () => {
   })
 
   test('should report an API key update request failure', async () => {
-    const apiKeyUser = await payload.create({
+    const apiKeyUser = await nextbase.create({
       collection: apiKeysSlug,
       data: { name: 'Failed update user', apiKey: uuid() },
       overrideAccess: true,

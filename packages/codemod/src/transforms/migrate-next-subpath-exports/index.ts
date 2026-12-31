@@ -3,28 +3,28 @@ import { Node, SyntaxKind } from 'ts-morph'
 import type { Transform } from '../../types.js'
 
 /**
- * Maps the removed `@payloadcms/next` subpaths to their new `@payloadcms/ui`
- * targets. All admin elements and templates were relocated to `@payloadcms/ui`
+ * Maps the removed `@nextbasecms/next` subpaths to their new `@nextbasecms/ui`
+ * targets. All admin elements and templates were relocated to `@nextbasecms/ui`
  * in v4; the `./client`, `./rsc`, and `./templates` subpaths on
- * `@payloadcms/next` have been removed.
+ * `@nextbasecms/next` have been removed.
  */
 const SUBPATH_TO_TARGET: Record<string, string> = {
-  '@payloadcms/next/client': '@payloadcms/ui',
-  '@payloadcms/next/rsc': '@payloadcms/ui/rsc',
-  '@payloadcms/next/templates': '@payloadcms/ui/rsc',
+  '@nextbasecms/next/client': '@nextbasecms/ui',
+  '@nextbasecms/next/rsc': '@nextbasecms/ui/rsc',
+  '@nextbasecms/next/templates': '@nextbasecms/ui/rsc',
 }
 
 // `<package>` or `<package>#<exportName>` — the export identifier follows
 // JavaScript identifier rules so we reject anything with whitespace or
 // punctuation that would indicate it's actually prose containing the path.
-const COMPONENT_PATH_PATTERN = /^@payloadcms\/next\/(client|rsc|templates)(#[A-Za-z_$][\w$]*)?$/
+const COMPONENT_PATH_PATTERN = /^@nextbasecms\/next\/(client|rsc|templates)(#[A-Za-z_$][\w$]*)?$/
 
 function mapComponentPath(value: string): string | undefined {
   const match = COMPONENT_PATH_PATTERN.exec(value)
   if (!match) {
     return undefined
   }
-  const subpath = `@payloadcms/next/${match[1]}`
+  const subpath = `@nextbasecms/next/${match[1]}`
   const target = SUBPATH_TO_TARGET[subpath]
   if (!target) {
     return undefined
@@ -59,8 +59,8 @@ export const migrateNextSubpathExports: Transform = {
         }
       }
 
-      // Rewrite string-literal component paths used in Payload config
-      // (e.g. `Component: '@payloadcms/next/rsc#CollectionCards'`) and
+      // Rewrite string-literal component paths used in Nextbase config
+      // (e.g. `Component: '@nextbasecms/next/rsc#CollectionCards'`) and
       // import-map keys.
       for (const stringLit of file.getDescendantsOfKind(SyntaxKind.StringLiteral)) {
         if (isImportOrExportSpecifier(stringLit)) {
@@ -82,7 +82,7 @@ export const migrateNextSubpathExports: Transform = {
     return { filesChanged: [...filesChanged] }
   },
   description:
-    'Rewrites imports, re-exports, and string-literal component paths from the removed `@payloadcms/next/client`, `@payloadcms/next/rsc`, and `@payloadcms/next/templates` subpaths to their canonical `@payloadcms/ui` or `@payloadcms/ui/rsc` sources. After running, regenerate the import map with `payload generate:importmap`.',
+    'Rewrites imports, re-exports, and string-literal component paths from the removed `@nextbasecms/next/client`, `@nextbasecms/next/rsc`, and `@nextbasecms/next/templates` subpaths to their canonical `@nextbasecms/ui` or `@nextbasecms/ui/rsc` sources. After running, regenerate the import map with `nextbase generate:importmap`.',
 }
 
 /**

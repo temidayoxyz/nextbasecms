@@ -1,6 +1,6 @@
 'use client'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React, { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { requests } from '../../utilities/api.js'
@@ -36,7 +36,7 @@ export const AccessibilityProvider: React.FC<{
   const userKey = user ? `${user.collection}:${user.id}` : undefined
   const preferenceURL = formatAdminURL({
     apiRoute: config.routes.api,
-    path: '/payload-preferences/showHelpTooltips',
+    path: '/nextbase-preferences/showHelpTooltips',
   })
   const initialPreference = useRef({ shouldShow: initialShouldShowHelpTooltips, userKey })
   const [preference, setPreferenceState] = useState({

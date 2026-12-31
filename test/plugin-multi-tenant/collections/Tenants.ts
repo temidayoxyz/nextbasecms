@@ -1,4 +1,4 @@
-import type { Access, CollectionConfig, Where } from 'payload'
+import type { Access, CollectionConfig, Where } from 'nextbase'
 
 import { tenantsSlug } from '../shared.js'
 

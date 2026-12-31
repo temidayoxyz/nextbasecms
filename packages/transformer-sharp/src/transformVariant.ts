@@ -2,11 +2,11 @@ import type {
   Document,
   FileSource,
   ImageSize,
-  PayloadRequest,
+  NextbaseRequest,
   ProbedImageSize,
   TransformVariantArgs,
   TransformVariantResult,
-} from 'payload'
+} from 'nextbase'
 import type { SharpOptions } from 'sharp'
 
 import type { SharpCollectionConfig, SharpDependency } from './types.js'
@@ -73,7 +73,7 @@ export function createTransformVariant({
     // Same precedence `init()` applies: Sharp's setting, else the collection's own `focalPoint`.
     const isFocalPointEnabled =
       (collectionUpload.focalPoint ??
-        req.payload.collections[collectionSlug]?.config.upload?.focalPoint) !== false
+        req.nextbase.collections[collectionSlug]?.config.upload?.focalPoint) !== false
     const resizeAction = getImageResizeAction({
       dimensions: originalDimensions,
       // Whether a size may use a focal point. It is used only when one is saved.
@@ -118,7 +118,7 @@ async function resizeFromSource({
   doc: Readonly<Document>
   imageResizeConfig: ImageSize
   originalDimensions: ProbedImageSize
-  req: PayloadRequest
+  req: NextbaseRequest
   sharpDependency: SharpDependency
   /** Checked before each encode, so an aborted upload stops before the expensive work. */
   signal: AbortSignal

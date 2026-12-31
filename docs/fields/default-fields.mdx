@@ -22,16 +22,16 @@ overrides replace matching access functions, so the custom functions retain Next
 access boundary before applying an application role:
 
 ```ts
-import type { CollectionConfig, FieldAccess } from 'payload'
+import type { CollectionConfig, FieldAccess } from 'nextbase'
 
 const canCreateOrUpdateAPIKeys: FieldAccess = async ({ req }) => {
-  const adminSlug = req.payload.config.admin.user
+  const adminSlug = req.nextbase.config.admin.user
 
   if (req.user?.collection !== adminSlug) {
     return false
   }
 
-  const adminAccess = req.payload.collections[adminSlug]?.config.access.admin
+  const adminAccess = req.nextbase.collections[adminSlug]?.config.access.admin
 
   if (adminAccess && !(await adminAccess({ req, slug: adminSlug }))) {
     return false
@@ -76,7 +76,7 @@ All [Collections](../configuration/collections) automatically generate their own
 To define a custom ID field, add a top-level field with the `name` property set to `id`:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MyCollection: CollectionConfig = {
   // ...

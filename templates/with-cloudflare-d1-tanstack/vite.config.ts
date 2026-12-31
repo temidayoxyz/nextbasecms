@@ -1,5 +1,5 @@
 import { cloudflare } from '@cloudflare/vite-plugin'
-import { withPayload } from '@payloadcms/tanstack-start'
+import { withNextbase } from '@nextbasecms/tanstack-start'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import rsc from '@vitejs/plugin-rsc'
@@ -10,7 +10,7 @@ import { defineConfig } from 'vite'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig(
-  withPayload(
+  withNextbase(
     ({ pluginOptions }) => ({
       plugins: [
         cloudflare({
@@ -37,6 +37,6 @@ export default defineConfig(
         port: 3000,
       },
     }),
-    { payloadConfigPath: path.resolve(__dirname, 'src', 'payload.config.ts') },
+    { nextbaseConfigPath: path.resolve(__dirname, 'src', 'nextbase.config.ts') },
   ),
 )

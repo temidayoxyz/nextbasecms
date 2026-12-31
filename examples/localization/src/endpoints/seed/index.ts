@@ -1,4 +1,4 @@
-import type { CollectionSlug, GlobalSlug, Payload, PayloadRequest } from 'payload'
+import type { CollectionSlug, GlobalSlug, Nextbase, NextbaseRequest } from 'nextbase'
 
 import fs from 'fs'
 import path from 'path'
@@ -32,13 +32,13 @@ const globals = ['header', 'footer'] as const satisfies GlobalSlug[]
 // The app is not running to revalidate the pages and so the API routes are not available
 // These error messages can be ignored: `Error hitting revalidate route for...`
 export const seed = async ({
-  payload,
+  nextbase,
   req,
 }: {
-  payload: Payload
-  req: PayloadRequest
+  nextbase: Nextbase
+  req: NextbaseRequest
 }): Promise<void> => {
-  payload.logger.info('Seeding database...')
+  nextbase.logger.info('Seeding database...')
 
   // we need to clear the media directory before seeding
   // as well as the collections and globals
@@ -46,18 +46,18 @@ export const seed = async ({
   // the custom `/api/seed` endpoint does not
 
   // #region Clearing database
-  payload.logger.info(`— Clearing media...`)
+  nextbase.logger.info(`— Clearing media...`)
 
   const mediaDir = path.resolve(dirname, '../../public/media')
   if (fs.existsSync(mediaDir)) {
     fs.rmSync(mediaDir, { recursive: true })
   }
 
-  payload.logger.info(`— Clearing collections and globals...`)
+  nextbase.logger.info(`— Clearing collections and globals...`)
 
   // clear the database
   for (const global of globals) {
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: global,
       data: {
         navItems: [],
@@ -68,7 +68,7 @@ export const seed = async ({
   }
 
   for (const collection of collections) {
-    await payload.delete({
+    await nextbase.delete({
       collection: collection,
       where: {
         id: {
@@ -80,7 +80,7 @@ export const seed = async ({
     })
   }
 
-  await payload.delete({
+  await nextbase.delete({
     collection: 'pages',
     where: {},
     req,
@@ -89,24 +89,24 @@ export const seed = async ({
   // #endregion
 
   // #region Users
-  payload.logger.info(`— Seeding demo author and user...`)
+  nextbase.logger.info(`— Seeding demo author and user...`)
 
-  await payload.delete({
+  await nextbase.delete({
     collection: 'users',
     where: {
       email: {
-        equals: 'demo-author@payloadcms.com',
+        equals: 'demo-author@nextbasecms.com',
       },
     },
     req,
     overrideAccess: true,
   })
 
-  const demoAuthor = await payload.create({
+  const demoAuthor = await nextbase.create({
     collection: 'users',
     data: {
       name: 'Demo Author',
-      email: 'demo-author@payloadcms.com',
+      email: 'demo-author@nextbasecms.com',
       password: 'password',
     },
     req,
@@ -117,8 +117,8 @@ export const seed = async ({
   // #endregion
 
   // #region Media
-  payload.logger.info(`— Seeding media...`)
-  const image1Doc = await payload.create({
+  nextbase.logger.info(`— Seeding media...`)
+  const image1Doc = await nextbase.create({
     collection: 'media',
     data: image1('en'),
     locale: 'en',
@@ -126,7 +126,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'media',
     id: image1Doc.id,
     data: image1('es'),
@@ -136,7 +136,7 @@ export const seed = async ({
     overrideAccess: true,
   })
 
-  const image2Doc = await payload.create({
+  const image2Doc = await nextbase.create({
     collection: 'media',
     locale: 'en',
     data: image2('en'),
@@ -144,7 +144,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'media',
     id: image2Doc.id,
     data: image2('es'),
@@ -154,7 +154,7 @@ export const seed = async ({
     overrideAccess: true,
   })
 
-  const image3Doc = await payload.create({
+  const image3Doc = await nextbase.create({
     collection: 'media',
     locale: 'en',
     data: image2('en'),
@@ -162,7 +162,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'media',
     id: image3Doc.id,
     data: image2('es'),
@@ -172,7 +172,7 @@ export const seed = async ({
     overrideAccess: true,
   })
 
-  const imageHomeDoc = await payload.create({
+  const imageHomeDoc = await nextbase.create({
     collection: 'media',
     locale: 'en',
     data: image2('en'),
@@ -180,7 +180,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'media',
     id: imageHomeDoc.id,
     data: image2('es'),
@@ -195,7 +195,7 @@ export const seed = async ({
   let image3ID: number | string = image3Doc.id
   let imageHomeID: number | string = imageHomeDoc.id
 
-  if (payload.db.defaultIDType === 'text') {
+  if (nextbase.db.defaultIDType === 'text') {
     image1ID = `"${image1Doc.id}"`
     image2ID = `"${image2Doc.id}"`
     image3ID = `"${image3Doc.id}"`
@@ -205,8 +205,8 @@ export const seed = async ({
   // #endregion
 
   // #region Categories
-  payload.logger.info(`— Seeding categories...`)
-  const technologyCategory = await payload.create({
+  nextbase.logger.info(`— Seeding categories...`)
+  const technologyCategory = await nextbase.create({
     collection: 'categories',
     locale: 'en',
     data: {
@@ -215,7 +215,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'categories',
     id: technologyCategory.id,
     locale: 'es',
@@ -226,7 +226,7 @@ export const seed = async ({
     overrideAccess: true,
   })
 
-  const newsCategory = await payload.create({
+  const newsCategory = await nextbase.create({
     collection: 'categories',
     locale: 'en',
     data: {
@@ -235,7 +235,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'categories',
     id: newsCategory.id,
     locale: 'es',
@@ -246,7 +246,7 @@ export const seed = async ({
     overrideAccess: true,
   })
 
-  const financeCategory = await payload.create({
+  const financeCategory = await nextbase.create({
     collection: 'categories',
     locale: 'en',
     data: {
@@ -255,7 +255,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'categories',
     id: financeCategory.id,
     locale: 'es',
@@ -266,7 +266,7 @@ export const seed = async ({
     overrideAccess: true,
   })
 
-  const designCategory = await payload.create({
+  const designCategory = await nextbase.create({
     collection: 'categories',
     locale: 'en',
     data: {
@@ -275,7 +275,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'categories',
     id: designCategory.id,
     locale: 'es',
@@ -286,7 +286,7 @@ export const seed = async ({
     overrideAccess: true,
   })
 
-  const softwareCategory = await payload.create({
+  const softwareCategory = await nextbase.create({
     collection: 'categories',
     locale: 'en',
     data: {
@@ -295,7 +295,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'categories',
     id: softwareCategory.id,
     locale: 'es',
@@ -306,7 +306,7 @@ export const seed = async ({
     overrideAccess: true,
   })
 
-  const engineeringCategory = await payload.create({
+  const engineeringCategory = await nextbase.create({
     collection: 'categories',
     locale: 'en',
     data: {
@@ -315,7 +315,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'categories',
     id: engineeringCategory.id,
     locale: 'es',
@@ -328,11 +328,11 @@ export const seed = async ({
   // #endregion
 
   // #region Posts
-  payload.logger.info(`— Seeding posts...`)
+  nextbase.logger.info(`— Seeding posts...`)
 
   // Do not create posts with `Promise.all` because we want the posts to be created in order
   // This way we can sort them by `createdAt` or `publishedAt` and they will be in the expected order
-  const post1Doc = await payload.create({
+  const post1Doc = await nextbase.create({
     collection: 'posts',
     data: JSON.parse(
       JSON.stringify({ ...post1, categories: [technologyCategory.id] })
@@ -344,7 +344,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'posts',
     id: post1Doc.id,
     data: JSON.parse(
@@ -358,7 +358,7 @@ export const seed = async ({
     overrideAccess: true,
   })
 
-  const post2Doc = await payload.create({
+  const post2Doc = await nextbase.create({
     collection: 'posts',
     data: JSON.parse(
       JSON.stringify({ ...post2, categories: [newsCategory.id] })
@@ -370,7 +370,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'posts',
     id: post2Doc.id,
     data: JSON.parse(
@@ -384,7 +384,7 @@ export const seed = async ({
     overrideAccess: true,
   })
 
-  const post3Doc = await payload.create({
+  const post3Doc = await nextbase.create({
     collection: 'posts',
     data: JSON.parse(
       JSON.stringify({ ...post3, categories: [financeCategory.id] })
@@ -396,7 +396,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'posts',
     id: post3Doc.id,
     data: JSON.parse(
@@ -411,7 +411,7 @@ export const seed = async ({
   })
 
   // update each post with related posts
-  await payload.update({
+  await nextbase.update({
     id: post1Doc.id,
     collection: 'posts',
     data: {
@@ -420,7 +420,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     id: post2Doc.id,
     collection: 'posts',
     data: {
@@ -429,7 +429,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     id: post3Doc.id,
     collection: 'posts',
     data: {
@@ -441,9 +441,9 @@ export const seed = async ({
   // #endregion
 
   // #region Pages
-  payload.logger.info(`— Seeding home page...`)
+  nextbase.logger.info(`— Seeding home page...`)
 
-  const homePage = await payload.create({
+  const homePage = await nextbase.create({
     collection: 'pages',
     locale: 'en',
     data: JSON.parse(
@@ -454,7 +454,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'pages',
     id: homePage.id,
     locale: 'es',
@@ -467,9 +467,9 @@ export const seed = async ({
     overrideAccess: true,
   })
 
-  payload.logger.info(`— Seeding contact form...`)
+  nextbase.logger.info(`— Seeding contact form...`)
 
-  const contactForm = await payload.create({
+  const contactForm = await nextbase.create({
     collection: 'forms',
     locale: 'en',
     data: JSON.parse(JSON.stringify(contactFormData('en'))),
@@ -478,7 +478,7 @@ export const seed = async ({
   })
 
   const contactFormData_es = JSON.parse(JSON.stringify(contactFormData('es')))
-  await payload.update({
+  await nextbase.update({
     collection: 'forms',
     id: contactForm.id,
     locale: 'es',
@@ -506,13 +506,13 @@ export const seed = async ({
 
   let contactFormID: number | string = contactForm.id
 
-  if (payload.db.defaultIDType === 'text') {
+  if (nextbase.db.defaultIDType === 'text') {
     contactFormID = `"${contactFormID}"`
   }
 
-  payload.logger.info(`— Seeding contact page...`)
+  nextbase.logger.info(`— Seeding contact page...`)
 
-  const contactPage = await payload.create({
+  const contactPage = await nextbase.create({
     collection: 'pages',
     locale: 'en',
     data: JSON.parse(
@@ -524,7 +524,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.update({
+  await nextbase.update({
     collection: 'pages',
     id: contactPage.id,
     locale: 'es',
@@ -540,9 +540,9 @@ export const seed = async ({
   // #endregion
 
   // #region Globals
-  payload.logger.info(`— Seeding header...`)
+  nextbase.logger.info(`— Seeding header...`)
 
-  const header = await payload.updateGlobal({
+  const header = await nextbase.updateGlobal({
     slug: 'header',
     locale: 'en',
     data: {
@@ -570,7 +570,7 @@ export const seed = async ({
     overrideAccess: true,
   })
 
-  await payload.updateGlobal({
+  await nextbase.updateGlobal({
     slug: 'header',
     locale: 'es',
     data: {
@@ -600,9 +600,9 @@ export const seed = async ({
     overrideAccess: true,
   })
 
-  payload.logger.info(`— Seeding footer...`)
+  nextbase.logger.info(`— Seeding footer...`)
 
-  const footer = await payload.updateGlobal({
+  const footer = await nextbase.updateGlobal({
     slug: 'footer',
     locale: 'en',
     data: {
@@ -619,15 +619,15 @@ export const seed = async ({
             type: 'custom',
             label: 'Source Code',
             newTab: true,
-            url: 'https://github.com/payloadcms/payload/tree/beta/templates/website',
+            url: 'https://example.invalid/nextbase/tree/beta/templates/website',
           },
         },
         {
           link: {
             type: 'custom',
-            label: 'Payload',
+            label: 'Nextbase',
             newTab: true,
-            url: 'https://payloadcms.com/',
+            url: 'https://cms.example.invalid/',
           },
         },
       ],
@@ -635,7 +635,7 @@ export const seed = async ({
     req,
     overrideAccess: true,
   })
-  await payload.updateGlobal({
+  await nextbase.updateGlobal({
     slug: 'footer',
     locale: 'es',
     data: {
@@ -652,7 +652,7 @@ export const seed = async ({
           id: footer.navItems![1].id,
           link: {
             type: 'custom',
-            url: 'https://github.com/payloadcms/payload/tree/beta/templates/website',
+            url: 'https://example.invalid/nextbase/tree/beta/templates/website',
             label: 'Código fuente',
           },
         },
@@ -660,8 +660,8 @@ export const seed = async ({
           id: footer.navItems![2].id,
           link: {
             type: 'custom',
-            url: 'https://payloadcms.com/',
-            label: 'Payload',
+            url: 'https://cms.example.invalid/',
+            label: 'Nextbase',
           },
         },
       ],
@@ -671,5 +671,5 @@ export const seed = async ({
   })
   // #endregion
 
-  payload.logger.info('Seeded database successfully!')
+  nextbase.logger.info('Seeded database successfully!')
 }

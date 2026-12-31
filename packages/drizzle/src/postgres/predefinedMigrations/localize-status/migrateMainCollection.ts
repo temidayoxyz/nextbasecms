@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import toSnakeCase from 'to-snake-case'
 
@@ -9,21 +9,21 @@ export async function migrateMainCollectionStatus({
   collectionSlug,
   db,
   locales,
-  payload,
+  nextbase,
   sql,
   versionsTable,
 }: {
   collectionSlug: string
   db: any
   locales: string[]
-  payload: Payload
+  nextbase: Nextbase
   sql: any
   versionsTable: string
 }): Promise<void> {
   const mainTable = toSnakeCase(collectionSlug)
   const mainLocalesTable = `${mainTable}_locales`
 
-  payload.logger.info({ msg: `Migrating main collection locales for: ${mainLocalesTable}` })
+  nextbase.logger.info({ msg: `Migrating main collection locales for: ${mainLocalesTable}` })
 
   // Get all documents
   const documents = await db.execute({
@@ -65,5 +65,5 @@ export async function migrateMainCollectionStatus({
     }
   }
 
-  payload.logger.info({ msg: `Migrated ${documents.rows.length} collection documents` })
+  nextbase.logger.info({ msg: `Migrated ${documents.rows.length} collection documents` })
 }

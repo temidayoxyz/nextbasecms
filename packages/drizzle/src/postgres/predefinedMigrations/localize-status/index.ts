@@ -1,6 +1,6 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-import { calculateVersionLocaleStatuses } from 'payload/migrations'
+import { calculateVersionLocaleStatuses } from 'nextbase/migrations'
 import toSnakeCase from 'to-snake-case'
 
 import { getGeneratedColumnType, getRawTable } from './getGeneratedColumnType.js'
@@ -12,14 +12,14 @@ export type LocalizeStatusArgs = {
   collectionSlug?: string
   db: any
   globalSlug?: string
-  payload: Payload
+  nextbase: Nextbase
   req?: any
   sql: any
 }
 
 export async function migratePostgresLocalizeStatus(args: LocalizeStatusArgs): Promise<void> {
-  const { collectionSlug, globalSlug, payload, req, sql } = args
-  const db: LocalizeStatusArgs['db'] = getMigrationDB({ db: args.db, payload })
+  const { collectionSlug, globalSlug, nextbase, req, sql } = args
+  const db: LocalizeStatusArgs['db'] = getMigrationDB({ db: args.db, nextbase })
   const schemaName = db.schemaName ?? 'public'
 
   if (!collectionSlug && !globalSlug) {
@@ -37,19 +37,19 @@ export async function migratePostgresLocalizeStatus(args: LocalizeStatusArgs): P
     : `_${toSnakeCase(globalSlug!)}_v`
   const localesTable = `${versionsTable}_locales`
 
-  if (!payload.config.localization) {
-    throw new Error('Localization is not enabled in payload config')
+  if (!nextbase.config.localization) {
+    throw new Error('Localization is not enabled in nextbase config')
   }
 
   // Check if versions are enabled on this collection/global
   let entityConfig
   if (collectionSlug) {
-    const collection = payload.config.collections.find((c) => c.slug === collectionSlug)
+    const collection = nextbase.config.collections.find((c) => c.slug === collectionSlug)
     if (collection) {
       entityConfig = collection
     }
   } else if (globalSlug) {
-    const global = payload.config.globals.find((g) => g.slug === globalSlug)
+    const global = nextbase.config.globals.find((g) => g.slug === globalSlug)
     if (global) {
       entityConfig = global
     }
@@ -61,24 +61,24 @@ export async function migratePostgresLocalizeStatus(args: LocalizeStatusArgs): P
     )
   }
 
-  payload.logger.info({
+  nextbase.logger.info({
     msg: `Starting _status localization migration for ${collectionSlug ? 'collection' : 'global'}: ${entitySlug}`,
   })
 
   // Get filtered locales if filterAvailableLocales is defined
-  let locales = payload.config.localization.localeCodes
-  if (typeof payload.config.localization.filterAvailableLocales === 'function') {
-    const filteredLocaleObjects = await payload.config.localization.filterAvailableLocales({
-      locales: payload.config.localization.locales,
+  let locales = nextbase.config.localization.localeCodes
+  if (typeof nextbase.config.localization.filterAvailableLocales === 'function') {
+    const filteredLocaleObjects = await nextbase.config.localization.filterAvailableLocales({
+      locales: nextbase.config.localization.locales,
       req,
     })
     locales = filteredLocaleObjects.map((locale) => locale.code)
   }
-  payload.logger.info({ msg: `Locales: ${locales.join(', ')}` })
+  nextbase.logger.info({ msg: `Locales: ${locales.join(', ')}` })
 
   // Check if versions are enabled in config (skip if not)
   if (!entityConfig.versions) {
-    payload.logger.info({
+    nextbase.logger.info({
       msg: `Skipping migration for ${collectionSlug ? 'collection' : 'global'}: ${entitySlug} - versions not enabled`,
     })
     return
@@ -121,13 +121,13 @@ export async function migratePostgresLocalizeStatus(args: LocalizeStatusArgs): P
 
   if (!localesTableExists) {
     // SCENARIO 1: Create the locales table (first localized field in versions)
-    payload.logger.info({ msg: `Creating new locales table: ${localesTable}` })
+    nextbase.logger.info({ msg: `Creating new locales table: ${localesTable}` })
 
     const localeType = await getGeneratedColumnType({
       columnName: '_locale',
       db,
       fallbackType: 'VARCHAR',
-      payload,
+      nextbase,
       schemaName,
       sql,
       tableName: localesTable,
@@ -136,7 +136,7 @@ export async function migratePostgresLocalizeStatus(args: LocalizeStatusArgs): P
       columnName: '_parent_id',
       db,
       fallbackType: 'INTEGER',
-      payload,
+      nextbase,
       schemaName,
       sql,
       tableName: localesTable,
@@ -145,12 +145,12 @@ export async function migratePostgresLocalizeStatus(args: LocalizeStatusArgs): P
       columnName: 'version__status',
       db,
       fallbackType: 'VARCHAR',
-      payload,
+      nextbase,
       schemaName,
       sql,
       tableName: localesTable,
     })
-    const rawLocalesTable = getRawTable({ payload, tableName: localesTable })
+    const rawLocalesTable = getRawTable({ nextbase, tableName: localesTable })
     const parentForeignKeyName =
       rawLocalesTable?.foreignKeys?._parentIdFk?.name ?? `${localesTable}_parent_id_fk`
     const localeParentIndexName =
@@ -190,19 +190,19 @@ export async function migratePostgresLocalizeStatus(args: LocalizeStatusArgs): P
           RETURNING id
         `,
       })
-      payload.logger.info({
+      nextbase.logger.info({
         msg: `Inserted ${inserted.length} rows for locale: ${locale}`,
       })
     }
   } else {
     // SCENARIO 2: Add version__status column to existing locales table
-    payload.logger.info({ msg: `Adding version__status column to existing table: ${localesTable}` })
+    nextbase.logger.info({ msg: `Adding version__status column to existing table: ${localesTable}` })
 
     const versionStatusType = await getGeneratedColumnType({
       columnName: 'version__status',
       db,
       fallbackType: 'VARCHAR',
-      payload,
+      nextbase,
       schemaName,
       sql,
       tableName: localesTable,
@@ -216,7 +216,7 @@ export async function migratePostgresLocalizeStatus(args: LocalizeStatusArgs): P
     })
 
     // INTELLIGENT DATA MIGRATION using historical publishedLocale data
-    payload.logger.info({ msg: 'Processing version history to determine status per locale...' })
+    nextbase.logger.info({ msg: 'Processing version history to determine status per locale...' })
 
     // First, get the list of locales that actually exist in the locales table
     // This is important because the config may have more locales defined than what's in the OLD schema
@@ -229,7 +229,7 @@ export async function migratePostgresLocalizeStatus(args: LocalizeStatusArgs): P
       `,
     })
     const existingLocales = existingLocalesResult.rows.map((row: any) => row._locale as string)
-    payload.logger.info({
+    nextbase.logger.info({
       msg: `Found existing locales in table: ${existingLocales.join(', ')}`,
     })
 
@@ -268,11 +268,11 @@ export async function migratePostgresLocalizeStatus(args: LocalizeStatusArgs): P
     const versionLocaleStatus = calculateVersionLocaleStatuses(
       versionsResult.rows,
       existingLocales,
-      payload,
+      nextbase,
     )
 
     // Now update the locales table with the calculated status for each version
-    payload.logger.info({ msg: 'Updating locales table with calculated statuses...' })
+    nextbase.logger.info({ msg: 'Updating locales table with calculated statuses...' })
 
     let updateCount = 0
     for (const [versionId, localeMap] of versionLocaleStatus.entries()) {
@@ -290,7 +290,7 @@ export async function migratePostgresLocalizeStatus(args: LocalizeStatusArgs): P
       }
     }
 
-    payload.logger.info({ msg: `Updated ${updateCount} locale rows with status` })
+    nextbase.logger.info({ msg: `Updated ${updateCount} locale rows with status` })
   }
 
   // 3. Drop the old version__status column from main versions table
@@ -337,7 +337,7 @@ export async function migratePostgresLocalizeStatus(args: LocalizeStatusArgs): P
         columnName: '_status',
         db,
         fallbackType: 'VARCHAR',
-        payload,
+        nextbase,
         schemaName,
         sql,
         tableName: mainLocalesTable,
@@ -358,15 +358,15 @@ export async function migratePostgresLocalizeStatus(args: LocalizeStatusArgs): P
         collectionSlug,
         db,
         locales,
-        payload,
+        nextbase,
         sql,
         versionsTable,
       })
     } else if (globalSlug) {
-      await migrateMainGlobalStatus({ db, globalSlug, locales, payload, sql, versionsTable })
+      await migrateMainGlobalStatus({ db, globalSlug, locales, nextbase, sql, versionsTable })
     }
   } else {
-    payload.logger.info({
+    nextbase.logger.info({
       msg: `No locales table found: ${mainLocalesTable} (collection/global not localized)`,
     })
   }
@@ -393,5 +393,5 @@ export async function migratePostgresLocalizeStatus(args: LocalizeStatusArgs): P
     })
   }
 
-  payload.logger.info({ msg: 'Migration completed successfully' })
+  nextbase.logger.info({ msg: 'Migration completed successfully' })
 }

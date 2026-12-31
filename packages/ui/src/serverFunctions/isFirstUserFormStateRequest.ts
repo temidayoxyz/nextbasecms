@@ -1,4 +1,4 @@
-import type { DefaultServerFunctionArgs } from 'payload'
+import type { DefaultServerFunctionArgs } from 'nextbase'
 
 export function isFirstUserFormStateRequest({
   id,
@@ -9,8 +9,8 @@ export function isFirstUserFormStateRequest({
   schemaPath,
   widgetSlug,
 }: DefaultServerFunctionArgs & Record<string, unknown>): boolean {
-  const adminUserSlug = req.payload.config.admin.user
-  const auth = req.payload.collections[adminUserSlug]?.config.auth
+  const adminUserSlug = req.nextbase.config.admin.user
+  const auth = req.nextbase.collections[adminUserSlug]?.config.auth
   const isNestedAdminSchema =
     typeof schemaPath === 'string' &&
     schemaPath.startsWith(`${adminUserSlug}.`) &&

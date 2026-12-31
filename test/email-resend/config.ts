@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-import { resendAdapter } from '@payloadcms/email-resend'
+import { resendAdapter } from '@nextbasecms/email-resend'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { devUser } from '../credentials.js'
@@ -25,11 +25,11 @@ export default buildConfigWithDefaults({
       defaultFromName: 'Nextbase CMS',
     }),
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -38,12 +38,12 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    const email = await payload.sendEmail({
+    const email = await nextbase.sendEmail({
       subject: 'This was sent on init',
       text: 'This is my message body',
       to: 'dev@nextbase.test',
     })
 
-    payload.logger.info({ email, msg: 'Email sent' })
+    nextbase.logger.info({ email, msg: 'Email sent' })
   },
 })

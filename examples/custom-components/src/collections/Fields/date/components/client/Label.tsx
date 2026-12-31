@@ -1,7 +1,7 @@
 'use client'
-import type { DateFieldLabelClientProps } from 'payload'
+import type { DateFieldLabelClientProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomDateFieldLabelClient: React.FC<DateFieldLabelClientProps> = ({

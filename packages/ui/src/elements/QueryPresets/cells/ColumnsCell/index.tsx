@@ -1,6 +1,6 @@
-import type { ColumnPreference, DefaultCellComponentProps } from 'payload'
+import type { ColumnPreference, DefaultCellComponentProps } from 'nextbase'
 
-import { toWords, transformColumnsToSearchParams } from 'payload/shared'
+import { toWords, transformColumnsToSearchParams } from 'nextbase/shared'
 import React from 'react'
 
 import { Pill } from '../../../Pill/index.js'

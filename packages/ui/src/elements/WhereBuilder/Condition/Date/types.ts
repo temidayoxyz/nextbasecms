@@ -1,4 +1,4 @@
-import type { DateFieldClient } from 'payload'
+import type { DateFieldClient } from 'nextbase'
 
 import type { DefaultFilterProps } from '../types.js'
 

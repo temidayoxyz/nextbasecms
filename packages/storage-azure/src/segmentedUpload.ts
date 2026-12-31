@@ -9,12 +9,12 @@ import type {
   ReservedObject,
   SegmentedUploadCapability,
   UploadInstructionsAccess,
-} from 'payload'
+} from 'nextbase'
 
 import { BlobSASPermissions, generateBlobSASQueryParameters } from '@azure/storage-blob'
-import { resolveReservedObject } from '@payloadcms/plugin-cloud-storage/utilities'
-import { APIError } from 'payload'
-import { assertUploadInstructionsAccess, getUploadStagingPath } from 'payload/internal'
+import { resolveReservedObject } from '@nextbasecms/plugin-cloud-storage/utilities'
+import { APIError } from 'nextbase'
+import { assertUploadInstructionsAccess, getUploadStagingPath } from 'nextbase/internal'
 
 const MiB = 1024 * 1024
 const TiB = 1024 * 1024 * MiB

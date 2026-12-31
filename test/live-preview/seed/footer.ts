@@ -1,3 +1,3 @@
-import type { Footer } from '../payload-types.js'
+import type { Footer } from '../nextbase-types.js'
 
 export const footer: Partial<Footer> = {}

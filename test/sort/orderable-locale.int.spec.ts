@@ -7,15 +7,15 @@ import { orderableJoinSlug } from './collections/OrderableJoin/index.js'
 test.suite('Orderable: localized join neighbors', { config: './config.ts' }, () => {
   for (const direction of ['greater', 'less'] as const) {
     test(`should use the request locale when finding the ${direction} join neighbor`, async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const enParent = await payload.create({
+      const enParent = await nextbase.create({
         collection: orderableJoinSlug,
         data: { title: 'English parent' },
         overrideAccess: true,
       })
-      const nbParent = await payload.create({
+      const nbParent = await nextbase.create({
         collection: orderableJoinSlug,
         data: { title: 'Norwegian parent' },
         overrideAccess: true,
@@ -24,7 +24,7 @@ test.suite('Orderable: localized join neighbors', { config: './config.ts' }, () 
 
       // No document belongs to nbParent in English: a lookup in the wrong locale misses the neighbor.
       for (const [index, title] of ['A', 'B', 'C'].entries()) {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: orderableSlug,
           data: {
             _orderable_orderableJoinField1_order: `a${index}`,
@@ -35,7 +35,7 @@ test.suite('Orderable: localized join neighbors', { config: './config.ts' }, () 
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: orderableSlug,
           data: { orderableField: nbParent.id },
@@ -62,7 +62,7 @@ test.suite('Orderable: localized join neighbors', { config: './config.ts' }, () 
 
       expect(response.status).toBe(200)
 
-      const reordered = await payload.findByID({
+      const reordered = await nextbase.findByID({
         id: moved.id,
         collection: orderableSlug,
         locale: 'nb',
@@ -80,7 +80,7 @@ test.suite('Orderable: localized join neighbors', { config: './config.ts' }, () 
       expect(orderKey! > lowerKey).toBe(true)
       expect(orderKey! < upperKey).toBe(true)
 
-      const parent = await payload.findByID({
+      const parent = await nextbase.findByID({
         id: nbParent.id,
         collection: orderableJoinSlug,
         depth: 1,

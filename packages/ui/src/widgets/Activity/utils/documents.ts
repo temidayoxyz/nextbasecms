@@ -1,4 +1,4 @@
-import type { PinnedDocument } from 'payload'
+import type { PinnedDocument } from 'nextbase'
 
 export type DocumentReference = PinnedDocument
 

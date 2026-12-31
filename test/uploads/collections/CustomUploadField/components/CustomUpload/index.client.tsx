@@ -1,6 +1,6 @@
 'use client'
 
-import { Drawer, DrawerToggler, TextField, Upload, useDocumentInfo } from '@payloadcms/ui'
+import { Drawer, DrawerToggler, TextField, Upload, useDocumentInfo } from '@nextbasecms/ui'
 import React from 'react'
 
 const customDrawerSlug = 'custom-upload-drawer'
@@ -46,7 +46,7 @@ export const CustomUploadClient = () => {
         <span aria-label="point up" role="img">
           👆
         </span>{' '}
-        is re-used from payload components
+        is re-used from nextbase components
       </h4>
     </div>
   )

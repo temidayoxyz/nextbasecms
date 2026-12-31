@@ -63,18 +63,18 @@ If your framework is not listed, you can still integrate with Live Preview using
 
 If your front-end application is built with client-side [React](https://react.dev) like [Next.js Pages Router](https://nextjs.org/docs/pages), you can use the `useLivePreview` hook that Nextbase CMS provides.
 
-First, install the `@payloadcms/live-preview-react` package:
+First, install the `@nextbasecms/live-preview-react` package:
 
 ```bash
-npm install @payloadcms/live-preview-react
+npm install @nextbasecms/live-preview-react
 ```
 
 Then, use the `useLivePreview` hook in your React component:
 
 ```tsx
 'use client'
-import { useLivePreview } from '@payloadcms/live-preview-react'
-import { Page as PageType } from '@/payload-types'
+import { useLivePreview } from '@nextbasecms/live-preview-react'
+import { Page as PageType } from '@/nextbase-types'
 
 // Fetch the page in a server component, pass it to the client component, then thread it through the hook
 // The hook will take over from there and keep the preview in sync with the changes you make
@@ -86,7 +86,7 @@ export const PageClient: React.FC<{
 }> = ({ page: initialPage }) => {
   const { data } = useLivePreview<PageType>({
     initialData: initialPage,
-    serverURL: PAYLOAD_SERVER_URL,
+    serverURL: NEXTBASE_SERVER_URL,
     depth: 2,
   })
 
@@ -104,10 +104,10 @@ export const PageClient: React.FC<{
 
 If your front-end application is built with [Vue 3](https://vuejs.org) or [Nuxt 3](https://nuxt.js), you can use the `useLivePreview` composable that Nextbase CMS provides.
 
-First, install the `@payloadcms/live-preview-vue` package:
+First, install the `@nextbasecms/live-preview-vue` package:
 
 ```bash
-npm install @payloadcms/live-preview-vue
+npm install @nextbasecms/live-preview-vue
 ```
 
 Then, use the `useLivePreview` hook in your Vue component:
@@ -116,7 +116,7 @@ Then, use the `useLivePreview` hook in your Vue component:
 <script setup lang="ts">
 import type { PageData } from '~/types';
 import { defineProps } from 'vue';
-import { useLivePreview } from '@payloadcms/live-preview-vue';
+import { useLivePreview } from '@nextbasecms/live-preview-vue';
 
 // Fetch the initial data on the parent component or using async state
 const props = defineProps<{ initialData: PageData }>();
@@ -125,7 +125,7 @@ const props = defineProps<{ initialData: PageData }>();
 // The `data` property will contain the live data of the document only when viewed from the Preview view of the Admin UI.
 const { data } = useLivePreview<PageData>({
   initialData: props.initialData,
-  serverURL: "<PAYLOAD_SERVER_URL>",
+  serverURL: "<NEXTBASE_SERVER_URL>",
   depth: 2,
 });
 </script>
@@ -139,10 +139,10 @@ const { data } = useLivePreview<PageData>({
 
 No matter what front-end framework you are using, you can build your own hook using the same underlying tooling that Nextbase CMS provides.
 
-First, install the base `@payloadcms/live-preview` package:
+First, install the base `@nextbasecms/live-preview` package:
 
 ```bash
-npm install @payloadcms/live-preview
+npm install @nextbasecms/live-preview
 ```
 
 This package provides the following functions:
@@ -166,7 +166,7 @@ The `subscribe` function takes the following args:
 With these functions, you can build your own hook using your front-end framework of choice:
 
 ```tsx
-import { subscribe, unsubscribe } from '@payloadcms/live-preview'
+import { subscribe, unsubscribe } from '@nextbasecms/live-preview'
 
 // To build your own hook, subscribe to Live Preview events using the `subscribe` function
 // It handles everything from:
@@ -183,7 +183,7 @@ import { subscribe, unsubscribe } from '@payloadcms/live-preview'
 Here is an example of what the same `useLivePreview` React hook from above looks like under the hood:
 
 ```tsx
-import { subscribe, unsubscribe, ready } from '@payloadcms/live-preview'
+import { subscribe, unsubscribe, ready } from '@nextbasecms/live-preview'
 import { useCallback, useEffect, useState, useRef } from 'react'
 
 export const useLivePreview = <T extends any>(props: {
@@ -247,7 +247,7 @@ export const useLivePreview = <T extends any>(props: {
 
 ## Example
 
-For a working demonstration of this, check out the official [Live Preview Example](https://github.com/payloadcms/payload/tree/main/examples/live-preview). There you will find an example of a fully integrated Next.js App Router front-end that runs on the same server as Nextbase CMS.
+For a working demonstration of this, check out the official [Live Preview Example](/examples/live-preview). There you will find an example of a fully integrated Next.js App Router front-end that runs on the same server as Nextbase CMS.
 
 ## Troubleshooting
 
@@ -256,7 +256,7 @@ For a working demonstration of this, check out the official [Live Preview Exampl
 If you are using relationships or uploads in your front-end application, and your front-end application runs on a different domain than your Nextbase CMS server, you may need to configure [CORS](../configuration/overview#cors) to allow requests to be made between the two domains. This includes sites that are running on a different port or subdomain. Similarly, if you are protecting resources behind user authentication, you may also need to configure [CSRF](../authentication/cookies#csrf-prevention) to allow cookies to be sent between the two domains. For example:
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 {
   // ...
   // If your site is running on a different domain than your Nextbase CMS server,
@@ -280,9 +280,9 @@ It is possible that either you are setting an improper [`depth`](../queries/dept
 import { headers } from 'next/headers'
 
 // Your initial request
-const { user } = await payload.auth({ headers: await headers() })
+const { user } = await nextbase.auth({ headers: await headers() })
 
-const { docs } = await payload.find({
+const { docs } = await nextbase.find({
   collection: 'pages',
   overrideAccess: false,
   user,
@@ -299,7 +299,7 @@ const { docs } = await payload.find({
 // Your hook
 const { data } = useLivePreview<PageType>({
   initialData: initialPage,
-  serverURL: PAYLOAD_SERVER_URL,
+  serverURL: NEXTBASE_SERVER_URL,
   depth: 1, // Ensure this matches the depth of your initial request
 })
 ```

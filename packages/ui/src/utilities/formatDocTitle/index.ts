@@ -1,12 +1,12 @@
-import type { I18n } from '@payloadcms/translations'
+import type { I18n } from '@nextbasecms/translations'
 import type {
   ClientCollectionConfig,
   ClientGlobalConfig,
   SanitizedConfig,
   TypeWithID,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 
 import { formatDate } from './formatDateTitle.js'
 import { formatLexicalDocTitle, isSerializedLexicalEditor } from './formatLexicalDocTitle.js'

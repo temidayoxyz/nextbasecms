@@ -2,10 +2,10 @@ import { fileURLToPath } from 'node:url'
 import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-import { searchPlugin } from '@payloadcms/plugin-search'
+import { searchPlugin } from '@nextbasecms/plugin-search'
 import { randomUUID } from 'node:crypto'
 
-import type { Config } from './payload-types.js'
+import type { Config } from './nextbase-types.js'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { devUser } from '../credentials.js'
@@ -138,11 +138,11 @@ export default buildConfigWithDefaults({
       }),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -151,6 +151,6 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await seed(payload)
+    await seed(nextbase)
   },
 })

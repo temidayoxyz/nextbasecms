@@ -1,8 +1,8 @@
 'use client'
-import type { ListQuery, Where } from 'payload'
+import type { ListQuery, Where } from 'nextbase'
 
 import { dequal } from 'dequal/lite'
-import { transformWhereQuery, validateWhereQuery } from 'payload/shared'
+import { transformWhereQuery, validateWhereQuery } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 

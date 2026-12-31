@@ -1,5 +1,5 @@
 import { pathToRegexp } from 'path-to-regexp'
-import { stripTrailingSlash } from 'payload/shared'
+import { stripTrailingSlash } from 'nextbase/shared'
 
 export const isPathMatchingRoute = ({
   currentRoute,

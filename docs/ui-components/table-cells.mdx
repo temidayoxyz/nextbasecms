@@ -8,7 +8,7 @@ keywords: ui, components, table, cells, columns, default cell, custom cell, date
 
 Nextbase CMS's table-cell components format field values inside Admin Panel tables. Use `DefaultCell` when a custom table should follow Nextbase CMS's built-in field formatting, or register a custom Cell Component when a column needs purpose-specific output.
 
-This guide covers the table-cell primitives exported from `@payloadcms/ui`. The Field Config shown below is the registration point for a custom cell, not a general guide to Nextbase CMS fields.
+This guide covers the table-cell primitives exported from `@nextbasecms/ui`. The Field Config shown below is the registration point for a custom cell, not a general guide to Nextbase CMS fields.
 
 ## Import
 
@@ -18,11 +18,11 @@ import {
   DefaultCell,
   RenderDefaultCell,
   useCellProps,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 import type {
   DefaultCellComponentProps,
   DefaultServerCellComponentProps,
-} from 'payload'
+} from 'nextbase'
 ```
 
 ## Custom cell
@@ -36,7 +36,7 @@ This example derives a stable `custom-cell--{value}` modifier from an allowlist.
 Register the component through `admin.components.Cell` on the field whose column it replaces:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const variantField: Field = {
   name: 'variant',
@@ -50,7 +50,7 @@ export const variantField: Field = {
 }
 ```
 
-Use `DefaultCellComponentProps` for a Client Component and `DefaultServerCellComponentProps` for a Server Component. The prop types come from `payload`, while any visual primitives used by the cell—such as `Pill` in this example—come from `@payloadcms/ui`.
+Use `DefaultCellComponentProps` for a Client Component and `DefaultServerCellComponentProps` for a Server Component. The prop types come from `nextbase`, while any visual primitives used by the cell—such as `Pill` in this example—come from `@nextbasecms/ui`.
 
 ## Default field rendering
 
@@ -72,7 +72,7 @@ For an ordinary custom Cell Component, use the props passed directly to the comp
 
 ## Common props
 
-These are the props most commonly used with `DefaultCell`. See `DefaultCellComponentProps` from `payload` for the complete type.
+These are the props most commonly used with `DefaultCell`. See `DefaultCellComponentProps` from `nextbase` for the complete type.
 
 | Prop              | Type          | Description                                              |
 | ----------------- | ------------- | -------------------------------------------------------- |

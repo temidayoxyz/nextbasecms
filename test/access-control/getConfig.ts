@@ -2,11 +2,11 @@ import { fileURLToPath } from 'node:url'
 import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-import type { Config, FieldAccess } from 'payload'
+import type { Config, FieldAccess } from 'nextbase'
 
-import { buildEditorState, type DefaultNodeTypes } from '@payloadcms/richtext-lexical'
+import { buildEditorState, type DefaultNodeTypes } from '@nextbasecms/richtext-lexical'
 
-import type { User } from './payload-types.js'
+import type { User } from './nextbase-types.js'
 
 import { devUser } from '../credentials.js'
 import { Auth } from './collections/Auth/index.js'
@@ -152,7 +152,7 @@ export const getConfig: () => Partial<Config> = () => ({
           }
 
           return new Promise((resolve) => {
-            // Simulate a request to an external service to determine access, i.e. another instance of Payload
+            // Simulate a request to an external service to determine access, i.e. another instance of Nextbase
             setTimeout(resolve, 50, true) // set to 'true' or 'false' here to simulate the response
           })
         },
@@ -1267,8 +1267,8 @@ export const getConfig: () => Partial<Config> = () => ({
     {
       slug: 'test',
       access: {
-        read: async ({ req: { payload } }) => {
-          const access = await payload.findGlobal({ slug: 'settings', overrideAccess: true })
+        read: async ({ req: { nextbase } }) => {
+          const access = await nextbase.findGlobal({ slug: 'settings', overrideAccess: true })
           return Boolean(access.test)
         },
       },
@@ -1319,12 +1319,12 @@ export const getConfig: () => Partial<Config> = () => ({
     },
   ],
   typescript: {
-    outputFile: path.resolve(dirname, 'payload-types.ts'),
+    outputFile: path.resolve(dirname, 'nextbase-types.ts'),
   },
 })
 
-export const seed: NonNullable<Config['onInit']> = async (payload) => {
-  await payload.create({
+export const seed: NonNullable<Config['onInit']> = async (nextbase) => {
+  await nextbase.create({
     collection: 'users',
     data: {
       email: devUser.email,
@@ -1333,7 +1333,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'users',
     data: {
       email: nonAdminEmail,
@@ -1343,7 +1343,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   })
 
   // Regular user - can access admin panel but has limited delete permissions
-  await payload.create({
+  await nextbase.create({
     collection: 'users',
     data: {
       email: regularUserEmail,
@@ -1353,7 +1353,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: publicUsersSlug,
     data: {
       email: publicUserEmail,
@@ -1362,7 +1362,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: slug,
     data: {
       restrictedField: 'restricted',
@@ -1370,7 +1370,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: readOnlySlug,
     data: {
       name: 'read-only',
@@ -1378,7 +1378,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: blocksFieldAccessSlug,
     data: {
       editableBlockRefs: [
@@ -1427,7 +1427,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: restrictedVersionsSlug,
     data: {
       name: 'versioned',
@@ -1435,7 +1435,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: siblingDataSlug,
     data: {
       array: [
@@ -1452,7 +1452,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.updateGlobal({
+  await nextbase.updateGlobal({
     slug: userRestrictedGlobalSlug,
     data: {
       name: 'dev@nextbase.test',
@@ -1460,7 +1460,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'regression1',
     data: {
       array: [{ art: buildEditorState<DefaultNodeTypes>({ text: 'Text2' }) }],
@@ -1498,7 +1498,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'regression2',
     data: {
       array: [
@@ -1515,10 +1515,10 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   })
 
   // Seed read-restricted collection
-  await seedReadRestricted(payload)
+  await seedReadRestricted(nextbase)
 
   // Seed trash access control collections
-  await payload.create({
+  await nextbase.create({
     collection: differentiatedTrashSlug,
     data: {
       _status: 'published',
@@ -1527,7 +1527,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: restrictedTrashSlug,
     data: {
       _status: 'published',

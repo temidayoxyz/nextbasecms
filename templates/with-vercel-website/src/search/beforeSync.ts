@@ -1,4 +1,4 @@
-import { BeforeSync, DocToSync } from '@payloadcms/plugin-search/types'
+import { BeforeSync, DocToSync } from '@nextbasecms/plugin-search/types'
 
 export const beforeSyncWithSearch: BeforeSync = async ({ req, originalDoc, searchDoc }) => {
   const {
@@ -31,7 +31,7 @@ export const beforeSyncWithSearch: BeforeSync = async ({ req, originalDoc, searc
         continue
       }
 
-      const doc = await req.payload.findByID({
+      const doc = await req.nextbase.findByID({
         collection: 'categories',
         id: category,
         disableErrors: true,

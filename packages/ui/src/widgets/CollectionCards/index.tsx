@@ -1,11 +1,11 @@
-import type { WidgetServerProps } from 'payload'
+import type { WidgetServerProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { EntityType, getAccessResults } from 'payload'
-import { formatAdminURL } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { EntityType, getAccessResults } from 'nextbase'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
 import { Button, Card, Locked } from '../../exports/client/index.js'
 import { getGlobalData } from '../../utilities/getGlobalData.js'
 import { getNavGroups } from '../../utilities/getNavGroups.js'
@@ -18,14 +18,14 @@ const baseClass = 'collections'
  * @internal - may change or be removed without a major version bump
  */
 export async function CollectionCards(props: WidgetServerProps) {
-  const { i18n, payload, user } = props.req
-  const { admin: adminRoute } = payload.config.routes
+  const { i18n, nextbase, user } = props.req
+  const { admin: adminRoute } = nextbase.config.routes
   const { t } = i18n
   const permissions = await getAccessResults({ req: props.req })
   const visibleEntities = getVisibleEntities({ req: props.req })
   const globalData = await getGlobalData(props.req)
 
-  const navGroups = getNavGroups(permissions, visibleEntities, payload.config, i18n)
+  const navGroups = getNavGroups(permissions, visibleEntities, nextbase.config, i18n)
 
   return (
     <div className={baseClass}>

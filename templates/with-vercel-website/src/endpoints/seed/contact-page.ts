@@ -1,5 +1,5 @@
-import type { Form } from '@/payload-types'
-import { RequiredDataFromCollectionSlug } from 'payload'
+import type { Form } from '@/nextbase-types'
+import { RequiredDataFromCollectionSlug } from 'nextbase'
 
 type ContactArgs = {
   contactForm: Form

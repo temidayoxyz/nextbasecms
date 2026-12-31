@@ -1,4 +1,4 @@
-import type { Config, SanitizedCollectionConfig, SanitizedGlobalConfig } from 'payload'
+import type { Config, SanitizedCollectionConfig, SanitizedGlobalConfig } from 'nextbase'
 
 const unrelated: Config = {
   collections: [],

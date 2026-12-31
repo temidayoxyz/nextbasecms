@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .LexicalEditorTheme {
     --lexical-indent-base-value: var(--spacer-6);
 

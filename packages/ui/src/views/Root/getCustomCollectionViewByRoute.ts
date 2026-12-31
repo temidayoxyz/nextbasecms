@@ -1,4 +1,4 @@
-import type { AdminViewConfig, SanitizedCollectionConfig } from 'payload'
+import type { AdminViewConfig, SanitizedCollectionConfig } from 'nextbase'
 
 import type { ViewFromConfig } from './getCustomViewByRoute.js'
 
@@ -61,7 +61,7 @@ export const getCustomCollectionViewByRoute = ({
       const adminView = foundViewConfig as AdminViewConfig
       return {
         view: {
-          payloadComponent: adminView.Component,
+          nextbaseComponent: adminView.Component,
         },
         viewKey,
       }

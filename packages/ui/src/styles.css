@@ -9,7 +9,7 @@
 @import './css/theme.css';
 @import './css/forms.css';
 
-@layer payload-default {
+@layer nextbase-default {
   /* Screen reader only */
   .sr-only {
     position: absolute;

@@ -1,4 +1,4 @@
-import type { AdminViewServerProps, ListQuery } from 'payload'
+import type { AdminViewServerProps, ListQuery } from 'nextbase'
 import type React from 'react'
 
 import { renderListView } from '../List/index.js'

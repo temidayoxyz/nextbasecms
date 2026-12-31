@@ -1,6 +1,6 @@
 import React, { Fragment } from 'react'
 
-import type { Page } from '../../payload-types'
+import type { Page } from '../../nextbase-types'
 
 import { toKebabCase } from '../../utilities/toKebabCase'
 import { VerticalPadding } from '../VerticalPadding'

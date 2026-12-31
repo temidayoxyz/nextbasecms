@@ -1,4 +1,4 @@
-import type { Page } from '@payload-types'
+import type { Page } from '@nextbase-types'
 
 import React from 'react'
 

@@ -1,4 +1,4 @@
-import type { SanitizedConfig } from 'payload'
+import type { SanitizedConfig } from 'nextbase'
 
 import type { ViewFromConfig } from './getCustomViewByRoute.js'
 
@@ -20,7 +20,7 @@ export const getCustomViewByKey = ({
 
   return {
     view: {
-      payloadComponent: customViewComponent.Component,
+      nextbaseComponent: customViewComponent.Component,
     },
     viewKey,
   }

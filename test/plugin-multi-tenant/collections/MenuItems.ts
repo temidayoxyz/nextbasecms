@@ -1,6 +1,6 @@
-import { getUserTenantIDs } from '@payloadcms/plugin-multi-tenant/utilities'
-import { BlocksFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
-import { type Access, type CollectionConfig, createFolderField, type Where } from 'payload'
+import { getUserTenantIDs } from '@nextbasecms/plugin-multi-tenant/utilities'
+import { BlocksFeature, lexicalEditor } from '@nextbasecms/richtext-lexical'
+import { type Access, type CollectionConfig, createFolderField, type Where } from 'nextbase'
 
 import { foldersSlug, menuItemsSlug, notTenantedSlug, relationshipsSlug } from '../shared.js'
 

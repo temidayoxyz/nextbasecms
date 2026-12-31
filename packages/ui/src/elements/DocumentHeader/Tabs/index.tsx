@@ -1,15 +1,15 @@
 import type {
   DocumentTabClientProps,
   DocumentTabServerPropsOnly,
-  PayloadRequest,
+  NextbaseRequest,
   SanitizedCollectionConfig,
   SanitizedGlobalConfig,
   SanitizedPermissions,
-} from 'payload'
+} from 'nextbase'
 
 import React from 'react'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
 import { ShouldRenderTabs } from '../../../exports/client/index.js'
 import { RenderServerComponent } from '../../RenderServerComponent/index.js'
 import { DefaultDocumentTab } from './Tab/index.js'
@@ -22,10 +22,10 @@ export const DocumentTabs: React.FC<{
   collectionConfig: SanitizedCollectionConfig
   globalConfig: SanitizedGlobalConfig
   permissions: SanitizedPermissions
-  req: PayloadRequest
-  user?: PayloadRequest['user']
+  req: NextbaseRequest
+  user?: NextbaseRequest['user']
 }> = ({ collectionConfig, globalConfig, permissions, req, user }) => {
-  const { config } = req.payload
+  const { config } = req.nextbase
 
   const tabs = getTabs({
     collectionConfig,
@@ -54,13 +54,13 @@ export const DocumentTabs: React.FC<{
                     path: viewPath,
                   } satisfies DocumentTabClientProps,
                   Component: tabConfig.Component,
-                  importMap: req.payload.importMap,
+                  importMap: req.nextbase.importMap,
                   key: `tab-${index}`,
                   serverProps: {
                     collectionConfig,
                     globalConfig,
                     i18n: req.i18n,
-                    payload: req.payload,
+                    nextbase: req.nextbase,
                     permissions,
                     req,
                     server: req.server,

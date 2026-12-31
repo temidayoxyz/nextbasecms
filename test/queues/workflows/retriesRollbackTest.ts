@@ -1,4 +1,4 @@
-import type { WorkflowConfig } from 'payload'
+import type { WorkflowConfig } from 'nextbase'
 
 export const retriesRollbackTestWorkflow: WorkflowConfig<'retriesRollbackTest'> = {
   slug: 'retriesRollbackTest',
@@ -10,8 +10,8 @@ export const retriesRollbackTestWorkflow: WorkflowConfig<'retriesRollbackTest'> 
     },
   ],
   handler: async ({ job, inlineTask, req }) => {
-    await req.payload.update({
-      collection: 'payload-jobs',
+    await req.nextbase.update({
+      collection: 'nextbase-jobs',
       data: {
         input: {
           ...job.input,
@@ -26,7 +26,7 @@ export const retriesRollbackTestWorkflow: WorkflowConfig<'retriesRollbackTest'> 
 
     await inlineTask('1', {
       task: async ({ req }) => {
-        const newSimple = await req.payload.create({
+        const newSimple = await req.nextbase.create({
           collection: 'simple',
           req,
           data: {
@@ -44,7 +44,7 @@ export const retriesRollbackTestWorkflow: WorkflowConfig<'retriesRollbackTest'> 
 
     await inlineTask('2', {
       task: async ({ req }) => {
-        await req.payload.create({
+        await req.nextbase.create({
           collection: 'simple',
           req,
           data: {

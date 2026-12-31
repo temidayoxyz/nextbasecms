@@ -6,17 +6,17 @@ import type {
   UploadSegmentRequest,
   UploadSessionCommittingResult,
   UploadSessionSaveOptions,
-} from 'payload'
+} from 'nextbase'
 
 import {
   defaultUploadTransferConfig,
   formatAdminURL,
   uploadRequiresServerValidation,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 import { uploadRequest } from './uploadRequest.js'
 
-const SESSIONS_PATH = '/payload-upload-sessions'
+const SESSIONS_PATH = '/nextbase-upload-sessions'
 const BASE_RETRY_DELAY_MS = 500
 const CANCEL_RETRIES = 4
 

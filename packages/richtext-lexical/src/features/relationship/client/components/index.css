@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .LexicalEditorTheme__relationship {
     --relationship-width: 15rem;
     --relationship-max-width: 20rem;

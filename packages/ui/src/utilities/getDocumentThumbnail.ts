@@ -1,4 +1,4 @@
-import { getBestFitFromSizes, isImage } from 'payload/shared'
+import { getBestFitFromSizes, isImage } from 'nextbase/shared'
 
 /** Resolve the configured upload using the same thumbnail policy across document cards. */
 export function getDocumentThumbnail({

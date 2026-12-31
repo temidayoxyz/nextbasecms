@@ -1,6 +1,6 @@
 'use client'
 
-import { TimezonePicker } from '@payloadcms/ui'
+import { TimezonePicker } from '@nextbasecms/ui'
 import React, { useState } from 'react'
 
 import { Section, Variant } from '../../shared.js'

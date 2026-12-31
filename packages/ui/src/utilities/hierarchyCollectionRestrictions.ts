@@ -1,4 +1,4 @@
-import type { ClientCollectionConfig } from 'payload'
+import type { ClientCollectionConfig } from 'nextbase'
 
 type ClientHierarchyConfig = Exclude<ClientCollectionConfig['hierarchy'], boolean | undefined>
 

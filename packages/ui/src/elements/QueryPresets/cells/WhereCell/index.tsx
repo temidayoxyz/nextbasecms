@@ -1,6 +1,6 @@
-import type { DefaultCellComponentProps, Where } from 'payload'
+import type { DefaultCellComponentProps, Where } from 'nextbase'
 
-import { toWords } from 'payload/shared'
+import { toWords } from 'nextbase/shared'
 import React from 'react'
 
 /** @todo: improve this */

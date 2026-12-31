@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 
 import { RelatedPosts } from '@/blocks/RelatedPosts/Component'
-import { PayloadRedirects } from '@/components/PayloadRedirects'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import { NextbaseRedirects } from '@/components/NextbaseRedirects'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import { getWebsiteAccess } from '@/utilities/getWebsiteAccess'
 import React, { cache } from 'react'
 import RichText from '@/components/RichText'
 
-import type { Post } from '@/payload-types'
+import type { Post } from '@/nextbase-types'
 
 import { PostHero } from '@/heros/PostHero'
 import { generateMeta } from '@/utilities/generateMeta'
@@ -16,8 +16,8 @@ import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 
 export async function generateStaticParams() {
-  const payload = await getPayload({ config: configPromise })
-  const posts = await payload.find({
+  const nextbase = await getNextbase({ config: configPromise })
+  const posts = await nextbase.find({
     collection: 'posts',
     draft: false,
     limit: 1000,
@@ -49,14 +49,14 @@ export default async function Post({ params: paramsPromise }: Args) {
   const url = '/posts/' + decodedSlug
   const post = await queryPostBySlug({ slug: decodedSlug })
 
-  if (!post) return <PayloadRedirects url={url} />
+  if (!post) return <NextbaseRedirects url={url} />
 
   return (
     <article className="pt-16 pb-16">
       <PageClient />
 
       {/* Allows redirects for valid pages too */}
-      <PayloadRedirects disableNotFound url={url} />
+      <NextbaseRedirects disableNotFound url={url} />
 
       {access.draft && <LivePreviewListener />}
 
@@ -87,9 +87,9 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
 }
 
 const queryPostBySlug = cache(async ({ slug }: { slug: string }) => {
-  const { payload, access } = await getWebsiteAccess()
+  const { nextbase, access } = await getWebsiteAccess()
 
-  const result = await payload.find({
+  const result = await nextbase.find({
     collection: 'posts',
     depth: 2,
     ...access,

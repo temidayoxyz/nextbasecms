@@ -1,4 +1,4 @@
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
 export const sanitizeFilterOptionsQuery = (query: Where): Where => {
   for (const key in query) {

@@ -2,7 +2,7 @@ import React from 'react'
 
 import { brandName, mark, word } from '../brand.js'
 
-export const PayloadLogo: React.FC = () => (
+export const NextbaseLogo: React.FC = () => (
   <svg
     aria-label={brandName}
     className="graphic-logo"

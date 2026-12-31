@@ -9,11 +9,11 @@ import type {
   SanitizedConfig,
   TraverseFieldsCallback,
   UploadField,
-} from 'payload'
+} from 'nextbase'
 
 import { Types } from 'mongoose'
-import { flattenAllFields, traverseFields } from 'payload'
-import { fieldAffectsData, fieldShouldBeLocalized } from 'payload/shared'
+import { flattenAllFields, traverseFields } from 'nextbase'
+import { fieldAffectsData, fieldShouldBeLocalized } from 'nextbase/shared'
 
 import type { MongooseAdapter } from '../index.js'
 
@@ -491,7 +491,7 @@ const stripFields = ({
 }
 
 /**
- * A function that transforms Payload <-> MongoDB data.
+ * A function that transforms Nextbase <-> MongoDB data.
  * @internal - this function may be removed or receive breaking changes in minor releases.
  */
 export const transform = ({
@@ -530,7 +530,7 @@ export const transform = ({
   }
 
   const {
-    payload: { config },
+    nextbase: { config },
   } = adapter
 
   if (operation === 'read') {

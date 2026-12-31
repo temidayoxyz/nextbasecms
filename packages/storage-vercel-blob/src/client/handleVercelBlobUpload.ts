@@ -1,5 +1,5 @@
 'use client'
-import type { OnUploadProgress } from 'payload'
+import type { OnUploadProgress } from 'nextbase'
 
 import { put } from '@vercel/blob/client'
 

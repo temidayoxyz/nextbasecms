@@ -1,10 +1,10 @@
-import type { FileData, PayloadRequest } from 'payload'
+import type { FileData, NextbaseRequest } from 'nextbase'
 
 import type { File } from '../types.js'
 
 interface CloudStorageContext {
-  file: PayloadRequest['file']
-  uploadSizes: PayloadRequest['payloadUploadSizes']
+  file: NextbaseRequest['file']
+  uploadSizes: NextbaseRequest['nextbaseUploadSizes']
 }
 
 export function getIncomingFiles({
@@ -12,12 +12,12 @@ export function getIncomingFiles({
   req,
 }: {
   data: Partial<FileData>
-  req: PayloadRequest
+  req: NextbaseRequest
 }): File[] {
   // Fall back to context if req.file was cleared
-  const ctx = req.context?._payloadCloudStorage as CloudStorageContext | undefined
+  const ctx = req.context?._nextbaseCloudStorage as CloudStorageContext | undefined
   const file = req.file ?? ctx?.file
-  const payloadUploadSizes = req.payloadUploadSizes ?? ctx?.uploadSizes
+  const nextbaseUploadSizes = req.nextbaseUploadSizes ?? ctx?.uploadSizes
 
   let files: File[] = []
 
@@ -35,12 +35,12 @@ export function getIncomingFiles({
 
     if (data?.variants) {
       Object.entries(data.variants).forEach(([key, resizedFileData]) => {
-        if (payloadUploadSizes?.[key] && resizedFileData.mimeType) {
+        if (nextbaseUploadSizes?.[key] && resizedFileData.mimeType) {
           files = files.concat([
             {
-              buffer: payloadUploadSizes[key],
+              buffer: nextbaseUploadSizes[key],
               filename: `${resizedFileData.filename}`,
-              filesize: payloadUploadSizes[key].length,
+              filesize: nextbaseUploadSizes[key].length,
               mimeType: resizedFileData.mimeType,
             },
           ])

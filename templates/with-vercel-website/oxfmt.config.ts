@@ -2,7 +2,7 @@ import type { OxfmtConfig } from 'oxfmt'
 
 export default {
   ignorePatterns: [
-    '**/payload-types.ts',
+    '**/nextbase-types.ts',
     '.tmp',
     '**/.git',
     '**/.hg',

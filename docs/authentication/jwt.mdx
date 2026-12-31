@@ -27,7 +27,7 @@ const user = await fetch('http://localhost:3000/api/users/login', {
     'Content-Type': 'application/json',
   },
   body: JSON.stringify({
-    email: 'dev@payloadcms.com',
+    email: 'dev@nextbasecms.com',
     password: 'password',
   }),
 }).then((req) => await req.json())
@@ -44,7 +44,7 @@ const request = await fetch('http://localhost:3000', {
 In some cases you may want to prevent the token from being returned from the auth operations. You can do that by setting `removeTokenFromResponses` to `true` like so:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const UsersWithoutJWTs: CollectionConfig = {
   slug: 'users-without-jwts',
@@ -63,7 +63,7 @@ import crypto from 'node:crypto'
 
 const secret = crypto
   .createHash('sha256')
-  .update(process.env.PAYLOAD_SECRET)
+  .update(process.env.NEXTBASE_SECRET)
   .digest('hex')
   .slice(0, 32)
 ```

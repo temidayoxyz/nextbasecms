@@ -1,12 +1,12 @@
 'use client'
 
 import type { Announcements, Modifier, UniqueIdentifier } from '@dnd-kit/core'
-import type { ClientWidget, WidgetWidth } from 'payload'
+import type { ClientWidget, WidgetWidth } from 'nextbase'
 
 import { DndContext, DragOverlay, useDraggable, useDroppable } from '@dnd-kit/core'
 import { snapCenterToCursor } from '@dnd-kit/modifiers'
-import { getTranslation } from '@payloadcms/translations'
-import { toWords } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { toWords } from 'nextbase/shared'
 import React, { useEffect, useMemo, useState } from 'react'
 
 import { Button } from '../../../../elements/Button/index.js'

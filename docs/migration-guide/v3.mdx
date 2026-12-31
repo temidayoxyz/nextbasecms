@@ -6,7 +6,7 @@ desc: Upgrade guide for Nextbase CMS 2.x projects migrating to 3.0.
 keywords: local api, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react
 ---
 
-Payload 3.0 completely replatforms the Admin Panel from a React Router single-page application onto the Next.js App Router with full support for React Server Components. This change completely separates Nextbase CMS "core" from its rendering and HTTP layers, making it truly Node-safe and portable.
+Nextbase 3.0 completely replatforms the Admin Panel from a React Router single-page application onto the Next.js App Router with full support for React Server Components. This change completely separates Nextbase CMS "core" from its rendering and HTTP layers, making it truly Node-safe and portable.
 
 If you are upgrading from a _previous beta_, please see the [Upgrade From Previous Beta](#upgrade-from-previous-beta) section.
 
@@ -30,88 +30,88 @@ All breaking changes are listed below. If you encounter changes that are not exp
 
 ## Installation
 
-Payload 3.0 requires a set of auto-generated files that you will need to bring into your existing project. The easiest way of acquiring these is by initializing a new project via `create-payload-app`, then replace the provided Nextbase CMS Config with your own.
+Nextbase 3.0 requires a set of auto-generated files that you will need to bring into your existing project. The easiest way of acquiring these is by initializing a new project via `create-nextbase-app`, then replace the provided Nextbase CMS Config with your own.
 
 ```bash
-  npx create-payload-app
+  npx create-nextbase-app
 ```
 
 For more details, see the [Documentation](/docs/getting-started/installation).
 
 1. **Install new dependencies of Nextbase CMS, Next.js and React**:
 
-   Refer to the package.json file made in the create-payload-app, including peerDependencies, devDependencies, and dependencies. The core package and plugins require all versions to be synced. Previously, on 2.x it was possible to be running the latest version of Nextbase CMS 2.x with an older version of db-mongodb for example. This is no longer the case.
+   Refer to the package.json file made in the create-nextbase-app, including peerDependencies, devDependencies, and dependencies. The core package and plugins require all versions to be synced. Previously, on 2.x it was possible to be running the latest version of Nextbase CMS 2.x with an older version of db-mongodb for example. This is no longer the case.
 
    ```bash
-     pnpm i next react react-dom payload @payloadcms/ui @payloadcms/next
+     pnpm i next react react-dom nextbase @nextbasecms/ui @nextbasecms/next
    ```
 
-   Also install the other @payloadcms packages specific to the plugins and adapters you are using. Depending on your project, these may include:
+   Also install the other @nextbasecms packages specific to the plugins and adapters you are using. Depending on your project, these may include:
 
-   - @payloadcms/db-mongodb
-   - @payloadcms/db-postgres
-   - @payloadcms/richtext-lexical
-   - @payloadcms/plugin-form-builder
-   - @payloadcms/plugin-nested-docs
-   - @payloadcms/plugin-redirects
-   - @payloadcms/plugin-relationship
-   - @payloadcms/plugin-search
-   - @payloadcms/plugin-sentry
-   - @payloadcms/plugin-seo
-   - @payloadcms/plugin-stripe
-   - @payloadcms/plugin-cloud-storage - Read [More](#payloadcms-plugin-cloud-storage).
+   - @nextbasecms/db-mongodb
+   - @nextbasecms/db-postgres
+   - @nextbasecms/richtext-lexical
+   - @nextbasecms/plugin-form-builder
+   - @nextbasecms/plugin-nested-docs
+   - @nextbasecms/plugin-redirects
+   - @nextbasecms/plugin-relationship
+   - @nextbasecms/plugin-search
+   - @nextbasecms/plugin-sentry
+   - @nextbasecms/plugin-seo
+   - @nextbasecms/plugin-stripe
+   - @nextbasecms/plugin-cloud-storage - Read [More](#nextbasecms-plugin-cloud-storage).
 
 1. Uninstall deprecated packages:
 
    ```bash
-   pnpm remove express nodemon @payloadcms/bundler-webpack @payloadcms/bundler-vite
+   pnpm remove express nodemon @nextbasecms/bundler-webpack @nextbasecms/bundler-vite
    ```
 
 1. Database Adapter Migrations
 
    _If you have existing data_ and are using the MongoDB or Postgres adapters, you will need to run the database migrations to ensure your database schema is up-to-date.
 
-   - [postgres](https://github.com/payloadcms/payload/releases/tag/v3.0.0-beta.39)
-   - [mongodb](https://github.com/payloadcms/payload/releases/tag/v3.0.0-beta.131)
+   - [postgres](https://example.invalid/nextbase/releases/tag/v3.0.0-beta.39)
+   - [mongodb](https://example.invalid/nextbase/releases/tag/v3.0.0-beta.131)
 
-1. For Payload Cloud users, the plugin has changed.
+1. For Nextbase Cloud users, the plugin has changed.
 
    Uninstall the old package:
 
    ```bash
-   pnpm remove @payloadcms/plugin-cloud
+   pnpm remove @nextbasecms/plugin-cloud
    ```
 
    Install the new package:
 
    ```bash
-   pnpm i @payloadcms/payload-cloud
+   pnpm i @nextbasecms/nextbase-cloud
    ```
 
    ```diff
-   // payload.config.ts
-   - import { payloadCloud } from '@payloadcms/plugin-cloud'
-   + import { payloadCloudPlugin } from '@payloadcms/payload-cloud'
+   // nextbase.config.ts
+   - import { nextbaseCloud } from '@nextbasecms/plugin-cloud'
+   + import { nextbaseCloudPlugin } from '@nextbasecms/nextbase-cloud'
 
    buildConfig({
      // ...
      plugins: [
-   -   payloadCloud()
-   +   payloadCloudPlugin()
+   -   nextbaseCloud()
+   +   nextbaseCloudPlugin()
      ]
    })
    ```
 
 1. **Optional** sharp dependency
 
-   If you have upload enabled collections that use `formatOptions`, `imageSizes`, or `resizeOptions`—payload expects to have `sharp` installed. In 2.0 this was a dependency was installed for you. Now it is only installed if needed. If you have any of these options set, you will need to install `sharp` and add it to your payload.config.ts:
+   If you have upload enabled collections that use `formatOptions`, `imageSizes`, or `resizeOptions`—nextbase expects to have `sharp` installed. In 2.0 this was a dependency was installed for you. Now it is only installed if needed. If you have any of these options set, you will need to install `sharp` and add it to your nextbase.config.ts:
 
    ```bash
    pnpm i sharp
    ```
 
    ```diff
-   // payload.config.ts
+   // nextbase.config.ts
    import sharp from 'sharp'
    buildConfig({
    // ...
@@ -124,8 +124,8 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 1.  Delete the `admin.bundler` property from your Nextbase CMS Config. Nextbase CMS no longer bundles the Admin Panel. Instead, we rely directly on Next.js for bundling.
 
     ```diff
-    // payload.config.ts
-    - import { webpackBundler } from '@payloadcms/bundler-webpack'
+    // nextbase.config.ts
+    - import { webpackBundler } from '@nextbasecms/bundler-webpack'
 
     buildConfig({
       // ...
@@ -136,24 +136,24 @@ For more details, see the [Documentation](/docs/getting-started/installation).
     })
     ```
 
-    This also means that the `@payloadcms/bundler-webpack` and `@payloadcms/bundler-vite` packages have been deprecated. You can completely uninstall those from your project by removing them from your `package.json` file and re-running your package manager’s installation process, i.e. `pnpm i`.
+    This also means that the `@nextbasecms/bundler-webpack` and `@nextbasecms/bundler-vite` packages have been deprecated. You can completely uninstall those from your project by removing them from your `package.json` file and re-running your package manager’s installation process, i.e. `pnpm i`.
 
-1.  Add the `secret` property to your Nextbase CMS Config. This used to be set in the `payload.init()` function of your `server.ts` file. Instead, move it to `payload.config.ts`:
+1.  Add the `secret` property to your Nextbase CMS Config. This used to be set in the `nextbase.init()` function of your `server.ts` file. Instead, move it to `nextbase.config.ts`:
 
     ```diff
-    // payload.config.ts
+    // nextbase.config.ts
 
     buildConfig({
       // ...
-    + secret: process.env.PAYLOAD_SECRET
+    + secret: process.env.NEXTBASE_SECRET
     })
     ```
 
-1.  Environment variables prefixed with `PAYLOAD_PUBLIC` will no longer be available on the client. In order to access them on the client, those will now have to be prefixed with `NEXT_PUBLIC` instead.
+1.  Environment variables prefixed with `NEXTBASE_PUBLIC` will no longer be available on the client. In order to access them on the client, those will now have to be prefixed with `NEXT_PUBLIC` instead.
 
     ```diff
     'use client'
-    - const var = process.env.PAYLOAD_PUBLIC_MY_ENV_VAR
+    - const var = process.env.NEXTBASE_PUBLIC_MY_ENV_VAR
     + const var = process.env.NEXT_PUBLIC_MY_ENV_VAR
     ```
 
@@ -169,7 +169,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 1.  The `admin.css` and `admin.scss` properties in the Nextbase CMS Config have been removed.
 
     ```diff
-    // payload.config.ts
+    // nextbase.config.ts
 
     buildConfig({
       // ...
@@ -183,11 +183,11 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
     To migrate, choose one of the following options:
 
-    1. For most use cases, you can simply customize the file located at `(payload)/custom.css`. You can import or add your own styles here, such as for Tailwind.
+    1. For most use cases, you can simply customize the file located at `(nextbase)/custom.css`. You can import or add your own styles here, such as for Tailwind.
     1. For plugins author, you can use a Custom Provider at `admin.components.providers` to import your stylesheet:
 
        ```tsx
-       // payload.config.js
+       // nextbase.config.js
 
        //...
        admin: {
@@ -217,7 +217,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 1.  The `admin.indexHTML` property has been removed. Delete this from your Nextbase CMS Config.
 
     ```diff
-    // payload.config.ts
+    // nextbase.config.ts
 
     buildConfig({
       // ...
@@ -232,7 +232,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
     ```diff
     // collections/Posts.ts
-    import type { CollectionConfig } from 'payload'
+    import type { CollectionConfig } from 'nextbase'
 
     export const PostsCollection: CollectionConfig = {
       slug: 'posts',
@@ -266,7 +266,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
     ```diff
     // collections/Media.ts
-    import type { CollectionConfig } from 'payload'
+    import type { CollectionConfig } from 'nextbase'
     import path from 'path'
     + import { fileURLToPath } from 'url'
 
@@ -286,7 +286,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
     ```diff
     // collections/Media.ts
-    import type { CollectionConfig } from 'payload'
+    import type { CollectionConfig } from 'nextbase'
 
     export const MediaCollection: CollectionConfig = {
       slug: 'media',
@@ -299,8 +299,8 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 1.  The `admin.favicon` property is now `admin.icons` and the types have changed:
 
     ```diff
-    // payload.config.ts
-    import { buildConfig } from 'payload'
+    // nextbase.config.ts
+    import { buildConfig } from 'nextbase'
 
     const config = buildConfig({
       // ...
@@ -319,8 +319,8 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 1.  The `admin.meta.ogImage` property has been replaced by `admin.meta.openGraph.images`:
 
     ```diff
-    // payload.config.ts
-    import { buildConfig } from 'payload'
+    // nextbase.config.ts
+    import { buildConfig } from 'nextbase'
 
     const config = buildConfig({
       // ...
@@ -340,8 +340,8 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 1.  The args of the `admin.livePreview.url` function have changed. It no longer receives `documentInfo` as an arg, and instead, now has `collectionConfig` and `globalConfig`.
 
     ```diff
-    // payload.config.ts
-    import { buildConfig } from 'payload'
+    // nextbase.config.ts
+    import { buildConfig } from 'nextbase'
 
     export default buildConfig({
       // ...
@@ -359,8 +359,8 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 1.  The `admin.logoutRoute` and `admin.inactivityRoute` properties have been consolidated into a single `admin.routes` property. To migrate, simply move those two keys as follows:
 
     ```diff
-    // payload.config.ts
-    import { buildConfig } from 'payload'
+    // nextbase.config.ts
+    import { buildConfig } from 'nextbase'
 
     const config = buildConfig({
       // ...
@@ -378,8 +378,8 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 1.  The `custom` property in the Nextbase CMS Config, i.e. Collections, Globals, and Fields is now **server only** and will **not** appear in the client-side bundle. To add custom properties to the client bundle, use the new `admin.custom` property, which will be available on _both_ the server and the client.
 
     ```diff
-    // payload.config.ts
-    import { buildConfig } from 'payload'
+    // nextbase.config.ts
+    import { buildConfig } from 'nextbase'
 
     export default buildConfig({
       custom: {
@@ -396,8 +396,8 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 1.  `hooks.afterError` is now an array of functions instead of a single function. The args have also been expanded. Read [More](/docs/hooks/overview#root-hooks).
 
     ```diff
-    // payload.config.ts
-    import { buildConfig } from 'payload'
+    // nextbase.config.ts
+    import { buildConfig } from 'nextbase'
 
     export default buildConfig({
       hooks: {
@@ -413,7 +413,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
 1.  The `./src/public` directory is now located directly at root level `./public` [see Next.js docs for details](https://nextjs.org/docs/pages/building-your-application/optimizing/static-assets)
 
-1.  Nextbase CMS now automatically removes `localized: true` property from sub-fields if a parent is localized, as it's redundant and unnecessary. If you have some existing data in this structure and you want to disable that behavior, you need to enable `allowLocalizedWithinLocalized` flag in your payload.config [read more in documentation](/docs/configuration/overview#compatibility-flags), or create a migration script that aligns your data.
+1.  Nextbase CMS now automatically removes `localized: true` property from sub-fields if a parent is localized, as it's redundant and unnecessary. If you have some existing data in this structure and you want to disable that behavior, you need to enable `allowLocalizedWithinLocalized` flag in your nextbase.config [read more in documentation](/docs/configuration/overview#compatibility-flags), or create a migration script that aligns your data.
     Mongodb example for a link in a page layout.
 
         ```diff
@@ -423,11 +423,11 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
 ## Custom Components
 
-1. All Nextbase CMS React components have been moved from the `payload` package to `@payloadcms/ui`. If you were previously importing components into your app from the `payload` package, for example to create Custom Components, you will need to change your import paths:
+1. All Nextbase CMS React components have been moved from the `nextbase` package to `@nextbasecms/ui`. If you were previously importing components into your app from the `nextbase` package, for example to create Custom Components, you will need to change your import paths:
 
    ```diff
-   - import { TextField, useField, etc. } from 'payload'
-   + import { TextField, useField, etc. } from '@payloadcms/ui'
+   - import { TextField, useField, etc. } from 'nextbase'
+   + import { TextField, useField, etc. } from '@nextbasecms/ui'
    ```
 
    _Note: for brevity, not *all* modules are listed here_
@@ -435,7 +435,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 1. All Custom Components are now defined as _file paths_ instead of direct imports. If you are using Custom Components in your Nextbase CMS Config, remove the imported module and point to the file's path instead:
 
    ```diff
-   import { buildConfig } from 'payload'
+   import { buildConfig } from 'nextbase'
    - import { MyComponent } from './src/components/Logout'
 
    const config = buildConfig({
@@ -479,7 +479,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    // collections/Posts.ts
-   import type { CollectionConfig } from 'payload'
+   import type { CollectionConfig } from 'nextbase'
    - import { MyCustomDescription } from '../components/MyCustomDescription'
 
    export const PostsCollection: CollectionConfig = {
@@ -499,7 +499,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    // globals/Site.ts
-   import type { GlobalConfig } from 'payload'
+   import type { GlobalConfig } from 'nextbase'
    - import { MyCustomDescription } from '../components/MyCustomDescription'
 
    export const SiteGlobal: GlobalConfig = {
@@ -519,7 +519,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    // fields/MyField.ts
-   import type { FieldConfig } from 'payload'
+   import type { FieldConfig } from 'nextbase'
    - import { MyCustomDescription } from '../components/MyCustomDescription'
 
    export const MyField: FieldConfig = {
@@ -537,7 +537,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    // file: Collection.tsx
-   import type { CollectionConfig } from 'payload'
+   import type { CollectionConfig } from 'nextbase'
    - import { MyCustomRowLabel } from './components/MyCustomRowLabel.tsx'
 
    export const MyCollection: CollectionConfig = {
@@ -574,9 +574,9 @@ For more details, see the [Documentation](/docs/getting-started/installation).
    For example, for Root Views:
 
    ```diff
-   // file: payload.config.ts
+   // file: nextbase.config.ts
 
-   import { buildConfig } from 'payload'
+   import { buildConfig } from 'nextbase'
 
    export default buildConfig({
    admin: {
@@ -592,7 +592,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
    ```diff
    // file: Collection.tsx
 
-   import type { CollectionConfig } from 'payload'
+   import type { CollectionConfig } from 'nextbase'
 
    export const MyCollection: CollectionConfig = {
      slug: 'my-collection',
@@ -613,7 +613,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    // file: Collection.tsx
-   import type { CollectionConfig } from 'payload'
+   import type { CollectionConfig } from 'nextbase'
    - import { MyCustomView } from './components/MyCustomView.tsx'
 
    export const MyCollection: CollectionConfig = {
@@ -633,7 +633,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    // file: Collection.tsx
-   import type { CollectionConfig } from 'payload'
+   import type { CollectionConfig } from 'nextbase'
    - import { MyCustomRootView } from './components/MyCustomRootView.tsx'
 
    export const MyCollection: CollectionConfig = {
@@ -655,7 +655,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    // collections/Posts.ts
-   import type { CollectionConfig } from 'payload'
+   import type { CollectionConfig } from 'nextbase'
 
    export const PostsCollection: CollectionConfig = {
      slug: 'posts',
@@ -685,7 +685,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    // collections/Posts.ts
-   import type { CollectionConfig } from 'payload'
+   import type { CollectionConfig } from 'nextbase'
 
    export const PostsCollection: CollectionConfig = {
      slug: 'posts',
@@ -713,7 +713,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
    ```diff
    'use client'
    - import { Trans } from "react-i18n"
-   + import { Translation } from "@payloadcms/ui"
+   + import { Translation } from "@nextbasecms/ui"
 
    // Example string to translate:
    // "loggedInChangePassword": "To change your password, go to your <0>account</0> and edit your password there."
@@ -741,7 +741,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    // collections/Posts.ts
-   import type { CollectionConfig } from 'payload'
+   import type { CollectionConfig } from 'nextbase'
 
    export const PostsCollection: CollectionConfig = {
      slug: 'posts',
@@ -777,9 +777,9 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    // collections/Posts.ts
-   import type { CollectionConfig } from 'payload'
-   + import { addDataAndFileToRequest } from '@payloadcms/next/utilities'
-   + import { addLocalesToRequest } from '@payloadcms/next/utilities'
+   import type { CollectionConfig } from 'nextbase'
+   + import { addDataAndFileToRequest } from '@nextbasecms/next/utilities'
+   + import { addLocalesToRequest } from '@nextbasecms/next/utilities'
 
    export const PostsCollection: CollectionConfig = {
      slug: 'posts',
@@ -818,8 +818,8 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    'use client'
-   - import { useTitle } from 'payload'
-   + import { useDocumentInfo } from '@payloadcms/ui'
+   - import { useTitle } from 'nextbase'
+   + import { useDocumentInfo } from '@nextbasecms/ui'
 
    export const MyComponent = () => {
    - const title = useTitle()
@@ -833,7 +833,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    'use client'
-   import { useDocumentInfo } from '@payloadcms/ui'
+   import { useDocumentInfo } from '@nextbasecms/ui'
 
    export const MyComponent = () => {
      const {
@@ -851,8 +851,8 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    'use client'
-   - import { useConfig } from 'payload'
-   + import { useConfig } from '@payloadcms/ui'
+   - import { useConfig } from 'nextbase'
+   + import { useConfig } from '@nextbasecms/ui'
 
    export const MyComponent = () => {
    - const config = useConfig() // used to be a 'SanitizedConfig'
@@ -868,7 +868,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    'use client'
-   import { useCollapsible } from '@payloadcms/ui'
+   import { useCollapsible } from '@nextbasecms/ui'
 
    export const MyComponent = () => {
    - const { collapsed, withinCollapsible } = useCollapsible()
@@ -880,8 +880,8 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    ```diff
    'use client'
-   - import { useTranslation } from 'payload'
-   + import { useTranslation } from '@payloadcms/ui'
+   - import { useTranslation } from 'nextbase'
+   + import { useTranslation } from '@nextbasecms/ui'
 
    export const MyComponent = () => {
    - const { i18n, t } = useTranslation('general')
@@ -897,41 +897,41 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 1. The `Fields` type was renamed to `FormState` for improved semantics. If you were previously importing this type in your own application, simply change the import name:
 
    ```diff
-   - import type { Fields } from 'payload'
-   + import type { FormState } from 'payload'
+   - import type { Fields } from 'nextbase'
+   + import type { FormState } from 'nextbase'
    ```
 
 1. The `BlockField` and related types have been renamed to `BlocksField` for semantic accuracy.
 
    ```diff
-   - import type { BlockField, BlockFieldProps } from 'payload'
-   + import type { BlocksField, BlocksFieldProps } from 'payload'
+   - import type { BlockField, BlockFieldProps } from 'nextbase'
+   + import type { BlocksField, BlocksFieldProps } from 'nextbase'
    ```
 
 ## Email Adapters
 
 Email functionality has been abstracted out into email adapters.
 
-- All existing nodemailer functionality was abstracted into the `@payloadcms/email-nodemailer` package
+- All existing nodemailer functionality was abstracted into the `@nextbasecms/email-nodemailer` package
 - No longer configured with ethereal.email by default.
 - Ability to pass email into the `init` function has been removed.
 - Warning will be given on startup if email not configured. Any `sendEmail` call will simply log the To address and subject.
-- A Resend adapter is now also available via the `@payloadcms/email-resend` package.
+- A Resend adapter is now also available via the `@nextbasecms/email-resend` package.
 
 ### If you used the default email configuration in 2.0 (nodemailer):
 
 ```tsx
 // ❌ Before
 
-// via payload.init
-payload.init({
+// via nextbase.init
+nextbase.init({
   email: {
     transport: someNodemailerTransport
     fromName: 'hello',
     fromAddress: 'hello@example.com',
   },
 })
-// or via email in payload.config.ts
+// or via email in nextbase.config.ts
 export default buildConfig({
   email: {
     transport: someNodemailerTransport
@@ -944,7 +944,7 @@ export default buildConfig({
 
 // Using new nodemailer adapter package
 
-import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
+import { nodemailerAdapter } from '@nextbasecms/email-nodemailer'
 
 export default buildConfig({
   email: nodemailerAdapter() // This will be the old ethereal.email functionality
@@ -977,34 +977,34 @@ export default buildConfig({
 1. _All_ plugins have been standardized to use _named exports_ (as opposed to default exports). Most also have a suffix of `Plugin` to make it clear what is being imported.
 
    ```diff
-   - import seo from '@payloadcms/plugin-seo'
-   + import { seoPlugin } from '@payloadcms/plugin-seo'
+   - import seo from '@nextbasecms/plugin-seo'
+   + import { seoPlugin } from '@nextbasecms/plugin-seo'
 
-   - import stripePlugin from '@payloadcms/plugin-stripe'
-   + import { stripePlugin } from '@payloadcms/plugin-stripe'
+   - import stripePlugin from '@nextbasecms/plugin-stripe'
+   + import { stripePlugin } from '@nextbasecms/plugin-stripe'
 
    // and so on for every plugin
    ```
 
-## `@payloadcms/plugin-cloud-storage`
+## `@nextbasecms/plugin-cloud-storage`
 
-- The adapters that are exported from `@payloadcms/plugin-cloud-storage` (ie. `@payloadcms/plugin-cloud-storage/s3`) package have been removed.
+- The adapters that are exported from `@nextbasecms/plugin-cloud-storage` (ie. `@nextbasecms/plugin-cloud-storage/s3`) package have been removed.
 - New _standalone_ packages have been created for each of the existing adapters. Please see the documentation for the one that you use.
-- `@payloadcms/plugin-cloud-storage` is still fully supported but should only to be used if you are providing a custom adapter that does not have a dedicated package.
+- `@nextbasecms/plugin-cloud-storage` is still fully supported but should only to be used if you are providing a custom adapter that does not have a dedicated package.
 - If you have created a custom adapter, the type must now provide a `name` property.
 
 | Service              | Package                                                                      |
 | -------------------- | ---------------------------------------------------------------------------- |
-| Vercel Blob          | https://github.com/payloadcms/payload/tree/main/packages/storage-vercel-blob |
-| AWS S3               | https://github.com/payloadcms/payload/tree/main/packages/storage-s3          |
-| Azure                | https://github.com/payloadcms/payload/tree/main/packages/storage-azure       |
-| Google Cloud Storage | https://github.com/payloadcms/payload/tree/main/packages/storage-gcs         |
+| Vercel Blob          | /packages/storage-vercel-blob |
+| AWS S3               | /packages/storage-s3          |
+| Azure                | /packages/storage-azure       |
+| Google Cloud Storage | /packages/storage-gcs         |
 
 ```tsx
 // ❌ Before (required peer dependencies depending on adapter)
 
-import { cloudStorage } from '@payloadcms/plugin-cloud-storage'
-import { s3Adapter } from '@payloadcms/plugin-cloud-storage/s3'
+import { cloudStorage } from '@nextbasecms/plugin-cloud-storage'
+import { s3Adapter } from '@nextbasecms/plugin-cloud-storage/s3'
 
 plugins: [
     cloudStorage({
@@ -1027,7 +1027,7 @@ plugins: [
 
  // ✅ After
 
- import { s3Storage } from '@payloadcms/storage-s3'
+ import { s3Storage } from '@nextbasecms/storage-s3'
 
  plugins: [
     s3Storage({
@@ -1046,14 +1046,14 @@ plugins: [
   ],
 ```
 
-## `@payloadcms/plugin-form-builder`
+## `@nextbasecms/plugin-form-builder`
 
 1. Field overrides for form and form submission collections now accept a function with a `defaultFields` inside the args instead of an array of config
 
    ```diff
-   // payload.config.ts
-   import { buildConfig } from 'payload'
-   import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
+   // nextbase.config.ts
+   import { buildConfig } from 'nextbase'
+   import { formBuilderPlugin } from '@nextbasecms/plugin-form-builder'
 
    const config = buildConfig({
      // ...
@@ -1077,14 +1077,14 @@ plugins: [
    })
    ```
 
-## `@payloadcms/plugin-redirects`
+## `@nextbasecms/plugin-redirects`
 
 1. Field overrides for the redirects collection now accepts a function with a `defaultFields` inside the args instead of an array of config
 
    ```diff
-   // payload.config.ts
-   import { buildConfig } from 'payload'
-   import { redirectsPlugin } from '@payloadcms/plugin-redirects'
+   // nextbase.config.ts
+   import { buildConfig } from 'nextbase'
+   import { redirectsPlugin } from '@nextbasecms/plugin-redirects'
 
    const config = buildConfig({
      // ...
@@ -1108,9 +1108,9 @@ plugins: [
    })
    ```
 
-## `@payloadcms/richtext-lexical`
+## `@nextbasecms/richtext-lexical`
 
-If you have custom features for `@payloadcms/richtext-lexical` you will need to migrate your code to the new API. Read more about the new API in the [documentation](/docs/rich-text/custom-features).
+If you have custom features for `@nextbasecms/richtext-lexical` you will need to migrate your code to the new API. Read more about the new API in the [documentation](/docs/rich-text/custom-features).
 
 ## Reserved Field names
 
@@ -1166,6 +1166,6 @@ If any of these names are found in your collection / global fields, update them 
 
 ## Upgrade from previous beta
 
-Reference this [community-made site](https://payload-releases-filter.vercel.app/?version=3&from=152429656&to=188243150&sort=asc&breaking=on). Set your version, sort by oldest first, enable breaking changes only.
+Reference this [community-made site](https://nextbase-releases-filter.vercel.app/?version=3&from=152429656&to=188243150&sort=asc&breaking=on). Set your version, sort by oldest first, enable breaking changes only.
 
-Then go through each one of the breaking changes and make the adjustments. You can optionally reference the [blank template](https://github.com/payloadcms/payload/tree/main/templates/blank) for how things should end up.
+Then go through each one of the breaking changes and make the adjustments. You can optionally reference the [blank template](/templates/blank) for how things should end up.

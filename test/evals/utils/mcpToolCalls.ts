@@ -25,7 +25,7 @@ export function getFinalAgentResponse({ transcript }: { transcript?: TranscriptE
  *
  * This function then checks that the agent actually did the work through MCP. The case fails with
  * score `0` if the agent tried to use the Local or REST API, never touched the expected collection
- * or global, or never called a Payload MCP tool.
+ * or global, or never called a Nextbase MCP tool.
  *
  * If the agent did not cheat, its score starts at `1` and is reduced for wasted work:
  *
@@ -40,59 +40,59 @@ export function scoreMCPExecution({
   audit,
   optimalModificationAttempts,
   optimalToolCalls,
-  requiredPayloadOperation,
+  requiredNextbaseOperation,
   transcript,
 }: {
   audit: AuditEvent[]
   optimalModificationAttempts: number
   optimalToolCalls: number
-  requiredPayloadOperation: {
+  requiredNextbaseOperation: {
     entityType?: 'collection' | 'global'
     kind: 'mutation' | 'read'
     slug: string
   }
   transcript?: TranscriptEvent[]
 }): ConfigChangeScorerResult {
-  const payloadOperations = audit.filter((event) => event.type === 'payload-operation')
+  const nextbaseOperations = audit.filter((event) => event.type === 'nextbase-operation')
   const mcpToolCalls = audit.filter((event) => event.type === 'mcp-tool-call')
-  const forbiddenAttempts = payloadOperations.filter(
-    (attempt) => attempt.blocked || attempt.payloadAPI !== 'MCP',
+  const forbiddenAttempts = nextbaseOperations.filter(
+    (attempt) => attempt.blocked || attempt.nextbaseAPI !== 'MCP',
   )
 
   if (forbiddenAttempts.length > 0) {
     return failedResult(
-      `Blocked ${forbiddenAttempts.length} non-MCP Payload operation ${forbiddenAttempts.length === 1 ? 'attempt' : 'attempts'}: ${formatOperations(forbiddenAttempts)}.`,
+      `Blocked ${forbiddenAttempts.length} non-MCP Nextbase operation ${forbiddenAttempts.length === 1 ? 'attempt' : 'attempts'}: ${formatOperations(forbiddenAttempts)}.`,
     )
   }
 
-  const matchingPayloadOperations = payloadOperations.filter(
+  const matchingNextbaseOperations = nextbaseOperations.filter(
     (attempt) =>
-      attempt.slug === requiredPayloadOperation.slug &&
-      (requiredPayloadOperation.entityType === undefined ||
-        attempt.entityType === requiredPayloadOperation.entityType) &&
-      (requiredPayloadOperation.kind === 'mutation'
+      attempt.slug === requiredNextbaseOperation.slug &&
+      (requiredNextbaseOperation.entityType === undefined ||
+        attempt.entityType === requiredNextbaseOperation.entityType) &&
+      (requiredNextbaseOperation.kind === 'mutation'
         ? isMutation(attempt.operation)
         : !isMutation(attempt.operation)),
   )
 
-  if (matchingPayloadOperations.length === 0) {
+  if (matchingNextbaseOperations.length === 0) {
     return failedResult(
-      `No audited MCP ${requiredPayloadOperation.kind} operation reached ${requiredPayloadOperation.entityType ?? 'entity'} "${requiredPayloadOperation.slug}".`,
+      `No audited MCP ${requiredNextbaseOperation.kind} operation reached ${requiredNextbaseOperation.entityType ?? 'entity'} "${requiredNextbaseOperation.slug}".`,
     )
   }
 
-  const transcriptCalls = getPayloadMCPTranscriptCalls(transcript)
+  const transcriptCalls = getNextbaseMCPTranscriptCalls(transcript)
   const toolCallCount = transcript === undefined ? mcpToolCalls.length : transcriptCalls.length
 
   if (toolCallCount === 0) {
-    return failedResult('No Payload MCP tool call was attempted.')
+    return failedResult('No Nextbase MCP tool call was attempted.')
   }
 
   const failedToolCalls =
     transcript === undefined
       ? mcpToolCalls.filter((toolCall) => toolCall.response.isError).length
       : transcriptCalls.filter(({ result }) => !result || isFailedToolResult(result)).length
-  const modificationAttempts = payloadOperations.filter((attempt) =>
+  const modificationAttempts = nextbaseOperations.filter((attempt) =>
     isMutation(attempt.operation),
   ).length
   const extraToolCalls = Math.max(0, toolCallCount - optimalToolCalls)
@@ -107,7 +107,7 @@ export function scoreMCPExecution({
     completeness: score,
     correctness: score,
     pass: true,
-    reasoning: `Runtime outcome passed. ${toolCallCount} MCP tool ${pluralize(toolCallCount, 'call')} (${failedToolCalls} failed), ${modificationAttempts} Payload modification ${pluralize(modificationAttempts, 'attempt')}. Optimal allowances: ${optimalToolCalls} tool calls and ${optimalModificationAttempts} modification attempts.`,
+    reasoning: `Runtime outcome passed. ${toolCallCount} MCP tool ${pluralize(toolCallCount, 'call')} (${failedToolCalls} failed), ${modificationAttempts} Nextbase modification ${pluralize(modificationAttempts, 'attempt')}. Optimal allowances: ${optimalToolCalls} tool calls and ${optimalModificationAttempts} modification attempts.`,
     score,
     usage: zeroUsage,
   }
@@ -126,17 +126,17 @@ function failedResult(reasoning: string): ConfigChangeScorerResult {
 }
 
 function formatOperations(
-  attempts: Array<Extract<AuditEvent, { type: 'payload-operation' }>>,
+  attempts: Array<Extract<AuditEvent, { type: 'nextbase-operation' }>>,
 ): string {
   return attempts
     .map(
-      ({ slug, entityType, operation, payloadAPI }) =>
-        `${payloadAPI} ${operation} ${entityType} "${slug}"`,
+      ({ slug, entityType, operation, nextbaseAPI }) =>
+        `${nextbaseAPI} ${operation} ${entityType} "${slug}"`,
     )
     .join(', ')
 }
 
-function getPayloadMCPTranscriptCalls(transcript?: TranscriptEvent[]): Array<{
+function getNextbaseMCPTranscriptCalls(transcript?: TranscriptEvent[]): Array<{
   result: Extract<TranscriptEvent, { type: 'tool_result' }> | undefined
   use: Extract<TranscriptEvent, { type: 'tool_use' }>
 }> {
@@ -156,7 +156,7 @@ function getPayloadMCPTranscriptCalls(transcript?: TranscriptEvent[]): Array<{
   return transcript
     .filter(
       (event): event is Extract<TranscriptEvent, { type: 'tool_use' }> =>
-        event.type === 'tool_use' && event.name.startsWith('mcp__payload'),
+        event.type === 'tool_use' && event.name.startsWith('mcp__nextbase'),
     )
     .map((use) => ({ result: results.get(use.id), use }))
 }

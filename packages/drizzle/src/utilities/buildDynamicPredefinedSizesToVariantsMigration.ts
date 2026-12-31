@@ -1,4 +1,4 @@
-import type { DynamicMigrationTemplate } from 'payload'
+import type { DynamicMigrationTemplate } from 'nextbase'
 
 import { randomUUID } from 'crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'fs'
@@ -44,8 +44,8 @@ export const buildDynamicPredefinedSizesToVariantsMigration = ({
 }: {
   packageName: string
 }): DynamicMigrationTemplate => {
-  return async ({ filePath, payload }) => {
-    const adapter = payload.db as unknown as DrizzleAdapter
+  return async ({ filePath, nextbase }) => {
+    const adapter = nextbase.db as unknown as DrizzleAdapter
     const previousSnapshot = await readLatestSnapshot({ adapter })
 
     if (previousSnapshot) {
@@ -58,9 +58,9 @@ export const buildDynamicPredefinedSizesToVariantsMigration = ({
     }
 
     return {
-      downSQL: `  await migrateSizesToVariants({ db, direction: 'down', payload })`,
+      downSQL: `  await migrateSizesToVariants({ db, direction: 'down', nextbase })`,
       imports: `import { migrateSizesToVariants } from '${packageName}/migration-utils'`,
-      upSQL: `  await migrateSizesToVariants({ db, payload })`,
+      upSQL: `  await migrateSizesToVariants({ db, nextbase })`,
     }
   }
 }

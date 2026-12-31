@@ -1,4 +1,4 @@
-import { createPayloadRequestFromWebRequest } from 'payload'
+import { createNextbaseRequestFromWebRequest } from 'nextbase'
 import { v4 as uuid } from 'uuid'
 import { expect } from 'vitest'
 
@@ -12,10 +12,10 @@ import {
 
 test.suite('API key authentication', { config: './config.ts' }, () => {
   test('should return a user with read access from API key authentication', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const restrictedRelationship = await payload.create({
+    const restrictedRelationship = await nextbase.create({
       collection: restrictedRelationshipsSlug as any,
       data: {
         privateField: 'private value',
@@ -25,7 +25,7 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
     })
 
     const apiKey = uuid()
-    const user = await payload.create({
+    const user = await nextbase.create({
       collection: apiKeysSlug,
       data: {
         apiKey,
@@ -67,9 +67,9 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
   })
 
   test('should run afterRead hooks and populate req.user at the configured auth depth', async ({
-    payload,
+    nextbase,
   }) => {
-    const restrictedRelationship = await payload.create({
+    const restrictedRelationship = await nextbase.create({
       collection: restrictedRelationshipsSlug as any,
       data: {
         isPublic: true,
@@ -79,7 +79,7 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
     })
 
     const apiKey = uuid()
-    const user = await payload.create({
+    const user = await nextbase.create({
       collection: apiKeysSlug,
       data: {
         apiKey,
@@ -89,8 +89,8 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const req = await createPayloadRequestFromWebRequest({
-      config: payload.config,
+    const req = await createNextbaseRequestFromWebRequest({
+      config: nextbase.config,
       request: new Request(
         'http://localhost/api/auth-read-hook?locale=fr&fallbackLocale=none&depth=2',
         {
@@ -100,8 +100,8 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
         },
       ),
     })
-    const graphQLReq = await createPayloadRequestFromWebRequest({
-      config: payload.config,
+    const graphQLReq = await createNextbaseRequestFromWebRequest({
+      config: nextbase.config,
       request: new Request('http://localhost/api/graphql', {
         headers: {
           Authorization: `${apiKeysSlug} API-Key ${apiKey}`,
@@ -148,9 +148,9 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
   })
 
   test('should expose write-only API key fields without the legacy enable field', async ({
-    payload,
+    nextbase,
   }) => {
-    const collection = payload.config.collections.find(({ slug }) => slug === apiKeysSlug)!
+    const collection = nextbase.config.collections.find(({ slug }) => slug === apiKeysSlug)!
     const apiKeyField = collection.fields.find(
       (field) => 'name' in field && field.name === 'apiKey',
     )!
@@ -162,16 +162,16 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
   })
 
   test('should omit secrets before hooks and return only the final four characters', async ({
-    payload,
+    nextbase,
   }) => {
     const apiKey = uuid()
-    const user = await payload.create({
+    const user = await nextbase.create({
       collection: apiKeysSlug,
       data: { apiKey } as any,
       overrideAccess: true,
     })
 
-    const result = await payload.findByID({
+    const result = await nextbase.findByID({
       id: user.id,
       collection: apiKeysSlug,
       overrideAccess: true,
@@ -187,22 +187,22 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
     expect(result.authReadHookHasAPIKeyIndex).toBe(false)
   })
 
-  test('should ignore direct last-four and index updates', async ({ payload }) => {
+  test('should ignore direct last-four and index updates', async ({ nextbase }) => {
     const apiKey = uuid()
-    const user = await payload.create({
+    const user = await nextbase.create({
       collection: apiKeysSlug,
       data: { apiKey } as any,
       overrideAccess: true,
     })
     const findStoredUser = () =>
-      payload.db.findOne({
+      nextbase.db.findOne({
         collection: apiKeysSlug,
         req: { locale: 'en' } as any,
         where: { id: { equals: user.id } },
       })
     const original = await findStoredUser()
 
-    await payload.update({
+    await nextbase.update({
       id: user.id,
       collection: apiKeysSlug,
       data: { apiKeyIndex: 'replacement-index', apiKeyLast4: 'fake' } as any,
@@ -214,21 +214,21 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
     expect(updated?.apiKeyLast4).toBe(original?.apiKeyLast4)
   })
 
-  test('should clear all API key storage when revoked', async ({ payload }) => {
-    const user = await payload.create({
+  test('should clear all API key storage when revoked', async ({ nextbase }) => {
+    const user = await nextbase.create({
       collection: apiKeysSlug,
       data: { apiKey: uuid() } as any,
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: user.id,
       collection: apiKeysSlug,
       data: { apiKey: null } as any,
       overrideAccess: true,
     })
 
-    const stored = await payload.db.findOne({
+    const stored = await nextbase.db.findOne({
       collection: apiKeysSlug,
       req: { locale: 'en' } as any,
       where: { id: { equals: user.id } },
@@ -237,7 +237,7 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
     expect(stored?.apiKeyIndex).toBeNull()
     expect(stored?.apiKeyLast4).toBeNull()
 
-    const result = await payload.findByID({
+    const result = await nextbase.findByID({
       id: user.id,
       collection: apiKeysSlug,
       overrideAccess: true,
@@ -246,9 +246,9 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
   })
 
   test('should restrict API key management to accepted admin users by default', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       collection: adminUsersSlug as any,
       data: {
         canManageAPIKeys: true,
@@ -258,25 +258,25 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
       },
       overrideAccess: true,
     })
-    const target = await payload.create({
+    const target = await nextbase.create({
       collection: adminUsersSlug as any,
       data: { email: 'target@example.com', password: 'password' },
       overrideAccess: true,
     })
     const token = (
-      await payload.login({
+      await nextbase.login({
         collection: adminUsersSlug as any,
         data: { email: 'manager@example.com', password: 'password' },
         overrideAccess: true,
       })
     ).token!
-    const req = await createPayloadRequestFromWebRequest({
-      config: payload.config,
+    const req = await createNextbaseRequestFromWebRequest({
+      config: nextbase.config,
       request: new Request('http://localhost/api', {
         headers: { Authorization: `JWT ${token}` },
       }),
     })
-    const collection = payload.config.collections.find(({ slug }) => slug === adminUsersSlug)!
+    const collection = nextbase.config.collections.find(({ slug }) => slug === adminUsersSlug)!
     const apiKeyField = collection.fields.find(
       (field) => 'name' in field && field.name === 'apiKey',
     )!
@@ -284,8 +284,8 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
     expect('access' in apiKeyField && apiKeyField.access?.update).toBeTypeOf('function')
     expect(await apiKeyField.access!.update!({ id: target.id, req })).toBe(true)
 
-    const unauthenticatedReq = await createPayloadRequestFromWebRequest({
-      config: payload.config,
+    const unauthenticatedReq = await createNextbaseRequestFromWebRequest({
+      config: nextbase.config,
       request: new Request('http://localhost/api'),
     })
     expect(await apiKeyField.access!.update!({ id: target.id, req: unauthenticatedReq })).toBe(
@@ -294,10 +294,10 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
   })
 
   test('should allow applications to further restrict API key management', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const admin = await payload.create({
+    const admin = await nextbase.create({
       collection: adminUsersSlug as any,
       data: {
         canManageAPIKeys: false,
@@ -307,13 +307,13 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
       },
       overrideAccess: true,
     })
-    const target = await payload.create({
+    const target = await nextbase.create({
       collection: restrictedAPIKeysSlug as any,
       data: {},
       overrideAccess: true,
     })
     const token = (
-      await payload.login({
+      await nextbase.login({
         collection: adminUsersSlug as any,
         data: { email: admin.email, password: 'password' },
         overrideAccess: true,
@@ -324,7 +324,7 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
       body: JSON.stringify({ apiKey: uuid(), apiKeyIndex: 'attempted override' }),
       headers: { Authorization: `JWT ${token}` },
     })
-    const stored = await payload.db.findOne({
+    const stored = await nextbase.db.findOne({
       collection: restrictedAPIKeysSlug,
       req: { locale: 'en' } as any,
       where: { id: { equals: target.id } },
@@ -336,24 +336,24 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
   })
 
   test('should preserve the current key when restoring a version', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const originalAPIKey = uuid()
     const currentAPIKey = uuid()
-    const user = await payload.create({
+    const user = await nextbase.create({
       collection: apiKeysSlug,
       data: { apiKey: originalAPIKey, restrictedField: 'original' } as any,
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: user.id,
       collection: apiKeysSlug,
       data: { apiKey: currentAPIKey, restrictedField: 'current' } as any,
       overrideAccess: true,
     })
-    const versions = await payload.findVersions({
+    const versions = await nextbase.findVersions({
       collection: apiKeysSlug,
       overrideAccess: true,
       where: { parent: { equals: user.id } },
@@ -362,13 +362,13 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
       (version) => version.version.restrictedField === 'original',
     )!
 
-    await payload.restoreVersion({
+    await nextbase.restoreVersion({
       id: originalVersion.id,
       collection: apiKeysSlug,
       overrideAccess: true,
     })
 
-    const restored = await payload.db.findOne({
+    const restored = await nextbase.db.findOne({
       collection: apiKeysSlug,
       req: { locale: 'en' } as any,
       where: { id: { equals: user.id } },
@@ -385,31 +385,31 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
       .then((response) => response.json())
 
     expect(restored?.restrictedField).toBe('original')
-    expect(payload.decrypt(restored?.apiKey as string)).toBe(currentAPIKey)
+    expect(nextbase.decrypt(restored?.apiKey as string)).toBe(currentAPIKey)
     expect(restored?.apiKeyLast4).toBe(currentAPIKey.slice(-4))
     expect(currentAuth.user).toMatchObject({ id: user.id })
     expect(originalAuth.user).toBeNull()
   })
 
   test('should backfill the final four characters after successful authentication', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const apiKey = uuid()
-    const user = await payload.create({
+    const user = await nextbase.create({
       collection: apiKeysSlug,
       data: { apiKey } as any,
       overrideAccess: true,
     })
 
-    await payload.db.updateOne({
+    await nextbase.db.updateOne({
       id: user.id,
       collection: apiKeysSlug,
       data: { apiKeyLast4: null },
       req: { locale: 'en' } as any,
     })
 
-    const legacyResult = await payload.findByID({
+    const legacyResult = await nextbase.findByID({
       id: user.id,
       collection: apiKeysSlug,
       overrideAccess: true,
@@ -420,7 +420,7 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
     const response = await restClient.GET(`/${apiKeysSlug}/me`, {
       headers: { Authorization: `${apiKeysSlug} API-Key ${apiKey}` },
     })
-    const stored = await payload.db.findOne({
+    const stored = await nextbase.db.findOne({
       collection: apiKeysSlug,
       req: { locale: 'en' } as any,
       where: { id: { equals: user.id } },
@@ -430,8 +430,8 @@ test.suite('API key authentication', { config: './config.ts' }, () => {
     expect(stored?.apiKeyLast4).toBe(apiKey.slice(-4))
   })
 
-  test('should not register a built-in reveal route', async ({ payload, restClient }) => {
-    const user = await payload.create({
+  test('should not register a built-in reveal route', async ({ nextbase, restClient }) => {
+    const user = await nextbase.create({
       collection: apiKeysSlug,
       data: { apiKey: uuid() } as any,
       overrideAccess: true,

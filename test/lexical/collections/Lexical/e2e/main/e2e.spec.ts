@@ -1,18 +1,18 @@
-import type { SerializedLinkNode, SerializedUploadNode } from '@payloadcms/richtext-lexical'
+import type { SerializedLinkNode, SerializedUploadNode } from '@nextbasecms/richtext-lexical'
 import type {
   SerializedEditorState,
   SerializedParagraphNode,
   SerializedTextNode,
-} from '@payloadcms/richtext-lexical/lexical'
+} from '@nextbasecms/richtext-lexical/lexical'
 import type { BrowserContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../../../__helpers/shared/sdk/index.js'
-import type { Config, LexicalField } from '../../../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../../../__helpers/shared/sdk/index.js'
+import type { Config, LexicalField } from '../../../../nextbase-types.js'
 
 import {
   closeAllToasts,
@@ -25,7 +25,7 @@ import { goToFirstCell } from '../../../../../__helpers/e2e/navigateToDoc.js'
 import { getSelectMenu } from '../../../../../__helpers/e2e/selectInput.js'
 import { AdminUrlUtil } from '../../../../../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../../../../../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../../../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../../../../../__setup/e2e/initPage.js'
 import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../../../../../playwright.config.js'
 import { lexicalCustomCellSlug, lexicalFieldsSlug, richTextFieldsSlug } from '../../../../slugs.js'
@@ -37,7 +37,7 @@ const dirname = path.resolve(currentFolder, '../../../../')
 
 const { beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let page: Page
 let context: BrowserContext
 let serverURL: string
@@ -75,7 +75,7 @@ async function navigateToLexicalFields(
 describe('lexicalMain', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     context = await browser.newContext()
     ;({ page } = await initPage({ context, serverURL }))
@@ -108,7 +108,7 @@ describe('lexicalMain', () => {
   })
 
   test('should not warn about unsaved changes when navigating to lexical editor with blocks node and then leaving the page after making a change and saving', async () => {
-    // Relevant issue: https://github.com/payloadcms/payload/issues/4115
+    // Relevant issue: https://example.invalid/nextbase/issues/4115
     await navigateToLexicalFields()
     await expect(
       page.locator('.rich-text-lexical').nth(2).locator('.LexicalEditorTheme__block'),
@@ -187,7 +187,7 @@ describe('lexicalMain', () => {
       await page.keyboard.type('moretext')
       await saveDocAndAssert(page)
 
-      await expect(page.locator('.payload__modal-container')).toBeHidden()
+      await expect(page.locator('.nextbase__modal-container')).toBeHidden()
     } finally {
       await client.send('Emulation.setCPUThrottlingRate', { rate: 1 })
       await client.detach()
@@ -219,7 +219,7 @@ describe('lexicalMain', () => {
 
     await expect(async () => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 0,
           overrideAccess: true,
@@ -275,7 +275,7 @@ describe('lexicalMain', () => {
 
     await expect(async () => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 0,
           overrideAccess: true,
@@ -379,7 +379,7 @@ describe('lexicalMain', () => {
 
     await expect(async () => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 0,
           overrideAccess: true,
@@ -414,7 +414,7 @@ describe('lexicalMain', () => {
   })
 
   test('Make sure highly specific issue does not occur when two richText fields share the same editor prop', async () => {
-    // Reproduces https://github.com/payloadcms/payload/issues/4282
+    // Reproduces https://example.invalid/nextbase/issues/4282
     const url: AdminUrlUtil = new AdminUrlUtil(serverURL, 'tabsWithRichText')
     await page.goto(url.global('tabsWithRichText'))
     const richTextField = page.locator('.rich-text-lexical').first()
@@ -551,13 +551,13 @@ describe('lexicalMain', () => {
     const input = createUploadDrawer.locator('.file-manager input[type="file"]').first()
     await expect(input).toBeAttached()
 
-    await input.setInputFiles(path.resolve(dirname, './collections/Upload/payload.jpg'))
+    await input.setInputFiles(path.resolve(dirname, './collections/Upload/nextbase.jpg'))
     await expect(createUploadDrawer.locator('#field-filemanager-filename')).toHaveValue(
-      'payload.jpg',
+      'nextbase.jpg',
     )
     await wait(500)
     await createUploadDrawer.getByText('Save').first().click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await closeAllToasts(page)
 
     await expect(createUploadDrawer).toBeHidden()
@@ -576,14 +576,14 @@ describe('lexicalMain', () => {
     await secondUploadNode.click()
 
     await expect(secondUploadNode.locator('.LexicalEditorTheme__upload__filename')).toHaveText(
-      'payload-1.jpg',
+      'nextbase-1.jpg',
     )
     await expect(
       secondUploadNode.locator('.LexicalEditorTheme__upload__collectionLabel'),
     ).toHaveText('Upload')
   })
 
-  // This reproduces https://github.com/payloadcms/payload/issues/7128
+  // This reproduces https://example.invalid/nextbase/issues/7128
   test('ensure newly created upload node has fields, saves them, and loads them correctly', async () => {
     await navigateToLexicalFields()
     const richTextField = page.locator('.rich-text-lexical').nth(2) // second
@@ -621,7 +621,7 @@ describe('lexicalMain', () => {
     await expect(uploadListDrawer).toBeVisible()
     await wait(500)
 
-    await uploadListDrawer.locator('button').getByText('payload.jpg').first().click()
+    await uploadListDrawer.locator('button').getByText('nextbase.jpg').first().click()
     await expect(uploadListDrawer).toBeHidden()
 
     const newUploadNode = richTextField.locator('.LexicalEditorTheme__upload').nth(1)
@@ -631,7 +631,7 @@ describe('lexicalMain', () => {
     await newUploadNode.hover()
 
     await expect(newUploadNode.locator('.LexicalEditorTheme__upload__filename')).toContainText(
-      'payload.jpg',
+      'nextbase.jpg',
     )
 
     // Click on button with class LexicalEditorTheme__upload__upload-drawer-toggler
@@ -696,7 +696,7 @@ describe('lexicalMain', () => {
   })
 
   describe('Relationships', () => {
-    // https://github.com/payloadcms/payload/issues/7379
+    // https://example.invalid/nextbase/issues/7379
     test('enabledCollections and disabledCollections should work with RelationshipFeature', async () => {
       await navigateToLexicalFields(true, 'lexical-relationship-fields')
       const richTextField = page.locator('.rich-text-lexical').nth(0)
@@ -909,7 +909,7 @@ describe('lexicalMain', () => {
 
     // Save drawer
     await docDrawer.locator('button').getByText('Save').first().click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await closeAllToasts(page)
     await expect(docDrawer).toBeHidden()
     await wait(1500) // Ensure doc is saved in the database
@@ -919,7 +919,7 @@ describe('lexicalMain', () => {
     // Check if the text is bold. It's a self-relationship, so no need to follow relationship
     await expect(async () => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 0,
           overrideAccess: true,
@@ -950,7 +950,7 @@ describe('lexicalMain', () => {
     })
   })
 
-  // NOTE: It's not worth it right now. Maybe later. See https://github.com/payloadcms/payload/issues/10049
+  // NOTE: It's not worth it right now. Maybe later. See https://example.invalid/nextbase/issues/10049
   test.skip('ensure escape key can be used to move focus away from editor', async () => {
     await navigateToLexicalFields()
 
@@ -1061,7 +1061,7 @@ describe('lexicalMain', () => {
     // Check if the text is bold. It's a self-relationship, so no need to follow relationship
     await expect(async () => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 0,
           overrideAccess: true,
@@ -1179,7 +1179,7 @@ describe('lexicalMain', () => {
     // Check if the text is bold. It's a self-relationship, so no need to follow relationship
     await expect(async () => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 0,
           overrideAccess: true,
@@ -1210,7 +1210,7 @@ describe('lexicalMain', () => {
     // Now check if depth 1 works
     await expect(async () => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 1,
           overrideAccess: true,
@@ -1346,7 +1346,7 @@ describe('lexicalMain', () => {
     await expect(uploadListDrawer).toBeVisible()
     await wait(1000)
 
-    await uploadListDrawer.locator('button').getByText('payload.png').first().click()
+    await uploadListDrawer.locator('button').getByText('nextbase.png').first().click()
     await expect(uploadListDrawer).toBeHidden()
 
     const newUploadNode = richTextField.locator('.LexicalEditorTheme__upload').first()
@@ -1358,7 +1358,7 @@ describe('lexicalMain', () => {
     await newUploadNode.hover()
 
     await expect(newUploadNode.locator('.LexicalEditorTheme__upload__filename')).toHaveText(
-      'payload.png',
+      'nextbase.png',
     )
 
     await page.keyboard.press('Enter') // floating toolbar needs to appear with enough distance to the upload node, otherwise clicking may fail
@@ -1385,8 +1385,8 @@ describe('lexicalMain', () => {
     // Click anywhere in the drawer to make sure the cursor position is preserved
     await uploadSwapDrawer.locator('.drawer__content').first().click()
 
-    // click button with text content "payload.jpg"
-    await uploadSwapDrawer.locator('button').getByText('payload.jpg').first().click()
+    // click button with text content "nextbase.jpg"
+    await uploadSwapDrawer.locator('button').getByText('nextbase.jpg').first().click()
 
     await expect(uploadSwapDrawer).toBeHidden()
     await wait(500)
@@ -1403,7 +1403,7 @@ describe('lexicalMain', () => {
     // Check if the text is bold. It's a self-relationship, so no need to follow relationship
     await expect(async () => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 0,
           overrideAccess: true,
@@ -1440,7 +1440,7 @@ describe('lexicalMain', () => {
     })
   })
 
-  // https://github.com/payloadcms/payload/issues/5146
+  // https://example.invalid/nextbase/issues/5146
   test('Preserve indent and text-align when converting Lexical <-> HTML', async () => {
     await page.goto(`${serverURL}/admin/collections/rich-text-fields?limit=10`)
 
@@ -1474,7 +1474,7 @@ describe('lexicalMain', () => {
 
     await expect(async () => {
       const richTextDoc = (
-        await payload.find({
+        await nextbase.find({
           collection: richTextFieldsSlug,
           depth: 0,
           overrideAccess: true,
@@ -1566,7 +1566,7 @@ describe('lexicalMain', () => {
 
     await expect(async () => {
       const lexicalDoc: LexicalField = (
-        await payload.find({
+        await nextbase.find({
           collection: lexicalFieldsSlug,
           depth: 0,
           overrideAccess: true,
@@ -1735,7 +1735,7 @@ describe('lexicalMain', () => {
     // test
     await navigateToLexicalFields()
     const uploadNode = page
-      .locator('.LexicalEditorTheme__upload__contents[data-filename="payload.jpg"]')
+      .locator('.LexicalEditorTheme__upload__contents[data-filename="nextbase.jpg"]')
       .first()
     await uploadNode.click()
     await expectInsideSelectedDecorator(uploadNode)
@@ -1747,7 +1747,7 @@ describe('lexicalMain', () => {
     await expect(decoratorLocator).toBeHidden()
 
     const closeTagInMultiSelect = page.getByRole('button', {
-      name: /^Remove payload\.jpg/,
+      name: /^Remove nextbase\.jpg/,
     })
     await closeTagInMultiSelect.click()
     await expect(decoratorLocator).toBeHidden()
@@ -1863,7 +1863,7 @@ describe('lexicalMain', () => {
   })
 
   test('should render custom Cell component for richText fields in list view', async () => {
-    await payload.create({
+    await nextbase.create({
       collection: lexicalCustomCellSlug,
       data: {
         richTextField: {

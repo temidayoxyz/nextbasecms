@@ -12,5 +12,5 @@ export default {
   '*.{js,jsx,ts,tsx}': [oxlint, oxfmt],
   'templates/**/pnpm-lock.yaml': 'pnpm runts scripts/remove-template-lock-files.ts',
   'tsconfig.base.json': 'node scripts/reset-tsconfig.js',
-  'README.md': "sh -c 'cp ./README.md ./packages/payload/README.md'",
+  'README.md': "sh -c 'cp ./README.md ./packages/nextbase/README.md'",
 }

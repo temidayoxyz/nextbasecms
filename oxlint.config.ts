@@ -1,4 +1,4 @@
-import payloadConfig, { playwrightRecommendedRules } from '@payloadcms/oxlint-config'
+import nextbaseConfig, { playwrightRecommendedRules } from '@nextbasecms/oxlint-config'
 import { createRequire } from 'node:module'
 import { defineConfig } from 'oxlint'
 
@@ -7,9 +7,9 @@ const requireFromRichtextLexical = createRequire(
 )
 
 export default defineConfig({
-  ...payloadConfig,
+  ...nextbaseConfig,
   jsPlugins: [
-    ...payloadConfig.jsPlugins,
+    ...nextbaseConfig.jsPlugins,
     { name: '@lexical', specifier: requireFromRichtextLexical.resolve('@lexical/eslint-plugin') },
   ],
   ignorePatterns: [
@@ -28,7 +28,7 @@ export default defineConfig({
     '**/tsconfig.tsbuildinfo',
     '**/README.md',
     '**/eslint.config.js',
-    '**/payload-types.ts',
+    '**/nextbase-types.ts',
     '**/dist/',
     '**/.yarn/',
     '**/build/',
@@ -41,7 +41,7 @@ export default defineConfig({
     '**/app-tanstack/router.tsx',
     'src/**/*.spec.*',
     'tools/**/*.spec.*',
-    'packages/payload/rollup.dts.config.mjs',
+    'packages/nextbase/rollup.dts.config.mjs',
     'scripts/**/*.js',
     'packages/plugin-mcp/bin.js',
     'packages/translations/bundleDateFNSLocales.js',
@@ -64,14 +64,14 @@ export default defineConfig({
     typeAware: true,
   },
   rules: {
-    'payload/no-jsx-import-statements': 'warn',
-    'payload/no-relative-monorepo-imports': 'error',
-    'payload/no-imports-from-exports-dir': 'error',
-    'payload/no-imports-from-self': 'error',
-    'payload/proper-payload-logger-usage': 'error',
+    'nextbase/no-jsx-import-statements': 'warn',
+    'nextbase/no-relative-monorepo-imports': 'error',
+    'nextbase/no-imports-from-exports-dir': 'error',
+    'nextbase/no-imports-from-self': 'error',
+    'nextbase/proper-nextbase-logger-usage': 'error',
   },
   settings: {
-    ...payloadConfig.settings,
+    ...nextbaseConfig.settings,
     vitest: {
       // Modules that re-export Vitest's `test`/`it`, so Vitest rules treat them like Vitest's own.
       // These must be exact import paths: oxlint doesn't pass regexes in settings to JS plugins.
@@ -86,7 +86,7 @@ export default defineConfig({
     },
   },
   overrides: [
-    ...payloadConfig.overrides,
+    ...nextbaseConfig.overrides,
     { files: ['test/evals/eval-results/**'], rules: { 'no-restricted-exports': 'off' } },
     // `@lexical/eslint-plugin`'s recommended rules
     { files: ['packages/richtext-lexical/**'], rules: { '@lexical/rules-of-lexical': 'warn' } },
@@ -117,7 +117,7 @@ export default defineConfig({
                   '**/providers/EditDepth/**',
                 ],
                 message:
-                  'Keep extracted Inputs independent of Payload Form. Read form state and edit depth in the Field component and pass the required values and IDs as props.',
+                  'Keep extracted Inputs independent of Nextbase Form. Read form state and edit depth in the Field component and pass the required values and IDs as props.',
               },
             ],
           },
@@ -136,8 +136,8 @@ export default defineConfig({
             paths: [
               {
                 message:
-                  'Import from a targeted @payloadcms/ui subpath in the TanStack route graph.',
-                name: '@payloadcms/ui',
+                  'Import from a targeted @nextbasecms/ui subpath in the TanStack route graph.',
+                name: '@nextbasecms/ui',
               },
             ],
           },
@@ -159,7 +159,7 @@ export default defineConfig({
         'no-console': 'off',
         'perfectionist/sort-object-types': 'off',
         'perfectionist/sort-objects': 'off',
-        'payload/no-relative-monorepo-imports': 'off',
+        'nextbase/no-relative-monorepo-imports': 'off',
       },
     },
     {
@@ -214,8 +214,8 @@ export default defineConfig({
           },
         ],
         'playwright/prefer-web-first-assertions': 'error',
-        'payload/no-flaky-assertions': 'warn',
-        'payload/no-wait-function': 'warn',
+        'nextbase/no-flaky-assertions': 'warn',
+        'nextbase/no-wait-function': 'warn',
         'no-use-before-define': 'off',
         'typescript/no-unsafe-assignment': 'off',
       },

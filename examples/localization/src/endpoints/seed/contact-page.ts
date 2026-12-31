@@ -1,4 +1,4 @@
-import type { Page } from '@/payload-types'
+import type { Page } from '@/nextbase-types'
 
 export const contact = (locale: 'en' | 'es'): Partial<Page> => ({
   slug: 'contact',

@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import path from 'path'
-import { type Config, definePlugin } from 'payload'
+import { type Config, definePlugin } from 'nextbase'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { devUser } from '../credentials.js'
@@ -15,7 +15,7 @@ export type ReaderPluginOptions = {
 
 export type OptionalSettingsPluginOptions = { items: string[] } | undefined
 
-declare module 'payload' {
+declare module 'nextbase' {
   interface RegisteredPlugins {
     'optional-settings': OptionalSettingsPluginOptions
     'priority-reader': ReaderPluginOptions
@@ -121,11 +121,11 @@ export default buildConfigWithDefaults({
       writerPlugin(),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,

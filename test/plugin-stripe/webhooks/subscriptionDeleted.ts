@@ -1,17 +1,17 @@
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 
 export const subscriptionDeleted = async (args) => {
   const {
     event,
-    payload,
+    nextbase,
     // stripe,
     // stripeConfig
   } = args
 
   const customerStripeID = event.data.object.customer
 
-  payload.logger.info(
-    `🪝 A new subscription was deleted in Stripe on customer ID: ${customerStripeID}, deleting from Payload...`,
+  nextbase.logger.info(
+    `🪝 A new subscription was deleted in Stripe on customer ID: ${customerStripeID}, deleting from Nextbase...`,
   )
 
   const {
@@ -19,13 +19,13 @@ export const subscriptionDeleted = async (args) => {
     // plan
   } = event.data.object
 
-  // Now look up the customer in Payload
+  // Now look up the customer in Nextbase
   try {
-    payload.logger.info(
-      `- Looking up existing Payload customer with Stripe ID: ${customerStripeID}.`,
+    nextbase.logger.info(
+      `- Looking up existing Nextbase customer with Stripe ID: ${customerStripeID}.`,
     )
 
-    const customerReq: any = await payload.find({
+    const customerReq: any = await nextbase.find({
       collection: 'customers',
       depth: 0,
       where: {
@@ -37,7 +37,7 @@ export const subscriptionDeleted = async (args) => {
     const foundCustomer = customerReq.docs[0]
 
     if (foundCustomer) {
-      payload.logger.info(`- Found existing customer, now updating.`)
+      nextbase.logger.info(`- Found existing customer, now updating.`)
 
       const subscriptions = foundCustomer.subscriptions || []
       const indexOfSubscription = subscriptions.findIndex(
@@ -49,7 +49,7 @@ export const subscriptionDeleted = async (args) => {
       }
 
       try {
-        await payload.update({
+        await nextbase.update({
           id: foundCustomer.id,
           collection: 'customers',
           data: {
@@ -59,12 +59,12 @@ export const subscriptionDeleted = async (args) => {
           overrideAccess: true,
         })
 
-        payload.logger.info(`✅ Successfully deleted subscription.`)
+        nextbase.logger.info(`✅ Successfully deleted subscription.`)
       } catch (error) {
-        payload.logger.error(`- Error deleting subscription: ${error}`)
+        nextbase.logger.error(`- Error deleting subscription: ${error}`)
       }
     } else {
-      payload.logger.info(`- No existing customer found, cannot update subscription.`)
+      nextbase.logger.info(`- No existing customer found, cannot update subscription.`)
     }
   } catch (error) {
     new APIError(

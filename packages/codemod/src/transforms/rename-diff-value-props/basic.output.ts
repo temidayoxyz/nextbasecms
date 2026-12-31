@@ -3,7 +3,7 @@ import type {
   TextFieldDiffClientComponent,
   TextFieldDiffClientProps,
   TextFieldDiffServerProps,
-} from 'payload'
+} from 'nextbase'
 import type React from 'react'
 
 export const Destructured: React.FC<TextFieldDiffClientProps> = ({

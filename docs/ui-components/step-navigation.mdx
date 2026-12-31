@@ -11,7 +11,7 @@ Step navigation is the breadcrumb trail rendered in the Admin Panel header. In a
 ## Import
 
 ```tsx
-import { SetStepNav, type StepNavItem, useStepNav } from '@payloadcms/ui'
+import { SetStepNav, type StepNavItem, useStepNav } from '@nextbasecms/ui'
 ```
 
 ## Custom View usage
@@ -32,7 +32,7 @@ Use `useStepNav` when breadcrumb items depend on state that changes while the vi
 'use client'
 
 import { useEffect } from 'react'
-import { useStepNav } from '@payloadcms/ui'
+import { useStepNav } from '@nextbasecms/ui'
 
 export function OrderView({ orderNumber }: { orderNumber: string }) {
   const { setStepNav } = useStepNav()

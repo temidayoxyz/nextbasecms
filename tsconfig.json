@@ -9,7 +9,7 @@
       "path": "./packages/admin-bar"
     },
     {
-      "path": "./packages/create-payload-app"
+      "path": "./packages/create-nextbase-app"
     },
     {
       "path": "./packages/db-mongodb"
@@ -39,7 +39,7 @@
       "path": "./packages/next"
     },
     {
-      "path": "./packages/payload"
+      "path": "./packages/nextbase"
     },
     {
       "path": "./packages/plugin-cloud-storage"
@@ -48,7 +48,7 @@
       "path": "./packages/storage-s3"
     },
     {
-      "path": "./packages/payload-cloud"
+      "path": "./packages/nextbase-cloud"
     },
     {
       "path": "./packages/plugin-form-builder"

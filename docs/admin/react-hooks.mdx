@@ -25,8 +25,8 @@ To do so, import the `useField` hook as follows:
 ```tsx
 'use client'
 import type React from 'react'
-import type { TextFieldClientProps } from 'payload'
-import { useField } from '@payloadcms/ui'
+import type { TextFieldClientProps } from 'nextbase'
+import { useField } from '@nextbasecms/ui'
 
 export const CustomTextField: React.FC<TextFieldClientProps> = ({ path }) => {
   const { value, setValue } = useField({ path }) // highlight-line
@@ -84,7 +84,7 @@ To programmatically update a Lexical rich text field and have the editor visuall
 
 ```tsx
 'use client'
-import { useAllFormFields } from '@payloadcms/ui'
+import { useAllFormFields } from '@nextbasecms/ui'
 
 export const MyComponent: React.FC = () => {
   const [, dispatchFields] = useAllFormFields()
@@ -129,7 +129,7 @@ You can pass a Redux-like selector into the hook, which will ensure that you ret
 
 ```tsx
 'use client'
-import { useFormFields } from '@payloadcms/ui'
+import { useFormFields } from '@nextbasecms/ui'
 
 const MyComponent: React.FC = () => {
   // Get only the `amount` field state, and only cause a rerender when that field changes
@@ -168,8 +168,8 @@ You can do lots of powerful stuff by retrieving the full form state, like using 
 
 ```tsx
 'use client'
-import { useAllFormFields } from '@payloadcms/ui'
-import { getDataFromFormState, getSiblingDataFromFormState } from 'payload/shared'
+import { useAllFormFields } from '@nextbasecms/ui'
+import { getDataFromFormState, getSiblingDataFromFormState } from 'nextbase/shared'
 
 const ExampleComponent: React.FC = () => {
   // the `fields` const will be equal to all fields' state,
@@ -207,7 +207,7 @@ You can send the following actions to the `dispatchFields` function.
 | **`REPLACE_STATE`**    | Completely replaces form state                                             |
 | **`UPDATE`**           | Update any property of a specific field's state                            |
 
-To see types for each action supported within the `dispatchFields` hook, check out the Form types [here](https://github.com/payloadcms/payload/blob/main/packages/ui/src/forms/Form/types.ts).
+To see types for each action supported within the `dispatchFields` hook, check out the Form types [here](/packages/ui/src/forms/Form/types.ts).
 
 ## useForm
 
@@ -454,7 +454,7 @@ The `useForm` hook returns an object with the following properties:
   />
 
 \`\`\`tsx
-import { useForm } from "@payloadcms/ui"
+import { useForm } from "@nextbasecms/ui"
 
 export const CustomArrayManager = () => {
   const { addFieldRow } = useForm()
@@ -551,7 +551,7 @@ Field: '/path/to/CustomArrayManagerField',
 />
 
 \`\`\`tsx
-import { useForm } from "@payloadcms/ui"
+import { useForm } from "@nextbasecms/ui"
 
 export const CustomArrayManager = () => {
   const { removeFieldRow } = useForm()
@@ -646,7 +646,7 @@ Field: '/path/to/CustomArrayManagerField',
 />
 
 \`\`\`tsx
-import { useForm } from "@payloadcms/ui"
+import { useForm } from "@nextbasecms/ui"
 
 export const CustomArrayManager = () => {
   const { replaceFieldRow } = useForm()
@@ -719,7 +719,7 @@ An example where this could happen would be custom components within lexical blo
 ```tsx
 'use client'
 
-import { useDocumentForm } from '@payloadcms/ui'
+import { useDocumentForm } from '@nextbasecms/ui'
 
 const MyComponent: React.FC = () => {
   const { fields: parentDocumentFields } = useDocumentForm()
@@ -749,7 +749,7 @@ The `useCollapsible` hook allows you to control parent collapsibles:
 'use client'
 import React from 'react'
 
-import { useCollapsible } from '@payloadcms/ui'
+import { useCollapsible } from '@nextbasecms/ui'
 
 const CustomComponent: React.FC = () => {
   const { isCollapsed, toggle } = useCollapsible()
@@ -780,7 +780,7 @@ The `useTabsField` hook reads or sets which tab a `tabs` field shows. Pass the `
 'use client'
 import React from 'react'
 
-import { useTabsField } from '@payloadcms/ui'
+import { useTabsField } from '@nextbasecms/ui'
 
 const CustomComponent: React.FC = () => {
   const { setActiveTab } = useTabsField({ path: 'content.blocks.0._index-1' })
@@ -836,7 +836,7 @@ The `useDocumentInfo` hook provides information about the current document being
 
 ```tsx
 'use client'
-import { useDocumentInfo } from '@payloadcms/ui'
+import { useDocumentInfo } from '@nextbasecms/ui'
 
 const LinkFromCategoryToPosts: React.FC = () => {
   // highlight-start
@@ -871,7 +871,7 @@ The `useDocumentTitle` hook returns the current document's rendered title and a 
 
 ```tsx
 'use client'
-import { useDocumentTitle } from '@payloadcms/ui'
+import { useDocumentTitle } from '@nextbasecms/ui'
 
 const Heading: React.FC = () => {
   const { title } = useDocumentTitle()
@@ -885,7 +885,7 @@ The `useListQuery` hook is used to subscribe to the data, current query, and oth
 
 ```tsx
 'use client'
-import { useListQuery } from '@payloadcms/ui'
+import { useListQuery } from '@nextbasecms/ui'
 
 const MyComponent: React.FC = () => {
   // highlight-start
@@ -929,7 +929,7 @@ The `useSelection` hook provides information on the selected rows in the List vi
 
 ```tsx
 'use client'
-import { useSelection } from '@payloadcms/ui'
+import { useSelection } from '@nextbasecms/ui'
 
 const MyComponent: React.FC = () => {
   // highlight-start
@@ -955,7 +955,7 @@ In any Custom Component you can get the selected locale object with the `useLoca
 
 ```tsx
 'use client'
-import { useLocale } from '@payloadcms/ui'
+import { useLocale } from '@nextbasecms/ui'
 
 const Greeting: React.FC = () => {
   // highlight-start
@@ -991,8 +991,8 @@ Useful to retrieve info about the currently logged in user as well as methods fo
 
 ```tsx
 'use client'
-import { useAuth } from '@payloadcms/ui'
-import type { User } from '../payload-types.ts'
+import { useAuth } from '@nextbasecms/ui'
+import type { User } from '../nextbase-types.ts'
 
 const Greeting: React.FC = () => {
   // highlight-start
@@ -1009,7 +1009,7 @@ Used to retrieve the Nextbase CMS [Client Config](../custom-components/overview#
 
 ```tsx
 'use client'
-import { useConfig } from '@payloadcms/ui'
+import { useConfig } from '@nextbasecms/ui'
 
 const MyComponent: React.FC = () => {
   // highlight-start
@@ -1024,7 +1024,7 @@ If you need to retrieve a specific collection or global config by its slug, `get
 
 ```tsx
 'use client'
-import { useConfig } from '@payloadcms/ui'
+import { useConfig } from '@nextbasecms/ui'
 
 const MyComponent: React.FC = () => {
   // highlight-start
@@ -1044,7 +1044,7 @@ Sends back how many editing levels "deep" the current component is. Edit depth i
 
 ```tsx
 'use client'
-import { useEditDepth } from '@payloadcms/ui'
+import { useEditDepth } from '@nextbasecms/ui'
 
 const MyComponent: React.FC = () => {
   // highlight-start
@@ -1065,7 +1065,7 @@ Returns `theme` (`'light'` or `'dark'`), `autoMode`, `highContrastMode`, and set
 
 ```tsx
 'use client'
-import { useTheme } from '@payloadcms/ui'
+import { useTheme } from '@nextbasecms/ui'
 
 const MyComponent: React.FC = () => {
   const { theme } = useTheme()
@@ -1082,7 +1082,7 @@ Use `useRootTheme` to escape nested overrides and read or change the Admin's roo
 
 ```tsx
 'use client'
-import { useRootTheme, useTheme } from '@payloadcms/ui'
+import { useRootTheme, useTheme } from '@nextbasecms/ui'
 
 function ThemeControls() {
   const { theme } = useTheme()
@@ -1117,7 +1117,7 @@ Returns properties and methods to manipulate table columns:
 
 ```tsx
 'use client'
-import { useTableColumns } from '@payloadcms/ui'
+import { useTableColumns } from '@nextbasecms/ui'
 
 const MyComponent: React.FC = () => {
   // highlight-start
@@ -1162,7 +1162,7 @@ The `useDocumentEvents` hook provides a way of subscribing to cross-document eve
 
 ```tsx
 'use client'
-import { useDocumentEvents } from '@payloadcms/ui'
+import { useDocumentEvents } from '@nextbasecms/ui'
 
 const ListenForUpdates: React.FC = () => {
   const { mostRecentUpdate } = useDocumentEvents()
@@ -1191,7 +1191,7 @@ The `useStepNav` hook provides a way to change the step-nav breadcrumb links in 
 ```tsx
 'use client'
 import type React from 'react'
-import { type StepNavItem, useStepNav } from '@payloadcms/ui'
+import { type StepNavItem, useStepNav } from '@nextbasecms/ui'
 import { useEffect } from 'react'
 
 export const MySetStepNavComponent: React.FC<{
@@ -1207,9 +1207,9 @@ export const MySetStepNavComponent: React.FC<{
 }
 ```
 
-## usePayloadAPI
+## useNextbaseAPI
 
-The `usePayloadAPI` hook is a useful tool for making REST API requests to your Nextbase CMS instance and handling responses reactively. It allows you to fetch and interact with data while automatically updating when parameters change.
+The `useNextbaseAPI` hook is a useful tool for making REST API requests to your Nextbase CMS instance and handling responses reactively. It allows you to fetch and interact with data while automatically updating when parameters change.
 
 This hook returns an array with two elements:
 
@@ -1220,11 +1220,11 @@ This hook returns an array with two elements:
 
 ```tsx
 'use client'
-import { usePayloadAPI } from '@payloadcms/ui'
+import { useNextbaseAPI } from '@nextbasecms/ui'
 
 const MyComponent: React.FC = () => {
   // Fetch data from a collection item using its ID
-  const [{ data, isError, isLoading }, { setParams }] = usePayloadAPI(
+  const [{ data, isError, isLoading }, { setParams }] = useNextbaseAPI(
     '/api/posts/123',
     {
       initialParams: { depth: 1 },
@@ -1289,22 +1289,22 @@ This is useful for scenarios where you need to trigger another fetch regardless 
 
 Route transitions are useful in showing immediate visual feedback to the user when navigating between pages. This is especially useful on slow networks when navigating to data heavy or process intensive pages.
 
-By default, any instances of `Link` from `@payloadcms/ui` will trigger route transitions by default.
+By default, any instances of `Link` from `@nextbasecms/ui` will trigger route transitions by default.
 
 ```tsx
-import { Link } from '@payloadcms/ui'
+import { Link } from '@nextbasecms/ui'
 
 const MyComponent = () => {
   return <Link href="/somewhere">Go Somewhere</Link>
 }
 ```
 
-You can also trigger route transitions programmatically, such as when calling `router.push`. To do this, wrap your function calls with the `startRouteTransition` method provided by the `useRouteTransition` hook. Import `useRouter` from `@payloadcms/ui` (not `next/navigation`) so your component works on both the Next.js and TanStack Start adapters.
+You can also trigger route transitions programmatically, such as when calling `router.push`. To do this, wrap your function calls with the `startRouteTransition` method provided by the `useRouteTransition` hook. Import `useRouter` from `@nextbasecms/ui` (not `next/navigation`) so your component works on both the Next.js and TanStack Start adapters.
 
 ```ts
 'use client'
 import React, { useCallback } from 'react'
-import { useRouter, useTransition } from '@payloadcms/ui'
+import { useRouter, useTransition } from '@nextbasecms/ui'
 
 const MyComponent: React.FC = () => {
   const router = useRouter()

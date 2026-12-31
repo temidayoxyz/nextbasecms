@@ -4,7 +4,7 @@ import { assertCanaryVersionFromHead, isCanaryAtHead } from './canarySentinels.j
 
 const head = 'head123'
 const version = '4.0.0-canary.20261112'
-const sentinelNames = ['@payloadcms/translations', 'payload', '@payloadcms/codemod']
+const sentinelNames = ['@nextbasecms/translations', 'nextbase', '@nextbasecms/codemod']
 
 const fakeRegistry = ({
   canaryByName = {},
@@ -28,23 +28,23 @@ describe('isCanaryAtHead', () => {
     const registry = fakeRegistry({ canaryByName: allNames(version), commitByName: allNames(head) })
 
     expect(await isCanaryAtHead({ head, log: vi.fn(), registry, sentinelNames })).toBe(true)
-    expect(registry.getProvenanceCommit).toHaveBeenCalledWith({ name: 'payload', version })
+    expect(registry.getProvenanceCommit).toHaveBeenCalledWith({ name: 'nextbase', version })
   })
 
   it('should return false when one sentinel is at another commit', async () => {
     const registry = fakeRegistry({
       canaryByName: allNames(version),
-      commitByName: { ...allNames(head), '@payloadcms/codemod': 'old456' },
+      commitByName: { ...allNames(head), '@nextbasecms/codemod': 'old456' },
     })
     const log = vi.fn()
 
     expect(await isCanaryAtHead({ head, log, registry, sentinelNames })).toBe(false)
-    expect(log).toHaveBeenCalledWith(expect.stringContaining('@payloadcms/codemod'))
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('@nextbasecms/codemod'))
   })
 
   it('should return false when sentinels from HEAD have different canary versions', async () => {
     const registry = fakeRegistry({
-      canaryByName: { ...allNames(version), '@payloadcms/codemod': '4.0.0-canary.20261111' },
+      canaryByName: { ...allNames(version), '@nextbasecms/codemod': '4.0.0-canary.20261111' },
       commitByName: allNames(head),
     })
     const log = vi.fn()
@@ -55,7 +55,7 @@ describe('isCanaryAtHead', () => {
 
   it('should return false when a sentinel has no canary dist-tag', async () => {
     const registry = fakeRegistry({
-      canaryByName: { ...allNames(version), '@payloadcms/codemod': undefined },
+      canaryByName: { ...allNames(version), '@nextbasecms/codemod': undefined },
       commitByName: allNames(head),
     })
 
@@ -65,7 +65,7 @@ describe('isCanaryAtHead', () => {
   it('should return false when a sentinel canary has no provenance', async () => {
     const registry = fakeRegistry({
       canaryByName: allNames(version),
-      commitByName: { ...allNames(head), payload: undefined },
+      commitByName: { ...allNames(head), nextbase: undefined },
     })
 
     expect(await isCanaryAtHead({ head, log: vi.fn(), registry, sentinelNames })).toBe(false)
@@ -103,7 +103,7 @@ describe('assertCanaryVersionFromHead', () => {
   it('should pass when every published sentinel came from HEAD', async () => {
     const registry = fakeRegistry({
       commitByName: allNames(head),
-      publishedNames: ['@payloadcms/translations', 'payload'],
+      publishedNames: ['@nextbasecms/translations', 'nextbase'],
     })
 
     await expect(
@@ -113,23 +113,23 @@ describe('assertCanaryVersionFromHead', () => {
 
   it('should throw naming the other commit when a sentinel came from another commit', async () => {
     const registry = fakeRegistry({
-      commitByName: { '@payloadcms/translations': 'abc123' },
-      publishedNames: ['@payloadcms/translations'],
+      commitByName: { '@nextbasecms/translations': 'abc123' },
+      publishedNames: ['@nextbasecms/translations'],
     })
 
     await expect(
       assertCanaryVersionFromHead({ head, registry, sentinelNames, version }),
     ).rejects.toThrow(
-      '4.0.0-canary.20261112 already published from abc123 (@payloadcms/translations); one canary per UTC day',
+      '4.0.0-canary.20261112 already published from abc123 (@nextbasecms/translations); one canary per UTC day',
     )
   })
 
   it('should throw when the version exists but provenance is missing', async () => {
-    const registry = fakeRegistry({ publishedNames: ['payload'] })
+    const registry = fakeRegistry({ publishedNames: ['nextbase'] })
 
     await expect(
       assertCanaryVersionFromHead({ head, registry, sentinelNames, version }),
-    ).rejects.toThrow('already published from an unknown commit (payload)')
+    ).rejects.toThrow('already published from an unknown commit (nextbase)')
   })
 
   it('should throw when the registry throws', async () => {

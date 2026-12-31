@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { devUser } from '../credentials.js'
 import {
@@ -13,8 +13,8 @@ import {
   videoCollectionSlug,
 } from './slugs.js'
 
-export const seed = async (_payload: Payload) => {
-  await _payload.create({
+export const seed = async (_nextbase: Nextbase) => {
+  await _nextbase.create({
     collection: 'users',
     data: {
       email: devUser.email,
@@ -25,7 +25,7 @@ export const seed = async (_payload: Payload) => {
   })
 
   // Create docs to relate to
-  const { id: relationOneDocId } = await _payload.create({
+  const { id: relationOneDocId } = await _nextbase.create({
     collection: relationOneSlug,
     data: {
       name: relationOneSlug,
@@ -37,7 +37,7 @@ export const seed = async (_payload: Payload) => {
   const relationOneIDs: string[] = []
 
   for (let i = 0; i < 11; i++) {
-    const doc = await _payload.create({
+    const doc = await _nextbase.create({
       collection: relationOneSlug,
       data: {
         name: relationOneSlug,
@@ -50,7 +50,7 @@ export const seed = async (_payload: Payload) => {
 
   const relationTwoIDs: string[] = []
   for (let i = 0; i < 11; i++) {
-    const doc = await _payload.create({
+    const doc = await _nextbase.create({
       collection: relationTwoSlug,
       data: {
         name: relationTwoSlug,
@@ -62,7 +62,7 @@ export const seed = async (_payload: Payload) => {
   }
 
   // Existing relationships
-  const { id: restrictedDocId } = await _payload.create({
+  const { id: restrictedDocId } = await _nextbase.create({
     collection: relationRestrictedSlug,
     data: {
       name: 'relation-restricted',
@@ -74,7 +74,7 @@ export const seed = async (_payload: Payload) => {
   const relationsWithTitle: string[] = []
 
   for (const title of ['relation-title', 'word boundary search']) {
-    const { id } = await _payload.create({
+    const { id } = await _nextbase.create({
       collection: relationWithTitleSlug,
       data: {
         name: title,
@@ -88,7 +88,7 @@ export const seed = async (_payload: Payload) => {
     relationsWithTitle.push(id)
   }
 
-  await _payload.create({
+  await _nextbase.create({
     collection: slug,
     data: {
       relationship: relationOneDocId,
@@ -100,7 +100,7 @@ export const seed = async (_payload: Payload) => {
   })
 
   for (let i = 0; i < 11; i++) {
-    await _payload.create({
+    await _nextbase.create({
       collection: slug,
       data: {
         relationship: relationOneDocId,
@@ -119,7 +119,7 @@ export const seed = async (_payload: Payload) => {
     const relationOneID = relationOneIDs[Math.floor(Math.random() * 10)]
     const relationTwoID = relationTwoIDs[Math.floor(Math.random() * 10)]
 
-    await _payload.create({
+    await _nextbase.create({
       collection: slug,
       data: {
         relationship: relationOneDocId,
@@ -134,7 +134,7 @@ export const seed = async (_payload: Payload) => {
   }
 
   for (let i = 0; i < 15; i++) {
-    await _payload.create({
+    await _nextbase.create({
       collection: collection1Slug,
       data: {
         name: `relationship-test ${i}`,
@@ -143,7 +143,7 @@ export const seed = async (_payload: Payload) => {
       overrideAccess: true,
     })
 
-    await _payload.create({
+    await _nextbase.create({
       collection: collection2Slug,
       data: {
         name: `relationship-test ${i}`,
@@ -154,7 +154,7 @@ export const seed = async (_payload: Payload) => {
   }
 
   for (let i = 0; i < 2; i++) {
-    await _payload.create({
+    await _nextbase.create({
       collection: videoCollectionSlug,
       data: {
         id: i,
@@ -163,7 +163,7 @@ export const seed = async (_payload: Payload) => {
       overrideAccess: true,
     })
 
-    await _payload.create({
+    await _nextbase.create({
       collection: podcastCollectionSlug,
       data: {
         id: i,

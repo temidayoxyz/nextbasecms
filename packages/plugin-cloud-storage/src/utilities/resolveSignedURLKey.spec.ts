@@ -1,9 +1,9 @@
-import { createClientUploadReceipt, getSafeFileName } from 'payload/internal'
+import { createClientUploadReceipt, getSafeFileName } from 'nextbase/internal'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { resolveSignedURLKey } from './resolveSignedURLKey.js'
 
-vi.mock('payload/internal', () => ({
+vi.mock('nextbase/internal', () => ({
   createClientUploadReceipt: vi.fn(() => 'receipt'),
   getSafeFileName: vi.fn(async ({ desiredFilename }) => desiredFilename),
 }))

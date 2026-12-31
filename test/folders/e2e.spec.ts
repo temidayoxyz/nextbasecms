@@ -6,10 +6,10 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { folderSlug } from './shared.js'
@@ -19,12 +19,12 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 const folderFieldIcon = `.collection-icon[data-collection="${folderSlug}"][data-placement="hierarchy-field"] .colored-folder-icon`
 const moveDrawerIcon = `.collection-icon[data-collection="${folderSlug}"][data-placement="move-drawer"] .colored-folder-icon`
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 
 test.beforeAll(async ({ browser }, testInfo) => {
   testInfo.setTimeout(TEST_TIMEOUT_LONG)
-  ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+  ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
   // Compile the media route before the first test's navigation timeout starts.
   const context = await browser.newContext()
   try {
@@ -75,7 +75,7 @@ test('should use the folder header picker when creating a folder from bulk Edit'
 }) => {
   const {
     docs: [media],
-  } = await payload.find({ collection: 'media', limit: 1, overrideAccess: true })
+  } = await nextbase.find({ collection: 'media', limit: 1, overrideAccess: true })
   assert(media, 'Expected seeded media')
   const { picker } = await openBulkFolderPicker({ filenames: [media.filename], page })
   await picker.getByRole('button', { name: 'New Folder All' }).click()
@@ -96,14 +96,14 @@ test('should use the folder header picker when creating a folder from bulk Edit'
 test('should assign selected Media to a folder chosen in bulk Edit', async ({ page }) => {
   const {
     docs: [brandAssets],
-  } = await payload.find({
+  } = await nextbase.find({
     collection: folderSlug,
     overrideAccess: true,
     where: { name: { equals: 'Brand Assets' } },
   })
   const {
     docs: [landingPages],
-  } = await payload.find({
+  } = await nextbase.find({
     collection: folderSlug,
     overrideAccess: true,
     where: { name: { equals: 'Landing Pages' } },
@@ -111,7 +111,7 @@ test('should assign selected Media to a folder chosen in bulk Edit', async ({ pa
   assert(brandAssets && landingPages, 'Expected both seeded folders')
 
   const filePath = path.resolve(dirname, 'seed/image.png')
-  const first = await payload.create({
+  const first = await nextbase.create({
     collection: 'media',
     data: { folder: brandAssets.id },
     filePath,
@@ -119,7 +119,7 @@ test('should assign selected Media to a folder chosen in bulk Edit', async ({ pa
   })
 
   try {
-    const second = await payload.create({
+    const second = await nextbase.create({
       collection: 'media',
       data: {},
       filePath,
@@ -143,7 +143,7 @@ test('should assign selected Media to a folder chosen in bulk Edit', async ({ pa
 
       await expect
         .poll(async () => {
-          const { folder } = await payload.findByID({
+          const { folder } = await nextbase.findByID({
             collection: 'media',
             depth: 0,
             id: first.id,
@@ -158,7 +158,7 @@ test('should assign selected Media to a folder chosen in bulk Edit', async ({ pa
 
       await expect
         .poll(async () => {
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: 'media',
             depth: 0,
             overrideAccess: true,
@@ -168,10 +168,10 @@ test('should assign selected Media to a folder chosen in bulk Edit', async ({ pa
         })
         .toEqual([landingPages.id, landingPages.id])
     } finally {
-      await payload.delete({ collection: 'media', id: second.id, overrideAccess: true })
+      await nextbase.delete({ collection: 'media', id: second.id, overrideAccess: true })
     }
   } finally {
-    await payload.delete({ collection: 'media', id: first.id, overrideAccess: true })
+    await nextbase.delete({ collection: 'media', id: first.id, overrideAccess: true })
   }
 })
 
@@ -181,14 +181,14 @@ test('should set folders for queued Media in bulk Upload', async ({ page }) => {
   const buffer = await readFile(path.resolve(dirname, 'seed/image.png'))
   const {
     docs: [landingPages],
-  } = await payload.find({
+  } = await nextbase.find({
     collection: folderSlug,
     overrideAccess: true,
     where: { name: { equals: 'Landing Pages' } },
   })
   const {
     docs: [brandAssets],
-  } = await payload.find({
+  } = await nextbase.find({
     collection: folderSlug,
     overrideAccess: true,
     where: { name: { equals: 'Brand Assets' } },
@@ -197,7 +197,7 @@ test('should set folders for queued Media in bulk Upload', async ({ page }) => {
   assert(brandAssets && landingPages, 'Expected both seeded folders')
 
   const findUploads = () =>
-    payload.find({
+    nextbase.find({
       collection: 'media',
       depth: 0,
       overrideAccess: true,
@@ -259,7 +259,7 @@ test('should set folders for queued Media in bulk Upload', async ({ page }) => {
   } finally {
     const { docs } = await findUploads()
     await Promise.all(
-      docs.map(({ id }) => payload.delete({ collection: 'media', id, overrideAccess: true })),
+      docs.map(({ id }) => nextbase.delete({ collection: 'media', id, overrideAccess: true })),
     )
   }
 })

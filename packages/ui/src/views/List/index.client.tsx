@@ -1,9 +1,9 @@
 'use client'
 
-import type { CollectionPreferences, ListViewClientProps } from 'payload'
+import type { CollectionPreferences, ListViewClientProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { formatAdminURL, formatFilesize } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatAdminURL, formatFilesize } from 'nextbase/shared'
 import React, { useEffect, useId, useRef, useState } from 'react'
 
 import type { DocumentLayout } from '../../elements/LayoutToggle/index.js'
@@ -500,7 +500,7 @@ export function DefaultListView(props: ListViewClientProps) {
                   ) : null
                 }
                 collectionConfig={collectionConfig}
-                tableId={hierarchyData ? undefined : `payload-table-${collectionConfig.slug}`}
+                tableId={hierarchyData ? undefined : `nextbase-table-${collectionConfig.slug}`}
               />
             )}
           </SelectionProvider>

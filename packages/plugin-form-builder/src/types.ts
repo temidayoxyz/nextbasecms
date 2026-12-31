@@ -5,7 +5,7 @@ import type {
   Field,
   TypeWithID,
   UploadCollectionSlug,
-} from 'payload'
+} from 'nextbase'
 
 export interface BlockConfig {
   block: Block

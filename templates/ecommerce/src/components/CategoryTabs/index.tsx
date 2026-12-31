@@ -1,13 +1,13 @@
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import clsx from 'clsx'
 import React, { Suspense } from 'react'
 
 import { Item } from './Item'
 
 async function List() {
-  const payload = await getPayload({ config: configPromise })
-  const categoriesData = await payload.find({
+  const nextbase = await getNextbase({ config: configPromise })
+  const categoriesData = await nextbase.find({
     collection: 'categories',
     sort: 'title',
     select: {

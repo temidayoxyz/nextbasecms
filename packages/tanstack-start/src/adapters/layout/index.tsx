@@ -1,26 +1,26 @@
 'use client'
-import type { DocumentRootProps } from '@payloadcms/ui/layouts/DocumentRoot'
-import type { ServerFunctionClient } from 'payload'
+import type { DocumentRootProps } from '@nextbasecms/ui/layouts/DocumentRoot'
+import type { ServerFunctionClient } from 'nextbase'
 
-import { DocumentRoot } from '@payloadcms/ui/layouts/DocumentRoot'
+import { DocumentRoot } from '@nextbasecms/ui/layouts/DocumentRoot'
 import { HeadContent, lazyRouteComponent, Scripts, useRouterState } from '@tanstack/react-router'
 import React from 'react'
 
 import type { LoadLayoutDataResult } from './server.js'
 
-export type PayloadAdminShellProps = {
+export type NextbaseAdminShellProps = {
   readonly children: React.ReactNode
 }
 
 /**
- * The `<html>` document shell for Payload admin routes — the TanStack Start
- * equivalent of `@payloadcms/next`'s root layout `<html>`. Sets
+ * The `<html>` document shell for Nextbase admin routes — the TanStack Start
+ * equivalent of `@nextbasecms/next`'s root layout `<html>`. Sets
  * `data-theme`/`lang`/`dir` on `<html>` from the server-computed layout data
- * (`getLayoutData`, exposed on the `/_payload` route loader), so the admin
+ * (`getLayoutData`, exposed on the `/_nextbase` route loader), so the admin
  * panel shares document rendering and request preferences with Next's `RootLayout`.
  * A blocking script resolves the fallback theme from the browser preference before first paint.
  */
-export function PayloadAdminShell({ children }: PayloadAdminShellProps) {
+export function NextbaseAdminShell({ children }: NextbaseAdminShellProps) {
   const documentProps = useRouterState({
     select: (state): Partial<DocumentRootProps> => {
       for (const match of state.matches) {
@@ -53,17 +53,17 @@ export function PayloadAdminShell({ children }: PayloadAdminShellProps) {
   )
 }
 
-export type WithPayloadRootOptions = {
+export type WithNextbaseRootOptions = {
   /**
-   * Path prefix that mounts the Payload admin panel (`config.routes.admin`).
-   * Routes under it render the Payload admin document shell; everything else
+   * Path prefix that mounts the Nextbase admin panel (`config.routes.admin`).
+   * Routes under it render the Nextbase admin document shell; everything else
    * renders your own shell. Defaults to `'/admin'`.
    */
   adminRoute?: string
 }
 
 /**
- * Wraps your application's root document shell so Payload owns its own
+ * Wraps your application's root document shell so Nextbase owns its own
  * `<html>` chrome on admin routes while your shell renders everywhere else.
  *
  * Attach the result to the root route's `shellComponent`; it is the single
@@ -71,17 +71,17 @@ export type WithPayloadRootOptions = {
  *
  * ```tsx
  * export const Route = createRootRoute({
- *   shellComponent: withPayloadRoot(MarketingRoot),
+ *   shellComponent: withNextbaseRoot(MarketingRoot),
  * })
  * ```
  */
-export function withPayloadRoot(
+export function withNextbaseRoot(
   RootShell: React.ComponentType<{ children: React.ReactNode }>,
-  options: WithPayloadRootOptions = {},
+  options: WithNextbaseRootOptions = {},
 ) {
   const { adminRoute = '/admin' } = options
 
-  return function PayloadRootShell({ children }: { children: React.ReactNode }) {
+  return function NextbaseRootShell({ children }: { children: React.ReactNode }) {
     const isAdminRoute = useRouterState({
       select: (s) => {
         const { pathname } = s.location
@@ -90,7 +90,7 @@ export function withPayloadRoot(
     })
 
     if (isAdminRoute) {
-      return <PayloadAdminShell>{children}</PayloadAdminShell>
+      return <NextbaseAdminShell>{children}</NextbaseAdminShell>
     }
 
     return <RootShell>{children}</RootShell>
@@ -105,30 +105,30 @@ export type LayoutLoad = (opts?: { signal?: AbortSignal }) => Promise<LoadLayout
 
 // The admin UI loads with the admin routes only, so front-end routes never download it. The
 // router preloads lazy route components before rendering, so admin pages don't flash.
-const PayloadLayout = lazyRouteComponent(() => import('./lazy.js'), 'PayloadLayout')
+const NextbaseLayout = lazyRouteComponent(() => import('./lazy.js'), 'NextbaseLayout')
 
 /**
- * Route options for the Payload admin layout (`/_payload`). The app supplies
+ * Route options for the Nextbase admin layout (`/_nextbase`). The app supplies
  * `load` (the layout-data server fn) and `serverFunction` (the server-function
  * client wired into `RootProviders`); everything else is adapter-owned.
  */
-export function payloadLayoutRoute({
+export function nextbaseLayoutRoute({
   load,
   serverFunction,
 }: {
   load: LayoutLoad
   serverFunction: ServerFunctionClient
 }) {
-  function PayloadLayoutRoute() {
-    return <PayloadLayout serverFunction={serverFunction} />
+  function NextbaseLayoutRoute() {
+    return <NextbaseLayout serverFunction={serverFunction} />
   }
-  PayloadLayoutRoute.preload = PayloadLayout.preload
+  NextbaseLayoutRoute.preload = NextbaseLayout.preload
 
   // `staleReloadMode` lives on the loader *object* — router-core only reads it
   // off a non-function loader — so stale-match revalidation blocks on the fresh
   // loader instead of flashing stale layout data via the default background SWR.
   return {
-    component: PayloadLayoutRoute,
+    component: NextbaseLayoutRoute,
     loader: {
       handler: ({ abortController }: { abortController: AbortController }) =>
         load({ signal: abortController.signal }),

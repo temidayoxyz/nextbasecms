@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { Locale } from 'payload'
+import type { Locale } from 'nextbase'
 
 import React, { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'

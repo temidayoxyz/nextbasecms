@@ -1,4 +1,4 @@
-import { loadEnv } from 'payload/node'
+import { loadEnv } from 'nextbase/node'
 
 export async function setup() {
   loadEnv()

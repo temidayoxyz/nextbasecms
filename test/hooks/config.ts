@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-import { type Payload, APIError, type SanitizedConfig } from 'payload'
+import { type Nextbase, APIError, type SanitizedConfig } from 'nextbase'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { AfterOperationCollection } from './collections/AfterOperation/index.js'
@@ -27,7 +27,7 @@ import Users, { seedHooksUsers } from './collections/Users/index.js'
 import { ValueCollection } from './collections/Value/index.js'
 import { DataHooksGlobal } from './globals/Data/index.js'
 
-export const afterInitPayloads: Payload[] = []
+export const afterInitNextbases: Nextbase[] = []
 
 export const HooksConfig: Promise<SanitizedConfig> = buildConfigWithDefaults({
   suite: 'hooks',
@@ -70,18 +70,18 @@ export const HooksConfig: Promise<SanitizedConfig> = buildConfigWithDefaults({
     hooks: {
       afterError: [() => console.log('Running afterError hook')],
       afterInit: [
-        ({ payload }) => {
-          afterInitPayloads.push(payload)
+        ({ nextbase }) => {
+          afterInitNextbases.push(nextbase)
         },
       ],
     },
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await seedHooksUsers(payload)
-    await payload.create({
+  seed: async (nextbase) => {
+    await seedHooksUsers(nextbase)
+    await nextbase.create({
       collection: hooksSlug,
       data: {
         collectionAfterChange: false,

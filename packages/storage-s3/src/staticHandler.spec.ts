@@ -1,5 +1,5 @@
 import { Readable } from 'node:stream'
-import { uploadContentSecurityPolicy } from 'payload/internal'
+import { uploadContentSecurityPolicy } from 'nextbase/internal'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createS3Adapter } from './adapter.js'
@@ -30,7 +30,7 @@ describe('static handler document locations', () => {
     const response = await generatedAdapter.staticHandler(
       {
         headers: new Headers(),
-        payload: { find, logger: { error: vi.fn() } },
+        nextbase: { find, logger: { error: vi.fn() } },
       } as never,
       {
         doc,
@@ -79,7 +79,7 @@ describe('static handler response types', () => {
       const response = await adapter.staticHandler(
         {
           headers: new Headers(requestHeaders as Record<string, string>),
-          payload: { logger: { error: vi.fn() } },
+          nextbase: { logger: { error: vi.fn() } },
         } as never,
         { doc: { id: 'reference' }, params: { collection: 'media', filename: 'reference.xsl' } },
       )

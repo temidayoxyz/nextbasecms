@@ -1,5 +1,5 @@
-import type { Access } from 'payload'
-import { User } from '../payload-types'
+import type { Access } from 'nextbase'
+import { User } from '../nextbase-types'
 
 export const isSuperAdminAccess: Access = ({ req }): boolean => {
   return isSuperAdmin(req.user)

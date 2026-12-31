@@ -10,7 +10,7 @@ Nextbase CMS generates a [fully type-safe](../typescript/overview) Admin Panel t
 
 The default sidebar shows your dashboard, available collections and globals, and an account menu. Open **Command Palette** or press **Ctrl+K** (**⌘K** on macOS) to search available actions. Type a collection name, use the arrow keys to select a result and press Enter to open it. Escape closes the palette. Actions depend on your permissions.
 
-The Admin Panel is designed to [white-label your brand](https://payloadcms.com/blog/white-label-admin-ui). You can endlessly customize and extend the Admin Panel UI by swapping in your own [Custom Components](../custom-components/overview)—everything from simple field labels to entire views can be modified or replaced to perfectly tailor the interface for your editors.
+The Admin Panel is designed to [white-label your brand](https://cms.example.invalid/blog/white-label-admin-ui). You can endlessly customize and extend the Admin Panel UI by swapping in your own [Custom Components](../custom-components/overview)—everything from simple field labels to entire views can be modified or replaced to perfectly tailor the interface for your editors.
 
 The Admin Panel is written in [TypeScript](https://www.typescriptlang.org) and built with [React](https://react.dev) with your choice of [Next.js App Router](https://nextjs.org/docs/app) or [TanStack Start](https://tanstack.com/start/latest). It supports [React Server Components](https://react.dev/reference/rsc/server-components), enabling the use of the [Local API](/docs/local-api/overview) on the front-end. You can install Nextbase CMS into your [existing app in just one line](../getting-started/installation) and [deploy it anywhere](../production/deployment).
 
@@ -21,8 +21,8 @@ The Admin Panel is written in [TypeScript](https://www.typescriptlang.org) and b
 </Banner>
 
 <LightDarkImage
-  srcLight="https://payloadcms.com/images/docs/admin.jpg"
-  srcDark="https://payloadcms.com/images/docs/admin-dark.jpg"
+  srcLight="https://cms.example.invalid/images/docs/admin.jpg"
+  srcDark="https://cms.example.invalid/images/docs/admin-dark.jpg"
   alt="Admin Panel with collapsible sidebar"
   caption="Redesigned Admin Panel with a collapsible sidebar that's open by default, providing greater extensibility and enhanced horizontal real estate."
 />
@@ -37,7 +37,7 @@ Once you [install Nextbase CMS](../getting-started/installation), the following 
 
 ```plaintext
 app
-├─ (payload)
+├─ (nextbase)
 ├── admin
 ├─── [[...segments]]
 ├──── page.tsx
@@ -58,14 +58,14 @@ app
   about it here](https://nextjs.org/docs/getting-started/project-structure).
 </Banner>
 
-Nextbase CMS integrates with Next.js through a small set of helpers exported from `@payloadcms/next`. The `(payload)` [route group](https://nextjs.org/docs/app/building-your-application/routing/route-groups) creates a boundary that scopes all Admin Panel layouts and styles.
+Nextbase CMS integrates with Next.js through a small set of helpers exported from `@nextbasecms/next`. The `(nextbase)` [route group](https://nextjs.org/docs/app/building-your-application/routing/route-groups) creates a boundary that scopes all Admin Panel layouts and styles.
 
 The `layout.tsx` file within this directory, for example, is where Nextbase CMS manages the `html` tag of the document to set proper [`lang`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang) and [`dir`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir) attributes, etc.
 
 The `admin` directory contains all the _pages_ related to the interface itself, whereas the `api` and `graphql` directories contain all the _routes_ related to the [REST API](../rest-api/overview) and [GraphQL API](../graphql/overview). All admin routes are [easily configurable](#customizing-routes) to meet your application's exact requirements.
 
 <Banner type="success">
-  **Tip:** The `(payload)` folder location is flexible. You can move it to match
+  **Tip:** The `(nextbase)` folder location is flexible. You can move it to match
   your application's structure by updating the `routes` and `admin.importMap`
   configuration. See [Customizing Admin Panel Location](./admin-panel-location)
   for step-by-step instructions.
@@ -79,8 +79,8 @@ src
 ├─ routeTree.gen.ts
 └─ app
   ├─ __root.tsx
-  ├─ _payload.tsx
-  └─ _payload
+  ├─ _nextbase.tsx
+  └─ _nextbase
     ├─ admin.$.tsx
     ├─ admin.index.tsx
     ├─ api.$.ts
@@ -95,9 +95,9 @@ src
   here](https://tanstack.com/start/latest/docs/framework/react/build-from-scratch).
 </Banner>
 
-Nextbase CMS integrates with TanStack Start through a small set of helpers exported from `@payloadcms/tanstack-start`. Rather than a Next.js route group, the `_payload` [pathless layout route](https://tanstack.com/router/latest/docs/framework/react/routing/routing-concepts#pathless-layout-routes) creates the boundary that scopes all Admin Panel layouts and styles.
+Nextbase CMS integrates with TanStack Start through a small set of helpers exported from `@nextbasecms/tanstack-start`. Rather than a Next.js route group, the `_nextbase` [pathless layout route](https://tanstack.com/router/latest/docs/framework/react/routing/routing-concepts#pathless-layout-routes) creates the boundary that scopes all Admin Panel layouts and styles.
 
-The `_payload` directory contains the routes that power the Admin Panel: `admin.$.tsx` and `admin.index.tsx` are the _pages_ of the interface itself, `api.$.ts` serves the [REST API](../rest-api/overview) and [GraphQL API](../graphql/overview), and `server.functions.ts` contains the server functions used by the Admin Panel.
+The `_nextbase` directory contains the routes that power the Admin Panel: `admin.$.tsx` and `admin.index.tsx` are the _pages_ of the interface itself, `api.$.ts` serves the [REST API](../rest-api/overview) and [GraphQL API](../graphql/overview), and `server.functions.ts` contains the server functions used by the Admin Panel.
 
 `router.tsx` and `routeTree.gen.ts`, alongside `app`, are where the TanStack Router is created and regenerated. `routeTree.gen.ts` is regenerated automatically by the TanStack Router Vite plugin and should not be edited by hand.
 
@@ -125,7 +125,7 @@ The auto-generated `importMap.js` is the only one of these files that is also re
 All root-level options for the Admin Panel are defined in your [Nextbase CMS Config](../configuration/overview) under the `admin` property:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -170,7 +170,7 @@ The following options are available:
 To specify which Collection to allow to login to the Admin Panel, pass the `admin.user` key equal to the slug of any auth-enabled Collection:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -203,7 +203,7 @@ It is also possible to allow multiple user types into the Admin Panel with limit
 - `super-admin` - full access to the Admin Panel to perform any action
 - `editor` - limited access to the Admin Panel to only manage content
 
-To do this, add a `roles` or similar field to your auth-enabled Collection, then use the `access.admin` property to grant or deny access based on the value of that field. See [Access Control](/docs/access-control/overview) for full details. For a complete, working example of role-based access control, check out the official [Auth Example](https://github.com/payloadcms/payload/tree/main/examples/auth).
+To do this, add a `roles` or similar field to your auth-enabled Collection, then use the `access.admin` property to grant or deny access based on the value of that field. See [Access Control](/docs/access-control/overview) for full details. For a complete, working example of role-based access control, check out the official [Auth Example](/examples/auth).
 
 ## Customizing Routes
 
@@ -216,7 +216,7 @@ Root-level routes are those that are not behind the `/admin` path, such as the [
 To customize root-level routes, use the `routes` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -256,7 +256,7 @@ This change, however, also requires a change to your [Project Structure](#projec
 For example, if you set `routes.admin` to `/`:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -270,7 +270,7 @@ Then you would need to completely remove the `admin` directory from the project 
 
 ```plaintext
 app
-├─ (payload)
+├─ (nextbase)
 ├── [[...segments]]
 ├──── ...
 ├── layout.tsx
@@ -278,7 +278,7 @@ app
 
 <Banner type="warning">
   **Note:** If you set Root-level Routes _before_ auto-generating the Admin
-  Panel via `create-payload-app`, your [Project Structure](#project-structure)
+  Panel via `create-nextbase-app`, your [Project Structure](#project-structure)
   will already be set up correctly.
 </Banner>
 
@@ -295,7 +295,7 @@ Admin-level routes are those behind the `/admin` path. These are the routes that
 To customize admin-level routes, use the `admin.routes` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -328,7 +328,7 @@ The following options are available:
 
 ## I18n
 
-The Nextbase CMS Admin Panel is translated in over [30 languages and counting](https://github.com/payloadcms/payload/tree/main/packages/translations). Languages are automatically detected based on the user's browser and used by the Admin Panel to display all text in that language. If no language was detected, or if the user's language is not yet supported, English will be chosen. Users can easily specify their language by selecting one from their account page. See [I18n](../configuration/i18n) for more information.
+The Nextbase CMS Admin Panel is translated in over [30 languages and counting](/packages/translations). Languages are automatically detected based on the user's browser and used by the Admin Panel to display all text in that language. If no language was detected, or if the user's language is not yet supported, English will be chosen. Users can easily specify their language by selecting one from their account page. See [I18n](../configuration/i18n) for more information.
 
 ## Light and Dark Modes
 
@@ -357,7 +357,7 @@ We validate the supported timezones array by checking the value against the list
 For example:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -388,7 +388,7 @@ const config = buildConfig({
 For `supportedTimezones` we also support using a function that is given the defaultTimezones list. This allows you to easily extend the default list of timezones rather than replacing it completely.
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -421,7 +421,7 @@ In some situations you may want the displayed date and time to match exactly wha
 Using a UTC timezone means that an editor inputing for example '1pm' will always see '1pm' and the stored value will be '13:00:00Z'.
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -466,7 +466,7 @@ Yes! Nextbase CMS is flexible about where the admin panel lives. You can move it
 
 ### Which auto-generated files can I safely modify?
 
-Most files in the `(payload)` folder are only created once and can be safely modified. Only the `importMap.js` file is regenerated automatically. See [Understanding Auto-Generated Files](./admin-panel-location#understanding-auto-generated-files) for a complete reference table.
+Most files in the `(nextbase)` folder are only created once and can be safely modified. Only the `importMap.js` file is regenerated automatically. See [Understanding Auto-Generated Files](./admin-panel-location#understanding-auto-generated-files) for a complete reference table.
 
 ### What happens if I edit the import map file directly?
 

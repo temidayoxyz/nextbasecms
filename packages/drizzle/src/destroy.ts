@@ -1,4 +1,4 @@
-import type { Destroy } from 'payload'
+import type { Destroy } from 'nextbase'
 
 import type { DrizzleAdapter } from './types.js'
 

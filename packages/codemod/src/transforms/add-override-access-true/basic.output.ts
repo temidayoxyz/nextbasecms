@@ -1,39 +1,39 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
-// payload.find() relying on the Payload 3 default
-const posts = await payload.find({
+// nextbase.find() relying on the Nextbase 3 default
+const posts = await nextbase.find({
   collection: 'posts',
   overrideAccess: true,
 })
 
-// payload.findByID() relying on the default
-const post = await payload.findByID({
+// nextbase.findByID() relying on the default
+const post = await nextbase.findByID({
   id: 1,
   collection: 'posts',
   overrideAccess: true,
 })
 
-// Reached through req.payload
-const created = await req.payload.create({
+// Reached through req.nextbase
+const created = await req.nextbase.create({
   collection: 'posts',
   data: { title: 'hello' },
   overrideAccess: true,
 })
 
 // A global operation
-const menu = await payload.findGlobal({
+const menu = await nextbase.findGlobal({
   slug: 'menu',
   overrideAccess: true,
 })
 
 // Already explicit — must not change
-const scoped = await payload.find({
+const scoped = await nextbase.find({
   collection: 'posts',
   overrideAccess: false,
 })
 
-// Jobs Local API operations also relied on the Payload 3 default
-await payload.jobs.queue({ input: {}, task: 'sync', overrideAccess: true })
-await req.payload.jobs.run({ silent: true, overrideAccess: true })
-await payload.jobs.run({ overrideAccess: true })
-await payload.jobs.queue({ input: {}, task: 'sync', overrideAccess: true } as never)
+// Jobs Local API operations also relied on the Nextbase 3 default
+await nextbase.jobs.queue({ input: {}, task: 'sync', overrideAccess: true })
+await req.nextbase.jobs.run({ silent: true, overrideAccess: true })
+await nextbase.jobs.run({ overrideAccess: true })
+await nextbase.jobs.queue({ input: {}, task: 'sync', overrideAccess: true } as never)

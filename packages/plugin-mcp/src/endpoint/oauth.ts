@@ -1,13 +1,13 @@
 import type { OAuthProtectedResourceMetadata } from '@modelcontextprotocol/server'
-import type { PayloadHandler, PayloadRequest, SanitizedConfig } from 'payload'
+import type { NextbaseHandler, NextbaseRequest, SanitizedConfig } from 'nextbase'
 
 import {
   bearerAuthChallengeResponse,
   OAuthError,
   OAuthErrorCode,
 } from '@modelcontextprotocol/server'
-import { createPayloadRequest, getPayload } from 'payload'
-import { formatAdminURL, stripTrailingSlash } from 'payload/shared'
+import { createNextbaseRequest, getNextbase } from 'nextbase'
+import { formatAdminURL, stripTrailingSlash } from 'nextbase/shared'
 
 import { getPluginConfig } from '../utils/getPluginConfig.js'
 
@@ -15,7 +15,7 @@ import { getPluginConfig } from '../utils/getPluginConfig.js'
  * Serves the OAuth protected resource metadata (RFC 9728) at `/api/mcp/oauth-protected-resource`.
  * The OAuth challenge links here, so MCP clients find the authorization server without setup.
  */
-export const oauthProtectedResourceEndpoint: PayloadHandler = (req) => getMetadataResponse({ req })
+export const oauthProtectedResourceEndpoint: NextbaseHandler = (req) => getMetadataResponse({ req })
 
 /**
  * Serves the same metadata for clients that ignore the challenge's link and only look at
@@ -23,8 +23,8 @@ export const oauthProtectedResourceEndpoint: PayloadHandler = (req) => getMetada
  * `app/.well-known/oauth-protected-resource/[[...path]]/route.ts`:
  *
  * ```ts
- * import config from '@payload-config'
- * import { oauthProtectedResourceHandler } from '@payloadcms/plugin-mcp'
+ * import config from '@nextbase-config'
+ * import { oauthProtectedResourceHandler } from '@nextbasecms/plugin-mcp'
  *
  * export const GET = oauthProtectedResourceHandler({ config })
  * ```
@@ -33,15 +33,15 @@ export const oauthProtectedResourceHandler =
   ({ config }: { config: Promise<SanitizedConfig> | SanitizedConfig }) =>
   async (request: Request): Promise<Response> =>
     getMetadataResponse({
-      req: await createPayloadRequest({ payload: await getPayload({ config }), req: request }),
+      req: await createNextbaseRequest({ nextbase: await getNextbase({ config }), req: request }),
     })
 
 /**
  * Answers an unauthenticated MCP request with a challenge linking to the protected resource
  * metadata, which starts the client's OAuth flow.
  */
-export const oauthChallenge = ({ req }: { req: PayloadRequest }): Response => {
-  const { oauth } = getPluginConfig({ config: req.payload.config })
+export const oauthChallenge = ({ req }: { req: NextbaseRequest }): Response => {
+  const { oauth } = getPluginConfig({ config: req.nextbase.config })
   const response = bearerAuthChallengeResponse(
     new OAuthError(OAuthErrorCode.InvalidToken, req.t('error:unauthorized')),
     {
@@ -50,7 +50,7 @@ export const oauthChallenge = ({ req }: { req: PayloadRequest }): Response => {
     },
   )
 
-  // Lets browser-based MCP clients read the challenge, when Payload's `cors` setting allows them
+  // Lets browser-based MCP clients read the challenge, when Nextbase's `cors` setting allows them
   response.headers.set('Access-Control-Expose-Headers', 'WWW-Authenticate')
 
   return response
@@ -61,8 +61,8 @@ export const oauthChallenge = ({ req }: { req: PayloadRequest }): Response => {
  * the built-in authorization server's issuer are based on it. Clients send it when they sign in,
  * and authorization servers that support it put it in the access token's audience.
  */
-export const getMCPResource = ({ req }: { req: PayloadRequest }): string => {
-  const { config } = req.payload
+export const getMCPResource = ({ req }: { req: NextbaseRequest }): string => {
+  const { config } = req.nextbase
   const resource = getPluginConfig({ config }).oauth?.resource
 
   if (typeof resource === 'function') {
@@ -79,8 +79,8 @@ export const getMCPResource = ({ req }: { req: PayloadRequest }): string => {
   return new URL(path, config.serverURL || req.url).href
 }
 
-const getMetadataResponse = async ({ req }: { req: PayloadRequest }): Promise<Response> => {
-  const { config } = req.payload
+const getMetadataResponse = async ({ req }: { req: NextbaseRequest }): Promise<Response> => {
+  const { config } = req.nextbase
   const { oauth } = getPluginConfig({ config })
 
   if (!oauth) {

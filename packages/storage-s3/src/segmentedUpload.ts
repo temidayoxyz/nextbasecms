@@ -4,7 +4,7 @@ import type {
   ReservedObject,
   SegmentedUploadCapability,
   UploadInstructionsAccess,
-} from 'payload'
+} from 'nextbase'
 
 import {
   AbortMultipartUploadCommand,
@@ -16,8 +16,8 @@ import {
   UploadPartCommand,
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
-import { resolveReservedObject } from '@payloadcms/plugin-cloud-storage/utilities'
-import { assertUploadInstructionsAccess, withPermanentStorageErrors } from 'payload/internal'
+import { resolveReservedObject } from '@nextbasecms/plugin-cloud-storage/utilities'
+import { assertUploadInstructionsAccess, withPermanentStorageErrors } from 'nextbase/internal'
 
 const MiB = 1024 * 1024
 const GiB = 1024 * MiB

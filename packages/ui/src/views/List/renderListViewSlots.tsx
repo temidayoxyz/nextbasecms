@@ -11,18 +11,18 @@ import type {
   ListViewSlotSharedClientProps,
   NoResultsClientProps,
   NoResultsServerPropsOnly,
-  Payload,
-  PayloadRequest,
+  Nextbase,
+  NextbaseRequest,
   SanitizedCollectionConfig,
   StaticDescription,
   ViewDescriptionClientProps,
   ViewDescriptionServerPropsOnly,
-} from 'payload'
+} from 'nextbase'
 
 import React from 'react'
 
 import { RenderServerComponent } from '../../elements/RenderServerComponent/index.js'
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
 import { Banner } from '../../exports/client/index.js'
 import { filterLLMInstructionsMenuItems } from '../../utilities/filterLLMInstructionsMenuItems.js'
 
@@ -31,8 +31,8 @@ type Args = {
   collectionConfig: SanitizedCollectionConfig
   description?: StaticDescription
   notFoundDocId?: null | string
-  payload: Payload
-  req: PayloadRequest
+  nextbase: Nextbase
+  req: NextbaseRequest
   serverProps: ListViewServerPropsOnly
 }
 
@@ -41,7 +41,7 @@ export const renderListViewSlots = async ({
   collectionConfig,
   description,
   notFoundDocId,
-  payload,
+  nextbase,
   req,
   serverProps,
 }: Args): Promise<ListViewSlots> => {
@@ -51,7 +51,7 @@ export const renderListViewSlots = async ({
     result.AfterList = RenderServerComponent({
       clientProps: clientProps satisfies AfterListClientProps,
       Component: collectionConfig.admin.components.afterList,
-      importMap: payload.importMap,
+      importMap: nextbase.importMap,
       serverProps: serverProps satisfies AfterListTableServerPropsOnly,
     })
   }
@@ -68,7 +68,7 @@ export const renderListViewSlots = async ({
       RenderServerComponent({
         clientProps,
         Component: listMenuItems,
-        importMap: payload.importMap,
+        importMap: nextbase.importMap,
         serverProps,
       }),
     ]
@@ -78,7 +78,7 @@ export const renderListViewSlots = async ({
     result.AfterListTable = RenderServerComponent({
       clientProps: clientProps satisfies AfterListTableClientProps,
       Component: collectionConfig.admin.components.afterListTable,
-      importMap: payload.importMap,
+      importMap: nextbase.importMap,
       serverProps: serverProps satisfies AfterListTableServerPropsOnly,
     })
   }
@@ -87,7 +87,7 @@ export const renderListViewSlots = async ({
     result.BeforeList = RenderServerComponent({
       clientProps: clientProps satisfies BeforeListClientProps,
       Component: collectionConfig.admin.components.beforeList,
-      importMap: payload.importMap,
+      importMap: nextbase.importMap,
       serverProps: serverProps satisfies BeforeListServerPropsOnly,
     })
   }
@@ -97,7 +97,7 @@ export const renderListViewSlots = async ({
     ? RenderServerComponent({
         clientProps: clientProps satisfies BeforeListTableClientProps,
         Component: collectionConfig.admin.components.beforeListTable,
-        importMap: payload.importMap,
+        importMap: nextbase.importMap,
         serverProps: serverProps satisfies BeforeListTableServerPropsOnly,
       })
     : null
@@ -126,7 +126,7 @@ export const renderListViewSlots = async ({
         description,
       } satisfies ViewDescriptionClientProps,
       Component: collectionConfig.admin.components.Description,
-      importMap: payload.importMap,
+      importMap: nextbase.importMap,
       serverProps: serverProps satisfies ViewDescriptionServerPropsOnly,
     })
   }
@@ -137,7 +137,7 @@ export const renderListViewSlots = async ({
         {RenderServerComponent({
           clientProps: clientProps satisfies NoResultsClientProps,
           Component: collectionConfig.admin.components.views.list.NoResults,
-          importMap: payload.importMap,
+          importMap: nextbase.importMap,
           key: 'list-view-no-results',
           serverProps: serverProps satisfies NoResultsServerPropsOnly,
         })}

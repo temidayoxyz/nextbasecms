@@ -1,6 +1,6 @@
-import type { AccessArgs } from 'payload'
+import type { AccessArgs } from 'nextbase'
 
-import type { User } from '@/payload-types'
+import type { User } from '@/nextbase-types'
 
 type isAuthenticated = (args: AccessArgs<User>) => boolean
 

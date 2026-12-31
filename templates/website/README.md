@@ -18,7 +18,7 @@ Check `sites/press/.env` and start the selected database service if needed. Run 
 | Variable | Purpose |
 | --- | --- |
 | `DATABASE_URL` | MongoDB connection for this site. Use separate databases for tests and production. |
-| `PAYLOAD_SECRET` | Private, persistent authentication secret. Changing it affects active sessions. |
+| `NEXTBASE_SECRET` | Private, persistent authentication secret. Changing it affects active sessions. |
 | `PREVIEW_SECRET` | Independent secret for authenticated previews. Treat preview links as private. |
 | `CRON_SECRET` | Independent secret for the scheduled task runner. Keep it out of client code. |
 | `NEXT_PUBLIC_SERVER_URL` | Public origin including scheme and port, without a trailing slash. |
@@ -48,7 +48,7 @@ Run setup once with no other editors active. Database and storage writes can par
 
 ## Development
 
-Start in `src/payload.config.ts`. Collection definitions live in `src/collections`, reusable page sections in `src/blocks`, extension registration in `src/plugins` and the theme registry in `src/themes`. The public and admin routes are under `src/app`. Keep generated types and the import map synchronized.
+Start in `src/nextbase.config.ts`. Collection definitions live in `src/collections`, reusable page sections in `src/blocks`, extension registration in `src/plugins` and the theme registry in `src/themes`. The public and admin routes are under `src/app`. Keep generated types and the import map synchronized.
 
 ```sh
 pnpm exec nextbase generate:types

@@ -1,4 +1,4 @@
-import type { MongooseAdapter } from '@payloadcms/db-mongodb'
+import type { MongooseAdapter } from '@nextbasecms/db-mongodb'
 
 import { expect } from 'vitest'
 
@@ -8,33 +8,33 @@ import { accessJoinArticlesSlug, accessJoinNotesSlug, accessJoinParentsSlug } fr
 test.suite('Polymorphic fallback query conditions', { config: './config.ts', db: 'mongo' }, () => {
   let originalUseJoinAggregations: boolean
 
-  test.beforeEach(({ payload }) => {
-    const adapter = payload.db as unknown as MongooseAdapter
+  test.beforeEach(({ nextbase }) => {
+    const adapter = nextbase.db as unknown as MongooseAdapter
 
     originalUseJoinAggregations = adapter.useJoinAggregations
     adapter.useJoinAggregations = false
   })
 
-  test.afterEach(({ payload }) => {
-    const adapter = payload.db as unknown as MongooseAdapter
+  test.afterEach(({ nextbase }) => {
+    const adapter = nextbase.db as unknown as MongooseAdapter
 
     adapter.useJoinAggregations = originalUseJoinAggregations
   })
 
-  test('should not match a nested path through a text field', async ({ payload }) => {
-    const parent = await payload.create({
+  test('should not match a nested path through a text field', async ({ nextbase }) => {
+    const parent = await nextbase.create({
       collection: accessJoinParentsSlug,
       data: {},
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: accessJoinArticlesSlug,
       data: { parent: parent.id, title: 'Article' },
       overrideAccess: true,
     })
 
-    const result = await payload.findByID({
+    const result = await nextbase.findByID({
       collection: accessJoinParentsSlug,
       id: parent.id,
       depth: 0,
@@ -46,35 +46,35 @@ test.suite('Polymorphic fallback query conditions', { config: './config.ts', db:
   })
 
   test('should enforce nested read constraints before returning pagination metadata', async ({
-    payload,
+    nextbase,
   }) => {
     const {
       docs: [user],
-    } = await payload.find({ collection: 'users', overrideAccess: true })
-    const parent = await payload.create({
+    } = await nextbase.find({ collection: 'users', overrideAccess: true })
+    const parent = await nextbase.create({
       collection: accessJoinParentsSlug,
       data: {},
       overrideAccess: true,
     })
-    const article = await payload.create({
+    const article = await nextbase.create({
       collection: accessJoinArticlesSlug,
       data: { parent: parent.id, title: 'Public article', details: { status: 'public' } },
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: accessJoinArticlesSlug,
       data: { parent: parent.id, title: 'A private article', details: { status: 'private' } },
       overrideAccess: true,
     })
-    await payload.create({
+    await nextbase.create({
       collection: accessJoinNotesSlug,
       data: { parent: parent.id, title: 'A denied note' },
       overrideAccess: true,
     })
 
-    const articleAccess = payload.collections[accessJoinArticlesSlug].config.access
-    const noteAccess = payload.collections[accessJoinNotesSlug].config.access
+    const articleAccess = nextbase.collections[accessJoinArticlesSlug].config.access
+    const noteAccess = nextbase.collections[accessJoinNotesSlug].config.access
     const originalArticleRead = articleAccess.read
     const originalNoteRead = noteAccess.read
 
@@ -82,7 +82,7 @@ test.suite('Polymorphic fallback query conditions', { config: './config.ts', db:
     noteAccess.read = () => false
 
     try {
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         collection: accessJoinParentsSlug,
         id: parent.id,
         depth: 0,

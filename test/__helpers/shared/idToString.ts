@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-export const idToString = (id: number | string, payload: Payload): string =>
-  `${payload.db.defaultIDType === 'number' ? id : `"${id}"`}`
+export const idToString = (id: number | string, nextbase: Nextbase): string =>
+  `${nextbase.db.defaultIDType === 'number' ? id : `"${id}"`}`

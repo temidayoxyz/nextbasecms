@@ -1,14 +1,14 @@
 'use client'
 
-import type { PayloadClientReactComponent, SanitizedConfig } from 'payload'
+import type { NextbaseClientReactComponent, SanitizedConfig } from 'nextbase'
 
-import { useConfig } from '@payloadcms/ui'
+import { useConfig } from '@nextbasecms/ui'
 import LinkImport from 'next/link.js'
 import React from 'react'
 
 const Link = 'default' in LinkImport ? LinkImport.default : LinkImport
 
-export const AfterNavLinks: PayloadClientReactComponent<
+export const AfterNavLinks: NextbaseClientReactComponent<
   SanitizedConfig['admin']['components']['afterNavLinks'][0]
 > = () => {
   const {

@@ -9,8 +9,8 @@ keywords: checkbox, fields, config, configuration, documentation, Content Manage
 The Checkbox Field saves a boolean in the database.
 
 <LightDarkImage
-  srcLight="https://payloadcms.com/images/docs/fields/checkbox.png"
-  srcDark="https://payloadcms.com/images/docs/fields/checkbox-dark.png"
+  srcLight="https://cms.example.invalid/images/docs/fields/checkbox.png"
+  srcDark="https://cms.example.invalid/images/docs/fields/checkbox-dark.png"
   alt="Checkbox field with text field in Nextbase CMS Admin Panel"
   caption="Admin Panel screenshot of Checkbox field with Text field below"
 />
@@ -18,7 +18,7 @@ The Checkbox Field saves a boolean in the database.
 To add a Checkbox Field, set the `type` to `checkbox` in your [Field Config](./overview):
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyCheckboxField: Field = {
   // ...
@@ -44,7 +44,7 @@ export const MyCheckboxField: Field = {
 | **`admin`**        | Admin-specific configuration. [More details](./overview#admin-options).                                                                                                                                                                                                              |
 | **`custom`**       | Extension point for adding custom data (e.g. for plugins)                                                                                                                                                                                                                            |
 | **`jsonSchema`**   | Override field JSON Schema used for type generation and MCP validation                                                                                                                                                                                                               |
-| **`virtual`**      | Provide `true` to disable field in the database, or provide a string path to [link the field with a relationship](/docs/fields/overview#string-path-virtual-fields). See [Virtual Fields](https://payloadcms.com/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges) |
+| **`virtual`**      | Provide `true` to disable field in the database, or provide a string path to [link the field with a relationship](/docs/fields/overview#string-path-virtual-fields). See [Virtual Fields](https://cms.example.invalid/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges) |
 
 _\* An asterisk denotes that a property is required._
 
@@ -53,7 +53,7 @@ _\* An asterisk denotes that a property is required._
 Here is an example of a Checkbox Field in a Collection:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const ExampleCollection: CollectionConfig = {
   slug: 'example-collection',
@@ -76,8 +76,8 @@ export const ExampleCollection: CollectionConfig = {
 
 ```tsx
 import type React from 'react'
-import { CheckboxField } from '@payloadcms/ui'
-import type { CheckboxFieldServerProps } from 'payload'
+import { CheckboxField } from '@nextbasecms/ui'
+import type { CheckboxFieldServerProps } from 'nextbase'
 
 export const CustomCheckboxFieldServer: React.FC<CheckboxFieldServerProps> = ({
   clientField,
@@ -101,8 +101,8 @@ export const CustomCheckboxFieldServer: React.FC<CheckboxFieldServerProps> = ({
 ```tsx
 'use client'
 import React from 'react'
-import { CheckboxField } from '@payloadcms/ui'
-import type { CheckboxFieldClientProps } from 'payload'
+import { CheckboxField } from '@nextbasecms/ui'
+import type { CheckboxFieldClientProps } from 'nextbase'
 
 export const CustomCheckboxFieldClient: React.FC<CheckboxFieldClientProps> = (
   props,
@@ -117,8 +117,8 @@ export const CustomCheckboxFieldClient: React.FC<CheckboxFieldClientProps> = (
 
 ```tsx
 import React from 'react'
-import { FieldLabel } from '@payloadcms/ui'
-import type { CheckboxFieldLabelServerProps } from 'payload'
+import { FieldLabel } from '@nextbasecms/ui'
+import type { CheckboxFieldLabelServerProps } from 'nextbase'
 
 export const CustomCheckboxFieldLabelServer: React.FC<
   CheckboxFieldLabelServerProps
@@ -138,8 +138,8 @@ export const CustomCheckboxFieldLabelServer: React.FC<
 ```tsx
 'use client'
 import React from 'react'
-import { FieldLabel } from '@payloadcms/ui'
-import type { CheckboxFieldLabelClientProps } from 'payload'
+import { FieldLabel } from '@nextbasecms/ui'
+import type { CheckboxFieldLabelClientProps } from 'nextbase'
 
 export const CustomCheckboxFieldLabelClient: React.FC<
   CheckboxFieldLabelClientProps

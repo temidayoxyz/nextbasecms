@@ -1,17 +1,17 @@
-import type { RootLayoutData as UIRootLayoutData } from '@payloadcms/ui/layouts/Root/getRootLayoutData'
+import type { RootLayoutData as UIRootLayoutData } from '@nextbasecms/ui/layouts/Root/getRootLayoutData'
 import type { RenderableServerComponent } from '@tanstack/react-start/rsc'
-import type { ImportMap, SanitizedConfig, ServerProps } from 'payload'
+import type { ImportMap, SanitizedConfig, ServerProps } from 'nextbase'
 import type { ReactElement, ReactNode } from 'react'
 
-import { NestProviders } from '@payloadcms/ui/layouts/NestProviders'
-import { getRootLayoutData } from '@payloadcms/ui/layouts/Root/getRootLayoutData'
+import { NestProviders } from '@nextbasecms/ui/layouts/NestProviders'
+import { getRootLayoutData } from '@nextbasecms/ui/layouts/Root/getRootLayoutData'
 import { renderServerComponent } from '@tanstack/react-start/rsc'
 import { createElement } from 'react'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Register the client boundary in the Flight model.
-import { PayloadRootProviders } from '../../exports/client/layout.js'
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Register the client boundary in the Flight model.
+import { NextbaseRootProviders } from '../../exports/client/layout.js'
 import { initAdminContext } from '../../utilities/initAdminContext.server.js'
-import { PayloadOutlet } from './outlet.js'
+import { NextbaseOutlet } from './outlet.js'
 
 export type LoadLayoutDataResult = {
   layout: RenderableServerComponent<ReactElement>
@@ -53,7 +53,7 @@ export async function getLayoutData({
     user,
   })
 
-  const providerPaths = req.payload.config.admin?.components?.providers
+  const providerPaths = req.nextbase.config.admin?.components?.providers
 
   let providers: ReactNode
 
@@ -61,7 +61,7 @@ export async function getLayoutData({
     const serverProps: ServerProps = {
       i18n: req.i18n,
       params: {},
-      payload: req.payload,
+      nextbase: req.nextbase,
       permissions,
       searchParams: {},
       server: req.server!,
@@ -69,7 +69,7 @@ export async function getLayoutData({
     }
 
     providers = createElement(NestProviders, {
-      children: createElement(PayloadOutlet),
+      children: createElement(NextbaseOutlet),
       importMap,
       providers: providerPaths,
       serverProps,
@@ -103,7 +103,7 @@ export async function loadLayoutData({
     highContrastMode,
     highContrastModeSource,
     languageCode,
-    layout: await renderServerComponent(createElement(PayloadRootProviders, { data })),
+    layout: await renderServerComponent(createElement(NextbaseRootProviders, { data })),
     suppressHydrationWarning,
     theme,
     themeSource,

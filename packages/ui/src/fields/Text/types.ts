@@ -1,4 +1,4 @@
-import type { BrowserAutoComplete, StaticDescription, StaticLabel } from 'payload'
+import type { BrowserAutoComplete, StaticDescription, StaticLabel } from 'nextbase'
 import type { ChangeEvent, JSX } from 'react'
 import type React from 'react'
 

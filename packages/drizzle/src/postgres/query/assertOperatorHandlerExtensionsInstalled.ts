@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 
 import type { PostgresDB } from '../../types.js'
 import type { PostgresOperatorHandler } from '../types.js'

@@ -1,9 +1,9 @@
 'use client'
 
-import type { FormState } from 'payload'
+import type { FormState } from 'nextbase'
 
-import { Banner, EmailField, Form, FormSubmit, PasswordField } from '@payloadcms/ui'
-import { email } from 'payload/shared'
+import { Banner, EmailField, Form, FormSubmit, PasswordField } from '@nextbasecms/ui'
+import { email } from 'nextbase/shared'
 import { useState } from 'react'
 
 export type LoginArgs = {

@@ -8,7 +8,7 @@ Verify the saved candidate manifest immediately before upload:
 
 ```bash
 node .agents/skills/record-pr-demo/scripts/prepare-demo.mjs verify \
-  --manifest /tmp/payload-pr-demo-feature.json
+  --manifest /tmp/nextbase-pr-demo-feature.json
 ```
 
 This recomputes the SHA-256 digest and file size for the manifest's MP4 and checks the saved scenario snapshot against its recorded hash. If verification fails, do not upload. Show the changed file and request approval again.
@@ -22,33 +22,33 @@ Read the complete current body with `gh pr view <number-or-url> --json body` and
 ```md
 ## Preview
 
-![](/absolute/path/to/payload-pr-demo-feature.mp4)
+![](/absolute/path/to/nextbase-pr-demo-feature.mp4)
 ```
 
-Write the complete combined body to `/tmp/payload-pr-body-with-demo.md`. Re-read the remote body immediately before editing; if it changed, rebuild the combined body from the latest version so concurrent edits are preserved. Do not replace an existing preview or remove existing content without explicit instructions.
+Write the complete combined body to `/tmp/nextbase-pr-body-with-demo.md`. Re-read the remote body immediately before editing; if it changed, rebuild the combined body from the latest version so concurrent edits are preserved. Do not replace an existing preview or remove existing content without explicit instructions.
 
 ```bash
 gh pr edit <number-or-url> \
-  --body-file /tmp/payload-pr-body-with-demo.md \
-  --attach /absolute/path/to/payload-pr-demo-feature.mp4
+  --body-file /tmp/nextbase-pr-body-with-demo.md \
+  --attach /absolute/path/to/nextbase-pr-demo-feature.mp4
 ```
 
 GitHub CLI replaces the local reference with the uploaded attachment URL so it renders as an inline player. With browser automation, append the same `## Preview` section to the existing description and attach the approved MP4 beneath it.
 
 ## Use a comment only when explicitly requested
 
-For an explicitly requested comment, create `/tmp/payload-pr-demo-comment.md` with a video reference alone in its paragraph:
+For an explicitly requested comment, create `/tmp/nextbase-pr-demo-comment.md` with a video reference alone in its paragraph:
 
 ```md
 ## Preview
 
-![](/absolute/path/to/payload-pr-demo-feature.mp4)
+![](/absolute/path/to/nextbase-pr-demo-feature.mp4)
 ```
 
 ```bash
 gh pr comment <number-or-url> \
-  --body-file /tmp/payload-pr-demo-comment.md \
-  --attach /absolute/path/to/payload-pr-demo-feature.mp4
+  --body-file /tmp/nextbase-pr-demo-comment.md \
+  --attach /absolute/path/to/nextbase-pr-demo-feature.mp4
 ```
 
 ## Verify and clean up

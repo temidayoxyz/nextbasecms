@@ -1,7 +1,7 @@
 'use client'
-import type { PointFieldClientProps, PointFieldValidation } from 'payload'
+import type { PointFieldClientProps, PointFieldValidation } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { useCallback, useMemo } from 'react'
 
 import { InputStepper } from '../../elements/InputStepper/index.js'

@@ -1,4 +1,4 @@
-import { buildVersionCollectionFields, type CreateVersion } from 'payload'
+import { buildVersionCollectionFields, type CreateVersion } from 'nextbase'
 
 import type { MongooseAdapter } from './index.js'
 
@@ -41,7 +41,7 @@ export const createVersion: CreateVersion = async function createVersion(
     data.createdAt = new Date().toISOString()
   }
 
-  const fields = buildVersionCollectionFields(this.payload.config, collectionConfig)
+  const fields = buildVersionCollectionFields(this.nextbase.config, collectionConfig)
 
   transform({
     adapter: this,

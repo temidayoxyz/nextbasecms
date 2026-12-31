@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import {
   defaultEditorFeatures,
@@ -6,7 +6,7 @@ import {
   lexicalEditor,
   RelationshipFeature,
   UploadFeature,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
 import { lexicalRelationshipFieldsSlug } from '../../slugs.js'
 

@@ -3,20 +3,20 @@
  *
  * How to use:
  *
- * pnpm run script:gen-templates [--payload-version 4.0.0-beta.2]
+ * pnpm run script:gen-templates [--nextbase-version 4.0.0-beta.2]
  *
  * NOTE: You will likely have to commit by using the `--no-verify` flag to avoid the repo linting
  *       There is no way currently to have lint-staged ignore the templates directory.
  */
 
-import type { DbType, StorageAdapterType } from 'create-payload-app/types'
+import type { DbType, StorageAdapterType } from 'create-nextbase-app/types'
 
 import { PROJECT_ROOT, TEMPLATES_DIR } from '@tools/constants'
 import chalk from 'chalk'
 import { execSync } from 'child_process'
-import { configurePayloadConfig } from 'create-payload-app/lib/configure-payload-config.js'
-import { ensurePnpmBuildApprovals } from 'create-payload-app/lib/configure-pnpm-builds.js'
-import { copyRecursiveSync } from 'create-payload-app/utils/copy-recursive-sync.js'
+import { configureNextbaseConfig } from 'create-nextbase-app/lib/configure-nextbase-config.js'
+import { ensurePnpmBuildApprovals } from 'create-nextbase-app/lib/configure-pnpm-builds.js'
+import { copyRecursiveSync } from 'create-nextbase-app/utils/copy-recursive-sync.js'
 import minimist from 'minimist'
 import * as fs from 'node:fs/promises'
 import path from 'path'
@@ -65,19 +65,19 @@ main().catch((error) => {
 })
 
 async function main() {
-  const args = minimist(process.argv.slice(2), { string: ['payload-version'] })
+  const args = minimist(process.argv.slice(2), { string: ['nextbase-version'] })
   const template = args['template'] // template directory name
 
   const shouldBuild = args['build']
 
-  const payloadVersion: string =
-    args['payload-version'] ||
+  const nextbaseVersion: string =
+    args['nextbase-version'] ||
     JSON.parse(
-      await fs.readFile(path.resolve(PROJECT_ROOT, 'packages/payload/package.json'), 'utf8'),
+      await fs.readFile(path.resolve(PROJECT_ROOT, 'packages/nextbase/package.json'), 'utf8'),
     ).version
-  log(`Using payload version ${payloadVersion}`)
+  log(`Using nextbase version ${nextbaseVersion}`)
 
-  const templateRepoUrlBase = `https://github.com/payloadcms/payload/tree/main/templates`
+  const templateRepoUrlBase = `/templates`
 
   let variations: TemplateVariation[] = [
     {
@@ -97,8 +97,8 @@ async function main() {
         `https://vercel.com/new/clone?repository-url=` +
         encodeURI(
           `${templateRepoUrlBase}/with-vercel-postgres` +
-            '&project-name=payload-project' +
-            '&env=PAYLOAD_SECRET' +
+            '&project-name=nextbase-project' +
+            '&env=NEXTBASE_SECRET' +
             '&build-command=pnpm run ci' +
             '&stores=[{"type":"postgres"},{"type":"blob"}]', // Postgres and Vercel Blob Storage
         ),
@@ -121,8 +121,8 @@ async function main() {
         `https://vercel.com/new/clone?repository-url=` +
         encodeURI(
           `${templateRepoUrlBase}/with-vercel-website` +
-            '&project-name=payload-project' +
-            '&env=PAYLOAD_SECRET%2CCRON_SECRET' +
+            '&project-name=nextbase-project' +
+            '&env=NEXTBASE_SECRET%2CCRON_SECRET' +
             '&build-command=pnpm run ci' +
             '&stores=[{"type":"postgres"},{"type":"blob"}]', // Postgres and Vercel Blob Storage
         ),
@@ -150,8 +150,8 @@ async function main() {
         `https://vercel.com/new/clone?repository-url=` +
         encodeURI(
           `${templateRepoUrlBase}/with-vercel-mongodb` +
-            '&project-name=payload-project' +
-            '&env=PAYLOAD_SECRET' +
+            '&project-name=nextbase-project' +
+            '&env=NEXTBASE_SECRET' +
             '&build-command=pnpm run ci' +
             '&stores=[{"type":"blob"}]' + // Vercel Blob Storage
             '&integration-ids=oac_jnzmjqM10gllKmSrG0SGrHOH', // MongoDB Atlas
@@ -162,11 +162,11 @@ async function main() {
       db: 'mongodb',
       dirname: 'blank',
       sharp: true,
-      skipConfig: true, // Do not copy the payload.config.ts file from the base template
+      skipConfig: true, // Do not copy the nextbase.config.ts file from the base template
       skipReadme: true, // Do not copy the README.md file from the base template
       storage: 'localDisk',
-      // The blank template is used as a base for create-payload-app functionality,
-      // so we do not configure the payload.config.ts file, which leaves the placeholder comments.
+      // The blank template is used as a base for create-nextbase-app functionality,
+      // so we do not configure the nextbase.config.ts file, which leaves the placeholder comments.
       configureConfig: false,
       workspace: true,
       base: 'none', // Do not copy from the base _template directory
@@ -200,10 +200,10 @@ async function main() {
       db: 'mongodb',
       dirname: 'website',
       sharp: true,
-      skipConfig: true, // Do not copy the payload.config.ts file from the base template
+      skipConfig: true, // Do not copy the nextbase.config.ts file from the base template
       storage: 'localDisk',
-      // The blank template is used as a base for create-payload-app functionality,
-      // so we do not configure the payload.config.ts file, which leaves the placeholder comments.
+      // The blank template is used as a base for create-nextbase-app functionality,
+      // so we do not configure the nextbase.config.ts file, which leaves the placeholder comments.
       configureConfig: false,
       base: 'none',
       skipDockerCompose: true,
@@ -215,10 +215,10 @@ async function main() {
       db: 'mongodb',
       dirname: 'ecommerce',
       sharp: true,
-      skipConfig: true, // Do not copy the payload.config.ts file from the base template
+      skipConfig: true, // Do not copy the nextbase.config.ts file from the base template
       storage: 'localDisk',
-      // The blank template is used as a base for create-payload-app functionality,
-      // so we do not configure the payload.config.ts file, which leaves the placeholder comments.
+      // The blank template is used as a base for create-nextbase-app functionality,
+      // so we do not configure the nextbase.config.ts file, which leaves the placeholder comments.
       configureConfig: false,
       base: 'none',
       skipDockerCompose: true,
@@ -230,10 +230,10 @@ async function main() {
       db: 'd1-sqlite',
       dirname: 'with-cloudflare-d1',
       sharp: false,
-      skipConfig: true, // Do not copy the payload.config.ts file from the base template
+      skipConfig: true, // Do not copy the nextbase.config.ts file from the base template
       storage: 'r2Storage',
-      // The blank template is used as a base for create-payload-app functionality,
-      // so we do not configure the payload.config.ts file, which leaves the placeholder comments.
+      // The blank template is used as a base for create-nextbase-app functionality,
+      // so we do not configure the nextbase.config.ts file, which leaves the placeholder comments.
       configureConfig: false,
       base: 'none',
       skipDockerCompose: true,
@@ -286,14 +286,14 @@ async function main() {
         'pnpm-lock.yaml',
         ...(skipReadme ? ['README.md'] : []),
         ...(skipDockerCompose ? ['docker-compose.yml'] : []),
-        ...(skipConfig ? ['payload.config.ts'] : []),
+        ...(skipConfig ? ['nextbase.config.ts'] : []),
       ])
     }
 
     log(`Copied to ${destDir}`)
 
     if (configureConfig !== false) {
-      log('Configuring payload.config.ts')
+      log('Configuring nextbase.config.ts')
       const configureArgs = {
         dbType: db,
         envNames,
@@ -303,7 +303,7 @@ async function main() {
         storageAdapter: storage,
       }
 
-      await configurePayloadConfig(configureArgs)
+      await configureNextbaseConfig(configureArgs)
 
       log('Configuring .env.example')
       // Replace DATABASE_URL with the correct env name if set
@@ -327,11 +327,11 @@ async function main() {
     }
 
     // Bump package.json versions only in non-workspace templates such as Vercel variants
-    // Workspace templates should always continue to point to `workspace:*` version of payload packages
+    // Workspace templates should always continue to point to `workspace:*` version of nextbase packages
     if (!workspace) {
       await bumpPackageJson({
         templateDir: destDir,
-        latestVersion: payloadVersion,
+        latestVersion: nextbaseVersion,
       })
     }
 
@@ -355,7 +355,7 @@ async function main() {
     }
 
     // Install packages BEFORE running any commands that load the config
-    // This ensures all imports in payload.config.ts can be resolved
+    // This ensures all imports in nextbase.config.ts can be resolved
     log('Installing dependencies...')
 
     execSyncSafe(`pnpm install --no-frozen-lockfile`, {
@@ -373,7 +373,7 @@ async function main() {
       const packageJsonPath = path.join(destDir, 'package.json')
       const packageJson = JSON.parse(await fs.readFile(packageJsonPath, 'utf8'))
       packageJson.scripts = packageJson.scripts || {}
-      packageJson.scripts.ci = 'payload migrate && pnpm build'
+      packageJson.scripts.ci = 'nextbase migrate && pnpm build'
       await fs.writeFile(packageJsonPath, JSON.stringify(packageJson, null, 2))
 
       const migrationDestDir = path.join(destDir, 'src/migrations')
@@ -384,13 +384,13 @@ async function main() {
 
       log(`Generating initial migrations in ${migrationDestDir}`)
 
-      execSyncSafe(`pnpm run payload migrate:create initial`, {
+      execSyncSafe(`pnpm run nextbase migrate:create initial`, {
         cwd: destDir,
         env: {
           ...process.env,
           BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_TEST_asdf',
           DATABASE_URL: process.env.POSTGRES_URL || 'postgres://localhost:5432/your-database-name',
-          PAYLOAD_SECRET: 'asecretsolongnotevensantacouldguessit',
+          NEXTBASE_SECRET: 'asecretsolongnotevensantacouldguessit',
         },
       })
     }
@@ -425,7 +425,7 @@ async function main() {
     }
 
     // pnpm >= 11 reads build approvals only from pnpm-workspace.yaml. Vercel and Cloudflare variants
-    // deploy from the repo through their deploy buttons, without create-payload-app, so they must
+    // deploy from the repo through their deploy buttons, without create-nextbase-app, so they must
     // ship the approvals.
     if (targetDeployment === 'vercel' || targetDeployment === 'cloudflare') {
       await ensurePnpmBuildApprovals({ packageManager: 'pnpm', projectDir: destDir })
@@ -435,11 +435,11 @@ async function main() {
 
     // TODO: Sharp?
 
-    log(`Done configuring payload config for ${destDir}/src/payload.config.ts`)
+    log(`Done configuring nextbase config for ${destDir}/src/nextbase.config.ts`)
   }
 
   if (!template || template === 'plugin') {
-    await bumpPluginTemplate(payloadVersion)
+    await bumpPluginTemplate(nextbaseVersion)
   }
 
   log('Running oxfmt on generated files...')
@@ -586,7 +586,7 @@ function execSyncSafe(command: string, options?: Parameters<typeof execSync>[1])
   }
 }
 
-const DO_NOT_BUMP = ['@payloadcms/eslint-config', '@payloadcms/eslint-plugin']
+const DO_NOT_BUMP = ['@nextbasecms/eslint-config', '@nextbasecms/eslint-plugin']
 async function bumpPackageJson({
   templateDir,
   latestVersion,
@@ -602,7 +602,7 @@ async function bumpPackageJson({
     if (dependencies) {
       for (const [packageName, _packageVersion] of Object.entries(dependencies)) {
         if (
-          (packageName === 'payload' || packageName.startsWith('@payloadcms')) &&
+          (packageName === 'nextbase' || packageName.startsWith('@nextbasecms')) &&
           !DO_NOT_BUMP.includes(packageName)
         ) {
           dependencies[packageName] = latestVersion
@@ -616,7 +616,7 @@ async function bumpPackageJson({
   if (peerDependencies) {
     for (const packageName of Object.keys(peerDependencies)) {
       if (
-        (packageName === 'payload' || packageName.startsWith('@payloadcms')) &&
+        (packageName === 'nextbase' || packageName.startsWith('@nextbasecms')) &&
         !DO_NOT_BUMP.includes(packageName)
       ) {
         peerDependencies[packageName] = `^${latestVersion}`
@@ -632,17 +632,17 @@ async function bumpPackageJson({
 }
 
 /**
- * The plugin template is not a standard app-template variation (no payload.config.ts,
- * no migrations, no importmap) but its pinned Payload versions still need to be bumped
+ * The plugin template is not a standard app-template variation (no nextbase.config.ts,
+ * no migrations, no importmap) but its pinned Nextbase versions still need to be bumped
  * on each release. Unlike `blank`/`website`/`ecommerce`, it is not part of the pnpm
  * workspace, so its versions drift unless we bump them explicitly.
  */
-async function bumpPluginTemplate(payloadVersion: string) {
+async function bumpPluginTemplate(nextbaseVersion: string) {
   header('Bumping plugin template...')
   const pluginDir = path.join(TEMPLATES_DIR, 'plugin')
   await bumpPackageJson({
     templateDir: pluginDir,
-    latestVersion: payloadVersion,
+    latestVersion: nextbaseVersion,
   })
 }
 

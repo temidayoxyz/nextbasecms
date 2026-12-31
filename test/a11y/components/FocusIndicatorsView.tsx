@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, PopupList } from '@payloadcms/ui'
+import { Button, PopupList } from '@nextbasecms/ui'
 import React from 'react'
 
 import './styles.css'
@@ -11,17 +11,17 @@ export const FocusIndicatorsView = () => {
       <h1>Focus Indicators Test Page</h1>
       <p>This page tests various interactive elements with different focus indicator states.</p>
 
-      {/* Section 1: Good focus indicators (built-in Payload components) */}
-      <section className="test-section" data-testid="section-good-payload">
-        <h2>Good Focus Indicators (Payload Components)</h2>
+      {/* Section 1: Good focus indicators (built-in Nextbase components) */}
+      <section className="test-section" data-testid="section-good-nextbase">
+        <h2>Good Focus Indicators (Nextbase Components)</h2>
         <div className="button-group">
-          <Button id="payload-button-1">Payload Button 1</Button>
-          <Button buttonStyle="secondary" id="payload-button-2">
-            Payload Button 2
+          <Button id="nextbase-button-1">Nextbase Button 1</Button>
+          <Button buttonStyle="secondary" id="nextbase-button-2">
+            Nextbase Button 2
           </Button>
           <Button
             buttonStyle="secondary"
-            id="payload-split-button"
+            id="nextbase-split-button"
             SubMenuPopupContent={() => (
               <PopupList.ButtonGroup>
                 <PopupList.Button onClick={() => {}}>Additional action</PopupList.Button>
@@ -30,7 +30,7 @@ export const FocusIndicatorsView = () => {
           >
             Split Button
           </Button>
-          <Button buttonStyle="ghost" icon="plus" id="payload-button-3">
+          <Button buttonStyle="ghost" icon="plus" id="nextbase-button-3">
             Add Item
           </Button>
         </div>

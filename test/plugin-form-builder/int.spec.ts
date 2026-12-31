@@ -1,11 +1,11 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import path from 'path'
-import { ValidationError } from 'payload'
+import { ValidationError } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect, vi } from 'vitest'
 
-import type { Form } from './payload-types.js'
+import type { Form } from './nextbase-types.js'
 
 import { handleUploads } from '../../packages/plugin-form-builder/src/collections/FormSubmissions/hooks/handleUploads.js'
 import { keyValuePairToHtmlTable } from '../../packages/plugin-form-builder/src/utilities/keyValuePairToHtmlTable.js'
@@ -28,8 +28,8 @@ const suiteOptions = {
   resetBetweenTests: false,
 }
 
-test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
-  test.beforeAll(async ({ payloadInstance: payload }) => {
+test.suite('@nextbasecms/plugin-form-builder', suiteOptions, () => {
+  test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
     const formConfig: Omit<Form, 'createdAt' | 'id' | 'updatedAt'> = {
       confirmationType: 'message',
       confirmationMessage: {
@@ -72,7 +72,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
       title: 'Test Form',
     }
 
-    form = await payload.create({
+    form = await nextbase.create({
       collection: formsSlug,
       data: formConfig,
       overrideAccess: true,
@@ -80,35 +80,35 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
   })
 
   test.describe('plugin collections', () => {
-    test('adds forms collection', async ({ payload }) => {
-      const { docs: forms } = await payload.find({ collection: formsSlug, overrideAccess: true })
+    test('adds forms collection', async ({ nextbase }) => {
+      const { docs: forms } = await nextbase.find({ collection: formsSlug, overrideAccess: true })
       expect(forms.length).toBeGreaterThan(0)
     })
 
-    test('adds form submissions collection', async ({ payload }) => {
-      const { docs: formSubmissions } = await payload.find({
+    test('adds form submissions collection', async ({ nextbase }) => {
+      const { docs: formSubmissions } = await nextbase.find({
         collection: formSubmissionsSlug,
         overrideAccess: true,
       })
       expect(formSubmissions).toHaveLength(1)
     })
 
-    test('should restrict form data reads to admin collection users', async ({ payload }) => {
-      const formsCollection = payload.config.collections.find(({ slug }) => slug === formsSlug)!
-      const submissionsCollection = payload.config.collections.find(
+    test('should restrict form data reads to admin collection users', async ({ nextbase }) => {
+      const formsCollection = nextbase.config.collections.find(({ slug }) => slug === formsSlug)!
+      const submissionsCollection = nextbase.config.collections.find(
         ({ slug }) => slug === formSubmissionsSlug,
       )!
       const emailsField = formsCollection.fields.find(
         (field) => 'name' in field && field.name === 'emails',
       )!
       const adminRequest = {
-        payload,
-        user: { collection: payload.config.admin.user },
-      } as PayloadRequest
+        nextbase,
+        user: { collection: nextbase.config.admin.user },
+      } as NextbaseRequest
       const unrelatedRequest = {
-        payload,
+        nextbase,
         user: { collection: 'customers' },
-      } as PayloadRequest
+      } as NextbaseRequest
 
       expect(await submissionsCollection.access.read({ req: adminRequest })).toBe(true)
       expect(await submissionsCollection.access.read({ req: unrelatedRequest })).toBe(false)
@@ -118,7 +118,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
   })
 
   test.describe('form building', () => {
-    test('can create a simple form', async ({ payload }) => {
+    test('can create a simple form', async ({ nextbase }) => {
       const formConfig: Omit<Form, 'createdAt' | 'id' | 'updatedAt'> = {
         confirmationType: 'message',
         confirmationMessage: {
@@ -161,7 +161,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         title: 'Test Form',
       }
 
-      const testForm = await payload.create({
+      const testForm = await nextbase.create({
         collection: formsSlug,
         data: formConfig,
         overrideAccess: true,
@@ -172,7 +172,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
       expect(testForm.fields[0]).toHaveProperty('name', 'name')
     })
 
-    test('can use form overrides', async ({ payload }) => {
+    test('can use form overrides', async ({ nextbase }) => {
       const formConfig: Omit<Form, 'createdAt' | 'id' | 'updatedAt'> = {
         confirmationType: 'message',
         confirmationMessage: {
@@ -210,7 +210,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         title: 'Test Form',
       }
 
-      const testForm = await payload.create({
+      const testForm = await nextbase.create({
         collection: formsSlug,
         data: formConfig,
         overrideAccess: true,
@@ -221,8 +221,8 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
   })
 
   test.describe('form submissions and validations', () => {
-    test('can create a form submission', async ({ payload }) => {
-      const formSubmission = await payload.create({
+    test('can create a form submission', async ({ nextbase }) => {
+      const formSubmission = await nextbase.create({
         collection: formSubmissionsSlug,
         data: {
           form: form.id,
@@ -244,9 +244,9 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
       expect(formSubmission.submissionData[0]).toHaveProperty('value', 'Test Submission')
     })
 
-    test('does not create a form submission for a non-existing form', async ({ payload }) => {
+    test('does not create a form submission for a non-existing form', async ({ nextbase }) => {
       const req = async () =>
-        payload.create({
+        nextbase.create({
           collection: formSubmissionsSlug,
           data: {
             form: '659c7c2f98ffb5d83df9dadb',
@@ -521,14 +521,14 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         })
 
         test('should link internal links in sent emails when defaultDepth is 0', async ({
-          payload,
+          nextbase,
         }) => {
-          const page = await payload.create({
+          const page = await nextbase.create({
             collection: 'pages',
             data: { slug: 'email-link-target', title: 'Email link target' },
             overrideAccess: true,
           })
-          const emailForm = await payload.create({
+          const emailForm = await nextbase.create({
             collection: formsSlug,
             data: {
               confirmationType: 'message',
@@ -567,12 +567,12 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
             overrideAccess: true,
           })
 
-          const sendEmail = vi.spyOn(payload, 'sendEmail').mockResolvedValue(undefined)
-          const { defaultDepth } = payload.config
-          payload.config.defaultDepth = 0
+          const sendEmail = vi.spyOn(nextbase, 'sendEmail').mockResolvedValue(undefined)
+          const { defaultDepth } = nextbase.config
+          nextbase.config.defaultDepth = 0
 
           try {
-            await payload.create({
+            await nextbase.create({
               collection: formSubmissionsSlug,
               data: {
                 form: emailForm.id,
@@ -591,15 +591,15 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
               }),
             )
           } finally {
-            payload.config.defaultDepth = defaultDepth
+            nextbase.config.defaultDepth = defaultDepth
             sendEmail.mockRestore()
-            await payload.delete({
+            await nextbase.delete({
               collection: formSubmissionsSlug,
               overrideAccess: true,
               where: { form: { equals: emailForm.id } },
             })
-            await payload.delete({ id: emailForm.id, collection: formsSlug, overrideAccess: true })
-            await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+            await nextbase.delete({ id: emailForm.id, collection: formsSlug, overrideAccess: true })
+            await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
           }
         })
       })
@@ -828,10 +828,10 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
     const createdMediaIds: string[] = []
     const createdDocumentIds: string[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdSubmissionIds) {
         try {
-          await payload.delete({ collection: formSubmissionsSlug, id, overrideAccess: true })
+          await nextbase.delete({ collection: formSubmissionsSlug, id, overrideAccess: true })
         } catch {
           // ignore if already deleted
         }
@@ -840,7 +840,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
       for (const id of createdFormIds) {
         try {
-          await payload.delete({ collection: formsSlug, id, overrideAccess: true })
+          await nextbase.delete({ collection: formsSlug, id, overrideAccess: true })
         } catch {
           // ignore if already deleted
         }
@@ -849,7 +849,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
       for (const id of createdMediaIds) {
         try {
-          await payload.delete({ collection: mediaSlug, id, overrideAccess: true })
+          await nextbase.delete({ collection: mediaSlug, id, overrideAccess: true })
         } catch {
           // ignore if already deleted
         }
@@ -858,7 +858,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
       for (const id of createdDocumentIds) {
         try {
-          await payload.delete({ collection: documentsSlug, id, overrideAccess: true })
+          await nextbase.delete({ collection: documentsSlug, id, overrideAccess: true })
         } catch {
           // ignore if already deleted
         }
@@ -899,8 +899,8 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
     }
 
     test.describe('form creation with upload fields', () => {
-      test('should create a form with a single upload field', async ({ payload }) => {
-        const testForm = await payload.create({
+      test('should create a form with a single upload field', async ({ nextbase }) => {
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -927,8 +927,8 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         expect(testForm.fields[0]).toHaveProperty('uploadCollection', mediaSlug)
       })
 
-      test('should create a form with multiple upload fields', async ({ payload }) => {
-        const testForm = await payload.create({
+      test('should create a form with multiple upload fields', async ({ nextbase }) => {
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -955,8 +955,8 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         expect(testForm.fields).toHaveLength(2)
       })
 
-      test('should create a form with mixed field types including upload', async ({ payload }) => {
-        const testForm = await payload.create({
+      test('should create a form with mixed field types including upload', async ({ nextbase }) => {
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -980,9 +980,9 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
     test.describe('required field validation', () => {
       test('should reject submission when required upload field is missing', async ({
-        payload,
+        nextbase,
       }) => {
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1004,7 +1004,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         createdFormIds.push(testForm.id)
 
         await expect(
-          payload.create({
+          nextbase.create({
             collection: formSubmissionsSlug,
             data: {
               form: testForm.id,
@@ -1016,9 +1016,9 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
       })
 
       test('should reject submission when required upload field has empty string', async ({
-        payload,
+        nextbase,
       }) => {
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1040,7 +1040,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         createdFormIds.push(testForm.id)
 
         await expect(
-          payload.create({
+          nextbase.create({
             collection: formSubmissionsSlug,
             data: {
               form: testForm.id,
@@ -1052,10 +1052,10 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
       })
 
       test('should accept submission when required upload field has valid file ID', async ({
-        payload,
+        nextbase,
       }) => {
         // Create a test media document
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'test' },
           filePath: testImagePath,
@@ -1064,7 +1064,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         createdMediaIds.push(mediaDoc.id)
 
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1084,7 +1084,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         createdFormIds.push(testForm.id)
 
-        const submission = await payload.create({
+        const submission = await nextbase.create({
           collection: formSubmissionsSlug,
           data: {
             form: testForm.id,
@@ -1105,9 +1105,9 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
     test.describe('optional field handling', () => {
       test('should accept submission when optional upload field is omitted', async ({
-        payload,
+        nextbase,
       }) => {
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1128,7 +1128,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         createdFormIds.push(testForm.id)
 
-        const submission = await payload.create({
+        const submission = await nextbase.create({
           collection: formSubmissionsSlug,
           data: {
             form: testForm.id,
@@ -1142,8 +1142,8 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         expect(submission).toHaveProperty('id')
       })
 
-      test('should accept submission with only some upload fields filled', async ({ payload }) => {
-        const mediaDoc = await payload.create({
+      test('should accept submission with only some upload fields filled', async ({ nextbase }) => {
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'test' },
           filePath: testImagePath,
@@ -1152,7 +1152,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         createdMediaIds.push(mediaDoc.id)
 
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1184,7 +1184,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         createdFormIds.push(testForm.id)
 
-        const submission = await payload.create({
+        const submission = await nextbase.create({
           collection: formSubmissionsSlug,
           data: {
             form: testForm.id,
@@ -1200,9 +1200,9 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
     })
 
     test.describe('mimeType validation', () => {
-      test('should reject file with disallowed mime type', async ({ payload }) => {
+      test('should reject file with disallowed mime type', async ({ nextbase }) => {
         // Create a PDF document in documents collection
-        const pdfDoc = await payload.create({
+        const pdfDoc = await nextbase.create({
           collection: documentsSlug,
           data: {},
           filePath: testPdfPath,
@@ -1211,7 +1211,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         createdDocumentIds.push(pdfDoc.id)
 
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1235,7 +1235,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         // Try to submit with a PDF (from documents collection) to a field expecting images
         // This should fail because we're referencing a file from the wrong collection
         await expect(
-          payload.create({
+          nextbase.create({
             collection: formSubmissionsSlug,
             data: {
               form: testForm.id,
@@ -1246,8 +1246,8 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         ).rejects.toThrow(ValidationError)
       })
 
-      test('should accept file with allowed mime type', async ({ payload }) => {
-        const mediaDoc = await payload.create({
+      test('should accept file with allowed mime type', async ({ nextbase }) => {
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'test' },
           filePath: testImagePath,
@@ -1256,7 +1256,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         createdMediaIds.push(mediaDoc.id)
 
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1277,7 +1277,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         createdFormIds.push(testForm.id)
 
-        const submission = await payload.create({
+        const submission = await nextbase.create({
           collection: formSubmissionsSlug,
           data: {
             form: testForm.id,
@@ -1293,8 +1293,8 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
     })
 
     test.describe('file reference validation', () => {
-      test('should reject non-existent file ID', async ({ payload }) => {
-        const testForm = await payload.create({
+      test('should reject non-existent file ID', async ({ nextbase }) => {
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1315,7 +1315,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         createdFormIds.push(testForm.id)
 
         await expect(
-          payload.create({
+          nextbase.create({
             collection: formSubmissionsSlug,
             data: {
               form: testForm.id,
@@ -1328,8 +1328,8 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
     })
 
     test.describe('other form data integrity', () => {
-      test('should save all non-upload fields when upload succeeds', async ({ payload }) => {
-        const mediaDoc = await payload.create({
+      test('should save all non-upload fields when upload succeeds', async ({ nextbase }) => {
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'test' },
           filePath: testImagePath,
@@ -1338,7 +1338,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         createdMediaIds.push(mediaDoc.id)
 
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1355,7 +1355,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         createdFormIds.push(testForm.id)
 
-        const submission = await payload.create({
+        const submission = await nextbase.create({
           collection: formSubmissionsSlug,
           data: {
             form: testForm.id,
@@ -1384,8 +1384,8 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         expect(submission.submissionUploads?.[0].value).toBeTruthy()
       })
 
-      test('should handle form with no upload fields same as before', async ({ payload }) => {
-        const testForm = await payload.create({
+      test('should handle form with no upload fields same as before', async ({ nextbase }) => {
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1398,7 +1398,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         createdFormIds.push(testForm.id)
 
-        const submission = await payload.create({
+        const submission = await nextbase.create({
           collection: formSubmissionsSlug,
           data: {
             form: testForm.id,
@@ -1415,8 +1415,8 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
     })
 
     test.describe('direct file upload via REST', () => {
-      test('should upload file directly with form submission', async ({ payload, restClient }) => {
-        const testForm = await payload.create({
+      test('should upload file directly with form submission', async ({ nextbase, restClient }) => {
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1437,7 +1437,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         const { file, handle } = await createStreamableFile(testImagePath)
 
         formData.append(
-          '_payload',
+          '_nextbase',
           JSON.stringify({
             form: testForm.id,
             submissionData: [{ field: 'name', value: 'John Doe' }],
@@ -1472,7 +1472,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         createdMediaIds.push(String(avatarMediaId))
 
         // Verify the media document was created
-        const mediaDoc = await payload.findByID({
+        const mediaDoc = await nextbase.findByID({
           collection: mediaSlug,
           id: avatarMediaId,
           overrideAccess: true,
@@ -1484,10 +1484,10 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
       })
 
       test('should reject direct upload when MIME type is not allowed', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1513,7 +1513,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         const { file, handle } = await createStreamableFile(testPdfPath)
 
         formData.append(
-          '_payload',
+          '_nextbase',
           JSON.stringify({
             form: testForm.id,
             submissionData: [],
@@ -1532,10 +1532,10 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
       })
 
       test('should create submission with mixed direct upload and other fields', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1556,7 +1556,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         const { file, handle } = await createStreamableFile(testImagePath)
 
         formData.append(
-          '_payload',
+          '_nextbase',
           JSON.stringify({
             form: testForm.id,
             submissionData: [
@@ -1606,11 +1606,11 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
       })
 
       test('should still accept pre-uploaded file IDs for backwards compatibility', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         // Pre-upload a file
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'test' },
           filePath: testImagePath,
@@ -1619,7 +1619,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         createdMediaIds.push(mediaDoc.id)
 
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1642,7 +1642,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         // Submit with file ID instead of direct upload
         const formData = new FormData()
         formData.append(
-          '_payload',
+          '_nextbase',
           JSON.stringify({
             form: testForm.id,
             submissionData: [{ field: 'document', value: mediaDoc.id }],
@@ -1670,10 +1670,10 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
     test.describe('submissionUploads population', () => {
       test('should populate submissionUploads when direct file upload succeeds', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1695,7 +1695,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         const formData = new FormData()
         const { file, handle } = await createStreamableFile(testImagePath)
         formData.append(
-          '_payload',
+          '_nextbase',
           JSON.stringify({
             form: testForm.id,
             submissionData: [],
@@ -1734,10 +1734,10 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
       })
 
       test('should populate submissionUploads when pre-uploaded file ID is provided', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'pre-upload' },
           filePath: testImagePath,
@@ -1745,7 +1745,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         })
         createdMediaIds.push(mediaDoc.id)
 
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1766,7 +1766,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         const formData = new FormData()
         formData.append(
-          '_payload',
+          '_nextbase',
           JSON.stringify({
             form: testForm.id,
             submissionData: [{ field: 'doc', value: mediaDoc.id }],
@@ -1788,10 +1788,10 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
       })
 
       test('should not populate submissionUploads when form has no upload fields', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1805,7 +1805,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         const formData = new FormData()
         formData.append(
-          '_payload',
+          '_nextbase',
           JSON.stringify({
             form: testForm.id,
             submissionData: [{ field: 'fullName', value: 'Alice' }],
@@ -1830,10 +1830,10 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
       })
 
       test('should populate one submissionUploads entry per file for multiple direct uploads', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1857,7 +1857,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         const { file: file1, handle: handle1 } = await createStreamableFile(testImagePath)
         const { file: file2, handle: handle2 } = await createStreamableFile(testImagePath)
 
-        formData.append('_payload', JSON.stringify({ form: testForm.id, submissionData: [] }))
+        formData.append('_nextbase', JSON.stringify({ form: testForm.id, submissionData: [] }))
         formData.append('photos', file1)
         formData.append('photos', file2)
 
@@ -1896,11 +1896,11 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
       })
 
       test('should populate submissionUploads for hasMany + polymorphic (multi-file media + single document)', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         // Pre-upload two media files and one document
-        const media1 = await payload.create({
+        const media1 = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'photo-1' },
           filePath: testImagePath,
@@ -1908,7 +1908,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         })
         createdMediaIds.push(media1.id)
 
-        const media2 = await payload.create({
+        const media2 = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'photo-2' },
           filePath: testImagePath,
@@ -1916,7 +1916,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         })
         createdMediaIds.push(media2.id)
 
-        const docFile = await payload.create({
+        const docFile = await nextbase.create({
           collection: documentsSlug,
           data: {},
           filePath: testPdfPath,
@@ -1924,7 +1924,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         })
         createdDocumentIds.push(docFile.id)
 
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -1953,7 +1953,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         // Submit with comma-separated IDs for the multiple field + single ID for doc
         const formData = new FormData()
         formData.append(
-          '_payload',
+          '_nextbase',
           JSON.stringify({
             form: testForm.id,
             submissionData: [
@@ -2005,10 +2005,10 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
     test.describe('multiple guard', () => {
       test('should reject direct upload of multiple files when multiple is false', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -2033,7 +2033,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         const { file: file2, handle: handle2 } = await createStreamableFile(testImagePath)
 
         formData.append(
-          '_payload',
+          '_nextbase',
           JSON.stringify({
             form: testForm.id,
             submissionData: [],
@@ -2064,15 +2064,15 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
       })
 
       test('should reject comma-separated pre-uploaded IDs when multiple is false', async ({
-        payload,
+        nextbase,
       }) => {
-        const mediaDoc1 = await payload.create({
+        const mediaDoc1 = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'first' },
           filePath: testImagePath,
           overrideAccess: true,
         })
-        const mediaDoc2 = await payload.create({
+        const mediaDoc2 = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'second' },
           filePath: testImagePath,
@@ -2081,7 +2081,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         createdMediaIds.push(mediaDoc1.id, mediaDoc2.id)
 
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -2102,7 +2102,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         createdFormIds.push(testForm.id)
 
         await expect(
-          payload.create({
+          nextbase.create({
             collection: formSubmissionsSlug,
             data: {
               form: testForm.id,
@@ -2116,12 +2116,12 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
     test.describe('uploadCollection allowlist guard', () => {
       test('should reject uploads when uploadCollection is not in plugin config', async ({
-        payload,
+        nextbase,
       }) => {
         // The form's select field enforces valid uploadCollection values at the schema level.
         // To test the defence-in-depth guard in handleUploads, create a valid form and call
         // the hook directly with a formConfig that excludes the form's uploadCollection.
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -2148,8 +2148,8 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
           uploadCollections: [],
         }
 
-        const mockReq = { payload, files: {} } as unknown as Parameters<
-          import('payload').CollectionBeforeChangeHook
+        const mockReq = { nextbase, files: {} } as unknown as Parameters<
+          import('nextbase').CollectionBeforeChangeHook
         >[0]['req']
 
         await expect(
@@ -2171,10 +2171,10 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
     test.describe('dangling doc cleanup', () => {
       test('should delete successfully created docs when a later file fails validation', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const testForm = await payload.create({
+        const testForm = await nextbase.create({
           collection: formsSlug,
           data: {
             confirmationType: 'message',
@@ -2197,7 +2197,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         createdFormIds.push(testForm.id)
 
         // Capture media count before the submission attempt
-        const mediaBefore = await payload.find({
+        const mediaBefore = await nextbase.find({
           collection: mediaSlug,
           limit: 0,
           overrideAccess: true,
@@ -2209,7 +2209,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         const { file: pdfFile, handle: pdfHandle } = await createStreamableFile(testPdfPath)
 
         formData.append(
-          '_payload',
+          '_nextbase',
           JSON.stringify({
             form: testForm.id,
             submissionData: [],
@@ -2232,7 +2232,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
         expect(response.status).toBe(400)
 
         // The image doc created before the PDF validation failure should have been cleaned up
-        const mediaAfter = await payload.find({
+        const mediaAfter = await nextbase.find({
           collection: mediaSlug,
           limit: 0,
           overrideAccess: true,

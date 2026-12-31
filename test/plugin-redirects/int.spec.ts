@@ -1,16 +1,16 @@
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
-import type { Page } from './payload-types.js'
+import type { Page } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { pagesSlug } from './shared.js'
 
 let page: Page
 
-test.suite('@payloadcms/plugin-redirects', { config: './config.ts' }, () => {
-  test.beforeEach(async ({ payload }) => {
-    page = await payload.create({
+test.suite('@nextbasecms/plugin-redirects', { config: './config.ts' }, () => {
+  test.beforeEach(async ({ nextbase }) => {
+    page = await nextbase.create({
       collection: 'pages',
       data: {
         title: 'Test',
@@ -19,8 +19,8 @@ test.suite('@payloadcms/plugin-redirects', { config: './config.ts' }, () => {
     })
   })
 
-  test('should add a redirects collection', async ({ payload }) => {
-    const redirect = await payload.find({
+  test('should add a redirects collection', async ({ nextbase }) => {
+    const redirect = await nextbase.find({
       collection: 'redirects',
       depth: 0,
       limit: 1,
@@ -30,8 +30,8 @@ test.suite('@payloadcms/plugin-redirects', { config: './config.ts' }, () => {
     expect(redirect).toBeTruthy()
   })
 
-  test('should add a redirect with to internal page', async ({ payload }) => {
-    const redirect = await payload.create({
+  test('should add a redirect with to internal page', async ({ nextbase }) => {
+    const redirect = await nextbase.create({
       collection: 'redirects',
       data: {
         from: '/test',
@@ -52,8 +52,8 @@ test.suite('@payloadcms/plugin-redirects', { config: './config.ts' }, () => {
     expect(redirect.to.reference.value).toMatchObject(page)
   })
 
-  test('should add a redirect with to custom url', async ({ payload }) => {
-    const redirect = await payload.create({
+  test('should add a redirect with to custom url', async ({ nextbase }) => {
+    const redirect = await nextbase.create({
       collection: 'redirects',
       data: {
         from: '/test2',

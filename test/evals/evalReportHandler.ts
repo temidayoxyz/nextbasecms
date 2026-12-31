@@ -1,4 +1,4 @@
-import type { PayloadHandler } from 'payload'
+import type { NextbaseHandler } from 'nextbase'
 
 import { existsSync, readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -19,7 +19,7 @@ const MIME_TYPES: Record<string, string> = {
   '.woff2': 'font/woff2',
 }
 
-export const evalReportHandler: PayloadHandler = (req) => {
+export const evalReportHandler: NextbaseHandler = (req) => {
   const filepath = (req.routeParams?.filepath as string) ?? ''
 
   // Prevent path traversal

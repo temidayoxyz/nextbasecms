@@ -1,17 +1,17 @@
 import type {
   AdminViewServerProps,
-  PayloadComponent,
+  NextbaseComponent,
   SanitizedCollectionConfig,
   SanitizedCollectionPermission,
   SanitizedConfig,
   SanitizedGlobalConfig,
   SanitizedGlobalPermission,
-} from 'payload'
+} from 'nextbase'
 import type React from 'react'
 
 import type { ViewToRender } from './index.js'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
 import { DefaultEditView } from '../../exports/client/index.js'
 import { APIView as DefaultAPIView } from '../API/index.js'
 import { UnauthorizedViewWithGutter } from '../Unauthorized/index.js'
@@ -22,7 +22,7 @@ import { getCustomViewByRoute } from './getCustomViewByRoute.js'
 
 export type ViewFromConfig<TProps extends object> = {
   Component?: React.FC<TProps>
-  ComponentConfig?: PayloadComponent<TProps>
+  ComponentConfig?: NextbaseComponent<TProps>
 }
 
 export const getDocumentView = ({

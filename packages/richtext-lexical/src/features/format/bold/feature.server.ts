@@ -16,7 +16,7 @@ export const BoldFeature = createServerFeature({
     }
 
     return {
-      ClientFeature: '@payloadcms/richtext-lexical/client#BoldFeatureClient',
+      ClientFeature: '@nextbasecms/richtext-lexical/client#BoldFeatureClient',
       markdownTransformers,
     }
   },

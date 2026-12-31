@@ -1,6 +1,6 @@
 'use client'
 
-import type { User } from '@/payload-types'
+import type { User } from '@/nextbase-types'
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
 

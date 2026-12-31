@@ -3,8 +3,8 @@ import type { LexicalEditor } from 'lexical'
 
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext.js'
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
-import { getTranslation } from '@payloadcms/translations'
-import { useScrollInfo, useThrottledEffect, useTranslation } from '@payloadcms/ui'
+import { getTranslation } from '@nextbasecms/translations'
+import { useScrollInfo, useThrottledEffect, useTranslation } from '@nextbasecms/ui'
 import * as React from 'react'
 import { useMemo } from 'react'
 

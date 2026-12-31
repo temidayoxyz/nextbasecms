@@ -1,5 +1,5 @@
-import { s3Storage } from '@payloadcms/storage-s3'
-import { buildConfig } from 'payload'
+import { s3Storage } from '@nextbasecms/storage-s3'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   collections: [],

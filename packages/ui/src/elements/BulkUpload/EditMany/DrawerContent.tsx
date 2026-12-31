@@ -1,10 +1,10 @@
 'use client'
 
-import type { ClientCollectionConfig, SelectType } from 'payload'
+import type { ClientCollectionConfig, SelectType } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
-import { unflatten } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { unflatten } from 'nextbase/shared'
 import React, { useCallback, useMemo, useState } from 'react'
 
 import type { FormProps } from '../../../forms/Form/index.js'

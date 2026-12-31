@@ -1,8 +1,8 @@
 import type {
   FieldBeforeExportHook,
   FieldBeforeImportHook,
-} from '@payloadcms/plugin-import-export/types'
-import type { CollectionConfig } from 'payload'
+} from '@nextbasecms/plugin-import-export/types'
+import type { CollectionConfig } from 'nextbase'
 
 import { postsWithFieldHooksSlug } from '../shared.js'
 

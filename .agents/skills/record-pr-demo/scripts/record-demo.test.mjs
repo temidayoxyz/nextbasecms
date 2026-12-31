@@ -21,7 +21,7 @@ test('parseArgs applies recording defaults and derives a safe output path', () =
     interactionPauseMs: 300,
     label: 'feature-demo',
     mouseMoveMs: 450,
-    output: '/tmp/payload-pr-demo-feature-demo.mkv',
+    output: '/tmp/nextbase-pr-demo-feature-demo.mkv',
     scenario: '/tmp/demo-scenario.mjs',
     viewport: { height: 900, width: 1440 },
   })
@@ -949,14 +949,14 @@ test('should show only one cursor when moving between chrome and the app frame',
         await expect(stageCursor).toHaveCSS('opacity', '0')
         await expect(appCursor).toHaveCSS('opacity', '1')
         await click(chrome.back)
-        await page.evaluate(() => window.parent.postMessage({ type: 'payload-pr-demo-cursor-active', timestamp: 0 }, '*'))
+        await page.evaluate(() => window.parent.postMessage({ type: 'nextbase-pr-demo-cursor-active', timestamp: 0 }, '*'))
         await stage.evaluate(() => new Promise(resolve => setTimeout(resolve, 50)))
         await expect(stageCursor).toHaveCSS('opacity', '1')
         await expect(appCursor).toHaveCSS('opacity', '0')
         await click(page.getByRole('button', {name:'Open drawer', exact:true}))
         await expect(stageCursor).toHaveCSS('opacity', '0')
         await expect(appCursor).toHaveCSS('opacity', '1')
-        await stage.evaluate(() => document.querySelector('iframe').contentWindow.postMessage({ type: 'payload-pr-demo-cursor-active', timestamp: 0 }, '*'))
+        await stage.evaluate(() => document.querySelector('iframe').contentWindow.postMessage({ type: 'nextbase-pr-demo-cursor-active', timestamp: 0 }, '*'))
         await stage.evaluate(() => new Promise(resolve => setTimeout(resolve, 50)))
         await expect(appCursor).toHaveCSS('opacity', '1')
       }

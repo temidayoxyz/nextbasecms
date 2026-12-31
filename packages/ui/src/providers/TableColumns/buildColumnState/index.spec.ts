@@ -1,5 +1,5 @@
-import type { I18nClient } from '@payloadcms/translations'
-import type { ClientField, Field, Payload } from 'payload'
+import type { I18nClient } from '@nextbasecms/translations'
+import type { ClientField, Field, Nextbase } from 'nextbase'
 
 import { describe, expect, it, vi } from 'vitest'
 
@@ -34,9 +34,9 @@ describe('buildColumnState', () => {
       i18n: {
         t: vi.fn(),
       } as unknown as I18nClient,
-      payload: {
+      nextbase: {
         importMap: {},
-      } as unknown as Payload,
+      } as unknown as Nextbase,
       serverFields: [serverField],
       useAsTitle: 'title',
     })

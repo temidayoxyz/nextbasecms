@@ -1,4 +1,4 @@
-import type { FieldAccess } from 'payload'
+import type { FieldAccess } from 'nextbase'
 
 export const parentsSlug = 'field-access-context-parents'
 export const childrenSlug = 'field-access-context-children'

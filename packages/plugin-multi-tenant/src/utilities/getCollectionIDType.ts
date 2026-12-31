@@ -1,9 +1,9 @@
-import type { CollectionSlug, Payload } from 'payload'
+import type { CollectionSlug, Nextbase } from 'nextbase'
 
 type Args = {
   collectionSlug: CollectionSlug
-  payload: Payload
+  nextbase: Nextbase
 }
-export const getCollectionIDType = ({ collectionSlug, payload }: Args): 'number' | 'text' => {
-  return payload.collections[collectionSlug]?.customIDType ?? payload.db.defaultIDType
+export const getCollectionIDType = ({ collectionSlug, nextbase }: Args): 'number' | 'text' => {
+  return nextbase.collections[collectionSlug]?.customIDType ?? nextbase.db.defaultIDType
 }

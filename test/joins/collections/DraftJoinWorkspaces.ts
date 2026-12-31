@@ -1,4 +1,4 @@
-import type { CollectionConfig, JoinField } from 'payload'
+import type { CollectionConfig, JoinField } from 'nextbase'
 
 import { mongooseList } from '../../__helpers/shared/isMongoose.js'
 import { getCurrentDatabaseAdapter } from '../../dbAdapters.js'

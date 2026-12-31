@@ -19,17 +19,17 @@ async function build() {
       '*.css',
       'drizzle-kit',
       'pg',
-      '@payloadcms/translations',
-      '@payloadcms/drizzle',
-      'payload',
-      'payload/*',
+      '@nextbasecms/translations',
+      '@nextbasecms/drizzle',
+      'nextbase',
+      'nextbase/*',
     ],
     minify: true,
     metafile: true,
     tsconfig: path.resolve(dirname, './tsconfig.json'),
     plugins: [commonjs()],
     sourcemap: true,
-    // 24.22.3 is the lowest version of node supported by Payload
+    // 24.22.3 is the lowest version of node supported by Nextbase
     target: 'node24.22.3',
   })
   console.log('db-postgres bundled successfully')

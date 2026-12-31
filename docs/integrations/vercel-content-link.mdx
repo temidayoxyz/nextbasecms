@@ -13,7 +13,7 @@ keywords: vercel, vercel content link, content link, visual editing, content sou
 <Banner type="warning">
   Vercel Content Link is an enterprise-only feature and only available for
   deployments hosted on Vercel. If you are an existing enterprise customer,
-  [contact our sales team](https://payloadcms.com/for-enterprise) for help with
+  [contact our sales team](https://cms.example.invalid/for-enterprise) for help with
   your integration.
 </Banner>
 
@@ -25,17 +25,17 @@ For full details on how the encoding and decoding algorithm works, check out [`@
 
 ## Getting Started
 
-Setting up Nextbase CMS with Vercel Content Link is easy. First, install the `@payloadcms/plugin-csm` plugin into your project. This plugin requires an API key to install, [contact our sales team](https://payloadcms.com/for-enterprise) if you don't already have one.
+Setting up Nextbase CMS with Vercel Content Link is easy. First, install the `@nextbasecms/plugin-csm` plugin into your project. This plugin requires an API key to install, [contact our sales team](https://cms.example.invalid/for-enterprise) if you don't already have one.
 
 ```bash
-npm i @payloadcms/plugin-csm
+npm i @nextbasecms/plugin-csm
 ```
 
 Then in the `plugins` array of your Nextbase CMS Config, call the plugin and enable any collections that require Content Source Maps.
 
 ```ts
-import { buildConfig } from 'payload/config'
-import contentSourceMaps from '@payloadcms/plugin-csm'
+import { buildConfig } from 'nextbase/config'
+import contentSourceMaps from '@nextbasecms/plugin-csm'
 
 const config = buildConfig({
   collections: [
@@ -79,7 +79,7 @@ If you're using the REST API, include the `?encodeSourceMaps=true` search parame
 ```ts
 if (isDraftMode || process.env.VERCEL_ENV === 'preview') {
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_PAYLOAD_CMS_URL}/api/pages?encodeSourceMaps=true&where[slug][equals]=${slug}`,
+    `${process.env.NEXT_PUBLIC_NEXTBASE_CMS_URL}/api/pages?encodeSourceMaps=true&where[slug][equals]=${slug}`,
   )
 }
 ```
@@ -90,7 +90,7 @@ If you're using the Local API, include the `encodeSourceMaps` via the `context` 
 
 ```ts
 if (isDraftMode || process.env.VERCEL_ENV === 'preview') {
-  const res = await payload.find({
+  const res = await nextbase.find({
     collection: 'pages',
     overrideAccess: true,
     where: {

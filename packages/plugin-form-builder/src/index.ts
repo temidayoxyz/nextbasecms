@@ -1,5 +1,5 @@
-import { definePlugin } from 'payload'
-import { deepMergeSimple } from 'payload/shared'
+import { definePlugin } from 'nextbase'
+import { deepMergeSimple } from 'nextbase/shared'
 
 import type { PluginDefaultTranslationsObject } from './translations/types.js'
 import type { FormBuilderPluginConfig } from './types.js'
@@ -13,7 +13,7 @@ export { translations as formBuilderTranslations } from './translations/index.js
 export { getPaymentTotal } from './utilities/getPaymentTotal.js'
 
 export const formBuilderPlugin = definePlugin<FormBuilderPluginConfig>({
-  slug: '@payloadcms/plugin-form-builder',
+  slug: '@nextbasecms/plugin-form-builder',
   plugin: ({ config, options: incomingFormConfig }) => {
     if (!config.i18n) {
       config.i18n = {}

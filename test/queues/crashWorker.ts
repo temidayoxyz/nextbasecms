@@ -1,4 +1,4 @@
-import { _internal_jobSystemGlobals, getPayload } from 'payload'
+import { _internal_jobSystemGlobals, getNextbase } from 'nextbase'
 
 import config from './config.crashWorker.js'
 
@@ -11,20 +11,20 @@ if (jobID === null) {
 _internal_jobSystemGlobals.shouldAutoRun = false
 _internal_jobSystemGlobals.shouldAutoSchedule = false
 
-const payload = await getPayload({ config, cron: false })
+const nextbase = await getNextbase({ config, cron: false })
 
-payload.config.jobs.processingLease.duration = Number(process.env.CRASH_WORKER_LEASE_DURATION)
-payload.config.jobs.processingLease.safetyBuffer = Number(
+nextbase.config.jobs.processingLease.duration = Number(process.env.CRASH_WORKER_LEASE_DURATION)
+nextbase.config.jobs.processingLease.safetyBuffer = Number(
   process.env.CRASH_WORKER_LEASE_SAFETY_BUFFER,
 )
-payload.config.jobs.deleteJobOnComplete = false
+nextbase.config.jobs.deleteJobOnComplete = false
 
 try {
-  await payload.jobs.runByID({
+  await nextbase.jobs.runByID({
     id: jobID,
     silent: true,
     overrideAccess: true,
   })
 } finally {
-  await payload.destroy()
+  await nextbase.destroy()
 }

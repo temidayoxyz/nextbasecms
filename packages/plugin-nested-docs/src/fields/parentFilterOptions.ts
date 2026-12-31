@@ -1,4 +1,4 @@
-import type { FilterOptions, SelectType } from 'payload'
+import type { FilterOptions, SelectType } from 'nextbase'
 
 import { getDocumentID } from '../utilities/getParents.js'
 
@@ -20,7 +20,7 @@ export const parentFilterOptions: (parentFieldSlug?: string) => FilterOptions =
     const excludedIDs = [id]
     let parentIDs = [id]
     while (parentIDs.length) {
-      const { docs } = await req.payload.find({
+      const { docs } = await req.nextbase.find({
         ...queryOptions,
         overrideAccess: true,
         select: { id: true } as SelectType,
@@ -33,7 +33,7 @@ export const parentFilterOptions: (parentFieldSlug?: string) => FilterOptions =
     // IDs, but still reject a submitted hidden descendant in privileged writes.
     const { docs } =
       excludedIDs.length > 1
-        ? await req.payload.find({
+        ? await req.nextbase.find({
             ...queryOptions,
             disableErrors: true,
             overrideAccess: false,

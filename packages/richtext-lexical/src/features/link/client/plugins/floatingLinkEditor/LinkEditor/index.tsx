@@ -1,11 +1,11 @@
 'use client'
 import type { ElementNode, LexicalNode } from 'lexical'
-import type { Data, FormState } from 'payload'
+import type { Data, FormState } from 'nextbase'
 
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext.js'
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
 import { $findMatchingParent, mergeRegister } from '@lexical/utils'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   formatDrawerSlug,
   NewTabIcon,
@@ -15,8 +15,8 @@ import {
   useModal,
   useTranslation,
   WriteIcon,
-} from '@payloadcms/ui'
-import { requests } from '@payloadcms/ui/shared'
+} from '@nextbasecms/ui'
+import { requests } from '@nextbasecms/ui/shared'
 import {
   $getNodeByKey,
   $getSelection,
@@ -30,12 +30,12 @@ import {
   SELECTION_CHANGE_COMMAND,
   SKIP_DOM_SELECTION_TAG,
 } from 'lexical'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import type { LinkNode } from '../../../../nodes/LinkNode.js'
 import type { LinkFields } from '../../../../server/schema.js'
-import type { LinkPayload } from '../types.js'
+import type { LinkNextbase } from '../types.js'
 
 import { useEditorConfigContext } from '../../../../../../lexical/config/client/EditorConfigProvider.js'
 import { LinkIcon } from '../../../../../../lexical/ui/icons/Link/index.js'
@@ -310,8 +310,8 @@ export function LinkEditor({ anchorElem }: { anchorElem: HTMLElement }): React.R
     return mergeRegister(
       editor.registerCommand(
         TOGGLE_LINK_WITH_MODAL_COMMAND,
-        (payload: LinkPayload) => {
-          editor.dispatchCommand(TOGGLE_LINK_COMMAND, payload)
+        (nextbase: LinkNextbase) => {
+          editor.dispatchCommand(TOGGLE_LINK_COMMAND, nextbase)
 
           // Now, open the modal
           $updateLinkEditor()
@@ -464,10 +464,10 @@ export function LinkEditor({ anchorElem }: { anchorElem: HTMLElement }): React.R
         featureKey="link"
         handleDrawerInitialize={handleDrawerInitialize}
         handleDrawerSubmit={(fields: FormState, data: Data) => {
-          const newLinkPayload = data as { text: string } & LinkFields
+          const newLinkNextbase = data as { text: string } & LinkFields
 
           const bareLinkFields: LinkFields = {
-            ...newLinkPayload,
+            ...newLinkNextbase,
           }
           delete bareLinkFields.text
 
@@ -496,7 +496,7 @@ export function LinkEditor({ anchorElem }: { anchorElem: HTMLElement }): React.R
           editor.dispatchCommand(TOGGLE_LINK_COMMAND, {
             fields: bareLinkFields,
             selectedNodes,
-            text: newLinkPayload.text,
+            text: newLinkNextbase.text,
           })
         }}
         schemaPath={schemaPath}

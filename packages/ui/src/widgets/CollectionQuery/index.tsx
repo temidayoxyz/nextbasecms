@@ -1,8 +1,8 @@
-import type { I18n } from '@payloadcms/translations'
-import type { CollectionSlug, Where, WidgetServerProps } from 'payload'
+import type { I18n } from '@nextbasecms/translations'
+import type { CollectionSlug, Where, WidgetServerProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { formatAdminURL } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import type { WidgetListItem } from '../WidgetCard/index.js'
@@ -44,7 +44,7 @@ export async function CollectionQueryWidget({
   req,
   widgetData,
 }: WidgetServerProps<{ data?: CollectionQueryWidgetData }>) {
-  const { i18n, payload, user } = req
+  const { i18n, nextbase, user } = req
   const {
     relatedCollection,
     sortDirection = 'desc',
@@ -54,7 +54,7 @@ export async function CollectionQueryWidget({
   } = widgetData ?? {}
   const limit = clampLimit(widgetData?.limit)
   const collectionConfig = relatedCollection
-    ? payload.collections[relatedCollection]?.config
+    ? nextbase.collections[relatedCollection]?.config
     : undefined
 
   const title =
@@ -80,12 +80,12 @@ export async function CollectionQueryWidget({
   }
 
   const sort = sortField ? `${sortDirection === 'desc' ? '-' : ''}${sortField}` : undefined
-  const adminRoute = payload.config.routes.admin
+  const adminRoute = nextbase.config.routes.admin
 
   let docs: QueryDoc[]
 
   try {
-    const result = await payload.find({
+    const result = await nextbase.find({
       collection: relatedCollection,
       depth: 0,
       limit,
@@ -97,7 +97,7 @@ export async function CollectionQueryWidget({
 
     docs = result.docs
   } catch (err) {
-    payload.logger.error({
+    nextbase.logger.error({
       err,
       msg: `CollectionQueryWidget: failed to query collection "${relatedCollection}"`,
     })

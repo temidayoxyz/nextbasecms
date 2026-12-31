@@ -1,6 +1,6 @@
-import type { DrizzleAdapter } from '@payloadcms/drizzle'
+import type { DrizzleAdapter } from '@nextbasecms/drizzle'
 import type { PgTableFn } from 'drizzle-orm/pg-core'
-import type { DatabaseAdapterObj, Payload } from 'payload'
+import type { DatabaseAdapterObj, Nextbase } from 'nextbase'
 
 import {
   beginTransaction,
@@ -42,7 +42,7 @@ import {
   updateVersion,
   upsert,
   validateOperatorHandlers,
-} from '@payloadcms/drizzle'
+} from '@nextbasecms/drizzle'
 import {
   columnToCodeConverter,
   countDistinct,
@@ -57,9 +57,9 @@ import {
   findDocumentLocks,
   init,
   insert,
-} from '@payloadcms/drizzle/postgres'
+} from '@nextbasecms/drizzle/postgres'
 import { pgEnum, pgSchema, pgTable } from 'drizzle-orm/pg-core'
-import { createDatabaseAdapter, defaultBeginTransaction, findMigrationDir } from 'payload'
+import { createDatabaseAdapter, defaultBeginTransaction, findMigrationDir } from 'nextbase'
 import { fileURLToPath } from 'url'
 
 import type { Args, VercelPostgresAdapter } from './types.js'
@@ -72,10 +72,10 @@ const requireDrizzleKit = createRequireDrizzleKit({ from: import.meta.url })
 
 export function vercelPostgresAdapter(args: Args = {}): DatabaseAdapterObj<VercelPostgresAdapter> {
   const postgresIDType = args.idType || 'serial'
-  const payloadIDType = postgresIDType === 'serial' ? 'number' : 'text'
+  const nextbaseIDType = postgresIDType === 'serial' ? 'number' : 'text'
   const allowIDOnCreate = args.allowIDOnCreate ?? false
 
-  function adapter({ payload }: { payload: Payload }) {
+  function adapter({ nextbase }: { nextbase: Nextbase }) {
     const migrationDir = findMigrationDir(args.migrationDir)
     let resolveInitializing
     let rejectInitializing
@@ -185,7 +185,7 @@ export function vercelPostgresAdapter(args: Args = {}): DatabaseAdapterObj<Verce
         sanitizeStatements,
       }),
       createVersion,
-      defaultIDType: payloadIDType,
+      defaultIDType: nextbaseIDType,
       deleteMany,
       deleteOne,
       deleteVersions,
@@ -208,8 +208,8 @@ export function vercelPostgresAdapter(args: Args = {}): DatabaseAdapterObj<Verce
       migrateReset,
       migrateStatus,
       migrationDir,
-      packageName: '@payloadcms/db-vercel-postgres',
-      payload,
+      packageName: '@nextbasecms/db-vercel-postgres',
+      nextbase,
       queryDrafts,
       readReplicaOptions: args.readReplicas,
       readReplicasAfterWriteInterval: args.readReplicasAfterWriteInterval ?? 2000,
@@ -239,7 +239,7 @@ export function vercelPostgresAdapter(args: Args = {}): DatabaseAdapterObj<Verce
   return {
     name: 'postgres',
     allowIDOnCreate,
-    defaultIDType: payloadIDType,
+    defaultIDType: nextbaseIDType,
     init: adapter,
   }
 }
@@ -254,6 +254,6 @@ export type {
   MigrateUpArgs,
   PostgresOperatorHandler,
   PostgresQueryConfig,
-} from '@payloadcms/drizzle/postgres'
-export { geometryColumn, postgresUnaccent } from '@payloadcms/drizzle/postgres'
+} from '@nextbasecms/drizzle/postgres'
+export { geometryColumn, postgresUnaccent } from '@nextbasecms/drizzle/postgres'
 export { sql } from 'drizzle-orm'

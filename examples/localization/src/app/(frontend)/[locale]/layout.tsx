@@ -12,7 +12,7 @@ import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import { draftMode } from 'next/headers'
-import { TypedLocale } from 'payload'
+import { TypedLocale } from 'nextbase'
 
 import './globals.css'
 import { getMessages, setRequestLocale } from 'next-intl/server'
@@ -68,11 +68,11 @@ export default async function RootLayout({ children, params }: Args) {
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'https://payloadcms.com'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'https://cms.example.invalid'),
   openGraph: mergeOpenGraph(),
   twitter: {
     card: 'summary_large_image',
-    creator: '@payloadcms',
+    creator: '@nextbasecms',
   },
 }
 

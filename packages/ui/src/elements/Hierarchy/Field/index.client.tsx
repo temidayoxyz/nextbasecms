@@ -1,8 +1,8 @@
 'use client'
 
-import type { RelationshipFieldClientProps, ValueWithRelation } from 'payload'
+import type { RelationshipFieldClientProps, ValueWithRelation } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { Fragment, useCallback, useMemo } from 'react'
 
 import type { Option, OptionGroup } from '../../../fields/Relationship/types.js'

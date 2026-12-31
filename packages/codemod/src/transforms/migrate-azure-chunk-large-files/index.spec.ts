@@ -46,8 +46,8 @@ describe('migrate-azure-chunk-large-files', () => {
   })
 
   it('no-ops on non-azure storage adapters', async () => {
-    const input = `import { s3Storage } from '@payloadcms/storage-s3'
-import { buildConfig } from 'payload'
+    const input = `import { s3Storage } from '@nextbasecms/storage-s3'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   storage: [

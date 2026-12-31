@@ -483,7 +483,7 @@ export const huTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Illessze be alább',
     pasteField: 'Mező beillesztése',
     pasteRow: 'Sor beillesztése',
-    payloadSettings: 'Nextbase beállítások',
+    nextbaseSettings: 'Nextbase beállítások',
     permanentlyDelete: 'Végleges Törlés',
     permanentlyDeletedCountSuccessfully: 'Véglegesen törölt {{count}} {{label}} sikeresen.',
     perPage: 'Oldalanként: {{limit}}',
@@ -508,7 +508,7 @@ export const huTranslations: DefaultTranslationsObject = {
     restoreAsPublished: 'Állítsa vissza közzétett változatként',
     restoredCountSuccessfully: 'Sikeresen visszaállított {{count}} {{label}}.',
     restoring:
-      'Tartsa tiszteletben az eredeti szöveg jelentését a Payload kontextusában. Íme egy lista a Payloadban gyakran használt kifejezésekről, amelyek rendkívül specifikus jelentéssel bírnak:\n    - Gyűjtemény: A gyűjtemény egy olyan dokumentumcsoport, amelyek közös struktúrával és céllal rendelkeznek. A gyűjteményeket a tartalom szervezésére és kezelésére használjuk a Payloadban.\n    - Mező',
+      'Tartsa tiszteletben az eredeti szöveg jelentését a Nextbase kontextusában. Íme egy lista a Nextbaseban gyakran használt kifejezésekről, amelyek rendkívül specifikus jelentéssel bírnak:\n    - Gyűjtemény: A gyűjtemény egy olyan dokumentumcsoport, amelyek közös struktúrával és céllal rendelkeznek. A gyűjteményeket a tartalom szervezésére és kezelésére használjuk a Nextbaseban.\n    - Mező',
     retry: 'Újrapróbálkozás',
     row: 'Sor',
     rows: 'Sorok',

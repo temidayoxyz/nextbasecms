@@ -8,11 +8,11 @@ import type {
   JsonObject,
   SanitizedDocumentPermissions,
   UploadEdits,
-} from 'payload'
+} from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
-import { formatAdminURL, parseErrorResponse } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatAdminURL, parseErrorResponse } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React from 'react'
 import { toast } from 'sonner'

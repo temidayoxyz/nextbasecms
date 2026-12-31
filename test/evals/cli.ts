@@ -1,4 +1,4 @@
-// Interactive / flag-driven launcher for the Payload eval suite.
+// Interactive / flag-driven launcher for the Nextbase eval suite.
 //
 // Usage:
 //   pnpm test:eval                                          # interactive picker
@@ -17,7 +17,7 @@ import { spawn } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadEnv } from 'payload/node'
+import { loadEnv } from 'nextbase/node'
 
 import type { EvalCase } from './types.js'
 
@@ -108,7 +108,7 @@ Usage:
 
 Flags (any omitted flag is prompted for in a TTY):
   --runner=llm|claude-code   harness (default llm)
-  --skill=on|off             provide the Payload skill (default on)
+  --skill=on|off             provide the Nextbase skill (default on)
   --model=<id>               runner model override; llm: a models.ts key, claude-code: a --model name
   --suite=<name>             ${SUITES.map((s) => s.value).join(' | ')}
   --rerun                    run cases even when identical parameters were already evaluated
@@ -249,7 +249,7 @@ async function findIdenticalCases({
 
   return cases.filter((testCase) => {
     const starterConfig = readFileSync(
-      path.join(fixturesDir, testCase.configPath, 'payload.config.ts'),
+      path.join(fixturesDir, testCase.configPath, 'nextbase.config.ts'),
       'utf8',
     )
     const paramsHash = codegenParamsHash({
@@ -331,7 +331,7 @@ async function main(): Promise<void> {
   const args = parseArgs(argv)
   const tty = Boolean(process.stdin.isTTY)
   if (tty) {
-    p.intro('Payload evals')
+    p.intro('Nextbase evals')
   }
 
   const runner = args.runner ?? (tty ? await pick('Runner', RUNNERS, 'llm') : 'llm')

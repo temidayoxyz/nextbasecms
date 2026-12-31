@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 import fs from 'fs'
 import path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 
 import { patchPageMethods } from '../../__setup/e2e/patchPageMethods.js'
 
@@ -147,19 +147,19 @@ export class LexicalHelpers {
     const name = path.basename(filePath)
     const mime = inferMimeFromExt(path.extname(name))
 
-    // Build payloads per mode
-    let payload:
+    // Build nextbases per mode
+    let nextbase:
       | { bytes: number[]; kind: 'blob'; mime: string; name: string }
       | { html: string; kind: 'html' } = { html: '', kind: 'html' }
 
     if (mode === 'blob') {
       const buf = await fs.promises.readFile(filePath)
-      payload = { name, bytes: Array.from(buf), kind: 'blob', mime }
+      nextbase = { name, bytes: Array.from(buf), kind: 'blob', mime }
     } else if (mode === 'html') {
       const b64 = await readAsBase64(filePath)
       const src = `data:${mime};base64,${b64}`
       const html = `<img src="${src}" alt="${name}">`
-      payload = { html, kind: 'html' }
+      nextbase = { html, kind: 'html' }
     }
 
     await this.page.evaluate((p) => {
@@ -187,7 +187,7 @@ export class LexicalHelpers {
       } catch {
         /* ignore */
       }
-    }, payload)
+    }, nextbase)
   }
 
   async save(container: 'document' | 'drawer') {

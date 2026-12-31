@@ -1,5 +1,5 @@
 import type { SQL } from 'drizzle-orm'
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { PgDialect } from 'drizzle-orm/pg-core'
 import { describe, expect, it, vi } from 'vitest'
@@ -36,7 +36,7 @@ describe('migrateRelationships (Postgres v2-v3)', () => {
       fields: [],
       isVersions: false,
       pathsToQuery: new Set(['author']),
-      payload: { logger: { info } } as unknown as Payload,
+      nextbase: { logger: { info } } as unknown as Nextbase,
       tableName: 'posts',
     })
 

@@ -1,3 +1,3 @@
-export { DefaultTemplate } from '@payloadcms/ui/rsc'
-export { CollectionCards } from '@payloadcms/ui/rsc'
-export { SlugField } from '@payloadcms/ui'
+export { DefaultTemplate } from '@nextbasecms/ui/rsc'
+export { CollectionCards } from '@nextbasecms/ui/rsc'
+export { SlugField } from '@nextbasecms/ui'

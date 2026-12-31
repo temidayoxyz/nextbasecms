@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .link-to-doc {
     margin-bottom: var(--spacing-field);
   }

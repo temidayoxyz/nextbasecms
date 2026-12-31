@@ -5,7 +5,7 @@ import { HistoryPlugin } from '@lexical/react/LexicalHistoryPlugin.js'
 import { OnChangePlugin } from '@lexical/react/LexicalOnChangePlugin.js'
 import { RichTextPlugin } from '@lexical/react/LexicalRichTextPlugin.js'
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
-import { useAccessibility, useTranslation } from '@payloadcms/ui'
+import { useAccessibility, useTranslation } from '@nextbasecms/ui'
 import { BLUR_COMMAND, COMMAND_PRIORITY_LOW, FOCUS_COMMAND } from 'lexical'
 import * as React from 'react'
 import { useEffect, useState } from 'react'
@@ -132,7 +132,7 @@ export const LexicalEditor: React.FC<
         {isEditable && (
           <OnChangePlugin
             // Selection changes can be ignored here, reducing the
-            // frequency that the FieldComponent and Payload receive updates.
+            // frequency that the FieldComponent and Nextbase receive updates.
             // Selection changes are only needed if you are saving selection state
             ignoreSelectionChange
             onChange={(editorState, editor, tags) => {

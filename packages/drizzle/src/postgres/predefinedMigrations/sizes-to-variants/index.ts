@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { sql } from 'drizzle-orm'
 
@@ -31,13 +31,13 @@ type ExistingPostgresIndex = {
 export async function migratePostgresSizesToVariants({
   db,
   direction = 'up',
-  payload,
+  nextbase,
 }: {
   db: any
   direction?: SizesToVariantsDirection
-  payload: Payload
+  nextbase: Nextbase
 }): Promise<void> {
-  const adapter = payload.db as unknown as BasePostgresAdapter
+  const adapter = nextbase.db as unknown as BasePostgresAdapter
   const schemaName = adapter.schemaName || 'public'
   const plan = getSizesToVariantsRenames({ adapter, direction })
   const plannedTables: Array<
@@ -110,7 +110,7 @@ export async function migratePostgresSizesToVariants({
       `)
     }
 
-    payload.logger.info({
+    nextbase.logger.info({
       msg: `sizes-to-variants (${direction}): renamed ${renamedCount} column(s) on "${tableName}"`,
     })
   }

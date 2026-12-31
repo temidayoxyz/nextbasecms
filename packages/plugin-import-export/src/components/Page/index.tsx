@@ -1,8 +1,8 @@
 'use client'
 
-import type { NumberFieldClientProps } from 'payload'
+import type { NumberFieldClientProps } from 'nextbase'
 
-import { NumberField, useField } from '@payloadcms/ui'
+import { NumberField, useField } from '@nextbasecms/ui'
 import React, { useEffect } from 'react'
 
 import './index.css'

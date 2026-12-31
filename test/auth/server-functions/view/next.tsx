@@ -1,6 +1,6 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
 import { NextLoginForm } from '../login/next.js'
 import { NextLogoutButton } from '../logout/next.js'
@@ -10,7 +10,7 @@ import { ServerFunctionsView } from './index.js'
 export function NextServerFunctionsView({ initPageResult }: AdminViewServerProps) {
   const {
     req: {
-      payload: {
+      nextbase: {
         config: {
           admin: {
             routes: { login: loginRoute },

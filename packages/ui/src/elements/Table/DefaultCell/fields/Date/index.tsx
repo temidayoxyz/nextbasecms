@@ -1,7 +1,7 @@
 'use client'
-import type { DateFieldClient, DefaultCellComponentProps } from 'payload'
+import type { DateFieldClient, DefaultCellComponentProps } from 'nextbase'
 
-import { getObjectDotNotation } from 'payload/shared'
+import { getObjectDotNotation } from 'nextbase/shared'
 import React from 'react'
 
 import { useConfig } from '../../../../../providers/Config/index.js'

@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .hierarchy-field .field-type__wrap {
     gap: var(--spacer-2);
     flex-direction: column;

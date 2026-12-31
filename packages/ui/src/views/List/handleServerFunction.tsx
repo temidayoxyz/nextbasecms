@@ -1,7 +1,7 @@
-import type { CollectionPreferences, ServerFunction, VisibleEntities } from 'payload'
+import type { CollectionPreferences, ServerFunction, VisibleEntities } from 'nextbase'
 
-import { canAccessAdmin, isEntityHidden, NotFound, UnauthorizedError } from 'payload'
-import { applyLocaleFiltering } from 'payload/shared'
+import { canAccessAdmin, isEntityHidden, NotFound, UnauthorizedError } from 'nextbase'
+import { applyLocaleFiltering } from 'nextbase/shared'
 
 import type {
   RenderListServerFnArgs,
@@ -33,8 +33,8 @@ export const renderListHandler: ServerFunction<
     req,
     req: {
       i18n,
-      payload,
-      payload: { config },
+      nextbase,
+      nextbase: { config },
       user,
     },
     user: userWithReadAccess,
@@ -46,7 +46,7 @@ export const renderListHandler: ServerFunction<
 
   await canAccessAdmin({ req })
 
-  const collectionConfig = payload.collections[collectionSlug]?.config
+  const collectionConfig = nextbase.collections[collectionSlug]?.config
   if (!collectionConfig) {
     throw new NotFound(req.t)
   }
@@ -54,16 +54,16 @@ export const renderListHandler: ServerFunction<
   const clientConfig = getClientConfig({
     config,
     i18n,
-    importMap: payload.importMap,
+    importMap: nextbase.importMap,
     user,
   })
   await applyLocaleFiltering({ clientConfig, config, req })
 
   const preferencesKey = `collection-${collectionSlug}`
 
-  const preferences = await payload
+  const preferences = await nextbase
     .find({
-      collection: 'payload-preferences',
+      collection: 'nextbase-preferences',
       depth: 0,
       limit: 1,
       overrideAccess: true,
@@ -90,10 +90,10 @@ export const renderListHandler: ServerFunction<
     .then((res) => res.docs[0]?.value as CollectionPreferences)
 
   const visibleEntities: VisibleEntities = {
-    collections: payload.config.collections
+    collections: nextbase.config.collections
       .map(({ slug, admin: { hidden } }) => (!isEntityHidden({ hidden, user }) ? slug : null))
       .filter(Boolean),
-    globals: payload.config.globals
+    globals: nextbase.config.globals
       .map(({ slug, admin: { hidden } }) => (!isEntityHidden({ hidden, user }) ? slug : null))
       .filter(Boolean),
   }
@@ -107,11 +107,11 @@ export const renderListHandler: ServerFunction<
     drawerSlug,
     enableRowSelections,
     i18n,
-    importMap: payload.importMap,
+    importMap: nextbase.importMap,
     initPageResult: {
       collectionConfig,
       cookies,
-      globalConfig: payload.config.globals.find((global) => global.slug === collectionSlug),
+      globalConfig: nextbase.config.globals.find((global) => global.slug === collectionSlug),
       languageOptions: undefined, // TODO
       locale,
       permissions,
@@ -124,7 +124,7 @@ export const renderListHandler: ServerFunction<
     params: {
       segments: ['collections', collectionSlug],
     },
-    payload,
+    nextbase,
     permissions,
     query,
     redirectAfterDelete,

@@ -1,6 +1,6 @@
-import type { RichTextAdapter } from 'payload'
+import type { RichTextAdapter } from 'nextbase'
 
-import { genImportMapIterateFields } from 'payload'
+import { genImportMapIterateFields } from 'nextbase'
 
 import type { ResolvedServerFeatureMap } from '../features/typesServer.js'
 import type { LexicalEditorArgs } from '../types/index.js'
@@ -11,9 +11,9 @@ export const getGenerateImportMap =
     resolvedFeatureMap: ResolvedServerFeatureMap
   }): RichTextAdapter['generateImportMap'] =>
   ({ addToImportMap, baseDir, config, importMap, imports }) => {
-    addToImportMap('@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell')
-    addToImportMap('@payloadcms/richtext-lexical/rsc#RscEntryLexicalField')
-    addToImportMap('@payloadcms/richtext-lexical/rsc#LexicalDiffComponent')
+    addToImportMap('@nextbasecms/richtext-lexical/rsc#RscEntryLexicalCell')
+    addToImportMap('@nextbasecms/richtext-lexical/rsc#RscEntryLexicalField')
+    addToImportMap('@nextbasecms/richtext-lexical/rsc#LexicalDiffComponent')
 
     addToImportMap(args.lexicalEditorArgs?.views)
 

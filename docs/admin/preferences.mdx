@@ -34,7 +34,7 @@ This API is used significantly for internal operations of the Admin Panel, as me
 
 ## Database
 
-Nextbase CMS automatically creates an internally used `payload-preferences` Collection that stores user preferences. Each document in the `payload-preferences` Collection contains the following shape:
+Nextbase CMS automatically creates an internally used `nextbase-preferences` Collection that stores user preferences. Each document in the `nextbase-preferences` Collection contains the following shape:
 
 | Key               | Value                                                             |
 | ----------------- | ----------------------------------------------------------------- |
@@ -78,7 +78,7 @@ Here is an example for how you can utilize `usePreferences` within your custom A
 ```tsx
 'use client'
 import React, { Fragment, useState, useEffect, useCallback } from 'react'
-import { usePreferences } from '@payloadcms/ui'
+import { usePreferences } from '@nextbasecms/ui'
 
 const lastUsedColorsPreferenceKey = 'last-used-colors'
 

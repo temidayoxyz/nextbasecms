@@ -2,7 +2,7 @@
 import type { EditorState, SerializedEditorState } from 'lexical'
 import type { FallbackProps } from 'react-error-boundary'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   BulkUploadProvider,
   FieldDescription,
@@ -16,10 +16,10 @@ import {
   useField,
   useLocale,
   useTranslation,
-} from '@payloadcms/ui'
-import { mergeFieldStyles } from '@payloadcms/ui/shared'
+} from '@nextbasecms/ui'
+import { mergeFieldStyles } from '@nextbasecms/ui/shared'
 import { dequal } from 'dequal/lite'
-import { type Validate } from 'payload'
+import { type Validate } from 'nextbase'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { ErrorBoundary } from 'react-error-boundary'
 
@@ -86,7 +86,7 @@ const RichTextComponent: React.FC<
     },
     // Important: do not add props to the dependencies array.
     // This would cause an infinite loop and endless re-rendering.
-    // Removing props from the dependencies array fixed this issue: https://github.com/payloadcms/payload/issues/3709
+    // Removing props from the dependencies array fixed this issue: https://example.invalid/nextbase/issues/3709
     [validate, required],
   )
 
@@ -240,7 +240,7 @@ const RichTextComponent: React.FC<
                 editorConfig={editorConfig}
                 fieldProps={props}
                 isSmallWidthViewport={isSmallWidthViewport}
-                key={JSON.stringify({ path, rerenderProviderKey })} // makes sure lexical is completely re-rendered when initialValue changes, bypassing the lexical-internal value memoization. That way, external changes to the form will update the editor. More infos in PR description (https://github.com/payloadcms/payload/pull/5010)
+                key={JSON.stringify({ path, rerenderProviderKey })} // makes sure lexical is completely re-rendered when initialValue changes, bypassing the lexical-internal value memoization. That way, external changes to the form will update the editor. More infos in PR description (https://example.invalid/nextbase/pull/5010)
                 onChange={handleChange}
                 readOnly={disabled}
                 rtl={rtl}

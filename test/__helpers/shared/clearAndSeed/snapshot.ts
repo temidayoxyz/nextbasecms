@@ -1,8 +1,8 @@
-import type { SQLiteAdapter as SQLiteD1Adapter } from '@payloadcms/db-d1-sqlite'
-import type { PostgresAdapter } from '@payloadcms/db-postgres'
-import type { SQLiteAdapter } from '@payloadcms/db-sqlite'
+import type { SQLiteAdapter as SQLiteD1Adapter } from '@nextbasecms/db-d1-sqlite'
+import type { PostgresAdapter } from '@nextbasecms/db-postgres'
+import type { SQLiteAdapter } from '@nextbasecms/db-sqlite'
 import type { BatchItem } from 'drizzle-orm/batch'
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { getTableColumns } from 'drizzle-orm'
 
@@ -112,7 +112,7 @@ async function restoreFromDrizzleSnapshot(
     throw new Error('No snapshot found to restore from.')
   }
 
-  if (adapter.packageName === '@payloadcms/db-d1-sqlite') {
+  if (adapter.packageName === '@nextbasecms/db-d1-sqlite') {
     await restoreFromD1Snapshot({ adapter: adapter as SQLiteD1Adapter, snapshot })
     return
   }
@@ -158,22 +158,22 @@ async function restoreFromDrizzleSnapshot(
 }
 
 export async function createSnapshot(
-  _payload: Payload,
+  _nextbase: Nextbase,
   snapshotKey: string,
   collectionSlugs: string[],
 ) {
-  if (isMongoose(_payload) && 'collections' in _payload.db) {
+  if (isMongoose(_nextbase) && 'collections' in _nextbase.db) {
     const firstCollectionSlug = collectionSlugs?.[0]
 
     if (!firstCollectionSlug?.length) {
       throw new Error('No collection slugs provided to reset the database.')
     }
 
-    const mongooseCollections = _payload.db.collections[firstCollectionSlug]?.db.collections
+    const mongooseCollections = _nextbase.db.collections[firstCollectionSlug]?.db.collections
 
     await createMongooseSnapshot(mongooseCollections, snapshotKey)
   } else {
-    const db: PostgresAdapter = _payload.db as unknown as PostgresAdapter
+    const db: PostgresAdapter = _nextbase.db as unknown as PostgresAdapter
     // Only create snapshot if drizzle is available (Postgres/SQLite adapters)
     if (db.drizzle) {
       await createDrizzleSnapshot(db, snapshotKey)
@@ -189,18 +189,18 @@ export async function createSnapshot(
 
 /**
  * Make sure to delete the db before calling this function
- * @param _payload
+ * @param _nextbase
  */
 export async function restoreFromSnapshot(
-  _payload: Payload,
+  _nextbase: Nextbase,
   snapshotKey: string,
   collectionSlugs: string[],
 ) {
-  if (isMongoose(_payload) && 'collections' in _payload.db) {
-    const mongooseCollections = _payload.db.collections[collectionSlugs[0]].db.collections
+  if (isMongoose(_nextbase) && 'collections' in _nextbase.db) {
+    const mongooseCollections = _nextbase.db.collections[collectionSlugs[0]].db.collections
     await restoreFromMongooseSnapshot(mongooseCollections, snapshotKey)
   } else {
-    const db: PostgresAdapter = _payload.db as unknown as PostgresAdapter
+    const db: PostgresAdapter = _nextbase.db as unknown as PostgresAdapter
     // Only restore from snapshot if drizzle is available (Postgres/SQLite adapters)
     if (db.drizzle) {
       await restoreFromDrizzleSnapshot(db, snapshotKey)

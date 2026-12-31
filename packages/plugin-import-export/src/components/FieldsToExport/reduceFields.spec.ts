@@ -1,4 +1,4 @@
-import type { ClientField } from 'payload'
+import type { ClientField } from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 

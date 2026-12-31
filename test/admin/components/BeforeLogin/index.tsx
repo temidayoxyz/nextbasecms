@@ -1,11 +1,11 @@
 'use client'
 
-import type { PayloadClientReactComponent, SanitizedConfig } from 'payload'
+import type { NextbaseClientReactComponent, SanitizedConfig } from 'nextbase'
 
-import { useTranslation } from '@payloadcms/ui'
+import { useTranslation } from '@nextbasecms/ui'
 import React from 'react'
 
-export const BeforeLogin: PayloadClientReactComponent<
+export const BeforeLogin: NextbaseClientReactComponent<
   SanitizedConfig['admin']['components']['beforeLogin'][0]
 > = () => {
   const translation = useTranslation()
@@ -14,10 +14,10 @@ export const BeforeLogin: PayloadClientReactComponent<
     <div>
       <h3>{translation.t('general:welcome')}</h3>
       <p>
-        This demo is a set up to configure Payload for the develop and testing of features. To see a
-        product demo of a Payload project please visit:{' '}
-        <a href="https://demo.payloadcms.com" rel="noreferrer" target="_blank">
-          demo.payloadcms.com
+        This demo is a set up to configure Nextbase for the develop and testing of features. To see a
+        product demo of a Nextbase project please visit:{' '}
+        <a href="https://cms.example.invalid" rel="noreferrer" target="_blank">
+          demo.nextbasecms.com
         </a>
         .
       </p>

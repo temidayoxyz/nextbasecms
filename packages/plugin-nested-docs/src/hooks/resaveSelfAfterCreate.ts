@@ -1,4 +1,4 @@
-import type { CollectionAfterChangeHook } from 'payload'
+import type { CollectionAfterChangeHook } from 'nextbase'
 
 import type { Breadcrumb, NestedDocsPluginConfig } from '../types.js'
 
@@ -14,12 +14,12 @@ export const resaveSelfAfterCreate =
       return undefined
     }
 
-    const { locale, payload } = req
+    const { locale, nextbase } = req
     const breadcrumbSlug = pluginConfig.breadcrumbsFieldSlug || 'breadcrumbs'
     const breadcrumbs = doc[breadcrumbSlug] as unknown as Breadcrumb[]
 
     try {
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: collection.slug,
         data: {
@@ -39,9 +39,9 @@ export const resaveSelfAfterCreate =
         }),
       })
     } catch (err: unknown) {
-      payload.logger.error(
+      nextbase.logger.error(
         `Nested Docs plugin has had an error while adding breadcrumbs during document creation.`,
       )
-      payload.logger.error(err)
+      nextbase.logger.error(err)
     }
   }

@@ -1,5 +1,5 @@
 import type { Transformer } from '@lexical/markdown'
-import type { GenericLanguages, I18nClient } from '@payloadcms/translations'
+import type { GenericLanguages, I18nClient } from '@nextbasecms/translations'
 import type { JSONSchema4 } from 'json-schema'
 import type {
   Klass,
@@ -15,8 +15,8 @@ import type {
   FieldsToJSONSchemaArgs,
   ImportMapGenerators,
   JsonObject,
-  PayloadComponent,
-  PayloadRequest,
+  NextbaseComponent,
+  NextbaseRequest,
   PopulateType,
   ReplaceAny,
   RequestContext,
@@ -26,7 +26,7 @@ import type {
   TypedFallbackLocale,
   ValidateOptions,
   ValidationFieldError,
-} from 'payload'
+} from 'nextbase'
 
 import type { ServerEditorConfig } from '../lexical/config/types.js'
 import type { LexicalRichTextField } from '../types/index.js'
@@ -53,7 +53,7 @@ export type PopulationPromise<T extends SerializedLexicalNode = SerializedLexica
   overrideAccess: boolean
   parentIsLocalized: boolean
   populationPromises: Promise<void>[]
-  req: PayloadRequest
+  req: NextbaseRequest
   showHiddenFields: boolean
   siblingDoc: JsonObject
 }) => void
@@ -88,11 +88,11 @@ export type FeatureProviderServer<
   dependencies?: string[]
   /**  Keys of priority dependencies needed for this feature. These dependencies have to be loaded first AND have to exist, otherwise an error will be thrown. They will be available in the `feature` property. */
   dependenciesPriority?: string[]
-  /** Keys of soft-dependencies needed for this feature. These are optional. Payload will attempt to load them before this feature, but doesn't throw an error if that's not possible. */
+  /** Keys of soft-dependencies needed for this feature. These are optional. Nextbase will attempt to load them before this feature, but doesn't throw an error if that's not possible. */
   dependenciesSoft?: string[]
 
   /**
-   * This is being called during the payload sanitization process
+   * This is being called during the nextbase sanitization process
    */
   feature:
     | ((props: {
@@ -197,8 +197,8 @@ export type BaseNodeHookArgs<T extends SerializedLexicalNode> = {
   node: T
   parentRichTextFieldPath: (number | string)[]
   parentRichTextFieldSchemaPath: string[]
-  /** The payload request object. It is mocked for Local API operations. */
-  req: PayloadRequest
+  /** The nextbase request object. It is mocked for Local API operations. */
+  req: NextbaseRequest
 }
 
 export type AfterReadNodeHook<T extends SerializedLexicalNode> = (
@@ -256,7 +256,7 @@ type SerializedNodeJSON<T extends LexicalNode> = T['exportJSON'] extends {
 
 export type NodeWithHooks<T extends LexicalNode = any> = {
   /**
-   * If a node includes sub-fields (e.g. block and link nodes), passing those subFields here will make payload
+   * If a node includes sub-fields (e.g. block and link nodes), passing those subFields here will make nextbase
    * automatically populate, run hooks, and generate component import maps for them
    */
   getSubFields?: (args: {
@@ -264,14 +264,14 @@ export type NodeWithHooks<T extends LexicalNode = any> = {
      * Optional. If not provided, all possible sub-fields should be returned.
      */
     node?: SerializedNodeJSON<ReplaceAny<T, LexicalNode>>
-    req?: PayloadRequest
+    req?: NextbaseRequest
   }) => Field[] | null
   /**
    * If a node includes sub-fields, the sub-fields data needs to be returned here, alongside `getSubFields` which returns their schema.
    */
   getSubFieldsData?: (args: {
     node: SerializedNodeJSON<ReplaceAny<T, LexicalNode>>
-    req: PayloadRequest
+    req: NextbaseRequest
   }) => JsonObject
   /**
    * Allows you to run population logic when a node's data was requested from graphQL.
@@ -283,7 +283,7 @@ export type NodeWithHooks<T extends LexicalNode = any> = {
     PopulationPromise<SerializedNodeJSON<ReplaceAny<T, LexicalNode>>>
   >
   /**
-   * Just like payload fields, you can provide hooks which are run for this specific node. These are called Node Hooks.
+   * Just like nextbase fields, you can provide hooks which are run for this specific node. These are called Node Hooks.
    */
   hooks?: {
     afterChange?: Array<AfterChangeNodeHook<SerializedNodeJSON<ReplaceAny<T, LexicalNode>>>>
@@ -304,29 +304,29 @@ export type NodeWithHooks<T extends LexicalNode = any> = {
    */
   node: Klass<T> | LexicalNodeReplacement
   /**
-   * This allows you to provide node validations, which are run when your document is being validated, alongside other payload fields.
+   * This allows you to provide node validations, which are run when your document is being validated, alongside other nextbase fields.
    * You can use it to throw a validation error for a specific node in case its data is incorrect.
    */
   validations?: Array<NodeValidation<SerializedNodeJSON<ReplaceAny<T, LexicalNode>>>>
 }
 
 export type ServerFeature<ServerProps, ClientFeatureProps> = {
-  ClientFeature?: PayloadComponent<never, BaseClientFeatureProps<ClientFeatureProps>>
+  ClientFeature?: NextbaseComponent<never, BaseClientFeatureProps<ClientFeatureProps>>
   /**
    * This determines what props will be available on the Client.
    */
   clientFeatureProps?: ClientFeatureProps
   /**
-   * Adds payload components to the importMap.
+   * Adds nextbase components to the importMap.
    *
    * If an object is provided, the imported components will automatically be made available to the client feature, keyed by the object's keys.
    */
   componentImports?:
     | {
-        [key: string]: PayloadComponent
+        [key: string]: NextbaseComponent
       }
     | ImportMapGenerators[0]
-    | PayloadComponent[]
+    | NextbaseComponent[]
   generateSchemaMap?: (args: {
     config: SanitizedConfig
     field: RichTextField
@@ -386,11 +386,11 @@ export type SanitizedServerFeatures = {
 
   getSubFields?: Map<
     string,
-    (args: { node: SerializedLexicalNode; req: PayloadRequest }) => Field[] | null
+    (args: { node: SerializedLexicalNode; req: NextbaseRequest }) => Field[] | null
   >
   getSubFieldsData?: Map<
     string,
-    (args: { node: SerializedLexicalNode; req: PayloadRequest }) => JsonObject
+    (args: { node: SerializedLexicalNode; req: NextbaseRequest }) => JsonObject
   >
   graphQLPopulationPromises: Map<string, Array<PopulationPromise>>
   hooks: RichTextHooks

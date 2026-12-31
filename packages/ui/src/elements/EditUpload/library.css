@@ -1,7 +1,7 @@
-/* CSS manually copied into the payload-default layer from the react-image-crop library */
+/* CSS manually copied into the nextbase-default layer from the react-image-crop library */
 /* see: /node_modules/react-image-crop/dist/ReactCrop.css */
 
-@layer payload-default {
+@layer nextbase-default {
   .ReactCrop {
     /* Thickness of the corner brackets and edge grab handles. */
     --crop-handle-thickness: 5px;

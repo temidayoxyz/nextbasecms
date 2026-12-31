@@ -1,6 +1,6 @@
-import type { PayloadRequest, User } from 'payload'
+import type { NextbaseRequest, User } from 'nextbase'
 
-import { getDataLoader, isolateObjectProperty } from 'payload'
+import { getDataLoader, isolateObjectProperty } from 'nextbase'
 
 import type { ImportAfterHook, ImportBeforeHook, ImportDoc, ImportResult } from '../types.js'
 import type { ImportMode } from './createImport.js'
@@ -61,7 +61,7 @@ export interface ImportProcessOptions {
   matchField?: string
   /** Raw parsed rows before unflattening — used as originalData in hooks */
   originalDocs?: Record<string, unknown>[]
-  req: PayloadRequest
+  req: NextbaseRequest
   /** Total number of batches (pre-computed for hook args) */
   totalBatches?: number
   user?: User
@@ -136,7 +136,7 @@ type ProcessImportBatchOptions = {
   importMode: ImportMode
   matchField: string | undefined
   options: { batchSize: number; defaultVersionStatus: 'draft' | 'published' }
-  req: PayloadRequest
+  req: NextbaseRequest
   user?: User
 }
 
@@ -167,26 +167,26 @@ async function processImportBatch({
   }
   // Isolate + clear `transactionID` so a failing nested op (e.g. Forbidden) kills its own
   // transaction, not the parent's, on `killTransaction`.
-  // Also isolate `payloadDataLoader`: the shared loader mutates the parent's `req.transactionID`
+  // Also isolate `nextbaseDataLoader`: the shared loader mutates the parent's `req.transactionID`
   // while batching relationship population (`batchAndLoadDocs`), so populating a nested doc's
   // relationship (e.g. authorship `createdBy`/`updatedBy`) would leak the nested transaction onto
   // the parent. A fresh loader keeps each request's transaction isolated.
-  const req = isolateObjectProperty(reqFromArgs, ['payloadDataLoader', 'transactionID'])
+  const req = isolateObjectProperty(reqFromArgs, ['nextbaseDataLoader', 'transactionID'])
   req.transactionID = undefined
-  req.payloadDataLoader = getDataLoader(req)
+  req.nextbaseDataLoader = getDataLoader(req)
 
-  const collectionEntry = req.payload.collections[collectionSlug]
+  const collectionEntry = req.nextbase.collections[collectionSlug]
 
   const collectionConfig = collectionEntry?.config
   const collectionHasVersions = Boolean(collectionConfig?.versions)
   const hasCustomIdField = Boolean(collectionEntry?.customIDType)
 
-  const configuredLocales = req.payload.config.localization
-    ? req.payload.config.localization.localeCodes
+  const configuredLocales = req.nextbase.config.localization
+    ? req.nextbase.config.localization.localeCodes
     : undefined
 
-  const defaultLocale = req.payload.config.localization
-    ? req.payload.config.localization.defaultLocale
+  const defaultLocale = req.nextbase.config.localization
+    ? req.nextbase.config.localization.defaultLocale
     : undefined
 
   const startingRowNumber = batchIndex * options.batchSize
@@ -215,8 +215,8 @@ async function processImportBatch({
           draftOption = !isPublished
           createData._status = statusValue
 
-          if (req.payload.config.debug) {
-            req.payload.logger.info({
+          if (req.nextbase.config.debug) {
+            req.nextbase.logger.info({
               _status: createData._status,
               isPublished,
               msg: 'Status handling in create',
@@ -225,8 +225,8 @@ async function processImportBatch({
           }
         }
 
-        if (req.payload.config.debug && 'title' in createData) {
-          req.payload.logger.info({
+        if (req.nextbase.config.debug && 'title' in createData) {
+          req.nextbase.logger.info({
             msg: 'Creating document',
             title: createData.title,
             titleIsNull: createData.title === null,
@@ -244,7 +244,7 @@ async function processImportBatch({
         if (hasMultiLocale) {
           // Create with default locale data
           const defaultLocaleReq = defaultLocale ? { ...req, locale: defaultLocale } : req
-          savedDocument = await req.payload.create({
+          savedDocument = await req.nextbase.create({
             collection: collectionSlug,
             data: flatData,
             draft: draftOption,
@@ -256,7 +256,7 @@ async function processImportBatch({
           if (savedDocument && Object.keys(localeUpdates).length > 0) {
             for (const [locale, localeData] of Object.entries(localeUpdates)) {
               try {
-                await req.payload.update({
+                await req.nextbase.update({
                   id: savedDocument.id as number | string,
                   collection: collectionSlug,
                   data: localeData,
@@ -266,7 +266,7 @@ async function processImportBatch({
                   user,
                 })
               } catch (error) {
-                req.payload.logger.error({
+                req.nextbase.logger.error({
                   err: error,
                   msg: `Failed to update locale ${locale} for document ${String(savedDocument.id)}`,
                 })
@@ -275,7 +275,7 @@ async function processImportBatch({
           }
         } else {
           // No multi-locale data, create normally
-          savedDocument = await req.payload.create({
+          savedDocument = await req.nextbase.create({
             collection: collectionSlug,
             data: createData,
             draft: draftOption,
@@ -310,7 +310,7 @@ async function processImportBatch({
         const isValidObjectIdFormat = /^[0-9a-f]{24}$/i.test(matchValueStr)
 
         try {
-          matchedDoc = await req.payload.findOne({
+          matchedDoc = await req.nextbase.findOne({
             collection: collectionSlug,
             depth: 0,
             overrideAccess: false,
@@ -337,8 +337,8 @@ async function processImportBatch({
           const existingDoc = matchedDoc
 
           // Debug: log what we found
-          if (req.payload.config.debug) {
-            req.payload.logger.info({
+          if (req.nextbase.config.debug) {
+            req.nextbase.logger.info({
               existingId: existingDoc.id,
               existingStatus: existingDoc._status,
               existingTitle: existingDoc.title,
@@ -362,8 +362,8 @@ async function processImportBatch({
             defaultLocale,
           )
 
-          if (req.payload.config.debug) {
-            req.payload.logger.info({
+          if (req.nextbase.config.debug) {
+            req.nextbase.logger.info({
               existingId: existingDoc.id,
               hasMultiLocale,
               mode: importMode,
@@ -383,7 +383,7 @@ async function processImportBatch({
           if (hasMultiLocale) {
             // Update with default locale data
             const defaultLocaleReq = defaultLocale ? { ...req, locale: defaultLocale } : req
-            savedDocument = await req.payload.update({
+            savedDocument = await req.nextbase.update({
               id: existingDoc.id as number | string,
               collection: collectionSlug,
               data: flatData,
@@ -397,7 +397,7 @@ async function processImportBatch({
             if (savedDocument && Object.keys(localeUpdates).length > 0) {
               for (const [locale, localeData] of Object.entries(localeUpdates)) {
                 try {
-                  await req.payload.update({
+                  await req.nextbase.update({
                     id: existingDoc.id as number | string,
                     collection: collectionSlug,
                     data: localeData,
@@ -407,7 +407,7 @@ async function processImportBatch({
                     user,
                   })
                 } catch (error) {
-                  req.payload.logger.error({
+                  req.nextbase.logger.error({
                     err: error,
                     msg: `Failed to update locale ${locale} for document ${String(existingDoc.id)}`,
                   })
@@ -418,8 +418,8 @@ async function processImportBatch({
             // No multi-locale data, update normally
             try {
               // Extra debug: log before update
-              if (req.payload.config.debug) {
-                req.payload.logger.info({
+              if (req.nextbase.config.debug) {
+                req.nextbase.logger.info({
                   existingId: existingDoc.id,
                   existingTitle: existingDoc.title,
                   msg: 'About to update document',
@@ -427,9 +427,9 @@ async function processImportBatch({
                 })
               }
 
-              // Update the document - don't specify draft to let Payload handle versions properly
+              // Update the document - don't specify draft to let Nextbase handle versions properly
               // This will create a new draft version for collections with versions enabled
-              savedDocument = await req.payload.update({
+              savedDocument = await req.nextbase.update({
                 id: existingDoc.id as number | string,
                 collection: collectionSlug,
                 data: updateData,
@@ -440,8 +440,8 @@ async function processImportBatch({
                 user,
               })
 
-              if (req.payload.config.debug && savedDocument) {
-                req.payload.logger.info({
+              if (req.nextbase.config.debug && savedDocument) {
+                req.nextbase.logger.info({
                   id: savedDocument.id,
                   msg: 'Update completed',
                   status: savedDocument._status,
@@ -449,7 +449,7 @@ async function processImportBatch({
                 })
               }
             } catch (updateError) {
-              req.payload.logger.error({
+              req.nextbase.logger.error({
                 id: existingDoc.id,
                 err: updateError,
                 msg: 'Update failed',
@@ -459,8 +459,8 @@ async function processImportBatch({
           }
         } else if (importMode === 'upsert') {
           // Create new in upsert mode
-          if (req.payload.config.debug) {
-            req.payload.logger.info({
+          if (req.nextbase.config.debug) {
+            req.nextbase.logger.info({
               document,
               matchField: matchField || 'id',
               matchValue: document[matchField || 'id'],
@@ -493,7 +493,7 @@ async function processImportBatch({
           if (hasMultiLocale) {
             // Create with default locale data
             const defaultLocaleReq = defaultLocale ? { ...req, locale: defaultLocale } : req
-            savedDocument = await req.payload.create({
+            savedDocument = await req.nextbase.create({
               collection: collectionSlug,
               data: flatData,
               draft: draftOption,
@@ -505,7 +505,7 @@ async function processImportBatch({
             if (savedDocument && Object.keys(localeUpdates).length > 0) {
               for (const [locale, localeData] of Object.entries(localeUpdates)) {
                 try {
-                  await req.payload.update({
+                  await req.nextbase.update({
                     id: savedDocument.id as number | string,
                     collection: collectionSlug,
                     data: localeData,
@@ -515,7 +515,7 @@ async function processImportBatch({
                     user,
                   })
                 } catch (error) {
-                  req.payload.logger.error({
+                  req.nextbase.logger.error({
                     err: error,
                     msg: `Failed to update locale ${locale} for document ${String(savedDocument.id)}`,
                   })
@@ -524,7 +524,7 @@ async function processImportBatch({
             }
           } else {
             // No multi-locale data, create normally
-            savedDocument = await req.payload.create({
+            savedDocument = await req.nextbase.create({
               collection: collectionSlug,
               data: createData,
               draft: draftOption,

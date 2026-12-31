@@ -9,7 +9,7 @@ Edit src/app/(frontend)/page.tsx in your project. Save and check the
 result in a narrow browser window as well as on a desktop.
 
 Change the content model
-Inspect src/collections and the registered collections in src/payload.config.ts.
+Inspect src/collections and the registered collections in src/nextbase.config.ts.
 After changing fields, run pnpm generate:types and check the generated diff.
 Test with a separate development database before applying schema changes.
 

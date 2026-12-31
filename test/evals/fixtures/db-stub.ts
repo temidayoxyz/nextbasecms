@@ -1,4 +1,4 @@
-import type { DatabaseAdapterObj } from 'payload'
+import type { DatabaseAdapterObj } from 'nextbase'
 
 /**
  * Type-only stub used so eval fixtures satisfy `buildConfig`'s required `db`

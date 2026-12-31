@@ -3,7 +3,7 @@ import type {
   CollectionBeforeOperationHook,
   CollectionConfig,
   Config,
-} from 'payload'
+} from 'nextbase'
 
 import type { ExportConfig, ImportExportPluginConfig, Limit } from '../types.js'
 import type { Export } from './createExport.js'
@@ -46,7 +46,7 @@ export const getExportCollection = ({
     admin: {
       components: {
         edit: {
-          SaveButton: '@payloadcms/plugin-import-export/rsc#ExportSaveButton',
+          SaveButton: '@nextbasecms/plugin-import-export/rsc#ExportSaveButton',
         },
       },
       custom: {
@@ -96,7 +96,7 @@ export const getExportCollection = ({
     }
 
     const exportData = args.data as Export
-    const targetCollection = req.payload.collections[exportData.collectionSlug]
+    const targetCollection = req.nextbase.collections[exportData.collectionSlug]
     const targetPluginConfig = targetCollection?.config.custom?.['plugin-import-export']
 
     // Check if this target collection should use sync mode
@@ -149,7 +149,7 @@ export const getExportCollection = ({
       return
     }
 
-    const targetCollection = req.payload.collections[doc.collectionSlug]
+    const targetCollection = req.nextbase.collections[doc.collectionSlug]
     const targetPluginConfig = targetCollection?.config.custom?.['plugin-import-export']
     const disableJobsQueue =
       targetPluginConfig?.exportDisableJobsQueue ?? exportConfig?.disableJobsQueue ?? false
@@ -193,7 +193,7 @@ export const getExportCollection = ({
       where: doc.where,
     }
 
-    await req.payload.jobs.queue({
+    await req.nextbase.jobs.queue({
       input,
       overrideAccess: true,
       task: 'createCollectionExport',

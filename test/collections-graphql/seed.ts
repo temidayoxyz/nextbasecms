@@ -1,11 +1,11 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { seedDB } from '../__helpers/shared/clearAndSeed/seed.js'
 import { devUser } from '../credentials.js'
 import { pointSlug, relationSlug, slug } from './shared.js'
 
-export const seed = async (_payload: Payload) => {
-  await _payload.create({
+export const seed = async (_nextbase: Nextbase) => {
+  await _nextbase.create({
     collection: 'users',
     overrideAccess: true,
     data: {
@@ -14,7 +14,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: 'custom-ids',
     overrideAccess: true,
     data: {
@@ -23,7 +23,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: slug,
     overrideAccess: true,
     data: {
@@ -32,7 +32,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: slug,
     overrideAccess: true,
     data: {
@@ -40,7 +40,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: slug,
     overrideAccess: true,
     data: {
@@ -48,7 +48,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: slug,
     overrideAccess: true,
     data: {
@@ -57,7 +57,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: slug,
     overrideAccess: true,
     data: {
@@ -66,7 +66,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: slug,
     overrideAccess: true,
     data: {
@@ -75,7 +75,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  const rel1 = await _payload.create({
+  const rel1 = await _nextbase.create({
     collection: relationSlug,
     overrideAccess: true,
     data: {
@@ -83,7 +83,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  const rel2 = await _payload.create({
+  const rel2 = await _nextbase.create({
     collection: relationSlug,
     overrideAccess: true,
     data: {
@@ -91,7 +91,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: slug,
     overrideAccess: true,
     data: {
@@ -100,7 +100,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: slug,
     overrideAccess: true,
     data: {
@@ -109,7 +109,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: slug,
     overrideAccess: true,
     data: {
@@ -121,7 +121,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: slug,
     overrideAccess: true,
     data: {
@@ -139,21 +139,21 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  const payloadAPITest1 = await _payload.create({
-    collection: 'payload-api-test-ones',
+  const nextbaseAPITest1 = await _nextbase.create({
+    collection: 'nextbase-api-test-ones',
     overrideAccess: true,
     data: {},
   })
 
-  await _payload.create({
-    collection: 'payload-api-test-twos',
+  await _nextbase.create({
+    collection: 'nextbase-api-test-twos',
     overrideAccess: true,
     data: {
-      relation: payloadAPITest1.id,
+      relation: nextbaseAPITest1.id,
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: pointSlug,
     overrideAccess: true,
     data: {
@@ -161,17 +161,17 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: 'content-type',
     overrideAccess: true,
     data: {},
   })
 }
 
-export async function clearAndSeedEverything(_payload: Payload) {
+export async function clearAndSeedEverything(_nextbase: Nextbase) {
   return await seedDB({
-    _payload,
-    collectionSlugs: _payload.config.collections.map((collection) => collection.slug),
+    _nextbase,
+    collectionSlugs: _nextbase.config.collections.map((collection) => collection.slug),
     seedFunction: seed,
     snapshotKey: 'collectionsGraphQLTest',
   })

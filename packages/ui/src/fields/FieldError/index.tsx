@@ -1,6 +1,6 @@
 'use client'
 
-import type { GenericErrorProps } from 'payload'
+import type { GenericErrorProps } from 'nextbase'
 
 import React, { useEffect, useState } from 'react'
 

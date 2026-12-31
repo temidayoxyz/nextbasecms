@@ -1,15 +1,15 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
-// Calling payload.update() with publishSpecificLocale and no locale prop
-const result1 = await payload.update({
+// Calling nextbase.update() with publishSpecificLocale and no locale prop
+const result1 = await nextbase.update({
   collection: 'posts',
   id: '123',
   data: { _status: 'published' },
   locale: 'en',
 })
 
-// Calling payload.updateGlobal() with publishSpecificLocale and no locale prop
-const result2 = await payload.updateGlobal({
+// Calling nextbase.updateGlobal() with publishSpecificLocale and no locale prop
+const result2 = await nextbase.updateGlobal({
   slug: 'settings',
   data: { _status: 'published' },
   locale: req.locale,

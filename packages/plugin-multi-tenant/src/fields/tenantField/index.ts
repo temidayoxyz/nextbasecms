@@ -1,4 +1,4 @@
-import type { RelationshipFieldValidation, SingleRelationshipField } from 'payload'
+import type { RelationshipFieldValidation, SingleRelationshipField } from 'nextbase'
 
 import type { MultiTenantPluginConfig, RootTenantFieldConfigOverrides } from '../../types.js'
 
@@ -101,7 +101,7 @@ export const tenantField = ({
       components: {
         ...(overrides.admin?.components || {}),
         Field: {
-          path: '@payloadcms/plugin-multi-tenant/client#TenantField',
+          path: '@nextbasecms/plugin-multi-tenant/client#TenantField',
           ...(typeof overrides.admin?.components?.Field !== 'string'
             ? overrides.admin?.components?.Field || {}
             : {}),
@@ -120,11 +120,11 @@ export const tenantField = ({
       (async ({ req }) => {
         const idType = getCollectionIDType({
           collectionSlug: tenantsCollectionSlug,
-          payload: req.payload,
+          nextbase: req.nextbase,
         })
         const tenantFromCookie = getTenantFromCookie(req.headers, idType)
         if (tenantFromCookie) {
-          const { totalDocs } = await req.payload.count({
+          const { totalDocs } = await req.nextbase.count({
             collection: tenantsCollectionSlug,
             overrideAccess: false,
             req,
@@ -140,7 +140,7 @@ export const tenantField = ({
           }
         }
         if (req.user && overrides.admin?.hidden && userHasAccessToAllTenants?.(req.user)) {
-          const { docs, totalDocs } = await req.payload.find({
+          const { docs, totalDocs } = await req.nextbase.find({
             collection: tenantsCollectionSlug,
             depth: 0,
             limit: 2,

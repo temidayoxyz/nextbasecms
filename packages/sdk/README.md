@@ -1,13 +1,13 @@
-# Payload SDK
+# Nextbase SDK
 
 Package to allow querying Nextbase CMS REST API in a fully type safe way. Has support for all necessary operations, including auth, type safe `select`, `populate`, `joins` properties and simplified file uploading. Its interface is _very_ similar to the Local API.
 
 ```ts
-import { PayloadSDK } from '@payloadcms/sdk'
-import type { Config } from './payload-types'
+import { NextbaseSDK } from '@nextbasecms/sdk'
+import type { Config } from './nextbase-types'
 
 // Pass your config from generated types as generic
-const sdk = new PayloadSDK<Config>({
+const sdk = new NextbaseSDK<Config>({
   baseURL: 'https://example.com/api',
 })
 
@@ -33,7 +33,7 @@ const posts = await sdk.findByID({
 const result = await sdk.login({
   collection: 'users',
   data: {
-    email: 'dev@payloadcms.com',
+    email: 'dev@nextbasecms.com',
     password: '12345',
   },
 })
@@ -86,7 +86,7 @@ const result = await sdk.updateGlobal({ slug: 'global', data: { text: 'some-upda
 // Auth Login operation
 const result = await sdk.login({
   collection: 'users',
-  data: { email: 'dev@payloadcms.com', password: '123456' },
+  data: { email: 'dev@nextbasecms.com', password: '123456' },
 })
 
 // Auth Me operation
@@ -231,7 +231,7 @@ await sdk.request({
 Custom `fetch` implementation and `baseInit` for shared `RequestInit` properties:
 
 ```ts
-const sdk = new PayloadSDK<Config>({
+const sdk = new NextbaseSDK<Config>({
   baseInit: { credentials: 'include' },
   baseURL: 'https://example.com/api',
   fetch: async (url, init) => {

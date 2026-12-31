@@ -1,7 +1,7 @@
-import type { FileSource, ProbedImageSize } from 'payload'
+import type { FileSource, ProbedImageSize } from 'nextbase'
 import type { Sharp, SharpOptions } from 'sharp'
 
-import { getFileSourceFile } from 'payload/internal'
+import { getFileSourceFile } from 'nextbase/internal'
 
 import type { SharpDependency } from './types.js'
 

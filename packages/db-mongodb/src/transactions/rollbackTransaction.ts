@@ -1,4 +1,4 @@
-import type { RollbackTransaction } from 'payload'
+import type { RollbackTransaction } from 'nextbase'
 
 import type { MongooseAdapter } from '../index.js'
 
@@ -27,7 +27,7 @@ export const rollbackTransaction: RollbackTransaction = async function rollbackT
       // ignore the error as it is likely a race condition from multiple errors
     }
   } else {
-    this.payload.logger.warn('rollbackTransaction called when no transaction exists')
+    this.nextbase.logger.warn('rollbackTransaction called when no transaction exists')
   }
 
   try {

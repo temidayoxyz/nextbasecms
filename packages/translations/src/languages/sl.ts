@@ -475,7 +475,7 @@ export const slTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Prilepite spodaj',
     pasteField: 'Prilepi polje',
     pasteRow: 'Prilepi vrstico',
-    payloadSettings: 'Nastavitve Nextbasea',
+    nextbaseSettings: 'Nastavitve Nextbasea',
     permanentlyDelete: 'Trajno Izbrisano',
     permanentlyDeletedCountSuccessfully: 'Uspešno trajno izbrisano {{count}} {{label}}.',
     perPage: 'Na stran: {{limit}}',
@@ -499,7 +499,7 @@ export const slTranslations: DefaultTranslationsObject = {
     restoreAsPublished: 'Obnovi kot objavljeno različico',
     restoredCountSuccessfully: 'Uspešno obnovljeno {{count}} {{label}}.',
     restoring:
-      'Spoštujte pomen izvirnega besedila znotraj konteksta Payload. Tu je seznam pogostih izrazov Payload, ki imajo zelo specifične pomene:\n    - Zbirka: Zbirka je skupina dokumentov, ki delijo skupno strukturo in namen. Zbirke se uporabljajo za organizacijo in upravljanje vsebine v Payload.\n    - Polje: Polje je določen del podatkov znotraj dokumenta v zbirki. Polja opredeljujejo strukturo in vrsto podatkov, ki jih je mogoče sh',
+      'Spoštujte pomen izvirnega besedila znotraj konteksta Nextbase. Tu je seznam pogostih izrazov Nextbase, ki imajo zelo specifične pomene:\n    - Zbirka: Zbirka je skupina dokumentov, ki delijo skupno strukturo in namen. Zbirke se uporabljajo za organizacijo in upravljanje vsebine v Nextbase.\n    - Polje: Polje je določen del podatkov znotraj dokumenta v zbirki. Polja opredeljujejo strukturo in vrsto podatkov, ki jih je mogoče sh',
     retry: 'Poskusi znova',
     row: 'Vrstica',
     rows: 'Vrstice',

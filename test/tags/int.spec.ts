@@ -1,6 +1,6 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-import { renderTabHandler } from '@payloadcms/ui/rsc'
+import { renderTabHandler } from '@nextbasecms/ui/rsc'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect } from 'vitest'
 
@@ -11,22 +11,22 @@ const postsSlug = 'posts'
 
 test.suite('Tags Helpers', { config: './config.ts' }, () => {
   test.describe('createTagsCollection', () => {
-    test('should create a collection with hierarchy enabled', ({ payload }) => {
-      const tagsCollection = payload.config.collections.find((c) => c.slug === tagsSlug)
+    test('should create a collection with hierarchy enabled', ({ nextbase }) => {
+      const tagsCollection = nextbase.config.collections.find((c) => c.slug === tagsSlug)
 
       expect(tagsCollection).toBeDefined()
       expect(tagsCollection?.hierarchy).toBeDefined()
       expect(tagsCollection?.hierarchy).not.toBe(false)
     })
 
-    test('should have parentFieldName in hierarchy config', ({ payload }) => {
-      const tagsCollection = payload.config.collections.find((c) => c.slug === tagsSlug)
+    test('should have parentFieldName in hierarchy config', ({ nextbase }) => {
+      const tagsCollection = nextbase.config.collections.find((c) => c.slug === tagsSlug)
       expect(tagsCollection?.hierarchy).not.toBe(false)
       expect(tagsCollection?.hierarchy).toHaveProperty('parentFieldName')
     })
 
-    test('should add parent field to tags collection', ({ payload }) => {
-      const tagsCollection = payload.config.collections.find((c) => c.slug === tagsSlug)
+    test('should add parent field to tags collection', ({ nextbase }) => {
+      const tagsCollection = nextbase.config.collections.find((c) => c.slug === tagsSlug)
       expect(tagsCollection?.hierarchy).not.toBe(false)
 
       const hierarchy = tagsCollection?.hierarchy
@@ -44,8 +44,8 @@ test.suite('Tags Helpers', { config: './config.ts' }, () => {
       })
     })
 
-    test('should add virtual path fields', ({ payload }) => {
-      const tagsCollection = payload.config.collections.find((c) => c.slug === tagsSlug)
+    test('should add virtual path fields', ({ nextbase }) => {
+      const tagsCollection = nextbase.config.collections.find((c) => c.slug === tagsSlug)
 
       const slugPathField = tagsCollection?.fields.find((f: any) => f.name === '_h_slugPath')
       const titlePathField = tagsCollection?.fields.find((f: any) => f.name === '_h_titlePath')
@@ -58,8 +58,8 @@ test.suite('Tags Helpers', { config: './config.ts' }, () => {
   })
 
   test.describe('createTagField', () => {
-    test('should add tag relationship field to collection', ({ payload }) => {
-      const postsCollection = payload.config.collections.find((c) => c.slug === postsSlug)
+    test('should add tag relationship field to collection', ({ nextbase }) => {
+      const postsCollection = nextbase.config.collections.find((c) => c.slug === postsSlug)
       const tagField = postsCollection?.fields.find(
         (f: any) => f.name === `_h_${tagsSlug}` && f.type === 'relationship',
       )
@@ -72,8 +72,8 @@ test.suite('Tags Helpers', { config: './config.ts' }, () => {
       })
     })
 
-    test('should configure hasMany based on helper options', ({ payload }) => {
-      const postsCollection = payload.config.collections.find((c) => c.slug === postsSlug)
+    test('should configure hasMany based on helper options', ({ nextbase }) => {
+      const postsCollection = nextbase.config.collections.find((c) => c.slug === postsSlug)
       const tagField = postsCollection?.fields.find(
         (f: any) => f.name === `_h_${tagsSlug}` && f.type === 'relationship',
       )
@@ -85,7 +85,7 @@ test.suite('Tags Helpers', { config: './config.ts' }, () => {
     const tabSlug = 'precedence-tab'
 
     const getForwardedSearchParams = (
-      { payload }: { payload: Payload },
+      { nextbase }: { nextbase: Nextbase },
       {
         query,
         searchParams,
@@ -105,7 +105,7 @@ test.suite('Tags Helpers', { config: './config.ts' }, () => {
         req: {
           i18n: {},
           locale: undefined,
-          payload: {
+          nextbase: {
             config: {
               admin: {
                 components: {
@@ -113,8 +113,8 @@ test.suite('Tags Helpers', { config: './config.ts' }, () => {
                 },
               },
             },
-            importMap: payload.importMap,
-            logger: payload.logger,
+            importMap: nextbase.importMap,
+            logger: nextbase.logger,
           },
           query,
           routeParams: {},
@@ -130,9 +130,9 @@ test.suite('Tags Helpers', { config: './config.ts' }, () => {
       return forwardedSearchParams
     }
 
-    test('should forward the provided searchParams to the rendered tab', ({ payload }) => {
+    test('should forward the provided searchParams to the rendered tab', ({ nextbase }) => {
       const forwarded = getForwardedSearchParams(
-        { payload },
+        { nextbase },
         {
           query: { parent: 'from-query' },
           searchParams: { parent: 'from-args' },
@@ -142,17 +142,17 @@ test.suite('Tags Helpers', { config: './config.ts' }, () => {
       expect(forwarded).toEqual({ parent: 'from-args' })
     })
 
-    test('should fall back to req.query when searchParams is undefined', ({ payload }) => {
-      const forwarded = getForwardedSearchParams({ payload }, { query: { parent: 'from-query' } })
+    test('should fall back to req.query when searchParams is undefined', ({ nextbase }) => {
+      const forwarded = getForwardedSearchParams({ nextbase }, { query: { parent: 'from-query' } })
 
       expect(forwarded).toEqual({ parent: 'from-query' })
     })
 
     test('should use an explicitly empty searchParams object instead of falling back to req.query', ({
-      payload,
+      nextbase,
     }) => {
       const forwarded = getForwardedSearchParams(
-        { payload },
+        { nextbase },
         {
           query: { parent: 'from-query' },
           searchParams: {},

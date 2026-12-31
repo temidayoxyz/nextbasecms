@@ -1,6 +1,6 @@
-import type { Category, Product, VariantOption, VariantType } from '@/payload-types'
-import type { Media } from '@/payload-types'
-import { RequiredDataFromCollectionSlug } from 'payload'
+import type { Category, Product, VariantOption, VariantType } from '@/nextbase-types'
+import type { Media } from '@/nextbase-types'
+import { RequiredDataFromCollectionSlug } from 'nextbase'
 
 type ProductArgs = {
   galleryImage: Media

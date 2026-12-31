@@ -1,9 +1,9 @@
-import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres'
+import type { MigrateDownArgs, MigrateUpArgs } from '@nextbasecms/db-postgres'
 
-import { sql } from '@payloadcms/db-postgres'
+import { sql } from '@nextbasecms/db-postgres'
 
-export async function up({ payload }: MigrateUpArgs): Promise<void> {
-  await payload.db.drizzle.execute(sql`
+export async function up({ nextbase }: MigrateUpArgs): Promise<void> {
+  await nextbase.db.drizzle.execute(sql`
 
 CREATE TABLE IF NOT EXISTS "users" (
 	"id" serial PRIMARY KEY NOT NULL,
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS "users" (
 	"lock_until" timestamp(3) with time zone
 );
 
-CREATE TABLE IF NOT EXISTS "payload_preferences" (
+CREATE TABLE IF NOT EXISTS "nextbase_preferences" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"key" varchar,
 	"value" jsonb,
@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS "payload_preferences" (
 	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS "payload_preferences_rels" (
+CREATE TABLE IF NOT EXISTS "nextbase_preferences_rels" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"order" integer,
 	"parent_id" integer NOT NULL,
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS "payload_preferences_rels" (
 	"users_id" integer
 );
 
-CREATE TABLE IF NOT EXISTS "payload_migrations" (
+CREATE TABLE IF NOT EXISTS "nextbase_migrations" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"name" varchar,
 	"batch" numeric,
@@ -43,33 +43,33 @@ CREATE TABLE IF NOT EXISTS "payload_migrations" (
 );
 
 DO $$ BEGIN
- ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_preferences"("id") ON DELETE cascade ON UPDATE no action;
+ ALTER TABLE "nextbase_preferences_rels" ADD CONSTRAINT "nextbase_preferences_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."nextbase_preferences"("id") ON DELETE cascade ON UPDATE no action;
 EXCEPTION
  WHEN duplicate_object THEN null;
 END $$;
 
 DO $$ BEGIN
- ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+ ALTER TABLE "nextbase_preferences_rels" ADD CONSTRAINT "nextbase_preferences_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
 EXCEPTION
  WHEN duplicate_object THEN null;
 END $$;
 
 CREATE INDEX IF NOT EXISTS "users_created_at_idx" ON "users" USING btree ("created_at");
 CREATE UNIQUE INDEX IF NOT EXISTS "users_email_idx" ON "users" USING btree ("email");
-CREATE INDEX IF NOT EXISTS "payload_preferences_key_idx" ON "payload_preferences" USING btree ("key");
-CREATE INDEX IF NOT EXISTS "payload_preferences_created_at_idx" ON "payload_preferences" USING btree ("created_at");
-CREATE INDEX IF NOT EXISTS "payload_preferences_rels_order_idx" ON "payload_preferences_rels" USING btree ("order");
-CREATE INDEX IF NOT EXISTS "payload_preferences_rels_parent_idx" ON "payload_preferences_rels" USING btree ("parent_id");
-CREATE INDEX IF NOT EXISTS "payload_preferences_rels_path_idx" ON "payload_preferences_rels" USING btree ("path");
-CREATE INDEX IF NOT EXISTS "payload_preferences_rels_users_id_idx" ON "payload_preferences_rels" USING btree ("users_id");
-CREATE INDEX IF NOT EXISTS "payload_migrations_created_at_idx" ON "payload_migrations" USING btree ("created_at");`)
+CREATE INDEX IF NOT EXISTS "nextbase_preferences_key_idx" ON "nextbase_preferences" USING btree ("key");
+CREATE INDEX IF NOT EXISTS "nextbase_preferences_created_at_idx" ON "nextbase_preferences" USING btree ("created_at");
+CREATE INDEX IF NOT EXISTS "nextbase_preferences_rels_order_idx" ON "nextbase_preferences_rels" USING btree ("order");
+CREATE INDEX IF NOT EXISTS "nextbase_preferences_rels_parent_idx" ON "nextbase_preferences_rels" USING btree ("parent_id");
+CREATE INDEX IF NOT EXISTS "nextbase_preferences_rels_path_idx" ON "nextbase_preferences_rels" USING btree ("path");
+CREATE INDEX IF NOT EXISTS "nextbase_preferences_rels_users_id_idx" ON "nextbase_preferences_rels" USING btree ("users_id");
+CREATE INDEX IF NOT EXISTS "nextbase_migrations_created_at_idx" ON "nextbase_migrations" USING btree ("created_at");`)
 }
 
-export async function down({ payload }: MigrateDownArgs): Promise<void> {
-  await payload.db.drizzle.execute(sql`
+export async function down({ nextbase }: MigrateDownArgs): Promise<void> {
+  await nextbase.db.drizzle.execute(sql`
 
 DROP TABLE "users";
-DROP TABLE "payload_preferences";
-DROP TABLE "payload_preferences_rels";
-DROP TABLE "payload_migrations";`)
+DROP TABLE "nextbase_preferences";
+DROP TABLE "nextbase_preferences_rels";
+DROP TABLE "nextbase_migrations";`)
 }

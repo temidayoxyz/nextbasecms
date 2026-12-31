@@ -1,6 +1,6 @@
-import type { Block } from 'payload'
+import type { Block } from 'nextbase'
 
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
 
 /**
  * Block containing a richtext field with views configured.

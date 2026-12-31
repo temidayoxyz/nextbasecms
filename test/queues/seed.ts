@@ -1,10 +1,10 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { seedDB } from '../__helpers/shared/clearAndSeed/seed.js'
 import { devUser } from '../credentials.js'
 
-export const seed = async (_payload: Payload) => {
-  await _payload.create({
+export const seed = async (_nextbase: Nextbase) => {
+  await _nextbase.create({
     collection: 'users',
     data: {
       email: devUser.email,
@@ -14,12 +14,12 @@ export const seed = async (_payload: Payload) => {
   })
 }
 
-export async function clearAndSeedEverything(_payload: Payload) {
+export async function clearAndSeedEverything(_nextbase: Nextbase) {
   return await seedDB({
-    _payload,
+    _nextbase,
     collectionSlugs: [
-      ..._payload.config.collections.map((collection) => collection.slug),
-      'payload-jobs',
+      ..._nextbase.config.collections.map((collection) => collection.slug),
+      'nextbase-jobs',
     ],
     seedFunction: seed,
     snapshotKey: 'queuesTest',

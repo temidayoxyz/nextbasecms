@@ -4,7 +4,7 @@ dist
 /.idea/*
 !/.idea/runConfigurations
 /.idea/runConfigurations/_template*
-!/.idea/payload.iml
+!/.idea/nextbase.iml
 .pnpm-store
 *.code-workspace
 
@@ -14,10 +14,10 @@ CLAUDE.local.md
 .claude/commands/*.local.md
 .claude/artifacts
 .agents/skills/add-config-custom-component/
-.agents/skills/check-payload-patterns/
+.agents/skills/check-nextbase-patterns/
 .agents/skills/log-pattern/
-.agents/skills/payload-hooks/
-.agents/skills/payload-operations/
+.agents/skills/nextbase-hooks/
+.agents/skills/nextbase-operations/
 .agents/skills/refactoring/
 .agents/skills/writing-scss/
 .worktrees/
@@ -36,7 +36,7 @@ meta_server.json
 meta_index.json
 meta_shared.json
 
-packages/payload/esbuild
+packages/nextbase/esbuild
 packages/ui/esbuild
 packages/next/esbuild
 packages/richtext-lexical/esbuild
@@ -50,10 +50,10 @@ audit_output.json
 /media
 test/media
 app-tanstack/media
-*payloadtests.db
-*payloadtests.db-journal
-*payloadtests.db-shm
-*payloadtests.db-wal
+*nextbasetests.db
+*nextbasetests.db-journal
+*nextbasetests.db-shm
+*nextbasetests.db-wal
 /versions
 /uploads
 no-restrict-file-*
@@ -336,17 +336,17 @@ $RECYCLE.BIN/
 
 /build
 .swc
-app/(payload)/admin/importMap.js
-test/admin-bar/app/(payload)/admin/importMap.js
-/test/admin-bar/app/(payload)/admin/importMap.js
-test/live-preview/app/(payload)/admin/importMap.js
-/test/live-preview/app/(payload)/admin/importMap.js
-test/admin-root/app/(payload)/admin/importMap.js
-/test/admin-root/app/(payload)/admin/importMap.js
-test/app/(payload)/admin/importMap.js
-/test/app/(payload)/admin/importMap.js
-test/plugin-ecommerce/app/(payload)/admin/importMap.js
-/test/plugin-ecommerce/app/(payload)/admin/importMap.js
+app/(nextbase)/admin/importMap.js
+test/admin-bar/app/(nextbase)/admin/importMap.js
+/test/admin-bar/app/(nextbase)/admin/importMap.js
+test/live-preview/app/(nextbase)/admin/importMap.js
+/test/live-preview/app/(nextbase)/admin/importMap.js
+test/admin-root/app/(nextbase)/admin/importMap.js
+/test/admin-root/app/(nextbase)/admin/importMap.js
+test/app/(nextbase)/admin/importMap.js
+/test/app/(nextbase)/admin/importMap.js
+test/plugin-ecommerce/app/(nextbase)/admin/importMap.js
+/test/plugin-ecommerce/app/(nextbase)/admin/importMap.js
 test/pnpm-lock.yaml
 test/databaseAdapter.js
 /filename-compound-index
@@ -365,11 +365,11 @@ test/azurestoragedata/
 licenses.csv
 
 # SQLite DB
-payload.db
-test/payload.db
+nextbase.db
+test/nextbase.db
 
 # Generated TanStack admin importMap (shippable app + per-suite standalone apps)
-**/app-tanstack/app/_payload/importMap.js
+**/app-tanstack/app/_nextbase/importMap.js
 
 # Screenshots created by Playwright MCP
 .playwright-mcp
@@ -380,5 +380,5 @@ test/evals/eval-results/index.html
 test/evals/eval-results/runs/
 
 # Shared upgrade sources and publish list generated during CLI builds
-/packages/create-payload-app/src/upgrade-shared/
+/packages/create-nextbase-app/src/upgrade-shared/
 /packages/codemod/src/upgrade-shared/

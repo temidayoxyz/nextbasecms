@@ -1,9 +1,9 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { devUser } from '../credentials.js'
 
-export const _seed = async (_payload: Payload) => {
-  await _payload.create({
+export const _seed = async (_nextbase: Nextbase) => {
+  await _nextbase.create({
     collection: 'users',
     data: {
       email: devUser.email,
@@ -13,6 +13,6 @@ export const _seed = async (_payload: Payload) => {
   })
 }
 
-export async function seed(_payload: Payload) {
-  return await _seed(_payload)
+export async function seed(_nextbase: Nextbase) {
+  return await _seed(_nextbase)
 }

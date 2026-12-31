@@ -90,7 +90,7 @@ export const removeDefaultLocalePublishOption: Transform = {
     }
   },
   description:
-    'Remove localization.defaultLocalePublishOption from Payload configs. The Admin UI Publish button now always defaults to publishing the active locale when localized fields exist, with "Publish all locales" available as a secondary dropdown option.',
+    'Remove localization.defaultLocalePublishOption from Nextbase configs. The Admin UI Publish button now always defaults to publishing the active locale when localized fields exist, with "Publish all locales" available as a secondary dropdown option.',
 }
 
 type LocalizationProperty = PropertyAssignment | ShorthandPropertyAssignment

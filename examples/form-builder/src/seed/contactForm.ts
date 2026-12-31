@@ -35,7 +35,7 @@ export const contactForm = {
   emails: [
     {
       id: '6644edb9cffd2c6c48a44730',
-      emailFrom: '"Payload" \u003Cdemo@payloadcms.com\u003E',
+      emailFrom: '"Nextbase" \u003Cdemo@nextbasecms.com\u003E',
       emailTo: '{{email}}',
       message: {
         root: {

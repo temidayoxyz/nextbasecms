@@ -1,4 +1,4 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
 import { fileURLToPath } from 'node:url'
 import path from 'path'
@@ -45,12 +45,12 @@ const config: Partial<Config> = {
     },
   ],
   typescript: {
-    outputFile: path.resolve(dirname, 'payload-types.ts'),
+    outputFile: path.resolve(dirname, 'nextbase-types.ts'),
   },
 }
 
-export const seed: NonNullable<Config['onInit']> = async (payload) => {
-  await payload.create({
+export const seed: NonNullable<Config['onInit']> = async (nextbase) => {
+  await nextbase.create({
     collection: usersSlug,
     data: {
       email: devUser.email,

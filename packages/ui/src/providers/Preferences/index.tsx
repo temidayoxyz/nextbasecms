@@ -1,6 +1,6 @@
 'use client'
 import { dequal } from 'dequal/lite' // lite: no need for Map and Set support
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React, { createContext, use, useCallback, useEffect, useRef } from 'react'
 
 import type { Preferences } from '../../forms/Form/types.js'
@@ -81,7 +81,7 @@ export const PreferencesProvider: React.FC<{ children?: React.ReactNode }> = ({ 
           const request = await requests.get(
             formatAdminURL({
               apiRoute: api,
-              path: `/payload-preferences/${key}`,
+              path: `/nextbase-preferences/${key}`,
             }),
             {
               credentials: 'include',
@@ -141,7 +141,7 @@ export const PreferencesProvider: React.FC<{ children?: React.ReactNode }> = ({ 
           await requests.post(
             formatAdminURL({
               apiRoute: api,
-              path: `/payload-preferences/${key}`,
+              path: `/nextbase-preferences/${key}`,
             }),
             requestOptions(nextValue, i18n.language),
           )
@@ -166,7 +166,7 @@ export const PreferencesProvider: React.FC<{ children?: React.ReactNode }> = ({ 
             .post(
               formatAdminURL({
                 apiRoute: api,
-                path: `/payload-preferences/${key}`,
+                path: `/nextbase-preferences/${key}`,
               }),
               requestOptions(value, i18n.language),
             )
@@ -243,7 +243,7 @@ export const PreferencesProvider: React.FC<{ children?: React.ReactNode }> = ({ 
           await requests.post(
             formatAdminURL({
               apiRoute: api,
-              path: `/payload-preferences/${key}`,
+              path: `/nextbase-preferences/${key}`,
             }),
             requestOptions(nextValue, i18n.language),
           )

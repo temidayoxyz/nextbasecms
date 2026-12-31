@@ -1,11 +1,11 @@
-import type { Block, Field, FlattenedBlock } from 'payload'
+import type { Block, Field, FlattenedBlock } from 'nextbase'
 
 import {
   fieldAffectsData,
   fieldHasSubFields,
   fieldShouldBeLocalized,
   tabHasName,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 import type { RawTable } from '../types.js'
 

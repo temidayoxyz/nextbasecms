@@ -1,4 +1,4 @@
-import { restoreGlobalVersionInputSchema } from 'payload'
+import { restoreGlobalVersionInputSchema } from 'nextbase'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineGlobalTool } from '../../../defineTool.js'
@@ -19,14 +19,14 @@ export const restoreGlobalVersionTool = defineGlobalTool({
   description: DEFAULT_DESCRIPTION,
   input: restoreGlobalVersionInputSchema,
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const payload = req.payload
-  const logger = getLogger({ payload })
+  const nextbase = req.nextbase
+  const logger = getLogger({ nextbase })
   const { id, depth, fallbackLocale, locale, populate, select } = input
 
   logger.info(`Restoring version for global: ${slug} with ID: ${id}`)
 
   try {
-    const result = await payload.restoreGlobalVersion({
+    const result = await nextbase.restoreGlobalVersion({
       id: String(id),
       slug,
       depth,

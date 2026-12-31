@@ -1,4 +1,4 @@
-import type { Field, FieldState, ServerFunction } from 'payload'
+import type { Field, FieldState, ServerFunction } from 'nextbase'
 
 import { getClientConfig } from '../../../utilities/getClientConfig.js'
 import { getClientSchemaMap } from '../../../utilities/getClientSchemaMap.js'
@@ -50,7 +50,7 @@ export const _internal_renderFieldHandler: ServerFunction<
 
   const schemaMap = getSchemaMap({
     collectionSlug: entityType === 'collection' ? entitySlug : undefined,
-    config: req.payload.config,
+    config: req.nextbase.config,
     globalSlug: entityType === 'global' ? entitySlug : undefined,
     i18n: req.i18n,
   })
@@ -60,14 +60,14 @@ export const _internal_renderFieldHandler: ServerFunction<
   const clientSchemaMap = getClientSchemaMap({
     collectionSlug: entityType === 'collection' ? entitySlug : undefined,
     config: getClientConfig({
-      config: req.payload.config,
+      config: req.nextbase.config,
       i18n: req.i18n,
-      importMap: req.payload.importMap,
+      importMap: req.nextbase.importMap,
       user: req.user,
     }),
     globalSlug: entityType === 'global' ? entitySlug : undefined,
     i18n: req.i18n,
-    payload: req.payload,
+    nextbase: req.nextbase,
     schemaMap,
   })
 

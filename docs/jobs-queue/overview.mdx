@@ -88,7 +88,7 @@ handler: async () => {
 
 ```ts
 // Option A: Manual Queuing—Used from trusted server code
-payload.jobs.queue({
+nextbase.jobs.queue({
   task: 'sendEmail',
   input: { to: 'user@example.com' },
   overrideAccess: true,
@@ -101,10 +101,10 @@ schedule: [{ cron: '0 8 * * *', queue: 'emails' }]
 // Step 2 - Execute schedules to queue jobs - choose ONE:
 
 // Dedicated server: Bin script
-pnpm payload jobs:handle-schedules --cron "* * * * *" --queue emails
+pnpm nextbase jobs:handle-schedules --cron "* * * * *" --queue emails
 
 // Serverless: API endpoint via external cron (Vercel Cron, etc.)
-GET /api/payload-jobs/handle-schedules?queue=emails
+GET /api/nextbase-jobs/handle-schedules?queue=emails
 
 // Dedicated server: autoRun (calls handleSchedules internally)
 autoRun: [{ cron: '* * * * *', queue: 'emails' }]
@@ -129,7 +129,7 @@ autoRun: [{ cron: '* * * * *', queue: 'emails' }]
 ```ts
 // Option A: Bin Script (Dedicated Server) [RECOMMENDED]
 // Separate process, easier to deploy/scale
-pnpm payload jobs:run --cron "* * * * *" --queue emails
+pnpm nextbase jobs:run --cron "* * * * *" --queue emails
 
 // Option B: autoRun (Dedicated Server)
 // Runs within your app's process, handles BOTH scheduling + running
@@ -142,10 +142,10 @@ autoRun: [{
 
 // Option C: API Endpoint (Serverless)
 // Triggered by external cron (Vercel Cron, GitHub Actions, etc.)
-GET /api/payload-jobs/run?queue=emails
+GET /api/nextbase-jobs/run?queue=emails
 
 // Option D: Manual
-payload.jobs.run({ queue: 'emails', overrideAccess: true })
+nextbase.jobs.run({ queue: 'emails', overrideAccess: true })
 ```
 
 <Arrow direction="down" />
@@ -190,7 +190,7 @@ export const EmailTask: TaskConfig = {
 
 You must also implement ONE of these to execute the schedules:
 
-- Bin script: `pnpm payload jobs:handle-schedules --cron "* * * * *" --queue emails`
+- Bin script: `pnpm nextbase jobs:handle-schedules --cron "* * * * *" --queue emails`
 - API endpoint called by external cron (Vercel Cron, etc.)
 - `autoRun` config (for dedicated servers only)
 
@@ -200,7 +200,7 @@ Using both the `handle-schedules` bin script AND `autoRun` for the same queue, c
 
 ```ts
 // This will cause duplicate jobs
-pnpm payload jobs:handle-schedules --cron "* * * * *"
+pnpm nextbase jobs:handle-schedules --cron "* * * * *"
 // Config:
 jobs: {
   autoRun: [{ cron: '* * * * *', queue: 'emails' }] // Also calls handleSchedules by default
@@ -231,20 +231,20 @@ Configuring `autoRun` on platforms like Vercel, Lambda, or other serverless envi
 
 On serverless platforms, use API endpoints called by external cron services:
 
-- Vercel Cron → `GET /api/payload-jobs/handle-schedules?queue=emails`
-- Vercel Cron → `GET /api/payload-jobs/run?queue=emails`
+- Vercel Cron → `GET /api/nextbase-jobs/handle-schedules?queue=emails`
+- Vercel Cron → `GET /api/nextbase-jobs/run?queue=emails`
 - GitHub Actions / other CI cron → Same endpoints
 
 Never use `autoRun` on serverless platforms.
 
 ### Inspecting Jobs
 
-The internal `payload-jobs` collection is hidden from the Admin Panel and denies generic access by default because job data can contain sensitive inputs, outputs, errors, and logs. Trusted server code can inspect jobs through the Local API with access override enabled.
+The internal `nextbase-jobs` collection is hidden from the Admin Panel and denies generic access by default because job data can contain sensitive inputs, outputs, errors, and logs. Trusted server code can inspect jobs through the Local API with access override enabled.
 
 To provide trusted administrators with read-only access in the Admin Panel, explicitly override the collection configuration:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ... other config

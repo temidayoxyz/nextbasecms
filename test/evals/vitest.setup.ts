@@ -1,3 +1,3 @@
-import { loadEnv } from 'payload/node'
+import { loadEnv } from 'nextbase/node'
 
 loadEnv()

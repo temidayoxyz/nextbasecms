@@ -1,19 +1,19 @@
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload'
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'nextbase'
 
 import { revalidatePath, revalidateTag } from 'next/cache'
 
-import type { Post } from '../../../payload-types'
+import type { Post } from '../../../nextbase-types'
 
 export const revalidatePost: CollectionAfterChangeHook<Post> = ({
   doc,
   previousDoc,
-  req: { payload, context },
+  req: { nextbase, context },
 }) => {
   if (!context.disableRevalidate) {
     if (doc._status === 'published') {
       const path = `/posts/${doc.slug}`
 
-      payload.logger.info(`Revalidating post at path: ${path}`)
+      nextbase.logger.info(`Revalidating post at path: ${path}`)
 
       revalidatePath(path)
       revalidateTag('posts-sitemap', 'max')
@@ -23,7 +23,7 @@ export const revalidatePost: CollectionAfterChangeHook<Post> = ({
     if (previousDoc._status === 'published' && doc._status !== 'published') {
       const oldPath = `/posts/${previousDoc.slug}`
 
-      payload.logger.info(`Revalidating old post at path: ${oldPath}`)
+      nextbase.logger.info(`Revalidating old post at path: ${oldPath}`)
 
       revalidatePath(oldPath)
       revalidateTag('posts-sitemap', 'max')

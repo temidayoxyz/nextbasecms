@@ -6,12 +6,12 @@ import type {
   NumberField,
   RelationshipField,
   TextField,
-} from 'payload'
+} from 'nextbase'
 
 import { and, eq, getTableName, like, sql } from 'drizzle-orm'
 import { type PgTableWithColumns } from 'drizzle-orm/pg-core'
-import { APIError, getFieldByPath } from 'payload'
-import { fieldShouldBeLocalized, tabHasName } from 'payload/shared'
+import { APIError, getFieldByPath } from 'nextbase'
+import { fieldShouldBeLocalized, tabHasName } from 'nextbase/shared'
 import toSnakeCase from 'to-snake-case'
 import { validate as uuidValidate } from 'uuid'
 
@@ -141,8 +141,8 @@ export const getTableColumnFromPath = ({
 
     // If next segment is a locale,
     // we need to take it out and use it as the locale from this point on
-    if (isFieldLocalized && adapter.payload.config.localization) {
-      const matchedLocale = adapter.payload.config.localization.localeCodes.find(
+    if (isFieldLocalized && adapter.nextbase.config.localization) {
+      const matchedLocale = adapter.nextbase.config.localization.localeCodes.find(
         (locale) => locale === pathSegments[1],
       )
 
@@ -180,7 +180,7 @@ export const getTableColumnFromPath = ({
         if (
           locale &&
           (isFieldLocalized || parentIsLocalized) &&
-          adapter.payload.config.localization
+          adapter.nextbase.config.localization
         ) {
           if (selectLocale) {
             selectFields._locale = arrayTable._locale
@@ -236,7 +236,7 @@ export const getTableColumnFromPath = ({
               typeof block === 'string' ? block === blockType : block.slug === blockType,
             )
             const registeredBlocks: Record<string, FlattenedBlock | undefined> =
-              adapter.payload.blocks
+              adapter.nextbase.blocks
             const block: FlattenedBlock | undefined =
               typeof fieldBlock === 'string' ? registeredBlocks[fieldBlock] : fieldBlock
 
@@ -271,7 +271,7 @@ export const getTableColumnFromPath = ({
         }
 
         const hasBlockField = field.blocks.some((_block) => {
-          const block = typeof _block === 'string' ? adapter.payload.blocks[_block] : _block
+          const block = typeof _block === 'string' ? adapter.nextbase.blocks[_block] : _block
 
           newTableName = resolveBlockTableName(
             block,
@@ -283,7 +283,7 @@ export const getTableColumnFromPath = ({
           const blockSelectFields = {}
 
           let blockJoin: BuildQueryJoinAliases[0]
-          if (isFieldLocalized && adapter.payload.config.localization) {
+          if (isFieldLocalized && adapter.nextbase.config.localization) {
             const conditions = [
               eq(
                 (aliasTable || adapter.tables[tableName]).id,
@@ -373,7 +373,7 @@ export const getTableColumnFromPath = ({
         if (
           locale &&
           isFieldLocalized &&
-          adapter.payload.config.localization &&
+          adapter.nextbase.config.localization &&
           !pathEntersArray({ fields: field.flattenedFields, pathSegments: pathSegments.slice(1) })
         ) {
           newTableName = `${tableName}${adapter.localesSuffix}`
@@ -421,7 +421,7 @@ export const getTableColumnFromPath = ({
         // Filtering through a polymorphic `on` relationship is not supported: it is stored in the
         // `_rels` table with no direct column to correlate on, which would otherwise build invalid SQL.
         const onRelationshipField = getFieldByPath({
-          fields: adapter.payload.collections[field.collection].config.flattenedFields,
+          fields: adapter.nextbase.collections[field.collection].config.flattenedFields,
           path: field.on,
         })?.field
 
@@ -445,7 +445,7 @@ export const getTableColumnFromPath = ({
             }).newAliasTable) as PgTableWithColumns<any>
 
           const relationshipField = getFieldByPath({
-            fields: adapter.payload.collections[field.collection].config.flattenedFields,
+            fields: adapter.nextbase.collections[field.collection].config.flattenedFields,
             path: field.on,
           })
           if (!relationshipField) {
@@ -482,7 +482,7 @@ export const getTableColumnFromPath = ({
             }
           }
 
-          const relationshipConfig = adapter.payload.collections[field.collection].config
+          const relationshipConfig = adapter.nextbase.collections[field.collection].config
           const relationshipTableName = adapter.tableNameMap.get(
             toSnakeCase(relationshipConfig.slug),
           )
@@ -527,7 +527,7 @@ export const getTableColumnFromPath = ({
         }
 
         const newTableName = adapter.tableNameMap.get(
-          toSnakeCase(adapter.payload.collections[field.collection].config.slug),
+          toSnakeCase(adapter.nextbase.collections[field.collection].config.slug),
         )
 
         const existingTable = joins.find((e) => e.queryPath === queryPath)?.table
@@ -537,7 +537,7 @@ export const getTableColumnFromPath = ({
         if (!existingTable) {
           const onSegments = field.on.split('.')
           const collectionFlattenedFields =
-            adapter.payload.collections[field.collection].config.flattenedFields
+            adapter.nextbase.collections[field.collection].config.flattenedFields
           const firstSegField =
             onSegments.length > 1
               ? collectionFlattenedFields.find((f) => f.name === onSegments[0])
@@ -601,7 +601,7 @@ export const getTableColumnFromPath = ({
           collectionPath: newCollectionPath,
           constraintPath: '',
           constraints,
-          fields: adapter.payload.collections[field.collection].config.flattenedFields,
+          fields: adapter.nextbase.collections[field.collection].config.flattenedFields,
           joins,
           locale,
           // A join reads from a different collection, so localization does not carry over
@@ -634,7 +634,7 @@ export const getTableColumnFromPath = ({
             like(table.path, fieldStoragePath),
           ]
 
-          if (locale && isFieldLocalized && adapter.payload.config.localization) {
+          if (locale && isFieldLocalized && adapter.nextbase.config.localization) {
             const conditions = [...joinConstraints]
 
             if (locale !== 'all') {
@@ -697,7 +697,7 @@ export const getTableColumnFromPath = ({
           })
           const aliasRelationshipTableName = getTableName(aliasRelationshipTable)
 
-          if (selectLocale && relationshipPath.isLocalized && adapter.payload.config.localization) {
+          if (selectLocale && relationshipPath.isLocalized && adapter.nextbase.config.localization) {
             selectFields._locale = aliasRelationshipTable.locale
           }
 
@@ -710,7 +710,7 @@ export const getTableColumnFromPath = ({
             relationshipPath.locale &&
             relationshipPath.locale !== 'all' &&
             relationshipPath.isLocalized &&
-            adapter.payload.config.localization
+            adapter.nextbase.config.localization
           ) {
             conditions.push(eq(aliasRelationshipTable.locale, relationshipPath.locale))
           }
@@ -728,7 +728,7 @@ export const getTableColumnFromPath = ({
           let newAliasTable: TableColumn['table']
 
           if (typeof field.relationTo === 'string') {
-            const relationshipConfig = adapter.payload.collections[field.relationTo].config
+            const relationshipConfig = adapter.nextbase.collections[field.relationTo].config
 
             newTableName = adapter.tableNameMap.get(toSnakeCase(relationshipConfig.slug))
 
@@ -753,7 +753,7 @@ export const getTableColumnFromPath = ({
             }
           } else if (newCollectionPath === 'value') {
             const hasCustomCollectionWithCustomID = field.relationTo.some(
-              (relationTo) => !!adapter.payload.collections[relationTo].customIDType,
+              (relationTo) => !!adapter.nextbase.collections[relationTo].customIDType,
             )
 
             const columns: TableColumn['columns'] = field.relationTo
@@ -762,7 +762,7 @@ export const getTableColumnFromPath = ({
                   ? 'uuid'
                   : 'number'
 
-                const { customIDType } = adapter.payload.collections[relationTo]
+                const { customIDType } = adapter.nextbase.collections[relationTo]
 
                 if (customIDType) {
                   idType = customIDType
@@ -808,7 +808,7 @@ export const getTableColumnFromPath = ({
                 }
 
                 const relationTableName = adapter.tableNameMap.get(
-                  toSnakeCase(adapter.payload.collections[relationTo].config.slug),
+                  toSnakeCase(adapter.nextbase.collections[relationTo].config.slug),
                 )
 
                 return {
@@ -845,7 +845,7 @@ export const getTableColumnFromPath = ({
             const { relationTo } = value
 
             const relationTableName = adapter.tableNameMap.get(
-              toSnakeCase(adapter.payload.collections[relationTo].config.slug),
+              toSnakeCase(adapter.nextbase.collections[relationTo].config.slug),
             )
 
             return {
@@ -859,7 +859,7 @@ export const getTableColumnFromPath = ({
 
             field.relationTo.forEach((relationTo) => {
               const relationTableName = adapter.tableNameMap.get(
-                toSnakeCase(adapter.payload.collections[relationTo].config.slug),
+                toSnakeCase(adapter.nextbase.collections[relationTo].config.slug),
               )
 
               obj[relationTo] = sql.raw(`"${aliasRelationshipTableName}"."${relationTableName}_id"`)
@@ -905,12 +905,12 @@ export const getTableColumnFromPath = ({
           // simple relationships
           const columnName = `${columnPrefix}${field.name}`
           const newTableName = adapter.tableNameMap.get(
-            toSnakeCase(adapter.payload.collections[field.relationTo].config.slug),
+            toSnakeCase(adapter.nextbase.collections[field.relationTo].config.slug),
           )
           const newAliasTable = getJoinAlias({ adapter, joins, queryPath, tableName: newTableName })
           let sourceTable = aliasTable ?? adapter.tables[tableName]
 
-          if (isFieldLocalized && adapter.payload.config.localization) {
+          if (isFieldLocalized && adapter.nextbase.config.localization) {
             sourceTable = joinLocaleTable({
               adapter,
               joins,
@@ -938,7 +938,7 @@ export const getTableColumnFromPath = ({
             collectionPath: newCollectionPath,
             constraintPath: '',
             constraints,
-            fields: adapter.payload.collections[field.relationTo].config.flattenedFields,
+            fields: adapter.nextbase.collections[field.relationTo].config.flattenedFields,
             joins,
             locale,
             // A relationship jumps to a different collection, so localization does not carry over
@@ -961,7 +961,7 @@ export const getTableColumnFromPath = ({
           )
 
           const idColumn = (aliasTable ?? adapter.tables[tableName]).id
-          if (locale && isFieldLocalized && adapter.payload.config.localization) {
+          if (locale && isFieldLocalized && adapter.nextbase.config.localization) {
             const conditions = [
               eq(idColumn, adapter.tables[newTableName].parent),
               eq(adapter.tables[newTableName]._locale, locale),
@@ -1051,7 +1051,7 @@ export const getTableColumnFromPath = ({
 
     let targetTable = aliasTable ?? adapter.tables[newTableName]
 
-    if (isFieldLocalized && adapter.payload.config.localization) {
+    if (isFieldLocalized && adapter.nextbase.config.localization) {
       newTableName = `${tableName}${adapter.localesSuffix}`
       targetTable = joinLocaleTable({
         adapter,

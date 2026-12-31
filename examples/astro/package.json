@@ -1,5 +1,5 @@
 {
-  "name": "astro-payload-monorepo",
+  "name": "astro-nextbase-monorepo",
   "version": "1.0.0",
   "description": "",
   "keywords": [],
@@ -7,7 +7,7 @@
   "author": "",
   "main": "index.js",
   "scripts": {
-    "dev:payload": "cd payload && pnpm dev",
+    "dev:nextbase": "cd nextbase && pnpm dev",
     "dev:website": "cd website && pnpm dev",
     "test": "echo \"Error: no test specified\" && exit 1"
   }

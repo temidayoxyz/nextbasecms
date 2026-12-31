@@ -11,9 +11,9 @@ import {
 
 test.suite('Localized field access', { config: './config.ts' }, () => {
   test('should not copy any locale of a field denied by read access when duplicating', async ({
-    payload,
+    nextbase,
   }) => {
-    const source = await payload.create({
+    const source = await nextbase.create({
       collection: localizedFieldAccessSlug,
       data: {
         notes: 'english notes',
@@ -23,7 +23,7 @@ test.suite('Localized field access', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: source.id,
       collection: localizedFieldAccessSlug,
       data: {
@@ -34,14 +34,14 @@ test.suite('Localized field access', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const duplicate = await payload.duplicate({
+    const duplicate = await nextbase.duplicate({
       id: source.id,
       collection: localizedFieldAccessSlug,
       locale: defaultLocale,
       overrideAccess: false,
     })
 
-    const allLocales = await payload.findByID({
+    const allLocales = await nextbase.findByID({
       id: duplicate.id,
       collection: localizedFieldAccessSlug,
       locale: 'all',

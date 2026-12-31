@@ -1,11 +1,11 @@
-import type { ServerProps } from 'payload'
+import type { ServerProps } from 'nextbase'
 import type React from 'react'
 
-import { PayloadLogo } from '../../graphics/Logo/index.js'
+import { NextbaseLogo } from '../../graphics/Logo/index.js'
 import { RenderServerComponent } from '../RenderServerComponent/index.js'
 
 export const Logo: React.FC<ServerProps> = (props) => {
-  const { i18n, locale, params, payload, permissions, searchParams, user } = props
+  const { i18n, locale, params, nextbase, permissions, searchParams, user } = props
 
   const {
     admin: {
@@ -15,17 +15,17 @@ export const Logo: React.FC<ServerProps> = (props) => {
         },
       } = {},
     } = {},
-  } = payload.config
+  } = nextbase.config
 
   return RenderServerComponent({
     Component: CustomLogo,
-    Fallback: PayloadLogo,
-    importMap: payload.importMap,
+    Fallback: NextbaseLogo,
+    importMap: nextbase.importMap,
     serverProps: {
       i18n,
       locale,
       params,
-      payload,
+      nextbase,
       permissions,
       searchParams,
       user,

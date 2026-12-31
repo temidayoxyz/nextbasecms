@@ -1,6 +1,6 @@
 import type { QueryOptions, UpdateQuery } from 'mongoose'
 
-import { flattenWhereToOperators, type UpdateMany } from 'payload'
+import { flattenWhereToOperators, type UpdateMany } from 'nextbase'
 
 import type { MongooseAdapter } from './index.js'
 
@@ -40,7 +40,7 @@ export const updateMany: UpdateMany = async function updateMany(
   if (!hasNearConstraint) {
     sort = buildSortParam({
       adapter: this,
-      config: this.payload.config,
+      config: this.nextbase.config,
       fields: collectionConfig.flattenedFields,
       locale,
       sort: sortArg || collectionConfig.defaultSort,

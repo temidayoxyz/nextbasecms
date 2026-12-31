@@ -1,9 +1,9 @@
 'use client'
-import type { ClientCollectionConfig, Data, FormState, JsonObject } from 'payload'
+import type { ClientCollectionConfig, Data, FormState, JsonObject } from 'nextbase'
 
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext.js'
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   Button,
   formatDrawerSlug,
@@ -11,9 +11,9 @@ import {
   Thumbnail,
   useConfig,
   useEditDepth,
-  usePayloadAPI,
+  useNextbaseAPI,
   useTranslation,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 import {
   $getNodeByKey,
   $getSelection,
@@ -22,7 +22,7 @@ import {
   type ElementFormatType,
   SKIP_DOM_SELECTION_TAG,
 } from 'lexical'
-import { formatAdminURL, isImage } from 'payload/shared'
+import { formatAdminURL, isImage } from 'nextbase/shared'
 import React, { useCallback, useEffect, useId, useReducer, useRef, useState } from 'react'
 
 import type { BaseClientFeatureProps } from '../../../typesClient.js'
@@ -103,7 +103,7 @@ export const UploadComponent: React.FC<ElementProps> = (props) => {
   })
 
   // Get the referenced document
-  const [{ data }, { setParams }] = usePayloadAPI(
+  const [{ data }, { setParams }] = useNextbaseAPI(
     formatAdminURL({ apiRoute: api, path: `/${relatedCollection.slug}/${value}`, serverURL }),
     { initialParams },
   )
@@ -145,7 +145,7 @@ export const UploadComponent: React.FC<ElementProps> = (props) => {
     (_data: Data) => {
       setParams({
         ...initialParams,
-        cacheBust, // do this to get the usePayloadAPI to re-fetch the data even though the URL string hasn't changed
+        cacheBust, // do this to get the useNextbaseAPI to re-fetch the data even though the URL string hasn't changed
       })
 
       dispatchCacheBust()

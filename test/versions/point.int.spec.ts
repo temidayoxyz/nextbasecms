@@ -4,14 +4,14 @@ import { test } from '../__helpers/int/vitest.js'
 import { pointVersionsCollectionSlug } from './slugs.js'
 
 test.suite('Versions - point field', { config: './config.ts' }, () => {
-  test('should save a version when updating a document with a point field', async ({ payload }) => {
-    const doc = await payload.create({
+  test('should save a version when updating a document with a point field', async ({ nextbase }) => {
+    const doc = await nextbase.create({
       collection: pointVersionsCollectionSlug,
       data: { point: [11, 1], title: 'original' },
       overrideAccess: true,
     })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: doc.id,
       collection: pointVersionsCollectionSlug,
       data: { title: 'updated' },
@@ -20,7 +20,7 @@ test.suite('Versions - point field', { config: './config.ts' }, () => {
 
     expect(updated.point).toStrictEqual([11, 1])
 
-    const { docs: versions } = await payload.findVersions({
+    const { docs: versions } = await nextbase.findVersions({
       collection: pointVersionsCollectionSlug,
       overrideAccess: true,
       sort: '-createdAt',

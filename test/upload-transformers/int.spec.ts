@@ -1,12 +1,12 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.for"] }] -- Tests use the shared fixture wrapper. */
-import type { CollectionSlug, Payload, File as PayloadFile } from 'payload'
+import type { CollectionSlug, Nextbase, File as NextbaseFile } from 'nextbase'
 
-import { initI18n } from '@payloadcms/translations'
-import { zhTw } from '@payloadcms/translations/languages/zhTw'
+import { initI18n } from '@nextbasecms/translations'
+import { zhTw } from '@nextbasecms/translations/languages/zhTw'
 import { createHash } from 'crypto'
 import fs from 'fs'
 import path from 'path'
-import { getFileByPath } from 'payload'
+import { getFileByPath } from 'nextbase'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 import { expect, vi } from 'vitest'
@@ -41,7 +41,7 @@ const dirname = path.dirname(filename)
 const originalPdfText = fs.readFileSync(path.resolve(dirname, '../uploads/test-pdf.pdf'), 'utf-8')
 
 let restClient: RESTClient
-let payload: Payload
+let nextbase: Nextbase
 
 const uploadFixture = async ({
   collection = transformerMediaSlug,
@@ -51,10 +51,10 @@ const uploadFixture = async ({
 }: {
   collection?: string
   context?: Record<string, unknown>
-  file?: PayloadFile
+  file?: NextbaseFile
   fixture?: string
 } = {}) =>
-  (await payload.create({
+  (await nextbase.create({
     collection: collection as CollectionSlug,
     context,
     data: {},
@@ -76,8 +76,8 @@ const severalOwnersUpdateOptions: Parameters<typeof test.options>[1] = {
 }
 
 test.suite('Upload transformers', { config: './config.ts' }, () => {
-  test.beforeEach(async ({ payload: payloadInstance, restClient: restClientInstance }) => {
-    payload = payloadInstance
+  test.beforeEach(async ({ nextbase: nextbaseInstance, restClient: restClientInstance }) => {
+    nextbase = nextbaseInstance
     restClient = restClientInstance
     resetTransformerCallCounts()
 
@@ -228,7 +228,7 @@ test.suite('Upload transformers', { config: './config.ts' }, () => {
     })
 
     test.describe('read access modes', () => {
-      const note: PayloadFile = {
+      const note: NextbaseFile = {
         name: 'note.txt',
         data: Buffer.from('note'),
         mimetype: 'text/plain',
@@ -478,7 +478,7 @@ test.suite('Upload transformers', { config: './config.ts' }, () => {
     test('should store only the original when another transformer registered the collection variants', async () => {
       const crop = { height: 20, width: 30, x: 0, y: 0 }
 
-      const doc = (await payload.create({
+      const doc = (await nextbase.create({
         collection: requestVariantsMediaSlug,
         data: { _transforms: { crop } },
         file: await getFileByPath(path.resolve(dirname, 'image.png')),
@@ -504,10 +504,10 @@ test.suite('Upload transformers', { config: './config.ts' }, () => {
       },
     ])(
       'should apply the crop with Sharp when the variants owner cannot build the file at request because $name',
-      async ({ context, fixture }, { payload }) => {
+      async ({ context, fixture }, { nextbase }) => {
         const crop = { height: 20, width: 30, x: 0, y: 0 }
 
-        const doc = (await payload.create({
+        const doc = (await nextbase.create({
           collection: requestVariantsMediaSlug,
           context,
           data: { _transforms: { crop } },
@@ -524,7 +524,7 @@ test.suite('Upload transformers', { config: './config.ts' }, () => {
     test('should apply the crop with the fallback Sharp instance when plugins copy it with spread and by descriptors', async () => {
       const crop = { height: 20, width: 30, x: 0, y: 0 }
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: transformerMediaSlug,
         data: { _transforms: { crop } },
         file: await getFileByPath(path.resolve(dirname, 'image.png')),
@@ -565,8 +565,8 @@ test.suite('Upload transformers', { config: './config.ts' }, () => {
       },
     ])(
       'should apply a saved crop with only $name',
-      async ({ collection, variants }, { payload }) => {
-        const doc = await payload.create({
+      async ({ collection, variants }, { nextbase }) => {
+        const doc = await nextbase.create({
           collection: collection as CollectionSlug,
           data: { _transforms: { crop: { height: 800, width: 800, x: 0, y: 0 } } },
           file: await getFileByPath(path.resolve(dirname, 'image.png')),
@@ -610,18 +610,18 @@ test.suite('Upload transformers', { config: './config.ts' }, () => {
       },
     ])(
       'should name the request-time owners when a key is saved and $name',
-      async ({ collection, fixture, key, language = 'en', message, transforms }, { payload }) => {
+      async ({ collection, fixture, key, language = 'en', message, transforms }, { nextbase }) => {
         const i18n = await initI18n({
           config: {
-            ...payload.config.i18n,
-            supportedLanguages: { ...payload.config.i18n.supportedLanguages, zhTw },
+            ...nextbase.config.i18n,
+            supportedLanguages: { ...nextbase.config.i18n.supportedLanguages, zhTw },
           },
           context: 'api',
           language,
         })
 
         await expect(
-          payload.create({
+          nextbase.create({
             collection: collection as CollectionSlug,
             data: { _transforms: transforms },
             file: await getFileByPath(path.resolve(dirname, fixture)),
@@ -710,7 +710,7 @@ test.suite('Upload transformers', { config: './config.ts' }, () => {
         collection: severalOwnersMediaSlug,
         fixture: 'test-pdf.pdf',
       })) as unknown as SeveralOwnersDoc
-      const coverOwner = payload.config.upload.transformers.find(
+      const coverOwner = nextbase.config.upload.transformers.find(
         ({ slug }) => slug === 'pdf-cover',
       )!
       const canTransform = vi
@@ -745,21 +745,21 @@ test.suite('Upload transformers', { config: './config.ts' }, () => {
           fixture: 'test-pdf.pdf',
         })
 
-        await payload.update({
+        await nextbase.update({
           id: created.id,
           collection: severalOwnersMediaSlug,
           data: {},
           overrideAccess: true,
         })
 
-        const { docs: versions } = await payload.findVersions({
+        const { docs: versions } = await nextbase.findVersions({
           collection: severalOwnersMediaSlug,
           overrideAccess: true,
           sort: 'createdAt',
           where: { parent: { equals: created.id } },
         })
 
-        const restored = (await payload.restoreVersion({
+        const restored = (await nextbase.restoreVersion({
           id: versions[0]!.id,
           collection: severalOwnersMediaSlug,
           overrideAccess: true,
@@ -782,7 +782,7 @@ test.suite('Upload transformers', { config: './config.ts' }, () => {
           fixture: 'test-pdf.pdf',
         })
 
-        const image = (await payload.update({
+        const image = (await nextbase.update({
           id: pdf.id,
           collection: severalOwnersMediaSlug,
           data: {},

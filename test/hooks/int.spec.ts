@@ -2,11 +2,11 @@ import type {
   CollectionBeforeChangeHook,
   CollectionBeforeDeleteHook,
   GlobalBeforeChangeHook,
-} from 'payload'
+} from 'nextbase'
 
-import { sentryPlugin } from '@payloadcms/plugin-sentry'
+import { sentryPlugin } from '@nextbasecms/plugin-sentry'
 import * as Sentry from '@sentry/nextjs'
-import { AuthenticationError, buildConfig } from 'payload'
+import { AuthenticationError, buildConfig } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect, vi } from 'vitest'
 
@@ -30,16 +30,16 @@ import {
 import { relationsSlug } from './collections/Relations/index.js'
 import { transformSlug } from './collections/Transform/index.js'
 import { hooksUsersSlug } from './collections/Users/index.js'
-import { afterInitPayloads, HooksConfig } from './config.js'
+import { afterInitNextbases, HooksConfig } from './config.js'
 import { dataHooksGlobalSlug } from './globals/Data/index.js'
 import { afterReadSlug, beforeValidateSlug, overrideAccessSlug } from './shared.js'
 
 test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
   for (const overrideLock of [false, true, undefined]) {
     test(`should expose overrideLock ${overrideLock} to collection update and delete hooks`, async ({
-      payload,
+      nextbase,
     }) => {
-      const hooks = payload.collections[overrideAccessSlug].config.hooks
+      const hooks = nextbase.collections[overrideAccessSlug].config.hooks
       const beforeChange = hooks.beforeChange
       const beforeDelete = hooks.beforeDelete
       const changeHook = vi.fn<CollectionBeforeChangeHook>(({ data }) => data)
@@ -48,34 +48,34 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       hooks.beforeChange = [...beforeChange, changeHook]
       hooks.beforeDelete = [...beforeDelete, deleteHook]
       try {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: overrideAccessSlug,
           data: { title: 'Hook lock policy' },
         })
         createdIDs.push(doc.id)
         expect(changeHook.mock.lastCall?.[0].overrideLock).toBeUndefined()
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: overrideAccessSlug,
           data: { title: 'Updated by ID' },
           overrideLock,
         })
         expect(changeHook.mock.lastCall?.[0].overrideLock).toBe(overrideLock)
-        await payload.update({
+        await nextbase.update({
           collection: overrideAccessSlug,
           data: { title: 'Updated in bulk' },
           overrideLock,
           where: { id: { equals: doc.id } },
         })
         expect(changeHook.mock.lastCall?.[0].overrideLock).toBe(overrideLock)
-        await payload.delete({ id: doc.id, collection: overrideAccessSlug, overrideLock })
+        await nextbase.delete({ id: doc.id, collection: overrideAccessSlug, overrideLock })
         expect(deleteHook.mock.lastCall?.[0].overrideLock).toBe(overrideLock)
-        const bulkDoc = await payload.create({
+        const bulkDoc = await nextbase.create({
           collection: overrideAccessSlug,
           data: { title: 'Deleted in bulk' },
         })
         createdIDs.push(bulkDoc.id)
-        await payload.delete({
+        await nextbase.delete({
           collection: overrideAccessSlug,
           overrideLock,
           where: { id: { equals: bulkDoc.id } },
@@ -84,21 +84,21 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       } finally {
         hooks.beforeChange = beforeChange
         hooks.beforeDelete = beforeDelete
-        await payload.delete({
+        await nextbase.delete({
           collection: overrideAccessSlug,
           where: { id: { in: createdIDs } },
         })
       }
     })
     test(`should expose overrideLock ${overrideLock} to global update hooks`, async ({
-      payload,
+      nextbase,
     }) => {
-      const global = payload.config.globals.find(({ slug }) => slug === dataHooksGlobalSlug)!
+      const global = nextbase.config.globals.find(({ slug }) => slug === dataHooksGlobalSlug)!
       const beforeChange = global.hooks.beforeChange
       const changeHook = vi.fn<GlobalBeforeChangeHook>(({ data }) => data)
       global.hooks.beforeChange = [...beforeChange, changeHook]
       try {
-        await payload.updateGlobal({ slug: dataHooksGlobalSlug, data: {}, overrideLock })
+        await nextbase.updateGlobal({ slug: dataHooksGlobalSlug, data: {}, overrideLock })
         expect(changeHook.mock.lastCall?.[0].overrideLock).toBe(overrideLock)
       } finally {
         global.hooks.beforeChange = beforeChange
@@ -108,9 +108,9 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
 
   for (const overrideAccess of [false, true]) {
     test(`should expose overrideAccess ${overrideAccess} to collection write hooks`, async ({
-      payload,
+      nextbase,
     }) => {
-      const hooks = payload.collections[overrideAccessSlug].config.hooks
+      const hooks = nextbase.collections[overrideAccessSlug].config.hooks
       const beforeChange = hooks.beforeChange
       const beforeDelete = hooks.beforeDelete
       const changeHook = vi.fn<CollectionBeforeChangeHook>(({ data }) => data)
@@ -120,7 +120,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       hooks.beforeDelete = [...beforeDelete, deleteHook]
 
       try {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: overrideAccessSlug,
           data: { title: 'Hook access flag' },
           overrideAccess,
@@ -128,7 +128,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         createdIDs.push(doc.id)
         expect(changeHook.mock.lastCall?.[0].overrideAccess).toBe(overrideAccess)
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: overrideAccessSlug,
           data: { title: 'Updated by ID' },
@@ -136,7 +136,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         })
         expect(changeHook.mock.lastCall?.[0].overrideAccess).toBe(overrideAccess)
 
-        await payload.update({
+        await nextbase.update({
           collection: overrideAccessSlug,
           data: { title: 'Updated in bulk' },
           overrideAccess,
@@ -144,7 +144,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         })
         expect(changeHook.mock.lastCall?.[0].overrideAccess).toBe(overrideAccess)
 
-        const validation = await payload.validate({
+        const validation = await nextbase.validate({
           collection: overrideAccessSlug,
           data: { title: 'Validation candidate' },
           overrideAccess,
@@ -153,16 +153,16 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(changeHook.mock.lastCall?.[0].operation).toBe('validate')
         expect(changeHook.mock.lastCall?.[0].overrideAccess).toBe(overrideAccess)
 
-        await payload.delete({ id: doc.id, collection: overrideAccessSlug, overrideAccess })
+        await nextbase.delete({ id: doc.id, collection: overrideAccessSlug, overrideAccess })
         expect(deleteHook.mock.lastCall?.[0].overrideAccess).toBe(overrideAccess)
 
-        const bulkDoc = await payload.create({
+        const bulkDoc = await nextbase.create({
           collection: overrideAccessSlug,
           data: { title: 'Deleted in bulk' },
           overrideAccess,
         })
         createdIDs.push(bulkDoc.id)
-        await payload.delete({
+        await nextbase.delete({
           collection: overrideAccessSlug,
           overrideAccess,
           where: { id: { equals: bulkDoc.id } },
@@ -171,7 +171,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       } finally {
         hooks.beforeChange = beforeChange
         hooks.beforeDelete = beforeDelete
-        await payload.delete({
+        await nextbase.delete({
           collection: overrideAccessSlug,
           where: { id: { in: createdIDs } },
         })
@@ -180,9 +180,9 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
   }
 
   test.options.describe('transform actions', { db: 'mongo' }, () => {
-    test('should create and not throw an error', async ({ payload }) => {
+    test('should create and not throw an error', async ({ nextbase }) => {
       // the collection has hooks that will cause an error if transform actions is not handled properly
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: transformSlug,
         data: {
           localizedTransform: [2, 8],
@@ -209,8 +209,8 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       fieldBeforeChange: false,
       fieldBeforeValidate: false,
     }
-    test.beforeEach(async ({ payload }) => {
-      doc = await payload.create({
+    test.beforeEach(async ({ nextbase }) => {
+      doc = await nextbase.create({
         collection: hooksSlug,
         data,
         overrideAccess: true,
@@ -230,8 +230,8 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(doc.fieldBeforeValidate).toBeTruthy()
     })
 
-    test('should execute hooks in correct order on update', async ({ payload }) => {
-      doc = await payload.update({
+    test('should execute hooks in correct order on update', async ({ nextbase }) => {
+      doc = await nextbase.update({
         id: doc.id,
         collection: hooksSlug,
         data,
@@ -250,8 +250,8 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(doc.fieldBeforeValidate).toBeTruthy()
     })
 
-    test('should execute hooks in correct order on find', async ({ payload }) => {
-      doc = await payload.findByID({
+    test('should execute hooks in correct order on find', async ({ nextbase }) => {
+      doc = await nextbase.findByID({
         id: doc.id,
         collection: hooksSlug,
         overrideAccess: true,
@@ -263,9 +263,9 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should save data generated with afterRead hooks in nested field structures', async ({
-      payload,
+      nextbase,
     }) => {
-      const document = await payload.create({
+      const document = await nextbase.create({
         collection: nestedAfterReadHooksSlug,
         data: {
           group: {
@@ -280,8 +280,8 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(document.group.array[0].afterRead).toEqual(generatedAfterReadText)
     })
 
-    test('should populate related docs within nested field structures', async ({ payload }) => {
-      const relation = await payload.create({
+    test('should populate related docs within nested field structures', async ({ nextbase }) => {
+      const relation = await nextbase.create({
         collection: relationsSlug,
         data: {
           title: 'Hello',
@@ -289,7 +289,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const document = await payload.create({
+      const document = await nextbase.create({
         collection: nestedAfterReadHooksSlug,
         data: {
           group: {
@@ -307,7 +307,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const retrievedDoc = await payload.findByID({
+      const retrievedDoc = await nextbase.findByID({
         id: document.id,
         collection: nestedAfterReadHooksSlug,
         overrideAccess: true,
@@ -318,9 +318,9 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should pass result from previous hook into next hook with findByID', async ({
-      payload,
+      nextbase,
     }) => {
-      const document = await payload.create({
+      const document = await nextbase.create({
         collection: chainingHooksSlug,
         data: {
           text: 'ok',
@@ -328,7 +328,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const retrievedDoc = await payload.findByID({
+      const retrievedDoc = await nextbase.findByID({
         id: document.id,
         collection: chainingHooksSlug,
         overrideAccess: true,
@@ -337,8 +337,8 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(retrievedDoc.text).toEqual('ok!!')
     })
 
-    test('should pass result from previous hook into next hook with find', async ({ payload }) => {
-      const document = await payload.create({
+    test('should pass result from previous hook into next hook with find', async ({ nextbase }) => {
+      const document = await nextbase.create({
         collection: chainingHooksSlug,
         data: {
           text: 'ok',
@@ -346,7 +346,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const { docs: retrievedDocs } = await payload.find({
+      const { docs: retrievedDocs } = await nextbase.find({
         collection: chainingHooksSlug,
         overrideAccess: true,
       })
@@ -354,16 +354,16 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(retrievedDocs[0].text).toEqual('ok!!')
     })
 
-    test('should execute collection afterOperation hook', async ({ payload }) => {
+    test('should execute collection afterOperation hook', async ({ nextbase }) => {
       const [doc1, doc2] = await Promise.all([
-        await payload.create({
+        await nextbase.create({
           collection: afterOperationSlug,
           data: {
             title: 'Title',
           },
           overrideAccess: true,
         }),
-        await payload.create({
+        await nextbase.create({
           collection: afterOperationSlug,
           data: {
             title: 'Title',
@@ -375,7 +375,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(doc1.title === 'Title created').toBeTruthy()
       expect(doc2.title === 'Title created').toBeTruthy()
 
-      const findResult = await payload.find({
+      const findResult = await nextbase.find({
         collection: afterOperationSlug,
         overrideAccess: true,
       })
@@ -385,7 +385,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(findResult.docs[1].title === 'Title').toBeTruthy()
 
       const [updatedDoc1, updatedDoc2] = await Promise.all([
-        await payload.update({
+        await nextbase.update({
           id: doc1.id,
           collection: afterOperationSlug,
           data: {
@@ -393,7 +393,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
           },
           overrideAccess: true,
         }),
-        await payload.update({
+        await nextbase.update({
           id: doc2.id,
           collection: afterOperationSlug,
           data: {
@@ -406,7 +406,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(updatedDoc1.title === 'Title updated').toBeTruthy()
       expect(updatedDoc2.title === 'Title updated').toBeTruthy()
 
-      const findResult2 = await payload.find({
+      const findResult2 = await nextbase.find({
         collection: afterOperationSlug,
         overrideAccess: true,
       })
@@ -416,8 +416,8 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(findResult2.docs[1].title === 'Title').toBeTruthy()
     })
 
-    test('should pass context from beforeChange to afterChange', async ({ payload }) => {
-      const document = await payload.create({
+    test('should pass context from beforeChange to afterChange', async ({ nextbase }) => {
+      const document = await nextbase.create({
         collection: contextHooksSlug,
         data: {
           value: 'wrongvalue',
@@ -425,7 +425,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const retrievedDoc = await payload.findByID({
+      const retrievedDoc = await nextbase.findByID({
         id: document.id,
         collection: contextHooksSlug,
         overrideAccess: true,
@@ -434,8 +434,8 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(retrievedDoc.value).toEqual('secret')
     })
 
-    test('should pass context from local API to hooks', async ({ payload }) => {
-      const document = await payload.create({
+    test('should pass context from local API to hooks', async ({ nextbase }) => {
+      const document = await nextbase.create({
         collection: contextHooksSlug,
         context: {
           secretValue: 'data from Local API',
@@ -446,7 +446,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const retrievedDoc = await payload.findByID({
+      const retrievedDoc = await nextbase.findByID({
         id: document.id,
         collection: contextHooksSlug,
         overrideAccess: true,
@@ -455,15 +455,15 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(retrievedDoc.value).toEqual('data from Local API')
     })
 
-    test('should pass context from Local API to global hooks', async ({ payload }) => {
-      const globalDocument = await payload.findGlobal({
+    test('should pass context from Local API to global hooks', async ({ nextbase }) => {
+      const globalDocument = await nextbase.findGlobal({
         slug: dataHooksGlobalSlug,
         overrideAccess: true,
       })
 
       expect(globalDocument.field_globalAndField).not.toEqual('data from Local API context')
 
-      const globalDocumentWithContext = await payload.findGlobal({
+      const globalDocumentWithContext = await nextbase.findGlobal({
         slug: dataHooksGlobalSlug,
         context: {
           field_beforeChange_GlobalAndField_override: 'data from Local API context',
@@ -473,7 +473,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(globalDocumentWithContext.field_globalAndField).toEqual('data from Local API context')
     })
 
-    test('should pass context from REST API to hooks', async ({ payload, restClient }) => {
+    test('should pass context from REST API to hooks', async ({ nextbase, restClient }) => {
       const params = new URLSearchParams({
         context_secretValue: 'data from REST API',
       })
@@ -486,7 +486,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         })
         .then((res) => res.json())
 
-      const retrievedDoc = await payload.findByID({
+      const retrievedDoc = await nextbase.findByID({
         collection: contextHooksSlug,
         id: doc.id,
         overrideAccess: true,
@@ -495,9 +495,9 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(retrievedDoc.value).toEqual('data from REST API')
     })
 
-    test('should populate previousValue in nested afterChange hooks', async ({ payload }) => {
+    test('should populate previousValue in nested afterChange hooks', async ({ nextbase }) => {
       // this collection will throw an error if previousValue is not defined in nested afterChange hook
-      const nestedAfterChangeDoc = await payload.create({
+      const nestedAfterChangeDoc = await nextbase.create({
         collection: nestedAfterChangeHooksSlug,
         data: {
           text: 'initial',
@@ -512,7 +512,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const updatedDoc = await payload.update({
+      const updatedDoc = await nextbase.update({
         collection: 'nested-after-change-hooks',
         id: nestedAfterChangeDoc.id,
         data: {
@@ -532,9 +532,9 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should populate previousValue in Lexical nested afterChange hooks', async ({
-      payload,
+      nextbase,
     }) => {
-      const relationID = await payload.create({
+      const relationID = await nextbase.create({
         collection: 'relations',
         data: {
           title: 'Relation for nested afterChange',
@@ -543,7 +543,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       // this collection will throw an error if previousValue is not defined in nested afterChange hook
-      const nestedAfterChangeDoc = await payload.create({
+      const nestedAfterChangeDoc = await nextbase.create({
         collection: nestedAfterChangeHooksSlug,
         data: {
           text: 'initial',
@@ -630,7 +630,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       await expect(
-        payload.update({
+        nextbase.update({
           collection: 'nested-after-change-hooks',
           id: nestedAfterChangeDoc.id,
           data: {
@@ -646,10 +646,10 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
     let hookUser
     let hookUserToken
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      const email = 'dontrefresh@payloadcms.com'
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      const email = 'dontrefresh@nextbasecms.com'
 
-      hookUser = await payload.create({
+      hookUser = await nextbase.create({
         collection: hooksUsersSlug,
         data: {
           email,
@@ -659,7 +659,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const { token } = await payload.login({
+      const { token } = await nextbase.login({
         collection: hooksUsersSlug,
         data: {
           email: hookUser.email,
@@ -671,8 +671,8 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       hookUserToken = token
     })
 
-    test('should call afterLogin hook', async ({ payload }) => {
-      const { user } = await payload.login({
+    test('should call afterLogin hook', async ({ nextbase }) => {
+      const { user } = await nextbase.login({
         collection: hooksUsersSlug,
         data: {
           email: devUser.email,
@@ -681,7 +681,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: user.id,
         collection: hooksUsersSlug,
         overrideAccess: true,
@@ -693,13 +693,13 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should call afterLogin and pass the main save mode on password reset', async ({
-      payload,
+      nextbase,
     }) => {
       const draftCalls: (boolean | undefined)[] = []
-      const resetUser = await payload.create({
+      const resetUser = await nextbase.create({
         collection: hooksUsersSlug,
         data: {
-          email: 'reset-test@payloadcms.com',
+          email: 'reset-test@nextbasecms.com',
           password: devUser.password,
           roles: ['admin'],
           afterLoginHook: false,
@@ -709,7 +709,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(resetUser.afterLoginHook).toStrictEqual(false)
 
-      const token = await payload.forgotPassword({
+      const token = await nextbase.forgotPassword({
         collection: hooksUsersSlug,
         data: {
           email: resetUser.email,
@@ -718,7 +718,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const { user } = await payload.resetPassword({
+      const { user } = await nextbase.resetPassword({
         collection: hooksUsersSlug,
         context: { resetPasswordDraftCalls: draftCalls },
         overrideAccess: true,
@@ -732,7 +732,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(user.afterLoginHook).toStrictEqual(true)
       expect(draftCalls).toEqual([false, false])
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: user.id,
         collection: hooksUsersSlug,
         overrideAccess: true,
@@ -741,9 +741,9 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(result.afterLoginHook).toStrictEqual(true)
     })
 
-    test('deny user login', async ({ payload }) => {
+    test('deny user login', async ({ nextbase }) => {
       await expect(() =>
-        payload.login({
+        nextbase.login({
           collection: hooksUsersSlug,
           data: { email: regularUser.email, password: regularUser.password },
           overrideAccess: true,
@@ -778,13 +778,13 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
   })
 
   test.describe('hook parameter data', () => {
-    test('should pass collection prop to collection hooks', async ({ payload }) => {
+    test('should pass collection prop to collection hooks', async ({ nextbase }) => {
       const sanitizedConfig = await HooksConfig
       const sanitizedHooksCollection = JSON.parse(
         JSON.stringify(sanitizedConfig.collections.find(({ slug }) => slug === dataHooksSlug)),
       )
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: dataHooksSlug,
         data: {},
         overrideAccess: true,
@@ -811,7 +811,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       )
 
       // BeforeRead is only run for find operations
-      const foundDoc = await payload.findByID({
+      const foundDoc = await nextbase.findByID({
         id: doc.id,
         collection: dataHooksSlug,
         overrideAccess: true,
@@ -822,7 +822,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       )
     })
 
-    test('should pass collection and field props to field hooks', async ({ payload }) => {
+    test('should pass collection and field props to field hooks', async ({ nextbase }) => {
       const sanitizedConfig = await HooksConfig
       const sanitizedHooksCollection = sanitizedConfig.collections.find(
         ({ slug }) => slug === dataHooksSlug,
@@ -832,7 +832,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         (field) => 'name' in field && field.name === 'field_collectionAndField',
       )
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: dataHooksSlug,
         data: {},
         overrideAccess: true,
@@ -843,13 +843,13 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(doc.field_collectionAndField).toStrictEqual(collectionAndField + collectionAndField)
     })
 
-    test('should pass global prop to global hooks', async ({ payload }) => {
+    test('should pass global prop to global hooks', async ({ nextbase }) => {
       const sanitizedConfig = await HooksConfig
       const sanitizedHooksGlobal = JSON.parse(
         JSON.stringify(sanitizedConfig.globals.find(({ slug }) => slug === dataHooksGlobalSlug)),
       )
 
-      const doc = await payload.updateGlobal({
+      const doc = await nextbase.updateGlobal({
         slug: dataHooksGlobalSlug,
         data: {},
         overrideAccess: true,
@@ -860,7 +860,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(JSON.parse(doc.global_afterChange_global)).toStrictEqual(sanitizedHooksGlobal)
 
       // beforeRead is only run for findOne operations
-      const foundDoc = await payload.findGlobal({
+      const foundDoc = await nextbase.findGlobal({
         slug: dataHooksGlobalSlug,
         overrideAccess: true,
       })
@@ -868,7 +868,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(JSON.parse(foundDoc.global_beforeRead_global)).toStrictEqual(sanitizedHooksGlobal)
     })
 
-    test('should pass global and field props to global hooks', async ({ payload }) => {
+    test('should pass global and field props to global hooks', async ({ nextbase }) => {
       const sanitizedConfig = await HooksConfig
       const sanitizedHooksGlobal = sanitizedConfig.globals.find(
         ({ slug }) => slug === dataHooksGlobalSlug,
@@ -882,7 +882,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         ),
       )
 
-      const doc = await payload.updateGlobal({
+      const doc = await nextbase.updateGlobal({
         slug: dataHooksGlobalSlug,
         data: {},
         overrideAccess: true,
@@ -904,19 +904,19 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
   })
 
   test.describe('config level after init hook', () => {
-    test('should run with the initialized Payload instance', ({ payload }) => {
-      expect(afterInitPayloads).toContain(payload)
+    test('should run with the initialized Nextbase instance', ({ nextbase }) => {
+      expect(afterInitNextbases).toContain(nextbase)
     })
   })
 
   test.describe('config level hooks with Sentry', () => {
     test.for(['afterInit', 'afterHotReload'] as const)(
       'should preserve %s hooks registered by an earlier plugin',
-      async (hookName, { payload }) => {
+      async (hookName, { nextbase }) => {
         const hook = () => undefined
 
         const config = await buildConfig({
-          db: payload.config.db,
+          db: nextbase.config.db,
           plugins: [
             (config) => ({
               ...config,
@@ -927,7 +927,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
             }),
             sentryPlugin({ Sentry }),
           ],
-          secret: payload.config.secret,
+          secret: nextbase.config.secret,
         })
 
         expect(config.hooks[hookName]).toEqual([hook])
@@ -936,8 +936,8 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
   })
 
   test.describe('beforeValidate', () => {
-    test('should have correct arguments', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should have correct arguments', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: beforeValidateSlug,
         data: {
           selection: 'b',
@@ -945,7 +945,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const updateResult = await payload.update({
+      const updateResult = await nextbase.update({
         id: doc.id,
         collection: beforeValidateSlug,
         data: {
@@ -966,8 +966,8 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       clearLastOperation()
     })
 
-    test('should pass correct operation arg on create', async ({ payload }) => {
-      await payload.create({
+    test('should pass correct operation arg on create', async ({ nextbase }) => {
+      await nextbase.create({
         collection: beforeOperationSlug,
         data: {},
         overrideAccess: true,
@@ -976,14 +976,14 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(getLastOperation()).toEqual('create')
     })
 
-    test('should pass correct operation arg on update', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should pass correct operation arg on update', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: beforeOperationSlug,
         data: {},
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: beforeOperationSlug,
         data: {},
@@ -993,14 +993,14 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(getLastOperation()).toEqual('update')
     })
 
-    test('should pass correct operation arg on updateByID', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should pass correct operation arg on updateByID', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: beforeOperationSlug,
         data: {},
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: beforeOperationSlug,
         data: {},
@@ -1010,14 +1010,14 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(getLastOperation()).toEqual('update')
     })
 
-    test('should pass correct operation arg on read (findByID)', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should pass correct operation arg on read (findByID)', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: beforeOperationSlug,
         data: {},
         overrideAccess: true,
       })
 
-      await payload.findByID({
+      await nextbase.findByID({
         id: doc.id,
         collection: beforeOperationSlug,
         overrideAccess: true,
@@ -1026,8 +1026,8 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(getLastOperation()).toEqual('read')
     })
 
-    test('should pass correct operation arg on read (find)', async ({ payload }) => {
-      await payload.create({
+    test('should pass correct operation arg on read (find)', async ({ nextbase }) => {
+      await nextbase.create({
         collection: beforeOperationSlug,
         data: {},
         overrideAccess: true,
@@ -1035,7 +1035,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
 
       clearLastOperation()
 
-      await payload.find({
+      await nextbase.find({
         collection: beforeOperationSlug,
         overrideAccess: true,
       })
@@ -1044,25 +1044,25 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should pass correct operation arg on readDistinct (findDistinct)', async ({
-      payload,
+      nextbase,
     }) => {
-      await payload.create({
+      await nextbase.create({
         collection: beforeOperationSlug,
         data: { category: 'test1' },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: beforeOperationSlug,
         data: { category: 'test2' },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: beforeOperationSlug,
         data: { category: 'test1' },
         overrideAccess: true,
       })
 
-      await payload.findDistinct({
+      await nextbase.findDistinct({
         collection: beforeOperationSlug,
         field: 'category',
         overrideAccess: true,
@@ -1071,14 +1071,14 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(getLastOperation()).toEqual('readDistinct')
     })
 
-    test('should pass correct operation arg on delete', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should pass correct operation arg on delete', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: beforeOperationSlug,
         data: {},
         overrideAccess: true,
       })
 
-      await payload.delete({
+      await nextbase.delete({
         id: doc.id,
         collection: beforeOperationSlug,
         overrideAccess: true,
@@ -1087,14 +1087,14 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(getLastOperation()).toEqual('delete')
     })
 
-    test('should pass correct operation arg on deleteByID', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should pass correct operation arg on deleteByID', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: beforeOperationSlug,
         data: {},
         overrideAccess: true,
       })
 
-      await payload.delete({
+      await nextbase.delete({
         id: doc.id,
         collection: beforeOperationSlug,
         overrideAccess: true,
@@ -1103,14 +1103,14 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(getLastOperation()).toEqual('delete')
     })
 
-    test('should pass correct operation arg on count', async ({ payload }) => {
-      await payload.create({
+    test('should pass correct operation arg on count', async ({ nextbase }) => {
+      await nextbase.create({
         collection: beforeOperationSlug,
         data: {},
         overrideAccess: true,
       })
 
-      await payload.count({
+      await nextbase.count({
         collection: beforeOperationSlug,
         overrideAccess: true,
       })
@@ -1118,14 +1118,14 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(getLastOperation()).toEqual('count')
     })
 
-    test('should pass correct operation arg on countVersions', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should pass correct operation arg on countVersions', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: beforeOperationSlug,
         data: {},
         overrideAccess: true,
       })
 
-      await payload.countVersions({
+      await nextbase.countVersions({
         collection: beforeOperationSlug,
         where: {
           parent: {
@@ -1138,14 +1138,14 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(getLastOperation()).toEqual('countVersions')
     })
 
-    test('should pass correct operation arg on findVersions', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should pass correct operation arg on findVersions', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: beforeOperationSlug,
         data: {},
         overrideAccess: true,
       })
 
-      await payload.findVersions({
+      await nextbase.findVersions({
         collection: beforeOperationSlug,
         where: {
           parent: {
@@ -1158,22 +1158,22 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(getLastOperation()).toEqual('read')
     })
 
-    test('should pass correct operation arg on findVersionByID', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should pass correct operation arg on findVersionByID', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: beforeOperationSlug,
         data: { category: 'v1' },
         overrideAccess: true,
       })
 
       // Update to create a version
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: beforeOperationSlug,
         data: { category: 'v2' },
         overrideAccess: true,
       })
 
-      const versions = await payload.findVersions({
+      const versions = await nextbase.findVersions({
         collection: beforeOperationSlug,
         where: {
           parent: {
@@ -1185,7 +1185,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(versions.docs.length).toBeGreaterThan(0)
 
-      await payload.findVersionByID({
+      await nextbase.findVersionByID({
         collection: beforeOperationSlug,
         id: versions.docs[0]!.id,
         overrideAccess: true,
@@ -1194,22 +1194,22 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(getLastOperation()).toEqual('read')
     })
 
-    test('should pass correct operation arg on restoreVersion', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should pass correct operation arg on restoreVersion', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: beforeOperationSlug,
         data: { category: 'v1' },
         overrideAccess: true,
       })
 
       // Update to create a version
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: beforeOperationSlug,
         data: { category: 'v2' },
         overrideAccess: true,
       })
 
-      const versions = await payload.findVersions({
+      const versions = await nextbase.findVersions({
         collection: beforeOperationSlug,
         where: {
           parent: {
@@ -1221,7 +1221,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
 
       expect(versions.docs.length).toBeGreaterThan(0)
 
-      await payload.restoreVersion({
+      await nextbase.restoreVersion({
         collection: beforeOperationSlug,
         id: versions.docs[0]!.id,
         overrideAccess: true,
@@ -1232,8 +1232,8 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
   })
 
   test.describe('afterRead', () => {
-    test('should return same for find and findByID', async ({ payload }) => {
-      const createdDoc = await payload.create({
+    test('should return same for find and findByID', async ({ nextbase }) => {
+      const createdDoc = await nextbase.create({
         collection: afterReadSlug,
         data: {
           title: 'test',
@@ -1241,13 +1241,13 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      const docFromFind = await payload.findByID({
+      const docFromFind = await nextbase.findByID({
         collection: afterReadSlug,
         id: createdDoc.id,
         overrideAccess: true,
       })
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: afterReadSlug,
         where: {
           id: {
@@ -1268,15 +1268,15 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
   test.describe('overrideAccess in hooks', () => {
     const createdIDs: string[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdIDs) {
-        await payload.delete({ collection: overrideAccessSlug, id, overrideAccess: true })
+        await nextbase.delete({ collection: overrideAccessSlug, id, overrideAccess: true })
       }
       createdIDs.length = 0
     })
 
-    test('should pass overrideAccess: false to hooks when not overriding', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should pass overrideAccess: false to hooks when not overriding', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: overrideAccessSlug,
         data: { title: 'Test' },
         overrideAccess: true,
@@ -1284,7 +1284,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
 
       createdIDs.push(doc.id)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         collection: overrideAccessSlug,
         id: doc.id,
         overrideAccess: false,
@@ -1296,8 +1296,8 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(result.afterReadOverrideAccess).toBe(false)
     })
 
-    test('should pass overrideAccess: true to hooks when overriding', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should pass overrideAccess: true to hooks when overriding', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: overrideAccessSlug,
         data: { title: 'Test' },
         overrideAccess: true,
@@ -1305,7 +1305,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
 
       createdIDs.push(doc.id)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         collection: overrideAccessSlug,
         id: doc.id,
         overrideAccess: true,
@@ -1317,8 +1317,8 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(result.afterReadOverrideAccess).toBe(true)
     })
 
-    test('should pass overrideAccess to hooks in find operation', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should pass overrideAccess to hooks in find operation', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: overrideAccessSlug,
         data: { title: 'Test Find' },
         overrideAccess: true,
@@ -1326,7 +1326,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
 
       createdIDs.push(doc.id)
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: overrideAccessSlug,
         where: {
           id: {
@@ -1345,9 +1345,9 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should pass overrideAccess: false to hooks in find operation when not overriding', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: overrideAccessSlug,
         data: { title: 'Test Find No Override' },
         overrideAccess: true,
@@ -1355,7 +1355,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
 
       createdIDs.push(doc.id)
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: overrideAccessSlug,
         where: {
           id: {
@@ -1374,9 +1374,9 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should default to false when overrideAccess is not specified in Local API', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: overrideAccessSlug,
         data: { title: 'Test Default' },
         // TODO:: Update test when overrideAccess default is flipped to false
@@ -1384,7 +1384,7 @@ test.suite('Hooks', { config: './config.ts', resetBetweenTests: false }, () => {
 
       createdIDs.push(doc.id)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         collection: overrideAccessSlug,
         id: doc.id,
         // TODO:: Update test when overrideAccess default is flipped to false

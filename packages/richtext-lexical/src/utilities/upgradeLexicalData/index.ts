@@ -1,17 +1,17 @@
-import type { CollectionConfig, Field, GlobalConfig, Payload } from 'payload'
+import type { CollectionConfig, Field, GlobalConfig, Nextbase } from 'nextbase'
 
 import { upgradeDocumentFieldsRecursively } from './upgradeDocumentFieldsRecursively.js'
 
 /**
- * This goes through every single document in your payload app and re-saves it, if it has a lexical editor.
+ * This goes through every single document in your nextbase app and re-saves it, if it has a lexical editor.
  * This way, the data is automatically converted to the new format, and that automatic conversion gets applied to every single document in your app.
  *
- * @param payload
+ * @param nextbase
  */
-export async function upgradeLexicalData({ payload }: { payload: Payload }) {
-  const collections = payload.config.collections
+export async function upgradeLexicalData({ nextbase }: { nextbase: Nextbase }) {
+  const collections = nextbase.config.collections
 
-  const allLocales = payload.config.localization ? payload.config.localization.localeCodes : [null]
+  const allLocales = nextbase.config.localization ? nextbase.config.localization.localeCodes : [null]
 
   const totalCollections = collections.length
   for (const locale of allLocales) {
@@ -23,14 +23,14 @@ export async function upgradeLexicalData({ payload }: { payload: Payload }) {
         cur: curCollection,
         locale,
         max: totalCollections,
-        payload,
+        nextbase,
       })
     }
-    for (const global of payload.config.globals) {
+    for (const global of nextbase.config.globals) {
       await upgradeGlobal({
         global,
         locale,
-        payload,
+        nextbase,
       })
     }
   }
@@ -39,15 +39,15 @@ export async function upgradeLexicalData({ payload }: { payload: Payload }) {
 async function upgradeGlobal({
   global,
   locale,
-  payload,
+  nextbase,
 }: {
   global: GlobalConfig
   locale: null | string
-  payload: Payload
+  nextbase: Nextbase
 }) {
   console.log(`Lexical Upgrader: ${locale}: Upgrading global:`, global.slug)
 
-  const document = await payload.findGlobal({
+  const document = await nextbase.findGlobal({
     slug: global.slug,
     depth: 0,
     locale: locale || undefined,
@@ -57,11 +57,11 @@ async function upgradeGlobal({
   const found = upgradeDocument({
     document,
     fields: global.fields,
-    payload,
+    nextbase,
   })
 
   if (found) {
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: global.slug,
       data: document,
       depth: 0,
@@ -76,13 +76,13 @@ async function upgradeCollection({
   cur,
   locale,
   max,
-  payload,
+  nextbase,
 }: {
   collection: CollectionConfig
   cur: number
   locale: null | string
   max: number
-  payload: Payload
+  nextbase: Nextbase
 }) {
   console.log(
     `Lexical Upgrade: ${locale}: Upgrading collection:`,
@@ -91,7 +91,7 @@ async function upgradeCollection({
   )
 
   const documentCount = (
-    await payload.count({
+    await nextbase.count({
       collection: collection.slug,
       locale: locale || undefined,
       overrideAccess: true,
@@ -102,7 +102,7 @@ async function upgradeCollection({
   let upgraded = 0
 
   while (upgraded < documentCount) {
-    const documents = await payload.find({
+    const documents = await nextbase.find({
       collection: collection.slug,
       depth: 0,
       locale: locale || undefined,
@@ -131,11 +131,11 @@ async function upgradeCollection({
       const found = upgradeDocument({
         document,
         fields: collection.fields,
-        payload,
+        nextbase,
       })
 
       if (found) {
-        await payload.update({
+        await nextbase.update({
           id: document.id,
           collection: collection.slug,
           data: document,
@@ -152,16 +152,16 @@ async function upgradeCollection({
 function upgradeDocument({
   document,
   fields,
-  payload,
+  nextbase,
 }: {
   document: Record<string, unknown>
   fields: Field[]
-  payload: Payload
+  nextbase: Nextbase
 }): boolean {
   return !!upgradeDocumentFieldsRecursively({
     data: document,
     fields,
     found: 0,
-    payload,
+    nextbase,
   })
 }

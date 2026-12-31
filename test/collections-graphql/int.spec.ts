@@ -1,12 +1,12 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { fileURLToPath } from 'node:url'
 import path from 'path'
-import { getFileByPath, mapAsync } from 'payload'
-import { wait } from 'payload/shared'
+import { getFileByPath, mapAsync } from 'nextbase'
+import { wait } from 'nextbase/shared'
 import { expect } from 'vitest'
 
-import type { Post } from './payload-types.js'
+import type { Post } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { idToString } from '../__helpers/shared/idToString.js'
@@ -24,9 +24,9 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
     let existingDoc: Post
     let existingDocGraphQLID
 
-    test.beforeEach(async ({ payload }) => {
-      existingDoc = await createPost({ payload })
-      existingDocGraphQLID = idToString(existingDoc.id, payload)
+    test.beforeEach(async ({ nextbase }) => {
+      existingDoc = await createPost({ nextbase })
+      existingDocGraphQLID = idToString(existingDoc.id, nextbase)
     })
 
     test('should create', async ({ restClient }) => {
@@ -100,23 +100,23 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
       expect(docs).toContainEqual(expect.objectContaining({ id: existingDoc.id }))
     })
 
-    test('should sort by multiple fields', async ({ payload, restClient }) => {
-      const doc1 = await payload.create({
+    test('should sort by multiple fields', async ({ nextbase, restClient }) => {
+      const doc1 = await nextbase.create({
         collection: 'sort',
         data: { title: 'a', number: 1 },
         overrideAccess: true,
       })
-      const doc2 = await payload.create({
+      const doc2 = await nextbase.create({
         collection: 'sort',
         data: { title: 'b', number: 1 },
         overrideAccess: true,
       })
-      const doc3 = await payload.create({
+      const doc3 = await nextbase.create({
         collection: 'sort',
         data: { title: 'a', number: 2 },
         overrideAccess: true,
       })
-      const doc4 = await payload.create({
+      const doc4 = await nextbase.create({
         collection: 'sort',
         data: { title: 'b', number: 3 },
         overrideAccess: true,
@@ -201,12 +201,12 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
     })
 
     test('should commit or rollback multiple mutations independently', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const firstTitle = 'first title'
       const secondTitle = 'second title'
-      const first = await payload.create({
+      const first = await nextbase.create({
         collection: errorOnHookSlug,
         data: {
           errorBeforeChange: true,
@@ -214,7 +214,7 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
         },
         overrideAccess: true,
       })
-      const second = await payload.create({
+      const second = await nextbase.create({
         collection: errorOnHookSlug,
         data: {
           errorBeforeChange: true,
@@ -232,13 +232,13 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
             }
           updateFirst: updateErrorOnHook(id: ${idToString(
             first.id,
-            payload,
+            nextbase,
           )}, data: {title: "${updated}"}) {
             title
           }
           updateSecond: updateErrorOnHook(id: ${idToString(
             second.id,
-            payload,
+            nextbase,
           )}, data: {title: "${updated}"}) {
             id
             title
@@ -249,17 +249,17 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
         .GRAPHQL_POST({ body: JSON.stringify({ query }) })
         .then((res) => res.json())
 
-      const createdResult = await payload.findByID({
+      const createdResult = await nextbase.findByID({
         id: data.createPost.id,
         collection: slug,
         overrideAccess: true,
       })
-      const updateFirstResult = await payload.findByID({
+      const updateFirstResult = await nextbase.findByID({
         id: first.id,
         collection: errorOnHookSlug,
         overrideAccess: true,
       })
-      const updateSecondResult = await payload.findByID({
+      const updateSecondResult = await nextbase.findByID({
         id: second.id,
         collection: errorOnHookSlug,
         overrideAccess: true,
@@ -274,15 +274,15 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
       expect(updateSecondResult).toStrictEqual(second)
     })
 
-    test('should retain payload api', async ({ restClient }) => {
+    test('should retain nextbase api', async ({ restClient }) => {
       const query = `
         query {
-          PayloadApiTestTwos {
+          NextbaseApiTestTwos {
             docs {
               id
-              payloadAPI
+              nextbaseAPI
               relation {
-                payloadAPI
+                nextbaseAPI
               }
             }
           }
@@ -291,9 +291,9 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
       const { data } = await restClient
         .GRAPHQL_POST({ body: JSON.stringify({ query }) })
         .then((res) => res.json())
-      const res = data.PayloadApiTestTwos
+      const res = data.NextbaseApiTestTwos
 
-      expect(res.docs[0].relation.payloadAPI).toStrictEqual('GraphQL')
+      expect(res.docs[0].relation.nextbaseAPI).toStrictEqual('GraphQL')
     })
 
     test('should have access to headers in resolver', async ({ restClient }) => {
@@ -350,37 +350,37 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
   test.describe('Querying', () => {
     test.describe('nested has-many relationship queries', () => {
       test('should query a nested has-many relationship through GraphQL', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const recalls = await payload.create({
+        const recalls = await nextbase.create({
           collection: relationSlug,
           data: { name: 'recalls' },
           overrideAccess: true,
         })
 
-        const electricCars = await payload.create({
+        const electricCars = await nextbase.create({
           collection: relationSlug,
           data: { name: 'electric-cars' },
           overrideAccess: true,
         })
 
         const mixedPost = await createPost(
-          { payload },
+          { nextbase },
           {
             relationHasManyField: [recalls.id, electricCars.id],
           },
         )
 
         const electricCarsPost = await createPost(
-          { payload },
+          { nextbase },
           {
             relationHasManyField: [electricCars.id],
           },
         )
 
         const postWithoutRelations = await createPost(
-          { payload },
+          { nextbase },
           {
             relationHasManyField: [],
           },
@@ -415,9 +415,9 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
       let post1: Post
       let post2: Post
 
-      test.beforeEach(async ({ payload }) => {
-        post1 = await createPost({ payload }, { title: 'post1' })
-        post2 = await createPost({ payload }, { title: 'post2' })
+      test.beforeEach(async ({ nextbase }) => {
+        post1 = await createPost({ nextbase }, { title: 'post1' })
+        post2 = await createPost({ nextbase }, { title: 'post2' })
       })
 
       test('equals', async ({ restClient }) => {
@@ -458,8 +458,8 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
         expect(docsWithWhereTitleNotEqualPostTitle).toHaveLength(0)
       })
 
-      test('like', async ({ payload, restClient }) => {
-        const postWithWords = await createPost({ payload }, { title: 'the quick brown fox' })
+      test('like', async ({ nextbase, restClient }) => {
+        const postWithWords = await createPost({ nextbase }, { title: 'the quick brown fox' })
         const query = `query {
           Posts(where:{title: {like:"${postWithWords.title?.split(' ')[1]}"}}) {
             docs {
@@ -496,8 +496,8 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
         expect(docs).toContainEqual(expect.objectContaining({ id: post2.id, title: post2.title }))
       })
 
-      test('exists - true', async ({ payload, restClient }) => {
-        const withDescription = await createPost({ payload }, { description: 'description' })
+      test('exists - true', async ({ nextbase, restClient }) => {
+        const withDescription = await createPost({ nextbase }, { description: 'description' })
         const query = `query {
           Posts(where:{description: {exists:true}}) {
             docs {
@@ -517,8 +517,8 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
         )
       })
 
-      test('exists - false', async ({ payload, restClient }) => {
-        const withDescription = await createPost({ payload }, { description: 'description' })
+      test('exists - false', async ({ nextbase, restClient }) => {
+        const withDescription = await createPost({ nextbase }, { description: 'description' })
         const query = `query {
           Posts(where:{description: {exists:false}}) {
             docs {
@@ -540,9 +540,9 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
         let numPost1: Post
         let numPost2: Post
 
-        test.beforeEach(async ({ payload }) => {
-          numPost1 = await createPost({ payload }, { number: 1 })
-          numPost2 = await createPost({ payload }, { number: 2 })
+        test.beforeEach(async ({ nextbase }) => {
+          numPost1 = await createPost({ nextbase }, { number: 1 })
+          numPost2 = await createPost({ nextbase }, { number: 2 })
         })
 
         test('greater_than', async ({ restClient }) => {
@@ -660,8 +660,8 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
         expect(docs).not.toContainEqual(expect.objectContaining({ id: post2.id }))
       })
 
-      test('and', async ({ payload, restClient }) => {
-        const specialPost = await createPost({ payload }, { description: 'special-123123' })
+      test('and', async ({ nextbase, restClient }) => {
+        const specialPost = await createPost({ nextbase }, { description: 'special-123123' })
 
         const query = `query {
           Posts(
@@ -690,8 +690,8 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
         const point = [10, 20]
         const [lat, lng] = point
 
-        test('should return a document near a point', async ({ payload, restClient }) => {
-          if (payload.db.name === 'sqlite') {
+        test('should return a document near a point', async ({ nextbase, restClient }) => {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
           const nearQuery = `
@@ -718,8 +718,8 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
           expect(docs).toHaveLength(1)
         })
 
-        test('should not return a point far away', async ({ payload, restClient }) => {
-          if (payload.db.name === 'sqlite') {
+        test('should not return a point far away', async ({ nextbase, restClient }) => {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
           const nearQuery = `
@@ -746,15 +746,15 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
           expect(docs).toHaveLength(0)
         })
 
-        test('should sort find results by nearest distance', async ({ payload, restClient }) => {
-          if (payload.db.name === 'sqlite') {
+        test('should sort find results by nearest distance', async ({ nextbase, restClient }) => {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
           // creating twice as many records as we are querying to get a random sample
           await mapAsync([...Array(10)], async () => {
             // randomize the creation timestamp
             await wait(Math.random())
-            await payload.create({
+            await nextbase.create({
               collection: pointSlug,
               data: {
                 // only randomize longitude to make distance comparison easy
@@ -807,10 +807,10 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
         ]
 
         test('should return a document with the point inside the polygon', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          if (payload.db.name === 'sqlite') {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
           const query = `
@@ -841,10 +841,10 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
         })
 
         test('should not return a document with the point outside the polygon', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          if (payload.db.name === 'sqlite') {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
           const reducedPolygon = polygon.map((vertex) => vertex.map((coord) => coord * 0.1))
@@ -886,10 +886,10 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
         ]
 
         test('should return a document with the point intersecting the polygon', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          if (payload.db.name === 'sqlite') {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
           const query = `
@@ -920,10 +920,10 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
         })
 
         test('should not return a document with the point not intersecting a smaller polygon', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          if (payload.db.name === 'sqlite') {
+          if (nextbase.db.name === 'sqlite') {
             return
           }
           const reducedPolygon = polygon.map((vertex) => vertex.map((coord) => coord * 0.1))
@@ -955,11 +955,11 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
       })
 
       test('can query deeply nested fields within rows, tabs, collapsibles', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const withNestedField = await createPost(
-          { payload },
+          { nextbase },
           { D1: { D2: { D3: { D4: 'nested message' } } } },
         )
         const query = `{
@@ -1030,10 +1030,10 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
       })
 
       test('should query a document with a deleted relationship', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const relation = await payload.create({
+        const relation = await nextbase.create({
           collection: relationSlug,
           data: {
             name: 'test',
@@ -1041,7 +1041,7 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: slug,
           data: {
             relationField: relation.id,
@@ -1050,7 +1050,7 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        await payload.delete({
+        await nextbase.delete({
           id: relation.id,
           collection: relationSlug,
           overrideAccess: true,
@@ -1078,10 +1078,10 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
       })
 
       test('should query a document with a deleted relationship hasMany', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const relation = await payload.create({
+        const relation = await nextbase.create({
           collection: relationSlug,
           data: {
             name: 'test',
@@ -1089,7 +1089,7 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: slug,
           data: {
             relationHasManyField: [relation.id],
@@ -1098,7 +1098,7 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        await payload.delete({
+        await nextbase.delete({
           id: relation.id,
           collection: relationSlug,
           overrideAccess: true,
@@ -1125,8 +1125,8 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
         expect(docs[0].relationHasManyField).toHaveLength(0)
       })
 
-      test('should query relationships with locale', async ({ payload, restClient }) => {
-        const newDoc = await payload.create({
+      test('should query relationships with locale', async ({ nextbase, restClient }) => {
+        const newDoc = await nextbase.create({
           collection: 'cyclical-relationship',
           data: {
             title: {
@@ -1138,7 +1138,7 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: newDoc.id,
           collection: 'cyclical-relationship',
           data: {
@@ -1166,23 +1166,23 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
       })
 
       test('should still query hasMany relationships when some document was deleted', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const relation_1_draft = await payload.create({
+        const relation_1_draft = await nextbase.create({
           collection: 'relation',
           data: { _status: 'draft', name: 'relation_1_draft' },
           draft: true,
           overrideAccess: true,
         })
 
-        const relation_2 = await payload.create({
+        const relation_2 = await nextbase.create({
           collection: 'relation',
           data: { name: 'relation_2', _status: 'published' },
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: 'posts',
           draft: true,
           data: {
@@ -1193,7 +1193,7 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        await payload.delete({
+        await nextbase.delete({
           collection: 'relation',
           id: relation_1_draft.id,
           overrideAccess: true,
@@ -1224,22 +1224,22 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
       })
 
       test('should still query hasMany relationships when user doesnt have access to some document', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const relation_1_draft = await payload.create({
+        const relation_1_draft = await nextbase.create({
           collection: 'relation',
           data: { name: 'restricted' },
           overrideAccess: true,
         })
 
-        const relation_2 = await payload.create({
+        const relation_2 = await nextbase.create({
           collection: 'relation',
           data: { name: 'relation_2' },
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: 'posts',
           draft: true,
           data: {
@@ -1276,12 +1276,12 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
     })
   })
 
-  test('should query correctly with draft argument', async ({ payload, restClient }) => {
+  test('should query correctly with draft argument', async ({ nextbase, restClient }) => {
     const publishValue = '1'
     const draftValue = '2'
 
     // publish doc
-    const newDoc = await payload.create({
+    const newDoc = await nextbase.create({
       collection: 'cyclical-relationship',
       data: {
         title: publishValue,
@@ -1291,7 +1291,7 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
     })
 
     // create cyclical relationship
-    await payload.update({
+    await nextbase.update({
       id: newDoc.id,
       collection: 'cyclical-relationship',
       data: {
@@ -1301,7 +1301,7 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
     })
 
     // save new version
-    await payload.update({
+    await nextbase.update({
       id: newDoc.id,
       collection: 'cyclical-relationship',
       data: {
@@ -1352,10 +1352,10 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
     expect(queriedDoc2.relationToSelf.title).toEqual(draftValue)
   })
 
-  test('should query upload enabled docs', async ({ payload, restClient }) => {
+  test('should query upload enabled docs', async ({ nextbase, restClient }) => {
     const file = await getFileByPath(path.resolve(dirname, '../uploads/test-image.jpg'))
 
-    const mediaDoc = await payload.create({
+    const mediaDoc = await nextbase.create({
       collection: 'media',
       data: {
         title: 'example',
@@ -1365,7 +1365,7 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
     })
 
     // doc with upload relation
-    const newDoc = await payload.create({
+    const newDoc = await nextbase.create({
       collection: 'cyclical-relationship',
       data: {
         media: mediaDoc.id,
@@ -1514,15 +1514,15 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
 
   test.describe('select projection', () => {
     test('should keep the sub-selection for an aliased relationship', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const relation = await payload.create({
+      const relation = await nextbase.create({
         collection: relationSlug,
         data: { name: 'aliased' },
         overrideAccess: true,
       })
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: slug,
         data: { relationField: relation.id, title: 'post' },
         overrideAccess: true,
@@ -1543,15 +1543,15 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
     })
 
     test('should keep concurrent root field selections separate', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const relation = await payload.create({
+      const relation = await nextbase.create({
         collection: relationSlug,
         data: { name: 'concurrent' },
         overrideAccess: true,
       })
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: slug,
         data: { relationField: relation.id, title: 'post' },
         overrideAccess: true,
@@ -1577,8 +1577,8 @@ test.suite('collections-graphql', { config: './config.ts' }, () => {
   })
 })
 
-async function createPost({ payload }: { payload: Payload }, overrides?: Partial<Post>) {
-  const doc = await payload.create({
+async function createPost({ nextbase }: { nextbase: Nextbase }, overrides?: Partial<Post>) {
+  const doc = await nextbase.create({
     collection: slug,
     data: { title: 'title', ...overrides },
     overrideAccess: true,

@@ -1,11 +1,11 @@
 # Nextbase CMS with Next.js on Cloudflare
 
-This starter uses D1 for records and R2 for media. Keep the binding names `D1` and `R2` in [wrangler.jsonc](wrangler.jsonc) aligned with the [CMS configuration](src/payload.config.ts). Replace the sample resource names and IDs with those for the intended environment before any remote operation.
+This starter uses D1 for records and R2 for media. Keep the binding names `D1` and `R2` in [wrangler.jsonc](wrangler.jsonc) aligned with the [CMS configuration](src/nextbase.config.ts). Replace the sample resource names and IDs with those for the intended environment before any remote operation.
 
 ## Local preview
 
-1. Run `pnpm install` in the generated project. Copy [.env.example](.env.example) to `.env` and set a private `PAYLOAD_SECRET`. Keep the local file out of source control.
-2. Leave `PAYLOAD_CLOUDFLARE_REMOTE` unset for local work. Run `pnpm generate:types` after changing bindings or schema.
+1. Run `pnpm install` in the generated project. Copy [.env.example](.env.example) to `.env` and set a private `NEXTBASE_SECRET`. Keep the local file out of source control.
+2. Leave `NEXTBASE_CLOUDFLARE_REMOTE` unset for local work. Run `pnpm generate:types` after changing bindings or schema.
 3. Run `pnpm dev` and open `/admin`. Create an account and upload a test file. Check that both the record and the file remain available after restarting.
 4. Use `pnpm preview` to build and inspect the OpenNext preview. Confirm the active bindings before writing data.
 

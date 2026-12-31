@@ -1,6 +1,6 @@
-import type { RequiredDataFromCollection } from 'payload'
+import type { RequiredDataFromCollection } from 'nextbase'
 
-import type { ConditionalLogic } from '../../payload-types.js'
+import type { ConditionalLogic } from '../../nextbase-types.js'
 
 export const conditionalLogicDoc: RequiredDataFromCollection<ConditionalLogic> = {
   text: 'Seeded conditional logic document',

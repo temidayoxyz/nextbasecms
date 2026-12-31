@@ -1,4 +1,4 @@
-import type { FlattenedField, JoinQuery, SanitizedConfig, TypeWithID } from 'payload'
+import type { FlattenedField, JoinQuery, SanitizedConfig, TypeWithID } from 'nextbase'
 
 import type { DrizzleAdapter } from '../../types.js'
 
@@ -19,7 +19,7 @@ type TransformArgs = {
 }
 
 // This is the entry point to transform Drizzle output data
-// into the shape Payload expects based on field schema
+// into the shape Nextbase expects based on field schema
 export const transform = <T extends Record<string, unknown> | TypeWithID>({
   adapter,
   config,

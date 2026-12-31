@@ -1,6 +1,6 @@
-import type { Config, TaskConfig } from 'payload'
+import type { Config, TaskConfig } from 'nextbase'
 
-import { FileRetrievalError } from 'payload'
+import { FileRetrievalError } from 'nextbase'
 
 import { getFileFromDoc } from '../utilities/getFileFromDoc.js'
 import { createImport } from './createImport.js'
@@ -37,7 +37,7 @@ export const getCreateCollectionImportTask = (
       } = input
 
       // Fetch the import document to get all necessary data
-      const importDoc = await req.payload.findByID({
+      const importDoc = await req.nextbase.findByID({
         id: importId,
         collection: importCollection,
         overrideAccess: true,
@@ -48,7 +48,7 @@ export const getCreateCollectionImportTask = (
       }
 
       // Get the collection config for the imports collection
-      const collectionConfig = req.payload.config.collections.find(
+      const collectionConfig = req.nextbase.config.collections.find(
         (c) => c.slug === importCollection,
       )
 
@@ -98,7 +98,7 @@ export const getCreateCollectionImportTask = (
       })
 
       // Update the import document with results
-      await req.payload.update({
+      await req.nextbase.update({
         id: importId,
         collection: importCollection,
         data: {

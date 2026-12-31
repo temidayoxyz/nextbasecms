@@ -6,7 +6,7 @@ export const removeSEOHasGenerateFn: Transform = {
   name: 'remove-seo-has-generate-fn',
   apply: ({ project }) => {
     const { filesChanged, filesWithSpread } = removeCallOption({
-      callees: [{ name: 'PreviewField', packageNames: ['@payloadcms/plugin-seo/fields'] }],
+      callees: [{ name: 'PreviewField', packageNames: ['@nextbasecms/plugin-seo/fields'] }],
       optionName: 'hasGenerateFn',
       project,
     })

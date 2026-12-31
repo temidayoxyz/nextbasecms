@@ -1,6 +1,6 @@
-import type { CollectionBeforeValidateHook, CollectionConfig } from 'payload'
+import type { CollectionBeforeValidateHook, CollectionConfig } from 'nextbase'
 
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 import Stripe from 'stripe'
 
 import type { StripePluginConfig } from '../types.js'
@@ -23,7 +23,7 @@ export const createNewInStripe: CollectionBeforeValidateHookWithArgs = async (ar
 
   const { logs, sync } = pluginConfig || {}
 
-  const payload = req?.payload
+  const nextbase = req?.nextbase
 
   const dataRef = data || {}
 
@@ -32,13 +32,13 @@ export const createNewInStripe: CollectionBeforeValidateHookWithArgs = async (ar
     return dataRef
   }
 
-  if (payload) {
+  if (nextbase) {
     if (data?.skipSync) {
       if (logs) {
-        payload.logger.info(`Bypassing collection-level hooks.`)
+        nextbase.logger.info(`Bypassing collection-level hooks.`)
       }
     } else {
-      // initialize as 'false' so that all Payload admin events sync to Stripe
+      // initialize as 'false' so that all Nextbase admin events sync to Stripe
       // then conditionally set to 'true' to for events that originate from webhooks
       // this will prevent webhook events from triggering an unnecessary sync / infinite loop
       dataRef.skipSync = false
@@ -51,7 +51,7 @@ export const createNewInStripe: CollectionBeforeValidateHookWithArgs = async (ar
         const syncedFields = getSyncedFields({
           data: dataRef,
           fields: syncConfig.fields,
-          source: 'payload',
+          source: 'nextbase',
         })
 
         // api version can only be the latest, stripe recommends ts ignoring it
@@ -59,8 +59,8 @@ export const createNewInStripe: CollectionBeforeValidateHookWithArgs = async (ar
 
         if (operation === 'update') {
           if (logs) {
-            payload.logger.info(
-              `A '${collectionSlug}' document has changed in Payload with ID: '${data?.id}', syncing with Stripe...`,
+            nextbase.logger.info(
+              `A '${collectionSlug}' document has changed in Nextbase with ID: '${data?.id}', syncing with Stripe...`,
             )
           }
 
@@ -74,7 +74,7 @@ export const createNewInStripe: CollectionBeforeValidateHookWithArgs = async (ar
               )
 
               if (logs) {
-                payload.logger.info(
+                nextbase.logger.info(
                   `✅ Successfully created new '${syncConfig.stripeResourceType}' resource in Stripe with ID: '${stripeResource.id}'.`,
                 )
               }
@@ -86,7 +86,7 @@ export const createNewInStripe: CollectionBeforeValidateHookWithArgs = async (ar
             } catch (error: unknown) {
               const msg = error instanceof Error ? error.message : error
               if (logs) {
-                payload.logger.error(`- Error creating Stripe document: ${msg}`)
+                nextbase.logger.error(`- Error creating Stripe document: ${msg}`)
               }
             }
           }
@@ -94,14 +94,14 @@ export const createNewInStripe: CollectionBeforeValidateHookWithArgs = async (ar
 
         if (operation === 'create') {
           if (logs) {
-            payload.logger.info(
-              `A new '${collectionSlug}' document was created in Payload with ID: '${data?.id}', syncing with Stripe...`,
+            nextbase.logger.info(
+              `A new '${collectionSlug}' document was created in Nextbase with ID: '${data?.id}', syncing with Stripe...`,
             )
           }
 
           try {
             if (logs) {
-              payload.logger.info(
+              nextbase.logger.info(
                 `- Creating new '${syncConfig.stripeResourceType}' resource in Stripe...`,
               )
             }
@@ -113,7 +113,7 @@ export const createNewInStripe: CollectionBeforeValidateHookWithArgs = async (ar
             )
 
             if (logs) {
-              payload.logger.info(
+              nextbase.logger.info(
                 `✅ Successfully created new '${syncConfig.stripeResourceType}' resource in Stripe with ID: '${stripeResource.id}'.`,
               )
             }

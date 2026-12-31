@@ -1,4 +1,4 @@
-import type { FlattenedField, Payload } from 'payload'
+import type { FlattenedField, Nextbase } from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 
@@ -6,11 +6,11 @@ import { buildSearchParam } from './buildSearchParams.js'
 
 const fields = [{ name: 'title', type: 'text' }] as FlattenedField[]
 
-const payload = {
+const nextbase = {
   config: {},
   collections: {},
   globals: {},
-} as Payload
+} as Nextbase
 
 describe('buildSearchParam', () => {
   for (const operator of ['contains', 'like', 'not_like'] as const) {
@@ -21,7 +21,7 @@ describe('buildSearchParam', () => {
           incomingPath: 'title',
           operator,
           parentIsLocalized: false,
-          payload,
+          nextbase,
           val: { pattern: 'title' },
         }),
       ).rejects.toThrow(`Invalid value for "${operator}"`)
@@ -35,7 +35,7 @@ describe('buildSearchParam', () => {
         incomingPath: 'title',
         operator: 'like',
         parentIsLocalized: false,
-        payload,
+        nextbase,
         val: [{ pattern: 'title' }],
       }),
     ).rejects.toThrow('Invalid value for "like"')

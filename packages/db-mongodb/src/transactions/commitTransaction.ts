@@ -1,5 +1,5 @@
 import type { ClientSession } from 'mongodb'
-import type { CommitTransaction } from 'payload'
+import type { CommitTransaction } from 'nextbase'
 
 import type { MongooseAdapter } from '../index.js'
 

@@ -5,7 +5,7 @@ import type {
   PaginatedDocs,
   Sort,
   Where,
-} from 'payload'
+} from 'nextbase'
 
 type ContextHandlers = {
   handlePageChange?: (page: number) => Promise<void>

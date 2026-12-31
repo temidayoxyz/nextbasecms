@@ -1,6 +1,6 @@
 import { siteName } from '@/utilities/siteName'
-import type { RequiredDataFromCollectionSlug } from 'payload'
-import type { Media } from '@/payload-types'
+import type { RequiredDataFromCollectionSlug } from 'nextbase'
+import type { Media } from '@/nextbase-types'
 
 type HomeArgs = {
   heroImage: Media
@@ -110,7 +110,7 @@ export const home: (args: HomeArgs) => RequiredDataFromCollectionSlug<'pages'> =
                   fields: {
                     linkType: 'custom',
                     newTab: true,
-                    url: 'https://github.com/payloadcms/payload/tree/main/templates/website',
+                    url: '/templates/website',
                   },
                   format: '',
                   indent: 0,
@@ -675,7 +675,7 @@ export const home: (args: HomeArgs) => RequiredDataFromCollectionSlug<'pages'> =
       },
     ],
     meta: {
-      description: 'An open-source website built with Payload and Next.js.',
+      description: 'An open-source website built with Nextbase and Next.js.',
       image: heroImage.id,
       title: siteName,
     },

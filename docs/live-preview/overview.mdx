@@ -13,7 +13,7 @@ Live Preview works by rendering an iframe on the page that loads your front-end 
 To add Live Preview, use the `admin.livePreview` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -57,7 +57,7 @@ The `url` property resolves to a string that points to your front-end applicatio
 To set the URL, use the `admin.livePreview.url` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -80,7 +80,7 @@ This is also useful for conditionally rendering Live Preview, similar to access 
 To set dynamic URLs, set the `admin.livePreview.url` property in your [Nextbase CMS Config](../configuration/overview) to a function:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -143,7 +143,7 @@ The breakpoints property is an array of objects which are used as “device size
 To set breakpoints, use the `admin.livePreview.breakpoints` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -185,4 +185,4 @@ If you prefer to freely resize the Live Preview without the use of breakpoints, 
 
 ## Example
 
-For a working demonstration of this, check out the official [Live Preview Example](https://github.com/payloadcms/payload/tree/main/examples/live-preview).
+For a working demonstration of this, check out the official [Live Preview Example](/examples/live-preview).

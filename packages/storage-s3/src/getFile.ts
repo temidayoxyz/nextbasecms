@@ -1,5 +1,5 @@
 import type * as AWS from '@aws-sdk/client-s3'
-import type { CollectionConfig, FileHandlerOperation, PayloadRequest, TypeWithID } from 'payload'
+import type { CollectionConfig, FileHandlerOperation, NextbaseRequest, TypeWithID } from 'nextbase'
 import type { Readable } from 'stream'
 
 import { GetObjectCommand } from '@aws-sdk/client-s3'
@@ -7,8 +7,8 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 import {
   buildStoragePathData,
   getFilePrefix as getDocPrefix,
-} from '@payloadcms/plugin-cloud-storage/utilities'
-import { getRangeRequestInfo, isXmlMimeType, uploadContentSecurityPolicy } from 'payload/internal'
+} from '@nextbasecms/plugin-cloud-storage/utilities'
+import { getRangeRequestInfo, isXmlMimeType, uploadContentSecurityPolicy } from 'nextbase/internal'
 
 export type SignedDownloadsConfig =
   | {
@@ -17,7 +17,7 @@ export type SignedDownloadsConfig =
       shouldUseSignedURL?(args: {
         collection: CollectionConfig
         filename: string
-        req: PayloadRequest
+        req: NextbaseRequest
       }): boolean | Promise<boolean>
     }
   | boolean
@@ -32,7 +32,7 @@ interface GetFileArgs {
   incomingHeaders?: Headers
   isOriginal?: boolean
   operation?: FileHandlerOperation
-  req: PayloadRequest
+  req: NextbaseRequest
   signedDownloads: SignedDownloadsConfig
   uploadReference?: unknown
   useCompositePrefixes?: boolean
@@ -167,7 +167,7 @@ export async function getFile({
       headers.append('ETag', headObject.ETag)
     }
 
-    // Apply a restrictive policy to XML-family responses served through Payload.
+    // Apply a restrictive policy to XML-family responses served through Nextbase.
     if (isXmlMimeType(headObject.ContentType)) {
       headers.append('Content-Security-Policy', uploadContentSecurityPolicy)
     }
@@ -205,7 +205,7 @@ export async function getFile({
     }
 
     if (!isNodeReadableStream(object.Body)) {
-      req.payload.logger.error({
+      req.nextbase.logger.error({
         key: storageFilePath,
         msg: 'S3 object body is not a readable stream',
       })
@@ -214,7 +214,7 @@ export async function getFile({
 
     const stream = object.Body
     stream.on('error', (err: Error) => {
-      req.payload.logger.error({
+      req.nextbase.logger.error({
         err,
         key: storageFilePath,
         msg: 'Error while streaming S3 object (aborting)',
@@ -233,7 +233,7 @@ export async function getFile({
     ) {
       return new Response(null, { status: 404, statusText: 'Not Found' })
     }
-    req.payload.logger.error(err)
+    req.nextbase.logger.error(err)
     return new Response('Internal Server Error', { status: 500 })
   } finally {
     if (!streamed) {

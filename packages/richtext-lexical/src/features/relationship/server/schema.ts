@@ -4,8 +4,8 @@ import type {
   DataFromCollectionSlug,
   IDTypeForCollectionSlug,
   UploadCollectionSlug,
-} from 'payload'
-import type { instructionsCollectionSlug } from 'payload/shared'
+} from 'nextbase'
+import type { instructionsCollectionSlug } from 'nextbase/shared'
 
 import type { JSONSchemaHashKeyFn } from '../../../types/jsonSchemaHashKey.js'
 import type { LexicalElementFormat } from '../../../types/nodeTypes.js'
@@ -23,7 +23,7 @@ export type RelationshipData = {
 }[CollectionSlug]
 
 /**
- * Collections Payload always creates with `enableRichTextRelationship: false`, so the json schema
+ * Collections Nextbase always creates with `enableRichTextRelationship: false`, so the json schema
  * never lists them.
  */
 type RelationshipDisabledCollectionSlug = typeof instructionsCollectionSlug

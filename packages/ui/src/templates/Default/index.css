@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .template-default {
     background-color: var(--color-bg);
     color: var(--color-text);

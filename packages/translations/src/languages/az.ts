@@ -310,7 +310,7 @@ export const azTranslations: DefaultTranslationsObject = {
       'Dəyişiklikləriniz saxlanılmayıb. İndi çıxsanız, dəyişikliklərinizi itirəcəksiniz.',
     checked: 'Yoxlanılıb',
     clear:
-      'Payload kontekstində orijinal mətnin mənasını qoruya. İşte Payload terminləri siyahısıdır ki, onlar üzərində çox xüsusi mənalar gəlir:\n    - Kolleksiya: Kolleksiya sənədlərin hamıya ortaq struktur və məqsəd sərbəst olan bir qrupdur. Kolleksiyalar Payload-da məzmunu təşkil etmək və idarə etmək üçün istifadə edilir.\n    - Sahə: Sahə',
+      'Nextbase kontekstində orijinal mətnin mənasını qoruya. İşte Nextbase terminləri siyahısıdır ki, onlar üzərində çox xüsusi mənalar gəlir:\n    - Kolleksiya: Kolleksiya sənədlərin hamıya ortaq struktur və məqsəd sərbəst olan bir qrupdur. Kolleksiyalar Nextbase-da məzmunu təşkil etmək və idarə etmək üçün istifadə edilir.\n    - Sahə: Sahə',
     clearAll: 'Hamısını təmizlə',
     clearSearch: 'Axtarışı təmizlə',
     close: 'Bağla',
@@ -480,7 +480,7 @@ export const azTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Aşağı yapışdırın',
     pasteField: 'Sahəni yapışdır',
     pasteRow: 'Sətiri yapışdır',
-    payloadSettings: 'Nextbase Parametrləri',
+    nextbaseSettings: 'Nextbase Parametrləri',
     permanentlyDelete: 'Daimi Olaraq Sil',
     permanentlyDeletedCountSuccessfully: '{{count}} {{label}} uğurla daimi olaraq silindi.',
     perPage: 'Hər səhifədə: {{limit}}',
@@ -504,7 +504,7 @@ export const azTranslations: DefaultTranslationsObject = {
     restoreAsPublished: 'Nəşr edilmiş versiya kimi bərpa et',
     restoredCountSuccessfully: '{{count}} {{label}} uğurla bərpa edildi.',
     restoring:
-      'Orijinal mətnin mənasını Payload kontekstində qoruyun. Ən əhəmiyyətli Payload ifadələrinin siyahısı aşağıdakı kimi dir:\n\n    - Collection: "Collection" bir sıra sənədlərin əməkdaş olduğu, ortaq struktur və məqsədi olan bir qrupdur. "Collections", Payload-də məzmunu təşkil etmək və idarə etmək üçün istifadə edilir.\n    - Field: "Field", kolle',
+      'Orijinal mətnin mənasını Nextbase kontekstində qoruyun. Ən əhəmiyyətli Nextbase ifadələrinin siyahısı aşağıdakı kimi dir:\n\n    - Collection: "Collection" bir sıra sənədlərin əməkdaş olduğu, ortaq struktur və məqsədi olan bir qrupdur. "Collections", Nextbase-də məzmunu təşkil etmək və idarə etmək üçün istifadə edilir.\n    - Field: "Field", kolle',
     retry: 'Yenidən cəhd et',
     row: 'Sətir',
     rows: 'Sətirlər',

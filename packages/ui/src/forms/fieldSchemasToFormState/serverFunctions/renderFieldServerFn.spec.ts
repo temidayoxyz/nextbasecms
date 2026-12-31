@@ -21,7 +21,7 @@ vi.mock('../renderField.js', () => ({ renderField: mocks.renderField }))
 type HandlerArgs = Parameters<typeof _internal_renderFieldHandler>[0]
 
 const args = {
-  req: { user: { collection: 'users' }, payload: { config: {}, importMap: {} } },
+  req: { user: { collection: 'users' }, nextbase: { config: {}, importMap: {} } },
   schemaPath: 'collection.posts.content',
 } as HandlerArgs
 

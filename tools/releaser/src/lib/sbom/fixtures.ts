@@ -1,6 +1,6 @@
 /**
  * Test-only builders for minimal SBOM documents in the shape `pnpm sbom` writes.
- * Defaults describe `@payloadcms/next` with one dependency, `@payloadcms/ui`.
+ * Defaults describe `@nextbasecms/next` with one dependency, `@nextbasecms/ui`.
  */
 
 type FixtureOptions = {
@@ -13,8 +13,8 @@ const AUTHOR_SUPPLIER = 'Person: Example Author <author@example.com> (https://ex
 
 export const cdx = ({
   components,
-  dependencyNames = ['@payloadcms/ui'],
-  name = '@payloadcms/next',
+  dependencyNames = ['@nextbasecms/ui'],
+  name = '@nextbasecms/next',
   specVersion = '1.6',
   version = '4.0.0-beta.3',
 }: {
@@ -37,9 +37,9 @@ export const cdx = ({
 
 export const spdxDoc = ({
   dependencyLicense = 'MIT',
-  dependencyNames = ['@payloadcms/ui'],
+  dependencyNames = ['@nextbasecms/ui'],
   hasDescribes = true,
-  name = '@payloadcms/next',
+  name = '@nextbasecms/next',
   version = '4.0.0-beta.3',
 }: {
   dependencyLicense?: string

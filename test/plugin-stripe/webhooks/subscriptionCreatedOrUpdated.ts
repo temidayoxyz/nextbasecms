@@ -1,28 +1,28 @@
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 
 export const subscriptionCreatedOrUpdated = async (args) => {
   const {
     event,
-    payload,
+    nextbase,
     // stripe,
     // stripeConfig
   } = args
 
   const customerStripeID = event.data.object.customer
 
-  payload.logger.info(
-    `🪝 A new subscription was created or updated in Stripe on customer ID: ${customerStripeID}, syncing to Payload...`,
+  nextbase.logger.info(
+    `🪝 A new subscription was created or updated in Stripe on customer ID: ${customerStripeID}, syncing to Nextbase...`,
   )
 
   const { id: eventID, plan, status: subscriptionStatus } = event.data.object
 
-  let payloadProductID
+  let nextbaseProductID
 
-  // First lookup the product in Payload
+  // First lookup the product in Nextbase
   try {
-    payload.logger.info(`- Looking up existing Payload product with Stripe ID: ${plan.product}...`)
+    nextbase.logger.info(`- Looking up existing Nextbase product with Stripe ID: ${plan.product}...`)
 
-    const productQuery = await payload.find({
+    const productQuery = await nextbase.find({
       collection: 'products',
       depth: 0,
       where: {
@@ -33,24 +33,24 @@ export const subscriptionCreatedOrUpdated = async (args) => {
       overrideAccess: true,
     })
 
-    payloadProductID = productQuery.docs?.[0]?.id
+    nextbaseProductID = productQuery.docs?.[0]?.id
 
-    if (payloadProductID) {
-      payload.logger.info(
+    if (nextbaseProductID) {
+      nextbase.logger.info(
         `- Found existing product with Stripe ID: ${plan.product}. Creating relationship...`,
       )
     }
   } catch (error: any) {
-    payload.logger.error(`Error finding product ${error?.message}`)
+    nextbase.logger.error(`Error finding product ${error?.message}`)
   }
 
-  // Now look up the customer in Payload
+  // Now look up the customer in Nextbase
   try {
-    payload.logger.info(
-      `- Looking up existing Payload customer with Stripe ID: ${customerStripeID}.`,
+    nextbase.logger.info(
+      `- Looking up existing Nextbase customer with Stripe ID: ${customerStripeID}.`,
     )
 
-    const customerReq: any = await payload.find({
+    const customerReq: any = await nextbase.find({
       collection: 'customers',
       depth: 0,
       where: {
@@ -62,7 +62,7 @@ export const subscriptionCreatedOrUpdated = async (args) => {
     const foundCustomer = customerReq.docs[0]
 
     if (foundCustomer) {
-      payload.logger.info(`- Found existing customer, now updating.`)
+      nextbase.logger.info(`- Found existing customer, now updating.`)
 
       const subscriptions = foundCustomer.subscriptions || []
 
@@ -71,18 +71,18 @@ export const subscriptionCreatedOrUpdated = async (args) => {
       )
 
       if (indexOfSubscription > -1) {
-        payload.logger.info(`- Subscription already exists, now updating.`)
+        nextbase.logger.info(`- Subscription already exists, now updating.`)
         // update existing subscription
         subscriptions[indexOfSubscription] = {
-          product: payloadProductID,
+          product: nextbaseProductID,
           status: subscriptionStatus,
           stripeProductID: plan.product,
         }
       } else {
-        payload.logger.info(`- This is a new subscription, now adding.`)
+        nextbase.logger.info(`- This is a new subscription, now adding.`)
         // create new subscription
         subscriptions.push({
-          product: payloadProductID,
+          product: nextbaseProductID,
           status: subscriptionStatus,
           stripeProductID: plan.product,
           stripeSubscriptionID: eventID,
@@ -90,7 +90,7 @@ export const subscriptionCreatedOrUpdated = async (args) => {
       }
 
       try {
-        await payload.update({
+        await nextbase.update({
           id: foundCustomer.id,
           collection: 'customers',
           data: {
@@ -100,12 +100,12 @@ export const subscriptionCreatedOrUpdated = async (args) => {
           overrideAccess: true,
         })
 
-        payload.logger.info(`✅ Successfully updated subscription.`)
+        nextbase.logger.info(`✅ Successfully updated subscription.`)
       } catch (error) {
-        payload.logger.error(`- Error updating subscription: ${error}`)
+        nextbase.logger.error(`- Error updating subscription: ${error}`)
       }
     } else {
-      payload.logger.info(`- No existing customer found, cannot update subscription.`)
+      nextbase.logger.info(`- No existing customer found, cannot update subscription.`)
     }
   } catch (error) {
     new APIError(

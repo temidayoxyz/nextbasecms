@@ -133,8 +133,8 @@ export const Modal: React.FC<ComponentProps<typeof FacelessModal>> = (props) => 
     <FacelessModal
       {...props}
       aria-modal={trapFocus}
-      data-payload-modal-slug={slug}
-      data-payload-modal-trap-focus={trapFocus}
+      data-nextbase-modal-slug={slug}
+      data-nextbase-modal-trap-focus={trapFocus}
       focusTrapOptions={options}
       id={modalID}
       tabIndex={-1}

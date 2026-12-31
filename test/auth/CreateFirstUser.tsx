@@ -1,6 +1,6 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { CreateFirstUserView } from '@payloadcms/ui/views/CreateFirstUser'
+import { CreateFirstUserView } from '@nextbasecms/ui/views/CreateFirstUser'
 import React from 'react'
 
 const CustomMarker = () => (

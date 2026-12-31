@@ -15,7 +15,7 @@ Collections are the primary way to structure recurring data in your application,
 To define a Collection Config, use the `collections` property in your [Nextbase CMS Config](./overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -38,7 +38,7 @@ It's often best practice to write your Collections in separate files and then im
 Here is what a simple Collection Config might look like:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -53,8 +53,8 @@ export const Posts: CollectionConfig = {
 
 <Banner type="success">
   **Reminder:** For more complex examples, see the
-  [Templates](https://github.com/payloadcms/payload/tree/main/templates) and
-  [Examples](https://github.com/payloadcms/payload/tree/main/examples)
+  [Templates](/templates) and
+  [Examples](/examples)
   directories in the Nextbase CMS repository.
 </Banner>
 
@@ -113,7 +113,7 @@ Use `generateFrontendURL` to tell Nextbase CMS where each document lives on your
 It can return either a path, like `/posts/hello`, or a full URL, like `https://my-website.com/posts/hello`. Return a path when your frontend shares a domain with Nextbase CMS, and a full URL when it doesn't, for example when it's on another domain or each tenant has its own. Where Nextbase CMS needs a full URL, like in emails, it resolves paths against your `serverURL`, or the origin of the request when `serverURL` isn't set and that origin is listed in your `cors` or `csrf` config. Without a trusted origin, paths stay relative. The SEO preview resolves them against your `serverURL`, or the origin of the Admin Panel.
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -142,10 +142,10 @@ The following arguments are provided to `generateFrontendURL`:
 
 The `doc` may not include every field. For example, populated documents only include the fields selected by [`defaultPopulate`](../queries/select#defaultpopulate-collection-config-property), so make sure it selects the fields your URL needs. If a URL is missing, add those fields to `defaultPopulate` or [`populate`](../queries/select#populate) instead of raising `depth`, which populates every relationship in the document and can get expensive.
 
-You can also call it from your own code with the `generateFrontendURL` utility. Pass `req` from hooks or endpoints, so your function gets the current locale, user and transaction, or `payload` where there is no request, like in a sitemap:
+You can also call it from your own code with the `generateFrontendURL` utility. Pass `req` from hooks or endpoints, so your function gets the current locale, user and transaction, or `nextbase` where there is no request, like in a sitemap:
 
 ```ts
-import { generateFrontendURL } from 'payload'
+import { generateFrontendURL } from 'nextbase'
 
 // In hooks and endpoints
 const url = await generateFrontendURL({ collection: 'posts', doc: post, req })
@@ -154,16 +154,16 @@ const url = await generateFrontendURL({ collection: 'posts', doc: post, req })
 const url = await generateFrontendURL({
   collection: 'posts',
   doc: post,
-  payload,
+  nextbase,
 })
 ```
 
 It returns exactly what your function returned. To always get a full URL, resolve it against your `serverURL`, or use `getRequestOrigin`, which also falls back to the request origin when it's listed in `cors` or `csrf`:
 
 ```ts
-import { getRequestOrigin } from 'payload'
+import { getRequestOrigin } from 'nextbase'
 
-const origin = getRequestOrigin({ config: payload.config, req })
+const origin = getRequestOrigin({ config: nextbase.config, req })
 const fullURL = url && origin ? new URL(url, origin).href : url
 ```
 
@@ -178,7 +178,7 @@ Orderable can also be added to [joins fields](../fields/join).
 If you need to generate order keys programmatically (e.g., when creating documents via the Local API with a specific order), you can import the utilities directly:
 
 ```ts
-import { generateKeyBetween, generateNKeysBetween } from 'payload/shared'
+import { generateKeyBetween, generateNKeysBetween } from 'nextbase/shared'
 
 // Generate a key between two existing keys (or null for start/end)
 const newKey = generateKeyBetween('a0', 'a1')
@@ -235,7 +235,7 @@ How the values are set:
   API response and the versions view. Because they relate to your auth
   collections, enabling authorship adds new database columns — existing projects
   will need a migration when upgrading. Use the
-  [`@payloadcms/codemod`](https://github.com/payloadcms/payload/tree/main/packages/codemod)
+  [`@nextbasecms/codemod`](/packages/codemod)
   `migrate-authorship-default` transform to add `authorship: false` everywhere
   and preserve the previous behaviour.
 </Banner>
@@ -245,7 +245,7 @@ How the values are set:
 To change how `createdBy` / `updatedBy` are rendered — for example to make them visible, relabel them, or move them into the sidebar — add the exported `createCreatedByField` / `createUpdatedByField` builders to your collection's `fields`. Fields you add this way are used as-is (Nextbase CMS won't re-inject its own), and the stamping hooks are preserved:
 
 ```ts
-import { createCreatedByField, createUpdatedByField } from 'payload'
+import { createCreatedByField, createUpdatedByField } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -274,7 +274,7 @@ The behavior of Collections within the [Admin Panel](../admin/overview) can be f
 To configure Admin Options for Collections, use the `admin` property in your Collection Config:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MyCollection: CollectionConfig = {
   // ...
@@ -325,7 +325,7 @@ Collections can set their own [Custom Components](../custom-components/overview)
 To override Collection Components, use the `admin.components` property in your Collection Config:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MyCollection: CollectionConfig = {
   // ...
@@ -356,7 +356,7 @@ The following options are available:
 
 Set `admin.components.Icon` to a [custom component path](../custom-components/overview). Folders, tags, and custom hierarchies use the Folder, Tag, and Diagram icons by default. Other collections use the Media icon for uploads and the Document icon for regular documents on Grid cards without thumbnails.
 
-The component receives a `sizeVariant` prop of `'default'` or `'small'`. Grid cards request `'default'`. Import `CollectionIconProps` from `payload` to type the component.
+The component receives a `sizeVariant` prop of `'default'` or `'small'`. Grid cards request `'default'`. Import `CollectionIconProps` from `nextbase` to type the component.
 
 Target the icon wrapper with custom CSS. For example, to style the folders icon in the move drawer, use an icon that inherits `currentColor` and the following selector.
 
@@ -373,7 +373,7 @@ Icons that use `currentColor` inherit the card's muted icon color. To reuse that
 Custom components within the Edit View are configured under `admin.components.edit`:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MyCollection: CollectionConfig = {
   // ...
@@ -425,7 +425,7 @@ All Collections receive their own List View which displays a paginated list of d
 To configure pagination options, use the `admin.pagination` property in your Collection Config:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   // ...
@@ -454,7 +454,7 @@ In the List View, there is a "search" box that allows you to quickly find a docu
 To define which fields should be searched, use the `admin.listSearchableFields` property in your Collection Config:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   // ...
@@ -480,7 +480,7 @@ This may cause unexpected behavior in some cases, such as when using hooks that 
 For example, if your component relies on a "title" field, this field will not be populated if the column is inactive:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   // ...
@@ -515,7 +515,7 @@ The `formatDocURL` function allows you to customize how document links are gener
 To define a custom document URL formatter, use the `admin.formatDocURL` property in your Collection Config:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   // ...
@@ -549,7 +549,7 @@ The `formatDocURL` function receives the following arguments:
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `doc`            | The document data for the current row                                                                                                  |
 | `defaultURL`     | The default URL that Nextbase CMS would normally generate for this document. You can return this as-is, modify it, or replace it entirely.  |
-| `req`            | The full [PayloadRequest](../types/payload-request) object, providing access to user context, payload instance, and other request data |
+| `req`            | The full [NextbaseRequest](../types/nextbase-request) object, providing access to user context, nextbase instance, and other request data |
 | `collectionSlug` | The slug of the current collection                                                                                                     |
 | `viewType`       | The current view context (`'list'`, `'trash'`, etc.) where the link is being generated                                                 |
 
@@ -598,5 +598,5 @@ You can import types from Nextbase CMS to help make writing your Collection conf
 The `CollectionConfig` type represents a raw Collection Config in its full form, where only the bare minimum properties are marked as required. The `SanitizedCollectionConfig` type represents a Collection Config after it has been fully sanitized. Generally, this is only used internally by Nextbase CMS.
 
 ```ts
-import type { CollectionConfig, SanitizedCollectionConfig } from 'payload'
+import type { CollectionConfig, SanitizedCollectionConfig } from 'nextbase'
 ```

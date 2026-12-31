@@ -1,6 +1,6 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { createFolderField } from 'payload'
+import { createFolderField } from 'nextbase'
 
 import { docControlsSlug, foldersSlug } from '../../slugs.js'
 

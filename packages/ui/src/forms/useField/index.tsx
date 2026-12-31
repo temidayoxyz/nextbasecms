@@ -1,5 +1,5 @@
 'use client'
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import React, { useCallback, useMemo, useRef } from 'react'
 
@@ -158,12 +158,12 @@ const useFieldInForm = <TValue,>(options?: Options): FieldType<TValue> => {
                 path: pathSegments,
                 preferences: {} as any,
                 req: {
-                  payload: {
+                  nextbase: {
                     config,
                   },
                   t,
                   user,
-                } as unknown as PayloadRequest,
+                } as unknown as NextbaseRequest,
                 siblingData: getSiblingData(path),
               })
             : typeof prevErrorMessage.current === 'string'
@@ -237,7 +237,7 @@ export const FieldContext = React.createContext<FieldType<unknown> | undefined>(
 /**
  * Get and set the value of a form field.
  *
- * @see https://payloadcms.com/docs/admin/react-hooks#usefield
+ * @see /docs/admin/react-hooks#usefield
  */
 export const useField = <TValue,>(options?: Options): FieldType<TValue> => {
   const pathFromContext = useFieldPath()

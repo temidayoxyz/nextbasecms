@@ -1,12 +1,12 @@
 'use client'
 
-import type { PayloadClientReactComponent, SanitizedConfig } from 'payload'
+import type { NextbaseClientReactComponent, SanitizedConfig } from 'nextbase'
 
 import React from 'react'
 
 const baseClass = 'after-nav'
 
-export const AfterNav: PayloadClientReactComponent<
+export const AfterNav: NextbaseClientReactComponent<
   SanitizedConfig['admin']['components']['afterNav'][0]
 > = () => {
   return (

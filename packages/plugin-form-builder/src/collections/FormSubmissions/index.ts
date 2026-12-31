@@ -1,4 +1,4 @@
-import type { CollectionBeforeChangeHook, CollectionConfig, Field } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionConfig, Field } from 'nextbase'
 
 import type { FormBuilderPluginConfig } from '../../types.js'
 
@@ -24,17 +24,17 @@ export const generateSubmissionCollection = (
       relationTo: formSlug,
       required: true,
       // @ts-expect-error - vestiges of when tsconfig was not strict. Feel free to improve
-      validate: async (value, { req: { payload }, req }) => {
+      validate: async (value, { req: { nextbase }, req }) => {
         /* Don't run in the client side */
-        if (!payload) {
+        if (!nextbase) {
           return true
         }
 
-        if (payload) {
+        if (nextbase) {
           let _existingForm
 
           try {
-            _existingForm = await payload.findByID({
+            _existingForm = await nextbase.findByID({
               id: value,
               collection: formSlug,
               overrideAccess: true,
@@ -111,7 +111,7 @@ export const generateSubmissionCollection = (
     slug: formConfig?.formSubmissionOverrides?.slug || 'form-submissions',
     access: {
       create: () => true,
-      read: ({ req }) => req.user?.collection === req.payload.config.admin.user,
+      read: ({ req }) => req.user?.collection === req.nextbase.config.admin.user,
       update: () => false,
       ...(formConfig?.formSubmissionOverrides?.access || {}),
     },

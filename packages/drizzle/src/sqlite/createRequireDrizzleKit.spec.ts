@@ -43,7 +43,7 @@ describe.each([
 })
 
 function createDirectory() {
-  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'payload-kit-loader-')))
+  const directory = realpathSync(mkdtempSync(path.join(tmpdir(), 'nextbase-kit-loader-')))
 
   directories.push(directory)
   return directory

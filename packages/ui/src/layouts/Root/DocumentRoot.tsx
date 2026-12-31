@@ -51,7 +51,7 @@ export function DocumentRoot({
     >
       <head>
         {themeSource === 'fallback' && <ResolveThemeOnClient serverTheme={theme ?? defaultTheme} />}
-        <style>{`@layer payload-default, payload;`}</style>
+        <style>{`@layer nextbase-default, nextbase;`}</style>
         {head}
       </head>
       <body>{children}</body>

@@ -1,6 +1,6 @@
 'use client'
 
-import { CopyToClipboard } from '@payloadcms/ui'
+import { CopyToClipboard } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../shared.js'
@@ -17,7 +17,7 @@ export const CopyToClipboardSection: React.FC<{ selectedComponent: string }> = (
         <CopyToClipboard
           defaultMessage="Copy URL"
           successMessage="URL copied"
-          value="https://payloadcms.com"
+          value="https://cms.example.invalid"
         />
       </Variant>
     </Section>

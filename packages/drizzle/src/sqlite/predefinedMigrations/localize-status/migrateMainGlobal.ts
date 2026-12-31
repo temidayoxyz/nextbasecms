@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { sql } from 'drizzle-orm'
 import toSnakeCase from 'to-snake-case'
@@ -10,24 +10,24 @@ export async function migrateMainGlobalStatus({
   db,
   globalSlug,
   locales,
-  payload,
+  nextbase,
   versionsTable,
 }: {
   db: any
   globalSlug: string
   locales: string[]
-  payload: Payload
+  nextbase: Nextbase
   versionsTable: string
 }): Promise<void> {
   const globalTable = toSnakeCase(globalSlug)
   const globalLocalesTable = `${globalTable}_locales`
 
-  payload.logger.info({ msg: `Migrating main global locales for: ${globalLocalesTable}` })
+  nextbase.logger.info({ msg: `Migrating main global locales for: ${globalLocalesTable}` })
 
   const globalDoc: any = await db.get(sql`SELECT id FROM ${sql.identifier(globalTable)} LIMIT 1`)
 
   if (!globalDoc) {
-    payload.logger.warn({ msg: `No global document found for ${globalSlug}, skipping` })
+    nextbase.logger.warn({ msg: `No global document found for ${globalSlug}, skipping` })
     return
   }
 
@@ -43,5 +43,5 @@ export async function migrateMainGlobalStatus({
     )
   }
 
-  payload.logger.info({ msg: 'Migrated global document' })
+  nextbase.logger.info({ msg: 'Migrated global document' })
 }

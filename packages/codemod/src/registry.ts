@@ -21,7 +21,7 @@ import { migrateImportExportHooks } from './transforms/migrate-import-export-hoo
 import { migrateListViewSelectAPI } from './transforms/migrate-list-view-select-api/index.js'
 import { migrateNextGenerateViewportExport } from './transforms/migrate-next-generate-viewport-export/index.js'
 import { migrateNextSubpathExports } from './transforms/migrate-next-subpath-exports/index.js'
-import { migratePayloadRequestCreation } from './transforms/migrate-payload-request-creation/index.js'
+import { migrateNextbaseRequestCreation } from './transforms/migrate-nextbase-request-creation/index.js'
 import { migratePreviewURLArgs } from './transforms/migrate-preview-url-args/index.js'
 import { migrateSharpToTransformer } from './transforms/migrate-sharp-to-transformer/index.js'
 import { migrateSlugField } from './transforms/migrate-slug-field/index.js'
@@ -54,7 +54,7 @@ export const transforms: Transform[] = [
   migrateFieldComponentTypes,
   renameDiffValueProps,
   migrateAliasedExports,
-  migratePayloadRequestCreation,
+  migrateNextbaseRequestCreation,
   migrateAdminContextProperties,
   migrateBlockReferencesToBlocks,
   migrateBuildScript,

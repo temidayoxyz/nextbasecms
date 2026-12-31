@@ -1,9 +1,9 @@
 import { fileURLToPath } from 'node:url'
-import { withPayload } from '@payloadcms/next/withPayload'
+import { withNextbase } from '@nextbasecms/next/withNextbase'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 
-export default withPayload(
+export default withNextbase(
   {
     output: 'standalone',
     webpack(config) {

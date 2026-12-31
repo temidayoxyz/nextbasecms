@@ -1,6 +1,6 @@
-import type { CheckboxFieldLabelServerProps } from 'payload'
+import type { CheckboxFieldLabelServerProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomCheckboxFieldLabelServer: React.FC<CheckboxFieldLabelServerProps> = ({

@@ -2,14 +2,14 @@
 
 A plugin for Nextbase CMS to easily manage multiple tenants from within your admin panel.
 
-- [Source code](https://github.com/payloadcms/payload/tree/main/packages/plugin-multi-tenant)
-- [Documentation](https://payloadcms.com/docs/plugins/multi-tenant)
-- [Documentation source](https://github.com/payloadcms/payload/tree/main/docs/plugins/multi-tenant.mdx)
+- [Source code](/packages/plugin-multi-tenant)
+- [Documentation](/docs/plugins/multi-tenant)
+- [Documentation source](/docs/plugins/multi-tenant.mdx)
 
 ## Installation
 
 ```bash
-pnpm add @payloadcms/plugin-multi-tenant
+pnpm add @nextbasecms/plugin-multi-tenant
 ```
 
 ## Plugin Types
@@ -185,14 +185,14 @@ By default this plugin merges your access control result with a constraint based
 In the multi-tenant plugin config you can set `useTenantAccess` to false:
 
 ```ts
-// File: payload.config.ts
+// File: nextbase.config.ts
 
-import { buildConfig } from 'payload'
-import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
-import { getTenantAccess } from '@payloadcms/plugin-multi-tenant/utilities'
-import { Config as ConfigTypes } from './payload-types'
+import { buildConfig } from 'nextbase'
+import { multiTenantPlugin } from '@nextbasecms/plugin-multi-tenant'
+import { getTenantAccess } from '@nextbasecms/plugin-multi-tenant/utilities'
+import { Config as ConfigTypes } from './nextbase-types'
 
-// Add the plugin to your payload config
+// Add the plugin to your nextbase config
 export default buildConfig({
   plugins: [
     multiTenantPlugin<ConfigTypes>({
@@ -254,8 +254,8 @@ This field cannot be nested inside a named field, ie a group, named-tab or array
 To make it easier, this plugin exports the field for you to import and merge in your own properties.
 
 ```ts
-import type { CollectionConfig } from 'payload'
-import { tenantsArrayField } from '@payloadcms/plugin-multi-tenant/fields'
+import type { CollectionConfig } from 'nextbase'
+import { tenantsArrayField } from '@nextbasecms/plugin-multi-tenant/fields'
 
 const customTenantsArrayField = tenantsArrayField({
   arrayFieldAccess: {}, // access control for the array field

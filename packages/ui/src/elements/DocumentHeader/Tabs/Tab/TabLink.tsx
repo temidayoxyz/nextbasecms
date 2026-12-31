@@ -1,7 +1,7 @@
 'use client'
-import type { SanitizedConfig } from 'payload'
+import type { SanitizedConfig } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import { useDocumentInfo } from '../../../../providers/DocumentInfo/index.js'

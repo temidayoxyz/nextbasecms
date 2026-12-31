@@ -1,10 +1,10 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import { describe, expect, it, vi } from 'vitest'
 
 import { resolveDocumentListItemURL } from './resolveDocumentListItemURL.js'
 
-const req = { payload: { config: { routes: { admin: '/custom-admin' } } } } as PayloadRequest
+const req = { nextbase: { config: { routes: { admin: '/custom-admin' } } } } as NextbaseRequest
 
 const doc = { id: 'document/1', title: 'Example' }
 

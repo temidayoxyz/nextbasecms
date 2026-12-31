@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .shimmer-effect {
     --shine-bg: var(--color-bg-secondary);
     --shine-fg: var(--color-bg-tertiary);

@@ -1,10 +1,10 @@
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
-import { SerializedBlockNode, WithDefaultNodes } from '@payloadcms/richtext-lexical'
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
+import { SerializedBlockNode, WithDefaultNodes } from '@nextbasecms/richtext-lexical'
+import type { SerializedEditorState } from '@nextbasecms/richtext-lexical/lexical'
 import {
   JSXConvertersFunction,
   RichText as ConvertRichText,
-} from '@payloadcms/richtext-lexical/react'
+} from '@nextbasecms/richtext-lexical/react'
 
 import { CodeBlock, CodeBlockProps } from '@/blocks/Code/Component'
 
@@ -12,7 +12,7 @@ import type {
   BannerBlock as BannerBlockProps,
   CallToActionBlock as CTABlockProps,
   MediaBlock as MediaBlockProps,
-} from '@/payload-types'
+} from '@/nextbase-types'
 import { BannerBlock } from '@/blocks/Banner/Component'
 import { CallToActionBlock } from '@/blocks/CallToAction/Component'
 import { cn } from '@/utilities/ui'
@@ -55,7 +55,7 @@ export default function RichText(props: Props) {
     <ConvertRichText
       converters={jsxConverters}
       className={cn(
-        'payload-richtext',
+        'nextbase-richtext',
         {
           container: enableGutter,
           'max-w-none': !enableGutter,

@@ -1,4 +1,4 @@
-import type { FieldWithPathClient } from 'payload'
+import type { FieldWithPathClient } from 'nextbase'
 
 export const filterOutUploadFields = (fields: FieldWithPathClient[]): FieldWithPathClient[] => {
   // List of reserved upload field names

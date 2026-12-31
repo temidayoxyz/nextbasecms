@@ -1,9 +1,9 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { expect } from 'vitest'
 
 import type { RESTClient } from '../__helpers/shared/RESTClient.js'
-import type { Admin, Post, User } from './payload-types.js'
+import type { Admin, Post, User } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { devUser } from '../credentials.js'
@@ -22,7 +22,7 @@ import {
 
 type TestUser = Admin | User
 
-let payload: Payload
+let nextbase: Nextbase
 let restClient: RESTClient
 
 let user: TestUser
@@ -40,7 +40,7 @@ const createPost = async ({
   overrideAccess?: boolean
   user?: TestUser
 }) => {
-  const doc = await payload.create({
+  const doc = await nextbase.create({
     collection: postsSlug,
     data,
     depth: 0,
@@ -52,12 +52,12 @@ const createPost = async ({
 }
 
 test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, () => {
-  test.beforeAll(async ({ payloadInstance, restClientInstance }) => {
-    payload = payloadInstance
+  test.beforeAll(async ({ nextbaseInstance, restClientInstance }) => {
+    nextbase = nextbaseInstance
     restClient = restClientInstance
 
     const userDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: usersSlug,
         depth: 0,
         limit: 1,
@@ -67,10 +67,10 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     ).docs[0]!
     user = { ...userDoc, collection: usersSlug }
 
-    const adminDoc = await payload.create({
+    const adminDoc = await nextbase.create({
       collection: adminsSlug,
       data: {
-        email: 'admin@payloadcms.com',
+        email: 'admin@nextbasecms.com',
         password: devUser.password,
       },
       overrideAccess: true,
@@ -78,12 +78,12 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     admin = { ...adminDoc, collection: adminsSlug }
 
     const otherUserDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: usersSlug,
         depth: 0,
         limit: 1,
         overrideAccess: true,
-        where: { email: { equals: 'other@payloadcms.com' } },
+        where: { email: { equals: 'other@nextbasecms.com' } },
       })
     ).docs[0]!
     otherUser = { ...otherUserDoc, collection: usersSlug }
@@ -91,7 +91,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
 
   test.afterEach(async () => {
     for (const id of createdPostIDs) {
-      await payload.delete({ id, collection: postsSlug, overrideAccess: true }).catch(() => null)
+      await nextbase.delete({ id, collection: postsSlug, overrideAccess: true }).catch(() => null)
     }
     createdPostIDs.length = 0
   })
@@ -108,7 +108,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
 
     // `otherUser` can only read their own user record, so populating `user` is denied
     // and the relationship falls back to the id reference rather than the user's data.
-    const read = await payload.findByID({
+    const read = await nextbase.findByID({
       id: post.id,
       collection: postsSlug,
       depth: 1,
@@ -123,7 +123,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
   test('should populate createdBy when the reader has access to the related user', async () => {
     const post = await createPost({ data: { title: 'own' }, user })
 
-    const read = await payload.findByID({
+    const read = await nextbase.findByID({
       id: post.id,
       collection: postsSlug,
       depth: 1,
@@ -139,7 +139,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
   test('should set updatedBy on update and leave createdBy unchanged', async () => {
     const post = await createPost({ data: { title: 'created' }, user })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: post.id,
       collection: postsSlug,
       data: { title: 'updated' },
@@ -154,7 +154,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
   test('should not change createdBy when explicitly provided on update (immutable via Local API)', async () => {
     const post = await createPost({ data: { title: 'created' }, user })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: post.id,
       collection: postsSlug,
       data: { createdBy: { relationTo: adminsSlug, value: admin.id }, title: 'updated' },
@@ -175,7 +175,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     expect(post.createdBy).toBeFalsy()
 
     // Editing it later must not backfill the editor as the creator.
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: post.id,
       collection: postsSlug,
       data: { title: 'edited' },
@@ -190,7 +190,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     const post = await createPost({ data: { title: 'created' }, user })
 
     // With overrideAccess bypassed, an explicit updatedBy is honored over the acting user.
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: post.id,
       collection: postsSlug,
       data: { title: 'updated', updatedBy: { relationTo: adminsSlug, value: admin.id } },
@@ -208,7 +208,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
 
     // `admin` edits but re-supplies the current `user` value; presence, not value equality,
     // decides, so it's honored rather than treated as omitted and re-stamped to `admin`.
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: post.id,
       collection: postsSlug,
       data: { title: 'updated', updatedBy: { relationTo: usersSlug, value: user.id } },
@@ -236,7 +236,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
   test('should clear updatedBy when null is explicitly passed even with a user present', async () => {
     const post = await createPost({ data: { title: 'created' }, user })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: post.id,
       collection: postsSlug,
       data: { title: 'updated', updatedBy: null },
@@ -258,7 +258,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     })
     expect(post.updatedBy).toBeFalsy()
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: post.id,
       collection: postsSlug,
       data: { title: 'updated', updatedBy: null },
@@ -273,7 +273,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
   test('should leave updatedBy unchanged when updating without a user', async () => {
     const post = await createPost({ data: { title: 'created' }, user })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: post.id,
       collection: postsSlug,
       data: { title: 'updated' },
@@ -291,7 +291,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
   })
 
   test('should ignore a client-provided createdBy (no spoofing) when overrideAccess is false', async () => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: postsSlug,
       data: {
         createdBy: { relationTo: adminsSlug, value: admin.id },
@@ -308,7 +308,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
   })
 
   test('should ignore a client-provided null createdBy (no clearing) when overrideAccess is false', async () => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: postsSlug,
       data: { createdBy: null, title: 'no clear create' },
       depth: 0,
@@ -325,7 +325,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
   test('should ignore a client-provided updatedBy (no spoofing) when overrideAccess is false', async () => {
     const post = await createPost({ data: { title: 'no spoof update' }, user })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: post.id,
       collection: postsSlug,
       data: {
@@ -344,7 +344,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     const post1 = await createPost({ data: { title: 'bulk a' }, user })
     const post2 = await createPost({ data: { title: 'bulk b' }, user })
 
-    const result = await payload.update({
+    const result = await nextbase.update({
       collection: postsSlug,
       data: { title: 'bulk updated' },
       depth: 0,
@@ -363,7 +363,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
 
     // The beforeDuplicate hook clears the copied author, so the duplicate is
     // re-attributed to whoever performed the duplication.
-    const duplicated = await payload.duplicate({
+    const duplicated = await nextbase.duplicate({
       id: post.id,
       collection: postsSlug,
       depth: 0,
@@ -378,19 +378,19 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
   test('should not change updatedBy when a user logs in', async () => {
     const email = `login-check-${Date.now()}@x.com`
 
-    const createdUser = await payload.create({
+    const createdUser = await nextbase.create({
       collection: usersSlug,
       data: { email, password: 'test' },
       depth: 0,
       user,
     })
 
-    await payload.login({
+    await nextbase.login({
       collection: usersSlug,
       data: { email, password: 'test' },
     })
 
-    const afterLogin = await payload.findByID({
+    const afterLogin = await nextbase.findByID({
       id: createdUser.id,
       collection: usersSlug,
       depth: 0,
@@ -400,13 +400,13 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     // Session writes on login must not bump the user's authorship metadata.
     expect(afterLogin.updatedBy).toEqual(createdUser.updatedBy)
 
-    await payload
+    await nextbase
       .delete({ id: createdUser.id, collection: usersSlug, overrideAccess: true })
       .catch(() => null)
   })
 
   test('should not inject authorship fields when authorship is false', () => {
-    const fields = payload.collections[noAuthorshipSlug].config.fields
+    const fields = nextbase.collections[noAuthorshipSlug].config.fields
     const names = fields.filter((f) => 'name' in f).map((f) => (f as { name: string }).name)
 
     expect(names).not.toContain('createdBy')
@@ -414,7 +414,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
   })
 
   test('should only inject createdBy when updatedBy is disabled', () => {
-    const fields = payload.collections[createdOnlySlug].config.fields
+    const fields = nextbase.collections[createdOnlySlug].config.fields
     const names = fields.filter((f) => 'name' in f).map((f) => (f as { name: string }).name)
 
     expect(names).toContain('createdBy')
@@ -422,7 +422,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
   })
 
   test('should only inject updatedBy when createdBy is disabled', () => {
-    const fields = payload.collections[updatedOnlySlug].config.fields
+    const fields = nextbase.collections[updatedOnlySlug].config.fields
     const names = fields.filter((f) => 'name' in f).map((f) => (f as { name: string }).name)
 
     expect(names).toContain('updatedBy')
@@ -430,7 +430,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
   })
 
   test('should stamp only createdBy when updatedBy is disabled', async () => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: createdOnlySlug,
       data: { title: 'created' },
       depth: 0,
@@ -440,7 +440,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     expect(created.createdBy).toEqual({ relationTo: usersSlug, value: user.id })
     expect(created).not.toHaveProperty('updatedBy')
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: createdOnlySlug,
       data: { title: 'updated' },
@@ -452,11 +452,11 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     expect(updated.createdBy).toEqual({ relationTo: usersSlug, value: user.id })
     expect(updated).not.toHaveProperty('updatedBy')
 
-    await payload.delete({ id: created.id, collection: createdOnlySlug }).catch(() => null)
+    await nextbase.delete({ id: created.id, collection: createdOnlySlug }).catch(() => null)
   })
 
   test('should stamp only updatedBy when createdBy is disabled', async () => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: updatedOnlySlug,
       data: { title: 'created' },
       depth: 0,
@@ -466,7 +466,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     expect(created.updatedBy).toEqual({ relationTo: usersSlug, value: user.id })
     expect(created).not.toHaveProperty('createdBy')
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: updatedOnlySlug,
       data: { title: 'updated' },
@@ -478,11 +478,11 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     expect(updated.updatedBy).toEqual({ relationTo: adminsSlug, value: admin.id })
     expect(updated).not.toHaveProperty('createdBy')
 
-    await payload.delete({ id: created.id, collection: updatedOnlySlug }).catch(() => null)
+    await nextbase.delete({ id: created.id, collection: updatedOnlySlug }).catch(() => null)
   })
 
   test('should track authorship on globals', async () => {
-    const updated = await payload.updateGlobal({
+    const updated = await nextbase.updateGlobal({
       slug: menuSlug,
       data: { title: 'menu' },
       depth: 0,
@@ -494,7 +494,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
   })
 
   test('should set createdBy on a global first draft save when a named group precedes it', async () => {
-    const created = await payload.updateGlobal({
+    const created = await nextbase.updateGlobal({
       slug: groupMenuSlug,
       data: { title: 'menu' },
       depth: 0,
@@ -507,7 +507,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     expect(created.createdBy).toEqual({ relationTo: adminsSlug, value: admin.id })
     expect(created.updatedBy).toEqual({ relationTo: adminsSlug, value: admin.id })
 
-    const updated = await payload.updateGlobal({
+    const updated = await nextbase.updateGlobal({
       slug: groupMenuSlug,
       data: { title: 'menu updated' },
       depth: 0,
@@ -520,7 +520,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
   })
 
   test('should apply overrides from createCreatedByField / createUpdatedByField while preserving stamping', async () => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: customAuthorshipSlug,
       data: { title: 'custom' },
       depth: 0,
@@ -530,7 +530,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     // Hooks are preserved through the override, so createdBy is still stamped.
     expect(created.createdBy).toEqual({ relationTo: usersSlug, value: user.id })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: customAuthorshipSlug,
       data: { title: 'custom updated' },
@@ -541,7 +541,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     // updatedBy is still stamped from the acting user through its override.
     expect(updated.updatedBy).toEqual({ relationTo: adminsSlug, value: admin.id })
 
-    const fields = payload.collections[customAuthorshipSlug].config.fields
+    const fields = nextbase.collections[customAuthorshipSlug].config.fields
     const findField = (name: string) =>
       fields.find((field) => 'name' in field && field.name === name) as {
         admin?: { hidden?: boolean }
@@ -561,11 +561,11 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     expect(updatedByField.label).toBe('Editor')
     expect(updatedByField.relationTo).toEqual([usersSlug, adminsSlug])
 
-    await payload.delete({ id: created.id, collection: customAuthorshipSlug }).catch(() => null)
+    await nextbase.delete({ id: created.id, collection: customAuthorshipSlug }).catch(() => null)
   })
 
   test('should use a user-defined raw createdBy field as-is (no stamping or spoof protection)', async () => {
-    const rawCreatedByField = payload.collections[rawAuthorshipSlug].config.fields.find(
+    const rawCreatedByField = nextbase.collections[rawAuthorshipSlug].config.fields.find(
       (field) => 'name' in field && field.name === 'createdBy',
     ) as { hooks?: { beforeChange?: unknown[] }; relationTo?: string[] }
 
@@ -574,7 +574,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     expect(rawCreatedByField.relationTo).toEqual([usersSlug, adminsSlug])
 
     // Created with a user, but the raw field has no hook, so createdBy is not stamped.
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: rawAuthorshipSlug,
       data: { title: 'raw' },
       depth: 0,
@@ -586,7 +586,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     expect(created.updatedBy).toEqual({ relationTo: usersSlug, value: user.id })
 
     // No anti-spoof access on the raw field, so a client-provided value is honored.
-    const spoofed = await payload.create({
+    const spoofed = await nextbase.create({
       collection: rawAuthorshipSlug,
       data: { createdBy: { relationTo: adminsSlug, value: admin.id }, title: 'raw spoof' },
       depth: 0,
@@ -595,10 +595,10 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     })
     expect(spoofed.createdBy).toEqual({ relationTo: adminsSlug, value: admin.id })
 
-    await payload
+    await nextbase
       .delete({ id: created.id, collection: rawAuthorshipSlug, overrideAccess: true })
       .catch(() => null)
-    await payload
+    await nextbase
       .delete({ id: spoofed.id, collection: rawAuthorshipSlug, overrideAccess: true })
       .catch(() => null)
   })
@@ -669,7 +669,7 @@ test.suite('Authorship', { config: './config.ts', resetBetweenTests: false }, ()
     })
 
     test('should return authorship on a global query', async () => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: menuSlug,
         data: { title: 'gql menu' },
         depth: 0,

@@ -1,4 +1,4 @@
-import type { FlattenedBlock, FlattenedField, PayloadRequest } from 'payload'
+import type { FlattenedBlock, FlattenedField, NextbaseRequest } from 'nextbase'
 
 import type {
   ExportFieldHookEntry,
@@ -22,7 +22,7 @@ export type Args = {
   fields: FlattenedField[]
   format: 'csv' | 'json' | ({} & string)
   operation: 'export' | 'import'
-  req: PayloadRequest
+  req: NextbaseRequest
   type: 'beforeExport' | 'beforeImport'
 }
 
@@ -73,7 +73,7 @@ const traverseFields = ({
           result[field.name] = transformed
         }
       } catch (error) {
-        req.payload.logger.error({
+        req.nextbase.logger.error({
           err: error,
           msg: `[plugin-import-export] Field-level before${operationLabel[operation]} hook for "${fieldPath}" threw — falling back to original value`,
         })
@@ -124,7 +124,7 @@ const traverseFields = ({
         }
         const blockType = typeof item.blockType === 'string' ? item.blockType : undefined
         const block = blockType
-          ? (req.payload.blocks[blockType] ??
+          ? (req.nextbase.blocks[blockType] ??
             field.blocks.find(
               (b): b is FlattenedBlock => typeof b !== 'string' && b.slug === blockType,
             ))

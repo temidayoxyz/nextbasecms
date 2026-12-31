@@ -1,4 +1,4 @@
-import type { CollectionAfterReadHook, CollectionConfig } from 'payload'
+import type { CollectionAfterReadHook, CollectionConfig } from 'nextbase'
 
 import {
   BlocksFeature,
@@ -9,7 +9,7 @@ import {
   TableFeature,
   TextStateFeature,
   TreeViewFeature,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
 import { lexicalFullyFeaturedSlug } from '../../slugs.js'
 
@@ -74,7 +74,7 @@ export const LexicalFullyFeatured: CollectionConfig = {
             blocks: [
               CodeBlock(),
               CodeBlock({
-                slug: 'PayloadCode',
+                slug: 'NextbaseCode',
                 defaultLanguage: 'ts',
                 languages: {
                   js: 'JavaScript',
@@ -85,8 +85,8 @@ export const LexicalFullyFeatured: CollectionConfig = {
                 typescript: {
                   fetchTypes: [
                     {
-                      url: 'https://unpkg.com/payload@3.59.0-internal.8435f3c/dist/index.bundled.d.ts',
-                      filePath: 'file:///node_modules/payload/index.d.ts',
+                      url: 'https://unpkg.com/nextbase@3.59.0-internal.8435f3c/dist/index.bundled.d.ts',
+                      filePath: 'file:///node_modules/nextbase/index.d.ts',
                     },
                     {
                       url: 'https://unpkg.com/@types/react@19.1.17/index.d.ts',
@@ -94,10 +94,10 @@ export const LexicalFullyFeatured: CollectionConfig = {
                     },
                   ],
                   paths: {
-                    payload: ['file:///node_modules/payload/index.d.ts'],
+                    nextbase: ['file:///node_modules/nextbase/index.d.ts'],
                     react: ['file:///node_modules/@types/react/index.d.ts'],
                   },
-                  typeRoots: ['node_modules/@types', 'node_modules/payload'],
+                  typeRoots: ['node_modules/@types', 'node_modules/nextbase'],
                   enableSemanticValidation: true,
                 },
               }),
@@ -178,7 +178,7 @@ export const LexicalFullyFeatured: CollectionConfig = {
                     type: 'relationship',
                     relationTo: 'text-fields',
                     admin: {
-                      // Required to reproduce issue: https://github.com/payloadcms/payload/issues/13778
+                      // Required to reproduce issue: https://example.invalid/nextbase/issues/13778
                       appearance: 'drawer',
                     },
                   },

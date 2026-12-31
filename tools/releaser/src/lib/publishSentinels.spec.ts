@@ -4,7 +4,7 @@ import { packagePublishList } from './publishList.js'
 import { getSentinelShortNames, waitForSentinelVersions } from './publishSentinels.js'
 
 const version = '4.0.0-beta.10'
-const sentinelNames = ['@payloadcms/translations', 'payload', '@payloadcms/codemod']
+const sentinelNames = ['@nextbasecms/translations', 'nextbase', '@nextbasecms/codemod']
 
 /** Fake clock that advances only when the wait sleeps */
 const fakeClock = () => {
@@ -18,10 +18,10 @@ const fakeClock = () => {
 }
 
 describe('getSentinelShortNames', () => {
-  it('should pick the first, payload, and the last of the publish list', () => {
+  it('should pick the first, nextbase, and the last of the publish list', () => {
     expect(getSentinelShortNames({ publishList: packagePublishList })).toEqual([
       packagePublishList[0],
-      'payload',
+      'nextbase',
       packagePublishList.at(-1),
     ])
   })
@@ -32,8 +32,8 @@ describe('getSentinelShortNames', () => {
     )
   })
 
-  it('should not repeat payload when it is first or last', () => {
-    expect(getSentinelShortNames({ publishList: ['payload', 'ui'] })).toEqual(['payload', 'ui'])
+  it('should not repeat nextbase when it is first or last', () => {
+    expect(getSentinelShortNames({ publishList: ['nextbase', 'ui'] })).toEqual(['nextbase', 'ui'])
   })
 })
 
@@ -50,21 +50,21 @@ describe('waitForSentinelVersions', () => {
 
   it('should poll only the pending sentinels until they resolve', async () => {
     const clock = fakeClock()
-    let payloadChecks = 0
+    let nextbaseChecks = 0
     const isPublished = vi.fn(async ({ name }: { name: string; version: string }) => {
-      if (name !== 'payload') {
+      if (name !== 'nextbase') {
         return true
       }
-      payloadChecks++
-      return payloadChecks >= 3
+      nextbaseChecks++
+      return nextbaseChecks >= 3
     })
 
     await waitForSentinelVersions({ ...clock, isPublished, log: vi.fn(), sentinelNames, version })
 
     expect(clock.sleep).toHaveBeenCalledTimes(2)
-    // 3 sentinels on the first round, then payload alone on the next two
+    // 3 sentinels on the first round, then nextbase alone on the next two
     expect(isPublished).toHaveBeenCalledTimes(5)
-    expect(isPublished).toHaveBeenCalledWith({ name: 'payload', version })
+    expect(isPublished).toHaveBeenCalledWith({ name: 'nextbase', version })
   })
 
   it('should count a registry error as not published and keep polling', async () => {
@@ -84,7 +84,7 @@ describe('waitForSentinelVersions', () => {
     const clock = fakeClock()
     const log = vi.fn()
     const isPublished = vi.fn(
-      async ({ name }: { name: string; version: string }) => name !== 'payload',
+      async ({ name }: { name: string; version: string }) => name !== 'nextbase',
     )
 
     await waitForSentinelVersions({
@@ -99,7 +99,7 @@ describe('waitForSentinelVersions', () => {
 
     expect(clock.sleep).toHaveBeenCalledTimes(3)
     expect(log).toHaveBeenLastCalledWith(
-      '::warning title=npm version not resolved::payload did not resolve 4.0.0-beta.10 on npm within 30s; continuing.',
+      '::warning title=npm version not resolved::nextbase did not resolve 4.0.0-beta.10 on npm within 30s; continuing.',
     )
   })
 })

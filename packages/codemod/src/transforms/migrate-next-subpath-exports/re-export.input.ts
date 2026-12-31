@@ -1,3 +1,3 @@
-export { DefaultTemplate } from '@payloadcms/next/templates'
-export { CollectionCards } from '@payloadcms/next/rsc'
-export { SlugField } from '@payloadcms/next/client'
+export { DefaultTemplate } from '@nextbasecms/next/templates'
+export { CollectionCards } from '@nextbasecms/next/rsc'
+export { SlugField } from '@nextbasecms/next/client'

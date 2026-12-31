@@ -1,9 +1,9 @@
-import type { PostgresOperatorHandler } from '@payloadcms/drizzle/postgres'
-import type { DatabaseAdapterObj, Payload, SanitizedConfig } from 'payload'
+import type { PostgresOperatorHandler } from '@nextbasecms/drizzle/postgres'
+import type { DatabaseAdapterObj, Nextbase, SanitizedConfig } from 'nextbase'
 
-import { postgresAdapter, postgresUnaccent, sql } from '@payloadcms/db-postgres'
-import { vercelPostgresAdapter } from '@payloadcms/db-vercel-postgres'
-import { BasePayload, buildConfig } from 'payload'
+import { postgresAdapter, postgresUnaccent, sql } from '@nextbasecms/db-postgres'
+import { vercelPostgresAdapter } from '@nextbasecms/db-vercel-postgres'
+import { BaseNextbase, buildConfig } from 'nextbase'
 import pg from 'pg'
 import { expect } from 'vitest'
 
@@ -61,7 +61,7 @@ const runOperatorHandlerConfigSuite = (
 
         let thrown: unknown
         try {
-          await new BasePayload().init({ config })
+          await new BaseNextbase().init({ config })
         } catch (error) {
           thrown = error
         }
@@ -74,11 +74,11 @@ const runOperatorHandlerConfigSuite = (
       test('does not reject at initialization when a handler requires an extension that is installed in the database but absent from the adapter extensions option', async () => {
         const pool = new pg.Pool({ connectionString })
 
-        // Bypasses the test suite's usual PAYLOAD_DROP_DATABASE reset: dropping the public schema
+        // Bypasses the test suite's usual NEXTBASE_DROP_DATABASE reset: dropping the public schema
         // would cascade-drop the extension created below, since it is not declared in the
-        // adapter's "extensions" option for Payload to recreate afterwards.
-        const previousDropDatabase = process.env.PAYLOAD_DROP_DATABASE
-        process.env.PAYLOAD_DROP_DATABASE = 'false'
+        // adapter's "extensions" option for Nextbase to recreate afterwards.
+        const previousDropDatabase = process.env.NEXTBASE_DROP_DATABASE
+        process.env.NEXTBASE_DROP_DATABASE = 'false'
 
         await pool.query('CREATE EXTENSION IF NOT EXISTS "unaccent"')
 
@@ -92,15 +92,15 @@ const runOperatorHandlerConfigSuite = (
             },
           ])
 
-          const payload = await new BasePayload().init({ config })
+          const nextbase = await new BaseNextbase().init({ config })
 
           expect(
-            (payload.db as unknown as { operatorHandlers: { name: string }[] }).operatorHandlers,
+            (nextbase.db as unknown as { operatorHandlers: { name: string }[] }).operatorHandlers,
           ).toEqual([expect.objectContaining({ name: 'fake-unaccent' })])
 
-          await payload.destroy()
+          await nextbase.destroy()
         } finally {
-          process.env.PAYLOAD_DROP_DATABASE = previousDropDatabase
+          process.env.NEXTBASE_DROP_DATABASE = previousDropDatabase
           await pool.query('DROP EXTENSION IF EXISTS "unaccent"')
           await pool.end()
         }
@@ -122,7 +122,7 @@ const runOperatorHandlerConfigSuite = (
 
         let thrown: unknown
         try {
-          await new BasePayload().init({ config })
+          await new BaseNextbase().init({ config })
         } catch (error) {
           thrown = error
         }
@@ -136,14 +136,14 @@ const runOperatorHandlerConfigSuite = (
       test('defaults operatorHandlers to an empty array when no query option is supplied', async () => {
         const config = await buildConfigWithOperatorHandlers(undefined)
 
-        const payload = await new BasePayload().init({ config })
+        const nextbase = await new BaseNextbase().init({ config })
 
         try {
           expect(
-            (payload.db as unknown as { operatorHandlers: unknown[] }).operatorHandlers,
+            (nextbase.db as unknown as { operatorHandlers: unknown[] }).operatorHandlers,
           ).toEqual([])
         } finally {
-          await payload.destroy()
+          await nextbase.destroy()
         }
       })
     },
@@ -256,39 +256,39 @@ const getAccentCollections = () => [
   },
 ]
 
-const initPayload = async (config: Promise<SanitizedConfig>): Promise<Payload> =>
-  new BasePayload().init({ config: await config })
+const initNextbase = async (config: Promise<SanitizedConfig>): Promise<Nextbase> =>
+  new BaseNextbase().init({ config: await config })
 
 test.suite(
   'postgres operator handlers - postgresUnaccent() behavior',
   { db: (adapter) => adapter.startsWith('postgres') },
   () => {
-    const activePayloads: Payload[] = []
+    const activeNextbases: Nextbase[] = []
 
     test.afterEach(async () => {
-      while (activePayloads.length) {
-        const payload = activePayloads.pop()
-        await payload?.destroy()
+      while (activeNextbases.length) {
+        const nextbase = activeNextbases.pop()
+        await nextbase?.destroy()
       }
     })
 
     test('keeps Postgres accent-sensitive by default, without any handler configured', async () => {
-      const payload = await initPayload(
+      const nextbase = await initNextbase(
         buildConfig({
           db: postgresAdapter({ pool: { connectionString } }),
           collections: getAccentCollections(),
           secret: 'secret',
         }),
       )
-      activePayloads.push(payload)
+      activeNextbases.push(nextbase)
 
-      await payload.create({
+      await nextbase.create({
         collection: 'accent-items',
         data: { title: 'Ácido' },
         overrideAccess: true,
       })
 
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: 'accent-items',
         where: { title: { contains: 'acido' } },
         overrideAccess: true,
@@ -309,7 +309,7 @@ test.suite(
 
       let thrown: unknown
       try {
-        await initPayload(config)
+        await initNextbase(config)
       } catch (error) {
         thrown = error
       }
@@ -320,16 +320,16 @@ test.suite(
     })
 
     test.describe('with postgresUnaccent() configured', () => {
-      // A single shared Payload instance is seeded once for every test in this block, rather than
+      // A single shared Nextbase instance is seeded once for every test in this block, rather than
       // one fresh instance per test: `pushDevSchema` caches the last-pushed schema at module scope
       // and skips re-pushing an identical schema, which would otherwise leave later tests querying
-      // tables that were dropped (via PAYLOAD_DROP_DATABASE) but never recreated.
-      let payload: Payload
+      // tables that were dropped (via NEXTBASE_DROP_DATABASE) but never recreated.
+      let nextbase: Nextbase
       let richDoc: { id: number | string }
       let seeded: Record<string, number | string>
 
       test.beforeAll(async () => {
-        payload = await initPayload(
+        nextbase = await initNextbase(
           buildConfig({
             db: postgresAdapter({
               extensions: ['unaccent'],
@@ -350,7 +350,7 @@ test.suite(
         seeded = {}
 
         for (const word of words) {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: 'accent-items',
             data: { title: word },
             overrideAccess: true,
@@ -358,13 +358,13 @@ test.suite(
           seeded[word] = doc.id
         }
 
-        await payload.create({
+        await nextbase.create({
           collection: 'accent-items',
           data: { title: 'Apple' },
           overrideAccess: true,
         })
 
-        richDoc = await payload.create({
+        richDoc = await nextbase.create({
           collection: 'accent-items',
           data: {
             title: 'Ácido Apple',
@@ -379,7 +379,7 @@ test.suite(
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           collection: 'accent-items',
           id: richDoc.id,
           data: { localizedTitle: 'Ácido' },
@@ -387,7 +387,7 @@ test.suite(
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           collection: 'accent-items',
           id: richDoc.id,
           data: { localizedTitle: 'Acido' },
@@ -397,11 +397,11 @@ test.suite(
       })
 
       test.afterAll(async () => {
-        await payload.destroy()
+        await nextbase.destroy()
       })
 
       test('makes contains match accent-insensitively', async () => {
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'accent-items',
           where: { title: { contains: 'acido' } },
           overrideAccess: true,
@@ -413,7 +413,7 @@ test.suite(
       })
 
       test('makes like match accent-insensitively', async () => {
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'accent-items',
           where: { title: { like: 'nino' } },
           overrideAccess: true,
@@ -423,7 +423,7 @@ test.suite(
       })
 
       test('makes not_like exclude the accented match while including the others', async () => {
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'accent-items',
           where: { title: { not_like: 'nino' } },
           overrideAccess: true,
@@ -435,7 +435,7 @@ test.suite(
       })
 
       test('remains case-insensitive together with accent normalization', async () => {
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'accent-items',
           where: { title: { contains: 'ACIDO' } },
           overrideAccess: true,
@@ -447,7 +447,7 @@ test.suite(
       })
 
       test('transforms every word of a multi-word like query', async () => {
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'accent-items',
           where: { title: { like: 'acido apple' } },
           overrideAccess: true,
@@ -457,7 +457,7 @@ test.suite(
       })
 
       test('matches localized text content for the requested locale', async () => {
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'accent-items',
           locale: 'es',
           where: { localizedTitle: { contains: 'acido' } },
@@ -468,7 +468,7 @@ test.suite(
       })
 
       test('matches nested group text content', async () => {
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'accent-items',
           where: { 'group.note': { contains: 'acido' } },
           overrideAccess: true,
@@ -478,7 +478,7 @@ test.suite(
       })
 
       test('matches relational array sub-field text content', async () => {
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'accent-items',
           where: { 'tags.value': { contains: 'acido' } },
           overrideAccess: true,
@@ -488,7 +488,7 @@ test.suite(
       })
 
       test('matches relational blocks sub-field text content', async () => {
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'accent-items',
           where: { 'sections.value': { contains: 'acido' } },
           overrideAccess: true,
@@ -498,7 +498,7 @@ test.suite(
       })
 
       test('matches a hasMany text field value accent-insensitively', async () => {
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'accent-items',
           where: { tagsText: { contains: 'acido' } },
           overrideAccess: true,
@@ -508,14 +508,14 @@ test.suite(
       })
 
       test('leaves numeric and null comparisons unchanged', async () => {
-        const equalsResult = await payload.find({
+        const equalsResult = await nextbase.find({
           collection: 'accent-items',
           where: { score: { equals: 42 } },
           overrideAccess: true,
         })
         expect(equalsResult.docs.map((doc: any) => doc.id)).toEqual([richDoc.id])
 
-        const existsResult = await payload.find({
+        const existsResult = await nextbase.find({
           collection: 'accent-items',
           where: { score: { exists: false } },
           overrideAccess: true,
@@ -531,7 +531,7 @@ test.suite(
         // new, more confusing `function unaccent(numeric) does not exist` error.
         let thrown: unknown
         try {
-          await payload.find({
+          await nextbase.find({
             collection: 'accent-items',
             where: { scores: { contains: 2 } },
             overrideAccess: true,
@@ -545,7 +545,7 @@ test.suite(
       })
 
       test('leaves relationship field queries unaffected', async () => {
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'accent-items',
           where: { related: { equals: seeded['Ácido'] } },
           overrideAccess: true,
@@ -555,13 +555,13 @@ test.suite(
       })
 
       test('matches a genuine custom text-type id field accent-insensitively', async () => {
-        await payload.create({
+        await nextbase.create({
           collection: 'accent-custom-id-items',
           data: { id: 'acido-slug-ácido', title: 'Ácido slug' },
           overrideAccess: true,
         })
 
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'accent-custom-id-items',
           where: { id: { contains: 'acido-slug-acido' } },
           overrideAccess: true,
@@ -574,7 +574,7 @@ test.suite(
     test.each(['uuid', 'uuidv7'] as const)(
       'does not wrap a native PgUUID id column in unaccent() when idType is %s',
       async (idType) => {
-        const payload = await initPayload(
+        const nextbase = await initNextbase(
           buildConfig({
             db: postgresAdapter({
               extensions: ['unaccent'],
@@ -586,9 +586,9 @@ test.suite(
             secret: 'secret',
           }),
         )
-        activePayloads.push(payload)
+        activeNextbases.push(nextbase)
 
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'accent-items',
           data: { title: 'Ácido' },
           overrideAccess: true,
@@ -600,7 +600,7 @@ test.suite(
         // a new, more confusing `function unaccent(uuid) does not exist` error.
         let thrown: unknown
         try {
-          await payload.find({
+          await nextbase.find({
             collection: 'accent-items',
             where: { id: { contains: String(doc.id).slice(0, 8) } },
             overrideAccess: true,
@@ -612,7 +612,7 @@ test.suite(
         expect(thrown).toBeDefined()
         expect(String((thrown as Error).message)).not.toContain('unaccent')
 
-        const exactMatch = await payload.find({
+        const exactMatch = await nextbase.find({
           collection: 'accent-items',
           where: { id: { equals: doc.id } },
           overrideAccess: true,
@@ -622,7 +622,7 @@ test.suite(
     )
 
     test('supports a custom transformOperands handler calling a different SQL function', async () => {
-      const payload = await initPayload(
+      const nextbase = await initNextbase(
         buildConfig({
           db: postgresAdapter({
             pool: { connectionString },
@@ -643,15 +643,15 @@ test.suite(
           secret: 'secret',
         }),
       )
-      activePayloads.push(payload)
+      activeNextbases.push(nextbase)
 
-      await payload.create({
+      await nextbase.create({
         collection: 'accent-items',
         data: { title: 'HELLO' },
         overrideAccess: true,
       })
 
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: 'accent-items',
         where: { title: { contains: 'hello' } },
         overrideAccess: true,
@@ -663,12 +663,12 @@ test.suite(
     test('passes a build handler a %-wrapped value for the contains operator', async () => {
       let receivedValue: unknown
 
-      // The preceding test already pushed this exact schema for its own fresh Payload instance.
+      // The preceding test already pushed this exact schema for its own fresh Nextbase instance.
       // pushDevSchema caches the last-pushed schema at module scope and would otherwise skip
       // re-pushing it here, leaving this test querying tables that were dropped but never recreated.
-      process.env.PAYLOAD_FORCE_DRIZZLE_PUSH = 'true'
+      process.env.NEXTBASE_FORCE_DRIZZLE_PUSH = 'true'
 
-      const payload = await initPayload(
+      const nextbase = await initNextbase(
         buildConfig({
           db: postgresAdapter({
             pool: { connectionString },
@@ -694,17 +694,17 @@ test.suite(
           secret: 'secret',
         }),
       )
-      activePayloads.push(payload)
+      activeNextbases.push(nextbase)
 
-      process.env.PAYLOAD_FORCE_DRIZZLE_PUSH = 'false'
+      process.env.NEXTBASE_FORCE_DRIZZLE_PUSH = 'false'
 
-      await payload.create({
+      await nextbase.create({
         collection: 'accent-items',
         data: { title: 'hello world' },
         overrideAccess: true,
       })
 
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: 'accent-items',
         where: { title: { contains: 'hello' } },
         overrideAccess: true,
@@ -715,12 +715,12 @@ test.suite(
     })
 
     test('routes not_equals through a custom operator handler, while still matching null values on top of it', async () => {
-      // The preceding test already pushed this exact schema for its own fresh Payload instance.
+      // The preceding test already pushed this exact schema for its own fresh Nextbase instance.
       // pushDevSchema caches the last-pushed schema at module scope and would otherwise skip
       // re-pushing it here, leaving this test querying tables that were dropped but never recreated.
-      process.env.PAYLOAD_FORCE_DRIZZLE_PUSH = 'true'
+      process.env.NEXTBASE_FORCE_DRIZZLE_PUSH = 'true'
 
-      const payload = await initPayload(
+      const nextbase = await initNextbase(
         buildConfig({
           db: postgresAdapter({
             pool: { connectionString },
@@ -738,22 +738,22 @@ test.suite(
           secret: 'secret',
         }),
       )
-      activePayloads.push(payload)
+      activeNextbases.push(nextbase)
 
-      process.env.PAYLOAD_FORCE_DRIZZLE_PUSH = 'false'
+      process.env.NEXTBASE_FORCE_DRIZZLE_PUSH = 'false'
 
-      const withTitle = await payload.create({
+      const withTitle = await nextbase.create({
         collection: 'accent-items',
         data: { title: 'hello' },
         overrideAccess: true,
       })
-      const withoutTitle = await payload.create({
+      const withoutTitle = await nextbase.create({
         collection: 'accent-items',
         data: {},
         overrideAccess: true,
       })
 
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: 'accent-items',
         where: { title: { not_equals: 'something-else' } },
         overrideAccess: true,
@@ -765,7 +765,7 @@ test.suite(
       // document whose title genuinely differs from the query value is excluded here - proving the
       // handler was actually consulted rather than bypassed.
       expect(ids).not.toContain(withTitle.id)
-      // Payload's own null-inclusive `not_equals` semantics still apply on top of the handler.
+      // Nextbase's own null-inclusive `not_equals` semantics still apply on top of the handler.
       expect(ids).toContain(withoutTitle.id)
     })
   },

@@ -1,6 +1,6 @@
-import type { ReservedObject } from 'payload'
+import type { ReservedObject } from 'nextbase'
 
-import { toReservedObject } from 'payload/internal'
+import { toReservedObject } from 'nextbase/internal'
 
 import { resolveSignedURLKey } from './resolveSignedURLKey.js'
 

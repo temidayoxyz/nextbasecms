@@ -16,7 +16,7 @@ import {
   type JSONField,
   type NonPresentationalField,
   type NumberField,
-  type Payload,
+  type Nextbase,
   type PointField,
   type RadioField,
   type RelationshipField,
@@ -31,15 +31,15 @@ import {
   type TextareaField,
   type TextField,
   type UploadField,
-} from 'payload'
-import { createSchemaBuildContext } from 'payload/internal'
+} from 'nextbase'
+import { createSchemaBuildContext } from 'nextbase/internal'
 import {
   fieldAffectsData,
   fieldIsPresentationalOnly,
   fieldIsVirtual,
   fieldShouldBeLocalized,
   tabHasName,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 import type { MongoSchemaBuildContext } from './schemaBuildContext.js'
 
@@ -56,7 +56,7 @@ export type BuildSchemaOptions = {
 type FieldSchemaGenerator<T extends Field = Field> = (
   field: T,
   schema: Schema,
-  config: Payload,
+  config: Nextbase,
   buildSchemaOptions: BuildSchemaOptions,
   parentIsLocalized: boolean,
   schemaBuildState: SchemaBuildState,
@@ -147,7 +147,7 @@ export const buildSchema = (args: {
   flattenedFields?: FlattenedField[]
   isVersion?: boolean
   parentIsLocalized?: boolean
-  payload: Payload
+  nextbase: Nextbase
   schemaBuildContext?: MongoSchemaBuildContext
   schemaPath?: string
 }): Schema => {
@@ -156,7 +156,7 @@ export const buildSchema = (args: {
     configFields,
     flattenedFields,
     parentIsLocalized,
-    payload,
+    nextbase,
   } = args
   const schemaBuildContext = args.schemaBuildContext ?? createSchemaBuildContext<Schema>()
   const schemaBuildState: SchemaBuildState = {
@@ -177,7 +177,7 @@ export const buildSchema = (args: {
       fields = {
         _id:
           idField.type === 'number'
-            ? payload.db.useBigIntForNumberIDs
+            ? nextbase.db.useBigIntForNumberIDs
               ? mongoose.Schema.Types.BigInt
               : Number
             : String,
@@ -202,7 +202,7 @@ export const buildSchema = (args: {
         addFieldSchema(
           field,
           schema,
-          payload,
+          nextbase,
           buildSchemaOptions,
           parentIsLocalized ?? false,
           schemaBuildState,
@@ -218,7 +218,7 @@ export const buildSchema = (args: {
       const hasLocalizedRequiredField = requiredFields.some(
         ({ pathHasLocalized }) => pathHasLocalized,
       )
-      const localization = payload.config.localization
+      const localization = nextbase.config.localization
       // Preserve existing compound index definitions unless a partial index was requested.
       const locales =
         requiredFields.length &&
@@ -276,7 +276,7 @@ export const buildSchema = (args: {
 const array: FieldSchemaGenerator<ArrayField> = (
   field: ArrayField,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
   schemaBuildState,
@@ -298,7 +298,7 @@ const array: FieldSchemaGenerator<ArrayField> = (
         configFields: field.fields,
         isVersion: schemaBuildState.isVersion,
         parentIsLocalized: parentIsLocalized || field.localized,
-        payload,
+        nextbase,
         schemaBuildContext: schemaBuildState.context,
         schemaPath: `${schemaBuildState.path}/field:${field.name}`,
       }),
@@ -306,14 +306,14 @@ const array: FieldSchemaGenerator<ArrayField> = (
   }
 
   schema.add({
-    [field.name]: localizeSchema(field, baseSchema, payload.config.localization, parentIsLocalized),
+    [field.name]: localizeSchema(field, baseSchema, nextbase.config.localization, parentIsLocalized),
   })
 }
 
 const blocks: FieldSchemaGenerator<BlocksField> = (
   field: BlocksField,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
   schemaBuildState,
@@ -327,12 +327,12 @@ const blocks: FieldSchemaGenerator<BlocksField> = (
     [field.name]: localizeSchema(
       field,
       fieldSchema,
-      payload.config.localization,
+      nextbase.config.localization,
       parentIsLocalized,
     ),
   })
   field.blocks.forEach((blockItem) => {
-    const block = typeof blockItem === 'string' ? payload.blocks[blockItem] : blockItem
+    const block = typeof blockItem === 'string' ? nextbase.blocks[blockItem] : blockItem
 
     if (!block) {
       return
@@ -353,7 +353,7 @@ const blocks: FieldSchemaGenerator<BlocksField> = (
           const addFieldSchema = getSchemaGenerator(blockField.type)
 
           if (addFieldSchema) {
-            addFieldSchema(blockField, template, payload, buildSchemaOptions, isLocalized, {
+            addFieldSchema(blockField, template, nextbase, buildSchemaOptions, isLocalized, {
               context: schemaBuildState.context,
               isVersion: schemaBuildState.isVersion,
               path: isReference ? `block:${block.slug}` : `${fieldPath}/block:${block.slug}`,
@@ -374,8 +374,8 @@ const blocks: FieldSchemaGenerator<BlocksField> = (
       definition: block,
     })
 
-    if (fieldShouldBeLocalized({ field, parentIsLocalized }) && payload.config.localization) {
-      payload.config.localization.localeCodes.forEach((localeCode) => {
+    if (fieldShouldBeLocalized({ field, parentIsLocalized }) && nextbase.config.localization) {
+      nextbase.config.localization.localeCodes.forEach((localeCode) => {
         // @ts-expect-error Possible incorrect typing in mongoose types, this works
         schema.path(`${field.name}.${localeCode}`).discriminator(block.slug, blockSchema)
       })
@@ -389,7 +389,7 @@ const blocks: FieldSchemaGenerator<BlocksField> = (
 const checkbox: FieldSchemaGenerator<CheckboxField> = (
   field: CheckboxField,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ): void => {
@@ -399,14 +399,14 @@ const checkbox: FieldSchemaGenerator<CheckboxField> = (
   }
 
   schema.add({
-    [field.name]: localizeSchema(field, baseSchema, payload.config.localization, parentIsLocalized),
+    [field.name]: localizeSchema(field, baseSchema, nextbase.config.localization, parentIsLocalized),
   })
 }
 
 const code: FieldSchemaGenerator<CodeField> = (
   field: CodeField,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ): void => {
@@ -416,14 +416,14 @@ const code: FieldSchemaGenerator<CodeField> = (
   }
 
   schema.add({
-    [field.name]: localizeSchema(field, baseSchema, payload.config.localization, parentIsLocalized),
+    [field.name]: localizeSchema(field, baseSchema, nextbase.config.localization, parentIsLocalized),
   })
 }
 
 const collapsible: FieldSchemaGenerator<CollapsibleField> = (
   field: CollapsibleField,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
   schemaBuildState,
@@ -439,7 +439,7 @@ const collapsible: FieldSchemaGenerator<CollapsibleField> = (
       addFieldSchema(
         subField,
         schema,
-        payload,
+        nextbase,
         buildSchemaOptions,
         parentIsLocalized,
         schemaBuildState,
@@ -451,7 +451,7 @@ const collapsible: FieldSchemaGenerator<CollapsibleField> = (
 const date: FieldSchemaGenerator<DateField> = (
   field: DateField,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ): void => {
@@ -461,14 +461,14 @@ const date: FieldSchemaGenerator<DateField> = (
   }
 
   schema.add({
-    [field.name]: localizeSchema(field, baseSchema, payload.config.localization, parentIsLocalized),
+    [field.name]: localizeSchema(field, baseSchema, nextbase.config.localization, parentIsLocalized),
   })
 }
 
 const email: FieldSchemaGenerator<EmailField> = (
   field,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ): void => {
@@ -478,14 +478,14 @@ const email: FieldSchemaGenerator<EmailField> = (
   }
 
   schema.add({
-    [field.name]: localizeSchema(field, baseSchema, payload.config.localization, parentIsLocalized),
+    [field.name]: localizeSchema(field, baseSchema, nextbase.config.localization, parentIsLocalized),
   })
 }
 
 const group: FieldSchemaGenerator<GroupField> = (
   field: GroupField,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
   schemaBuildState,
@@ -515,7 +515,7 @@ const group: FieldSchemaGenerator<GroupField> = (
         configFields: field.fields,
         isVersion: schemaBuildState.isVersion,
         parentIsLocalized: parentIsLocalized || field.localized,
-        payload,
+        nextbase,
         schemaBuildContext: schemaBuildState.context,
         schemaPath: `${schemaBuildState.path}/field:${field.name}`,
       }),
@@ -525,7 +525,7 @@ const group: FieldSchemaGenerator<GroupField> = (
       [field.name]: localizeSchema(
         field,
         baseSchema,
-        payload.config.localization,
+        nextbase.config.localization,
         parentIsLocalized,
       ),
     })
@@ -541,7 +541,7 @@ const group: FieldSchemaGenerator<GroupField> = (
         addFieldSchema(
           subField,
           schema,
-          payload,
+          nextbase,
           buildSchemaOptions,
           (parentIsLocalized || field.localized) ?? false,
           schemaBuildState,
@@ -554,7 +554,7 @@ const group: FieldSchemaGenerator<GroupField> = (
 const json: FieldSchemaGenerator<JSONField> = (
   field,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ): void => {
@@ -564,14 +564,14 @@ const json: FieldSchemaGenerator<JSONField> = (
   }
 
   schema.add({
-    [field.name]: localizeSchema(field, baseSchema, payload.config.localization, parentIsLocalized),
+    [field.name]: localizeSchema(field, baseSchema, nextbase.config.localization, parentIsLocalized),
   })
 }
 
 const number: FieldSchemaGenerator<NumberField> = (
   field,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ): void => {
@@ -581,14 +581,14 @@ const number: FieldSchemaGenerator<NumberField> = (
   }
 
   schema.add({
-    [field.name]: localizeSchema(field, baseSchema, payload.config.localization, parentIsLocalized),
+    [field.name]: localizeSchema(field, baseSchema, nextbase.config.localization, parentIsLocalized),
   })
 }
 
 const point: FieldSchemaGenerator<PointField> = (
   field,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ): void => {
@@ -616,7 +616,7 @@ const point: FieldSchemaGenerator<PointField> = (
   }
 
   schema.add({
-    [field.name]: localizeSchema(field, baseSchema, payload.config.localization, parentIsLocalized),
+    [field.name]: localizeSchema(field, baseSchema, nextbase.config.localization, parentIsLocalized),
   })
 
   if (field.index === true || field.index === undefined) {
@@ -625,8 +625,8 @@ const point: FieldSchemaGenerator<PointField> = (
       indexOptions.sparse = true
       indexOptions.unique = true
     }
-    if (fieldShouldBeLocalized({ field, parentIsLocalized }) && payload.config.localization) {
-      payload.config.localization.locales.forEach((locale) => {
+    if (fieldShouldBeLocalized({ field, parentIsLocalized }) && nextbase.config.localization) {
+      nextbase.config.localization.locales.forEach((locale) => {
         schema.index({ [`${field.name}.${locale.code}`]: '2dsphere' }, indexOptions)
       })
     } else {
@@ -638,7 +638,7 @@ const point: FieldSchemaGenerator<PointField> = (
 const radio: FieldSchemaGenerator<RadioField> = (
   field,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ): void => {
@@ -654,26 +654,26 @@ const radio: FieldSchemaGenerator<RadioField> = (
   }
 
   schema.add({
-    [field.name]: localizeSchema(field, baseSchema, payload.config.localization, parentIsLocalized),
+    [field.name]: localizeSchema(field, baseSchema, nextbase.config.localization, parentIsLocalized),
   })
 }
 
 const relationship: FieldSchemaGenerator<RelationshipField> = (
   field,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ) => {
   const hasManyRelations = Array.isArray(field.relationTo)
   let schemaToReturn: { [key: string]: any } = {}
 
-  const valueType = getRelationshipValueType(field, payload)
+  const valueType = getRelationshipValueType(field, nextbase)
 
-  if (fieldShouldBeLocalized({ field, parentIsLocalized }) && payload.config.localization) {
+  if (fieldShouldBeLocalized({ field, parentIsLocalized }) && nextbase.config.localization) {
     schemaToReturn = {
       _id: false,
-      type: payload.config.localization.localeCodes.reduce((locales, locale) => {
+      type: nextbase.config.localization.localeCodes.reduce((locales, locale) => {
         let localeSchema: { [key: string]: any } = {}
 
         if (hasManyRelations) {
@@ -745,7 +745,7 @@ const relationship: FieldSchemaGenerator<RelationshipField> = (
 const richText: FieldSchemaGenerator<RichTextField> = (
   field,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ): void => {
@@ -755,14 +755,14 @@ const richText: FieldSchemaGenerator<RichTextField> = (
   }
 
   schema.add({
-    [field.name]: localizeSchema(field, baseSchema, payload.config.localization, parentIsLocalized),
+    [field.name]: localizeSchema(field, baseSchema, nextbase.config.localization, parentIsLocalized),
   })
 }
 
 const row: FieldSchemaGenerator<RowField> = (
   field,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
   schemaBuildState,
@@ -778,7 +778,7 @@ const row: FieldSchemaGenerator<RowField> = (
       addFieldSchema(
         subField,
         schema,
-        payload,
+        nextbase,
         buildSchemaOptions,
         parentIsLocalized,
         schemaBuildState,
@@ -790,7 +790,7 @@ const row: FieldSchemaGenerator<RowField> = (
 const select: FieldSchemaGenerator<SelectField> = (
   field,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ): void => {
@@ -813,7 +813,7 @@ const select: FieldSchemaGenerator<SelectField> = (
     [field.name]: localizeSchema(
       field,
       field.hasMany ? [baseSchema] : baseSchema,
-      payload.config.localization,
+      nextbase.config.localization,
       parentIsLocalized,
     ),
   })
@@ -822,7 +822,7 @@ const select: FieldSchemaGenerator<SelectField> = (
 const tabs: FieldSchemaGenerator<TabsField> = (
   field,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
   schemaBuildState,
@@ -846,14 +846,14 @@ const tabs: FieldSchemaGenerator<TabsField> = (
           configFields: tab.fields,
           isVersion: schemaBuildState.isVersion,
           parentIsLocalized: parentIsLocalized || tab.localized,
-          payload,
+          nextbase,
           schemaBuildContext: schemaBuildState.context,
           schemaPath: `${schemaBuildState.path}/tab:${tab.name}`,
         }),
       }
 
       schema.add({
-        [tab.name]: localizeSchema(tab, baseSchema, payload.config.localization, parentIsLocalized),
+        [tab.name]: localizeSchema(tab, baseSchema, nextbase.config.localization, parentIsLocalized),
       })
     } else {
       tab.fields.forEach((subField: Field) => {
@@ -866,7 +866,7 @@ const tabs: FieldSchemaGenerator<TabsField> = (
           addFieldSchema(
             subField,
             schema,
-            payload,
+            nextbase,
             buildSchemaOptions,
             (parentIsLocalized || tab.localized) ?? false,
             schemaBuildState,
@@ -880,7 +880,7 @@ const tabs: FieldSchemaGenerator<TabsField> = (
 const text: FieldSchemaGenerator<TextField> = (
   field,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ): void => {
@@ -890,14 +890,14 @@ const text: FieldSchemaGenerator<TextField> = (
   }
 
   schema.add({
-    [field.name]: localizeSchema(field, baseSchema, payload.config.localization, parentIsLocalized),
+    [field.name]: localizeSchema(field, baseSchema, nextbase.config.localization, parentIsLocalized),
   })
 }
 
 const slug: FieldSchemaGenerator<SlugField> = (
   field,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ): void => {
@@ -907,14 +907,14 @@ const slug: FieldSchemaGenerator<SlugField> = (
   }
 
   schema.add({
-    [field.name]: localizeSchema(field, baseSchema, payload.config.localization, parentIsLocalized),
+    [field.name]: localizeSchema(field, baseSchema, nextbase.config.localization, parentIsLocalized),
   })
 }
 
 const textarea: FieldSchemaGenerator<TextareaField> = (
   field: TextareaField,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ): void => {
@@ -924,26 +924,26 @@ const textarea: FieldSchemaGenerator<TextareaField> = (
   }
 
   schema.add({
-    [field.name]: localizeSchema(field, baseSchema, payload.config.localization, parentIsLocalized),
+    [field.name]: localizeSchema(field, baseSchema, nextbase.config.localization, parentIsLocalized),
   })
 }
 
 const upload: FieldSchemaGenerator<UploadField> = (
   field,
   schema,
-  payload,
+  nextbase,
   buildSchemaOptions,
   parentIsLocalized,
 ): void => {
   const hasManyRelations = Array.isArray(field.relationTo)
   let schemaToReturn: { [key: string]: any } = {}
 
-  const valueType = getRelationshipValueType(field, payload)
+  const valueType = getRelationshipValueType(field, nextbase)
 
-  if (fieldShouldBeLocalized({ field, parentIsLocalized }) && payload.config.localization) {
+  if (fieldShouldBeLocalized({ field, parentIsLocalized }) && nextbase.config.localization) {
     schemaToReturn = {
       _id: false,
-      type: payload.config.localization.localeCodes.reduce((locales, locale) => {
+      type: nextbase.config.localization.localeCodes.reduce((locales, locale) => {
         let localeSchema: { [key: string]: any } = {}
 
         if (hasManyRelations) {
@@ -1044,16 +1044,16 @@ const fieldToSchemaMap = {
   upload,
 }
 
-const getRelationshipValueType = (field: RelationshipField | UploadField, payload: Payload) => {
+const getRelationshipValueType = (field: RelationshipField | UploadField, nextbase: Nextbase) => {
   if (typeof field.relationTo === 'string') {
-    const customIDType = payload.collections[field.relationTo]?.customIDType
+    const customIDType = nextbase.collections[field.relationTo]?.customIDType
 
     if (!customIDType) {
       return mongoose.Schema.Types.ObjectId
     }
 
     if (customIDType === 'number') {
-      if (payload.db.useBigIntForNumberIDs) {
+      if (nextbase.db.useBigIntForNumberIDs) {
         return mongoose.Schema.Types.BigInt
       } else {
         return mongoose.Schema.Types.Number
@@ -1066,7 +1066,7 @@ const getRelationshipValueType = (field: RelationshipField | UploadField, payloa
   // has custom id relationTo
   if (
     field.relationTo.some((relationTo) => {
-      return !!payload.collections[relationTo]?.customIDType
+      return !!nextbase.collections[relationTo]?.customIDType
     })
   ) {
     return mongoose.Schema.Types.Mixed

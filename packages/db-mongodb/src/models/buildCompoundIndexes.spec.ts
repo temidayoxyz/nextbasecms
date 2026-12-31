@@ -1,10 +1,10 @@
-import type { CompoundIndex, Field, Payload } from 'payload'
+import type { CompoundIndex, Field, Nextbase } from 'nextbase'
 
-import { flattenAllFields } from 'payload'
+import { flattenAllFields } from 'nextbase'
 import { describe, expect, test } from 'vitest'
 
-import { sanitizeCompoundIndexes } from '../../../payload/src/collections/config/sanitizeCompoundIndexes.js'
-import { buildVersionCompoundIndexes } from '../../../payload/src/versions/buildVersionCompoundIndexes.js'
+import { sanitizeCompoundIndexes } from '../../../nextbase/src/collections/config/sanitizeCompoundIndexes.js'
+import { buildVersionCompoundIndexes } from '../../../nextbase/src/versions/buildVersionCompoundIndexes.js'
 import { buildSchema } from './buildSchema.js'
 
 const fields: Field[] = [
@@ -14,7 +14,7 @@ const fields: Field[] = [
   { name: 'metadata', type: 'group', fields: [{ name: 'code', type: 'text' }] },
 ]
 const flattenedFields = flattenAllFields({ fields })
-const payload = {
+const nextbase = {
   config: {
     localization: {
       defaultLocale: 'en',
@@ -23,7 +23,7 @@ const payload = {
     },
   },
   db: {},
-} as unknown as Payload
+} as unknown as Nextbase
 
 const buildIndexes = ({
   disableUnique,
@@ -37,7 +37,7 @@ const buildIndexes = ({
     compoundIndexes: sanitizeCompoundIndexes({ fields: flattenedFields, indexes: [index] }),
     configFields: fields,
     flattenedFields,
-    payload,
+    nextbase,
   }).indexes()
 
 describe('MongoDB compound existence filters', () => {

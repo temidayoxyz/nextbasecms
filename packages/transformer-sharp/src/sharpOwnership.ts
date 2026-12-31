@@ -1,4 +1,4 @@
-import type { Config, UploadTransformer } from 'payload'
+import type { Config, UploadTransformer } from 'nextbase'
 
 import type { SharpCollectionConfig } from './types.js'
 
@@ -14,7 +14,7 @@ type SharpInstanceMarker = { readonly collections: SharpCollections }
  * Marks a `sharpTransformer` instance and holds its `collections`, so the instances can find each
  * other in `init`. `Symbol.for`, so two copies of the package still see each other.
  */
-export const sharpInstanceMarker = Symbol.for('payload.transformerSharp.instance')
+export const sharpInstanceMarker = Symbol.for('nextbase.transformerSharp.instance')
 
 export type SharpOwnership = {
   /** The first `sharpTransformer` in `upload.transformers`. It runs on collections no instance lists. */

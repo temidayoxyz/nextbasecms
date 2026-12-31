@@ -477,7 +477,7 @@ export const enTranslations = {
     pasteBelow: 'Paste Below',
     pasteField: 'Paste Field',
     pasteRow: 'Paste Row',
-    payloadSettings: 'Nextbase Settings',
+    nextbaseSettings: 'Nextbase Settings',
     permanentlyDelete: 'Permanently Delete',
     permanentlyDeletedCountSuccessfully: 'Permanently deleted {{count}} {{label}} successfully.',
     perPage: 'Show {{limit}} per page',

@@ -1,4 +1,4 @@
-import type { FieldPath } from './payload-types.js'
+import type { FieldPath } from './nextbase-types.js'
 
 export const testDoc: Partial<FieldPath> = {
   topLevelNamedField: 'Test',

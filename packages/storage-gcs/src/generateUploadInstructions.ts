@@ -1,8 +1,8 @@
 import type { Storage } from '@google-cloud/storage'
-import type { GenerateUploadInstructions, UploadInstructionsAccess } from 'payload'
+import type { GenerateUploadInstructions, UploadInstructionsAccess } from 'nextbase'
 
-import { resolveSignedURLKey } from '@payloadcms/plugin-cloud-storage/utilities'
-import { assertClientUploadAllowed, assertUploadInstructionsAccess } from 'payload/internal'
+import { resolveSignedURLKey } from '@nextbasecms/plugin-cloud-storage/utilities'
+import { assertClientUploadAllowed, assertUploadInstructionsAccess } from 'nextbase/internal'
 
 interface Args {
   access?: UploadInstructionsAccess
@@ -37,7 +37,7 @@ export const generateUploadInstructions = ({
     }
 
     assertClientUploadAllowed({
-      collection: req.payload.collections[collectionSlug]?.config,
+      collection: req.nextbase.collections[collectionSlug]?.config,
       filename,
       mimeType,
     })

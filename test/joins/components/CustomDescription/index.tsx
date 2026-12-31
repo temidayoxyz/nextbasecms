@@ -1,5 +1,5 @@
 'use client'
-import type { FieldDescriptionClientProps } from 'payload'
+import type { FieldDescriptionClientProps } from 'nextbase'
 
 import React from 'react'
 

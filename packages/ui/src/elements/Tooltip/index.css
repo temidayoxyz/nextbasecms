@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .tooltip {
     --caret-width: 15px;
     --caret-height: 7px;

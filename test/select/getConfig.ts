@@ -1,6 +1,6 @@
-import type { Config, GlobalConfig } from 'payload'
+import type { Config, GlobalConfig } from 'nextbase'
 
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
 
@@ -165,12 +165,12 @@ export const getConfig: () => Partial<Config> = () => ({
     locales: ['en', 'de'],
   },
   typescript: {
-    outputFile: path.resolve(dirname, 'payload-types.ts'),
+    outputFile: path.resolve(dirname, 'nextbase-types.ts'),
   },
 })
 
-export const seed: NonNullable<Config['onInit']> = async (payload) => {
-  await payload.create({
+export const seed: NonNullable<Config['onInit']> = async (nextbase) => {
+  await nextbase.create({
     collection: 'users',
     data: {
       email: devUser.email,

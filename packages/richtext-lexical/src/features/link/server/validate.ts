@@ -1,6 +1,6 @@
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
-import { fieldSchemasToFormState } from '@payloadcms/ui/forms/fieldSchemasToFormState'
+import { fieldSchemasToFormState } from '@nextbasecms/ui/forms/fieldSchemasToFormState'
 
 import type { NodeValidation } from '../../typesServer.js'
 import type { LinkFeatureServerProps } from './index.js'

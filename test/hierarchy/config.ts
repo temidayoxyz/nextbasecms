@@ -4,9 +4,9 @@ import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { createFolderField, createTagField } from 'payload'
+import { createFolderField, createTagField } from 'nextbase'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { devUser } from '../credentials.js'
@@ -173,7 +173,7 @@ export const Organizations: CollectionConfig = {
       name: 'restrictedFolder',
       type: 'relationship',
       admin: {
-        components: { Field: '@payloadcms/ui/rsc#HierarchyField' },
+        components: { Field: '@nextbasecms/ui/rsc#HierarchyField' },
         position: 'sidebar',
       },
       label: 'Restricted folder',
@@ -197,7 +197,7 @@ export const Folders: CollectionConfig = {
   slug: foldersSlug,
   trash: true,
   access: {
-    delete: ({ req }) => req.user?.email !== 'hierarchy-no-delete@payloadcms.com',
+    delete: ({ req }) => req.user?.email !== 'hierarchy-no-delete@nextbasecms.com',
     // Row-level update access: locked folders are read-only
     update: () => ({ isLocked: { not_equals: true } }),
   },
@@ -306,11 +306,11 @@ export default buildConfigWithDefaults({
       locales: ['en', 'es', 'de'],
     },
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -318,7 +318,7 @@ export default buildConfigWithDefaults({
       },
       overrideAccess: true,
     })
-    await seed(payload)
+    await seed(nextbase)
   },
   suite: 'hierarchy',
 })

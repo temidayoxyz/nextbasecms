@@ -15,7 +15,7 @@ export default defineConfig({
     },
   },
   test: {
-    // The API tests run Payload, which needs Node APIs that jsdom breaks (wrangler's esbuild)
+    // The API tests run Nextbase, which needs Node APIs that jsdom breaks (wrangler's esbuild)
     environment: 'node',
     setupFiles: ['./vitest.setup.ts'],
     include: ['tests/int/**/*.int.spec.ts'],

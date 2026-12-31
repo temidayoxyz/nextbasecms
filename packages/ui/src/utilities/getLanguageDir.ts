@@ -1,4 +1,4 @@
-import { rtlLanguages } from '@payloadcms/translations'
+import { rtlLanguages } from '@nextbasecms/translations'
 
 export type Direction = 'ltr' | 'rtl'
 

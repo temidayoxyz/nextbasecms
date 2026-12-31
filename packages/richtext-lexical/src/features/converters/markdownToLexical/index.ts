@@ -25,7 +25,7 @@ export const convertMarkdownToLexical = <
 
   headlessEditor.update(
     () => {
-      // shouldMergeAdjacentLines is true so multi-line Payload block tags and
+      // shouldMergeAdjacentLines is true so multi-line Nextbase block tags and
       // soft-wrapped content keep being parsed as before. The exported
       // $convertFromMarkdownString now defaults to false to match upstream.
       $convertFromMarkdownString(

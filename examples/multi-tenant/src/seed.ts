@@ -1,7 +1,7 @@
-import { Config } from 'payload'
+import { Config } from 'nextbase'
 
-export const seed: NonNullable<Config['onInit']> = async (payload): Promise<void> => {
-  const tenant1 = await payload.create({
+export const seed: NonNullable<Config['onInit']> = async (nextbase): Promise<void> => {
+  const tenant1 = await nextbase.create({
     collection: 'tenants',
     data: {
       name: 'Tenant 1',
@@ -11,7 +11,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload): Promise<void
     overrideAccess: true,
   })
 
-  const tenant2 = await payload.create({
+  const tenant2 = await nextbase.create({
     collection: 'tenants',
     data: {
       name: 'Tenant 2',
@@ -21,7 +21,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload): Promise<void
     overrideAccess: true,
   })
 
-  const tenant3 = await payload.create({
+  const tenant3 = await nextbase.create({
     collection: 'tenants',
     data: {
       name: 'Tenant 3',
@@ -31,20 +31,20 @@ export const seed: NonNullable<Config['onInit']> = async (payload): Promise<void
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'users',
     data: {
-      email: 'demo@payloadcms.com',
+      email: 'demo@nextbasecms.com',
       password: 'demo',
       roles: ['super-admin'],
     },
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'users',
     data: {
-      email: 'tenant1@payloadcms.com',
+      email: 'tenant1@nextbasecms.com',
       password: 'demo',
       tenants: [
         {
@@ -57,10 +57,10 @@ export const seed: NonNullable<Config['onInit']> = async (payload): Promise<void
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'users',
     data: {
-      email: 'tenant2@payloadcms.com',
+      email: 'tenant2@nextbasecms.com',
       password: 'demo',
       tenants: [
         {
@@ -73,10 +73,10 @@ export const seed: NonNullable<Config['onInit']> = async (payload): Promise<void
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'users',
     data: {
-      email: 'tenant3@payloadcms.com',
+      email: 'tenant3@nextbasecms.com',
       password: 'demo',
       tenants: [
         {
@@ -89,10 +89,10 @@ export const seed: NonNullable<Config['onInit']> = async (payload): Promise<void
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'users',
     data: {
-      email: 'multi-admin@payloadcms.com',
+      email: 'multi-admin@nextbasecms.com',
       password: 'demo',
       tenants: [
         {
@@ -113,7 +113,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload): Promise<void
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'pages',
     data: {
       slug: 'home',
@@ -123,7 +123,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload): Promise<void
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'pages',
     data: {
       slug: 'home',
@@ -133,7 +133,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload): Promise<void
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'pages',
     data: {
       slug: 'home',

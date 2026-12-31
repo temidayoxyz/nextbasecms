@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 /**
  * Encrypts data for the client to hold, so it doesn't need to be stored. `type` keeps one kind
@@ -12,10 +12,10 @@ export const seal = ({
 }: {
   data: object
   expiresInSeconds?: number
-  req: PayloadRequest
+  req: NextbaseRequest
   type: string
 }): string =>
-  req.payload.encrypt(
+  req.nextbase.encrypt(
     JSON.stringify({
       ...data,
       type,
@@ -28,7 +28,7 @@ export const unseal = <T>({
   req,
   value,
 }: {
-  req: PayloadRequest
+  req: NextbaseRequest
   type: string
   value: null | string
 }): T | undefined => {
@@ -38,7 +38,7 @@ export const unseal = <T>({
   }
 
   try {
-    const data = JSON.parse(req.payload.decrypt(value, { secret: req.payload.config.secret }))
+    const data = JSON.parse(req.nextbase.decrypt(value, { secret: req.nextbase.config.secret }))
     return data.type === type && (!data.exp || data.exp > Date.now()) ? data : undefined
   } catch {
     return undefined

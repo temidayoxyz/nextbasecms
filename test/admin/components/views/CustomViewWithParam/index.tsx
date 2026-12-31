@@ -1,6 +1,6 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { Button } from '@payloadcms/ui'
+import { Button } from '@nextbasecms/ui'
 import React from 'react'
 
 import {
@@ -12,7 +12,7 @@ import {
 export function CustomViewWithParam({ initPageResult, params }: AdminViewServerProps) {
   const {
     req: {
-      payload: {
+      nextbase: {
         config: {
           routes: { admin: adminRoute },
         },

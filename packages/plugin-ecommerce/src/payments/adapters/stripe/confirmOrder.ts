@@ -1,4 +1,4 @@
-import type { DefaultDocumentIDType } from 'payload'
+import type { DefaultDocumentIDType } from 'nextbase'
 
 import Stripe from 'stripe'
 
@@ -18,7 +18,7 @@ type RecordValue = Record<string, unknown>
 export const confirmOrder: (props: Props) => NonNullable<PaymentAdapter>['confirmOrder'] =
   (props) =>
   async ({ data, finalizeOrder, req, transactionsSlug = 'transactions' }) => {
-    const payload = req.payload
+    const nextbase = req.nextbase
     const { apiVersion, appInfo, secretKey } = props || {}
     const paymentIntentID = data.paymentIntentID
 
@@ -40,8 +40,7 @@ export const confirmOrder: (props: Props) => NonNullable<PaymentAdapter>['confir
       // @ts-ignore - ignoring since possible versions are not type safe, only the latest version is recognised
       apiVersion: apiVersion || '2025-03-31.basil',
       appInfo: appInfo || {
-        name: 'Stripe Payload Plugin',
-        url: 'https://payloadcms.com',
+        name: 'Stripe Nextbase Plugin',
       },
     })
 
@@ -94,7 +93,7 @@ export const confirmOrder: (props: Props) => NonNullable<PaymentAdapter>['confir
 
       return createConfirmationResult({ order, transactionID })
     } catch (error) {
-      payload.logger.error({ err: error, msg: 'Error confirming order with Stripe' })
+      nextbase.logger.error({ err: error, msg: 'Error confirming order with Stripe' })
 
       throw new Error(error instanceof Error ? error.message : 'Unknown error initiating payment')
     }
@@ -123,7 +122,7 @@ const findTransaction = async ({
   transactionsSlug: string
 }): Promise<RecordValue> => {
   // `unique` + `disableErrors` returns `null` for both zero and multiple matches
-  const transaction = await req.payload.findOne({
+  const transaction = await req.nextbase.findOne({
     collection: transactionsSlug,
     depth: 0,
     disableErrors: true,

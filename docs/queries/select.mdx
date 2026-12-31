@@ -15,11 +15,11 @@ With the Select API, you can define exactly which fields you'd like to retrieve.
 To specify `select` in the [Local API](../local-api/overview), you can use the `select` option in your query:
 
 ```ts
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 // Include mode - result type will only contain: id, text, group.number, and array
-const getPosts = async (payload: Payload) => {
-  const posts = await payload.find({
+const getPosts = async (nextbase: Nextbase) => {
+  const posts = await nextbase.find({
     collection: 'posts',
     overrideAccess: true,
     // highlight-start
@@ -39,8 +39,8 @@ const getPosts = async (payload: Payload) => {
 }
 
 // Exclude mode - result type will contain all fields except: array and group.number
-const getPosts = async (payload: Payload) => {
-  const posts = await payload.find({
+const getPosts = async (nextbase: Nextbase) => {
+  const posts = await nextbase.find({
     collection: 'posts',
     overrideAccess: true,
     // Select everything except for array and group.number
@@ -63,7 +63,7 @@ const getPosts = async (payload: Payload) => {
 The `id` field is always included in the result, regardless of your `select` query. If you pass an empty `select` object, only the `id` will be returned:
 
 ```ts
-const post = await payload.findByID({
+const post = await nextbase.findByID({
   collection: 'posts',
   overrideAccess: true,
   id: '1',
@@ -90,10 +90,10 @@ Both Collections and Globals accept a top-level `select` function that runs befo
 Common uses:
 
 - Force a field to always be populated so it's available in hooks / access control.
-- Differentiate API requests from admin panel requests to optimize payload size.
+- Differentiate API requests from admin panel requests to optimize nextbase size.
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -127,7 +127,7 @@ For this reason, we recommend to use the extremely helpful and ubiquitous [`qs-e
 
 ```ts
 import { stringify } from 'qs-esm'
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
 const select: Where = {
   text: true,
@@ -219,7 +219,7 @@ For example, in your content model, you might have a `Link` field which links ou
 Loading all of the page content, its related links, and everything else is going to be overkill and will bog down your Nextbase CMS APIs. Instead, you can define the `defaultPopulate` property on your `Pages` collection, so that when Nextbase CMS "populates" a related Page, it only selects the `slug` field and therefore returns significantly less JSON:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 // The TSlug generic can be passed to have type safety for `defaultPopulate`.
 // If avoided, the `defaultPopulate` type resolves to `SelectType`.
@@ -255,10 +255,10 @@ Setting `defaultPopulate` will enforce that each time Nextbase CMS performs a "p
 **Local API:**
 
 ```ts
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-const getPosts = async (payload: Payload) => {
-  const posts = await payload.find({
+const getPosts = async (nextbase: Nextbase) => {
+  const posts = await nextbase.find({
     collection: 'posts',
     overrideAccess: true,
     populate: {

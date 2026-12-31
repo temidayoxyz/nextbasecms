@@ -2,9 +2,9 @@ import { fileURLToPath } from 'node:url'
 import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
 
-import type { Post } from './payload-types.js'
+import type { Post } from './nextbase-types.js'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { devUser } from '../credentials.js'
@@ -124,11 +124,11 @@ export default buildConfigWithDefaults({
       },
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    const user = await payload.create({
+  seed: async (nextbase) => {
+    const user = await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -137,24 +137,24 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'posts',
       data: postDoc,
       user,
       overrideAccess: true,
     })
 
-    const tag = await payload.create({
+    const tag = await nextbase.create({
       collection: 'itemTags',
       data: { name: 'tag1' },
       overrideAccess: true,
     })
-    const item = await payload.create({
+    const item = await nextbase.create({
       collection: 'items',
       data: { name: 'item1', itemTags: [tag.id] },
       overrideAccess: true,
     })
-    const shop = await payload.create({
+    const shop = await nextbase.create({
       collection: 'shops',
       data: { name: 'shop1', items: [item.id] },
       overrideAccess: true,

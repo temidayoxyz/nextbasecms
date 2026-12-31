@@ -6,13 +6,13 @@ desc: Nextbase CMS has supported MongoDB natively since we started. The flexible
 keywords: MongoDB, documentation, typescript, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-To use Nextbase CMS with MongoDB, install the package `@payloadcms/db-mongodb`. It will come with everything you need to
+To use Nextbase CMS with MongoDB, install the package `@nextbasecms/db-mongodb`. It will come with everything you need to
 store your Nextbase CMS data in MongoDB.
 
 Then from there, pass it to your Nextbase CMS Config as follows:
 
 ```ts
-import { mongooseAdapter } from '@payloadcms/db-mongodb'
+import { mongooseAdapter } from '@nextbasecms/db-mongodb'
 
 export default buildConfig({
   // Your config goes here
@@ -55,16 +55,16 @@ with directly.
 
 You can access Mongoose models as follows:
 
-- Collection models - `payload.db.collections[myCollectionSlug]`
-- Globals model - `payload.db.globals`
-- Versions model (both collections and globals) - `payload.db.versions[myEntitySlug]`
+- Collection models - `nextbase.db.collections[myCollectionSlug]`
+- Globals model - `nextbase.db.globals`
+- Versions model (both collections and globals) - `nextbase.db.versions[myEntitySlug]`
 
 ## Using other MongoDB implementations
 
-You can import the `compatibilityOptions` object to get the recommended settings for other MongoDB implementations. Since these databases aren't officially supported by payload, you may still encounter issues even with these settings (please create an issue or PR if you believe these options should be updated):
+You can import the `compatibilityOptions` object to get the recommended settings for other MongoDB implementations. Since these databases aren't officially supported by nextbase, you may still encounter issues even with these settings (please create an issue or PR if you believe these options should be updated):
 
 ```ts
-import { mongooseAdapter, compatibilityOptions } from '@payloadcms/db-mongodb'
+import { mongooseAdapter, compatibilityOptions } from '@nextbasecms/db-mongodb'
 
 export default buildConfig({
   db: mongooseAdapter({
@@ -89,7 +89,7 @@ We thread your locale automatically through to the MongoDB queries when collatio
 To enable collation, set the `collation` option in the adapter configuration:
 
 ```ts
-import { mongooseAdapter } from '@payloadcms/db-mongodb'
+import { mongooseAdapter } from '@nextbasecms/db-mongodb'
 
 export default buildConfig({
   // Your config goes here

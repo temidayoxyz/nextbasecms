@@ -1,6 +1,6 @@
 name: merge-gate
 
-# Approves PRs from staff that aren't features and don't change Payload's public API, so they can
+# Approves PRs from staff that aren't features and don't change Nextbase's public API, so they can
 # merge without a human review. Community PRs, features and PRs that change the public API still
 # need a maintainer approval.
 #
@@ -45,7 +45,7 @@ jobs:
           retries: 3
           script: |
             const { owner, repo } = context.repo
-            const author = context.payload.pull_request.user.login
+            const author = context.nextbase.pull_request.user.login
 
             let permission = 'none'
             try {
@@ -132,7 +132,7 @@ jobs:
               "additionalProperties": false
             }
           prompt: |
-            You are checking a pull request to payloadcms/payload, an open source headless CMS. A maintainer must approve every PR that changes Payload's public API, and you decide whether this one does.
+            You are checking a pull request to nextbasecms/nextbase, an open source headless CMS. A maintainer must approve every PR that changes Nextbase's public API, and you decide whether this one does.
 
             Run `git diff ${{ steps.merge-base.outputs.sha }} HEAD` to see the changes. Read any file in the repository for context, but don't run code from it. Run `git show origin/main:docs/migration-guide/versioning.mdx` to read what users can rely on. Use that version and not the one in the checkout, because the PR may change it.
 
@@ -142,13 +142,13 @@ jobs:
             - The behavior and response shapes of the Local API, REST API and GraphQL API
             - Hooks, access control functions and custom component props, including their arguments and when they run
             - The adapter interfaces for databases, storage, email and key-value stores
-            - CLI commands and flags, and the environment variables Payload reads
+            - CLI commands and flags, and the environment variables Nextbase reads
             - Generated database schemas, when an existing config would need a migration
             - Documented CSS variables
 
             Any addition, removal, rename or behavior change to these counts, including new optional options and new exports. Changes that the versioning guide's Exceptions section allows in any release don't count, like bug fixes, generated indexes and dependency upgrades.
 
-            These are not public API: payload/internal, anything marked @internal or @experimental, undocumented exports and subpaths, imports from dist/, admin UI markup and class names, error messages, logs, translation strings, tests, docs, examples, templates and monorepo tooling.
+            These are not public API: nextbase/internal, anything marked @internal or @experimental, undocumented exports and subpaths, imports from dist/, admin UI markup and class names, error messages, logs, translation strings, tests, docs, examples, templates and monorepo tooling.
 
             A PR also needs approval if it changes GitHub Actions workflows or actions so that they could approve or dismiss pull request reviews, loosen who has to approve a PR, change who can run a workflow, get new write permissions, or run code from a pull request with write access (for example a new pull_request_target or workflow_run trigger). Changes to tests, caching, sharding, runners, timeouts or linting don't.
 
@@ -198,7 +198,7 @@ jobs:
             const SHADOW_NEEDS_APPROVAL_LABEL = 'merge-gate: needs approval'
 
             const { owner, repo } = context.repo
-            const pull_number = context.payload.pull_request.number
+            const pull_number = context.nextbase.pull_request.number
             const botLogin = `${process.env.APP_SLUG}[bot]`
 
             const { data: pullRequest } = await github.rest.pulls.get({ owner, repo, pull_number })
@@ -206,7 +206,7 @@ jobs:
 
             // A re-run of an older run checked an earlier commit. The run for the latest commit
             // handles this PR.
-            if (headSha !== context.payload.pull_request.head.sha) {
+            if (headSha !== context.nextbase.pull_request.head.sha) {
               core.notice('This run checked an earlier commit, so it leaves the PR unchanged.')
               return
             }

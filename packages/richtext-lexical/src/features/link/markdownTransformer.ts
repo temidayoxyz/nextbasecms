@@ -33,7 +33,7 @@ const $replaceTransformer: TextMatchTransformer['replace'] = (textNode, match) =
   return linkTextNode
 }
 
-export const createPayloadLinkTransformer = (): TextMatchTransformer => ({
+export const createNextbaseLinkTransformer = (): TextMatchTransformer => ({
   type: 'text-match',
   dependencies: [LinkNode],
   export: (_node, exportChildren) => {
@@ -70,4 +70,4 @@ export const createPayloadLinkTransformer = (): TextMatchTransformer => ({
   trigger: ')',
 })
 
-export const PAYLOAD_LINK: TextMatchTransformer = createPayloadLinkTransformer()
+export const NEXTBASE_LINK: TextMatchTransformer = createNextbaseLinkTransformer()

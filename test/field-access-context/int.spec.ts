@@ -1,4 +1,4 @@
-import { createPayloadRequest } from 'payload'
+import { createNextbaseRequest } from 'nextbase'
 import { expect, vi } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
@@ -16,14 +16,14 @@ const childIDs: (number | string)[] = []
 const parentIDs: (number | string)[] = []
 
 test.suite('field access collection context', { config: './config.ts' }, () => {
-  test.afterEach(async ({ payload }) => {
+  test.afterEach(async ({ nextbase }) => {
     for (const id of parentIDs) {
-      await payload.delete({ id, collection: parentsSlug, overrideAccess: true })
+      await nextbase.delete({ id, collection: parentsSlug, overrideAccess: true })
     }
     parentIDs.length = 0
 
     for (const id of childIDs) {
-      await payload.delete({ id, collection: childrenSlug, overrideAccess: true })
+      await nextbase.delete({ id, collection: childrenSlug, overrideAccess: true })
     }
     childIDs.length = 0
 
@@ -31,8 +31,8 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     resetUpdateOperationLog()
   })
 
-  test('should pass collectionSlug to local create field access callbacks', async ({ payload }) => {
-    const doc = await payload.create({
+  test('should pass collectionSlug to local create field access callbacks', async ({ nextbase }) => {
+    const doc = await nextbase.create({
       collection: parentsSlug,
       data: {
         accessCreateProbe: 'local create',
@@ -73,8 +73,8 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     ).toHaveLength(0)
   })
 
-  test('should pass collectionSlug to local read field access callbacks', async ({ payload }) => {
-    const doc = await payload.create({
+  test('should pass collectionSlug to local read field access callbacks', async ({ nextbase }) => {
+    const doc = await nextbase.create({
       collection: parentsSlug,
       data: {
         accessReadProbe: 'local read',
@@ -85,7 +85,7 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     parentIDs.push(doc.id)
     resetAccessLog()
 
-    await payload.findByID({
+    await nextbase.findByID({
       id: doc.id,
       collection: parentsSlug,
       overrideAccess: false,
@@ -101,10 +101,10 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
   })
 
   test('should pass collectionSlug to REST read field access callbacks', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: parentsSlug,
       data: {
         accessReadProbe: 'rest read',
@@ -128,10 +128,10 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
   })
 
   test('should pass collectionSlug to GraphQL read field access callbacks', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: parentsSlug,
       data: {
         accessReadProbe: 'graphql read',
@@ -166,9 +166,9 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
   })
 
   test('should pass child collectionSlug when reading populated relationship children', async ({
-    payload,
+    nextbase,
   }) => {
-    const child = await payload.create({
+    const child = await nextbase.create({
       collection: childrenSlug,
       data: {
         childReadProbe: 'relationship child read',
@@ -178,7 +178,7 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     })
     childIDs.push(child.id)
 
-    const parent = await payload.create({
+    const parent = await nextbase.create({
       collection: parentsSlug,
       data: {
         child: child.id,
@@ -189,7 +189,7 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     parentIDs.push(parent.id)
     resetAccessLog()
 
-    await payload.findByID({
+    await nextbase.findByID({
       id: parent.id,
       collection: parentsSlug,
       depth: 1,
@@ -206,8 +206,8 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     ).toHaveLength(0)
   })
 
-  test('should pass collectionSlug to update field access callbacks', async ({ payload }) => {
-    const doc = await payload.create({
+  test('should pass collectionSlug to update field access callbacks', async ({ nextbase }) => {
+    const doc = await nextbase.create({
       collection: parentsSlug,
       data: {
         title: 'update parent',
@@ -217,7 +217,7 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     parentIDs.push(doc.id)
     resetAccessLog()
 
-    await payload.update({
+    await nextbase.update({
       id: doc.id,
       collection: parentsSlug,
       data: {
@@ -235,18 +235,18 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     ).toHaveLength(0)
   })
 
-  test('should preserve extra top-level data and configured field values', async ({ payload }) => {
-    const doc = await payload.create({
+  test('should preserve extra top-level data and configured field values', async ({ nextbase }) => {
+    const doc = await nextbase.create({
       collection: parentsSlug,
       data: { title: 'original' },
       overrideAccess: true,
     })
     parentIDs.push(doc.id)
-    const updateSpy = vi.spyOn(payload.db, 'updateOne')
+    const updateSpy = vi.spyOn(nextbase.db, 'updateOne')
     const metadata = { arbitrary: true, nested: { customValue: 1 } }
 
     try {
-      const updated = await payload.update({
+      const updated = await nextbase.update({
         collection: parentsSlug,
         id: doc.id,
         data: {
@@ -269,21 +269,21 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
   })
 
   test('should make configured virtual input available to hooks without persisting it', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: parentsSlug,
       data: { title: 'original' },
       overrideAccess: true,
     })
     parentIDs.push(doc.id)
-    await payload.update({
+    await nextbase.update({
       collection: parentsSlug,
       id: doc.id,
       data: { saveInstruction: 'from virtual input' },
       overrideAccess: false,
     })
-    const stored = await payload.db.findOne({
+    const stored = await nextbase.db.findOne({
       collection: parentsSlug,
       where: { id: { equals: doc.id } },
     })
@@ -294,9 +294,9 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
 
   test.options.describe('MongoDB', { db: 'mongo' }, () => {
     test('should preserve raw operators in direct collection adapter updates', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: parentsSlug,
         data: { title: 'original' },
         overrideAccess: true,
@@ -304,7 +304,7 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
       parentIDs.push(doc.id)
 
       for (const returning of [false, true]) {
-        await payload.db.updateOne({
+        await nextbase.db.updateOne({
           collection: parentsSlug,
           data: { $inc: { count: 1 }, $unset: { title: 1 } },
           id: doc.id,
@@ -312,7 +312,7 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
         })
       }
 
-      const updated = await payload.findByID({
+      const updated = await nextbase.findByID({
         collection: parentsSlug,
         id: doc.id,
         overrideAccess: true,
@@ -322,22 +322,22 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
       expect(updated.title).toBeUndefined()
     })
 
-    test('should preserve raw operators in direct global adapter updates', async ({ payload }) => {
-      await payload.updateGlobal({
+    test('should preserve raw operators in direct global adapter updates', async ({ nextbase }) => {
+      await nextbase.updateGlobal({
         slug: globalSlug,
         data: { globalReadProbe: 'original' },
         overrideAccess: true,
       })
 
       for (const returning of [false, true]) {
-        await payload.db.updateGlobal({
+        await nextbase.db.updateGlobal({
           data: { $inc: { count: 1 }, $unset: { globalReadProbe: 1 } },
           returning,
           slug: globalSlug,
         })
       }
 
-      const updated = await payload.findGlobal({ slug: globalSlug, overrideAccess: true })
+      const updated = await nextbase.findGlobal({ slug: globalSlug, overrideAccess: true })
 
       expect(updated.count).toBe(2)
       expect(updated.globalReadProbe).toBeUndefined()
@@ -345,16 +345,16 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
   })
 
   test('should strip unsupported collection update keys before persistence', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: parentsSlug,
       data: { title: 'original' },
       overrideAccess: true,
     })
     parentIDs.push(doc.id)
 
-    await payload.update({
+    await nextbase.update({
       collection: parentsSlug,
       data: { title: 'ordinary' },
       id: doc.id,
@@ -363,17 +363,17 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     expect(readUpdateOperationLog()).toContain(parentsSlug)
     resetUpdateOperationLog()
 
-    const updateSpy = vi.spyOn(payload.db, 'updateOne')
+    const updateSpy = vi.spyOn(nextbase.db, 'updateOne')
 
     try {
       for (const data of [
         { $extra: { title: 'ignored' } },
         { $unknownField: 'ignored', title: 'changed' },
       ]) {
-        await payload.update({ collection: parentsSlug, data, id: doc.id, overrideAccess: false })
+        await nextbase.update({ collection: parentsSlug, data, id: doc.id, overrideAccess: false })
       }
 
-      const updated = await payload.findByID({
+      const updated = await nextbase.findByID({
         collection: parentsSlug,
         id: doc.id,
         overrideAccess: true,
@@ -391,15 +391,15 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     }
   })
 
-  test('should strip unsupported bulk update keys before persistence', async ({ payload }) => {
-    const doc = await payload.create({
+  test('should strip unsupported bulk update keys before persistence', async ({ nextbase }) => {
+    const doc = await nextbase.create({
       collection: parentsSlug,
       data: { title: 'original' },
       overrideAccess: true,
     })
     parentIDs.push(doc.id)
 
-    await payload.update({
+    await nextbase.update({
       collection: parentsSlug,
       data: { title: 'ordinary' },
       overrideAccess: false,
@@ -408,14 +408,14 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     expect(readUpdateOperationLog()).toContain(parentsSlug)
     resetUpdateOperationLog()
 
-    const updateSpy = vi.spyOn(payload.db, 'updateOne')
+    const updateSpy = vi.spyOn(nextbase.db, 'updateOne')
 
     try {
       for (const data of [
         { $extra: { title: 'ignored' } },
         { $unknownField: 'ignored', title: 'changed' },
       ]) {
-        await payload.update({
+        await nextbase.update({
           collection: parentsSlug,
           data,
           overrideAccess: false,
@@ -423,7 +423,7 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
         })
       }
 
-      const updated = await payload.findByID({
+      const updated = await nextbase.findByID({
         collection: parentsSlug,
         id: doc.id,
         overrideAccess: true,
@@ -441,14 +441,14 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     }
   })
 
-  test('should strip unsupported global update keys before persistence', async ({ payload }) => {
-    await payload.updateGlobal({
+  test('should strip unsupported global update keys before persistence', async ({ nextbase }) => {
+    await nextbase.updateGlobal({
       data: { globalReadProbe: 'original' },
       overrideAccess: true,
       slug: globalSlug,
     })
 
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       data: { globalReadProbe: 'ordinary' },
       overrideAccess: false,
       slug: globalSlug,
@@ -456,17 +456,17 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     expect(readUpdateOperationLog()).toContain(globalSlug)
     resetUpdateOperationLog()
 
-    const updateSpy = vi.spyOn(payload.db, 'updateGlobal')
+    const updateSpy = vi.spyOn(nextbase.db, 'updateGlobal')
 
     try {
       for (const data of [
         { $extra: { globalReadProbe: 'ignored' } },
         { $unknownField: 'ignored', globalReadProbe: 'changed' },
       ]) {
-        await payload.updateGlobal({ data, overrideAccess: false, slug: globalSlug })
+        await nextbase.updateGlobal({ data, overrideAccess: false, slug: globalSlug })
       }
 
-      const updated = await payload.findGlobal({ overrideAccess: true, slug: globalSlug })
+      const updated = await nextbase.findGlobal({ overrideAccess: true, slug: globalSlug })
 
       expect(updated.globalReadProbe).toBe('changed')
       expect(readUpdateOperationLog()).toHaveLength(2)
@@ -480,8 +480,8 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     }
   })
 
-  test('should pass collectionSlug to findDistinct field access callbacks', async ({ payload }) => {
-    const firstDoc = await payload.create({
+  test('should pass collectionSlug to findDistinct field access callbacks', async ({ nextbase }) => {
+    const firstDoc = await nextbase.create({
       collection: parentsSlug,
       data: {
         distinctProbe: 'one',
@@ -491,7 +491,7 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     })
     parentIDs.push(firstDoc.id)
 
-    const secondDoc = await payload.create({
+    const secondDoc = await nextbase.create({
       collection: parentsSlug,
       data: {
         distinctProbe: 'two',
@@ -502,7 +502,7 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     parentIDs.push(secondDoc.id)
     resetAccessLog()
 
-    await payload.findDistinct({
+    await nextbase.findDistinct({
       collection: parentsSlug,
       field: 'distinctProbe',
       overrideAccess: false,
@@ -518,13 +518,13 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
   })
 
   test('should pass collectionSlug when building collection field permissions', async ({
-    payload,
+    nextbase,
   }) => {
-    // payload.auth() calls getEntityPermissions for all registered collections,
+    // nextbase.auth() calls getEntityPermissions for all registered collections,
     // which calls populateFieldPermissions → field.access[operation] for each field.
-    const req = await createPayloadRequest({ payload })
+    const req = await createNextbaseRequest({ nextbase })
 
-    await payload.auth({
+    await nextbase.auth({
       headers: new Headers(),
       req,
     })
@@ -539,9 +539,9 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
   })
 
   test('should leave collectionSlug undefined and set globalSlug for global field access callbacks', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: globalSlug,
       data: {
         globalReadProbe: 'global read',
@@ -550,7 +550,7 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     })
     resetAccessLog()
 
-    await payload.findGlobal({
+    await nextbase.findGlobal({
       slug: globalSlug,
       overrideAccess: false,
     })
@@ -574,9 +574,9 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
   })
 
   test('should pass child collectionSlug when reading a populated relationship child from a global', async ({
-    payload,
+    nextbase,
   }) => {
-    const child = await payload.create({
+    const child = await nextbase.create({
       collection: childrenSlug,
       data: {
         childReadProbe: 'global relationship child',
@@ -586,7 +586,7 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     })
     childIDs.push(child.id)
 
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: globalSlug,
       data: {
         globalChild: child.id,
@@ -595,7 +595,7 @@ test.suite('field access collection context', { config: './config.ts' }, () => {
     })
     resetAccessLog()
 
-    await payload.findGlobal({
+    await nextbase.findGlobal({
       slug: globalSlug,
       depth: 1,
       overrideAccess: false,

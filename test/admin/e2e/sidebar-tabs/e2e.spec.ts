@@ -4,11 +4,11 @@ import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { Config } from '../../payload-types.js'
+import type { Config } from '../../nextbase-types.js'
 
 import { openNav } from '../../../__helpers/e2e/toggleNav.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../../../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
 
@@ -29,7 +29,7 @@ describe('Sidebar Tabs', () => {
     const prebuild = false // Boolean(process.env.CI)
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
 
-    const config = await initPayloadE2ENoConfig<Config>({ dirname, prebuild })
+    const config = await initNextbaseE2ENoConfig<Config>({ dirname, prebuild })
     serverURL = config.serverURL
 
     adminUrl = new AdminUrlUtil(serverURL, 'admin')

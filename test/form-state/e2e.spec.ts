@@ -1,15 +1,15 @@
 import type { BrowserContext, Page, Request, Route } from '@playwright/test'
-import type { FormState } from 'payload'
+import type { FormState } from 'nextbase'
 
 import { expect } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import * as path from 'path'
-import { formatAdminURL, wait } from 'payload/shared'
+import { formatAdminURL, wait } from 'nextbase/shared'
 import { fromJSON } from 'seroval'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config, Post } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config, Post } from './nextbase-types.js'
 
 import { assertElementStaysVisible } from '../__helpers/e2e/assertElementStaysVisible.js'
 import { assertNetworkRequests } from '../__helpers/e2e/assertNetworkRequests.js'
@@ -24,7 +24,7 @@ import { saveDocAndAssert, throttleTest, waitForFormReady } from '../__helpers/e
 import { currentFramework, test } from '../__helpers/e2e/playwright.js'
 import { waitForAutoSaveToRunAndComplete } from '../__helpers/e2e/waitForAutoSaveToRunAndComplete.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT, TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { autosavePostsSlug, draftPostsSlug } from './collections/Autosave/index.js'
@@ -39,7 +39,7 @@ const dirname = path.dirname(filename)
 
 const title = 'Title'
 let context: BrowserContext
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 
 test.describe('Form State', () => {
@@ -49,7 +49,7 @@ test.describe('Form State', () => {
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
     postsUrl = new AdminUrlUtil(serverURL, postsSlug)
     autosavePostsUrl = new AdminUrlUtil(serverURL, autosavePostsSlug)
 
@@ -67,7 +67,7 @@ test.describe('Form State', () => {
 
   // Next.js renders the create view then runs an initial client-side form-state
   // fetch during which fields are disabled. TanStack Start serves the form
-  // already-initialized in the RSC payload, so there is no disabled phase — the
+  // already-initialized in the RSC nextbase, so there is no disabled phase — the
   // tanstack-start variant below asserts the form is immediately editable instead.
   test('should disable fields during initialization', { framework: 'next' }, async () => {
     const hydration = Promise.withResolvers<void>()
@@ -93,7 +93,7 @@ test.describe('Form State', () => {
 
   test('should render the create form ready to edit', { framework: 'tanstack-start' }, async () => {
     await page.goto(postsUrl.create)
-    // No client-init disabled phase: the RSC payload arrives with form state
+    // No client-init disabled phase: the RSC nextbase arrives with form state
     // already initialized, so the field is immediately enabled and editable.
     await expect(page.locator('#field-title')).toBeEnabled()
     await page.locator('#field-title').fill(title)
@@ -225,7 +225,7 @@ test.describe('Form State', () => {
     await waitForFormReady(page)
     await page.locator('#field-title').fill('Test')
 
-    // Both frameworks send the same form state, but TanStack wraps it in a Seroval-encoded RPC payload.
+    // Both frameworks send the same form state, but TanStack wraps it in a Seroval-encoded RPC nextbase.
     const readFormState = ({ request }: { request: Request }): FormState | undefined =>
       readFormStateRequest({ request })?.formState
 
@@ -453,7 +453,7 @@ test.describe('Form State', () => {
 
       await expect
         .poll(async () => {
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: postsSlug,
             overrideAccess: true,
             where: { id: { equals: doc.id } },
@@ -466,7 +466,7 @@ test.describe('Form State', () => {
           { blockType: 'one', content: { text: 'One nested content' } },
         ])
     } finally {
-      await payload.delete({ collection: postsSlug, id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection: postsSlug, id: doc.id, overrideAccess: true })
     }
   })
 
@@ -512,7 +512,7 @@ test.describe('Form State', () => {
 
         await expect
           .poll(async () => {
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: postsSlug,
               overrideAccess: true,
               where: { id: { equals: doc.id } },
@@ -533,7 +533,7 @@ test.describe('Form State', () => {
           )
       }
     } finally {
-      await payload.delete({ collection: postsSlug, id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection: postsSlug, id: doc.id, overrideAccess: true })
     }
   })
 
@@ -571,7 +571,7 @@ test.describe('Form State', () => {
 
       await expect
         .poll(async () => {
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: postsSlug,
             overrideAccess: true,
             where: { id: { equals: doc.id } },
@@ -581,7 +581,7 @@ test.describe('Form State', () => {
         })
         .toEqual(['Second', 'First updated'])
     } finally {
-      await payload.delete({ collection: postsSlug, id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection: postsSlug, id: doc.id, overrideAccess: true })
     }
   })
 
@@ -647,7 +647,7 @@ test.describe('Form State', () => {
           .locator('#field-sortedBlocks__0__title'),
       ).toHaveValue('Second')
     } finally {
-      await payload.delete({ collection: postsSlug, id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection: postsSlug, id: doc.id, overrideAccess: true })
     }
   })
 
@@ -727,7 +727,7 @@ test.describe('Form State', () => {
       releasePermissions.resolve()
       await savePage.clock.resume()
 
-      await expect(savePage.locator('.payload-toast-container')).toContainText('successfully')
+      await expect(savePage.locator('.nextbase-toast-container')).toContainText('successfully')
       await expect(savePage.locator('#field-computedTitle')).toHaveValue('After save')
     } finally {
       releaseBackground.resolve()
@@ -777,7 +777,7 @@ test.describe('Form State', () => {
   })
 
   test('autosave - should not fetch new doc permissions on every autosave', async () => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: autosavePostsSlug,
       data: {
         title: 'ok Initial Title',
@@ -867,13 +867,13 @@ test.describe('Form State', () => {
       releaseRoutes()
       await page.unrouteAll({ behavior: 'ignoreErrors' })
       for (const { collection, id } of createdDocs) {
-        await payload.delete({ collection, id })
+        await nextbase.delete({ collection, id })
       }
       createdDocs.length = 0
     })
 
     test('should preserve edits to two fields during autosave and persist the latest revision (#17676)', async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: autosavePostsSlug,
         data: { title: 'Initial revision' },
         draft: true,
@@ -945,7 +945,7 @@ test.describe('Form State', () => {
       await page.unrouteAll({ behavior: 'ignoreErrors' })
       await expect
         .poll(async () => {
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: autosavePostsSlug,
             draft: true,
             overrideAccess: true,
@@ -963,7 +963,7 @@ test.describe('Form State', () => {
     })
 
     test('should retain radio and select edits made during an autosave (#19368)', async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: autosavePostsSlug,
         data: { title: 'Before editing', type: 'internal', size: 'small' },
         draft: true,
@@ -989,7 +989,7 @@ test.describe('Form State', () => {
 
         await expect
           .poll(async () => {
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: autosavePostsSlug,
               draft: true,
               overrideAccess: true,
@@ -1012,7 +1012,7 @@ test.describe('Form State', () => {
     })
 
     test('should ignore errors from stale autosave responses', async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: autosavePostsSlug,
         data: { title: 'Initial revision' },
         draft: true,
@@ -1074,7 +1074,7 @@ test.describe('Form State', () => {
     })
 
     test('should persist programmatic updates made during autosave', async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: autosavePostsSlug,
         data: {
           programmaticValue: 'Initial programmatic value',
@@ -1116,7 +1116,7 @@ test.describe('Form State', () => {
       await expect(page.locator('#field-programmaticValue')).toHaveValue('Updated programmatically')
       await expect
         .poll(async () => {
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: autosavePostsSlug,
             draft: true,
             where: { id: { equals: doc.id } },
@@ -1129,7 +1129,7 @@ test.describe('Form State', () => {
   })
 
   test('should persist programmatic updates made during the post-save refresh', async () => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: autosavePostsSlug,
       data: { programmaticValue: 'Initial value', title: 'ok Initial revision' },
       draft: true,
@@ -1191,7 +1191,7 @@ test.describe('Form State', () => {
       await expect(page.locator('#field-programmaticValue')).toHaveValue('Updated programmatically')
       await expect
         .poll(async () => {
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: autosavePostsSlug,
             draft: true,
             where: { id: { equals: doc.id } },
@@ -1203,7 +1203,7 @@ test.describe('Form State', () => {
     } finally {
       releaseResponse.resolve()
       await page.unrouteAll({ behavior: 'ignoreErrors' })
-      await payload.delete({ collection: autosavePostsSlug, id: doc.id })
+      await nextbase.delete({ collection: autosavePostsSlug, id: doc.id })
     }
   })
 
@@ -1240,7 +1240,7 @@ test.describe('Form State', () => {
   test.fixme('onChange events are queued even while autosave is in-flight', async () => {
     // TODO: This test is a flaky mess, relying on debounce and network timing. We need
     // to be more deliberate about testing this.
-    const autosavePost = await payload.create({
+    const autosavePost = await nextbase.create({
       collection: autosavePostsSlug,
       data: {
         title: 'Initial Title',
@@ -1478,7 +1478,7 @@ test.describe('Form State', () => {
 })
 
 test.describe('Shared form request queue', () => {
-  let payload: PayloadTestSDK<Config>
+  let nextbase: NextbaseTestSDK<Config>
   let serverURL: string
 
   const createdDocs: {
@@ -1489,7 +1489,7 @@ test.describe('Shared form request queue', () => {
   const releases = new Set<() => void>()
 
   test.beforeAll(async () => {
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
   })
 
   test.beforeEach(async ({ page }) => {
@@ -1504,7 +1504,7 @@ test.describe('Shared form request queue', () => {
     await page.unrouteAll({ behavior: 'ignoreErrors' })
 
     for (const { collection, id } of createdDocs) {
-      await payload.delete({ collection, id, overrideAccess: true })
+      await nextbase.delete({ collection, id, overrideAccess: true })
     }
 
     createdDocs.length = 0
@@ -1514,7 +1514,7 @@ test.describe('Shared form request queue', () => {
     test(`should refresh conditional fields after an explicit save ${failure}`, async ({
       page,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: conditionsSlug,
         data: { showField: true, conditionalRowField: 'Initial value' },
         overrideAccess: true,
@@ -1702,7 +1702,7 @@ test.describe('Shared form request queue', () => {
       await expect(error).toBeHidden()
       await expect
         .poll(async () => {
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: conditionsSlug,
             overrideAccess: true,
             where: { id: { equals: doc.id } },
@@ -1715,7 +1715,7 @@ test.describe('Shared form request queue', () => {
   }
 
   test('should preserve edits made during a queued autosave (#18348)', async ({ page }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: autosavePostsSlug,
       data: { title: 'Initial value' },
       draft: true,
@@ -1727,7 +1727,7 @@ test.describe('Shared form request queue', () => {
     }))
     const submittedValues: unknown[] = []
     const readDraftValue = async () => {
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: autosavePostsSlug,
         draft: true,
         overrideAccess: true,
@@ -1817,7 +1817,7 @@ test.describe('Shared form request queue', () => {
   test('should refresh conditional fields when an autosave supersedes a refresh and fails', async ({
     page,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: autosavePostsSlug,
       data: { title: 'Initial value' },
       draft: true,
@@ -1897,7 +1897,7 @@ test.describe('Shared form request queue', () => {
     test(`should refresh form state after an autosave ${failure} without a pending refresh`, async ({
       page,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: autosavePostsSlug,
         data: { title: 'Initial value' },
         draft: true,
@@ -1930,7 +1930,7 @@ test.describe('Shared form request queue', () => {
   }
 
   test('should restore field focus after a keyboard save', async ({ page }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: postsSlug,
       data: { title: 'Initial value' },
       overrideAccess: true,
@@ -1971,13 +1971,13 @@ test.describe('Shared form request queue', () => {
 
     await expect(title).toBeEnabled()
     await expect(title).toBeFocused()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
   })
 
   test('should retain save errors when saving during an older form-state request (#18425)', async ({
     page,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: postsSlug,
       data: { title: 'Initial value' },
       overrideAccess: true,
@@ -2041,7 +2041,7 @@ test.describe('Shared form request queue', () => {
   test('should wait for a form-state refresh before starting an explicit save', async ({
     page,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: postsSlug,
       data: { title: 'Initial value' },
       overrideAccess: true,
@@ -2098,11 +2098,11 @@ test.describe('Shared form request queue', () => {
     released.resolve()
 
     await expect(saved.promise).resolves.toMatchObject({ title: 'Edited value' })
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
   })
 
   test('should submit values merged by the preceding queued autosave', async ({ page }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: autosavePostsSlug,
       data: { title: 'ok Initial value' },
       draft: true,
@@ -2150,13 +2150,13 @@ test.describe('Shared form request queue', () => {
 
     await expect(saved.promise).resolves.toMatchObject({ computedTitle: 'ok Updated value' })
     await expect(page.locator('#field-computedTitle')).toHaveValue('ok Updated value')
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
   })
 
   test('should clear the saving indicator when an explicit save supersedes a pending autosave', async ({
     page,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: autosavePostsSlug,
       data: { title: 'ok Initial value' },
       draft: true,
@@ -2214,7 +2214,7 @@ test.describe('Shared form request queue', () => {
   })
 
   test('should not allow saving a draft while a publish is queued', async ({ page }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: draftPostsSlug,
       data: { title: 'ok Initial value' },
       draft: true,
@@ -2265,14 +2265,14 @@ test.describe('Shared form request queue', () => {
 
     released.resolve()
 
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     expect(statuses).toEqual(['published'])
   })
 
   test('should keep the form disabled when an autosave settles while a save is queued', async ({
     page,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: autosavePostsSlug,
       data: { title: 'ok Initial value' },
       draft: true,
@@ -2329,12 +2329,12 @@ test.describe('Shared form request queue', () => {
 
     saveReleased.resolve()
 
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await expect(title).toBeEnabled()
   })
 
   test('should reject submissions until the saved document state is applied', async ({ page }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: postsSlug,
       data: { title: 'Initial value' },
       overrideAccess: true,
@@ -2400,7 +2400,7 @@ test.describe('Shared form request queue', () => {
 
     released.resolve()
 
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await expect(title).toBeEnabled()
     await page.clock.runFor(500)
     await expect(page.locator('.collection-edit__form')).toHaveAttribute('data-form-ready', 'true')
@@ -2512,7 +2512,7 @@ test.describe('Shared form request queue', () => {
     })
 
     async function createPost() {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: autosavePostsSlug,
         data: { title: 'ok Initial title' },
         draft: true,
@@ -2574,7 +2574,7 @@ test.describe('Shared form request queue', () => {
     }
 
     async function readPost({ id }: { id: number | string }) {
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: autosavePostsSlug,
         depth: 0,
         draft: true,
@@ -2600,7 +2600,7 @@ function readFormStateRequest({
 }
 
 async function createPost(overrides?: Partial<Post>): Promise<Post> {
-  return payload.create({
+  return nextbase.create({
     collection: 'posts',
     data: {
       title: 'Post Title',
@@ -2667,28 +2667,28 @@ async function holdResponse({
 }
 
 function readSubmittedData({ body }: { body: string }): Record<string, unknown> {
-  const data = body.match(/name="_payload"\r?\n\r?\n([^\r\n]+)/)?.[1]
+  const data = body.match(/name="_nextbase"\r?\n\r?\n([^\r\n]+)/)?.[1]
 
   if (!data) {
-    throw new Error('The form request did not contain a serialized payload')
+    throw new Error('The form request did not contain a serialized nextbase')
   }
 
   return JSON.parse(data) as Record<string, unknown>
 }
 
 test.describe('Block form-state regressions', () => {
-  let payload: PayloadTestSDK<Config>
+  let nextbase: NextbaseTestSDK<Config>
   let serverURL: string
 
   test.beforeAll(async () => {
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
   })
 
   test('should preserve section edits when adding blocks during autosave (#15226)', async ({
     page,
   }) => {
     const collection = autosaveReorderCorruptionSlug
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection,
       data: {
         name: `Original schema ${randomUUID()}`,
@@ -2729,7 +2729,7 @@ test.describe('Block form-state regressions', () => {
 
       await expect
         .poll(async () => {
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection,
             draft: true,
             overrideAccess: true,
@@ -2759,14 +2759,14 @@ test.describe('Block form-state regressions', () => {
       await expect(page.locator('#field-layout__2__title')).toHaveValue('Added third section')
     } finally {
       await save?.cleanup()
-      await payload.delete({ collection, id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection, id: doc.id, overrideAccess: true })
     }
   })
 
   test('should preserve block identities and values when adding and reordering during autosave (#15226)', async ({
     page,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: autosavePostsSlug,
       data: {
         blocks: [
@@ -2807,7 +2807,7 @@ test.describe('Block form-state regressions', () => {
 
       await expect
         .poll(async () => {
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: autosavePostsSlug,
             draft: true,
             overrideAccess: true,
@@ -2838,14 +2838,14 @@ test.describe('Block form-state regressions', () => {
       await expect(page.locator('#field-blocks__2__text')).toHaveValue('New third block')
     } finally {
       await save?.cleanup()
-      await payload.delete({ collection: autosavePostsSlug, id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection: autosavePostsSlug, id: doc.id, overrideAccess: true })
     }
   })
 
   test('should render editable block fields after an older form-state response returns (#18638)', async ({
     page,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: postsSlug,
       data: { title: 'Before adding' },
       overrideAccess: true,
@@ -2879,7 +2879,7 @@ test.describe('Block form-state regressions', () => {
 
       await expect
         .poll(async () => {
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: postsSlug,
             overrideAccess: true,
             where: { id: { equals: doc.id } },
@@ -2893,14 +2893,14 @@ test.describe('Block form-state regressions', () => {
       await expect(text).toHaveValue('Editable without reloading')
     } finally {
       await refresh?.cleanup()
-      await payload.delete({ collection: postsSlug, id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection: postsSlug, id: doc.id, overrideAccess: true })
     }
   })
 
   test('should render block fields when edits are reverted during their pending refresh', async ({
     page,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: postsSlug,
       data: { title: 'Before editing' },
       overrideAccess: true,
@@ -2945,12 +2945,12 @@ test.describe('Block form-state regressions', () => {
     } finally {
       await refresh?.cleanup()
       await page.unrouteAll({ behavior: 'ignoreErrors' })
-      await payload.delete({ collection: postsSlug, id: doc.id, overrideAccess: true })
+      await nextbase.delete({ collection: postsSlug, id: doc.id, overrideAccess: true })
     }
   })
 
   test('should keep server-filtered rows removed on the next autosave', async ({ page }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: autosavePostsSlug,
       data: {
         blocks: [
@@ -3010,20 +3010,20 @@ test.describe('Block form-state regressions', () => {
       await expect(page.locator('#field-blocks__0__text')).toHaveValue('Keep this block')
       await expect(page.locator('#field-blocks__1__text')).toHaveCount(0)
     } finally {
-      await payload.delete({ id: doc.id, collection: autosavePostsSlug, overrideAccess: true })
+      await nextbase.delete({ id: doc.id, collection: autosavePostsSlug, overrideAccess: true })
     }
   })
 })
 
 test.describe('Document submission outcomes', () => {
-  let payload: PayloadTestSDK<Config>
+  let nextbase: NextbaseTestSDK<Config>
   let serverURL: string
   let url: AdminUrlUtil
   const releases = new Set<() => void>()
   const createdIDs = new Set<Config['collections'][typeof draftPostsSlug]['id']>()
 
   test.beforeAll(async () => {
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
     url = new AdminUrlUtil(serverURL, draftPostsSlug)
   })
 
@@ -3037,7 +3037,7 @@ test.describe('Document submission outcomes', () => {
     await page.unrouteAll({ behavior: 'ignoreErrors' })
 
     for (const id of createdIDs) {
-      await payload.delete({ id, collection: draftPostsSlug, overrideAccess: true })
+      await nextbase.delete({ id, collection: draftPostsSlug, overrideAccess: true })
     }
 
     createdIDs.clear()
@@ -3046,7 +3046,7 @@ test.describe('Document submission outcomes', () => {
   test('should save and reload a draft without another edit after a failed publish (#17517)', async ({
     page,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: draftPostsSlug,
       data: { title: 'Before the rejected publish' },
       draft: true,
@@ -3095,12 +3095,12 @@ test.describe('Document submission outcomes', () => {
 
     await saveDraft.click()
     await saved
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await expect(page.locator('#document-info-state')).toHaveAttribute('data-title-valid', 'true')
 
     await expect
       .poll(async () => {
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: draftPostsSlug,
           draft: true,
           overrideAccess: true,
@@ -3123,7 +3123,7 @@ test.describe('Document submission outcomes', () => {
   test('should show radio-dependent fields after an older form-state response returns (#18425)', async ({
     page,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: draftPostsSlug,
       data: { title: 'Conditional fields', type: 'internal' },
       draft: true,
@@ -3163,7 +3163,7 @@ test.describe('Document submission outcomes', () => {
   }) => {
     const suffix = randomUUID()
     const title = `ok Late ${suffix}`
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: draftPostsSlug,
       data: { slug: `original-${suffix}`, _status: 'published', title: `ok Published ${suffix}` },
       overrideAccess: true,
@@ -3214,7 +3214,7 @@ test.describe('Document submission outcomes', () => {
     await expect(page.locator('#field-slug')).toHaveValue(`ok-late-${suffix}`)
     await expect(page.locator('#action-save-draft')).toBeEnabled()
 
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection: draftPostsSlug,
       draft: true,
       overrideAccess: true,
@@ -3227,7 +3227,7 @@ test.describe('Document submission outcomes', () => {
   test('should ignore save callbacks after resetting during the post-save refresh', async ({
     page,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: draftPostsSlug,
       data: { title: `ok Before save ${randomUUID()}` },
       draft: true,

@@ -1,7 +1,7 @@
-import type { I18nClient } from '@payloadcms/translations'
-import type { ClientField, FormState, SanitizedFieldPermissions } from 'payload'
+import type { I18nClient } from '@nextbasecms/translations'
+import type { ClientField, FormState, SanitizedFieldPermissions } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   fieldAffectsData,
   fieldHasSubFields,
@@ -9,7 +9,7 @@ import {
   getFieldPermissions,
   isFieldDisabled,
   toWords,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 import { createNestedClientFieldPath } from '../../forms/Form/createNestedClientFieldPath.js'
 import { combineFieldLabel } from '../../utilities/combineFieldLabel.js'

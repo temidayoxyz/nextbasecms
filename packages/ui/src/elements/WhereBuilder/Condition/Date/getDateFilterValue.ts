@@ -1,6 +1,6 @@
-import type { DateFieldClient, Operator } from 'payload'
+import type { DateFieldClient, Operator } from 'nextbase'
 
-import { isDateOnlyFilter } from 'payload/shared'
+import { isDateOnlyFilter } from 'nextbase/shared'
 
 const calendarDayPattern = /^(\d{4})-(\d{2})-(\d{2})$/
 

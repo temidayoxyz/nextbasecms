@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url'
 
 import { gotoAndWaitForForm } from '../../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../__setup/e2e/ensureCompilationIsDone.js'
 import { TEST_TIMEOUT_LONG } from '../../playwright.config.js'
 import { videosSlug } from '../shared.js'
@@ -36,7 +36,7 @@ test.describe('storage-azure upload sessions E2E', () => {
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ serverURL } = await initPayloadE2ENoConfig({ dirname }))
+    ;({ serverURL } = await initNextbaseE2ENoConfig({ dirname }))
     videosURL = new AdminUrlUtil(serverURL, videosSlug)
 
     const blobService = BlobServiceClient.fromConnectionString(
@@ -89,7 +89,7 @@ test.describe('storage-azure upload sessions E2E', () => {
     page.on('request', (request) => {
       const url = new URL(request.url())
 
-      if (url.pathname.startsWith('/api/payload-upload-sessions')) {
+      if (url.pathname.startsWith('/api/nextbase-upload-sessions')) {
         log.sessionCalls.push(`${request.method()} ${url.pathname}`)
       }
     })
@@ -111,11 +111,11 @@ test.describe('storage-azure upload sessions E2E', () => {
 
     await page.goto(videosURL.create)
     await page.evaluate(async () => {
-      const { docs } = await fetch('/api/payload-upload-sessions').then((res) => res.json())
+      const { docs } = await fetch('/api/nextbase-upload-sessions').then((res) => res.json())
 
       await Promise.all(
         docs.map(({ id }: { id: string }) =>
-          fetch(`/api/payload-upload-sessions/${id}`, { method: 'DELETE' }),
+          fetch(`/api/nextbase-upload-sessions/${id}`, { method: 'DELETE' }),
         ),
       )
     })
@@ -153,7 +153,7 @@ test.describe('storage-azure upload sessions E2E', () => {
 
     expect((await expectVideo(title)).filesize).toBe(FILE_SIZE)
     expect(log.blockPuts).toBe(3)
-    expect(log.sessionCalls).toContain('POST /api/payload-upload-sessions')
+    expect(log.sessionCalls).toContain('POST /api/nextbase-upload-sessions')
 
     await context.close()
   })

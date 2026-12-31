@@ -14,7 +14,7 @@ const outsideHiddenActivitySelector =
  * Patches `page.goto()` / `page.reload()` so it only returns once the admin view is interactive.
  *
  * On the TanStack Start adapter a full document load does not hydrate the SSR'd view in
- * place. `AdminPage` renders an RSC payload fetched by the route loader, so the server
+ * place. `AdminPage` renders an RSC nextbase fetched by the route loader, so the server
  * markup is torn down and re-mounted as different DOM nodes a few hundred ms later. An
  * interaction landing in that window is lost outright — the element it targeted no longer
  * exists — and unlike Next.js there is no dehydrated boundary for React to replay the
@@ -35,18 +35,18 @@ const outsideHiddenActivitySelector =
  */
 export function patchPageMethods(page: Page) {
   const patchedPage = page as unknown as {
-    __payloadGotoPatched?: boolean
-    __payloadSkipHydrationWait?: boolean
+    __nextbaseGotoPatched?: boolean
+    __nextbaseSkipHydrationWait?: boolean
   }
 
-  if (patchedPage.__payloadGotoPatched) {
+  if (patchedPage.__nextbaseGotoPatched) {
     return
   }
 
-  patchedPage.__payloadGotoPatched = true
+  patchedPage.__nextbaseGotoPatched = true
 
   /**
-   * Asked of the page rather than the environment. `PAYLOAD_FRAMEWORK` is set by the CLI runner
+   * Asked of the page rather than the environment. `NEXTBASE_FRAMEWORK` is set by the CLI runner
    * but not by editor test runners, and gating on it there silently disabled every wait below
    * while the tests still ran against the TanStack server.
    *
@@ -61,7 +61,7 @@ export function patchPageMethods(page: Page) {
       .catch(() => false)
 
   const waitForHydration = async () => {
-    if (patchedPage.__payloadSkipHydrationWait) {
+    if (patchedPage.__nextbaseSkipHydrationWait) {
       return
     }
 

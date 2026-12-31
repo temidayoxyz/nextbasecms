@@ -4,7 +4,7 @@ import type {
   ResolvedFilterOptions,
   SelectFieldClient,
   TextFieldClient,
-} from 'payload'
+} from 'nextbase'
 
 import React from 'react'
 

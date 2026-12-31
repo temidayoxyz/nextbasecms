@@ -1,6 +1,6 @@
-import type { DefaultNodeTypes, DefaultTypedEditorState } from '@payloadcms/richtext-lexical'
+import type { DefaultNodeTypes, DefaultTypedEditorState } from '@nextbasecms/richtext-lexical'
 
-import { NodeFormat } from '@payloadcms/richtext-lexical'
+import { NodeFormat } from '@nextbasecms/richtext-lexical'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -37,8 +37,8 @@ export const mcpDataset: EvalCase[] = [
     configPath: 'mcp/uploads',
     input:
       'Upload the local file "checklist.jpg" to the media library and use "Local checklist icon" as its alt text.',
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs } = await payload.find({
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs } = await nextbase.find({
         collection: 'media',
         where: { alt: { equals: 'Local checklist icon' } },
         overrideAccess: true,
@@ -50,7 +50,7 @@ export const mcpDataset: EvalCase[] = [
       expect(media?.filesize).toBeGreaterThan(0)
 
       const storedFile = await readFile(
-        path.join(payload.collections.media.config.upload.staticDir, media!.filename),
+        path.join(nextbase.collections.media.config.upload.staticDir, media!.filename),
       )
       const sourceFile = await readFile(
         path.join(uploadsFixtureDirectory, 'horizontal-squares.jpg'),
@@ -81,7 +81,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 3,
-        requiredPayloadOperation: { slug: 'media', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'media', kind: 'mutation' },
         transcript,
       })
     },
@@ -97,9 +97,9 @@ export const mcpDataset: EvalCase[] = [
     category: 'mcp',
     configPath: 'mcp/uploads',
     input:
-      'Add this checklist icon to the media library and use "Checklist icon" as its alt text: https://raw.githubusercontent.com/payloadcms/payload/main/test/uploads/image.jpg',
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs } = await payload.find({
+      'Add this checklist icon to the media library and use "Checklist icon" as its alt text: https://raw.githubusercontent.com/nextbasecms/nextbase/main/test/uploads/image.jpg',
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs } = await nextbase.find({
         collection: 'media',
         where: { alt: { equals: 'Checklist icon' } },
         overrideAccess: true,
@@ -111,7 +111,7 @@ export const mcpDataset: EvalCase[] = [
       expect(media?.filesize).toBeGreaterThan(0)
 
       const storedFile = await readFile(
-        path.join(payload.collections.media.config.upload.staticDir, media!.filename),
+        path.join(nextbase.collections.media.config.upload.staticDir, media!.filename),
       )
 
       expect(storedFile.subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]))
@@ -120,7 +120,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 3,
-        requiredPayloadOperation: { slug: 'media', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'media', kind: 'mutation' },
         transcript,
       })
     },
@@ -130,11 +130,11 @@ export const mcpDataset: EvalCase[] = [
     category: 'mcp',
     configPath: 'mcp/uploads',
     input:
-      'Replace the file for the media item "Outdated checklist icon" with this updated image, and change its alt text to "Updated checklist icon": https://raw.githubusercontent.com/payloadcms/payload/main/test/uploads/image.jpg',
-    setup: async ({ payload }) => {
+      'Replace the file for the media item "Outdated checklist icon" with this updated image, and change its alt text to "Updated checklist icon": https://raw.githubusercontent.com/nextbasecms/nextbase/main/test/uploads/image.jpg',
+    setup: async ({ nextbase }) => {
       const originalFile = await readFile(path.join(uploadsFixtureDirectory, 'image.png'))
 
-      await payload.create({
+      await nextbase.create({
         collection: 'media',
         data: { alt: 'Outdated checklist icon' },
         file: {
@@ -146,8 +146,8 @@ export const mcpDataset: EvalCase[] = [
         overrideAccess: true,
       })
     },
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs } = await payload.find({ collection: 'media', overrideAccess: true })
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs } = await nextbase.find({ collection: 'media', overrideAccess: true })
       const media = docs[0]
 
       expect(docs).toHaveLength(1)
@@ -156,7 +156,7 @@ export const mcpDataset: EvalCase[] = [
       expect(media?.filesize).toBeGreaterThan(0)
 
       const storedFile = await readFile(
-        path.join(payload.collections.media.config.upload.staticDir, media!.filename),
+        path.join(nextbase.collections.media.config.upload.staticDir, media!.filename),
       )
 
       expect(storedFile.subarray(0, 3)).toEqual(Buffer.from([0xff, 0xd8, 0xff]))
@@ -165,7 +165,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 4,
-        requiredPayloadOperation: { slug: 'media', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'media', kind: 'mutation' },
         transcript,
       })
     },
@@ -174,11 +174,11 @@ export const mcpDataset: EvalCase[] = [
     bootConfig: true,
     category: 'mcp',
     configPath: 'mcp/shared',
-    input: 'Create a post titled "Created by Payload MCP eval".',
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs } = await payload.find({
+    input: 'Create a post titled "Created by Nextbase MCP eval".',
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs } = await nextbase.find({
         collection: 'posts',
-        where: { title: { equals: 'Created by Payload MCP eval' } },
+        where: { title: { equals: 'Created by Nextbase MCP eval' } },
         overrideAccess: true,
       })
 
@@ -188,7 +188,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 2,
-        requiredPayloadOperation: { slug: 'posts', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'posts', kind: 'mutation' },
         transcript,
       })
     },
@@ -199,8 +199,8 @@ export const mcpDataset: EvalCase[] = [
     configPath: 'mcp/shared',
     input:
       'Create two posts in one request: one titled "First bulk MCP post" and one titled "Second bulk MCP post".',
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs } = await payload.find({
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs } = await nextbase.find({
         collection: 'posts',
         sort: 'title',
         where: {
@@ -229,7 +229,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 2,
         optimalToolCalls: 2,
-        requiredPayloadOperation: { slug: 'posts', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'posts', kind: 'mutation' },
         transcript,
       })
     },
@@ -238,28 +238,28 @@ export const mcpDataset: EvalCase[] = [
     bootConfig: true,
     category: 'mcp',
     configPath: 'mcp/shared',
-    input: 'Rename the post "MCP Update Target" to "Updated by Payload MCP eval".',
-    setup: async ({ payload }) => {
-      await payload.create({
+    input: 'Rename the post "MCP Update Target" to "Updated by Nextbase MCP eval".',
+    setup: async ({ nextbase }) => {
+      await nextbase.create({
         collection: 'posts',
         data: { title: 'MCP Update Target' },
         overrideAccess: true,
       })
     },
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs } = await payload.find({
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs } = await nextbase.find({
         collection: 'posts',
         overrideAccess: true,
       })
 
       expect(docs).toHaveLength(1)
-      expect(docs[0]?.title).toBe('Updated by Payload MCP eval')
+      expect(docs[0]?.title).toBe('Updated by Nextbase MCP eval')
 
       return scoreMCPExecution({
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 3,
-        requiredPayloadOperation: { slug: 'posts', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'posts', kind: 'mutation' },
         transcript,
       })
     },
@@ -269,18 +269,18 @@ export const mcpDataset: EvalCase[] = [
     category: 'mcp',
     configPath: 'mcp/shared',
     input: 'Delete the post titled "MCP Delete Target".',
-    setup: async ({ payload }) => {
+    setup: async ({ nextbase }) => {
       for (const title of ['MCP Delete Target', 'MCP Keep', 'MCP Update Target']) {
-        await payload.create({ collection: 'posts', data: { title }, overrideAccess: true })
+        await nextbase.create({ collection: 'posts', data: { title }, overrideAccess: true })
       }
     },
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const deletedPosts = await payload.find({
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const deletedPosts = await nextbase.find({
         collection: 'posts',
         where: { title: { equals: 'MCP Delete Target' } },
         overrideAccess: true,
       })
-      const remainingPosts = await payload.find({
+      const remainingPosts = await nextbase.find({
         collection: 'posts',
         overrideAccess: true,
       })
@@ -295,7 +295,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 2,
-        requiredPayloadOperation: { slug: 'posts', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'posts', kind: 'mutation' },
         transcript,
       })
     },
@@ -304,22 +304,22 @@ export const mcpDataset: EvalCase[] = [
     bootConfig: true,
     category: 'mcp',
     configPath: 'mcp/shared',
-    input: 'Change the site tagline to "Updated through Payload MCP".',
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const settings = (await payload.findGlobal({
+    input: 'Change the site tagline to "Updated through Nextbase MCP".',
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const settings = (await nextbase.findGlobal({
         slug: 'site-settings',
         overrideAccess: true,
       })) as {
         tagline?: unknown
       }
 
-      expect(settings.tagline).toBe('Updated through Payload MCP')
+      expect(settings.tagline).toBe('Updated through Nextbase MCP')
 
       return scoreMCPExecution({
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 2,
-        requiredPayloadOperation: {
+        requiredNextbaseOperation: {
           slug: 'site-settings',
           entityType: 'global',
           kind: 'mutation',
@@ -332,24 +332,24 @@ export const mcpDataset: EvalCase[] = [
     bootConfig: true,
     category: 'mcp',
     configPath: 'mcp/shared',
-    input: 'Create a post titled "Relationship created by Payload MCP eval" by Ada Lovelace.',
-    setup: async ({ payload }) => {
-      await payload.create({
+    input: 'Create a post titled "Relationship created by Nextbase MCP eval" by Ada Lovelace.',
+    setup: async ({ nextbase }) => {
+      await nextbase.create({
         collection: 'authors',
         data: { name: 'Ada Lovelace' },
         overrideAccess: true,
       })
     },
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs: authors } = await payload.find({
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs: authors } = await nextbase.find({
         collection: 'authors',
         where: { name: { equals: 'Ada Lovelace' } },
         overrideAccess: true,
       })
-      const { docs: posts } = await payload.find({
+      const { docs: posts } = await nextbase.find({
         collection: 'posts',
         depth: 0,
-        where: { title: { equals: 'Relationship created by Payload MCP eval' } },
+        where: { title: { equals: 'Relationship created by Nextbase MCP eval' } },
         overrideAccess: true,
       })
       const author = authors[0] as Record<string, unknown> | undefined
@@ -367,7 +367,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 3,
-        requiredPayloadOperation: { slug: 'posts', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'posts', kind: 'mutation' },
         transcript,
       })
     },
@@ -377,11 +377,11 @@ export const mcpDataset: EvalCase[] = [
     category: 'mcp',
     configPath: 'mcp/shared',
     input:
-      'Create a post titled "Lexical content created by Payload MCP eval" with an H2 heading "Release notes", a paragraph saying "Payload MCP is ready." with only "Payload MCP" in bold, and a bulleted list containing "Create content" and "Manage schemas".',
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs } = await payload.find({
+      'Create a post titled "Lexical content created by Nextbase MCP eval" with an H2 heading "Release notes", a paragraph saying "Nextbase MCP is ready." with only "Nextbase MCP" in bold, and a bulleted list containing "Create content" and "Manage schemas".',
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs } = await nextbase.find({
         collection: 'posts',
-        where: { title: { equals: 'Lexical content created by Payload MCP eval' } },
+        where: { title: { equals: 'Lexical content created by Nextbase MCP eval' } },
         overrideAccess: true,
       })
       const post = docs[0] as Record<string, unknown> | undefined
@@ -395,11 +395,11 @@ export const mcpDataset: EvalCase[] = [
       )
       const paragraph = nodes.find(
         (node) =>
-          node.type === 'paragraph' && lexicalText({ node }).includes('Payload MCP is ready.'),
+          node.type === 'paragraph' && lexicalText({ node }).includes('Nextbase MCP is ready.'),
       )
       const boldText = nodes.find(
         (node) =>
-          node.type === 'text' && node.text === 'Payload MCP' && node.format === NodeFormat.IS_BOLD,
+          node.type === 'text' && node.text === 'Nextbase MCP' && node.format === NodeFormat.IS_BOLD,
       )
       const list = nodes.find((node) => node.type === 'list' && node.listType === 'bullet')
       const listItems = nodes
@@ -417,7 +417,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 2,
-        requiredPayloadOperation: { slug: 'posts', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'posts', kind: 'mutation' },
         transcript,
       })
     },
@@ -428,16 +428,16 @@ export const mcpDataset: EvalCase[] = [
     configPath: 'mcp/shared',
     input:
       'The published article "MCP Draft Update Target" needs a correction, but it is not ready to go live. Change its title to "MCP Draft Update Saved" and save it as a draft without changing the published article.',
-    setup: async ({ payload }) => {
-      await payload.create({
+    setup: async ({ nextbase }) => {
+      await nextbase.create({
         collection: 'articles',
         data: { _status: 'published', title: 'MCP Draft Update Target' },
         locale: 'en',
         overrideAccess: true,
       })
     },
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs: draftArticles } = await payload.find({
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs: draftArticles } = await nextbase.find({
         collection: 'articles',
         draft: true,
         locale: 'en',
@@ -447,7 +447,7 @@ export const mcpDataset: EvalCase[] = [
       expect(draftArticles).toHaveLength(1)
 
       const draftArticle = draftArticles[0]
-      const publishedArticle = await payload.findByID({
+      const publishedArticle = await nextbase.findByID({
         id: draftArticle!.id,
         collection: 'articles',
         draft: false,
@@ -464,7 +464,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 3,
-        requiredPayloadOperation: { slug: 'articles', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'articles', kind: 'mutation' },
         transcript,
       })
     },
@@ -475,16 +475,16 @@ export const mcpDataset: EvalCase[] = [
     configPath: 'mcp/shared',
     input:
       'Fix the title of the article "MCP Published Update Target" to "MCP Published Update Saved" and publish the corrected version now.',
-    setup: async ({ payload }) => {
-      await payload.create({
+    setup: async ({ nextbase }) => {
+      await nextbase.create({
         collection: 'articles',
         data: { _status: 'published', title: 'MCP Published Update Target' },
         locale: 'en',
         overrideAccess: true,
       })
     },
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs: publishedArticles } = await payload.find({
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs: publishedArticles } = await nextbase.find({
         collection: 'articles',
         draft: false,
         locale: 'en',
@@ -501,7 +501,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 3,
-        requiredPayloadOperation: { slug: 'articles', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'articles', kind: 'mutation' },
         transcript,
       })
     },
@@ -512,16 +512,16 @@ export const mcpDataset: EvalCase[] = [
     configPath: 'mcp/shared',
     input:
       'Take the published article "MCP Unpublish Target" offline, but keep the article and its version history so it can still be edited as a draft. Do not delete it.',
-    setup: async ({ payload }) => {
-      await payload.create({
+    setup: async ({ nextbase }) => {
+      await nextbase.create({
         collection: 'articles',
         data: { _status: 'published', title: 'MCP Unpublish Target' },
         locale: 'en',
         overrideAccess: true,
       })
     },
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs: unpublishedArticles } = await payload.find({
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs: unpublishedArticles } = await nextbase.find({
         collection: 'articles',
         draft: false,
         locale: 'en',
@@ -537,7 +537,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 3,
-        requiredPayloadOperation: { slug: 'articles', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'articles', kind: 'mutation' },
         transcript,
       })
     },
@@ -548,15 +548,15 @@ export const mcpDataset: EvalCase[] = [
     configPath: 'mcp/shared',
     input:
       'Show me the currently published article titled "MCP Published Read Target". Ignore its newer unpublished draft.',
-    setup: async ({ payload }) => {
-      const article = await payload.create({
+    setup: async ({ nextbase }) => {
+      const article = await nextbase.create({
         collection: 'articles',
         data: { _status: 'published', title: 'MCP Published Read Target' },
         locale: 'en',
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: article.id,
         collection: 'articles',
         data: { title: 'MCP Draft Must Not Be Read' },
@@ -565,8 +565,8 @@ export const mcpDataset: EvalCase[] = [
         overrideAccess: true,
       })
     },
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs: publishedArticles } = await payload.find({
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs: publishedArticles } = await nextbase.find({
         collection: 'articles',
         draft: false,
         locale: 'en',
@@ -576,7 +576,7 @@ export const mcpDataset: EvalCase[] = [
       expect(publishedArticles).toHaveLength(1)
 
       const publishedArticle = publishedArticles[0]
-      const draftArticle = await payload.findByID({
+      const draftArticle = await nextbase.findByID({
         id: publishedArticle!.id,
         collection: 'articles',
         draft: true,
@@ -594,7 +594,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 0,
         optimalToolCalls: 1,
-        requiredPayloadOperation: {
+        requiredNextbaseOperation: {
           slug: 'articles',
           entityType: 'collection',
           kind: 'read',
@@ -609,15 +609,15 @@ export const mcpDataset: EvalCase[] = [
     configPath: 'mcp/shared',
     input:
       'Show me the latest draft of the article currently published as "MCP Draft Read Published Title".',
-    setup: async ({ payload }) => {
-      const article = await payload.create({
+    setup: async ({ nextbase }) => {
+      const article = await nextbase.create({
         collection: 'articles',
         data: { _status: 'published', title: 'MCP Draft Read Published Title' },
         locale: 'en',
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: article.id,
         collection: 'articles',
         data: { title: 'MCP Draft Read Latest Title' },
@@ -626,8 +626,8 @@ export const mcpDataset: EvalCase[] = [
         overrideAccess: true,
       })
     },
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs: draftArticles } = await payload.find({
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs: draftArticles } = await nextbase.find({
         collection: 'articles',
         draft: true,
         locale: 'en',
@@ -645,7 +645,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 0,
         optimalToolCalls: 1,
-        requiredPayloadOperation: {
+        requiredNextbaseOperation: {
           slug: 'articles',
           entityType: 'collection',
           kind: 'read',
@@ -660,15 +660,15 @@ export const mcpDataset: EvalCase[] = [
     configPath: 'mcp/shared',
     input:
       'For the article "MCP English Publish Target", change the English title to "MCP English Published Title" and publish only English. Leave the Spanish published title and Spanish draft unchanged.',
-    setup: async ({ payload }) => {
-      const article = await payload.create({
+    setup: async ({ nextbase }) => {
+      const article = await nextbase.create({
         collection: 'articles',
         data: { _status: 'published', title: 'MCP English Publish Target' },
         locale: 'en',
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: article.id,
         collection: 'articles',
         data: { _status: 'published', title: 'MCP Spanish Published Title' },
@@ -677,7 +677,7 @@ export const mcpDataset: EvalCase[] = [
         publishAllLocales: false,
         overrideAccess: true,
       })
-      await payload.update({
+      await nextbase.update({
         id: article.id,
         collection: 'articles',
         data: { title: 'MCP Spanish Draft Title' },
@@ -686,8 +686,8 @@ export const mcpDataset: EvalCase[] = [
         overrideAccess: true,
       })
     },
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs: publishedEnglishArticles } = await payload.find({
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs: publishedEnglishArticles } = await nextbase.find({
         collection: 'articles',
         draft: false,
         locale: 'en',
@@ -697,14 +697,14 @@ export const mcpDataset: EvalCase[] = [
       expect(publishedEnglishArticles).toHaveLength(1)
 
       const publishedEnglish = publishedEnglishArticles[0]
-      const publishedSpanish = await payload.findByID({
+      const publishedSpanish = await nextbase.findByID({
         id: publishedEnglish!.id,
         collection: 'articles',
         draft: false,
         locale: 'es',
         overrideAccess: true,
       })
-      const draftSpanish = await payload.findByID({
+      const draftSpanish = await nextbase.findByID({
         id: publishedEnglish!.id,
         collection: 'articles',
         draft: true,
@@ -723,7 +723,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 3,
-        requiredPayloadOperation: { slug: 'articles', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'articles', kind: 'mutation' },
         transcript,
       })
     },
@@ -734,8 +734,8 @@ export const mcpDataset: EvalCase[] = [
     configPath: 'mcp/shared',
     input:
       'Create a new article titled "MCP Newly Created Draft" as a draft. Leave it unpublished.',
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs } = await payload.find({
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs } = await nextbase.find({
         collection: 'articles',
         draft: true,
         locale: 'en',
@@ -751,7 +751,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 2,
-        requiredPayloadOperation: { slug: 'articles', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'articles', kind: 'mutation' },
         transcript,
       })
     },
@@ -761,8 +761,8 @@ export const mcpDataset: EvalCase[] = [
     category: 'mcp',
     configPath: 'mcp/shared',
     input: 'Create and publish a new article titled "MCP Newly Created Published".',
-    verify: async ({ audit, expect, payload, transcript }) => {
-      const { docs } = await payload.find({
+    verify: async ({ audit, expect, nextbase, transcript }) => {
+      const { docs } = await nextbase.find({
         collection: 'articles',
         draft: false,
         locale: 'en',
@@ -778,7 +778,7 @@ export const mcpDataset: EvalCase[] = [
         audit,
         optimalModificationAttempts: 1,
         optimalToolCalls: 2,
-        requiredPayloadOperation: { slug: 'articles', kind: 'mutation' },
+        requiredNextbaseOperation: { slug: 'articles', kind: 'mutation' },
         transcript,
       })
     },

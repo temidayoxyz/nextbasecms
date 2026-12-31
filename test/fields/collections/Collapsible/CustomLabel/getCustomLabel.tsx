@@ -1,4 +1,4 @@
-import type { CollapsibleField } from 'payload'
+import type { CollapsibleField } from 'nextbase'
 import type React from 'react'
 
 export const getCustomLabel = ({

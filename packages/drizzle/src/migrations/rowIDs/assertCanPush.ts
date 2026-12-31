@@ -46,8 +46,8 @@ export async function assertRowIDsCanBePushed({
     ) {
       throw new Error(
         `Table "${table.name}" needs the v4 SQL array/block row ID migration. ` +
-          `Back up the database, set push: false, run payload migrate:create --file ${adapter.packageName}/row-ids using the previous schema snapshot, then payload migrate. ` +
-          'See https://payloadcms.com/docs/migration-guide/v4. A fresh database already uses the new layout.',
+          `Back up the database, set push: false, run nextbase migrate:create --file ${adapter.packageName}/row-ids using the previous schema snapshot, then nextbase migrate. ` +
+          'See /docs/migration-guide/v4. A fresh database already uses the new layout.',
       )
     }
   }

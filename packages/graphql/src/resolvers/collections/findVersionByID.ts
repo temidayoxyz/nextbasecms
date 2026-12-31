@@ -1,7 +1,7 @@
 import type { GraphQLResolveInfo } from 'graphql'
-import type { Collection, TypeWithID, TypeWithVersion } from 'payload'
+import type { Collection, TypeWithID, TypeWithVersion } from 'nextbase'
 
-import { findVersionByIDOperation, isolateObjectProperty } from 'payload'
+import { findVersionByIDOperation, isolateObjectProperty } from 'nextbase'
 
 import type { Context } from '../types.js'
 

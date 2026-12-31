@@ -1,1 +1,1 @@
-export { default as withPayload } from './withPayload/withPayload.js'
+export { default as withNextbase } from './withNextbase/withNextbase.js'

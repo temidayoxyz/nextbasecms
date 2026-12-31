@@ -1,6 +1,6 @@
-import type { DeleteVersions, FlattenedField } from 'payload'
+import type { DeleteVersions, FlattenedField } from 'nextbase'
 
-import { APIError, buildVersionCollectionFields, buildVersionGlobalFields } from 'payload'
+import { APIError, buildVersionCollectionFields, buildVersionGlobalFields } from 'nextbase'
 
 import type { MongooseAdapter } from './index.js'
 import type { CollectionModel } from './types.js'
@@ -22,7 +22,7 @@ export const deleteVersions: DeleteVersions = async function deleteVersions(
       globalSlug,
       versions: true,
     })
-    fields = buildVersionGlobalFields(this.payload.config, globalConfig, true)
+    fields = buildVersionGlobalFields(this.nextbase.config, globalConfig, true)
     VersionsModel = Model
   } else if (collectionSlug) {
     const { collectionConfig, Model } = getCollection({
@@ -30,7 +30,7 @@ export const deleteVersions: DeleteVersions = async function deleteVersions(
       collectionSlug,
       versions: true,
     })
-    fields = buildVersionCollectionFields(this.payload.config, collectionConfig, true)
+    fields = buildVersionCollectionFields(this.nextbase.config, collectionConfig, true)
     VersionsModel = Model
   } else {
     throw new APIError('Either collection or globalSlug must be passed.')

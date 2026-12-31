@@ -2,11 +2,11 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
-import type { Config } from '../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { Config } from '../../nextbase-types.js'
 
 import { checkFocusIndicators } from '../../../__helpers/e2e/checkFocusIndicators.js'
 import { saveDocAndAssert } from '../../../__helpers/e2e/helpers.js'
@@ -14,7 +14,7 @@ import { runAxeScan } from '../../../__helpers/e2e/runAxeScan.js'
 import { openDocDrawer } from '../../../__helpers/e2e/toggleDocDrawer.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../../../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../../../__setup/e2e/initPage.js'
 import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
@@ -26,7 +26,7 @@ const dirname = path.resolve(currentFolder, '../../')
 
 const { beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let page: Page
 let serverURL: string
 // If we want to make this run in parallel: test.describe.configure({ mode: 'parallel' })
@@ -35,7 +35,7 @@ let url: AdminUrlUtil
 describe('Upload', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({
       dirname,
       // prebuild,
     }))
@@ -58,14 +58,14 @@ describe('Upload', () => {
 
     // create a jpg upload. `setInputFiles` fires a one-shot native change event;
     // if it lands before the upload field's React onChange is hydrated (the admin
-    // view is an async RSC/Flight payload that hydrates after the shell), the
+    // view is an async RSC/Flight nextbase that hydrates after the shell), the
     // selection is dropped and the filename never appears. Unlike click/fill,
     // setInputFiles does not auto-retry, so retry until it registers.
     await expect(async () => {
       await page
         .locator('.file-manager input[type="file"]')
-        .setInputFiles(path.resolve(dirname, './collections/Upload/payload.jpg'))
-      await expect(page.locator('#field-filemanager-filename')).toHaveValue('payload.jpg', {
+        .setInputFiles(path.resolve(dirname, './collections/Upload/nextbase.jpg'))
+      await expect(page.locator('#field-filemanager-filename')).toHaveValue('nextbase.jpg', {
         timeout: 2000,
       })
     }).toPass({ timeout: POLL_TOPASS_TIMEOUT })
@@ -80,7 +80,7 @@ describe('Upload', () => {
     await page.goto(url.create)
 
     const remoteImage =
-      'https://raw.githubusercontent.com/payloadcms/website/refs/heads/main/public/images/og-image.jpg'
+      'https://raw.githubusercontent.com/nextbasecms/website/refs/heads/main/public/images/og-image.jpg'
 
     // Putting the URL on the clipboard lets the paste button detect and fetch it directly
     await page.evaluate(async (remoteUrl) => {
@@ -109,7 +109,7 @@ describe('Upload', () => {
     await page.locator('.file-manager__pasteFromClipboard').click()
 
     const remoteImage =
-      'https://raw.githubusercontent.com/payloadcms/website/refs/heads/main/public/images/og-image.jpg'
+      'https://raw.githubusercontent.com/nextbasecms/website/refs/heads/main/public/images/og-image.jpg'
 
     const inputField = page.locator('#upload-paste-url #field-url')
     await inputField.fill(remoteImage)
@@ -131,7 +131,7 @@ describe('Upload', () => {
     await page.goto(url.create)
 
     const remoteImage =
-      'https://raw.githubusercontent.com/payloadcms/website/refs/heads/main/public/images/og-image.jpg'
+      'https://raw.githubusercontent.com/nextbasecms/website/refs/heads/main/public/images/og-image.jpg'
 
     await page.evaluate(async (remoteUrl) => {
       await navigator.clipboard.writeText(remoteUrl)
@@ -157,7 +157,7 @@ describe('Upload', () => {
     await uploadImage()
     await expect(page.locator('.file-preview__thumbnail img')).toHaveAttribute(
       'src',
-      /\/api\/uploads\/file\/payload(?:-\d+)?\.jpg(\?.*)?$/,
+      /\/api\/uploads\/file\/nextbase(?:-\d+)?\.jpg(\?.*)?$/,
     )
   })
 
@@ -170,27 +170,27 @@ describe('Upload', () => {
 
     await page
       .locator('[id^=doc-drawer_uploads_1_] input[type="file"]')
-      .setInputFiles(path.resolve(dirname, './uploads/payload.png'))
+      .setInputFiles(path.resolve(dirname, './uploads/nextbase.png'))
 
     await expect(
       page.locator('[id^=doc-drawer_uploads_1_] #field-filemanager-filename'),
-    ).toHaveValue('payload.png')
+    ).toHaveValue('nextbase.png')
 
     await page.locator('[id^=doc-drawer_uploads_1_] #action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
 
     // Assert that the media field has the png upload
     await expect(
       page.locator('.field-type.upload .upload-relationship-details__filename a'),
-    ).toHaveAttribute('href', /\/api\/uploads\/file\/payload(?:-\d+)?\.png$/)
+    ).toHaveAttribute('href', /\/api\/uploads\/file\/nextbase(?:-\d+)?\.png$/)
 
     await expect(
       page.locator('.field-type.upload .upload-relationship-details__filename a'),
-    ).toContainText(/payload(?:-\d+)?\.png/)
+    ).toContainText(/nextbase(?:-\d+)?\.png/)
 
     await expect(
       page.locator('.field-type.upload .upload-relationship-details img'),
-    ).toHaveAttribute('src', /\/api\/uploads\/file\/payload(?:-\d+)?\.png(\?.*)?$/)
+    ).toHaveAttribute('src', /\/api\/uploads\/file\/nextbase(?:-\d+)?\.png(\?.*)?$/)
     await saveDocAndAssert(page)
   })
 
@@ -207,10 +207,10 @@ describe('Upload', () => {
 
     await page
       .locator('[id^=doc-drawer_uploads_1_] .file-field__upload input[type="file"]')
-      .setInputFiles(path.resolve(dirname, './uploads/payload.png'))
+      .setInputFiles(path.resolve(dirname, './uploads/nextbase.png'))
     await expect(
       page.locator('[id^=doc-drawer_uploads_1_] .file-field__upload .file-field__filename'),
-    ).toHaveValue('payload.png')
+    ).toHaveValue('nextbase.png')
     await page.locator('[id^=doc-drawer_uploads_1_] .file-field__edit').click()
     await page
       .locator('[id^=edit-upload] .edit-upload__input input[name="Width (px)"]')
@@ -222,18 +222,18 @@ describe('Upload', () => {
       .fill('200')
     await page.locator('[id^=edit-upload] button:has-text("Apply Changes")').nth(1).click()
     await page.locator('[id^=doc-drawer_uploads_1_] #action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
 
     // Assert that the media field has the png upload
     await expect(
       page.locator('.field-type.upload .upload-relationship-details__filename a'),
-    ).toHaveAttribute('href', '/api/uploads/file/payload-1.png')
+    ).toHaveAttribute('href', '/api/uploads/file/nextbase-1.png')
     await expect(
       page.locator('.field-type.upload .upload-relationship-details__filename a'),
-    ).toContainText('payload-1.png')
+    ).toContainText('nextbase-1.png')
     await expect(
       page.locator('.field-type.upload .upload-relationship-details img'),
-    ).toHaveAttribute('src', /\/api\/uploads\/file\/payload-1\.png(\?.*)?$/)
+    ).toHaveAttribute('src', /\/api\/uploads\/file\/nextbase-1\.png(\?.*)?$/)
     await saveDocAndAssert(page)
   })
 
@@ -247,12 +247,12 @@ describe('Upload', () => {
 
     await page
       .locator('[id^=doc-drawer_uploads_1_] input[type="file"]')
-      .setInputFiles(path.resolve(dirname, './uploads/payload.png'))
+      .setInputFiles(path.resolve(dirname, './uploads/nextbase.png'))
     await expect(
       page.locator('[id^=doc-drawer_uploads_1_] #field-filemanager-filename'),
-    ).toHaveValue('payload.png')
+    ).toHaveValue('nextbase.png')
     await page.locator('[id^=doc-drawer_uploads_1_] #action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await page.locator('.field-type.upload').getByRole('button', { name: 'Remove' }).click()
   })
 
@@ -274,8 +274,8 @@ describe('Upload', () => {
     // create file in uploads 3 collection
     await page
       .locator('.file-field__upload input[type="file"]')
-      .setInputFiles(path.resolve(dirname, './collections/Upload/payload.jpg'))
-    await expect(page.locator('.file-field .file-field__filename')).toContainText('payload.jpg')
+      .setInputFiles(path.resolve(dirname, './collections/Upload/nextbase.jpg'))
+    await expect(page.locator('.file-field .file-field__filename')).toContainText('nextbase.jpg')
     await page.locator('#action-save').click()
 
     await wait(200)
@@ -294,7 +294,7 @@ describe('Upload', () => {
       await page.locator('#field-text').waitFor()
 
       const scanResults = await runAxeScan({
-        exclude: ['.field-description'], // known issue - reported elsewhere @todo: remove this once fixed - see report https://github.com/payloadcms/payload/discussions/14489
+        exclude: ['.field-description'], // known issue - reported elsewhere @todo: remove this once fixed - see report https://example.invalid/nextbase/discussions/14489
         include: ['.collection-edit__main'],
         page,
         testInfo,
@@ -313,7 +313,7 @@ describe('Upload', () => {
       await page.locator('#field-text').waitFor()
 
       const scanResults = await runAxeScan({
-        exclude: ['.field-description'], // known issue - reported elsewhere @todo: remove this once fixed - see report https://github.com/payloadcms/payload/discussions/14489
+        exclude: ['.field-description'], // known issue - reported elsewhere @todo: remove this once fixed - see report https://example.invalid/nextbase/discussions/14489
         include: ['.collection-edit__main'],
         page,
         testInfo,

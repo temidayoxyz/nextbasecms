@@ -1,6 +1,6 @@
-import type { RequestContext as OriginalRequestContext } from 'payload'
+import type { RequestContext as OriginalRequestContext } from 'nextbase'
 
-declare module 'payload' {
+declare module 'nextbase' {
   // Create a new interface that merges your additional fields with the original one
   export interface RequestContext extends OriginalRequestContext {
     myObject?: string

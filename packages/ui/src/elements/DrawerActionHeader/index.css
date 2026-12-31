@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .drawer-action-header {
     padding: var(--spacer-2-5);
     border-bottom: var(--stroke-width-small) solid var(--color-border);

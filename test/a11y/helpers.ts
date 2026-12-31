@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { formatAdminURL, instructionsCollectionSlug } from 'payload/shared'
+import { formatAdminURL, instructionsCollectionSlug } from 'nextbase/shared'
 
 import { toggleColumn } from '../__helpers/e2e/columns/toggleColumn.js'
 import { addBlock } from '../__helpers/e2e/fields/blocks/index.js'
@@ -20,7 +20,7 @@ import { toggleLivePreview } from '../__helpers/e2e/live-preview/toggleLivePrevi
 import { runAxeScan } from '../__helpers/e2e/runAxeScan.js'
 import { selectInput } from '../__helpers/e2e/selectInput.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { devUser } from '../credentials.js'
 import { DashboardHelper } from '../dashboard/utils.js'
@@ -44,7 +44,7 @@ export async function openAccessibilityTestPage({
 }> {
   testInfo.setTimeout(TEST_TIMEOUT_LONG)
 
-  const { serverURL } = await initPayloadE2ENoConfig({ dirname })
+  const { serverURL } = await initNextbaseE2ENoConfig({ dirname })
   const postsURL = new AdminUrlUtil(serverURL, 'posts')
   const context = await browser.newContext()
   const loginResponse = await context.request.post(
@@ -254,7 +254,7 @@ export async function openFolderCreationLocation({
   page: Page
   serverURL: string
 }) {
-  const foldersURL = new AdminUrlUtil(serverURL, 'payload-folders')
+  const foldersURL = new AdminUrlUtil(serverURL, 'nextbase-folders')
 
   await page.goto(foldersURL.hierarchy)
   await page
@@ -499,7 +499,7 @@ export async function captureScreenReader({
   await screenReader.clearSpokenPhraseLog()
   const capture = await screenReader.capture(action)
 
-  if (process.env.PAYLOAD_SCREEN_READER_DEBUG === 'true') {
+  if (process.env.NEXTBASE_SCREEN_READER_DEBUG === 'true') {
     console.info(
       '[screen-reader-capture]',
       JSON.stringify({ itemText: capture.itemText, spokenPhrase: capture.spokenPhrase }),
@@ -571,7 +571,7 @@ export async function navigateScreenReaderTo({
     const spokenPhrase = await screenReader.lastSpokenPhrase()
     const output = `${itemText} ${spokenPhrase}`.replace(/\s+/g, ' ').trim()
 
-    if (process.env.PAYLOAD_SCREEN_READER_DEBUG === 'true') {
+    if (process.env.NEXTBASE_SCREEN_READER_DEBUG === 'true') {
       console.info(
         '[screen-reader-navigation]',
         JSON.stringify({ index, itemText, matches: matches.source, spokenPhrase }),
@@ -618,7 +618,7 @@ export async function inContrastThemes({
   test.setTimeout(90_000)
 
   const context = page.context()
-  const preferenceCookieNames = /^(payload-theme|payload-high-contrast-mode)$/
+  const preferenceCookieNames = /^(nextbase-theme|nextbase-high-contrast-mode)$/
   const previousCookies = (await context.cookies()).filter(({ name }) =>
     preferenceCookieNames.test(name),
   )
@@ -627,8 +627,8 @@ export async function inContrastThemes({
     for (const theme of themes) {
       await test.step(`${theme} theme`, async () => {
         await page.context().addCookies([
-          { name: 'payload-theme', url: serverURL, value: theme },
-          { name: 'payload-high-contrast-mode', url: serverURL, value: 'true' },
+          { name: 'nextbase-theme', url: serverURL, value: theme },
+          { name: 'nextbase-high-contrast-mode', url: serverURL, value: 'true' },
         ])
         await page.mouse.move(0, 0)
         await run()
@@ -922,7 +922,7 @@ export async function createMediaFixture({ page, serverURL }: { page: Page; serv
   const apiURL = formatAdminURL({ apiRoute: '/api', path: '/media', serverURL })
   const response = await page.request.post(apiURL, {
     multipart: {
-      _payload: JSON.stringify({}),
+      _nextbase: JSON.stringify({}),
       file: {
         name: 'modal-dialog-regression.png',
         buffer: await readFile(path.resolve(dirname, '../uploads/image.png')),
@@ -1439,7 +1439,7 @@ export async function enterWorkflowGrid({ grid, page }: { grid: Locator; page: P
 
 export async function prepareSignInPage({ page, serverURL }: { page: Page; serverURL: string }) {
   const contrastCookies = (await page.context().cookies()).filter(
-    ({ name }) => name === 'payload-high-contrast-mode',
+    ({ name }) => name === 'nextbase-high-contrast-mode',
   )
 
   await page.context().clearCookies()

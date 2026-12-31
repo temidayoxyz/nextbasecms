@@ -1,17 +1,17 @@
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
 import { spawn } from 'node:child_process'
 import path from 'path'
 import {
   _internal_jobSystemGlobals,
   _internal_resetJobSystemGlobals,
-  createPayloadRequest,
+  createNextbaseRequest,
   Forbidden,
   type JobTaskStatus,
-  type Payload,
+  type Nextbase,
   type User,
-} from 'payload'
-import { wait } from 'payload/shared'
+} from 'nextbase'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -26,7 +26,7 @@ const dirname = path.dirname(filename)
 _internal_jobSystemGlobals.shouldAutoRun = false
 _internal_jobSystemGlobals.shouldAutoSchedule = false
 
-test.suite('Queues - Payload', { config: './config.ts' }, () => {
+test.suite('Queues - Nextbase', { config: './config.ts' }, () => {
   let processingLeaseDefaults: {
     duration: number
     safetyBuffer: number
@@ -34,8 +34,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   let token: string
   let user: User
 
-  test.beforeEach(({ payload }) => {
-    processingLeaseDefaults = { ...payload.config.jobs.processingLease }
+  test.beforeEach(({ nextbase }) => {
+    processingLeaseDefaults = { ...nextbase.config.jobs.processingLease }
   })
 
   test.afterAll(async () => {
@@ -48,13 +48,13 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     _internal_resetJobSystemGlobals()
   })
 
-  test.afterEach(({ payload }) => {
+  test.afterEach(({ nextbase }) => {
     _internal_jobSystemGlobals.shouldAutoRun = false
     _internal_jobSystemGlobals.shouldAutoSchedule = false
-    Object.assign(payload.config.jobs.processingLease, processingLeaseDefaults)
+    Object.assign(nextbase.config.jobs.processingLease, processingLeaseDefaults)
   })
 
-  test.beforeEach(async ({ payload, restClient }) => {
+  test.beforeEach(async ({ nextbase, restClient }) => {
     const data = await restClient
       .POST('/users/login', {
         body: JSON.stringify({
@@ -68,16 +68,16 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       token = data.token
     }
     user = data.user
-    payload.config.jobs.deleteJobOnComplete = true
+    nextbase.config.jobs.deleteJobOnComplete = true
     _internal_jobSystemGlobals.shouldAutoRun = true
     _internal_jobSystemGlobals.shouldAutoSchedule = true
   })
 
   test.describe('default config', () => {
-    test('should always add the jobs stats global and job metadata field', ({ payload }) => {
-      const jobsCollection = payload.config.collections.find(({ slug }) => slug === 'payload-jobs')
-      const jobsStatsGlobal = payload.config.globals.find(
-        ({ slug }) => slug === 'payload-jobs-stats',
+    test('should always add the jobs stats global and job metadata field', ({ nextbase }) => {
+      const jobsCollection = nextbase.config.collections.find(({ slug }) => slug === 'nextbase-jobs')
+      const jobsStatsGlobal = nextbase.config.globals.find(
+        ({ slug }) => slug === 'nextbase-jobs-stats',
       )
       const metaField = jobsCollection?.fields.find(
         (field) => 'name' in field && field.name === 'meta',
@@ -88,11 +88,11 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('should not inject authorship fields into the internal jobs global or collection', ({
-      payload,
+      nextbase,
     }) => {
-      const jobsCollection = payload.config.collections.find(({ slug }) => slug === 'payload-jobs')
-      const jobsStatsGlobal = payload.config.globals.find(
-        ({ slug }) => slug === 'payload-jobs-stats',
+      const jobsCollection = nextbase.config.collections.find(({ slug }) => slug === 'nextbase-jobs')
+      const jobsStatsGlobal = nextbase.config.globals.find(
+        ({ slug }) => slug === 'nextbase-jobs-stats',
       )
 
       expect(jobsCollection).toBeDefined()
@@ -107,18 +107,18 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test.describe('access control', () => {
-    test('should restrict job statistics reads for admin users', async ({ payload }) => {
-      expect(user.collection).toBe(payload.config.admin.user)
+    test('should restrict job statistics reads for admin users', async ({ nextbase }) => {
+      expect(user.collection).toBe(nextbase.config.admin.user)
       await expect(
-        payload.findGlobal({ slug: 'payload-jobs-stats', overrideAccess: false, user }),
+        nextbase.findGlobal({ slug: 'nextbase-jobs-stats', overrideAccess: false, user }),
       ).rejects.toThrow(Forbidden)
     })
 
-    test('should restrict job statistics updates for admin users', async ({ payload }) => {
-      expect(user.collection).toBe(payload.config.admin.user)
+    test('should restrict job statistics updates for admin users', async ({ nextbase }) => {
+      expect(user.collection).toBe(nextbase.config.admin.user)
       await expect(
-        payload.updateGlobal({
-          slug: 'payload-jobs-stats',
+        nextbase.updateGlobal({
+          slug: 'nextbase-jobs-stats',
           data: { stats: {} },
           overrideAccess: false,
           user,
@@ -126,12 +126,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       ).rejects.toThrow(Forbidden)
     })
 
-    test('should deny raw job creation when access control is enabled', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload, user })
+    test('should deny raw job creation when access control is enabled', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase, user })
 
       await expect(
-        payload.create({
-          collection: 'payload-jobs',
+        nextbase.create({
+          collection: 'nextbase-jobs',
           data: {
             input: {
               message: 'raw job',
@@ -144,9 +144,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       ).rejects.toThrow()
     })
 
-    test('should deny raw job reads when access control is enabled', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload, user })
-      const job = await payload.jobs.queue({
+    test('should deny raw job reads when access control is enabled', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase, user })
+      const job = await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'protected job',
@@ -155,8 +155,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.findByID({
-          collection: 'payload-jobs',
+        nextbase.findByID({
+          collection: 'nextbase-jobs',
           id: job.id,
           overrideAccess: false,
           req,
@@ -164,9 +164,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       ).rejects.toThrow()
     })
 
-    test('should deny raw job updates when access control is enabled', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload, user })
-      const job = await payload.jobs.queue({
+    test('should deny raw job updates when access control is enabled', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase, user })
+      const job = await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'protected job',
@@ -175,8 +175,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.update({
-          collection: 'payload-jobs',
+        nextbase.update({
+          collection: 'nextbase-jobs',
           id: job.id,
           data: {
             input: {
@@ -188,8 +188,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         }),
       ).rejects.toThrow()
 
-      const unchangedJob = await payload.findByID({
-        collection: 'payload-jobs',
+      const unchangedJob = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         overrideAccess: true,
         id: job.id,
       })
@@ -197,9 +197,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(unchangedJob.input).toEqual({ message: 'protected job' })
     })
 
-    test('should deny raw job deletion when access control is enabled', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload, user })
-      const job = await payload.jobs.queue({
+    test('should deny raw job deletion when access control is enabled', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase, user })
+      const job = await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'protected job',
@@ -208,16 +208,16 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.delete({
-          collection: 'payload-jobs',
+        nextbase.delete({
+          collection: 'nextbase-jobs',
           id: job.id,
           overrideAccess: false,
           req,
         }),
       ).rejects.toThrow()
 
-      const unchangedJob = await payload.findByID({
-        collection: 'payload-jobs',
+      const unchangedJob = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         overrideAccess: true,
         id: job.id,
       })
@@ -226,7 +226,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('will run access control on jobs runner run endpoint', async ({ restClient }) => {
-      const response = await restClient.GET('/payload-jobs/run?silent=true', {
+      const response = await restClient.GET('/nextbase-jobs/run?silent=true', {
         headers: {
           // Authorization: `JWT ${token}`,
         },
@@ -234,7 +234,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(response.status).toBe(401)
     })
     test('will return 200 from jobs runner', async ({ restClient }) => {
-      const response = await restClient.GET('/payload-jobs/run?silent=true', {
+      const response = await restClient.GET('/nextbase-jobs/run?silent=true', {
         headers: {
           Authorization: `JWT ${token}`,
         },
@@ -246,9 +246,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     test('will accept cookie auth on jobs runner from a same-origin request', async ({
       restClient,
     }) => {
-      const response = await restClient.GET('/payload-jobs/run?silent=true', {
+      const response = await restClient.GET('/nextbase-jobs/run?silent=true', {
         headers: {
-          Cookie: `payload-token=${token}`,
+          Cookie: `nextbase-token=${token}`,
           'Sec-Fetch-Site': 'same-origin',
         },
       })
@@ -256,13 +256,13 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(response.status).toBe(200)
     })
 
-    for (const path of ['/payload-jobs/run?silent=true', '/payload-jobs/handle-schedules']) {
+    for (const path of ['/nextbase-jobs/run?silent=true', '/nextbase-jobs/handle-schedules']) {
       test(`will reject cookie auth on ${path} from a cross-site navigation`, async ({
         restClient,
       }) => {
         const response = await restClient.GET(path, {
           headers: {
-            Cookie: `payload-token=${token}`,
+            Cookie: `nextbase-token=${token}`,
             'Sec-Fetch-Dest': 'document',
             'Sec-Fetch-Mode': 'navigate',
             'Sec-Fetch-Site': 'cross-site',
@@ -273,9 +273,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
     }
 
-    test('should fail access control on local api .queue by default', async ({ payload }) => {
+    test('should fail access control on local api .queue by default', async ({ nextbase }) => {
       await expect(
-        payload.jobs.queue({
+        nextbase.jobs.queue({
           task: 'CreateSimple',
           input: {
             message: 'from single task',
@@ -285,10 +285,10 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('will pass access control on local api .queue when passing overrideAccess: false', async ({
-      payload,
+      nextbase,
     }) => {
-      const req = await createPayloadRequest({ payload, user })
-      const result = await payload.jobs.queue({
+      const req = await createNextbaseRequest({ nextbase, user })
+      const result = await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'from single task',
@@ -301,15 +301,15 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(result.input.message).toBe('from single task')
     })
 
-    test('should fail access control on local api .run by default', async ({ payload }) => {
-      await expect(payload.jobs.run()).rejects.toThrow(Forbidden)
+    test('should fail access control on local api .run by default', async ({ nextbase }) => {
+      await expect(nextbase.jobs.run()).rejects.toThrow(Forbidden)
     })
 
     test('will pass access control on local api .run when passing overrideAccess: false', async ({
-      payload,
+      nextbase,
     }) => {
-      const req = await createPayloadRequest({ payload, user })
-      const result = await payload.jobs.run({
+      const req = await createNextbaseRequest({ nextbase, user })
+      const result = await nextbase.jobs.run({
         overrideAccess: false,
         req,
       })
@@ -317,21 +317,21 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(result).toBeDefined()
     })
 
-    test('should fail access control on local api .runByID by default', async ({ payload }) => {
+    test('should fail access control on local api .runByID by default', async ({ nextbase }) => {
       await expect(
-        payload.jobs.runByID({
+        nextbase.jobs.runByID({
           id: '1',
         }),
       ).rejects.toThrow(Forbidden)
     })
 
     test('will pass access control on local api .runByID when passing overrideAccess: false', async ({
-      payload,
+      nextbase,
     }) => {
-      const req = await createPayloadRequest({ payload, user })
+      const req = await createNextbaseRequest({ nextbase, user })
 
       // Queue a job first so we have a valid ID
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'from single task',
@@ -339,7 +339,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.jobs.runByID({
+      const result = await nextbase.jobs.runByID({
         id: job.id,
         overrideAccess: false,
         req,
@@ -349,11 +349,11 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(result).toBeDefined()
     })
 
-    test('should fail access control on local api .cancel by default', async ({ payload }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+    test('should fail access control on local api .cancel by default', async ({ nextbase }) => {
+      nextbase.config.jobs.deleteJobOnComplete = false
 
       // Queue a job without running it
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'from single task',
@@ -362,7 +362,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.jobs.cancel({
+        nextbase.jobs.cancel({
           where: {
             id: {
               equals: job.id,
@@ -372,8 +372,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       ).rejects.toThrow(Forbidden)
 
       // Verify the job was NOT cancelled
-      const jobAfterCancel = await payload.findByID({
-        collection: 'payload-jobs',
+      const jobAfterCancel = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job.id,
         overrideAccess: true,
       })
@@ -384,14 +384,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('will pass access control on local api .cancel when passing overrideAccess: false', async ({
-      payload,
+      nextbase,
     }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.deleteJobOnComplete = false
 
-      const req = await createPayloadRequest({ payload, user })
+      const req = await createNextbaseRequest({ nextbase, user })
 
       // Queue a job without running it
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'from single task',
@@ -399,7 +399,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await payload.jobs.cancel({
+      await nextbase.jobs.cancel({
         where: {
           id: {
             equals: job.id,
@@ -410,8 +410,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
 
       // Verify the job was cancelled
-      const jobAfterCancel = await payload.findByID({
-        collection: 'payload-jobs',
+      const jobAfterCancel = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job.id,
         overrideAccess: true,
       })
@@ -421,11 +421,11 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(jobAfterCancel.error?.cancelled).toBe(true)
     })
 
-    test('should fail access control on local api .cancelByID by default', async ({ payload }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+    test('should fail access control on local api .cancelByID by default', async ({ nextbase }) => {
+      nextbase.config.jobs.deleteJobOnComplete = false
 
       // Queue a job without running it
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'from single task',
@@ -434,14 +434,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.jobs.cancelByID({
+        nextbase.jobs.cancelByID({
           id: job.id,
         }),
       ).rejects.toThrow(Forbidden)
 
       // Verify the job was NOT cancelled
-      const jobAfterCancel = await payload.findByID({
-        collection: 'payload-jobs',
+      const jobAfterCancel = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job.id,
         overrideAccess: true,
       })
@@ -452,14 +452,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('will pass access control on local api .cancelByID when passing overrideAccess: false', async ({
-      payload,
+      nextbase,
     }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.deleteJobOnComplete = false
 
-      const req = await createPayloadRequest({ payload, user })
+      const req = await createNextbaseRequest({ nextbase, user })
 
       // Queue a job without running it
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'from single task',
@@ -467,15 +467,15 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await payload.jobs.cancelByID({
+      await nextbase.jobs.cancelByID({
         id: job.id,
         overrideAccess: false,
         req,
       })
 
       // Verify the job was cancelled
-      const jobAfterCancel = await payload.findByID({
-        collection: 'payload-jobs',
+      const jobAfterCancel = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job.id,
         overrideAccess: true,
       })
@@ -486,13 +486,13 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
   })
 
-  // There used to be a bug in payload where updating the job threw the following error - only in
+  // There used to be a bug in nextbase where updating the job threw the following error - only in
   // postgres:
   // QueryError: The following path cannot be queried: document.relationTo
   // This test is to ensure that the bug is fixed
-  test('can create and update new jobs', async ({ payload }) => {
-    const job = await payload.create({
-      collection: 'payload-jobs',
+  test('can create and update new jobs', async ({ nextbase }) => {
+    const job = await nextbase.create({
+      collection: 'nextbase-jobs',
       data: {
         input: {
           message: '1',
@@ -503,8 +503,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     // @ts-expect-error
     expect(job.input.message).toBe('1')
 
-    const updatedJob = await payload.update({
-      collection: 'payload-jobs',
+    const updatedJob = await nextbase.update({
+      collection: 'nextbase-jobs',
       id: job.id,
       data: {
         input: {
@@ -517,8 +517,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(updatedJob.input.message).toBe('2')
   })
 
-  test('can create new jobs', async ({ payload }) => {
-    const newPost = await payload.create({
+  test('can create new jobs', async ({ nextbase }) => {
+    const newPost = await nextbase.create({
       collection: 'posts',
       data: {
         title: 'my post',
@@ -526,7 +526,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const retrievedPost = await payload.findByID({
+    const retrievedPost = await nextbase.findByID({
       collection: 'posts',
       id: newPost.id,
       overrideAccess: true,
@@ -535,9 +535,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(retrievedPost.jobStep1Ran).toBeFalsy()
     expect(retrievedPost.jobStep2Ran).toBeFalsy()
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const postAfterJobs = await payload.findByID({
+    const postAfterJobs = await nextbase.findByID({
       collection: 'posts',
       id: newPost.id,
       overrideAccess: true,
@@ -547,8 +547,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(postAfterJobs.jobStep2Ran).toBe('hellohellohellohello')
   })
 
-  test('can create new JSON-workflow jobs', async ({ payload }) => {
-    const newPost = await payload.create({
+  test('can create new JSON-workflow jobs', async ({ nextbase }) => {
+    const newPost = await nextbase.create({
       collection: 'posts',
       data: {
         title: 'my post',
@@ -559,7 +559,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const retrievedPost = await payload.findByID({
+    const retrievedPost = await nextbase.findByID({
       collection: 'posts',
       id: newPost.id,
       overrideAccess: true,
@@ -568,9 +568,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(retrievedPost.jobStep1Ran).toBeFalsy()
     expect(retrievedPost.jobStep2Ran).toBeFalsy()
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const postAfterJobs = await payload.findByID({
+    const postAfterJobs = await nextbase.findByID({
       collection: 'posts',
       id: newPost.id,
       overrideAccess: true,
@@ -580,9 +580,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(postAfterJobs.jobStep2Ran).toBe('hellohellohellohello')
   })
 
-  test('ensure job retrying works', async ({ payload }) => {
-    payload.config.jobs.deleteJobOnComplete = false
-    const job = await payload.jobs.queue({
+  test('ensure job retrying works', async ({ nextbase }) => {
+    nextbase.config.jobs.deleteJobOnComplete = false
+    const job = await nextbase.jobs.queue({
       workflow: 'retriesTest',
       queue: 'default',
       input: {
@@ -594,14 +594,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     let hasJobsRemaining = true
 
     while (hasJobsRemaining) {
-      const response = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const response = await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
       if (response.noJobsRemaining) {
         hasJobsRemaining = false
       }
     }
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -609,8 +609,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
     expect(allSimples.totalDocs).toBe(1)
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -619,9 +619,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(jobAfterRun.input.amountRetried).toBe(3)
   })
 
-  test('ensure workflow-level retries are respected', async ({ payload }) => {
-    payload.config.jobs.deleteJobOnComplete = false
-    const job = await payload.jobs.queue({
+  test('ensure workflow-level retries are respected', async ({ nextbase }) => {
+    nextbase.config.jobs.deleteJobOnComplete = false
+    const job = await nextbase.jobs.queue({
       workflow: 'retriesWorkflowLevelTest',
       input: {
         message: 'hello',
@@ -632,14 +632,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     let hasJobsRemaining = true
 
     while (hasJobsRemaining) {
-      const response = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const response = await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
       if (response.noJobsRemaining) {
         hasJobsRemaining = false
       }
     }
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -647,8 +647,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
     expect(allSimples.totalDocs).toBe(1)
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -657,9 +657,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(jobAfterRun.input.amountRetried).toBe(2)
   })
 
-  test('ensure workflows dont limit retries if no retries property is set', async ({ payload }) => {
-    payload.config.jobs.deleteJobOnComplete = false
-    const job = await payload.jobs.queue({
+  test('ensure workflows dont limit retries if no retries property is set', async ({ nextbase }) => {
+    nextbase.config.jobs.deleteJobOnComplete = false
+    const job = await nextbase.jobs.queue({
       workflow: 'workflowNoRetriesSet',
       input: {
         message: 'hello',
@@ -670,14 +670,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     let hasJobsRemaining = true
 
     while (hasJobsRemaining) {
-      const response = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const response = await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
       if (response.noJobsRemaining) {
         hasJobsRemaining = false
       }
     }
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -685,8 +685,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
     expect(allSimples.totalDocs).toBe(1)
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -696,10 +696,10 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test('ensure workflows dont retry if retries set to 0, even if individual tasks have retries > 0 set', async ({
-    payload,
+    nextbase,
   }) => {
-    payload.config.jobs.deleteJobOnComplete = false
-    const job = await payload.jobs.queue({
+    nextbase.config.jobs.deleteJobOnComplete = false
+    const job = await nextbase.jobs.queue({
       workflow: 'workflowRetries0',
       input: {
         message: 'hello',
@@ -710,14 +710,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     let hasJobsRemaining = true
 
     while (hasJobsRemaining) {
-      const response = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const response = await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
       if (response.noJobsRemaining) {
         hasJobsRemaining = false
       }
     }
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -725,8 +725,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
     expect(allSimples.totalDocs).toBe(1)
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -736,10 +736,10 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test('ensure workflows dont retry if neither workflows nor tasks have retries set', async ({
-    payload,
+    nextbase,
   }) => {
-    payload.config.jobs.deleteJobOnComplete = false
-    const job = await payload.jobs.queue({
+    nextbase.config.jobs.deleteJobOnComplete = false
+    const job = await nextbase.jobs.queue({
       workflow: 'workflowAndTasksRetriesUndefined',
       input: {
         message: 'hello',
@@ -750,14 +750,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     let hasJobsRemaining = true
 
     while (hasJobsRemaining) {
-      const response = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const response = await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
       if (response.noJobsRemaining) {
         hasJobsRemaining = false
       }
     }
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -765,8 +765,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
     expect(allSimples.totalDocs).toBe(1)
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -776,10 +776,10 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test('ensure workflows retry if workflows have retries set and tasks do not have retries set, due to tasks inheriting workflow retries', async ({
-    payload,
+    nextbase,
   }) => {
-    payload.config.jobs.deleteJobOnComplete = false
-    const job = await payload.jobs.queue({
+    nextbase.config.jobs.deleteJobOnComplete = false
+    const job = await nextbase.jobs.queue({
       workflow: 'workflowRetries2TasksRetriesUndefined',
       input: {
         message: 'hello',
@@ -790,14 +790,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     let hasJobsRemaining = true
 
     while (hasJobsRemaining) {
-      const response = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const response = await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
       if (response.noJobsRemaining) {
         hasJobsRemaining = false
       }
     }
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -805,8 +805,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
     expect(allSimples.totalDocs).toBe(1)
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -816,10 +816,10 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test('ensure workflows do not retry if workflows have retries set and tasks have retries set to 0', async ({
-    payload,
+    nextbase,
   }) => {
-    payload.config.jobs.deleteJobOnComplete = false
-    const job = await payload.jobs.queue({
+    nextbase.config.jobs.deleteJobOnComplete = false
+    const job = await nextbase.jobs.queue({
       workflow: 'workflowRetries2TasksRetries0',
       input: {
         message: 'hello',
@@ -830,14 +830,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     let hasJobsRemaining = true
 
     while (hasJobsRemaining) {
-      const response = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const response = await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
       if (response.noJobsRemaining) {
         hasJobsRemaining = false
       }
     }
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -845,8 +845,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
     expect(allSimples.totalDocs).toBe(1)
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -855,9 +855,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(jobAfterRun.input.amountRetried).toBe(0)
   })
 
-  // Task rollbacks are not supported in the current version of Payload. This test will be re-enabled when task rollbacks are supported once we figure out the transaction issues
-  test.skip('ensure failed tasks are rolled back via transactions', async ({ payload }) => {
-    const job = await payload.jobs.queue({
+  // Task rollbacks are not supported in the current version of Nextbase. This test will be re-enabled when task rollbacks are supported once we figure out the transaction issues
+  test.skip('ensure failed tasks are rolled back via transactions', async ({ nextbase }) => {
+    const job = await nextbase.jobs.queue({
       workflow: 'retriesRollbackTest',
       input: {
         message: 'hello',
@@ -868,14 +868,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     let hasJobsRemaining = true
 
     while (hasJobsRemaining) {
-      const response = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const response = await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
       if (response.noJobsRemaining) {
         hasJobsRemaining = false
       }
     }
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -883,8 +883,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
     expect(allSimples.totalDocs).toBe(1) // Failure happens after task creates a simple document, but still within the task => any document creation should be rolled back
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -893,9 +893,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(jobAfterRun.input.amountRetried).toBe(4)
   })
 
-  test('ensure backoff strategy of task is respected', async ({ payload }) => {
-    payload.config.jobs.deleteJobOnComplete = false
-    const job = await payload.jobs.queue({
+  test('ensure backoff strategy of task is respected', async ({ nextbase }) => {
+    nextbase.config.jobs.deleteJobOnComplete = false
+    const job = await nextbase.jobs.queue({
       workflow: 'retriesBackoffTest',
       input: {
         message: 'hello',
@@ -915,7 +915,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       !firstGotNoJobs ||
       new Date().getTime() - firstGotNoJobs.getTime() < 3000
     ) {
-      const response = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const response = await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
       if (response.noJobsRemaining) {
         if (hasJobsRemaining) {
@@ -931,7 +931,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       await delay(100)
     }
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -939,8 +939,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
     expect(allSimples.totalDocs).toBe(1)
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -983,13 +983,13 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test('should run a job only once when multiple workers poll the same queue', async ({
-    payload,
+    nextbase,
   }) => {
     _internal_jobSystemGlobals.shouldAutoRun = false
-    payload.config.jobs.deleteJobOnComplete = false
+    nextbase.config.jobs.deleteJobOnComplete = false
 
     const message = 'run once with multiple workers'
-    const job = await payload.jobs.queue({
+    const job = await nextbase.jobs.queue({
       input: {
         message,
       },
@@ -1001,7 +1001,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     const workerCount = 10
     const results = await Promise.all(
       Array.from({ length: workerCount }, () =>
-        payload.jobs.run({
+        nextbase.jobs.run({
           queue: 'multi-worker',
           silent: true,
           limit: 1,
@@ -1010,7 +1010,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       ),
     )
 
-    const createdDocuments = await payload.find({
+    const createdDocuments = await nextbase.find({
       collection: 'simple',
       where: {
         title: {
@@ -1026,13 +1026,13 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test('should run a job only once when multiple workers run the same job by ID', async ({
-    payload,
+    nextbase,
   }) => {
     _internal_jobSystemGlobals.shouldAutoRun = false
-    payload.config.jobs.deleteJobOnComplete = false
+    nextbase.config.jobs.deleteJobOnComplete = false
 
     const message = 'run once by ID with multiple workers'
-    const job = await payload.jobs.queue({
+    const job = await nextbase.jobs.queue({
       input: {
         message,
       },
@@ -1043,7 +1043,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     const workerCount = 10
     const results = await Promise.all(
       Array.from({ length: workerCount }, () =>
-        payload.jobs.runByID({
+        nextbase.jobs.runByID({
           id: job.id,
           silent: true,
           overrideAccess: true,
@@ -1051,7 +1051,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       ),
     )
 
-    const createdDocuments = await payload.find({
+    const createdDocuments = await nextbase.find({
       collection: 'simple',
       where: {
         title: {
@@ -1066,8 +1066,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(workersThatRanTheJob).toHaveLength(1)
   })
 
-  test('ensure jobs run in FIFO order by default', async ({ payload }) => {
-    await payload.jobs.queue({
+  test('ensure jobs run in FIFO order by default', async ({ nextbase }) => {
+    await nextbase.jobs.queue({
       workflow: 'inlineTaskTestDelayed',
       input: {
         message: 'task 1',
@@ -1077,7 +1077,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
     await new Promise((resolve) => setTimeout(resolve, 100))
 
-    await payload.jobs.queue({
+    await nextbase.jobs.queue({
       workflow: 'inlineTaskTestDelayed',
       input: {
         message: 'task 2',
@@ -1085,13 +1085,13 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    await payload.jobs.run({
+    await nextbase.jobs.run({
       sequential: true,
       silent: true,
       overrideAccess: true,
     })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       sort: 'createdAt',
@@ -1103,8 +1103,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.docs?.[1]?.title).toBe('task 2')
   })
 
-  test('ensure jobs can run LIFO if processingOrder is passed', async ({ payload }) => {
-    await payload.jobs.queue({
+  test('ensure jobs can run LIFO if processingOrder is passed', async ({ nextbase }) => {
+    await nextbase.jobs.queue({
       workflow: 'inlineTaskTestDelayed',
       input: {
         message: 'task 1',
@@ -1114,7 +1114,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
     await new Promise((resolve) => setTimeout(resolve, 100))
 
-    await payload.jobs.queue({
+    await nextbase.jobs.queue({
       workflow: 'inlineTaskTestDelayed',
       input: {
         message: 'task 2',
@@ -1122,14 +1122,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    await payload.jobs.run({
+    await nextbase.jobs.run({
       sequential: true,
       silent: true,
       processingOrder: '-createdAt',
       overrideAccess: true,
     })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       sort: 'createdAt',
@@ -1142,9 +1142,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test('ensure job config processingOrder using queues object is respected', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.jobs.queue({
+    await nextbase.jobs.queue({
       workflow: 'inlineTaskTestDelayed',
       queue: 'lifo',
       input: {
@@ -1155,7 +1155,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
     await new Promise((resolve) => setTimeout(resolve, 100))
 
-    await payload.jobs.queue({
+    await nextbase.jobs.queue({
       workflow: 'inlineTaskTestDelayed',
       queue: 'lifo',
       input: {
@@ -1164,14 +1164,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    await payload.jobs.run({
+    await nextbase.jobs.run({
       sequential: true,
       silent: true,
       queue: 'lifo',
       overrideAccess: true,
     })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       sort: 'createdAt',
@@ -1183,8 +1183,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.docs?.[1]?.title).toBe('task 1')
   })
 
-  test('can create new inline jobs', async ({ payload }) => {
-    await payload.jobs.queue({
+  test('can create new inline jobs', async ({ nextbase }) => {
+    await nextbase.jobs.queue({
       workflow: 'inlineTaskTest',
       input: {
         message: 'hello!',
@@ -1192,9 +1192,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -1204,8 +1204,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.docs[0]?.title).toBe('hello!')
   })
 
-  test('should respect deleteJobOnComplete true default configuration', async ({ payload }) => {
-    const { id } = await payload.jobs.queue({
+  test('should respect deleteJobOnComplete true default configuration', async ({ nextbase }) => {
+    const { id } = await nextbase.jobs.queue({
       workflow: 'inlineTaskTest',
       input: {
         message: 'deleteJobOnComplete test',
@@ -1213,18 +1213,18 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const before = await payload.findByID({
-      collection: 'payload-jobs',
+    const before = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id,
       disableErrors: true,
       overrideAccess: true,
     })
     expect(before?.id).toBe(id)
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const after = await payload.findByID({
-      collection: 'payload-jobs',
+    const after = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id,
       disableErrors: true,
       overrideAccess: true,
@@ -1232,25 +1232,25 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(after).toBeNull()
   })
 
-  test('should not delete failed jobs if deleteJobOnComplete is true', async ({ payload }) => {
-    const { id } = await payload.jobs.queue({
+  test('should not delete failed jobs if deleteJobOnComplete is true', async ({ nextbase }) => {
+    const { id } = await nextbase.jobs.queue({
       workflow: 'failsImmediately',
       input: {},
       overrideAccess: true,
     })
 
-    const before = await payload.findByID({
-      collection: 'payload-jobs',
+    const before = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id,
       disableErrors: true,
       overrideAccess: true,
     })
     expect(before?.id).toBe(id)
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const after = await payload.findByID({
-      collection: 'payload-jobs',
+    const after = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id,
       disableErrors: true,
       overrideAccess: true,
@@ -1260,9 +1260,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(after?.processingToken).toBeFalsy()
   })
 
-  test('should respect deleteJobOnComplete false configuration', async ({ payload }) => {
-    payload.config.jobs.deleteJobOnComplete = false
-    const { id } = await payload.jobs.queue({
+  test('should respect deleteJobOnComplete false configuration', async ({ nextbase }) => {
+    nextbase.config.jobs.deleteJobOnComplete = false
+    const { id } = await nextbase.jobs.queue({
       workflow: 'inlineTaskTest',
       input: {
         message: 'hello!',
@@ -1270,18 +1270,18 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const before = await payload.findByID({
-      collection: 'payload-jobs',
+    const before = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id,
       disableErrors: true,
       overrideAccess: true,
     })
     expect(before?.id).toBe(id)
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const after = await payload.findByID({
-      collection: 'payload-jobs',
+    const after = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id,
       disableErrors: true,
       overrideAccess: true,
@@ -1291,8 +1291,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(after?.processingToken).toBeFalsy()
   })
 
-  test('can queue single tasks', async ({ payload }) => {
-    await payload.jobs.queue({
+  test('can queue single tasks', async ({ nextbase }) => {
+    await nextbase.jobs.queue({
       task: 'CreateSimple',
       input: {
         message: 'from single task',
@@ -1300,9 +1300,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -1313,22 +1313,22 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test.describe('when a queued task slug is no longer registered in config', () => {
-    let originalTasks: Payload['config']['jobs']['tasks']
+    let originalTasks: Nextbase['config']['jobs']['tasks']
 
-    test.beforeEach(({ payload }) => {
-      originalTasks = payload.config.jobs.tasks
+    test.beforeEach(({ nextbase }) => {
+      originalTasks = nextbase.config.jobs.tasks
     })
 
-    test.afterEach(({ payload }) => {
-      payload.config.jobs.tasks = originalTasks
+    test.afterEach(({ nextbase }) => {
+      nextbase.config.jobs.tasks = originalTasks
     })
 
     test('should permanently fail the job after one attempt instead of retrying forever', async ({
-      payload,
+      nextbase,
     }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.deleteJobOnComplete = false
 
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'queued before task removal',
@@ -1337,12 +1337,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
 
       // Simulate a deploy that removed the 'CreateSimple' task from config
-      payload.config.jobs.tasks = originalTasks!.filter((t) => t.slug !== 'CreateSimple')
+      nextbase.config.jobs.tasks = originalTasks!.filter((t) => t.slug !== 'CreateSimple')
 
-      await payload.jobs.run({ silent: true, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-      const jobAfterRun = await payload.findByID({
-        collection: 'payload-jobs',
+      const jobAfterRun = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job.id,
         overrideAccess: true,
       })
@@ -1353,11 +1353,11 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('should permanently fail when a workflow handler calls a task that has been removed', async ({
-      payload,
+      nextbase,
     }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.deleteJobOnComplete = false
 
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         workflow: 'workflowNoRetriesSet',
         input: {
           message: 'queued before referenced task removal',
@@ -1365,12 +1365,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      payload.config.jobs.tasks = originalTasks!.filter((t) => t.slug !== 'CreateSimple')
+      nextbase.config.jobs.tasks = originalTasks!.filter((t) => t.slug !== 'CreateSimple')
 
-      await payload.jobs.run({ silent: true, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-      const jobAfterRun = await payload.findByID({
-        collection: 'payload-jobs',
+      const jobAfterRun = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job.id,
         overrideAccess: true,
       })
@@ -1382,20 +1382,20 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test('should not retry a workflow with no retries configured when its handler throws', async ({
-    payload,
+    nextbase,
   }) => {
-    payload.config.jobs.deleteJobOnComplete = false
+    nextbase.config.jobs.deleteJobOnComplete = false
 
-    const job = await payload.jobs.queue({
+    const job = await nextbase.jobs.queue({
       workflow: 'throwsInHandlerNoRetries',
       input: {},
       overrideAccess: true,
     })
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -1406,11 +1406,11 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test('should retry a workflow with retries=1 exactly once when its handler throws', async ({
-    payload,
+    nextbase,
   }) => {
-    payload.config.jobs.deleteJobOnComplete = false
+    nextbase.config.jobs.deleteJobOnComplete = false
 
-    const job = await payload.jobs.queue({
+    const job = await nextbase.jobs.queue({
       workflow: 'throwsInHandlerRetries1',
       input: {},
       overrideAccess: true,
@@ -1418,14 +1418,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
     let hasJobsRemaining = true
     while (hasJobsRemaining) {
-      const response = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const response = await nextbase.jobs.run({ silent: true, overrideAccess: true })
       if (response.noJobsRemaining) {
         hasJobsRemaining = false
       }
     }
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -1442,12 +1442,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     test.options(
       'should recover a job after its worker process is killed',
       { db: (type) => type.startsWith('sqlite') },
-      async ({ payload }) => {
+      async ({ nextbase }) => {
         _internal_jobSystemGlobals.shouldAutoRun = false
-        payload.config.jobs.deleteJobOnComplete = false
+        nextbase.config.jobs.deleteJobOnComplete = false
 
         const postTitle = 'created after a worker process crash'
-        const job = await payload.jobs.queue({
+        const job = await nextbase.jobs.queue({
           input: {
             postTitle,
           },
@@ -1470,7 +1470,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
               ...process.env,
               CRASH_WORKER_LEASE_DURATION: '1000',
               CRASH_WORKER_LEASE_SAFETY_BUFFER: '100',
-              PAYLOAD_DROP_DATABASE: 'false',
+              NEXTBASE_DROP_DATABASE: 'false',
             },
             stdio: ['ignore', 'ignore', 'pipe'],
           },
@@ -1500,9 +1500,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
             }
 
             try {
-              const currentJob = await payload.findByID({
+              const currentJob = await nextbase.findByID({
                 id: job.id,
-                collection: 'payload-jobs',
+                collection: 'nextbase-jobs',
                 overrideAccess: true,
               })
 
@@ -1528,17 +1528,17 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
           const millisecondsUntilRecovery = new Date(processingUntil!).getTime() - Date.now() + 100
           await wait(Math.max(millisecondsUntilRecovery, 0))
 
-          const replacementWorkerResult = await payload.jobs.runByID({
+          const replacementWorkerResult = await nextbase.jobs.runByID({
             id: job.id,
             silent: true,
             overrideAccess: true,
           })
-          const completedJob = await payload.findByID({
+          const completedJob = await nextbase.findByID({
             id: job.id,
-            collection: 'payload-jobs',
+            collection: 'nextbase-jobs',
             overrideAccess: true,
           })
-          const createdPosts = await payload.find({
+          const createdPosts = await nextbase.find({
             collection: 'posts',
             where: { title: { equals: postTitle } },
             overrideAccess: true,
@@ -1559,22 +1559,22 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     )
 
     test('should let only one replacement worker recover a job after its original worker stops responding', async ({
-      payload,
+      nextbase,
     }) => {
       _internal_jobSystemGlobals.shouldAutoRun = false
-      payload.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.deleteJobOnComplete = false
       // Short lease (shorter than 500ms task delay in longRunning workflow) to simulate lease expiry
-      payload.config.jobs.processingLease.duration = 300
-      payload.config.jobs.processingLease.safetyBuffer = 250
+      nextbase.config.jobs.processingLease.duration = 300
+      nextbase.config.jobs.processingLease.safetyBuffer = 250
 
       const postTitle = 'created by the replacement worker'
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         input: { postTitle },
         queue: 'worker-recovery',
         workflow: 'longRunning',
         overrideAccess: true,
       })
-      const originalWorker = payload.jobs.run({
+      const originalWorker = nextbase.jobs.run({
         queue: 'worker-recovery',
         silent: true,
         overrideAccess: true,
@@ -1585,9 +1585,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         .poll(
           async () =>
             (
-              await payload.findByID({
+              await nextbase.findByID({
                 id: job.id,
-                collection: 'payload-jobs',
+                collection: 'nextbase-jobs',
                 overrideAccess: true,
               })
             ).processingToken,
@@ -1595,11 +1595,11 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         .toBeTruthy()
       await wait(350)
       // Give the replacement worker the normal lease so it can finish the long-running job.
-      Object.assign(payload.config.jobs.processingLease, processingLeaseDefaults)
+      Object.assign(nextbase.config.jobs.processingLease, processingLeaseDefaults)
 
       const replacementWorkers = await Promise.all(
         Array.from({ length: 10 }, () =>
-          payload.jobs.run({
+          nextbase.jobs.run({
             limit: 1,
             queue: 'worker-recovery',
             silent: true,
@@ -1609,12 +1609,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       )
       const originalWorkerResult = await originalWorker
 
-      const completedJob = await payload.findByID({
+      const completedJob = await nextbase.findByID({
         id: job.id,
-        collection: 'payload-jobs',
+        collection: 'nextbase-jobs',
         overrideAccess: true,
       })
-      const createdPosts = await payload.find({
+      const createdPosts = await nextbase.find({
         collection: 'posts',
         where: { title: { equals: postTitle } },
         overrideAccess: true,
@@ -1633,30 +1633,30 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('should not let another worker pick up a healthy long-running job', async ({
-      payload,
+      nextbase,
     }) => {
       _internal_jobSystemGlobals.shouldAutoRun = false
-      expect(payload.config.jobs.processingLease.duration).toBe(20 * 60 * 1000)
-      expect(payload.config.jobs.processingLease.safetyBuffer).toBe(30_000)
-      payload.config.jobs.deleteJobOnComplete = false
-      payload.config.jobs.processingLease.duration = 5000
-      payload.config.jobs.processingLease.safetyBuffer = 300
+      expect(nextbase.config.jobs.processingLease.duration).toBe(20 * 60 * 1000)
+      expect(nextbase.config.jobs.processingLease.safetyBuffer).toBe(30_000)
+      nextbase.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.processingLease.duration = 5000
+      nextbase.config.jobs.processingLease.safetyBuffer = 300
 
       const postTitle = 'created by the healthy worker'
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         input: { postTitle },
         workflow: 'longRunning',
         overrideAccess: true,
       })
-      const firstWorker = payload.jobs.run({ silent: true, overrideAccess: true })
+      const firstWorker = nextbase.jobs.run({ silent: true, overrideAccess: true })
 
       await expect
         .poll(
           async () =>
             (
-              await payload.findByID({
+              await nextbase.findByID({
                 id: job.id,
-                collection: 'payload-jobs',
+                collection: 'nextbase-jobs',
                 overrideAccess: true,
               })
             ).processingToken,
@@ -1665,19 +1665,19 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       // Wait longer than the original lease. Heartbeats must keep the first worker active.
       await wait(6000)
 
-      const secondWorkerResult = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const secondWorkerResult = await nextbase.jobs.run({ silent: true, overrideAccess: true })
       const firstWorkerResult = await firstWorker
-      const completedJob = await payload.findByID({
+      const completedJob = await nextbase.findByID({
         id: job.id,
-        collection: 'payload-jobs',
+        collection: 'nextbase-jobs',
         overrideAccess: true,
       })
-      const createdPosts = await payload.find({
+      const createdPosts = await nextbase.find({
         collection: 'posts',
         where: { title: { equals: postTitle } },
         overrideAccess: true,
       })
-      Object.assign(payload.config.jobs.processingLease, processingLeaseDefaults)
+      Object.assign(nextbase.config.jobs.processingLease, processingLeaseDefaults)
 
       expect(secondWorkerResult.jobStatus?.[job.id]).toBeUndefined()
       expect(firstWorkerResult.jobStatus?.[job.id]?.status).toBe('success')
@@ -1686,33 +1686,33 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(completedJob.totalTried).toBe(1)
     })
 
-    test('should recover an interrupted job without consuming a retry', async ({ payload }) => {
+    test('should recover an interrupted job without consuming a retry', async ({ nextbase }) => {
       _internal_jobSystemGlobals.shouldAutoRun = false
-      payload.config.jobs.deleteJobOnComplete = false
-      payload.config.jobs.processingLease.duration = 300
-      payload.config.jobs.processingLease.safetyBuffer = 250
+      nextbase.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.processingLease.duration = 300
+      nextbase.config.jobs.processingLease.safetyBuffer = 250
 
       const postTitle = 'created after retry-free recovery'
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         input: { postTitle },
         workflow: 'longRunning',
         overrideAccess: true,
       })
 
-      const unresponsiveWorkerResult = await payload.jobs.run({
+      const unresponsiveWorkerResult = await nextbase.jobs.run({
         silent: true,
         overrideAccess: true,
       })
       // Give the replacement worker the normal lease so it can finish the long-running job.
-      Object.assign(payload.config.jobs.processingLease, processingLeaseDefaults)
-      const replacementWorkerResult = await payload.jobs.run({ silent: true, overrideAccess: true })
+      Object.assign(nextbase.config.jobs.processingLease, processingLeaseDefaults)
+      const replacementWorkerResult = await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-      const completedJob = await payload.findByID({
+      const completedJob = await nextbase.findByID({
         id: job.id,
-        collection: 'payload-jobs',
+        collection: 'nextbase-jobs',
         overrideAccess: true,
       })
-      const createdPosts = await payload.find({
+      const createdPosts = await nextbase.find({
         collection: 'posts',
         where: { title: { equals: postTitle } },
         overrideAccess: true,
@@ -1727,28 +1727,28 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('should ignore task results from a timed-out worker after another worker recovers the job', async ({
-      payload,
+      nextbase,
     }) => {
       _internal_jobSystemGlobals.shouldAutoRun = false
-      payload.config.jobs.deleteJobOnComplete = false
-      payload.config.jobs.processingLease.duration = 300
-      payload.config.jobs.processingLease.safetyBuffer = 250
+      nextbase.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.processingLease.duration = 300
+      nextbase.config.jobs.processingLease.safetyBuffer = 250
 
       const postTitle = 'created after ignoring stale task results'
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         input: { postTitle },
         workflow: 'longRunning',
         overrideAccess: true,
       })
-      const timedOutWorker = payload.jobs.run({ silent: true, overrideAccess: true })
+      const timedOutWorker = nextbase.jobs.run({ silent: true, overrideAccess: true })
 
       await expect
         .poll(
           async () =>
             (
-              await payload.findByID({
+              await nextbase.findByID({
                 id: job.id,
-                collection: 'payload-jobs',
+                collection: 'nextbase-jobs',
                 overrideAccess: true,
               })
             ).processingToken,
@@ -1756,16 +1756,16 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         .toBeTruthy()
       await wait(350)
       // Give the replacement worker the normal lease so it can finish the long-running job.
-      Object.assign(payload.config.jobs.processingLease, processingLeaseDefaults)
+      Object.assign(nextbase.config.jobs.processingLease, processingLeaseDefaults)
 
-      const replacementWorkerResult = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const replacementWorkerResult = await nextbase.jobs.run({ silent: true, overrideAccess: true })
       const timedOutWorkerResult = await timedOutWorker
-      const completedJob = await payload.findByID({
+      const completedJob = await nextbase.findByID({
         id: job.id,
-        collection: 'payload-jobs',
+        collection: 'nextbase-jobs',
         overrideAccess: true,
       })
-      const createdPosts = await payload.find({
+      const createdPosts = await nextbase.find({
         collection: 'posts',
         where: { title: { equals: postTitle } },
         overrideAccess: true,
@@ -1782,12 +1782,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test('can queue and run via the endpoint single tasks without workflows', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const workflowsRef = payload.config.jobs.workflows
-    delete payload.config.jobs.workflows
-    await payload.jobs.queue({
+    const workflowsRef = nextbase.config.jobs.workflows
+    delete nextbase.config.jobs.workflows
+    await nextbase.jobs.queue({
       task: 'CreateSimple',
       input: {
         message: 'from single task',
@@ -1795,13 +1795,13 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    await restClient.GET('/payload-jobs/run?silent=true', {
+    await restClient.GET('/nextbase-jobs/run?silent=true', {
       headers: {
         Authorization: `JWT ${token}`,
       },
     })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -1809,15 +1809,15 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
     expect(allSimples.totalDocs).toBe(1)
     expect(allSimples.docs[0]?.title).toBe('from single task')
-    payload.config.jobs.workflows = workflowsRef
+    nextbase.config.jobs.workflows = workflowsRef
   })
 
-  // Task rollbacks are not supported in the current version of Payload. This test will be re-enabled when task rollbacks are supported once we figure out the transaction issues
-  test.skip('transaction test against payload-jobs collection', async ({ payload }) => {
+  // Task rollbacks are not supported in the current version of Nextbase. This test will be re-enabled when task rollbacks are supported once we figure out the transaction issues
+  test.skip('transaction test against nextbase-jobs collection', async ({ nextbase }) => {
     // This kinds of emulates what happens when multiple jobs are queued and then run in parallel.
     const runWorkflowFN = async (i: number) => {
-      const { id } = await payload.create({
-        collection: 'payload-jobs',
+      const { id } = await nextbase.create({
+        collection: 'nextbase-jobs',
         data: {
           input: {
             message: 'Number ' + i,
@@ -1827,14 +1827,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const _req = await createPayloadRequest({ payload })
+      const _req = await createNextbaseRequest({ nextbase })
       const t1Req = isolateObjectProperty(_req, 'transactionID')
       delete t1Req.transactionID
 
       await initTransaction(t1Req)
 
-      await payload.update({
-        collection: 'payload-jobs',
+      await nextbase.update({
+        collection: 'nextbase-jobs',
         id,
         req: t1Req,
         data: {
@@ -1856,8 +1856,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       //
       await initTransaction(t2Req)
 
-      await payload.update({
-        collection: 'payload-jobs',
+      await nextbase.update({
+        collection: 'nextbase-jobs',
         id,
         req: t1Req,
         data: {
@@ -1870,7 +1870,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'simple',
         req: t2Req,
         data: {
@@ -1879,8 +1879,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await payload.update({
-        collection: 'payload-jobs',
+      await nextbase.update({
+        collection: 'nextbase-jobs',
         id,
         req: t1Req,
         data: {
@@ -1899,8 +1899,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
        * T1 end
        */
 
-      await payload.update({
-        collection: 'payload-jobs',
+      await nextbase.update({
+        collection: 'nextbase-jobs',
         id,
         req: t1Req,
         data: {
@@ -1921,7 +1921,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       }),
     )
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -1930,9 +1930,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.totalDocs).toBe(30)
   })
 
-  test('can queue single tasks 8 times', async ({ payload }) => {
+  test('can queue single tasks 8 times', async ({ nextbase }) => {
     for (let i = 0; i < 8; i++) {
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'from single task',
@@ -1941,9 +1941,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
     }
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -1954,12 +1954,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.docs[7]?.title).toBe('from single task')
   })
 
-  test('can queue single tasks hundreds of times', async ({ payload }) => {
+  test('can queue single tasks hundreds of times', async ({ nextbase }) => {
     const numberOfTasks = 150
     // TODO: Ramp up the limit from 150 to 500 or 1000, to test reliability of the database
-    payload.config.jobs.deleteJobOnComplete = false
+    nextbase.config.jobs.deleteJobOnComplete = false
     for (let i = 0; i < numberOfTasks; i++) {
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'from single task',
@@ -1969,17 +1969,17 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     }
 
     // Content API caps bulk updates at 100 documents, and jobs.run claims the batch with updateJobs.
-    const maxTasksPerRun = payload.db.name === 'content-api' ? 100 : numberOfTasks
+    const maxTasksPerRun = nextbase.db.name === 'content-api' ? 100 : numberOfTasks
 
     for (let offset = 0; offset < numberOfTasks; offset += maxTasksPerRun) {
-      await payload.jobs.run({
+      await nextbase.jobs.run({
         limit: Math.min(maxTasksPerRun, numberOfTasks - offset),
         silent: true,
         overrideAccess: true,
       })
     }
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: numberOfTasks,
       overrideAccess: true,
@@ -1990,9 +1990,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.docs[numberOfTasks - 1]?.title).toBe('from single task')
   })
 
-  test('ensure default jobs run limit of 10 works', async ({ payload }) => {
+  test('ensure default jobs run limit of 10 works', async ({ nextbase }) => {
     for (let i = 0; i < 65; i++) {
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'from single task',
@@ -2001,9 +2001,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
     }
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 1000,
       overrideAccess: true,
@@ -2014,9 +2014,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.docs[9]?.title).toBe('from single task')
   })
 
-  test('ensure jobs run limit can be customized', async ({ payload }) => {
+  test('ensure jobs run limit can be customized', async ({ nextbase }) => {
     for (let i = 0; i < 110; i++) {
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'from single task',
@@ -2025,13 +2025,13 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
     }
 
-    await payload.jobs.run({
+    await nextbase.jobs.run({
       limit: 42,
       silent: true,
       overrideAccess: true,
     })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 1000,
       overrideAccess: true,
@@ -2043,23 +2043,23 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.docs[41]?.title).toBe('from single task')
   })
 
-  test('can queue different kinds of single tasks multiple times', async ({ payload }) => {
+  test('can queue different kinds of single tasks multiple times', async ({ nextbase }) => {
     for (let i = 0; i < 3; i++) {
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         task: 'CreateSimpleWithDuplicateMessage',
         input: {
           message: 'hello',
         },
         overrideAccess: true,
       })
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'from single task',
         },
         overrideAccess: true,
       })
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         task: 'CreateSimpleWithDuplicateMessage',
         input: {
           message: 'hello',
@@ -2068,9 +2068,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
     }
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -2093,8 +2093,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(amountOfCreateSimpleWithDuplicateMessage).toBe(6)
   })
 
-  test('can queue external tasks', async ({ payload }) => {
-    await payload.jobs.queue({
+  test('can queue external tasks', async ({ nextbase }) => {
+    await nextbase.jobs.queue({
       task: 'ExternalTask',
       input: {
         message: 'external',
@@ -2102,9 +2102,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -2114,8 +2114,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.docs[0]?.title).toBe('external')
   })
 
-  test('can queue external workflow that is running external task', async ({ payload }) => {
-    await payload.jobs.queue({
+  test('can queue external workflow that is running external task', async ({ nextbase }) => {
+    await nextbase.jobs.queue({
       workflow: 'externalWorkflow',
       input: {
         message: 'externalWorkflow',
@@ -2123,9 +2123,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -2135,12 +2135,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.docs[0]?.title).toBe('externalWorkflow')
   })
 
-  test('ensure payload.jobs.runByID works and only runs the specified job', async ({ payload }) => {
-    payload.config.jobs.deleteJobOnComplete = false
+  test('ensure nextbase.jobs.runByID works and only runs the specified job', async ({ nextbase }) => {
+    nextbase.config.jobs.deleteJobOnComplete = false
 
     let lastJobID: null | number | string = null
     for (let i = 0; i < 3; i++) {
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'from single task',
@@ -2153,13 +2153,13 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       throw new Error('No job ID found after queuing jobs')
     }
 
-    await payload.jobs.runByID({
+    await nextbase.jobs.runByID({
       id: lastJobID,
       silent: true,
       overrideAccess: true,
     })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -2168,8 +2168,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.totalDocs).toBe(1)
     expect(allSimples.docs[0]?.title).toBe('from single task')
 
-    const allCompletedJobs = await payload.find({
-      collection: 'payload-jobs',
+    const allCompletedJobs = await nextbase.find({
+      collection: 'nextbase-jobs',
       limit: 100,
       where: {
         completedAt: {
@@ -2183,14 +2183,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allCompletedJobs.docs[0]?.id).toBe(lastJobID)
   })
 
-  test('ensure where query for id in payload.jobs.run works and only runs the specified job', async ({
-    payload,
+  test('ensure where query for id in nextbase.jobs.run works and only runs the specified job', async ({
+    nextbase,
   }) => {
-    payload.config.jobs.deleteJobOnComplete = false
+    nextbase.config.jobs.deleteJobOnComplete = false
 
     let lastJobID: null | number | string = null
     for (let i = 0; i < 3; i++) {
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: 'from single task',
@@ -2203,7 +2203,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       throw new Error('No job ID found after queuing jobs')
     }
 
-    await payload.jobs.run({
+    await nextbase.jobs.run({
       silent: true,
       where: {
         id: {
@@ -2213,7 +2213,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -2222,8 +2222,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.totalDocs).toBe(1)
     expect(allSimples.docs[0]?.title).toBe('from single task')
 
-    const allCompletedJobs = await payload.find({
-      collection: 'payload-jobs',
+    const allCompletedJobs = await nextbase.find({
+      collection: 'nextbase-jobs',
       limit: 100,
       where: {
         completedAt: {
@@ -2237,13 +2237,13 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allCompletedJobs.docs[0]?.id).toBe(lastJobID)
   })
 
-  test('ensure where query for input data in payload.jobs.run works and only runs the specified job', async ({
-    payload,
+  test('ensure where query for input data in nextbase.jobs.run works and only runs the specified job', async ({
+    nextbase,
   }) => {
-    payload.config.jobs.deleteJobOnComplete = false
+    nextbase.config.jobs.deleteJobOnComplete = false
 
     for (let i = 0; i < 3; i++) {
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: {
           message: `from single task ${i}`,
@@ -2252,7 +2252,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
     }
 
-    await payload.jobs.run({
+    await nextbase.jobs.run({
       silent: true,
       where: {
         'input.message': {
@@ -2262,7 +2262,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -2271,8 +2271,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.totalDocs).toBe(1)
     expect(allSimples.docs[0]?.title).toBe('from single task 2')
 
-    const allCompletedJobs = await payload.find({
-      collection: 'payload-jobs',
+    const allCompletedJobs = await nextbase.find({
+      collection: 'nextbase-jobs',
       limit: 100,
       where: {
         completedAt: {
@@ -2286,9 +2286,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect((allCompletedJobs.docs[0]?.input as any).message).toBe('from single task 2')
   })
 
-  test('can run sub-tasks', async ({ payload }) => {
-    payload.config.jobs.deleteJobOnComplete = false
-    const job = await payload.jobs.queue({
+  test('can run sub-tasks', async ({ nextbase }) => {
+    nextbase.config.jobs.deleteJobOnComplete = false
+    const job = await nextbase.jobs.queue({
       workflow: 'subTask',
       input: {
         message: 'hello!',
@@ -2296,9 +2296,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -2308,8 +2308,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.docs[0]?.title).toBe('hello!')
     expect(allSimples.docs[1]?.title).toBe('hello!')
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -2329,10 +2329,10 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(jobAfterRun?.log?.[2]?.taskID).toBe('create two docs')
   })
 
-  test('ensure successful sub-tasks are not retried', async ({ payload }) => {
-    payload.config.jobs.deleteJobOnComplete = false
+  test('ensure successful sub-tasks are not retried', async ({ nextbase }) => {
+    nextbase.config.jobs.deleteJobOnComplete = false
 
-    const job = await payload.jobs.queue({
+    const job = await nextbase.jobs.queue({
       workflow: 'subTaskFails',
       input: {
         message: 'hello!',
@@ -2343,14 +2343,14 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     let hasJobsRemaining = true
 
     while (hasJobsRemaining) {
-      const response = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const response = await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
       if (response.noJobsRemaining) {
         hasJobsRemaining = false
       }
     }
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -2359,8 +2359,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(allSimples.totalDocs).toBe(1)
     expect(allSimples?.docs?.[0]?.title).toBe('hello!')
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -2371,20 +2371,20 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(jobAfterRun.input.amountTask1Retried).toBe(0)
   })
 
-  test('ensure jobs can be cancelled using payload.jobs.cancelByID', async ({ payload }) => {
-    payload.config.jobs.deleteJobOnComplete = false
+  test('ensure jobs can be cancelled using nextbase.jobs.cancelByID', async ({ nextbase }) => {
+    nextbase.config.jobs.deleteJobOnComplete = false
 
-    const job = await payload.jobs.queue({
+    const job = await nextbase.jobs.queue({
       workflow: 'longRunning',
       input: {},
       overrideAccess: true,
     })
-    void payload.jobs.run({ silent: true, overrideAccess: true }).catch((_ignored) => {})
+    void nextbase.jobs.run({ silent: true, overrideAccess: true }).catch((_ignored) => {})
     await new Promise((resolve) => setTimeout(resolve, 1000))
 
     // Should be in processing - ensure job is running
-    const jobAfterRunProcessing = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRunProcessing = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       depth: 0,
       overrideAccess: true,
@@ -2393,7 +2393,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(jobAfterRunProcessing.processingToken).toBeTruthy()
 
     // Should be in processing - cancel job
-    await payload.jobs.cancelByID({
+    await nextbase.jobs.cancelByID({
       id: job.id,
       overrideAccess: true,
     })
@@ -2404,8 +2404,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     await new Promise((resolve) => setTimeout(resolve, 4000))
 
     // Ensure job is not completed and cancelled
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       depth: 0,
       overrideAccess: true,
@@ -2419,21 +2419,21 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(jobAfterRun.processingUntil).toBeFalsy()
 
     // Ensure job is not retried
-    const runResponse = await payload.jobs.run({ silent: true, overrideAccess: true })
+    const runResponse = await nextbase.jobs.run({ silent: true, overrideAccess: true })
     expect(runResponse.noJobsRemaining).toBe(true)
     expect(runResponse.jobStatus).toBeUndefined()
   })
 
-  test('should cancel only the scheduled job with the exact input message', async ({ payload }) => {
+  test('should cancel only the scheduled job with the exact input message', async ({ nextbase }) => {
     const message = "Editor's Café/UK"
     const waitUntil = new Date(Date.now() + 60_000)
-    const job = await payload.jobs.queue({
+    const job = await nextbase.jobs.queue({
       input: { message },
       overrideAccess: true,
       task: 'CreateSimple',
       waitUntil,
     })
-    const otherJob = await payload.jobs.queue({
+    const otherJob = await nextbase.jobs.queue({
       input: { message: `${message} 2` },
       overrideAccess: true,
       task: 'CreateSimple',
@@ -2443,23 +2443,23 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     const where: Where = {
       and: [{ taskSlug: { equals: 'CreateSimple' } }, { 'input.message': { equals: message } }],
     }
-    const { totalDocs } = await payload.count({
-      collection: 'payload-jobs',
+    const { totalDocs } = await nextbase.count({
+      collection: 'nextbase-jobs',
       overrideAccess: true,
       where,
     })
     expect(totalDocs).toBe(1)
 
-    await payload.jobs.cancel({ overrideAccess: true, where })
+    await nextbase.jobs.cancel({ overrideAccess: true, where })
 
-    const canceled = await payload.findByID({
+    const canceled = await nextbase.findByID({
       id: job.id,
-      collection: 'payload-jobs',
+      collection: 'nextbase-jobs',
       overrideAccess: true,
     })
-    const pending = await payload.findByID({
+    const pending = await nextbase.findByID({
       id: otherJob.id,
-      collection: 'payload-jobs',
+      collection: 'nextbase-jobs',
       overrideAccess: true,
     })
     expect(canceled.error).toMatchObject({ cancelled: true })
@@ -2467,19 +2467,19 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(pending.waitUntil).toBe(waitUntil.toISOString())
   })
 
-  test('ensure jobs can be cancelled using payload.jobs.cancel', async ({ payload }) => {
-    payload.config.jobs.deleteJobOnComplete = false
+  test('ensure jobs can be cancelled using nextbase.jobs.cancel', async ({ nextbase }) => {
+    nextbase.config.jobs.deleteJobOnComplete = false
 
-    const job = await payload.jobs.queue({
+    const job = await nextbase.jobs.queue({
       workflow: 'longRunning',
       input: {},
       overrideAccess: true,
     })
-    void payload.jobs.run({ silent: true, overrideAccess: true }).catch((_ignored) => {})
+    void nextbase.jobs.run({ silent: true, overrideAccess: true }).catch((_ignored) => {})
     await new Promise((resolve) => setTimeout(resolve, 1000))
 
     // Cancel all jobs
-    await payload.jobs.cancel({
+    await nextbase.jobs.cancel({
       where: {
         id: {
           exists: true,
@@ -2494,8 +2494,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     await new Promise((resolve) => setTimeout(resolve, 4000))
 
     // Ensure job is not completed and cancelled
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       depth: 0,
       overrideAccess: true,
@@ -2510,27 +2510,27 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test('ensure jobs can cancel themselves by throwing a JobCancelledError in workflow handler', async ({
-    payload,
+    nextbase,
   }) => {
-    payload.config.jobs.deleteJobOnComplete = false
+    nextbase.config.jobs.deleteJobOnComplete = false
 
     /**
      * First, verify that this job is retried if it simply failed
      */
     {
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         workflow: 'selfCancel',
         input: {
           shouldCancel: false,
         },
         overrideAccess: true,
       })
-      const runResponse = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const runResponse = await nextbase.jobs.run({ silent: true, overrideAccess: true })
       expect(runResponse.remainingJobsFromQueried).toBe(1)
       expect(runResponse.jobStatus?.[job.id]?.status).toBe('error')
 
-      const jobAfterRun = await payload.findByID({
-        collection: 'payload-jobs',
+      const jobAfterRun = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job.id,
         depth: 0,
         overrideAccess: true,
@@ -2541,12 +2541,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(jobAfterRun.totalTried).toBe(1)
       expect(jobAfterRun.hasError).toBe(false)
 
-      const runResponse2 = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const runResponse2 = await nextbase.jobs.run({ silent: true, overrideAccess: true })
       expect(runResponse2.remainingJobsFromQueried).toBe(1)
       expect(runResponse2.jobStatus?.[job.id]?.status).toBe('error')
 
-      const jobAfterRun2 = await payload.findByID({
-        collection: 'payload-jobs',
+      const jobAfterRun2 = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job.id,
         depth: 0,
         overrideAccess: true,
@@ -2559,8 +2559,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     /**
      * Cleanup
      */
-    await payload.db.deleteMany({
-      collection: 'payload-jobs',
+    await nextbase.db.deleteMany({
+      collection: 'nextbase-jobs',
       where: {
         id: {
           exists: true,
@@ -2572,7 +2572,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
      * Now, verify the behavior when the job is cancelled by throwing a JobCancelledError in workflow handler
      */
     {
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         workflow: 'selfCancel',
         input: {
           shouldCancel: true,
@@ -2580,12 +2580,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const runResponse = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const runResponse = await nextbase.jobs.run({ silent: true, overrideAccess: true })
       expect(runResponse.remainingJobsFromQueried).toBe(0)
       expect(runResponse.jobStatus?.[job.id]?.status).toBe('error-reached-max-retries')
 
-      const jobAfterRun = await payload.findByID({
-        collection: 'payload-jobs',
+      const jobAfterRun = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job.id,
         depth: 0,
         overrideAccess: true,
@@ -2598,12 +2598,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(jobAfterRun.processingUntil).toBeFalsy()
 
       // Run again to ensure the job is not retried
-      const runResponse2 = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const runResponse2 = await nextbase.jobs.run({ silent: true, overrideAccess: true })
       expect(runResponse2.remainingJobsFromQueried).toBe(0)
       expect(runResponse2.jobStatus).toBeUndefined()
 
-      const jobAfterRun2 = await payload.findByID({
-        collection: 'payload-jobs',
+      const jobAfterRun2 = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job.id,
         depth: 0,
         overrideAccess: true,
@@ -2615,27 +2615,27 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test('ensure jobs can cancel themselves by throwing a JobCancelledError in task handler', async ({
-    payload,
+    nextbase,
   }) => {
-    payload.config.jobs.deleteJobOnComplete = false
+    nextbase.config.jobs.deleteJobOnComplete = false
 
     /**
      * First, verify that this job is retried if it simply failed
      */
     {
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         task: 'SelfCancel',
         input: {
           shouldCancel: false,
         },
         overrideAccess: true,
       })
-      const runResponse = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const runResponse = await nextbase.jobs.run({ silent: true, overrideAccess: true })
       expect(runResponse.remainingJobsFromQueried).toBe(1)
       expect(runResponse.jobStatus?.[job.id]?.status).toBe('error')
 
-      const jobAfterRun = await payload.findByID({
-        collection: 'payload-jobs',
+      const jobAfterRun = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job.id,
         depth: 0,
         overrideAccess: true,
@@ -2646,12 +2646,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(jobAfterRun.totalTried).toBe(1)
       expect(jobAfterRun.hasError).toBe(false)
 
-      const runResponse2 = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const runResponse2 = await nextbase.jobs.run({ silent: true, overrideAccess: true })
       expect(runResponse2.remainingJobsFromQueried).toBe(1)
       expect(runResponse2.jobStatus?.[job.id]?.status).toBe('error')
 
-      const jobAfterRun2 = await payload.findByID({
-        collection: 'payload-jobs',
+      const jobAfterRun2 = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job.id,
         depth: 0,
         overrideAccess: true,
@@ -2664,8 +2664,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     /**
      * Cleanup
      */
-    await payload.db.deleteMany({
-      collection: 'payload-jobs',
+    await nextbase.db.deleteMany({
+      collection: 'nextbase-jobs',
       where: {
         id: {
           exists: true,
@@ -2677,7 +2677,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
      * Now, verify the behavior when the job is cancelled by throwing a JobCancelledError in task handler
      */
     {
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         task: 'SelfCancel',
         input: {
           shouldCancel: true,
@@ -2686,13 +2686,13 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
       console.log('running job')
 
-      const runResponse = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const runResponse = await nextbase.jobs.run({ silent: true, overrideAccess: true })
       console.log('runResponse', runResponse)
       expect(runResponse.remainingJobsFromQueried).toBe(0)
       expect(runResponse.jobStatus?.[job.id]?.status).toBe('error-reached-max-retries')
 
-      const jobAfterRun = await payload.findByID({
-        collection: 'payload-jobs',
+      const jobAfterRun = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job.id,
         depth: 0,
         overrideAccess: true,
@@ -2705,12 +2705,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(jobAfterRun.processingUntil).toBeFalsy()
 
       // Run again to ensure the job is not retried
-      const runResponse2 = await payload.jobs.run({ silent: true, overrideAccess: true })
+      const runResponse2 = await nextbase.jobs.run({ silent: true, overrideAccess: true })
       expect(runResponse2.remainingJobsFromQueried).toBe(0)
       expect(runResponse2.jobStatus).toBeUndefined()
 
-      const jobAfterRun2 = await payload.findByID({
-        collection: 'payload-jobs',
+      const jobAfterRun2 = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job.id,
         depth: 0,
         overrideAccess: true,
@@ -2721,19 +2721,19 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     }
   })
 
-  test('can tasks throw error', async ({ payload }) => {
-    payload.config.jobs.deleteJobOnComplete = false
+  test('can tasks throw error', async ({ nextbase }) => {
+    nextbase.config.jobs.deleteJobOnComplete = false
 
-    const job = await payload.jobs.queue({
+    const job = await nextbase.jobs.queue({
       task: 'ThrowError',
       input: {},
       overrideAccess: true,
     })
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -2744,15 +2744,15 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(jobAfterRun?.log?.[0]?.state).toBe('failed')
   })
 
-  test('can reliably run workflows with parallel tasks', async ({ payload }) => {
-    if (process.env.PAYLOAD_DATABASE === 'supabase') {
+  test('can reliably run workflows with parallel tasks', async ({ nextbase }) => {
+    if (process.env.NEXTBASE_DATABASE === 'supabase') {
       // TODO: This test is flaky on supabase in CI, so we skip it for now
       return
     }
     const amount = 50
-    payload.config.jobs.deleteJobOnComplete = false
+    nextbase.config.jobs.deleteJobOnComplete = false
 
-    const job = await payload.jobs.queue({
+    const job = await nextbase.jobs.queue({
       workflow: 'parallelTask',
       input: {
         amount,
@@ -2760,10 +2760,10 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    await payload.jobs.run({ silent: true, overrideAccess: true })
+    await nextbase.jobs.run({ silent: true, overrideAccess: true })
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -2773,7 +2773,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(jobAfterRun.hasError).toBe(false)
     expect(jobAfterRun.log?.length).toBe(amount)
 
-    const simpleDocs = await payload.find({
+    const simpleDocs = await nextbase.find({
       collection: 'simple',
       limit: amount,
       depth: 0,
@@ -2792,12 +2792,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test('can reliably run workflows with parallel tasks that complete immediately', async ({
-    payload,
+    nextbase,
   }) => {
     const amount = 20
-    payload.config.jobs.deleteJobOnComplete = false
+    nextbase.config.jobs.deleteJobOnComplete = false
 
-    const job = await payload.jobs.queue({
+    const job = await nextbase.jobs.queue({
       workflow: 'fastParallelTask',
       input: {
         amount,
@@ -2805,10 +2805,10 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    await payload.jobs.run({ silent: false, overrideAccess: true })
+    await nextbase.jobs.run({ silent: false, overrideAccess: true })
 
-    const jobAfterRun = await payload.findByID({
-      collection: 'payload-jobs',
+    const jobAfterRun = await nextbase.findByID({
+      collection: 'nextbase-jobs',
       id: job.id,
       overrideAccess: true,
     })
@@ -2819,8 +2819,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     expect(jobAfterRun.log?.length).toBe(amount)
   })
 
-  test('can create and autorun jobs', async ({ payload }) => {
-    await payload.jobs.queue({
+  test('can create and autorun jobs', async ({ nextbase }) => {
+    await nextbase.jobs.queue({
       workflow: 'inlineTaskTest',
       queue: 'autorunSecond',
       input: {
@@ -2830,11 +2830,11 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     await waitUntilAutorunIsDone({
-      payload,
+      nextbase,
       queue: 'autorunSecond',
     })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -2846,11 +2846,11 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
   test.describe('concurrency controls', () => {
     test('should store concurrencyKey when queuing jobs with concurrency config', async ({
-      payload,
+      nextbase,
     }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.deleteJobOnComplete = false
 
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: {
           resourceId: 'resource-1',
@@ -2862,11 +2862,11 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('should not store concurrencyKey for workflows without concurrency config', async ({
-      payload,
+      nextbase,
     }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.deleteJobOnComplete = false
 
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         workflow: 'noConcurrency',
         input: {
           resourceId: 'resource-1',
@@ -2877,11 +2877,11 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(job.concurrencyKey).toBeFalsy()
     })
 
-    test('should run jobs with different concurrencyKeys in parallel', async ({ payload }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+    test('should run jobs with different concurrencyKeys in parallel', async ({ nextbase }) => {
+      nextbase.config.jobs.deleteJobOnComplete = false
 
       // Queue two jobs with different resourceIds (different concurrency keys)
-      const job1 = await payload.jobs.queue({
+      const job1 = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: {
           resourceId: 'resource-A',
@@ -2890,7 +2890,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const job2 = await payload.jobs.queue({
+      const job2 = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: {
           resourceId: 'resource-B',
@@ -2900,16 +2900,16 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
 
       // Run jobs - they should run in parallel since they have different keys
-      await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
       // Both jobs should be completed
-      const job1After = await payload.findByID({
-        collection: 'payload-jobs',
+      const job1After = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job1.id,
         overrideAccess: true,
       })
-      const job2After = await payload.findByID({
-        collection: 'payload-jobs',
+      const job2After = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job2.id,
         overrideAccess: true,
       })
@@ -2919,12 +2919,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('should run jobs with same concurrencyKey exclusively (one at a time)', async ({
-      payload,
+      nextbase,
     }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.deleteJobOnComplete = false
 
       // Queue two jobs with the SAME resourceId (same concurrency key)
-      const job1 = await payload.jobs.queue({
+      const job1 = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: {
           resourceId: 'same-resource',
@@ -2933,7 +2933,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const job2 = await payload.jobs.queue({
+      const job2 = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: {
           resourceId: 'same-resource',
@@ -2947,16 +2947,16 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(job2.concurrencyKey).toBe('exclusive:same-resource')
 
       // Run jobs with limit 10 - due to exclusive concurrency, only one should run
-      await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
       // Check job states - one should be complete, the other still pending
-      const job1After = await payload.findByID({
-        collection: 'payload-jobs',
+      const job1After = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job1.id,
         overrideAccess: true,
       })
-      const job2After = await payload.findByID({
-        collection: 'payload-jobs',
+      const job2After = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job2.id,
         overrideAccess: true,
       })
@@ -2968,10 +2968,10 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(job2After.processingUntil).toBeFalsy()
 
       // Run jobs again - now the second job should complete
-      await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
-      const job2Final = await payload.findByID({
-        collection: 'payload-jobs',
+      const job2Final = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job2.id,
         overrideAccess: true,
       })
@@ -2979,22 +2979,22 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(job2Final.completedAt).toBeDefined()
     })
 
-    test('should verify exclusive concurrency prevents race conditions', async ({ payload }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+    test('should verify exclusive concurrency prevents race conditions', async ({ nextbase }) => {
+      nextbase.config.jobs.deleteJobOnComplete = false
 
       // Queue 3 jobs with the same concurrency key
       const jobs = await Promise.all([
-        payload.jobs.queue({
+        nextbase.jobs.queue({
           workflow: 'exclusiveConcurrency',
           input: { resourceId: 'race-test', delayMs: 50 },
           overrideAccess: true,
         }),
-        payload.jobs.queue({
+        nextbase.jobs.queue({
           workflow: 'exclusiveConcurrency',
           input: { resourceId: 'race-test', delayMs: 50 },
           overrideAccess: true,
         }),
-        payload.jobs.queue({
+        nextbase.jobs.queue({
           workflow: 'exclusiveConcurrency',
           input: { resourceId: 'race-test', delayMs: 50 },
           overrideAccess: true,
@@ -3002,13 +3002,13 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       ])
 
       // Run with high limit - exclusive concurrency should still only run one at a time
-      await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
       // Count completed jobs - should be exactly 1
       const jobsAfterFirstRun = await Promise.all(
         jobs.map((job) =>
-          payload.findByID({
-            collection: 'payload-jobs',
+          nextbase.findByID({
+            collection: 'nextbase-jobs',
             id: job.id,
             overrideAccess: true,
           }),
@@ -3019,12 +3019,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(completedCount).toBe(1)
 
       // Run again - should complete another one
-      await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
       const jobsAfterSecondRun = await Promise.all(
         jobs.map((job) =>
-          payload.findByID({
-            collection: 'payload-jobs',
+          nextbase.findByID({
+            collection: 'nextbase-jobs',
             id: job.id,
             overrideAccess: true,
           }),
@@ -3035,12 +3035,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(completedCount2).toBe(2)
 
       // Run once more - all should be complete
-      await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
       const jobsAfterThirdRun = await Promise.all(
         jobs.map((job) =>
-          payload.findByID({
-            collection: 'payload-jobs',
+          nextbase.findByID({
+            collection: 'nextbase-jobs',
             id: job.id,
             overrideAccess: true,
           }),
@@ -3052,12 +3052,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('should allow parallel execution for jobs without concurrency config', async ({
-      payload,
+      nextbase,
     }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.deleteJobOnComplete = false
 
       // Queue two jobs with the same resourceId but NO concurrency config
-      const job1 = await payload.jobs.queue({
+      const job1 = await nextbase.jobs.queue({
         workflow: 'noConcurrency',
         input: {
           resourceId: 'same-resource',
@@ -3066,7 +3066,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const job2 = await payload.jobs.queue({
+      const job2 = await nextbase.jobs.queue({
         workflow: 'noConcurrency',
         input: {
           resourceId: 'same-resource',
@@ -3080,16 +3080,16 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(job2.concurrencyKey).toBeFalsy()
 
       // Run jobs - both should run in parallel since there's no concurrency control
-      await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
       // Both jobs should be completed
-      const job1After = await payload.findByID({
-        collection: 'payload-jobs',
+      const job1After = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job1.id,
         overrideAccess: true,
       })
-      const job2After = await payload.findByID({
-        collection: 'payload-jobs',
+      const job2After = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: job2.id,
         overrideAccess: true,
       })
@@ -3099,56 +3099,56 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('should handle mixed scenario: concurrent and non-concurrent jobs together', async ({
-      payload,
+      nextbase,
     }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.deleteJobOnComplete = false
 
       // Queue jobs: 2 with same concurrency key, 1 with different key, 1 without concurrency
-      const concurrentJob1 = await payload.jobs.queue({
+      const concurrentJob1 = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: { resourceId: 'shared-key', delayMs: 50 },
         overrideAccess: true,
       })
 
-      const concurrentJob2 = await payload.jobs.queue({
+      const concurrentJob2 = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: { resourceId: 'shared-key', delayMs: 50 },
         overrideAccess: true,
       })
 
-      const differentKeyJob = await payload.jobs.queue({
+      const differentKeyJob = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: { resourceId: 'different-key', delayMs: 50 },
         overrideAccess: true,
       })
 
-      const noConcurrencyJob = await payload.jobs.queue({
+      const noConcurrencyJob = await nextbase.jobs.queue({
         workflow: 'noConcurrency',
         input: { resourceId: 'any', delayMs: 50 },
         overrideAccess: true,
       })
 
       // Run all jobs
-      await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
       const results = await Promise.all([
-        payload.findByID({
-          collection: 'payload-jobs',
+        nextbase.findByID({
+          collection: 'nextbase-jobs',
           id: concurrentJob1.id,
           overrideAccess: true,
         }),
-        payload.findByID({
-          collection: 'payload-jobs',
+        nextbase.findByID({
+          collection: 'nextbase-jobs',
           id: concurrentJob2.id,
           overrideAccess: true,
         }),
-        payload.findByID({
-          collection: 'payload-jobs',
+        nextbase.findByID({
+          collection: 'nextbase-jobs',
           id: differentKeyJob.id,
           overrideAccess: true,
         }),
-        payload.findByID({
-          collection: 'payload-jobs',
+        nextbase.findByID({
+          collection: 'nextbase-jobs',
           id: noConcurrencyJob.id,
           overrideAccess: true,
         }),
@@ -3164,47 +3164,47 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(results[3].completedAt).toBeDefined()
 
       // Run again to complete the blocked job
-      await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
-      const concurrentJob2After = await payload.findByID({
-        collection: 'payload-jobs',
+      const concurrentJob2After = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: concurrentJob2.id,
         overrideAccess: true,
       })
       expect(concurrentJob2After.completedAt).toBeDefined()
     })
 
-    test('should preserve FIFO order for jobs with same concurrencyKey', async ({ payload }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+    test('should preserve FIFO order for jobs with same concurrencyKey', async ({ nextbase }) => {
+      nextbase.config.jobs.deleteJobOnComplete = false
 
       // Queue 3 jobs with same key in specific order
-      const jobA = await payload.jobs.queue({
+      const jobA = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: { resourceId: 'fifo-test', delayMs: 10 },
         overrideAccess: true,
       })
       await wait(10) // Small delay to ensure different createdAt
 
-      const jobB = await payload.jobs.queue({
+      const jobB = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: { resourceId: 'fifo-test', delayMs: 10 },
         overrideAccess: true,
       })
       await wait(10)
 
-      const jobC = await payload.jobs.queue({
+      const jobC = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: { resourceId: 'fifo-test', delayMs: 10 },
         overrideAccess: true,
       })
 
       // Run first cycle - jobA should complete
-      await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
       let results = await Promise.all([
-        payload.findByID({ collection: 'payload-jobs', id: jobA.id, overrideAccess: true }),
-        payload.findByID({ collection: 'payload-jobs', id: jobB.id, overrideAccess: true }),
-        payload.findByID({ collection: 'payload-jobs', id: jobC.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobA.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobB.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobC.id, overrideAccess: true }),
       ])
 
       expect(results[0].completedAt).toBeDefined() // A completed
@@ -3212,12 +3212,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(results[2].completedAt).toBeFalsy() // C waiting
 
       // Run second cycle - jobB should complete (not C)
-      await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
       results = await Promise.all([
-        payload.findByID({ collection: 'payload-jobs', id: jobA.id, overrideAccess: true }),
-        payload.findByID({ collection: 'payload-jobs', id: jobB.id, overrideAccess: true }),
-        payload.findByID({ collection: 'payload-jobs', id: jobC.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobA.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobB.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobC.id, overrideAccess: true }),
       ])
 
       expect(results[0].completedAt).toBeDefined() // A completed
@@ -3225,12 +3225,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(results[2].completedAt).toBeFalsy() // C still waiting
 
       // Run third cycle - jobC should complete
-      await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
       results = await Promise.all([
-        payload.findByID({ collection: 'payload-jobs', id: jobA.id, overrideAccess: true }),
-        payload.findByID({ collection: 'payload-jobs', id: jobB.id, overrideAccess: true }),
-        payload.findByID({ collection: 'payload-jobs', id: jobC.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobA.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobB.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobC.id, overrideAccess: true }),
       ])
 
       expect(results[0].completedAt).toBeDefined() // A completed
@@ -3239,12 +3239,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('should preserve LIFO order when processingOrder is set to -createdAt', async ({
-      payload,
+      nextbase,
     }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.deleteJobOnComplete = false
 
       // Queue 3 jobs with same key in specific order
-      const jobA = await payload.jobs.queue({
+      const jobA = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: { resourceId: 'lifo-test', delayMs: 10 },
         queue: 'lifo',
@@ -3252,7 +3252,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
       await wait(10) // Small delay to ensure different createdAt
 
-      const jobB = await payload.jobs.queue({
+      const jobB = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: { resourceId: 'lifo-test', delayMs: 10 },
         queue: 'lifo',
@@ -3260,7 +3260,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
       await wait(10)
 
-      const jobC = await payload.jobs.queue({
+      const jobC = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: { resourceId: 'lifo-test', delayMs: 10 },
         queue: 'lifo',
@@ -3268,12 +3268,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
 
       // Run first cycle with LIFO order - jobC (newest) should complete
-      await payload.jobs.run({ silent: true, limit: 10, queue: 'lifo', overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, queue: 'lifo', overrideAccess: true })
 
       let results = await Promise.all([
-        payload.findByID({ collection: 'payload-jobs', id: jobA.id, overrideAccess: true }),
-        payload.findByID({ collection: 'payload-jobs', id: jobB.id, overrideAccess: true }),
-        payload.findByID({ collection: 'payload-jobs', id: jobC.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobA.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobB.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobC.id, overrideAccess: true }),
       ])
 
       expect(results[0].completedAt).toBeFalsy() // A waiting
@@ -3281,12 +3281,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(results[2].completedAt).toBeDefined() // C completed (newest)
 
       // Run second cycle - jobB should complete (not A)
-      await payload.jobs.run({ silent: true, limit: 10, queue: 'lifo', overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, queue: 'lifo', overrideAccess: true })
 
       results = await Promise.all([
-        payload.findByID({ collection: 'payload-jobs', id: jobA.id, overrideAccess: true }),
-        payload.findByID({ collection: 'payload-jobs', id: jobB.id, overrideAccess: true }),
-        payload.findByID({ collection: 'payload-jobs', id: jobC.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobA.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobB.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobC.id, overrideAccess: true }),
       ])
 
       expect(results[0].completedAt).toBeFalsy() // A still waiting
@@ -3294,12 +3294,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(results[2].completedAt).toBeDefined() // C completed
 
       // Run third cycle - jobA should complete
-      await payload.jobs.run({ silent: true, limit: 10, queue: 'lifo', overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, queue: 'lifo', overrideAccess: true })
 
       results = await Promise.all([
-        payload.findByID({ collection: 'payload-jobs', id: jobA.id, overrideAccess: true }),
-        payload.findByID({ collection: 'payload-jobs', id: jobB.id, overrideAccess: true }),
-        payload.findByID({ collection: 'payload-jobs', id: jobC.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobA.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobB.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: jobC.id, overrideAccess: true }),
       ])
 
       expect(results[0].completedAt).toBeDefined() // A completed
@@ -3308,36 +3308,36 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('should block new pending jobs when a job with same key is already running', async ({
-      payload,
+      nextbase,
     }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.deleteJobOnComplete = false
 
       // Queue and start running a long job
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: { resourceId: 'running-test', delayMs: 500 },
         overrideAccess: true,
       })
 
       // Start the job running (don't await completion)
-      const runPromise = payload.jobs.run({ silent: true, limit: 1, overrideAccess: true })
+      const runPromise = nextbase.jobs.run({ silent: true, limit: 1, overrideAccess: true })
 
       // Wait a bit for the job to start processing
       await wait(50)
 
       // Queue another job with the same key while first is running
-      const pendingJob = await payload.jobs.queue({
+      const pendingJob = await nextbase.jobs.queue({
         workflow: 'exclusiveConcurrency',
         input: { resourceId: 'running-test', delayMs: 50 },
         overrideAccess: true,
       })
 
       // Try to run the pending job - should be blocked
-      await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
       // Check that pendingJob didn't complete (runningJob still processing)
-      const pendingJobStatus = await payload.findByID({
-        collection: 'payload-jobs',
+      const pendingJobStatus = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: pendingJob.id,
         overrideAccess: true,
       })
@@ -3349,10 +3349,10 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       await runPromise
 
       // Now run again - pendingJob should complete
-      await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+      await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
-      const pendingJobFinal = await payload.findByID({
-        collection: 'payload-jobs',
+      const pendingJobFinal = await nextbase.findByID({
+        collection: 'nextbase-jobs',
         id: pendingJob.id,
         overrideAccess: true,
       })
@@ -3361,20 +3361,20 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test('should pass queue name to concurrency key function for queue-specific concurrency', async ({
-      payload,
+      nextbase,
     }) => {
-      payload.config.jobs.deleteJobOnComplete = false
+      nextbase.config.jobs.deleteJobOnComplete = false
 
       // Queue jobs to different queues with same resource ID
       // Using queueSpecificConcurrency workflow which includes queue in the key
-      const defaultQueueJob = await payload.jobs.queue({
+      const defaultQueueJob = await nextbase.jobs.queue({
         workflow: 'queueSpecificConcurrency',
         input: { resourceId: 'queue-test', delayMs: 100 },
         overrideAccess: true,
         // default queue
       })
 
-      const lifoQueueJob = await payload.jobs.queue({
+      const lifoQueueJob = await nextbase.jobs.queue({
         workflow: 'queueSpecificConcurrency',
         input: { resourceId: 'queue-test', delayMs: 100 },
         queue: 'lifo',
@@ -3387,17 +3387,17 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
       // Both should run in parallel since they have different keys
       await Promise.all([
-        payload.jobs.run({ silent: true, limit: 10, queue: 'default', overrideAccess: true }),
-        payload.jobs.run({ silent: true, limit: 10, queue: 'lifo', overrideAccess: true }),
+        nextbase.jobs.run({ silent: true, limit: 10, queue: 'default', overrideAccess: true }),
+        nextbase.jobs.run({ silent: true, limit: 10, queue: 'lifo', overrideAccess: true }),
       ])
 
       const results = await Promise.all([
-        payload.findByID({
-          collection: 'payload-jobs',
+        nextbase.findByID({
+          collection: 'nextbase-jobs',
           id: defaultQueueJob.id,
           overrideAccess: true,
         }),
-        payload.findByID({ collection: 'payload-jobs', id: lifoQueueJob.id, overrideAccess: true }),
+        nextbase.findByID({ collection: 'nextbase-jobs', id: lifoQueueJob.id, overrideAccess: true }),
       ])
 
       // Both should complete because they have different concurrency keys
@@ -3406,47 +3406,47 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
     })
 
     test.describe('supersedes', () => {
-      test('should delete older pending jobs when supersedes is enabled', async ({ payload }) => {
-        payload.config.jobs.deleteJobOnComplete = false
+      test('should delete older pending jobs when supersedes is enabled', async ({ nextbase }) => {
+        nextbase.config.jobs.deleteJobOnComplete = false
 
         // Queue 3 jobs with same key - newer ones should supersede older pending ones
-        const jobA = await payload.jobs.queue({
+        const jobA = await nextbase.jobs.queue({
           workflow: 'supersedesConcurrency',
           input: { resourceId: 'supersedes-test', delayMs: 10 },
           overrideAccess: true,
         })
 
-        const jobB = await payload.jobs.queue({
+        const jobB = await nextbase.jobs.queue({
           workflow: 'supersedesConcurrency',
           input: { resourceId: 'supersedes-test', delayMs: 10 },
           overrideAccess: true,
         })
 
-        const jobC = await payload.jobs.queue({
+        const jobC = await nextbase.jobs.queue({
           workflow: 'supersedesConcurrency',
           input: { resourceId: 'supersedes-test', delayMs: 10 },
           overrideAccess: true,
         })
 
         // Job A and B should have been deleted when C was queued
-        const jobAAfter = await payload
+        const jobAAfter = await nextbase
           .findByID({
-            collection: 'payload-jobs',
+            collection: 'nextbase-jobs',
             id: jobA.id,
             overrideAccess: true,
           })
           .catch(() => null)
 
-        const jobBAfter = await payload
+        const jobBAfter = await nextbase
           .findByID({
-            collection: 'payload-jobs',
+            collection: 'nextbase-jobs',
             id: jobB.id,
             overrideAccess: true,
           })
           .catch(() => null)
 
-        const jobCAfter = await payload.findByID({
-          collection: 'payload-jobs',
+        const jobCAfter = await nextbase.findByID({
+          collection: 'nextbase-jobs',
           id: jobC.id,
           overrideAccess: true,
         })
@@ -3459,32 +3459,32 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         expect(jobCAfter.concurrencyKey).toBe('supersedes:supersedes-test')
       })
 
-      test('should not delete running jobs when supersedes is enabled', async ({ payload }) => {
-        payload.config.jobs.deleteJobOnComplete = false
+      test('should not delete running jobs when supersedes is enabled', async ({ nextbase }) => {
+        nextbase.config.jobs.deleteJobOnComplete = false
 
         // Queue and start running a job
-        const runningJob = await payload.jobs.queue({
+        const runningJob = await nextbase.jobs.queue({
           workflow: 'supersedesConcurrency',
           input: { resourceId: 'supersedes-running-test', delayMs: 500 },
           overrideAccess: true,
         })
 
         // Start the job running (don't await completion)
-        const runPromise = payload.jobs.run({ silent: true, limit: 1, overrideAccess: true })
+        const runPromise = nextbase.jobs.run({ silent: true, limit: 1, overrideAccess: true })
 
         // Wait for job to start processing
         await wait(50)
 
         // Queue another job with same key while first is running
-        const newJob = await payload.jobs.queue({
+        const newJob = await nextbase.jobs.queue({
           workflow: 'supersedesConcurrency',
           input: { resourceId: 'supersedes-running-test', delayMs: 10 },
           overrideAccess: true,
         })
 
         // The running job should NOT be deleted
-        const runningJobAfter = await payload.findByID({
-          collection: 'payload-jobs',
+        const runningJobAfter = await nextbase.findByID({
+          collection: 'nextbase-jobs',
           id: runningJob.id,
           overrideAccess: true,
         })
@@ -3493,8 +3493,8 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         expect(runningJobAfter.processingUntil).toBeTruthy()
 
         // The new job should exist
-        const newJobAfter = await payload.findByID({
-          collection: 'payload-jobs',
+        const newJobAfter = await nextbase.findByID({
+          collection: 'nextbase-jobs',
           id: newJob.id,
           overrideAccess: true,
         })
@@ -3505,11 +3505,11 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         await runPromise
 
         // Now run the new job
-        await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+        await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
         const finalResults = await Promise.all([
-          payload.findByID({ collection: 'payload-jobs', id: runningJob.id, overrideAccess: true }),
-          payload.findByID({ collection: 'payload-jobs', id: newJob.id, overrideAccess: true }),
+          nextbase.findByID({ collection: 'nextbase-jobs', id: runningJob.id, overrideAccess: true }),
+          nextbase.findByID({ collection: 'nextbase-jobs', id: newJob.id, overrideAccess: true }),
         ])
 
         // Both should have completed
@@ -3517,35 +3517,35 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         expect(finalResults[1].completedAt).toBeDefined()
       })
 
-      test('should handle supersedes with multiple sequential queues', async ({ payload }) => {
-        payload.config.jobs.deleteJobOnComplete = false
+      test('should handle supersedes with multiple sequential queues', async ({ nextbase }) => {
+        nextbase.config.jobs.deleteJobOnComplete = false
 
         // Queue jobs sequentially - each new job should delete previous pending ones
-        const job1 = await payload.jobs.queue({
+        const job1 = await nextbase.jobs.queue({
           workflow: 'supersedesConcurrency',
           input: { resourceId: 'sequential-test', delayMs: 10 },
           overrideAccess: true,
         })
 
-        const job2 = await payload.jobs.queue({
+        const job2 = await nextbase.jobs.queue({
           workflow: 'supersedesConcurrency',
           input: { resourceId: 'sequential-test', delayMs: 10 },
           overrideAccess: true,
         })
 
-        const job3 = await payload.jobs.queue({
+        const job3 = await nextbase.jobs.queue({
           workflow: 'supersedesConcurrency',
           input: { resourceId: 'sequential-test', delayMs: 10 },
           overrideAccess: true,
         })
 
-        const job4 = await payload.jobs.queue({
+        const job4 = await nextbase.jobs.queue({
           workflow: 'supersedesConcurrency',
           input: { resourceId: 'sequential-test', delayMs: 10 },
           overrideAccess: true,
         })
 
-        const job5 = await payload.jobs.queue({
+        const job5 = await nextbase.jobs.queue({
           workflow: 'supersedesConcurrency',
           input: { resourceId: 'sequential-test', delayMs: 10 },
           overrideAccess: true,
@@ -3557,9 +3557,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         let lastExistingJob = null
 
         for (const job of jobs) {
-          const result = await payload
+          const result = await nextbase
             .findByID({
-              collection: 'payload-jobs',
+              collection: 'nextbase-jobs',
               id: job.id,
               overrideAccess: true,
             })
@@ -3577,10 +3577,10 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         expect(lastExistingJob.id).toBe(job5.id) // Last job should be the survivor
 
         // Run it to completion
-        await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+        await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
-        const finalJob = await payload.findByID({
-          collection: 'payload-jobs',
+        const finalJob = await nextbase.findByID({
+          collection: 'nextbase-jobs',
           id: lastExistingJob.id,
           overrideAccess: true,
         })
@@ -3589,54 +3589,54 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       })
 
       test('should supersede middle job when one is running and another queued', async ({
-        payload,
+        nextbase,
       }) => {
-        payload.config.jobs.deleteJobOnComplete = false
+        nextbase.config.jobs.deleteJobOnComplete = false
 
         // Queue and start running first job
-        const runningJob = await payload.jobs.queue({
+        const runningJob = await nextbase.jobs.queue({
           workflow: 'supersedesConcurrency',
           input: { resourceId: 'middle-test', delayMs: 300 },
           overrideAccess: true,
         })
 
         // Start job A running (don't await)
-        const runPromise = payload.jobs.run({ silent: true, limit: 1, overrideAccess: true })
+        const runPromise = nextbase.jobs.run({ silent: true, limit: 1, overrideAccess: true })
 
         // Wait for job to start
         await wait(50)
 
         // Queue second job while first is running
-        const middleJob = await payload.jobs.queue({
+        const middleJob = await nextbase.jobs.queue({
           workflow: 'supersedesConcurrency',
           input: { resourceId: 'middle-test', delayMs: 10 },
           overrideAccess: true,
         })
 
         // Queue third job - should delete middleJob
-        const latestJob = await payload.jobs.queue({
+        const latestJob = await nextbase.jobs.queue({
           workflow: 'supersedesConcurrency',
           input: { resourceId: 'middle-test', delayMs: 10 },
           overrideAccess: true,
         })
 
         // Check states immediately after queuing
-        const runningJobCheck = await payload.findByID({
-          collection: 'payload-jobs',
+        const runningJobCheck = await nextbase.findByID({
+          collection: 'nextbase-jobs',
           id: runningJob.id,
           overrideAccess: true,
         })
 
-        const middleJobCheck = await payload
+        const middleJobCheck = await nextbase
           .findByID({
-            collection: 'payload-jobs',
+            collection: 'nextbase-jobs',
             id: middleJob.id,
             overrideAccess: true,
           })
           .catch(() => null)
 
-        const latestJobCheck = await payload.findByID({
-          collection: 'payload-jobs',
+        const latestJobCheck = await nextbase.findByID({
+          collection: 'nextbase-jobs',
           id: latestJob.id,
           overrideAccess: true,
         })
@@ -3653,11 +3653,11 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         await runPromise
 
         // Run again to process the latest job
-        await payload.jobs.run({ silent: true, limit: 10, overrideAccess: true })
+        await nextbase.jobs.run({ silent: true, limit: 10, overrideAccess: true })
 
         const finalResults = await Promise.all([
-          payload.findByID({ collection: 'payload-jobs', id: runningJob.id, overrideAccess: true }),
-          payload.findByID({ collection: 'payload-jobs', id: latestJob.id, overrideAccess: true }),
+          nextbase.findByID({ collection: 'nextbase-jobs', id: runningJob.id, overrideAccess: true }),
+          nextbase.findByID({ collection: 'nextbase-jobs', id: latestJob.id, overrideAccess: true }),
         ])
 
         // Both running and latest jobs should complete
@@ -3665,9 +3665,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         expect(finalResults[1].completedAt).toBeDefined()
 
         // Verify middle job is still deleted
-        const middleJobFinal = await payload
+        const middleJobFinal = await nextbase
           .findByID({
-            collection: 'payload-jobs',
+            collection: 'nextbase-jobs',
             id: middleJob.id,
             overrideAccess: true,
           })
@@ -3679,12 +3679,12 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
   })
 
   test.describe('cron recovery', () => {
-    test('should recover cron after a transient DB error in jobs.run', async ({ payload }) => {
+    test('should recover cron after a transient DB error in jobs.run', async ({ nextbase }) => {
       // --- Step 1: Verify cron works normally ---
 
       _internal_jobSystemGlobals.shouldAutoRun = false
 
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: { message: 'baseline-job' },
         queue: 'autorunSecond',
@@ -3694,7 +3694,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       _internal_jobSystemGlobals.shouldAutoRun = true
       await wait(2500)
 
-      const baselineDocs = await payload.find({
+      const baselineDocs = await nextbase.find({
         collection: 'simple',
         where: { title: { equals: 'baseline-job' } },
         overrideAccess: true,
@@ -3706,9 +3706,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       _internal_jobSystemGlobals.shouldAutoRun = false
       await wait(1500)
 
-      const originalUpdateJobs = payload.db.updateJobs.bind(payload.db)
+      const originalUpdateJobs = nextbase.db.updateJobs.bind(nextbase.db)
       let failureCount = 0
-      payload.db.updateJobs = async (args) => {
+      nextbase.db.updateJobs = async (args) => {
         failureCount++
         if (failureCount <= 1) {
           throw new Error('My Error')
@@ -3716,7 +3716,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
         return originalUpdateJobs(args)
       }
 
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: { message: 'during-failure' },
         queue: 'autorunSecond',
@@ -3729,9 +3729,9 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
       // --- Step 3: Restore DB and queue another job ---
 
-      payload.db.updateJobs = originalUpdateJobs
+      nextbase.db.updateJobs = originalUpdateJobs
 
-      await payload.jobs.queue({
+      await nextbase.jobs.queue({
         task: 'CreateSimple',
         input: { message: 'after-recovery' },
         queue: 'autorunSecond',
@@ -3743,7 +3743,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
 
       // --- Step 4: Verify recovery ---
 
-      const afterRecoveryDocs = await payload.find({
+      const afterRecoveryDocs = await nextbase.find({
         collection: 'simple',
         where: { title: { equals: 'after-recovery' } },
         overrideAccess: true,
@@ -3751,7 +3751,7 @@ test.suite('Queues - Payload', { config: './config.ts' }, () => {
       expect(afterRecoveryDocs.totalDocs).toBe(1)
 
       // The cron's blocking flag should NOT be stuck
-      const cronInstance = payload.crons[0] as any
+      const cronInstance = nextbase.crons[0] as any
       expect(cronInstance._states.blocking).toBe(false)
     })
   })

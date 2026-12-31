@@ -1,4 +1,4 @@
-import type { Block, CollectionConfig } from 'payload'
+import type { Block, CollectionConfig } from 'nextbase'
 
 const HeroBlock: Block = {
   slug: 'hero',

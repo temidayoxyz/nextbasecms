@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .card.upload-dropzone-widget {
     min-height: calc(var(--spacer-6) * 5);
     padding: var(--spacer-2);

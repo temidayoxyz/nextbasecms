@@ -1,11 +1,11 @@
-import type { SanitizedConfig } from 'payload'
+import type { SanitizedConfig } from 'nextbase'
 
 import { renderPlaygroundPage } from 'graphql-playground-html'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
 /**
  * Serves the GraphQL Playground for TanStack Start apps.
- * Mirrors `@payloadcms/next`'s `GRAPHQL_PLAYGROUND_GET` route handler.
+ * Mirrors `@nextbasecms/next`'s `GRAPHQL_PLAYGROUND_GET` route handler.
  */
 export const handleGraphQLPlayground = ({ config }: { config: SanitizedConfig }): Response => {
   const isProduction = process.env.NODE_ENV === 'production'

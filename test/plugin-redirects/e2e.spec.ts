@@ -4,12 +4,12 @@ import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import { saveDocAndAssert } from '../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 
@@ -19,18 +19,18 @@ const dirname = path.dirname(filename)
 test.describe('Redirects Plugin', () => {
   let page: Page
   let redirectsUrl: AdminUrlUtil
-  let payload: PayloadTestSDK<Config>
+  let nextbase: NextbaseTestSDK<Config>
   let serverURL: string
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    const { payload: payloadFromInit, serverURL: serverFromInit } =
-      await initPayloadE2ENoConfig<Config>({
+    const { nextbase: nextbaseFromInit, serverURL: serverFromInit } =
+      await initNextbaseE2ENoConfig<Config>({
         dirname,
       })
     redirectsUrl = new AdminUrlUtil(serverFromInit, 'redirects')
     serverURL = serverFromInit
-    payload = payloadFromInit
+    nextbase = nextbaseFromInit
 
     const context = await browser.newContext()
     ;({ page } = await initPage({ context, serverURL }))
@@ -63,8 +63,8 @@ test.describe('Redirects Plugin', () => {
     test('should display translated field labels in Spanish', async () => {
       // Change user language to Spanish
       await page.goto(serverURL + '/admin/account')
-      await page.waitForSelector('.payload-settings__language .react-select')
-      await page.locator('.payload-settings__language .react-select').click()
+      await page.waitForSelector('.nextbase-settings__language .react-select')
+      await page.locator('.nextbase-settings__language .react-select').click()
       await page.locator('.rs__option', { hasText: 'Español' }).click()
 
       // Wait for settings to save
@@ -87,7 +87,7 @@ test.describe('Redirects Plugin', () => {
     test('should display translated field labels in German (custom translation)', async () => {
       // Change user language to German
       await page.goto(serverURL + '/admin/account')
-      const languageField = page.locator('.payload-settings__language .react-select')
+      const languageField = page.locator('.nextbase-settings__language .react-select')
       await expect(languageField).toBeVisible()
       await languageField.click()
       await page.locator('.rs__option', { hasText: 'Deutsch' }).click()

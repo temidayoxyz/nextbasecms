@@ -20,7 +20,7 @@ const TEST_SUITES = [
   'collections-graphql',
   'collections-rest',
   'config',
-  //   'create-payload-app', // Does not use DB adapter - tests CLI tool
+  //   'create-nextbase-app', // Does not use DB adapter - tests CLI tool
   // 'custom-graphql', We don't support transactions
   'database',
   'dataloader',
@@ -41,7 +41,7 @@ const TEST_SUITES = [
   'localization',
   'locked-documents',
   'login-with-username',
-  // 'payload-cloud', Has no real tests (only it.todo) - shows 0/0
+  // 'nextbase-cloud', Has no real tests (only it.todo) - shows 0/0
   // 'plugin-cloud-storage', Tests skipped unless in CI or has localstack - shows 0/0
   'plugin-ecommerce',
   'plugin-form-builder',
@@ -80,7 +80,7 @@ interface SuiteResult {
   total: number
 }
 
-const isContentAPIMode = process.env.PAYLOAD_DATABASE === 'content-api'
+const isContentAPIMode = process.env.NEXTBASE_DATABASE === 'content-api'
 const contentAPISuiteTimeout = 120000
 // Chatty suites can exceed Node's 1 MiB execSync default; truncated stdout has
 // no JSON report, so the suite is recorded as 0/<collected>.
@@ -90,7 +90,7 @@ const vitestJSONReportPath = path.join(dirname, '..', '.vitest', 'json', 'summar
 const diagnosticMaxLines = 40
 const diagnosticMaxChars = 4000
 
-function getVitestEnv(options?: { unsetPayloadDatabase?: boolean }): NodeJS.ProcessEnv {
+function getVitestEnv(options?: { unsetNextbaseDatabase?: boolean }): NodeJS.ProcessEnv {
   const env = {
     ...process.env,
     DISABLE_LOGGING: 'true',
@@ -98,8 +98,8 @@ function getVitestEnv(options?: { unsetPayloadDatabase?: boolean }): NodeJS.Proc
     NODE_OPTIONS: '--no-deprecation --no-experimental-strip-types',
   }
 
-  if (options?.unsetPayloadDatabase) {
-    delete env.PAYLOAD_DATABASE
+  if (options?.unsetNextbaseDatabase) {
+    delete env.NEXTBASE_DATABASE
   }
 
   return env
@@ -245,14 +245,14 @@ function parseCollectedTests(output: string): number {
 function getCollectedTestCount(suiteName: string): number {
   const testPath = path.join(dirname, suiteName, 'int.spec.ts')
 
-  for (const unsetPayloadDatabase of [false, true]) {
+  for (const unsetNextbaseDatabase of [false, true]) {
     try {
       const command = `${vitestBinary} list --project int ${testPath} --json`
 
       const output = execSync(command, {
         cwd: path.join(dirname, '..'),
         encoding: 'utf8',
-        env: getVitestEnv({ unsetPayloadDatabase }),
+        env: getVitestEnv({ unsetNextbaseDatabase }),
         maxBuffer: vitestExecMaxBuffer,
         stdio: ['pipe', 'pipe', 'pipe'],
         ...(isContentAPIMode ? { timeout: contentAPISuiteTimeout } : {}),
@@ -367,7 +367,7 @@ function getExplicitSkippedTestCount(suiteName: string): number {
       ts.isCallExpression(node) &&
       ts.isIdentifier(node.expression) &&
       node.expression.text === 'mongoIt' &&
-      process.env.PAYLOAD_DATABASE !== 'mongodb'
+      process.env.NEXTBASE_DATABASE !== 'mongodb'
     ) {
       count++
     }

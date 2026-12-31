@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { isDraftPr, renderPrBody } from './pr-body.mjs'
 
-const repoUrl = 'https://github.com/payloadcms/payload'
-const runUrl = 'https://github.com/payloadcms/payload/actions/runs/1'
+const repoUrl = 'https://example.invalid/nextbase'
+const runUrl = 'https://example.invalid/nextbase/actions/runs/1'
 const now = new Date('2026-09-10T00:00:00Z')
 const compareUrl = 'https://github.com/adaltas/node-csv/compare/csv-parse@5.6.0...csv-parse@7.0.2'
 const MAJOR_BANNER =
@@ -65,7 +65,7 @@ const csvDetails = {
   },
   downloads: 3685407,
   affects: {
-    direct: [{ name: '@payloadcms/plugin-import-export', dir: 'plugin-import-export' }],
+    direct: [{ name: '@nextbasecms/plugin-import-export', dir: 'plugin-import-export' }],
     via: [],
   },
 }

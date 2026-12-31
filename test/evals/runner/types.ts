@@ -32,7 +32,7 @@ export type CodegenRunnerOptions = {
   agentModel?: string
   /** Starter config fixture path. */
   configPath?: string
-  /** Expose the starter config's Payload MCP tools to the runner. */
+  /** Expose the starter config's Nextbase MCP tools to the runner. */
   exposeMcpTools?: boolean
   kind?: RunnerKind
   /** claude-code only: frozen config used by this case's parent and MCP process. */
@@ -41,7 +41,7 @@ export type CodegenRunnerOptions = {
   mcpDatabaseURL?: string
   /** llm only: AI SDK `LanguageModel` instance. */
   model?: LanguageModel
-  /** claude-code only: how the Payload skill is installed in the workdir. */
+  /** claude-code only: how the Nextbase skill is installed in the workdir. */
   skillInstall?: SkillInstallMode
   /** llm only: which system prompt variant to use. */
   systemPromptKey?: SystemPromptKey

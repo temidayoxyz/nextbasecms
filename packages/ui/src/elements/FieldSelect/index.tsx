@@ -1,5 +1,5 @@
 'use client'
-import type { ClientField, SanitizedFieldPermissions } from 'payload'
+import type { ClientField, SanitizedFieldPermissions } from 'nextbase'
 
 import React, { useState } from 'react'
 

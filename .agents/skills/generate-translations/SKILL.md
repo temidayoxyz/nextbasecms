@@ -6,9 +6,9 @@ allowed-tools: Write, Bash(date:*), Bash(mkdir -p *)
 
 # Translation Generation Guide
 
-Payload has two separate translation systems:
+Nextbase has two separate translation systems:
 
-1. **Core Translations** - for core Payload packages (packages/ui, packages/payload, packages/next)
+1. **Core Translations** - for core Nextbase packages (packages/ui, packages/nextbase, packages/next)
 2. **Plugin Translations** - for plugins (packages/plugin-\*)
 
 ## Table of Contents
@@ -22,7 +22,7 @@ Payload has two separate translation systems:
 
 ## 1. Core Translations
 
-**When to use:** Adding translations to core Payload packages (packages/ui, packages/payload, packages/next)
+**When to use:** Adding translations to core Nextbase packages (packages/ui, packages/nextbase, packages/next)
 
 ### Steps:
 

@@ -2,11 +2,11 @@ import type { BrowserContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config, LocalizedPost } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config, LocalizedPost } from './nextbase-types.js'
 
 import { addArrayRow } from '../__helpers/e2e/fields/array/index.js'
 import { addBlock } from '../__helpers/e2e/fields/blocks/addBlock.js'
@@ -31,7 +31,7 @@ import { getSelectMenu } from '../__helpers/e2e/selectInput.js'
 import { openDocDrawer } from '../__helpers/e2e/toggleDocDrawer.js'
 import { waitForAutoSaveToRunAndComplete } from '../__helpers/e2e/waitForAutoSaveToRunAndComplete.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { devUser } from '../credentials.js'
 import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../playwright.config.js'
@@ -85,7 +85,7 @@ const arabicTitle = 'arabic title'
 const description = 'description'
 
 let page: Page
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 let richTextURL: AdminUrlUtil
 let urlLocaleRestricted: AdminUrlUtil
@@ -94,7 +94,7 @@ let context: BrowserContext
 describe('Localization', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     url = new AdminUrlUtil(serverURL, localizedPostsSlug)
     urlRelationshipLocalized = new AdminUrlUtil(serverURL, relationshipLocalizedSlug)
@@ -128,7 +128,7 @@ describe('Localization', () => {
 
     test.afterEach(async () => {
       await Promise.all(
-        createdIDs.map((id) => payload.delete({ id, collection: localizedPostsSlug })),
+        createdIDs.map((id) => nextbase.delete({ id, collection: localizedPostsSlug })),
       )
       createdIDs.length = 0
     })
@@ -140,14 +140,14 @@ describe('Localization', () => {
         const english = 'Cached list English title'
         const spanish = 'Cached list Spanish title'
         const edited = 'Bulk edited title'
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection: localizedPostsSlug,
           data: { title: english },
           locale: defaultLocale,
         })
 
         createdIDs.push(id)
-        await payload.update({
+        await nextbase.update({
           id,
           collection: localizedPostsSlug,
           data: { title: spanish },
@@ -196,7 +196,7 @@ describe('Localization', () => {
 
         const {
           docs: [savedPost],
-        } = await payload.find({
+        } = await nextbase.find({
           collection: localizedPostsSlug,
           locale: 'all',
           where: { id: { equals: id } },
@@ -349,7 +349,7 @@ describe('Localization', () => {
 
   describe('localized duplicate', () => {
     test('should duplicate data for all locales', async () => {
-      const localizedPost = await payload.create({
+      const localizedPost = await nextbase.create({
         collection: localizedPostsSlug,
         data: {
           localizedCheckbox: true,
@@ -361,7 +361,7 @@ describe('Localization', () => {
 
       const id = localizedPost.id.toString()
 
-      await payload.update({
+      await nextbase.update({
         id,
         collection: localizedPostsSlug,
         data: {
@@ -375,7 +375,7 @@ describe('Localization', () => {
       await page.goto(url.edit(id))
       await openDocControls(page)
       await page.locator('#action-duplicate').click()
-      await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+      await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
       await expect.poll(() => page.url(), { timeout: POLL_TOPASS_TIMEOUT }).not.toContain(id)
       await expect(page.locator('#field-title')).toHaveValue(englishTitle)
       await changeLocale(page, spanishLocale)
@@ -425,7 +425,7 @@ describe('Localization', () => {
       await openDocControls(page)
       await page.locator('#action-duplicate').click()
 
-      await expect(page.locator('.payload-toast-container')).toContainText(
+      await expect(page.locator('.nextbase-toast-container')).toContainText(
         'successfully duplicated',
       )
 
@@ -440,7 +440,7 @@ describe('Localization', () => {
 
     test.afterEach(async () => {
       await Promise.all(
-        createdDocIDs.map((id) => payload.delete({ id, collection: localizedPostsSlug })),
+        createdDocIDs.map((id) => nextbase.delete({ id, collection: localizedPostsSlug })),
       )
       createdDocIDs.length = 0
     })
@@ -464,14 +464,14 @@ describe('Localization', () => {
         const restoredTitle = restoredLocale === defaultLocale ? englishTitle : spanishTitle
         const restoredLabel = restoredLocale === defaultLocale ? 'English' : 'Spanish'
 
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection: localizedPostsSlug,
           data: { title: englishTitle },
           locale: defaultLocale,
         })
 
         createdDocIDs.push(id)
-        await payload.update({
+        await nextbase.update({
           id,
           collection: localizedPostsSlug,
           data: { title: spanishTitle },
@@ -495,7 +495,7 @@ describe('Localization', () => {
 
         await expect
           .poll(async () => {
-            const preference = await page.request.get(`${serverURL}/api/payload-preferences/locale`)
+            const preference = await page.request.get(`${serverURL}/api/nextbase-preferences/locale`)
             return (await preference.json()).value
           })
           .toBe(restoredLocale)
@@ -508,7 +508,7 @@ describe('Localization', () => {
         )
         await expect
           .poll(async () => {
-            const preference = await page.request.get(`${serverURL}/api/payload-preferences/locale`)
+            const preference = await page.request.get(`${serverURL}/api/nextbase-preferences/locale`)
             return (await preference.json()).value
           })
           .toBe(spanishLocale)
@@ -521,7 +521,7 @@ describe('Localization', () => {
         )
         await expect
           .poll(async () => {
-            const preference = await page.request.get(`${serverURL}/api/payload-preferences/locale`)
+            const preference = await page.request.get(`${serverURL}/api/nextbase-preferences/locale`)
             return (await preference.json()).value
           })
           .toBe(restoredLocale)
@@ -536,7 +536,7 @@ describe('Localization', () => {
 
         const {
           docs: [savedPost],
-        } = await payload.find({
+        } = await nextbase.find({
           collection: localizedPostsSlug,
           locale: 'all',
           where: { id: { equals: id } },
@@ -556,7 +556,7 @@ describe('Localization', () => {
     )
 
     test('should not render default locale in locale selector when prefs are not default', async () => {
-      const { user } = await payload.login({
+      const { user } = await nextbase.login({
         collection: 'users',
         data: { email: devUser.email, password: devUser.password },
         overrideAccess: true,
@@ -564,7 +564,7 @@ describe('Localization', () => {
 
       await upsertPreferences({
         key: 'locale',
-        payload,
+        nextbase,
         user,
         value: 'es',
       })
@@ -590,10 +590,10 @@ describe('Localization', () => {
       otherTabs.length = 0
 
       await Promise.all(
-        parentIDs.map((id) => payload.delete({ id, collection: relationshipLocalizedSlug })),
+        parentIDs.map((id) => nextbase.delete({ id, collection: relationshipLocalizedSlug })),
       )
       await Promise.all(
-        relatedIDs.map((id) => payload.delete({ id, collection: localizedPostsSlug })),
+        relatedIDs.map((id) => nextbase.delete({ id, collection: localizedPostsSlug })),
       )
       parentIDs.length = 0
       relatedIDs.length = 0
@@ -606,14 +606,14 @@ describe('Localization', () => {
         const english = 'English document in first tab'
         const spanish = 'Spanish document in second tab'
         const edited = 'English document edited in first tab'
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection: localizedPostsSlug,
           data: { title: english },
           locale: defaultLocale,
         })
 
         relatedIDs.push(id)
-        await payload.update({
+        await nextbase.update({
           id,
           collection: localizedPostsSlug,
           data: { title: spanish },
@@ -637,12 +637,12 @@ describe('Localization', () => {
 
         const {
           docs: [savedPost],
-        } = await payload.find({
+        } = await nextbase.find({
           collection: localizedPostsSlug,
           locale: 'all',
           where: { id: { equals: id } },
         })
-        const preference = await page.request.get(`${serverURL}/api/payload-preferences/locale`)
+        const preference = await page.request.get(`${serverURL}/api/nextbase-preferences/locale`)
 
         expect(savedPost?.title).toEqual({ [defaultLocale]: edited, [spanishLocale]: spanish })
         expect(await preference.json()).toMatchObject({ value: spanishLocale })
@@ -660,14 +660,14 @@ describe('Localization', () => {
         const english = 'Drawer English title'
         const spanish = 'Drawer Spanish title'
         const edited = 'Drawer title edited'
-        const related = await payload.create({
+        const related = await nextbase.create({
           collection: localizedPostsSlug,
           data: { title: english },
           locale: defaultLocale,
         })
 
         relatedIDs.push(related.id)
-        await payload.update({
+        await nextbase.update({
           id: related.id,
           collection: localizedPostsSlug,
           data: { title: spanish },
@@ -677,14 +677,14 @@ describe('Localization', () => {
         const data = {
           relationMultiRelationTo: { relationTo: localizedPostsSlug, value: related.id },
         }
-        const parent = await payload.create({
+        const parent = await nextbase.create({
           collection: relationshipLocalizedSlug,
           data,
           locale: defaultLocale,
         })
 
         parentIDs.push(parent.id)
-        await payload.update({
+        await nextbase.update({
           id: parent.id,
           collection: relationshipLocalizedSlug,
           data,
@@ -699,12 +699,12 @@ describe('Localization', () => {
         )
         await expect
           .poll(async () => {
-            const preference = await page.request.get(`${serverURL}/api/payload-preferences/locale`)
+            const preference = await page.request.get(`${serverURL}/api/nextbase-preferences/locale`)
             return (await preference.json()).value
           })
           .toBe(restoredLocale)
         // Simulate another tab changing the shared preference after this page was restored.
-        await page.request.post(`${serverURL}/api/payload-preferences/locale`, {
+        await page.request.post(`${serverURL}/api/nextbase-preferences/locale`, {
           data: { value: otherLocale },
         })
         await openDocDrawer({
@@ -721,9 +721,9 @@ describe('Localization', () => {
           .getByRole('textbox', { name: `Full title — ${restoredLocale}`, exact: true })
           .fill(edited)
         await drawer.getByRole('button', { name: 'Save', exact: true }).click()
-        await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+        await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
         await drawer.getByRole('button', { name: 'Close', exact: true }).click()
-        const preference = await page.request.get(`${serverURL}/api/payload-preferences/locale`)
+        const preference = await page.request.get(`${serverURL}/api/nextbase-preferences/locale`)
 
         expect(await preference.json()).toMatchObject({ value: otherLocale })
         await expect(page.locator('.app-header__localizer .localizer__button-content')).toHaveText(
@@ -732,7 +732,7 @@ describe('Localization', () => {
 
         const {
           docs: [savedPost],
-        } = await payload.find({
+        } = await nextbase.find({
           collection: localizedPostsSlug,
           locale: 'all',
           where: { id: { equals: related.id } },
@@ -890,7 +890,7 @@ describe('Localization', () => {
       await expect(copyButton).toBeVisible()
       await copyButton.click()
 
-      await expect(page.locator('.payload-toast-container')).toContainText('unsaved')
+      await expect(page.locator('.nextbase-toast-container')).toContainText('unsaved')
     })
 
     test('should show error when copying to locale without update access', async () => {
@@ -911,7 +911,7 @@ describe('Localization', () => {
       await copyButton.click()
 
       // Should show error
-      await expect(page.locator('.payload-toast-container .toast-error')).toBeVisible()
+      await expect(page.locator('.nextbase-toast-container .toast-error')).toBeVisible()
     })
 
     test('should not lose source locale data when copying with autosave enabled', async () => {
@@ -1127,7 +1127,7 @@ describe('Localization', () => {
       await saveDocAndAssert(page)
       const docID = page.url().split('/').pop()?.split('?').shift()
 
-      const doc = await payload.find({
+      const doc = await nextbase.find({
         collection: 'blocks-fields',
         locale: 'all',
         where: { id: { equals: docID } },
@@ -1251,7 +1251,7 @@ describe('Localization', () => {
       const confirmButton = page.locator('#\\#action-duplicate-confirm')
       await expect(confirmButton).toBeEnabled()
       await confirmButton.click()
-      await expect(page.locator('.payload-toast-container')).toContainText(
+      await expect(page.locator('.nextbase-toast-container')).toContainText(
         'successfully duplicated',
       )
       // Close all toasts to prevent them from interfering with subsequent tests. E.g. the following could happen
@@ -1407,7 +1407,7 @@ describe('Localization', () => {
 
       const uniqueSeoTitle = `seo-e2e-unique-${Date.now()}`
 
-      await payload.create({
+      await nextbase.create({
         collection: withRequiredLocalizedFields,
         data: {
           nav: {
@@ -1440,7 +1440,7 @@ describe('Localization', () => {
       await saveDocAndAssert(page, '#action-save', 'error', { disableDismissAllToasts: true })
 
       // 1. Toast error message should reference 'seoTitle', not 'seoTitle.en'
-      const errorToast = page.locator('.payload-toast-container .toast-error')
+      const errorToast = page.locator('.nextbase-toast-container .toast-error')
       await expect(errorToast).toBeVisible()
       await expect(errorToast.locator('[data-testid="field-error"]')).toHaveText('seoTitle')
 

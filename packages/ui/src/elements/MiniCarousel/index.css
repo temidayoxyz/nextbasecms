@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .mini-carousel {
     --carousel-item-width: 48px;
     --carousel-item-height: 48px;

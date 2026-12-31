@@ -2,7 +2,7 @@ import type {
   ListViewClientProps as ListComponentClientProps,
   ListViewServerProps as ListComponentServerProps,
   CollectionPreferences as ListPreferences,
-} from 'payload'
+} from 'nextbase'
 
 export type Props = {
   client: ListComponentClientProps

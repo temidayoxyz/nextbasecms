@@ -1,5 +1,5 @@
-@layer payload-default {
-  .payload-richtext-code-block.collapsible--collapsed {
+@layer nextbase-default {
+  .nextbase-richtext-code-block.collapsible--collapsed {
     .rah-static {
       height: unset !important;
       max-height: 150px !important;
@@ -28,7 +28,7 @@
     }
   }
 
-  .payload-richtext-code-block {
+  .nextbase-richtext-code-block {
     .collapsible__toggle-wrap {
       background: var(--color-bg);
       border: none;
@@ -101,7 +101,7 @@
     }
   }
 
-  .payload-richtext-code-block__pill {
+  .nextbase-richtext-code-block__pill {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -109,18 +109,18 @@
     color: var(--color-icon-tertiary);
   }
 
-  .payload-richtext-code-block__actions {
+  .nextbase-richtext-code-block__actions {
     display: flex;
     flex-direction: row;
     align-items: center;
     gap: var(--spacer-2);
   }
 
-  .payload-richtext-code-block__language-selector {
+  .nextbase-richtext-code-block__language-selector {
     pointer-events: all;
   }
 
-  .payload-richtext-code-block__language-selector-button {
+  .nextbase-richtext-code-block__language-selector-button {
     display: flex;
     flex-direction: row;
     width: max-content;
@@ -143,7 +143,7 @@
     }
   }
 
-  .payload-richtext-code-block__chevron {
+  .nextbase-richtext-code-block__chevron {
     color: var(--color-icon-secondary);
     width: var(--spacer-3);
     height: var(--spacer-4);
@@ -155,7 +155,7 @@
 }
 
 /* Override the collapsible container to use a simple border wrapper */
-.payload-richtext-code-block {
+.nextbase-richtext-code-block {
   border: var(--stroke-width-small) solid var(--color-border);
   border-radius: var(--radius-medium);
 
@@ -166,6 +166,6 @@
 }
 
 /* Add left padding to Monaco line numbers area */
-.payload-richtext-code-block .monaco-editor .margin {
+.nextbase-richtext-code-block .monaco-editor .margin {
   padding-inline-start: var(--spacer-2);
 }

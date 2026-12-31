@@ -9,8 +9,8 @@ keywords: radio, fields, config, configuration, documentation, Content Managemen
 The Radio Field allows for the selection of one value from a predefined set of possible values and presents a radio group-style set of inputs to the [Admin Panel](../admin/overview).
 
 <LightDarkImage
-  srcLight="https://payloadcms.com/images/docs/fields/radio.png"
-  srcDark="https://payloadcms.com/images/docs/fields/radio-dark.png"
+  srcLight="https://cms.example.invalid/images/docs/fields/radio.png"
+  srcDark="https://cms.example.invalid/images/docs/fields/radio-dark.png"
   alt="Shows a Radio field in the Nextbase CMS Admin Panel"
   caption="Admin Panel screenshot of a Radio field"
 />
@@ -18,7 +18,7 @@ The Radio Field allows for the selection of one value from a predefined set of p
 To add a Radio Field, set the `type` to `radio` in your [Field Config](./overview):
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyRadioField: Field = {
   // ...
@@ -52,7 +52,7 @@ export const MyRadioField: Field = {
 | **`enumName`**      | Custom enum name for this field when using SQL Database Adapter ([Postgres](/docs/database/postgres)). Auto-generated from name if not defined.                                                                                                                                      |
 | **`interfaceName`** | Create a top level, reusable [Typescript interface](/docs/typescript/generating-types#custom-field-interfaces) & [GraphQL type](/docs/graphql/graphql-schema#custom-field-schemas).                                                                                                  |
 | **`jsonSchema`**    | Override field JSON Schema used for type generation and MCP validation                                                                                                                                                                                                               |
-| **`virtual`**       | Provide `true` to disable field in the database, or provide a string path to [link the field with a relationship](/docs/fields/overview#string-path-virtual-fields). See [Virtual Fields](https://payloadcms.com/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges) |
+| **`virtual`**       | Provide `true` to disable field in the database, or provide a string path to [link the field with a relationship](/docs/fields/overview#string-path-virtual-fields). See [Virtual Fields](https://cms.example.invalid/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges) |
 
 _\* An asterisk denotes that a property is required._
 
@@ -71,7 +71,7 @@ being used as a GraphQL enum.
 To customize the appearance and behavior of the Radio Field in the [Admin Panel](../admin/overview), you can use the `admin` option:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyRadioField: Field = {
   // ...
@@ -91,7 +91,7 @@ The Radio Field inherits all of the default admin options from the base [Field A
 ## Example
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const ExampleCollection: CollectionConfig = {
   slug: 'example-collection',
@@ -127,8 +127,8 @@ export const ExampleCollection: CollectionConfig = {
 
 ```tsx
 import type React from 'react'
-import { RadioGroupField } from '@payloadcms/ui'
-import type { RadioFieldServerProps } from 'payload'
+import { RadioGroupField } from '@nextbasecms/ui'
+import type { RadioFieldServerProps } from 'nextbase'
 
 export const CustomRadioFieldServer: React.FC<RadioFieldServerProps> = ({
   clientField,
@@ -152,8 +152,8 @@ export const CustomRadioFieldServer: React.FC<RadioFieldServerProps> = ({
 ```tsx
 'use client'
 import React from 'react'
-import { RadioGroupField } from '@payloadcms/ui'
-import type { RadioFieldClientProps } from 'payload'
+import { RadioGroupField } from '@nextbasecms/ui'
+import type { RadioFieldClientProps } from 'nextbase'
 
 export const CustomRadioFieldClient: React.FC<RadioFieldClientProps> = (
   props,
@@ -168,8 +168,8 @@ export const CustomRadioFieldClient: React.FC<RadioFieldClientProps> = (
 
 ```tsx
 import React from 'react'
-import { FieldLabel } from '@payloadcms/ui'
-import type { RadioFieldLabelServerProps } from 'payload'
+import { FieldLabel } from '@nextbasecms/ui'
+import type { RadioFieldLabelServerProps } from 'nextbase'
 
 export const CustomRadioFieldLabelServer: React.FC<
   RadioFieldLabelServerProps
@@ -189,8 +189,8 @@ export const CustomRadioFieldLabelServer: React.FC<
 ```tsx
 'use client'
 import React from 'react'
-import { FieldLabel } from '@payloadcms/ui'
-import type { RadioFieldLabelClientProps } from 'payload'
+import { FieldLabel } from '@nextbasecms/ui'
+import type { RadioFieldLabelClientProps } from 'nextbase'
 
 export const CustomRadioFieldLabelClient: React.FC<
   RadioFieldLabelClientProps

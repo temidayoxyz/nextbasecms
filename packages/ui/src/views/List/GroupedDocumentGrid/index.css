@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .table-wrap--group-by-grid .table-section__heading {
     color: var(--color-text-primary, var(--color-text));
   }

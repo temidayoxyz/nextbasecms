@@ -7,7 +7,7 @@ import { seed } from './seed.js'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
-if (process.env.PAYLOAD_TEST_CLI_CONFIG_LOG === 'true') {
+if (process.env.NEXTBASE_TEST_CLI_CONFIG_LOG === 'true') {
   console.log('Loading CLI config.')
 }
 
@@ -33,7 +33,7 @@ export default buildConfigWithDefaults({
           read: () => ({ title: { equals: 'Readable through access control' } }),
           update: ({ id, req }) => {
             const idType =
-              req.payload.collections.pages?.customIDType ?? req.payload.db.defaultIDType
+              req.nextbase.collections.pages?.customIDType ?? req.nextbase.db.defaultIDType
 
             return id === undefined || typeof id === (idType === 'number' ? 'number' : 'string')
           },
@@ -107,7 +107,7 @@ export default buildConfigWithDefaults({
         access: {
           update: ({ id, req }) => {
             const idType =
-              req.payload.collections['custom-ids']?.customIDType ?? req.payload.db.defaultIDType
+              req.nextbase.collections['custom-ids']?.customIDType ?? req.nextbase.db.defaultIDType
 
             return id === undefined || typeof id === (idType === 'number' ? 'number' : 'string')
           },
@@ -164,7 +164,7 @@ export default buildConfigWithDefaults({
         {
           slug: 'noop',
           handler: async ({ req }) => {
-            await req.payload.create({
+            await req.nextbase.create({
               collection: 'pages',
               data: { title: 'CLI job ran' },
               overrideAccess: true,
@@ -177,7 +177,7 @@ export default buildConfigWithDefaults({
       ],
     },
     typescript: {
-      outputFile: path.resolve(dirname, 'generated/payload-types.ts'),
+      outputFile: path.resolve(dirname, 'generated/nextbase-types.ts'),
     },
   },
   seed,

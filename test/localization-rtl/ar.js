@@ -222,7 +222,7 @@ export const ar = {
     order: 'التّرتيب',
     pageNotFound: 'الصّفحة غير موجودة',
     password: 'كلمة المرور',
-    payloadSettings: 'الإعدادات',
+    nextbaseSettings: 'الإعدادات',
     perPage: 'لكلّ صفحة: {{limit}}',
     remove: 'إزالة',
     row: 'سطر',

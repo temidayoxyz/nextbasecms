@@ -15,7 +15,7 @@ export type UpgradeDeps = {
 }
 
 /** Path (relative to dist/) of the bundled runbook the command points users to. */
-export const RUNBOOK_RELATIVE_PATH = 'runbook/payload-v4-upgrade.md'
+export const RUNBOOK_RELATIVE_PATH = 'runbook/nextbase-v4-upgrade.md'
 
 /**
  * Path (relative to dist/) of the bundled migration guide. Present only when the

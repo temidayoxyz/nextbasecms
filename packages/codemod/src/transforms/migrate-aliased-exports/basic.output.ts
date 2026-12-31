@@ -1,7 +1,7 @@
-import type { Column, ListViewSlots } from 'payload'
+import type { Column, ListViewSlots } from 'nextbase'
 
-import { EntityType, formatAdminURL, mergeListSearchAndWhere } from 'payload/shared'
-import { headersWithCors, mergeHeaders } from 'payload'
+import { EntityType, formatAdminURL, mergeListSearchAndWhere } from 'nextbase/shared'
+import { headersWithCors, mergeHeaders } from 'nextbase'
 
 export type Args = {
   column: Column

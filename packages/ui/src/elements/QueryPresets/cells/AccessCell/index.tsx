@@ -1,7 +1,7 @@
-import type { DefaultCellComponentProps } from 'payload'
+import type { DefaultCellComponentProps } from 'nextbase'
 import type { JSX } from 'react'
 
-import { toWords } from 'payload/shared'
+import { toWords } from 'nextbase/shared'
 import React, { Fragment } from 'react'
 
 export const QueryPresetsAccessCell: React.FC<DefaultCellComponentProps> = ({ cellData }) => {

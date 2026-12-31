@@ -1,5 +1,5 @@
 import type { ChildProcessWithoutNullStreams } from 'child_process'
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { spawn } from 'child_process'
 import path from 'path'
@@ -7,8 +7,8 @@ import { fileURLToPath } from 'url'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-const installNodeModules = async (args: { payload: Payload }): Promise<void> => {
-  const { payload } = args
+const installNodeModules = async (args: { nextbase: Nextbase }): Promise<void> => {
+  const { nextbase } = args
 
   let installing = false
 
@@ -20,26 +20,26 @@ const installNodeModules = async (args: { payload: Payload }): Promise<void> => 
 
     installation.stdout.on('data', (data) => {
       if (!installing) {
-        payload.logger.info('Installing Next.js...')
+        nextbase.logger.info('Installing Next.js...')
         installing = true
       }
 
-      payload.logger.info(data.toString())
+      nextbase.logger.info(data.toString())
     })
 
     installation.stderr.on('data', (data) => {
-      payload.logger.error(data.toString())
+      nextbase.logger.error(data.toString())
     })
 
     installation.on('exit', () => {
-      payload.logger.info('Done')
+      nextbase.logger.info('Done')
       resolve()
     })
   })
 }
 
-const bootNextApp = async (args: { payload: Payload }): Promise<ChildProcessWithoutNullStreams> => {
-  const { payload } = args
+const bootNextApp = async (args: { nextbase: Nextbase }): Promise<ChildProcessWithoutNullStreams> => {
+  const { nextbase } = args
 
   let started = false
 
@@ -51,11 +51,11 @@ const bootNextApp = async (args: { payload: Payload }): Promise<ChildProcessWith
 
     app.stdout.on('data', (data) => {
       if (!started) {
-        payload.logger.info('Starting Next.js...')
+        nextbase.logger.info('Starting Next.js...')
         started = true
       }
 
-      payload.logger.info(data.toString())
+      nextbase.logger.info(data.toString())
 
       if (data.toString().includes('Ready in')) {
         resolve(app)
@@ -63,18 +63,18 @@ const bootNextApp = async (args: { payload: Payload }): Promise<ChildProcessWith
     })
 
     app.stderr.on('data', (data) => {
-      payload.logger.error(data.toString())
+      nextbase.logger.error(data.toString())
     })
 
     app.on('exit', (code) => {
-      payload.logger.info(`Next.js exited with code ${code}`)
+      nextbase.logger.info(`Next.js exited with code ${code}`)
       reject()
     })
   })
 }
 
 export const startLivePreviewDemo = async (args: {
-  payload: Payload
+  nextbase: Nextbase
 }): Promise<ChildProcessWithoutNullStreams> => {
   await installNodeModules(args)
   const process = await bootNextApp(args)

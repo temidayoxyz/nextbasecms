@@ -83,7 +83,7 @@ html[data-theme='dark'] .eval-diff__line[data-line='del'] {
 
 /*
  * Shiki emits both light + dark styles via CSS variables when given `themes: { light, dark }`.
- * Light is the default; in Payload's dark mode, swap to the dark variables.
+ * Light is the default; in Nextbase's dark mode, swap to the dark variables.
  */
 html[data-theme='dark'] {
   .eval-diff .shiki,

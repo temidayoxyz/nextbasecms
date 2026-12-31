@@ -1,4 +1,4 @@
-import type { Config, PayloadRequest } from 'payload'
+import type { Config, NextbaseRequest } from 'nextbase'
 
 import * as blob from '@vercel/blob'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -27,7 +27,7 @@ const mocks = vi.hoisted(() => ({
   })),
 }))
 
-vi.mock('@payloadcms/plugin-cloud-storage/utilities', () => ({
+vi.mock('@nextbasecms/plugin-cloud-storage/utilities', () => ({
   buildStoragePathData: mocks.buildStoragePathData,
   buildUploadStoragePathData: mocks.buildUploadStoragePathData,
   isStoragePathWithinCollectionPrefix: mocks.isStoragePathWithinCollectionPrefix,
@@ -65,7 +65,7 @@ const generateInstructions = async ({
     prefix: '',
   } as never)
   const req = {
-    payload: {
+    nextbase: {
       collections: {
         media: { config: { access: { update: async () => true }, upload: true } },
       },
@@ -75,7 +75,7 @@ const generateInstructions = async ({
       secret: 'secret',
     },
     t: vi.fn(),
-  } as unknown as PayloadRequest
+  } as unknown as NextbaseRequest
 
   return generatedAdapter.uploadInstructions?.generate({
     collectionSlug: 'media',

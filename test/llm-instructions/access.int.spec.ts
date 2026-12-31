@@ -1,8 +1,8 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-import { createPayloadRequest } from 'payload'
-import { getLLMInstructions } from 'payload/internal'
-import { instructionsCollectionSlug } from 'payload/shared'
+import { createNextbaseRequest } from 'nextbase'
+import { getLLMInstructions } from 'nextbase/internal'
+import { instructionsCollectionSlug } from 'nextbase/shared'
 import { expect, vi } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
@@ -13,16 +13,16 @@ test.suite('LLM instruction target access', { config: './config.ts' }, () => {
     vi.restoreAllMocks()
   })
 
-  test('should not grant access to another entity type with the same slug', async ({ payload }) => {
-    const { user } = await payload.login({ collection: 'users', data: devUser })
+  test('should not grant access to another entity type with the same slug', async ({ nextbase }) => {
+    const { user } = await nextbase.login({ collection: 'users', data: devUser })
 
     // Simulate an instruction record left over from a previously configured global.
-    await payload.db.create({
+    await nextbase.db.create({
       collection: instructionsCollectionSlug,
       data: { id: 'global-pages', entitySlug: 'pages', entityType: 'global' },
     })
 
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection: instructionsCollectionSlug,
       overrideAccess: false,
       user,
@@ -37,7 +37,7 @@ test.suite('LLM instruction target access', { config: './config.ts' }, () => {
       }),
     ])
     await expect(
-      payload.update({
+      nextbase.update({
         id: 'global-pages',
         collection: instructionsCollectionSlug,
         data: { additionalInstructions: null },
@@ -48,21 +48,21 @@ test.suite('LLM instruction target access', { config: './config.ts' }, () => {
   })
 
   test('should return configured instructions without logging an error when all target reads are denied', async ({
-    payload,
+    nextbase,
   }) => {
-    const { user } = await payload.login({ collection: 'users', data: devUser })
+    const { user } = await nextbase.login({ collection: 'users', data: devUser })
 
-    for (const target of [...payload.config.collections, ...payload.config.globals]) {
+    for (const target of [...nextbase.config.collections, ...nextbase.config.globals]) {
       if (target.slug !== instructionsCollectionSlug) {
         vi.spyOn(target.access, 'read').mockResolvedValue(false)
       }
     }
 
-    const logger = vi.spyOn(payload.logger, 'error')
-    const req = await createPayloadRequest({ payload, user })
+    const logger = vi.spyOn(nextbase.logger, 'error')
+    const req = await createNextbaseRequest({ nextbase, user })
     const instructions = await getLLMInstructions({ slug: 'pages', type: 'collection', req })
 
-    expect(instructions).toBe(payload.collections.pages.config.llmInstructions)
+    expect(instructions).toBe(nextbase.collections.pages.config.llmInstructions)
     expect(logger).not.toHaveBeenCalled()
   })
 
@@ -71,19 +71,19 @@ test.suite('LLM instruction target access', { config: './config.ts' }, () => {
     { slug: 'site-settings', type: 'global' },
   ] as const) {
     const id = `${target.type}-${target.slug}`
-    const getTargetConfig = ({ payload }: { payload: Payload }) =>
+    const getTargetConfig = ({ nextbase }: { nextbase: Nextbase }) =>
       target.type === 'collection'
-        ? payload.collections[target.slug].config
-        : payload.config.globals.find(({ slug }) => slug === target.slug)!
+        ? nextbase.collections[target.slug].config
+        : nextbase.config.globals.find(({ slug }) => slug === target.slug)!
 
     test(`should omit ${target.type} instructions from lists when target read access is denied`, async ({
-      payload,
+      nextbase,
     }) => {
-      const { user } = await payload.login({ collection: 'users', data: devUser })
+      const { user } = await nextbase.login({ collection: 'users', data: devUser })
 
-      vi.spyOn(getTargetConfig({ payload }).access, 'read').mockResolvedValue(false)
+      vi.spyOn(getTargetConfig({ nextbase }).access, 'read').mockResolvedValue(false)
 
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: instructionsCollectionSlug,
         overrideAccess: false,
         pagination: false,
@@ -95,14 +95,14 @@ test.suite('LLM instruction target access', { config: './config.ts' }, () => {
     })
 
     test(`should deny direct reads of ${target.type} instructions without target read access`, async ({
-      payload,
+      nextbase,
     }) => {
-      const { user } = await payload.login({ collection: 'users', data: devUser })
+      const { user } = await nextbase.login({ collection: 'users', data: devUser })
 
-      vi.spyOn(getTargetConfig({ payload }).access, 'read').mockResolvedValue(false)
+      vi.spyOn(getTargetConfig({ nextbase }).access, 'read').mockResolvedValue(false)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id,
           collection: instructionsCollectionSlug,
           overrideAccess: false,
@@ -113,21 +113,21 @@ test.suite('LLM instruction target access', { config: './config.ts' }, () => {
 
     for (const deniedOperation of ['read', 'update'] as const) {
       test(`should deny editing ${target.type} instructions without target ${deniedOperation} access`, async ({
-        payload,
+        nextbase,
       }) => {
-        const { user } = await payload.login({ collection: 'users', data: devUser })
+        const { user } = await nextbase.login({ collection: 'users', data: devUser })
 
-        await payload.findByID({
+        await nextbase.findByID({
           id,
           collection: instructionsCollectionSlug,
           overrideAccess: false,
           user,
         })
 
-        vi.spyOn(getTargetConfig({ payload }).access, deniedOperation).mockResolvedValue(false)
+        vi.spyOn(getTargetConfig({ nextbase }).access, deniedOperation).mockResolvedValue(false)
 
         await expect(
-          payload.update({
+          nextbase.update({
             id,
             collection: instructionsCollectionSlug,
             data: { additionalInstructions: null },
@@ -139,23 +139,23 @@ test.suite('LLM instruction target access', { config: './config.ts' }, () => {
     }
 
     test(`should allow conditional ${target.type} access without applying target document filters to instructions`, async ({
-      payload,
+      nextbase,
     }) => {
-      const { user } = await payload.login({ collection: 'users', data: devUser })
-      const targetConfig = getTargetConfig({ payload })
+      const { user } = await nextbase.login({ collection: 'users', data: devUser })
+      const targetConfig = getTargetConfig({ nextbase })
       const readAccess = vi
         .spyOn(targetConfig.access, 'read')
         .mockResolvedValue({ title: { equals: 'An accessible document' } })
       const updateAccess = vi
         .spyOn(targetConfig.access, 'update')
         .mockResolvedValue({ title: { equals: 'An editable document' } })
-      const doc = await payload.findByID({
+      const doc = await nextbase.findByID({
         id,
         collection: instructionsCollectionSlug,
         overrideAccess: false,
         user,
       })
-      const updated = await payload.update({
+      const updated = await nextbase.update({
         id: doc.id,
         collection: instructionsCollectionSlug,
         data: { additionalInstructions: null },

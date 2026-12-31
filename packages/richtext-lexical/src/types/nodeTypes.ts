@@ -18,10 +18,10 @@ import type {
 import type { SerializedUploadNode } from '../features/upload/server/schema.js'
 
 // The declarations below must stay byte-for-byte aligned with the TS source
-// strings Payload appends to `payload-types.ts` — twins live in
+// strings Nextbase appends to `nextbase-types.ts` — twins live in
 // `types/builtInNodes.ts` and per-feature `schema.ts`.
 
-/** @internal Core Lexical types — see @payloadcms/richtext-lexical. */
+/** @internal Core Lexical types — see @nextbasecms/richtext-lexical. */
 export type LexicalElementFormat = '' | 'center' | 'end' | 'justify' | 'left' | 'right' | 'start'
 export type LexicalElementDirection = ('ltr' | 'rtl') | null
 

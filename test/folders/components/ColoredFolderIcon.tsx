@@ -1,8 +1,8 @@
 'use client'
 
-import type { CollectionIconProps } from 'payload'
+import type { CollectionIconProps } from 'nextbase'
 
-import { FolderIcon } from '@payloadcms/ui'
+import { FolderIcon } from '@nextbasecms/ui'
 import React from 'react'
 
 import './index.css'

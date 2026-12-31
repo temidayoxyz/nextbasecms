@@ -1,7 +1,7 @@
-import type { BlocksFieldServerProps } from 'payload'
+import type { BlocksFieldServerProps } from 'nextbase'
 import type React from 'react'
 
-import { BlocksField } from '@payloadcms/ui'
+import { BlocksField } from '@nextbasecms/ui'
 
 export const CustomBlocksFieldServer: React.FC<BlocksFieldServerProps> = ({
   clientField,

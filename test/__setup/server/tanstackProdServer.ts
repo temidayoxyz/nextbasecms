@@ -18,7 +18,7 @@ const READY_SENTINEL = 'Listening on'
  * `vite preview` cannot be used here — it only serves the static client build,
  * but this app has no `index.html`; all HTML is streamed by the server handler.
  *
- * The build bundles Payload's own code but leaves its packages external, and Node can't reach them walking up from `dist/`.
+ * The build bundles Nextbase's own code but leaves its packages external, and Node can't reach them walking up from `dist/`.
  * Before serving we link them onto the output's resolution chain — direct deps from `test/node_modules`, transitive deps from pnpm's flat virtual store.
  */
 export async function startTanstackProdServer({
@@ -42,8 +42,8 @@ export async function startTanstackProdServer({
   const buildEnv = {
     ...process.env,
     NODE_ENV: 'production' as const,
-    PAYLOAD_CORE_DEV: 'true',
-    PAYLOAD_TEST_SUITE: testSuiteArg,
+    NEXTBASE_CORE_DEV: 'true',
+    NEXTBASE_TEST_SUITE: testSuiteArg,
     ROOT_DIR: testDir,
   }
 
@@ -64,9 +64,9 @@ export async function startTanstackProdServer({
     })
   })
 
-  // The build bundles Payload's own code but leaves its packages external, and
+  // The build bundles Nextbase's own code but leaves its packages external, and
   // Node can't reach them walking up from `dist/`. They live in two places:
-  // direct deps (`payload`, `@payloadcms/*`) at the top level of `test/node_modules`,
+  // direct deps (`nextbase`, `@nextbasecms/*`) at the top level of `test/node_modules`,
   // transitive deps (`pino`, `mongodb`, …) only in pnpm's flat virtual store.
   // Link both onto the output's resolution chain so every external resolves:
   // `server/node_modules` covers direct deps, `node_modules` (a level up) the store.

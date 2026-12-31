@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url'
 import { login } from '../__helpers/e2e/auth/login.js'
 import { logoutViaNav } from '../__helpers/e2e/auth/logout.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 
@@ -21,7 +21,7 @@ test.describe('serverURL', () => {
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
 
-    const { payload, serverURL } = await initPayloadE2ENoConfig({ dirname })
+    const { nextbase, serverURL } = await initNextbaseE2ENoConfig({ dirname })
     url = new AdminUrlUtil(serverURL, 'posts')
 
     const context = await browser.newContext()

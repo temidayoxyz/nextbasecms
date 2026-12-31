@@ -245,7 +245,7 @@ export function LexicalMenu({
       })
 
       setTimeout(() => {
-        // Needed in Firefox. See https://github.com/payloadcms/payload/issues/10724
+        // Needed in Firefox. See https://example.invalid/nextbase/issues/10724
         let selection: BaseSelection | undefined
         editor.read(() => {
           selection = $getSelection()?.clone()
@@ -303,8 +303,8 @@ export function LexicalMenu({
     return mergeRegister(
       editor.registerCommand<KeyboardEvent>(
         KEY_ARROW_DOWN_COMMAND,
-        (payload) => {
-          const event = payload
+        (nextbase) => {
+          const event = nextbase
           if (groups !== null && groups.length && selectedItemKey !== null) {
             const allItems = groups.flatMap((group) => group.items)
             const selectedIndex = allItems.findIndex((item) => item.key === selectedItemKey)
@@ -332,8 +332,8 @@ export function LexicalMenu({
       ),
       editor.registerCommand<KeyboardEvent>(
         KEY_ARROW_UP_COMMAND,
-        (payload) => {
-          const event = payload
+        (nextbase) => {
+          const event = nextbase
           if (groups !== null && groups.length && selectedItemKey !== null) {
             const allItems = groups.flatMap((group) => group.items)
             const selectedIndex = allItems.findIndex((item) => item.key === selectedItemKey)
@@ -358,8 +358,8 @@ export function LexicalMenu({
       ),
       editor.registerCommand<KeyboardEvent>(
         KEY_ESCAPE_COMMAND,
-        (payload) => {
-          const event = payload
+        (nextbase) => {
+          const event = nextbase
           event.preventDefault()
           event.stopImmediatePropagation()
           close()
@@ -369,8 +369,8 @@ export function LexicalMenu({
       ),
       editor.registerCommand<KeyboardEvent>(
         KEY_TAB_COMMAND,
-        (payload) => {
-          const event = payload
+        (nextbase) => {
+          const event = nextbase
 
           if (groups === null || selectedItemKey === null) {
             return false

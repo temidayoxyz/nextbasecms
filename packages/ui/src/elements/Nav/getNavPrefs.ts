@@ -1,9 +1,9 @@
-import type { NavPreferences, PayloadRequest } from 'payload'
+import type { NavPreferences, NextbaseRequest } from 'nextbase'
 
-import { PREFERENCE_KEYS } from 'payload/shared'
+import { PREFERENCE_KEYS } from 'nextbase/shared'
 import { cache } from 'react'
 
-export const getNavPrefs = cache(async (req: PayloadRequest): Promise<NavPreferences> => {
+export const getNavPrefs = cache(async (req: NextbaseRequest): Promise<NavPreferences> => {
   if (!req?.user?.collection) {
     return { activeTab: undefined, groups: {}, open: true }
   }
@@ -11,9 +11,9 @@ export const getNavPrefs = cache(async (req: PayloadRequest): Promise<NavPrefere
   // Navigation renders alongside document creation and must not join its transaction.
   const preferencesReq = { ...req, transactionID: undefined }
 
-  const navPrefs = await req.payload
+  const navPrefs = await req.nextbase
     .find({
-      collection: 'payload-preferences',
+      collection: 'nextbase-preferences',
       depth: 0,
       limit: 1,
       overrideAccess: true,
@@ -41,9 +41,9 @@ export const getNavPrefs = cache(async (req: PayloadRequest): Promise<NavPrefere
     })
     ?.then((res) => res?.docs?.[0]?.value)
 
-  const sidebarPrefs = await req.payload
+  const sidebarPrefs = await req.nextbase
     .find({
-      collection: 'payload-preferences',
+      collection: 'nextbase-preferences',
       depth: 0,
       limit: 1,
       overrideAccess: true,

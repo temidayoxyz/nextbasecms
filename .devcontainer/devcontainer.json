@@ -1,8 +1,8 @@
 {
-  "name": "Payload Monorepo",
+  "name": "Nextbase Monorepo",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "features": {
-    "ghcr.io/payloadcms/devcontainer-features/mise-bootstrap:1": {},
+    "ghcr.io/nextbasecms/devcontainer-features/mise-bootstrap:1": {},
     "ghcr.io/devcontainers/features/docker-in-docker:2": {},
     "ghcr.io/devcontainers/features/common-utils:2": {
       "configureZshAsDefaultShell": true,

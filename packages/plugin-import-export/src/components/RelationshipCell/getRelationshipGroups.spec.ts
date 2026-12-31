@@ -1,4 +1,4 @@
-import type { ClientCollectionConfig } from 'payload'
+import type { ClientCollectionConfig } from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 

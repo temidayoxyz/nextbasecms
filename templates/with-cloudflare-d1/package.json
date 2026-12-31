@@ -5,19 +5,19 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" payload build",
+    "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" nextbase build",
     "deploy": "pnpm run deploy:database && pnpm run deploy:app",
     "deploy:app": "opennextjs-cloudflare build --env=$CLOUDFLARE_ENV && opennextjs-cloudflare deploy --env=$CLOUDFLARE_ENV",
-    "deploy:database": "cross-env NODE_ENV=production PAYLOAD_SECRET=ignore PAYLOAD_CLOUDFLARE_REMOTE=true payload migrate && wrangler d1 execute D1 --command 'PRAGMA optimize' --env=$CLOUDFLARE_ENV --remote",
+    "deploy:database": "cross-env NODE_ENV=production NEXTBASE_SECRET=ignore NEXTBASE_CLOUDFLARE_REMOTE=true nextbase migrate && wrangler d1 execute D1 --command 'PRAGMA optimize' --env=$CLOUDFLARE_ENV --remote",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "devsafe": "rm -rf .next && rm -rf .open-next && cross-env NODE_OPTIONS=--no-deprecation next dev",
-    "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
-    "generate:types": "pnpm run generate:types:cloudflare && pnpm run generate:types:payload",
+    "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation nextbase generate:importmap",
+    "generate:types": "pnpm run generate:types:cloudflare && pnpm run generate:types:nextbase",
     "generate:types:cloudflare": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
-    "generate:types:payload": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
+    "generate:types:nextbase": "cross-env NODE_OPTIONS=--no-deprecation nextbase generate:types",
     "ii": "pnpm install --ignore-workspace",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
-    "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
+    "nextbase": "cross-env NODE_OPTIONS=--no-deprecation nextbase",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview --env=$CLOUDFLARE_ENV",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "pnpm run test:int && pnpm run test:e2e",
@@ -26,16 +26,16 @@
   },
   "dependencies": {
     "@opennextjs/cloudflare": "^1.11.0",
-    "@payloadcms/db-d1-sqlite": "4.0.0-beta.15",
-    "@payloadcms/next": "4.0.0-beta.15",
-    "@payloadcms/richtext-lexical": "4.0.0-beta.15",
-    "@payloadcms/storage-r2": "4.0.0-beta.15",
-    "@payloadcms/ui": "4.0.0-beta.15",
+    "@nextbasecms/db-d1-sqlite": "4.0.0-beta.15",
+    "@nextbasecms/next": "4.0.0-beta.15",
+    "@nextbasecms/richtext-lexical": "4.0.0-beta.15",
+    "@nextbasecms/storage-r2": "4.0.0-beta.15",
+    "@nextbasecms/ui": "4.0.0-beta.15",
     "cross-env": "10.1.0",
     "dotenv": "16.4.7",
     "graphql": "^16.8.1",
     "next": "16.5.0",
-    "payload": "4.0.0-beta.15",
+    "nextbase": "4.0.0-beta.15",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -70,7 +70,7 @@
   },
   "cloudflare": {
     "bindings": {
-      "PAYLOAD_SECRET": {
+      "NEXTBASE_SECRET": {
         "description": "Generate a random string using `openssl rand -hex 32`"
       }
     }

@@ -28,11 +28,11 @@ COPY --from=builder /app/website/build/ ./build
 # __dirname is not defined error
 RUN npm install sharp@0.32.6
 
-# These files are required by Payload to avoid file opening errors
-# https://github.com/payloadcms/payload/issues/11276
+# These files are required by Nextbase to avoid file opening errors
+# https://example.invalid/nextbase/issues/11276
 COPY --from=builder /app/website/package.json ./package.json
-COPY --from=builder /app/payload/src/payload.config.ts ./payload.config.ts
-ENV PAYLOAD_CONFIG_PATH=./payload.config.ts
+COPY --from=builder /app/nextbase/src/nextbase.config.ts ./nextbase.config.ts
+ENV NEXTBASE_CONFIG_PATH=./nextbase.config.ts
 
 EXPOSE 3000
 ENV PORT=3000

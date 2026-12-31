@@ -1,10 +1,10 @@
 'use client'
-import type { I18nClient } from '@payloadcms/translations'
-import type { ClientBlock, ClientWidget, Labels } from 'payload'
+import type { I18nClient } from '@nextbasecms/translations'
+import type { ClientBlock, ClientWidget, Labels } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
-import { toWords } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { toWords } from 'nextbase/shared'
 import React, { useEffect, useMemo, useState } from 'react'
 
 import { DefaultBlockImage } from '../../graphics/DefaultBlockImage/index.js'

@@ -480,7 +480,7 @@ export const caTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Enganxeu a continuació',
     pasteField: 'Enganxar camp',
     pasteRow: 'Enganxar fila',
-    payloadSettings: 'configuracio Nextbase',
+    nextbaseSettings: 'configuracio Nextbase',
     permanentlyDelete: 'Esborrar permanentment',
     permanentlyDeletedCountSuccessfully:
       "S'ha eliminat permanentment {{count}} {{label}} amb èxit.",

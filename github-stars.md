@@ -1,3 +1,3 @@
 ## ⭐ Like what we're doing? Give us a star
 
-![payload-github-star](https://cms.payloadcms.com/media/payload-github-star.gif)
+![nextbase-github-star](https://cms.example.invalid/media/nextbase-github-star.gif)

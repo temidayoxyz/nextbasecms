@@ -1,6 +1,6 @@
 'use client'
 
-import type { BuildFormStateArgs, Data, FormState, PayloadRequest, User } from 'payload'
+import type { BuildFormStateArgs, Data, FormState, NextbaseRequest, User } from 'nextbase'
 import type { Dispatch, RefObject } from 'react'
 
 import { dequal } from 'dequal/lite'
@@ -8,7 +8,7 @@ import {
   deepCopyObjectSimpleWithoutReactComponents,
   getDataFromFormState,
   hasAutosaveEnabled,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import React, { use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { TaskContext, UseQueueResult } from '../../hooks/useQueue.js'
@@ -645,12 +645,12 @@ export const useFormState = ({
                 path: pathSegments,
                 preferences: {} as any,
                 req: {
-                  payload: {
+                  nextbase: {
                     config,
                   },
                   t,
                   user,
-                } as unknown as PayloadRequest,
+                } as unknown as NextbaseRequest,
                 siblingData: contextRef.current.getSiblingData(path),
               })
 

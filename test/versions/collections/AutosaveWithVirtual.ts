@@ -1,4 +1,4 @@
-import type { CollectionConfig, Field, FieldHook } from 'payload'
+import type { CollectionConfig, Field, FieldHook } from 'nextbase'
 
 import { autosaveWithVirtualSlug } from '../slugs.js'
 

@@ -1,6 +1,6 @@
-import type { DrizzleAdapter } from '@payloadcms/drizzle'
+import type { DrizzleAdapter } from '@nextbasecms/drizzle'
 
-import { and, eq, ne } from '@payloadcms/db-postgres/drizzle'
+import { and, eq, ne } from '@nextbasecms/db-postgres/drizzle'
 import { assert, expect } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
@@ -30,8 +30,8 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
         rowIDStorageGlobalSlug,
         versionedRowIDStorageGlobalSlug,
       ]) {
-        test(`should separate public and storage IDs in ${slug}`, ({ payload }) => {
-          const adapter = payload.db as unknown as DrizzleAdapter
+        test(`should separate public and storage IDs in ${slug}`, ({ nextbase }) => {
+          const adapter = nextbase.db as unknown as DrizzleAdapter
           const tableName = slug.replaceAll('-', '_')
           const storageType =
             adapter.idType === 'uuid' || adapter.idType === 'uuidv7'
@@ -49,15 +49,15 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
         })
       }
 
-      test('should return a zero public row ID when reading through Payload', async ({
-        payload,
+      test('should return a zero public row ID when reading through Nextbase', async ({
+        nextbase,
       }) => {
-        const created = await payload.create({
+        const created = await nextbase.create({
           collection: rowIDStorageSlug,
           overrideAccess: true,
           data: { numericItems: [{ id: 0, label: 'Zero' }] },
         })
-        const found = await payload.findByID({
+        const found = await nextbase.findByID({
           collection: rowIDStorageSlug,
           overrideAccess: true,
           id: created.id,
@@ -67,11 +67,11 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
       })
 
       test('keeps the parent_uuid field index alongside the unique array row ID index', async ({
-        payload,
+        nextbase,
       }) => {
         const collection = rowIDStorageSlug
         const indexedItems = [{ parent_uuid: 'first' }, { parent_uuid: 'second' }]
-        const document = await payload.create({
+        const document = await nextbase.create({
           collection,
           data: { indexedItems },
           overrideAccess: true,
@@ -81,7 +81,7 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
         assert.exists(firstRowID)
 
         await expect(
-          payload.db.updateOne({
+          nextbase.db.updateOne({
             collection,
             id: document.id,
             data: { indexedItems: { $push: { id: firstRowID, parent_uuid: 'duplicate' } } },
@@ -90,18 +90,18 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
           name: 'ValidationError',
           data: { errors: [{ message: 'Value must be unique' }] },
         })
-        const found = await payload.find({
+        const found = await nextbase.find({
           collection,
           overrideAccess: true,
           where: { 'indexedItems.parent_uuid': { equals: 'second' } },
         })
         expect(found.docs).toMatchObject([{ id: document.id, indexedItems: document.indexedItems }])
 
-        const { generateDrizzleJson } = await payload.db.requireDrizzleKit()
-        const { tables } = await generateDrizzleJson(payload.db.schema)
+        const { generateDrizzleJson } = await nextbase.db.requireDrizzleKit()
+        const { tables } = await generateDrizzleJson(nextbase.db.schema)
         const tableName = 'row_id_storage_indexed_items'
-        const postgres = payload.db.name === 'postgres'
-        const tableKey = postgres ? `${payload.db.schemaName || 'public'}.${tableName}` : tableName
+        const postgres = nextbase.db.name === 'postgres'
+        const tableKey = postgres ? `${nextbase.db.schemaName || 'public'}.${tableName}` : tableName
         expect(tables[tableKey]?.indexes[`${tableName}_parent_uuid_idx`]).toMatchObject({
           columns: postgres ? [{ expression: 'parent_uuid' }] : ['parent_uuid'],
           isUnique: false,
@@ -109,20 +109,20 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
       })
 
       test('keeps both indexes when a field index and a row ID index differ only in case', async ({
-        payload,
+        nextbase,
       }) => {
         const collection = rowIDStorageSlug
         const item = { id: 'case-row', label: 'Original' }
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection,
           data: { case_parent_uuid: 'indexed', caseItems: [item] },
           overrideAccess: true,
         })
 
-        const { generateDrizzleJson } = await payload.db.requireDrizzleKit()
-        const { tables } = await generateDrizzleJson(payload.db.schema)
-        const postgres = payload.db.name === 'postgres'
-        const prefix = postgres ? `${payload.db.schemaName || 'public'}.` : ''
+        const { generateDrizzleJson } = await nextbase.db.requireDrizzleKit()
+        const { tables } = await generateDrizzleJson(nextbase.db.schema)
+        const postgres = nextbase.db.name === 'postgres'
+        const prefix = postgres ? `${nextbase.db.schemaName || 'public'}.` : ''
         const arrayTableName = 'row_id_storage_Case'
         const rowIDIndex = postgres
           ? `${arrayTableName}_parent_uuid_idx`
@@ -135,34 +135,34 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
         })
 
         await expect(
-          payload.db.updateOne({ collection, id, data: { caseItems: { $push: item } } }),
+          nextbase.db.updateOne({ collection, id, data: { caseItems: { $push: item } } }),
         ).rejects.toMatchObject({
           name: 'ValidationError',
           data: { errors: [{ message: 'Value must be unique' }] },
         })
-        const saved = await payload.findByID({ collection, id, overrideAccess: true })
+        const saved = await nextbase.findByID({ collection, id, overrideAccess: true })
         expect(saved.caseItems).toEqual([item])
       })
 
       test('preserves a configured uuid field alongside the public block ID', async ({
-        payload,
+        nextbase,
       }) => {
         const collection = rowIDStorageSlug
         const block = { id: 'first-block', blockType: 'row-reference' as const, uuid: 'ref-42' }
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection,
           data: { referenceBlocks: [block] },
           overrideAccess: true,
         })
-        const saved = await payload.findByID({ collection, id, overrideAccess: true })
+        const saved = await nextbase.findByID({ collection, id, overrideAccess: true })
         expect(saved.referenceBlocks).toMatchObject([block])
       })
 
       test('keeps selections on their own block when configured positions repeat', async ({
-        payload,
+        nextbase,
       }) => {
         const collection = rowIDStorageSlug
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection,
           data: {
             referenceBlocks: [
@@ -172,7 +172,7 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
           },
           overrideAccess: true,
         })
-        const saved = await payload.findByID({ collection, id, overrideAccess: true })
+        const saved = await nextbase.findByID({ collection, id, overrideAccess: true })
         expect(
           Object.fromEntries(saved.referenceBlocks!.map((block) => [block.id, block.colors])),
         ).toEqual({
@@ -182,11 +182,11 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
       })
 
       test('rolls back the whole array append when its last row has a duplicate ID', async ({
-        payload,
+        nextbase,
       }) => {
         const collection = rowIDStorageSlug
         const original = { id: 'existing', label: 'Original' }
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection,
           data: { items: [original] },
           overrideAccess: true,
@@ -196,30 +196,30 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
           label: `New ${i}`,
         }))
         const append = (items: typeof additions) =>
-          payload.db.updateOne({ collection, id, data: { items: { $push: items } } })
+          nextbase.db.updateOne({ collection, id, data: { items: { $push: items } } })
 
         await expect(append([...additions, original])).rejects.toMatchObject({
           name: 'ValidationError',
           data: { errors: [{ message: 'Value must be unique' }] },
         })
-        const afterConflict = await payload.findByID({ collection, id, overrideAccess: true })
+        const afterConflict = await nextbase.findByID({ collection, id, overrideAccess: true })
         expect(afterConflict.items).toEqual([original])
 
         await append(additions)
-        const retried = await payload.findByID({ collection, id, overrideAccess: true })
+        const retried = await nextbase.findByID({ collection, id, overrideAccess: true })
         expect(retried.items).toEqual([original, ...additions])
       })
 
       test('keeps nested values on the correct rows when appending a mixed batch', async ({
-        payload,
+        nextbase,
       }) => {
         const collection = 'reserved-field-name-clashes'
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection,
           data: { localizedScores: [{ values: [10] }] },
           overrideAccess: true,
         })
-        await payload.db.updateOne({
+        await nextbase.db.updateOne({
           collection,
           id,
           data: {
@@ -228,7 +228,7 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
             },
           },
         })
-        const saved = await payload.findByID({
+        const saved = await nextbase.findByID({
           collection,
           id,
           locale: 'all',
@@ -241,15 +241,15 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
         ])
       })
 
-      test('allocates distinct array positions for concurrent appends', async ({ payload }) => {
+      test('allocates distinct array positions for concurrent appends', async ({ nextbase }) => {
         const collection = rowIDStorageSlug
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection,
           data: { items: [{ label: 'Original' }] },
           overrideAccess: true,
         })
         const append = (prefix: string) =>
-          payload.db.updateOne({
+          nextbase.db.updateOne({
             collection,
             id,
             data: {
@@ -261,8 +261,8 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
 
         await Promise.all([append('A'), append('B')])
 
-        const table = payload.db.tables.row_id_storage_items
-        const db = payload.db.primaryDrizzle ?? payload.db.drizzle
+        const table = nextbase.db.tables.row_id_storage_items
+        const db = nextbase.db.primaryDrizzle ?? nextbase.db.drizzle
         const rows: { label: string; order: number }[] = await db
           .select({ label: table.label, order: table._order })
           .from(table)
@@ -276,18 +276,18 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
       })
 
       test('rolls back rows with repeated positions when a later public ID already exists', async ({
-        payload,
+        nextbase,
       }) => {
         const collection = rowIDStorageSlug
         const original = { id: 'existing', label: 'Original' }
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection,
           data: { caseItems: [original] },
           overrideAccess: true,
         })
 
         await expect(
-          payload.db.updateOne({
+          nextbase.db.updateOne({
             collection,
             id,
             data: {
@@ -304,19 +304,19 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
           data: { errors: [{ message: 'Value must be unique' }] },
         })
 
-        const saved = await payload.findByID({ collection, id, overrideAccess: true })
+        const saved = await nextbase.findByID({ collection, id, overrideAccess: true })
         expect(saved.caseItems).toEqual([original])
       })
 
       test('concurrent appends can reuse an ID across documents but only once per array', async ({
-        payload,
+        nextbase,
       }) => {
         const collection = rowIDStorageSlug
-        const first = await payload.create({ collection, data: {}, overrideAccess: true })
-        const second = await payload.create({ collection, data: {}, overrideAccess: true })
+        const first = await nextbase.create({ collection, data: {}, overrideAccess: true })
+        const second = await nextbase.create({ collection, data: {}, overrideAccess: true })
         const rowID = '507f1f77bcf86cd799439011'
         const append = (id: typeof first.id) =>
-          payload.db.updateOne({
+          nextbase.db.updateOne({
             collection,
             id,
             data: { items: { $push: { id: rowID, label: 'Shared ID' } } },
@@ -334,24 +334,24 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
           },
         ])
         for (const id of [first.id, second.id]) {
-          const document = await payload.findByID({ collection, id, overrideAccess: true })
+          const document = await nextbase.findByID({ collection, id, overrideAccess: true })
           expect(document.items).toEqual([{ id: rowID, label: 'Shared ID' }])
         }
       })
 
-      test('should find documents by public array row ID', async ({ payload }) => {
+      test('should find documents by public array row ID', async ({ nextbase }) => {
         const publicID = '507f1f77bcf86cd799439011'
-        const created = await payload.create({
+        const created = await nextbase.create({
           collection: rowIDStorageSlug,
           overrideAccess: true,
           data: { items: [{ id: publicID, label: 'Match' }] },
         })
-        await payload.create({
+        await nextbase.create({
           collection: rowIDStorageSlug,
           overrideAccess: true,
           data: { items: [{ label: 'Other' }] },
         })
-        const found = await payload.find({
+        const found = await nextbase.find({
           collection: rowIDStorageSlug,
           overrideAccess: true,
           where: { 'items.id': { equals: publicID } },
@@ -362,54 +362,54 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
       })
 
       test('saving a document whose ID matches another array row preserves its selections', async ({
-        payload,
+        nextbase,
       }) => {
         const collection = 'select-has-many'
-        const pageA = await payload.create({
+        const pageA = await nextbase.create({
           collection,
           data: { rows: [{ colors: ['red'] }, { colors: ['green'] }] },
           overrideAccess: true,
         })
-        const rows = payload.db.tables.select_has_many_rows
-        const db = payload.db.primaryDrizzle ?? payload.db.drizzle
+        const rows = nextbase.db.tables.select_has_many_rows
+        const db = nextbase.db.primaryDrizzle ?? nextbase.db.drizzle
         const [pageARow] = await db
           .select({ id: rows.id })
           .from(rows)
           .where(and(eq(rows._parentID, pageA.id), ne(rows.id, pageA.id)))
           .limit(1)
         assert.isDefined(pageARow)
-        const pageB = await payload.db.create({ collection, customID: pageARow.id, data: {} })
+        const pageB = await nextbase.db.create({ collection, customID: pageARow.id, data: {} })
         expect(pageB.id).toBe(pageARow.id)
 
-        const saved = await payload.update({
+        const saved = await nextbase.update({
           collection,
           id: pageB.id,
           data: { rows: [{ colors: ['blue'] }] },
           overrideAccess: true,
         })
         expect(saved.rows?.[0]?.colors).toEqual(['blue'])
-        const reloaded = await payload.findByID({ collection, id: pageA.id, overrideAccess: true })
+        const reloaded = await nextbase.findByID({ collection, id: pageA.id, overrideAccess: true })
         expect(reloaded.rows).toEqual(pageA.rows)
       })
     },
   )
 
   test('filtering by a custom document ID uses the id field when the collection also has a _uuid field', async ({
-    payload,
+    nextbase,
   }) => {
     const collection = 'custom-id-with-uuid'
-    await payload.create({
+    await nextbase.create({
       collection,
       data: { id: 'first', _uuid: 'second' },
       overrideAccess: true,
     })
-    await payload.create({
+    await nextbase.create({
       collection,
       data: { id: 'second', _uuid: 'first' },
       overrideAccess: true,
     })
 
-    const found = await payload.find({
+    const found = await nextbase.find({
       collection,
       where: { id: { equals: 'first' } },
       overrideAccess: true,
@@ -419,25 +419,25 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
   })
 
   test('saving one document preserves nested selections on another document', async ({
-    payload,
+    nextbase,
   }) => {
     const collection = 'select-has-many'
-    const pageA = await payload.create({
+    const pageA = await nextbase.create({
       collection,
       data: { rows: [{ colors: ['red'] }, { colors: ['green'] }] },
       overrideAccess: true,
     })
-    const pageB = await payload.create({
+    const pageB = await nextbase.create({
       collection,
       data: { rows: [{ colors: ['red'] }] },
       overrideAccess: true,
     })
     const pageBRowID = pageB.rows![0]!.id
-    const readPageA = () => payload.findByID({ collection, id: pageA.id, overrideAccess: true })
+    const readPageA = () => nextbase.findByID({ collection, id: pageA.id, overrideAccess: true })
     const before = await readPageA()
     expect(before.rows?.map(({ colors }) => colors)).toEqual([['red'], ['green']])
 
-    const saved = await payload.update({
+    const saved = await nextbase.update({
       collection,
       id: pageB.id,
       data: { rows: [{ id: pageBRowID, colors: ['blue'] }] },
@@ -450,23 +450,23 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
 
   test.describe('public row IDs', () => {
     test.options.describe('nested array rows', { db: 'drizzle' }, () => {
-      test.afterEach(async ({ payload }) => {
-        if (payload.db.name === 'sqlite') {
-          await payload.db.execute({
-            drizzle: payload.db.drizzle,
+      test.afterEach(async ({ nextbase }) => {
+        if (nextbase.db.name === 'sqlite') {
+          await nextbase.db.execute({
+            drizzle: nextbase.db.drizzle,
             raw: 'DROP INDEX IF EXISTS select_rows_tied_positions',
           })
         }
       })
 
       test('saves children with the same public ID under different array rows', async ({
-        payload,
+        nextbase,
       }) => {
         const collection = 'select-has-many'
-        if (payload.db.name === 'sqlite') {
+        if (nextbase.db.name === 'sqlite') {
           // Rows with equal positions can be returned in either order with this index.
-          await payload.db.execute({
-            drizzle: payload.db.drizzle,
+          await nextbase.db.execute({
+            drizzle: nextbase.db.drizzle,
             raw: 'CREATE INDEX select_rows_tied_positions ON select_has_many_rows (_parent_id, _order, _uuid DESC)',
           })
         }
@@ -479,20 +479,20 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
           id: '000000000000000000000003',
           children: [{ id: childID, colors: ['blue'], label: { en: 'Blue', es: 'Azul' } }],
         }
-        const { id } = await payload.db.create({ collection, data: { rows: [firstRow] } })
-        await payload.db.updateOne({
+        const { id } = await nextbase.db.create({ collection, data: { rows: [firstRow] } })
+        await nextbase.db.updateOne({
           id,
           collection,
           data: { rows: { $push: secondRow } },
         })
 
         const readRows = async () =>
-          (await payload.findByID({ id, collection, locale: 'all', overrideAccess: true })).rows
+          (await nextbase.findByID({ id, collection, locale: 'all', overrideAccess: true })).rows
         const appended = await readRows()
         expect(appended).toHaveLength(2)
         expect(appended?.find((row) => row.id === firstRow.id)).toMatchObject(firstRow)
         expect(appended?.find((row) => row.id === secondRow.id)).toMatchObject(secondRow)
-        const english = await payload.findByID({
+        const english = await nextbase.findByID({
           id,
           collection,
           locale: 'en',
@@ -500,7 +500,7 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
         })
         const first = english.rows!.find((row) => row.id === firstRow.id)!
         const second = english.rows!.find((row) => row.id === secondRow.id)!
-        await payload.update({
+        await nextbase.update({
           id,
           collection,
           data: { rows: [second, first] },
@@ -509,7 +509,7 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
         expect(await readRows()).toMatchObject([secondRow, firstRow])
 
         await expect(
-          payload.db.updateOne({
+          nextbase.db.updateOne({
             id,
             collection,
             data: {
@@ -520,7 +520,7 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
         expect(await readRows()).toMatchObject([secondRow, firstRow])
 
         const cleared = { ...firstRow, children: [{ ...firstRow.children[0], colors: [] }] }
-        await payload.db.updateOne({ id, collection, data: { rows: [secondRow, cleared] } })
+        await nextbase.db.updateOne({ id, collection, data: { rows: [secondRow, cleared] } })
         expect(await readRows()).toMatchObject([secondRow, cleared])
       })
     })
@@ -528,16 +528,16 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
     test.options(
       'preserves nested selections when SQL normalizes a supplied numeric or UUID key',
       { db: 'drizzle' },
-      async ({ payload }) => {
+      async ({ nextbase }) => {
         const collection = 'select-has-many'
-        const { id } = await payload.db.create({ collection, data: {} })
+        const { id } = await nextbase.db.create({ collection, data: {} })
         const documentID =
           typeof id === 'number'
             ? String(id).padStart(6, '0')
-            : payload.db.name === 'postgres'
+            : nextbase.db.name === 'postgres'
               ? id.toUpperCase()
               : id
-        await payload.db.updateOne({
+        await nextbase.db.updateOne({
           id: documentID,
           collection,
           data: {
@@ -547,7 +547,7 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
             ],
           },
         })
-        const saved = await payload.findByID({ id, collection, overrideAccess: true })
+        const saved = await nextbase.findByID({ id, collection, overrideAccess: true })
         expect(saved.rows).toMatchObject([
           { id: '01', children: [{ id: 7, colors: ['red'] }] },
           { id: '1', children: [{ id: 7, colors: ['blue'] }] },
@@ -558,9 +558,9 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
     test.options(
       'saves rows with the same public ID in different locales',
       { db: 'drizzle' },
-      async ({ payload }) => {
+      async ({ nextbase }) => {
         const collection = postsSlug
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection,
           data: { title: 'Localized array row IDs' },
           overrideAccess: true,
@@ -570,8 +570,8 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
           en: [{ id: rowID, text: 'English' }],
           es: [{ id: rowID, text: 'Spanish' }],
         }
-        await payload.db.updateOne({ id, collection, data: { arrayWithIDsLocalized: rows } })
-        const saved = await payload.findByID({
+        await nextbase.db.updateOne({ id, collection, data: { arrayWithIDsLocalized: rows } })
+        const saved = await nextbase.findByID({
           id,
           collection,
           locale: 'all',
@@ -584,7 +584,7 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
     test.options(
       'keeps selections and translations on blocks with the same public ID under different parents',
       { db: 'drizzle' },
-      async ({ payload }) => {
+      async ({ nextbase }) => {
         const collection = postsSlug
         const child = { id: '000000000000000000000001', blockType: 'block-fourth' }
         const first = {
@@ -597,14 +597,14 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
           blockType: 'block-third',
           nested: [{ ...child, colors: ['blue'], label: { es: 'Azul' } }],
         }
-        const { id } = await payload.db.create({
+        const { id } = await nextbase.db.create({
           collection,
           data: { blocks: [first, second], title: 'Nested block row IDs' },
         })
-        const read = () => payload.findByID({ id, collection, locale: 'all', overrideAccess: true })
+        const read = () => nextbase.findByID({ id, collection, locale: 'all', overrideAccess: true })
         expect((await read()).blocks).toMatchObject([first, second])
         await expect(
-          payload.db.updateOne({
+          nextbase.db.updateOne({
             id,
             collection,
             data: { blocks: [{ ...first, nested: [...first.nested, ...second.nested] }] },
@@ -618,15 +618,15 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
   test.options(
     'appending a duplicate row ID is rejected and the document can still be saved',
     { db: 'drizzle' },
-    async ({ payload }) => {
+    async ({ nextbase }) => {
       const collection = 'posts'
-      const page = await payload.create({
+      const page = await nextbase.create({
         collection,
         data: { title: 'Duplicate row ID', arrayWithIDs: [{ text: 'Original' }] },
         overrideAccess: true,
       })
       const originalRow = page.arrayWithIDs![0]!
-      const append = payload.db.updateOne({
+      const append = nextbase.db.updateOne({
         collection,
         id: page.id,
         data: { arrayWithIDs: { $push: { id: originalRow.id, text: 'Duplicate' } } },
@@ -637,10 +637,10 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
         data: { errors: [{ message: 'Value must be unique' }] },
       })
 
-      const reloaded = await payload.findByID({ collection, id: page.id, overrideAccess: true })
+      const reloaded = await nextbase.findByID({ collection, id: page.id, overrideAccess: true })
       expect(reloaded.arrayWithIDs).toEqual([originalRow])
       await expect(
-        payload.update({
+        nextbase.update({
           collection,
           id: page.id,
           data: { arrayWithIDs: reloaded.arrayWithIDs },
@@ -653,27 +653,27 @@ test.suite('row ID storage', { config: './config.ts' }, () => {
   test.options(
     'MongoDB can save an array after appending a row with an existing ID',
     { db: 'mongo' },
-    async ({ payload }) => {
+    async ({ nextbase }) => {
       const collection = postsSlug
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection,
         data: { title: 'Array update', arrayWithIDs: [{ text: 'Original' }] },
         overrideAccess: true,
       })
       const rowID = post.arrayWithIDs![0]!.id
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         collection,
         id: post.id,
         data: { arrayWithIDs: { $push: { id: rowID, text: 'Appended' } } },
       })
-      const read = () => payload.findByID({ collection, id: post.id, overrideAccess: true })
+      const read = () => nextbase.findByID({ collection, id: post.id, overrideAccess: true })
       const reloaded = await read()
       expect(reloaded.arrayWithIDs).toMatchObject([
         { id: rowID, text: 'Original' },
         { id: rowID, text: 'Appended' },
       ])
 
-      await payload.update({
+      await nextbase.update({
         collection,
         id: post.id,
         data: { arrayWithIDs: reloaded.arrayWithIDs },

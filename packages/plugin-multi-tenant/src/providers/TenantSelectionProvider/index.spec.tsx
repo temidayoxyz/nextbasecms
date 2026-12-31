@@ -13,7 +13,7 @@ const { refreshCookies, router } = vi.hoisted(() => {
   }
 })
 
-vi.mock('@payloadcms/ui', () => ({
+vi.mock('@nextbasecms/ui', () => ({
   toast: { error: vi.fn() },
   useAuth: () => ({ user: { id: 'admin' } }),
   useConfig: () => ({ config: { routes: { api: '/api' } } }),
@@ -23,12 +23,12 @@ vi.mock('@payloadcms/ui', () => ({
 const tenantOptions = [{ label: 'Blue Dog', value: 'blue-dog' }]
 
 afterEach(() => {
-  document.cookie = 'payload-tenant=; Max-Age=-1; Path=/'
+  document.cookie = 'nextbase-tenant=; Max-Age=-1; Path=/'
   refreshCookies.length = 0
 })
 
 test('should clear a stale tenant cookie when access changes to all tenants', async () => {
-  document.cookie = 'payload-tenant=blue-dog; Path=/'
+  document.cookie = 'nextbase-tenant=blue-dog; Path=/'
 
   const screen = await render(
     <TenantSelectionProviderClient
@@ -42,7 +42,7 @@ test('should clear a stale tenant cookie when access changes to all tenants', as
   )
 
   await expect.element(screen.getByRole('status')).toHaveTextContent('blue-dog')
-  document.cookie = 'payload-tenant=deleted-tenant; Path=/'
+  document.cookie = 'nextbase-tenant=deleted-tenant; Path=/'
 
   await screen.rerender(
     <TenantSelectionProviderClient
@@ -56,8 +56,8 @@ test('should clear a stale tenant cookie when access changes to all tenants', as
   )
 
   await expect.element(screen.getByRole('status')).toHaveTextContent('All tenants')
-  expect(document.cookie).not.toContain('payload-tenant=')
-  expect(refreshCookies[0]).not.toContain('payload-tenant=blue-dog')
+  expect(document.cookie).not.toContain('nextbase-tenant=')
+  expect(refreshCookies[0]).not.toContain('nextbase-tenant=blue-dog')
 })
 
 function SelectedTenant() {

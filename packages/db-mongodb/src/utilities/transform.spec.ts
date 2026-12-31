@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { flattenAllFields, type Field, type SanitizedConfig } from 'payload'
+import { flattenAllFields, type Field, type SanitizedConfig } from 'nextbase'
 import { Types } from 'mongoose'
 
 import { transform } from './transform.js'
@@ -384,7 +384,7 @@ describe('transform', () => {
     const flattenValuesBefore = Object.values(flattenRelationshipValues(data))
 
     const mockAdapter = {
-      payload: {
+      nextbase: {
         config,
       },
     } as MongooseAdapter
@@ -419,7 +419,7 @@ describe('transform', () => {
 
     const mockAdapter = {
       allowAdditionalKeys: false,
-      payload: {
+      nextbase: {
         config,
       },
     } as MongooseAdapter
@@ -449,7 +449,7 @@ describe('transform', () => {
 
     const mockAdapter = {
       allowAdditionalKeys: false,
-      payload: {
+      nextbase: {
         config,
       },
     } as MongooseAdapter

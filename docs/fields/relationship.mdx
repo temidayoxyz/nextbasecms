@@ -9,8 +9,8 @@ keywords: relationship, fields, config, configuration, documentation, Content Ma
 The Relationship Field is one of the most powerful fields Nextbase CMS features. It provides the ability to easily relate documents together.
 
 <LightDarkImage
-  srcLight="https://payloadcms.com/images/docs/fields/relationship.png"
-  srcDark="https://payloadcms.com/images/docs/fields/relationship-dark.png"
+  srcLight="https://cms.example.invalid/images/docs/fields/relationship.png"
+  srcDark="https://cms.example.invalid/images/docs/fields/relationship-dark.png"
   alt="Shows a relationship field in the Nextbase CMS Admin Panel"
   caption="Admin Panel screenshot of a Relationship field"
 />
@@ -24,7 +24,7 @@ The Relationship field is used in a variety of ways, including:
 To add a Relationship Field, set the `type` to `relationship` in your [Field Config](./overview):
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyRelationshipField: Field = {
   // ...
@@ -75,7 +75,7 @@ _\* An asterisk denotes that a property is required._
 To the appearance and behavior of the Relationship Field in the [Admin Panel](../admin/overview), you can use the `admin` option:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyRelationshipField: Field = {
   // ...
@@ -149,14 +149,14 @@ The `filterOptions` property can either be a `Where` query, or a function return
 | `data`        | An object containing the full collection or global document currently being edited. Will be an empty object when called on a `Filter` component within the list view.                    |
 | `id`          | The `id` of the current document being edited. Will be `undefined` during the `create` operation or when called on a `Filter` component within the list view.                            |
 | `relationTo`  | The collection `slug` to filter against, limited to this field's `relationTo` property.                                                                                                  |
-| `req`         | The Nextbase CMS Request, which contains references to `payload`, `user`, `locale`, and more.                                                                                                 |
+| `req`         | The Nextbase CMS Request, which contains references to `nextbase`, `user`, `locale`, and more.                                                                                                 |
 | `siblingData` | An object containing document data that is scoped to only fields within the same parent of this field. Will be an empty object when called on a `Filter` component within the list view. |
 | `user`        | An object containing the currently authenticated user.                                                                                                                                   |
 
 ## Example
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const ExampleCollection: CollectionConfig = {
   slug: 'example-collection',
@@ -192,7 +192,7 @@ You can learn more about writing queries [here](/docs/queries/overview).
 When a relationship field has both **filterOptions** and a custom
 **validate** function, the api will not validate **filterOptions**
 unless you call the default relationship field validation function imported from
-**payload/shared** in your validate function.
+**nextbase/shared** in your validate function.
 
 </Banner>
 
@@ -385,8 +385,8 @@ non-polymorphic relationship.
 
 ```tsx
 import type React from 'react'
-import { RelationshipField } from '@payloadcms/ui'
-import type { RelationshipFieldServerProps } from 'payload'
+import { RelationshipField } from '@nextbasecms/ui'
+import type { RelationshipFieldServerProps } from 'nextbase'
 
 export const CustomRelationshipFieldServer: React.FC<
   RelationshipFieldServerProps
@@ -407,8 +407,8 @@ export const CustomRelationshipFieldServer: React.FC<
 ```tsx
 'use client'
 import React from 'react'
-import { RelationshipField } from '@payloadcms/ui'
-import type { RelationshipFieldClientProps } from 'payload'
+import { RelationshipField } from '@nextbasecms/ui'
+import type { RelationshipFieldClientProps } from 'nextbase'
 
 export const CustomRelationshipFieldClient = (
   props: RelationshipFieldClientProps,
@@ -423,8 +423,8 @@ export const CustomRelationshipFieldClient = (
 
 ```tsx
 import React from 'react'
-import { FieldLabel } from '@payloadcms/ui'
-import type { RelationshipFieldLabelServerProps } from 'payload'
+import { FieldLabel } from '@nextbasecms/ui'
+import type { RelationshipFieldLabelServerProps } from 'nextbase'
 
 export const CustomRelationshipFieldLabelServer: React.FC<
   RelationshipFieldLabelServerProps
@@ -444,8 +444,8 @@ export const CustomRelationshipFieldLabelServer: React.FC<
 ```tsx
 'use client'
 import React from 'react'
-import { FieldLabel } from '@payloadcms/ui'
-import type { RelationshipFieldLabelClientProps } from 'payload'
+import { FieldLabel } from '@nextbasecms/ui'
+import type { RelationshipFieldLabelClientProps } from 'nextbase'
 
 export const CustomRelationshipFieldLabelClient: React.FC<
   RelationshipFieldLabelClientProps

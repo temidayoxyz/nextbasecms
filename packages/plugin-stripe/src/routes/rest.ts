@@ -1,6 +1,6 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-import { addDataAndFileToRequest, canAccessAdmin, UnauthorizedError } from 'payload'
+import { addDataAndFileToRequest, canAccessAdmin, UnauthorizedError } from 'nextbase'
 
 import type { SanitizedStripePluginConfig } from '../types.js'
 
@@ -8,7 +8,7 @@ import { stripeProxy } from '../utilities/stripeProxy.js'
 
 export const stripeREST = async (args: {
   pluginConfig: SanitizedStripePluginConfig
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<Response> => {
   const { pluginConfig, req } = args
 
@@ -76,7 +76,7 @@ export const stripeREST = async (args: {
   }
 }
 
-const hasAdminAccess = async ({ req }: { req: PayloadRequest }): Promise<boolean> => {
+const hasAdminAccess = async ({ req }: { req: NextbaseRequest }): Promise<boolean> => {
   try {
     await canAccessAdmin({ req })
     return true
@@ -92,8 +92,8 @@ const hasAdminAccess = async ({ req }: { req: PayloadRequest }): Promise<boolean
 const errorResponse = ({ message, status }: { message: string; status: number }): Response =>
   Response.json({ message }, { status })
 
-const unexpectedErrorResponse = ({ err, req }: { err: unknown; req: PayloadRequest }): Response => {
-  req.payload.logger.error({
+const unexpectedErrorResponse = ({ err, req }: { err: unknown; req: NextbaseRequest }): Response => {
+  req.nextbase.logger.error({
     err,
     msg: 'An unexpected error occurred in the Stripe plugin REST handler.',
   })

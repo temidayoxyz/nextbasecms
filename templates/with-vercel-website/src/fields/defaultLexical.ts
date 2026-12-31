@@ -1,4 +1,4 @@
-import type { TextFieldSingleValidation } from 'payload'
+import type { TextFieldSingleValidation } from 'nextbase'
 import {
   BoldFeature,
   ItalicFeature,
@@ -7,7 +7,7 @@ import {
   lexicalEditor,
   UnderlineFeature,
   type LinkFields,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
 export const defaultLexical = lexicalEditor({
   features: [

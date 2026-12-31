@@ -1,7 +1,7 @@
 import type { LexicalNode } from 'lexical'
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-import { type I18nClient } from '@payloadcms/translations'
+import { type I18nClient } from '@nextbasecms/translations'
 
 import './index.css'
 
@@ -14,7 +14,7 @@ const baseClass = 'lexical-unknown-diff'
 
 export const UnknownDiffHTMLConverterAsync: (args: {
   i18n: I18nClient
-  req: PayloadRequest
+  req: NextbaseRequest
 }) => HTMLConvertersAsync<LexicalNode> = ({ i18n, req }) => {
   return {
     unknown: async ({ node, providedCSSString }) => {

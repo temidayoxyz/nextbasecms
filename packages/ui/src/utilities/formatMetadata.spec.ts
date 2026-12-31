@@ -33,39 +33,39 @@ describe('formatMetadata', () => {
     const result = await formatMetadata({
       serverURL: 'http://localhost:3000',
       title: { default: 'My CMS', template: '%s | My CMS' },
-      titleSuffix: '- Payload',
+      titleSuffix: '- Nextbase',
     })
 
     // OG title must be a plain string — extract from TemplateString.default and append titleSuffix
-    expect(result.openGraph?.title).toBe('My CMS - Payload')
+    expect(result.openGraph?.title).toBe('My CMS - Nextbase')
   })
 
   it('should use the TemplateString absolute for ogTitle when title has absolute property', async () => {
     const result = await formatMetadata({
       serverURL: 'http://localhost:3000',
       title: { absolute: 'My CMS Absolute' },
-      titleSuffix: '- Payload',
+      titleSuffix: '- Nextbase',
     })
 
-    expect(result.openGraph?.title).toBe('My CMS Absolute - Payload')
+    expect(result.openGraph?.title).toBe('My CMS Absolute - Nextbase')
   })
 
   it('should apply titleSuffix to the absolute field of a TemplateString title object', async () => {
     const result = await formatMetadata({
       serverURL: 'http://localhost:3000',
       title: { absolute: 'My CMS Absolute' },
-      titleSuffix: '- Payload',
+      titleSuffix: '- Nextbase',
     })
 
     expect(typeof result.title).toBe('object')
-    expect((result.title as { absolute: string }).absolute).toBe('My CMS Absolute - Payload')
+    expect((result.title as { absolute: string }).absolute).toBe('My CMS Absolute - Nextbase')
   })
 
   it('should use openGraph.title string over incomingMetadata.title for ogTitle', async () => {
     const result = await formatMetadata({
       serverURL: 'http://localhost:3000',
       title: 'My CMS',
-      titleSuffix: '- Payload',
+      titleSuffix: '- Nextbase',
       openGraph: { title: 'Custom OG Title' },
     })
 

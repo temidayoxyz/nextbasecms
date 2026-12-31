@@ -10,14 +10,14 @@ describe('isVersionPublished', () => {
     const fetchImpl = vi.fn(async () => ({ ok: true }) as Response)
 
     const result = await isVersionPublished({
-      name: 'payload',
+      name: 'nextbase',
       sleep: vi.fn(async () => {}),
       version: '4.0.0-canary.9',
       fetchImpl: fetchImpl as unknown as typeof fetch,
     })
 
     expect(result).toBe(true)
-    expect(fetchImpl).toHaveBeenCalledWith('https://registry.npmjs.org/payload/4.0.0-canary.9', {
+    expect(fetchImpl).toHaveBeenCalledWith('https://registry.npmjs.org/nextbase/4.0.0-canary.9', {
       signal: expect.any(AbortSignal),
     })
   })
@@ -26,7 +26,7 @@ describe('isVersionPublished', () => {
     const fetchImpl = vi.fn(async () => ({ ok: false, status: 404 }) as Response)
 
     const result = await isVersionPublished({
-      name: 'payload',
+      name: 'nextbase',
       sleep: vi.fn(async () => {}),
       version: '4.0.0-canary.999',
       fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -40,7 +40,7 @@ describe('isVersionPublished', () => {
 
     await expect(
       isVersionPublished({
-        name: 'payload',
+        name: 'nextbase',
         sleep: vi.fn(async () => {}),
         version: '4.0.0-canary.10',
         fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -55,7 +55,7 @@ describe('isVersionPublished', () => {
       .mockResolvedValueOnce(okResponse)
 
     const result = await isVersionPublished({
-      name: 'payload',
+      name: 'nextbase',
       sleep: vi.fn(async () => {}),
       version: '4.0.0-canary.10',
       fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -73,7 +73,7 @@ describe('isVersionPublished', () => {
       .mockResolvedValueOnce(okResponse)
 
     const result = await isVersionPublished({
-      name: 'payload',
+      name: 'nextbase',
       sleep: vi.fn(async () => {}),
       version: '4.0.0-canary.10',
       fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -92,7 +92,7 @@ describe('isVersionPublished', () => {
       .mockResolvedValueOnce(okResponse)
 
     await isVersionPublished({
-      name: 'payload',
+      name: 'nextbase',
       sleep: vi.fn(async () => {}),
       version: '4.0.0-canary.10',
       fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -106,7 +106,7 @@ describe('isVersionPublished', () => {
 
     await expect(
       isVersionPublished({
-        name: 'payload',
+        name: 'nextbase',
         sleep: vi.fn(async () => {}),
         version: '4.0.0-canary.10',
         fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -123,7 +123,7 @@ describe('isVersionPublished', () => {
 
     await expect(
       isVersionPublished({
-        name: 'payload',
+        name: 'nextbase',
         sleep: vi.fn(async () => {}),
         version: '4.0.0-canary.10',
         fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -140,7 +140,7 @@ describe('isVersionPublished', () => {
       .mockResolvedValueOnce(okResponse)
 
     const result = await isVersionPublished({
-      name: 'payload',
+      name: 'nextbase',
       sleep: vi.fn(async () => {}),
       version: '4.0.0-canary.10',
       fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -154,7 +154,7 @@ describe('isVersionPublished', () => {
 
     await expect(
       isVersionPublished({
-        name: 'payload',
+        name: 'nextbase',
         sleep: vi.fn(async () => {}),
         version: '4.0.0-canary.10',
         fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -170,7 +170,7 @@ describe('isVersionPublished', () => {
 
     await expect(
       isVersionPublished({
-        name: 'payload',
+        name: 'nextbase',
         sleep,
         version: '4.0.0-canary.10',
         fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -194,14 +194,14 @@ describe('getDistTag', () => {
 
     const version = await getDistTag({
       fetchImpl,
-      name: '@payloadcms/translations',
+      name: '@nextbasecms/translations',
       sleep,
       tag: 'canary',
     })
 
     expect(version).toBe('4.0.0-canary.39')
     expect(fetchImpl).toHaveBeenCalledWith(
-      'https://registry.npmjs.org/-/package/@payloadcms/translations/dist-tags',
+      'https://registry.npmjs.org/-/package/@nextbasecms/translations/dist-tags',
       expect.anything(),
     )
   })
@@ -209,7 +209,7 @@ describe('getDistTag', () => {
   it('should return undefined when the tag is absent', async () => {
     const fetchImpl = vi.fn(async () => jsonResponse({ latest: '3.93.0' }))
 
-    expect(await getDistTag({ fetchImpl, name: 'payload', sleep, tag: 'canary' })).toBeUndefined()
+    expect(await getDistTag({ fetchImpl, name: 'nextbase', sleep, tag: 'canary' })).toBeUndefined()
   })
 
   it('should return undefined on 404', async () => {
@@ -221,7 +221,7 @@ describe('getDistTag', () => {
   it('should throw on a non-404 error status after retries', async () => {
     const fetchImpl = vi.fn(async () => jsonResponse({}, 500))
 
-    await expect(getDistTag({ fetchImpl, name: 'payload', sleep, tag: 'canary' })).rejects.toThrow(
+    await expect(getDistTag({ fetchImpl, name: 'nextbase', sleep, tag: 'canary' })).rejects.toThrow(
       /500/,
     )
     expect(fetchImpl).toHaveBeenCalledTimes(3)

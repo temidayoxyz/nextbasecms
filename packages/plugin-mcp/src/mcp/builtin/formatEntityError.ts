@@ -1,6 +1,6 @@
-import type { CollectionSlug, GlobalSlug, PayloadRequest } from 'payload'
+import type { CollectionSlug, GlobalSlug, NextbaseRequest } from 'nextbase'
 
-import { getCollectionInputSchema, getGlobalInputSchema, ValidationError } from 'payload'
+import { getCollectionInputSchema, getGlobalInputSchema, ValidationError } from 'nextbase'
 
 import type { MCPToolResponse } from '../../types.js'
 
@@ -15,14 +15,14 @@ export const formatEntityError = ({
       action: 'creating' | 'duplicating' | 'updating'
       entity: 'collection'
       error: unknown
-      req: PayloadRequest
+      req: NextbaseRequest
       slug: CollectionSlug
     }
   | {
       action: 'updating'
       entity: 'global'
       error: unknown
-      req: PayloadRequest
+      req: NextbaseRequest
       slug: GlobalSlug
     }): MCPToolResponse => {
   const message = error instanceof Error ? error.message : 'Unknown error'

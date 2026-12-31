@@ -1,6 +1,6 @@
-import type { Block, Field } from 'payload'
+import type { Block, Field } from 'nextbase'
 
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { lexicalEditor } from '@nextbasecms/richtext-lexical'
 
 import { invertBackground } from '../../fields/invertBackground.js'
 import link from '../../fields/link.js'

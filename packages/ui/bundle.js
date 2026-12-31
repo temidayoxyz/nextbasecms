@@ -105,7 +105,7 @@ async function build() {
   console.log('styles.css bundled successfully')
 
   // Bundle `client.ts`. Admin code must import client code from this barrel only:
-  // subpaths like `@payloadcms/ui/elements/Link` stay unbundled for apps outside the
+  // subpaths like `@nextbasecms/ui/elements/Link` stay unbundled for apps outside the
   // admin panel, and hold their own copies of providers and contexts.
   const resultClient = await esbuild.build({
     entryPoints: ['dist/exports/client/index.js'],
@@ -137,13 +137,13 @@ function require(m) {
       '*.css',
       'qs-esm',
       '@dnd-kit/core',
-      '@payloadcms/graphql',
-      '@payloadcms/translations',
+      '@nextbasecms/graphql',
+      '@nextbasecms/translations',
       'dequal',
 
       //'side-channel',
-      'payload',
-      'payload/*',
+      'nextbase',
+      'nextbase/*',
       'react',
       'react-dom',
       'next',
@@ -167,7 +167,7 @@ function require(m) {
         }),*/
     ],
     sourcemap: true,
-    // 24.22.3 is the lowest version of node supported by Payload
+    // 24.22.3 is the lowest version of node supported by Nextbase
     target: 'node24.22.3',
   })
   console.log('client.ts bundled successfully')
@@ -187,11 +187,11 @@ function require(m) {
       '*.css',
       'qs-esm',
       '@dnd-kit/core',
-      '@payloadcms/graphql',
-      '@payloadcms/translations',
+      '@nextbasecms/graphql',
+      '@nextbasecms/translations',
       'dequal',
-      'payload',
-      'payload/*',
+      'nextbase',
+      'nextbase/*',
       'react',
       'react-dom',
       'next',
@@ -206,7 +206,7 @@ function require(m) {
     tsconfig: path.resolve(dirname, './tsconfig.json'),
     plugins: [removeCSSImports, commonjs()],
     sourcemap: true,
-    // 24.22.3 is the lowest version of node supported by Payload
+    // 24.22.3 is the lowest version of node supported by Nextbase
     target: 'node24.22.3',
   })
   console.log('shared.ts bundled successfully')

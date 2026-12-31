@@ -1,6 +1,6 @@
-import type { SharpCollectionConfig } from '@payloadcms/transformer-sharp'
+import type { SharpCollectionConfig } from '@nextbasecms/transformer-sharp'
 
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 import sharp from 'sharp'
 
 /**

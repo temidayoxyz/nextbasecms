@@ -9,8 +9,8 @@ keywords: point, geolocation, geospatial, geojson, 2dsphere, config, configurati
 The Point Field saves a pair of coordinates in the database and assigns an index for location related queries. The data structure in the database matches the GeoJSON structure to represent point. The Nextbase CMS API simplifies the object data to only the [longitude, latitude] location.
 
 <LightDarkImage
-  srcLight="https://payloadcms.com/images/docs/fields/point.png"
-  srcDark="https://payloadcms.com/images/docs/fields/point-dark.png"
+  srcLight="https://cms.example.invalid/images/docs/fields/point.png"
+  srcDark="https://cms.example.invalid/images/docs/fields/point-dark.png"
   alt="Shows a Point field in the Nextbase CMS Admin Panel"
   caption="Admin Panel screenshot of a Point field"
 />
@@ -18,7 +18,7 @@ The Point Field saves a pair of coordinates in the database and assigns an index
 To add a Point Field, set the `type` to `point` in your [Field Config](./overview):
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyPointField: Field = {
   // ...
@@ -49,14 +49,14 @@ export const MyPointField: Field = {
 | **`admin`**        | Admin-specific configuration. [More details](./overview#admin-options).                                                                                                                                                                                                              |
 | **`custom`**       | Extension point for adding custom data (e.g. for plugins)                                                                                                                                                                                                                            |
 | **`jsonSchema`**   | Override field JSON Schema used for type generation and MCP validation                                                                                                                                                                                                               |
-| **`virtual`**      | Provide `true` to disable field in the database, or provide a string path to [link the field with a relationship](/docs/fields/overview#string-path-virtual-fields). See [Virtual Fields](https://payloadcms.com/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges) |
+| **`virtual`**      | Provide `true` to disable field in the database, or provide a string path to [link the field with a relationship](/docs/fields/overview#string-path-virtual-fields). See [Virtual Fields](https://cms.example.invalid/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges) |
 
 _\* An asterisk denotes that a property is required._
 
 ## Example
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const ExampleCollection: CollectionConfig = {
   slug: 'example-collection',
@@ -88,7 +88,7 @@ const polygon: Point[] = [
   [9.0, 19.0], // back to starting point to close the polygon
 ]
 
-payload.find({
+nextbase.find({
   collection: 'points',
   overrideAccess: true,
   where: {
@@ -116,7 +116,7 @@ const polygon: Point[] = [
   [9.0, 19.0], // back to starting point to close the polygon
 ]
 
-payload.find({
+nextbase.find({
   collection: 'points',
   overrideAccess: true,
   where: {
@@ -138,8 +138,8 @@ payload.find({
 
 ```tsx
 import type React from 'react'
-import { PointField } from '@payloadcms/ui'
-import type { PointFieldServerProps } from 'payload'
+import { PointField } from '@nextbasecms/ui'
+import type { PointFieldServerProps } from 'nextbase'
 
 export const CustomPointFieldServer: React.FC<PointFieldServerProps> = ({
   clientField,
@@ -163,8 +163,8 @@ export const CustomPointFieldServer: React.FC<PointFieldServerProps> = ({
 ```tsx
 'use client'
 import React from 'react'
-import { PointField } from '@payloadcms/ui'
-import type { PointFieldClientProps } from 'payload'
+import { PointField } from '@nextbasecms/ui'
+import type { PointFieldClientProps } from 'nextbase'
 
 export const CustomPointFieldClient: React.FC<PointFieldClientProps> = (
   props,
@@ -179,8 +179,8 @@ export const CustomPointFieldClient: React.FC<PointFieldClientProps> = (
 
 ```tsx
 import React from 'react'
-import { FieldLabel } from '@payloadcms/ui'
-import type { PointFieldLabelServerProps } from 'payload'
+import { FieldLabel } from '@nextbasecms/ui'
+import type { PointFieldLabelServerProps } from 'nextbase'
 
 export const CustomPointFieldLabelServer: React.FC<
   PointFieldLabelServerProps
@@ -200,8 +200,8 @@ export const CustomPointFieldLabelServer: React.FC<
 ```tsx
 'use client'
 import React from 'react'
-import { FieldLabel } from '@payloadcms/ui'
-import type { PointFieldLabelClientProps } from 'payload'
+import { FieldLabel } from '@nextbasecms/ui'
+import type { PointFieldLabelClientProps } from 'nextbase'
 
 export const CustomPointFieldLabelClient: React.FC<
   PointFieldLabelClientProps

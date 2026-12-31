@@ -1,6 +1,6 @@
 @import '../../../../elements/SidebarRow/index.css';
 
-@layer payload-default {
+@layer nextbase-default {
   .tree-node {
     border-radius: var(--button-radius);
 

@@ -1,6 +1,6 @@
-import type { FieldWithSubFields, Tab, TabsField } from 'payload'
+import type { FieldWithSubFields, Tab, TabsField } from 'nextbase'
 
-import { fieldAffectsData, fieldIsPresentationalOnly } from 'payload/shared'
+import { fieldAffectsData, fieldIsPresentationalOnly } from 'nextbase/shared'
 
 import { fieldToSchemaMap } from './fieldToWhereInputSchemaMap.js'
 

@@ -22,7 +22,7 @@ type Args = {
 }
 
 /**
- * `_` and `%` are `LIKE` wildcards, and both are legal characters in a Payload field name, so they
+ * `_` and `%` are `LIKE` wildcards, and both are legal characters in a Nextbase field name, so they
  * have to be escaped to keep a prefix from matching sibling paths.
  */
 const escapeLikePattern = (value: string): string => value.replace(/[\\%_]/g, '\\$&')

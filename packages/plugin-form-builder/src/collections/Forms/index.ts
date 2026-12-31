@@ -1,6 +1,6 @@
-import type { Block, CollectionConfig, Config, Field } from 'payload'
+import type { Block, CollectionConfig, Config, Field } from 'nextbase'
 
-import { deepMergeWithSourceArrays } from 'payload'
+import { deepMergeWithSourceArrays } from 'nextbase'
 
 import type { FormBuilderPluginConfig } from '../../types.js'
 
@@ -20,7 +20,7 @@ const applyUploadCollectionLabels = (args: {
     if ('name' in field && field.name === 'uploadCollection' && field.type === 'select') {
       // Replace the default slug labels with the source collection's labels.singular.
       // Select option labels accept strings, locale records and label functions —
-      // Payload's admin resolves them at render time via getTranslation.
+      // Nextbase's admin resolves them at render time via getTranslation.
       field.options = (uploadCollections || []).map((slug) => {
         const singular = collectionsBySlug.get(slug)?.labels?.singular
         return { label: singular ?? slug, value: slug }
@@ -218,7 +218,7 @@ export const generateFormCollection = (
       name: 'emails',
       type: 'array',
       access: {
-        read: ({ req }) => req.user?.collection === req.payload.config.admin.user,
+        read: ({ req }) => req.user?.collection === req.nextbase.config.admin.user,
       },
       admin: {
         description: ({ t }) =>

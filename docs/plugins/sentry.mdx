@@ -6,9 +6,9 @@ desc: Integrate Sentry error tracking into your Nextbase CMS application
 keywords: plugins, sentry, error, tracking, monitoring, logging, bug, reporting, performance
 ---
 
-![https://www.npmjs.com/package/@payloadcms/plugin-sentry](https://img.shields.io/npm/v/@payloadcms/plugin-sentry)
+![https://www.npmjs.com/package/@nextbasecms/plugin-sentry](https://img.shields.io/npm/v/@nextbasecms/plugin-sentry)
 
-This plugin allows you to integrate [Sentry](https://sentry.io/) seamlessly with your [Nextbase CMS](https://github.com/payloadcms/payload) application.
+This plugin allows you to integrate [Sentry](https://sentry.io/) seamlessly with your [Nextbase CMS](https://example.invalid/nextbase) application.
 
 ## What is Sentry?
 
@@ -33,11 +33,11 @@ This multi-faceted software offers a range of features that will help you manage
 
 <Banner type="info">
   This plugin is completely open-source and the [source code can be found
-  here](https://github.com/payloadcms/payload/tree/main/packages/plugin-sentry).
+  here](/packages/plugin-sentry).
   If you need help, check out our [Community
-  Help](https://payloadcms.com/community-help). If you think you've found a bug,
+  Help](https://cms.example.invalid/community-help). If you think you've found a bug,
   please [open a new
-  issue](https://github.com/payloadcms/payload/issues/new?assignees=&labels=plugin%3A%20seo&template=bug_report.md&title=plugin-sentry%3A)
+  issue](https://example.invalid/nextbase/issues/new?assignees=&labels=plugin%3A%20seo&template=bug_report.md&title=plugin-sentry%3A)
   with as much detail as possible.
 </Banner>
 
@@ -46,7 +46,7 @@ This multi-faceted software offers a range of features that will help you manage
 Install the plugin using any JavaScript package manager like [pnpm](https://pnpm.io), [npm](https://npmjs.com), or [Yarn](https://yarnpkg.com):
 
 ```bash
-  pnpm add @payloadcms/plugin-sentry
+  pnpm add @nextbasecms/plugin-sentry
 ```
 
 ## Sentry for Next.js setup
@@ -68,8 +68,8 @@ If you're running the admin panel on TanStack Start instead of Next.js, follow S
 In the `plugins` array of your [Nextbase CMS Config](/docs/configuration/overview), call the plugin and pass in your Sentry DSN as an option.
 
 ```ts
-import { buildConfig } from 'payload'
-import { sentryPlugin } from '@payloadcms/plugin-sentry'
+import { buildConfig } from 'nextbase'
+import { sentryPlugin } from '@nextbasecms/plugin-sentry'
 import { Pages, Media } from './collections'
 
 import * as Sentry from '@sentry/nextjs'
@@ -88,9 +88,9 @@ If you want Sentry to capture Postgres query performance traces, you need to inj
 
 ```ts
 import * as Sentry from '@sentry/nextjs'
-import { buildConfig } from 'payload'
-import { sentryPlugin } from '@payloadcms/plugin-sentry'
-import { postgresAdapter } from '@payloadcms/db-postgres'
+import { buildConfig } from 'nextbase'
+import { sentryPlugin } from '@nextbasecms/plugin-sentry'
+import { postgresAdapter } from '@nextbasecms/db-postgres'
 import pg from 'pg'
 
 export default buildConfig({
@@ -130,8 +130,8 @@ export default buildConfig({
 Configure any of these options by passing them to the plugin:
 
 ```ts
-import { buildConfig } from 'payload'
-import { sentryPlugin } from '@payloadcms/plugin-sentry'
+import { buildConfig } from 'nextbase'
+import { sentryPlugin } from '@nextbasecms/plugin-sentry'
 
 import * as Sentry from '@sentry/nextjs'
 
@@ -166,5 +166,5 @@ export default config
 All types can be directly imported:
 
 ```ts
-import { PluginOptions } from '@payloadcms/plugin-sentry'
+import { PluginOptions } from '@nextbasecms/plugin-sentry'
 ```

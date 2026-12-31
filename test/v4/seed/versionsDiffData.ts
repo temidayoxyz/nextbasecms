@@ -1,15 +1,15 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { tagsSlug, uploadsSlug, versionsDiffSlug } from '../slugs.js'
 
-export async function seedVersionsDiff(payload: Payload) {
-  const tagDocs = await payload.find({ collection: tagsSlug, limit: 3, overrideAccess: true })
+export async function seedVersionsDiff(nextbase: Nextbase) {
+  const tagDocs = await nextbase.find({ collection: tagsSlug, limit: 3, overrideAccess: true })
   const tagIds = tagDocs.docs.map((d) => d.id)
 
-  const uploadDocs = await payload.find({ collection: uploadsSlug, limit: 2, overrideAccess: true })
+  const uploadDocs = await nextbase.find({ collection: uploadsSlug, limit: 2, overrideAccess: true })
   const uploadIds = uploadDocs.docs.map((d) => d.id)
 
-  const versionsDiffDoc = await payload.create({
+  const versionsDiffDoc = await nextbase.create({
     collection: versionsDiffSlug,
     data: {
       _status: 'published',
@@ -42,7 +42,7 @@ export async function seedVersionsDiff(payload: Payload) {
     overrideAccess: true,
   })
 
-  await payload.update({
+  await nextbase.update({
     id: versionsDiffDoc.id,
     collection: versionsDiffSlug,
     data: {

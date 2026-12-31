@@ -1,7 +1,7 @@
 /** @type {import('eslint').Linter.Config} */
 module.exports = {
-  extends: ['plugin:@next/next/core-web-vitals', '@payloadcms'],
-  ignorePatterns: ['**/payload-types.ts'],
+  extends: ['plugin:@next/next/core-web-vitals', '@nextbasecms'],
+  ignorePatterns: ['**/nextbase-types.ts'],
   overrides: [
     {
       extends: ['plugin:@typescript-eslint/disable-type-checked'],

@@ -24,11 +24,11 @@
         "name": "next"
       },
       {
-        "name": "@payloadcms/typescript-plugin"
+        "name": "@nextbasecms/typescript-plugin"
       }
     ],
     "paths": {
-      "@payload-config": ["./tags/config.ts"],
+      "@nextbase-config": ["./tags/config.ts"],
       "__helpers/*": ["./__helpers/*"]
     }
   },

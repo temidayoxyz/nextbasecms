@@ -1,30 +1,30 @@
-import type { Payload, PayloadRequest, SanitizedConfig } from 'payload'
+import type { Nextbase, NextbaseRequest, SanitizedConfig } from 'nextbase'
 
-import { configToSchema } from '@payloadcms/graphql'
+import { configToSchema } from '@nextbasecms/graphql'
 import { createHandler } from 'graphql-http/lib/use/fetch'
 import {
   addDataAndFileToRequest,
   addLocalesToRequestFromData,
-  createPayloadRequestFromWebRequest,
+  createNextbaseRequestFromWebRequest,
   headersWithCors,
   logError,
   mergeHeaders,
-} from 'payload'
+} from 'nextbase'
 
 const handleError = async ({
   err,
-  payload,
+  nextbase,
   req,
 }: {
   err: any
-  payload: Payload
-  req: PayloadRequest
+  nextbase: Nextbase
+  req: NextbaseRequest
 }): Promise<any> => {
   const status = err.originalError?.status || 500
   let errorMessage = err.message
-  logError({ err, payload })
+  logError({ err, nextbase })
 
-  if (!payload.config.debug && status === 500) {
+  if (!nextbase.config.debug && status === 500) {
     errorMessage = 'Something went wrong.'
   }
 
@@ -32,7 +32,7 @@ const handleError = async ({
     extensions: {
       name: err?.originalError?.name || undefined,
       data: (err && err.originalError && err.originalError.data) || undefined,
-      stack: payload.config.debug ? err.stack : undefined,
+      stack: nextbase.config.debug ? err.stack : undefined,
       statusCode: status,
     },
     locations: err.locations,
@@ -40,7 +40,7 @@ const handleError = async ({
     path: err.path,
   }
 
-  await payload.config.hooks.afterError?.reduce(async (promise, hook) => {
+  await nextbase.config.hooks.afterError?.reduce(async (promise, hook) => {
     await promise
 
     const result = await hook({
@@ -89,7 +89,7 @@ const getGraphql = async (config: Promise<SanitizedConfig> | SanitizedConfig) =>
 
 /**
  * Handles GraphQL HTTP requests for TanStack Start apps.
- * Mirrors the behaviour of `@payloadcms/next`'s GraphQL route handler.
+ * Mirrors the behaviour of `@nextbasecms/next`'s GraphQL route handler.
  */
 export const handleGraphQL = async ({
   config,
@@ -100,15 +100,15 @@ export const handleGraphQL = async ({
 }): Promise<Response> => {
   const originalRequest = request.clone()
 
-  const req = await createPayloadRequestFromWebRequest({
+  const req = await createNextbaseRequestFromWebRequest({
     canSetHeaders: true,
     config,
     request,
   })
 
-  const { payload } = req
+  const { nextbase } = req
 
-  if (payload.config.graphQL?.disable) {
+  if (nextbase.config.graphQL?.disable) {
     return new Response(null, {
       status: 404,
     })
@@ -124,8 +124,8 @@ export const handleGraphQL = async ({
     context: { headers, req },
     onOperation: async (_request: any, args: any, result: any) => {
       const response =
-        typeof payload.extensions === 'function'
-          ? await payload.extensions({
+        typeof nextbase.extensions === 'function'
+          ? await nextbase.extensions({
               args,
               req: _request,
               result,
@@ -134,7 +134,7 @@ export const handleGraphQL = async ({
       if (response.errors) {
         const errors = await Promise.all(
           response.errors.map((error: any) => {
-            return handleError({ err: error, payload, req })
+            return handleError({ err: error, nextbase, req })
           }),
         )
         return { ...response, errors }

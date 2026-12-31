@@ -1,4 +1,4 @@
-import type { ImportMap, SanitizedConfig } from 'payload'
+import type { ImportMap, SanitizedConfig } from 'nextbase'
 
 import { createRequire } from 'node:module'
 
@@ -7,13 +7,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { initAdminContext } from './initAdminContext.js'
 
-const { counters, initPayloadAdminContext } = vi.hoisted(() => ({
+const { counters, initNextbaseAdminContext } = vi.hoisted(() => ({
   counters: {
     locale: 0,
     partial: 0,
     request: 0,
   },
-  initPayloadAdminContext: vi.fn(),
+  initNextbaseAdminContext: vi.fn(),
 }))
 
 vi.mock('react', () => createRequire(import.meta.url)('react'))
@@ -22,8 +22,8 @@ vi.mock('next/server.js', () => ({
   connection: vi.fn(() => Promise.resolve()),
 }))
 
-vi.mock('payload/internal', () => ({
-  initAdminContext: initPayloadAdminContext,
+vi.mock('nextbase/internal', () => ({
+  initAdminContext: initNextbaseAdminContext,
 }))
 
 vi.mock('../adapters/server.js', () => ({
@@ -93,7 +93,7 @@ describe('Next initAdminContext RSC cache', () => {
     counters.locale = 0
     counters.partial = 0
     counters.request = 0
-    initPayloadAdminContext.mockReset().mockImplementation(async ({ cache, key, overrides }) => {
+    initNextbaseAdminContext.mockReset().mockImplementation(async ({ cache, key, overrides }) => {
       await cache.getPartial(async () => {
         counters.partial += 1
         return {}
@@ -109,7 +109,7 @@ describe('Next initAdminContext RSC cache', () => {
                 counters.locale += 1
                 return { locale: undefined }
               },
-              'payload',
+              'nextbase',
               'users',
               'user-id',
               undefined,

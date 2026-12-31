@@ -1,6 +1,6 @@
 // src/components/SelectPostsButton.tsx
 'use client'
-import { Button, type UseListDrawer, useListDrawer } from '@payloadcms/ui'
+import { Button, type UseListDrawer, useListDrawer } from '@nextbasecms/ui'
 import { useMemo, useState } from 'react'
 
 type UseListDrawerArgs = Parameters<UseListDrawer>[0]

@@ -1,4 +1,4 @@
-import { PayloadRequest } from 'payload'
+import { NextbaseRequest } from 'nextbase'
 
 import type { ExportFieldHookEntry } from '../types.js'
 
@@ -7,12 +7,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { flattenObject } from './flattenObject.js'
 
 const mockReq = {
-  payload: {
+  nextbase: {
     logger: {
       error: vi.fn(),
     },
   },
-} as unknown as PayloadRequest
+} as unknown as NextbaseRequest
 
 describe('flattenObject parent + child traversal', () => {
   it('should run a parent group hook and still apply child field hooks against the transformed value', () => {

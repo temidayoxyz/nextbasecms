@@ -3,10 +3,10 @@ import {
   lexicalEditor,
   RelationshipFeature,
   UploadFeature,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
-import { defaultUserCollection } from 'payload'
+import { defaultUserCollection } from 'nextbase'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 
@@ -286,7 +286,7 @@ export default buildConfigWithDefaults({
     ],
     typescript: {
       generateInputTypes: true,
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
       strictDraftTypes: true,
       postProcess: [
         ({ compiledTypes }) => {

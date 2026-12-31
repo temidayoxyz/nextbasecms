@@ -1,12 +1,12 @@
-import type { FileData, PayloadRequest, TypeWithID } from 'payload'
+import type { FileData, NextbaseRequest, TypeWithID } from 'nextbase'
 
-import { type I18nClient } from '@payloadcms/translations'
-import { File } from '@payloadcms/ui/rsc'
+import { type I18nClient } from '@nextbasecms/translations'
+import { File } from '@nextbasecms/ui/rsc'
 import { createHash } from 'crypto'
 
 import './index.css'
 
-import { formatFileMeta } from 'payload/shared'
+import { formatFileMeta } from 'nextbase/shared'
 import React from 'react'
 
 import type { HTMLConvertersAsync } from '../../../../features/converters/lexicalToHtml/async/types.js'
@@ -17,7 +17,7 @@ const baseClass = 'lexical-upload-diff'
 
 export const UploadDiffHTMLConverterAsync: (args: {
   i18n: I18nClient
-  req: PayloadRequest
+  req: NextbaseRequest
 }) => HTMLConvertersAsync<SerializedUploadNode> = ({ i18n, req }) => {
   return {
     upload: async ({ node, populate, providedCSSString }) => {

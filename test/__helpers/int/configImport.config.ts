@@ -1,5 +1,5 @@
-import type { SanitizedConfig } from 'payload'
+import type { SanitizedConfig } from 'nextbase'
 
-process.env.PAYLOAD_TEST_CONFIG_IMPORTED = 'true'
+process.env.NEXTBASE_TEST_CONFIG_IMPORTED = 'true'
 
 export default Promise.resolve({} as SanitizedConfig)

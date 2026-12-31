@@ -1,13 +1,13 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { MetaDescriptionField, MetaTitleField } from '@payloadcms/plugin-seo/fields'
+import { MetaDescriptionField, MetaTitleField } from '@nextbasecms/plugin-seo/fields'
 import {
   BlocksFeature,
   FixedToolbarFeature,
   lexicalEditor,
   TableFeature,
-} from '@payloadcms/richtext-lexical'
-import { createFolderField } from 'payload'
+} from '@nextbasecms/richtext-lexical'
+import { createFolderField } from 'nextbase'
 
 import { mediaSlug } from '../Media/index.js'
 
@@ -340,16 +340,16 @@ export const PostsCollection: CollectionConfig = {
       },
       fields: [{ name: 'customLabelNote', type: 'text' }],
     },
-    createFolderField({ relationTo: 'payload-folders' }),
+    createFolderField({ relationTo: 'nextbase-folders' }),
     {
       name: 'readOnlyHierarchy',
       type: 'relationship',
       admin: {
-        components: { Field: '@payloadcms/ui/rsc#HierarchyField' },
+        components: { Field: '@nextbasecms/ui/rsc#HierarchyField' },
         readOnly: true,
       },
       hasMany: true,
-      relationTo: 'payload-folders',
+      relationTo: 'nextbase-folders',
     },
     {
       name: 'featuredImage',

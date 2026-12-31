@@ -1,6 +1,6 @@
-import type { CollectionSlug, Endpoint } from 'payload'
+import type { CollectionSlug, Endpoint } from 'nextbase'
 
-import { addDataAndFileToRequest } from 'payload'
+import { addDataAndFileToRequest } from 'nextbase'
 
 import type { CartItemMatcher } from '../operations/types.js'
 
@@ -48,7 +48,7 @@ export const addItemEndpoint = ({ cartItemMatcher, cartsSlug }: Args): Endpoint 
       cartItemMatcher,
       cartsSlug,
       item: data.item,
-      payload: req.payload,
+      nextbase: req.nextbase,
       quantity: data.quantity,
       req,
       secret: data.secret,

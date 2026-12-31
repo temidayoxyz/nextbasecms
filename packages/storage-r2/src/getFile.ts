@@ -1,10 +1,10 @@
-import type { CollectionConfig, FileHandlerOperation, PayloadRequest, TypeWithID } from 'payload'
+import type { CollectionConfig, FileHandlerOperation, NextbaseRequest, TypeWithID } from 'nextbase'
 
 import {
   buildStoragePathData,
   getFilePrefix as getDocPrefix,
-} from '@payloadcms/plugin-cloud-storage/utilities'
-import { getRangeRequestInfo, isXmlMimeType, uploadContentSecurityPolicy } from 'payload/internal'
+} from '@nextbasecms/plugin-cloud-storage/utilities'
+import { getRangeRequestInfo, isXmlMimeType, uploadContentSecurityPolicy } from 'nextbase/internal'
 
 import type { R2Bucket, R2Object } from './types.js'
 
@@ -17,7 +17,7 @@ interface GetFileArgs {
   isOriginal?: boolean
   operation?: FileHandlerOperation
   prefix: string
-  req: PayloadRequest
+  req: NextbaseRequest
   uploadReference?: unknown
   useCompositePrefixes?: boolean
 }
@@ -104,7 +104,7 @@ export async function getFile({
 
     const contentType = headers.get('Content-Type')
 
-    // Apply a restrictive policy to XML-family responses served through Payload.
+    // Apply a restrictive policy to XML-family responses served through Nextbase.
     if (isXmlMimeType(contentType)) {
       headers.set('Content-Security-Policy', uploadContentSecurityPolicy)
     }

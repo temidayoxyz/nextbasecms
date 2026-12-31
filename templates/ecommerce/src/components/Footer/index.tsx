@@ -1,4 +1,4 @@
-import type { Footer } from '@/payload-types'
+import type { Footer } from '@/nextbase-types'
 
 import { FooterMenu } from '@/components/Footer/menu'
 import { ThemeSelector } from '@/providers/Theme/ThemeSelector'

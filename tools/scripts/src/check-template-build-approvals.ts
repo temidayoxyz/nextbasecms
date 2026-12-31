@@ -1,9 +1,9 @@
 /**
- * CI drift guard for create-payload-app's build-script allowlist (ALLOWED_BUILDS in
- * packages/create-payload-app/src/lib/configure-pnpm-builds.ts).
+ * CI drift guard for create-nextbase-app's build-script allowlist (ALLOWED_BUILDS in
+ * packages/create-nextbase-app/src/lib/configure-pnpm-builds.ts).
  *
- * Replicates a create-payload-app scaffold of the blank template against the CURRENT source:
- * pack the local Payload packages, repoint the template's workspace:* deps at those tarballs,
+ * Replicates a create-nextbase-app scaffold of the blank template against the CURRENT source:
+ * pack the local Nextbase packages, repoint the template's workspace:* deps at those tarballs,
  * write the scaffold's pnpm-workspace.yaml via the real ensurePnpmBuildApprovals, then install
  * it standalone under pnpm v11. Packing source (rather than installing the published version)
  * is what makes this catch drift early — a dependency added in this commit that ships a build
@@ -11,8 +11,8 @@
  * (the exact error a user would hit), and this script surfaces the offending packages.
  */
 import { PROJECT_ROOT, TEMPLATES_DIR } from '@tools/constants'
-import { ensurePnpmBuildApprovals } from 'create-payload-app/lib/configure-pnpm-builds.js'
-import { copyRecursiveSync } from 'create-payload-app/utils/copy-recursive-sync.js'
+import { ensurePnpmBuildApprovals } from 'create-nextbase-app/lib/configure-pnpm-builds.js'
+import { copyRecursiveSync } from 'create-nextbase-app/utils/copy-recursive-sync.js'
 import { spawnSync } from 'node:child_process'
 import * as fs from 'node:fs/promises'
 import os from 'node:os'
@@ -42,10 +42,10 @@ async function main() {
     const fileSpecByPackageName = await mapTarballsToFileSpecs(projectDir)
     await repointWorkspaceDepsAtTarballs(projectDir, fileSpecByPackageName)
 
-    // Override every Payload package name to its tarball so the packed tarballs' transitive
-    // @payloadcms/* deps resolve to local source too, not the registry. ensurePnpmBuildApprovals
+    // Override every Nextbase package name to its tarball so the packed tarballs' transitive
+    // @nextbasecms/* deps resolve to local source too, not the registry. ensurePnpmBuildApprovals
     // then merges the scaffold's allowBuilds into this same file, leaving the install otherwise
-    // identical to what a real `create-payload-app` produces.
+    // identical to what a real `create-nextbase-app` produces.
     await writeOverrides(projectDir, fileSpecByPackageName)
     await ensurePnpmBuildApprovals({ packageManager: 'pnpm', projectDir })
 
@@ -53,7 +53,7 @@ async function main() {
     if (ignored.length > 0) {
       console.error(
         `\n❌ Scaffolded blank project has unapproved build scripts: ${ignored.join(', ')}.\n` +
-          `   Add them to ALLOWED_BUILDS in packages/create-payload-app/src/lib/configure-pnpm-builds.ts,\n` +
+          `   Add them to ALLOWED_BUILDS in packages/create-nextbase-app/src/lib/configure-pnpm-builds.ts,\n` +
           `   otherwise users hit ERR_PNPM_IGNORED_BUILDS when scaffolding under pnpm v11.\n`,
       )
       process.exit(1)
@@ -66,7 +66,7 @@ async function main() {
 }
 
 /**
- * Packs the current source of every Payload package into `dest` as tarballs. `--no-build` skips
+ * Packs the current source of every Nextbase package into `dest` as tarballs. `--no-build` skips
  * the upfront build:all (this check only reads dependency manifests, not compiled output), so it
  * relies on the `build` job's restored artifacts in CI.
  */
@@ -82,7 +82,7 @@ function packLocalPackages(dest: string): void {
 }
 
 /**
- * Replaces the template's workspace:* Payload specs with `file:` specs pointing at the packed
+ * Replaces the template's workspace:* Nextbase specs with `file:` specs pointing at the packed
  * tarballs, so the standalone install resolves the current source. Throws if any workspace: spec
  * is left unmatched, since those cannot install outside the monorepo.
  */

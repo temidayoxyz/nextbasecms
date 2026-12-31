@@ -1,4 +1,4 @@
-import type { FormState } from 'payload'
+import type { FormState } from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 

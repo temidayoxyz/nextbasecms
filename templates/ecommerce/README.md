@@ -1,11 +1,11 @@
 # Nextbase Store
 
-This beta starter pairs a Next.js storefront with a CMS dashboard. It uses MongoDB, a commerce plugin and Stripe test payments. Review [the application configuration](src/payload.config.ts) and [plugin options](src/plugins/index.ts) before connecting any services.
+This beta starter pairs a Next.js storefront with a CMS dashboard. It uses MongoDB, a commerce plugin and Stripe test payments. Review [the application configuration](src/nextbase.config.ts) and [plugin options](src/plugins/index.ts) before connecting any services.
 
 ## Quick start
 
 1. From a standalone copy, run `pnpm install`. Copy [.env.example](.env.example) to `.env`.
-2. Point `DATABASE_URL` at a development MongoDB database. Replace the example `PAYLOAD_SECRET` and `PREVIEW_SECRET` values with distinct private values. Set the server URLs to the local origin.
+2. Point `DATABASE_URL` at a development MongoDB database. Replace the example `NEXTBASE_SECRET` and `PREVIEW_SECRET` values with distinct private values. Set the server URLs to the local origin.
 3. Set `SITE_NAME` for the storefront and `COMPANY_NAME` for the footer. Configure [Stripe test mode](#stripe) before attempting checkout.
 4. Start `pnpm dev` and open `/admin` to create the first administrator. Use a separate browser profile to check customer and guest views.
 

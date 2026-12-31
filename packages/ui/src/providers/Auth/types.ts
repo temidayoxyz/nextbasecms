@@ -1,4 +1,4 @@
-import type { AuthenticatedUser, SanitizedPermissions } from 'payload'
+import type { AuthenticatedUser, SanitizedPermissions } from 'nextbase'
 
 export type AuthSession = {
   /** Whether qualifying activity has been recorded for the current token. */
@@ -30,7 +30,7 @@ export type AuthContext<T = AuthenticatedUser> = {
    * @example
    *
    * ```tsx
-   * import { useAuth } from 'payload/ui'
+   * import { useAuth } from 'nextbase/ui'
    *
    * const MyComponent: React.FC = () => {
    *   const { permissions } = useAuth()
@@ -46,7 +46,7 @@ export type AuthContext<T = AuthenticatedUser> = {
    * with useDocumentInfo:
    *
    * ```tsx
-   * import { useDocumentInfo } from 'payload/ui'
+   * import { useDocumentInfo } from 'nextbase/ui'
    *
    * const MyComponent: React.FC = () => {
    *  const { docPermissions } = useDocumentInfo()

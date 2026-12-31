@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .activity-empty-state {
     display: flex;
     flex-direction: column;

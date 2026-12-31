@@ -1,7 +1,7 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { Button } from '@payloadcms/ui'
-import { MinimalTemplate } from '@payloadcms/ui/rsc'
+import { Button } from '@nextbasecms/ui'
+import { MinimalTemplate } from '@nextbasecms/ui/rsc'
 import React from 'react'
 
 import { customViewPath } from '../../../shared.js'
@@ -12,7 +12,7 @@ const baseClass = 'custom-minimal-view'
 export function CustomMinimalView({ initPageResult }: AdminViewServerProps) {
   const {
     req: {
-      payload: {
+      nextbase: {
         config: {
           routes: { admin: adminRoute },
         },
@@ -24,7 +24,7 @@ export function CustomMinimalView({ initPageResult }: AdminViewServerProps) {
     <MinimalTemplate className={baseClass}>
       <div className={`${baseClass}__content`}>
         <h1>Custom Admin View</h1>
-        <p>Here is a custom admin view that was added in the Payload config.</p>
+        <p>Here is a custom admin view that was added in the Nextbase config.</p>
         <div className={`${baseClass}__controls`}>
           <div className="custom-view__controls">
             <Button buttonStyle="secondary" el="link" to={`${adminRoute}`}>

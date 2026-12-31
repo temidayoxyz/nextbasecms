@@ -1,22 +1,22 @@
 import { renderPlaygroundPage } from 'graphql-playground-html'
-import { createPayloadRequestFromWebRequest, type SanitizedConfig } from 'payload'
-import { formatAdminURL } from 'payload/shared'
+import { createNextbaseRequestFromWebRequest, type SanitizedConfig } from 'nextbase'
+import { formatAdminURL } from 'nextbase/shared'
 
 export const GET = (config: Promise<SanitizedConfig>) => async (request: Request) => {
-  const req = await createPayloadRequestFromWebRequest({
+  const req = await createNextbaseRequestFromWebRequest({
     config,
     request,
   })
 
   if (
-    (!req.payload.config.graphQL.disable &&
-      !req.payload.config.graphQL.disablePlaygroundInProduction &&
+    (!req.nextbase.config.graphQL.disable &&
+      !req.nextbase.config.graphQL.disablePlaygroundInProduction &&
       process.env.NODE_ENV === 'production') ||
     process.env.NODE_ENV !== 'production'
   ) {
     const endpoint = formatAdminURL({
-      apiRoute: req.payload.config.routes.api,
-      path: req.payload.config.routes.graphQL as `/${string}`,
+      apiRoute: req.nextbase.config.routes.api,
+      path: req.nextbase.config.routes.graphQL as `/${string}`,
     })
     return new Response(
       renderPlaygroundPage({

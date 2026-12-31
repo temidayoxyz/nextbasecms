@@ -1,6 +1,6 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.for", "test.options"] }] -- Tests use the shared fixture wrapper. */
-import type { MongooseAdapter } from '@payloadcms/db-mongodb'
-import type { CollectionBeforeChangeHook, Payload } from 'payload'
+import type { MongooseAdapter } from '@nextbasecms/db-mongodb'
+import type { CollectionBeforeChangeHook, Nextbase } from 'nextbase'
 
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { expect } from 'vitest'
 
-import type { FileVersionedTransformedMedia, UploadTransforms } from './payload-types.js'
+import type { FileVersionedTransformedMedia, UploadTransforms } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import {
@@ -28,7 +28,7 @@ const imageFixture = path.resolve(dirname, '../uploads/image.png')
 const savedCrop = { height: 600, width: 800, x: 0, y: 0 }
 
 // A path read from the collection's own folder, so the test does not fetch over the network.
-const toLocalPath = (url?: null | string) => new URL(url!, 'http://payload.local').pathname
+const toLocalPath = (url?: null | string) => new URL(url!, 'http://nextbase.local').pathname
 
 test.suite('File transform state', { config: './config.ts' }, () => {
   test.afterEach(async () => {
@@ -39,16 +39,16 @@ test.suite('File transform state', { config: './config.ts' }, () => {
 
   const createImage = async ({
     name = 'square.png',
-    payload,
+    nextbase,
     _transforms,
   }: {
     _transforms?: UploadTransforms
     name?: string
-    payload: Payload
+    nextbase: Nextbase
   }) => {
     const bytes = await readFile(imageFixture)
 
-    return payload.create({
+    return nextbase.create({
       collection: transformedMediaSlug,
       data: { _transforms, alt: 'source' },
       file: { name, data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -58,22 +58,22 @@ test.suite('File transform state', { config: './config.ts' }, () => {
   const updateImage = ({
     id,
     data,
-    payload,
+    nextbase,
   }: {
     data: Partial<FileVersionedTransformedMedia>
     id: number | string
-    payload: Payload
-  }) => payload.update({ id, collection: transformedMediaSlug, data })
+    nextbase: Nextbase
+  }) => nextbase.update({ id, collection: transformedMediaSlug, data })
 
   const withCrop = (change: object) => ({ crop: { ...savedCrop, ...change } })
 
   // Red on the left half, blue on the right half of a 400 x 200 image.
   const createHalvesImage = async ({
     _transforms,
-    payload,
+    nextbase,
   }: {
     _transforms?: UploadTransforms
-    payload: Payload
+    nextbase: Nextbase
   }) => {
     const half = { channels: 3, height: 200, width: 200 } as const
     const bytes = await sharp({ create: { ...half, background: '#ff0000', width: 400 } })
@@ -81,7 +81,7 @@ test.suite('File transform state', { config: './config.ts' }, () => {
       .png()
       .toBuffer()
 
-    return payload.create({
+    return nextbase.create({
       collection: transformedMediaSlug,
       data: { _transforms },
       file: { name: 'halves.png', data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -110,9 +110,9 @@ test.suite('File transform state', { config: './config.ts' }, () => {
     { name: 'a custom key that is not a finite number', key: 'score', value: { score: NaN } },
     { name: 'a nested non-finite custom value', key: 'a.b', value: { a: { b: Infinity } } },
     { name: 'a custom key that is not JSON', key: 'id', value: { id: BigInt(1) } },
-  ])('should reject $name and name the failing key', async ({ key, value }, { payload }) => {
+  ])('should reject $name and name the failing key', async ({ key, value }, { nextbase }) => {
     await expect(
-      createImage({ _transforms: value as UploadTransforms, payload }),
+      createImage({ _transforms: value as UploadTransforms, nextbase }),
     ).rejects.toMatchObject({
       data: {
         errors: [
@@ -126,10 +126,10 @@ test.suite('File transform state', { config: './config.ts' }, () => {
   })
 
   test('should save an admin crop and focal point sent in the query string', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const created = await createImage({ payload })
+    const created = await createImage({ nextbase })
 
     // The admin editor sends both edits in the query string, so every value arrives as a string.
     const response = await restClient.PATCH(`/${transformedMediaSlug}/${created.id}`, {
@@ -153,7 +153,7 @@ test.suite('File transform state', { config: './config.ts' }, () => {
   })
 
   test("should apply Sharp's adjustments to an old document without an original when the admin crop selects the whole image", async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     // Uploaded before file versioning, so it has no `original`. Converted media converts to JPEG,
@@ -161,7 +161,7 @@ test.suite('File transform state', { config: './config.ts' }, () => {
     const bytes = await readFile(imageFixture)
     await mkdir(convertedMediaDir, { recursive: true })
     await writeFile(path.join(convertedMediaDir, 'old-whole.png'), bytes)
-    const old = await payload.db.create({
+    const old = await nextbase.db.create({
       collection: convertedMediaSlug,
       data: {
         alt: 'old',
@@ -197,10 +197,10 @@ test.suite('File transform state', { config: './config.ts' }, () => {
   })
 
   test('should save an admin crop 1 pixel narrower than the image as the saved crop', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const created = await createImage({ payload })
+    const created = await createImage({ nextbase })
 
     const response = await restClient.PATCH(`/${transformedMediaSlug}/${created.id}`, {
       body: JSON.stringify({}),
@@ -219,12 +219,12 @@ test.suite('File transform state', { config: './config.ts' }, () => {
   })
 
   test('should reject an admin crop larger than the image and give both sizes', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await createImage({ payload })
+    const created = await createImage({ nextbase })
 
     await expect(
-      payload.update({
+      nextbase.update({
         id: created.id,
         collection: transformedMediaSlug,
         data: {},
@@ -267,10 +267,10 @@ test.suite('File transform state', { config: './config.ts' }, () => {
     },
   ])(
     'should check and apply $name on a create from a URL, after the file is read',
-    async ({ data, query }, { payload }) => {
-      const source = await createImage({ payload })
+    async ({ data, query }, { nextbase }) => {
+      const source = await createImage({ nextbase })
 
-      const created = await payload.create({
+      const created = await nextbase.create({
         collection: transformedMediaSlug,
         data: { ...data, filename: source.filename, url: toLocalPath(source.url) },
         // Keeps the URL in the data, so the file is read from the collection's own folder.
@@ -284,11 +284,11 @@ test.suite('File transform state', { config: './config.ts' }, () => {
   )
 
   test('should crop the main file, and crop from the original when the saved crop changes', async ({
-    payload,
+    nextbase,
   }) => {
     const created = await createImage({
       _transforms: { crop: { height: 800, width: 800, x: 400, y: 400 } },
-      payload,
+      nextbase,
     })
 
     expect(created).toMatchObject({
@@ -301,7 +301,7 @@ test.suite('File transform state', { config: './config.ts' }, () => {
     const updated = await updateImage({
       id: created.id,
       data: { _transforms: { crop: { height: 1200, width: 1200, x: 0, y: 0 } } },
-      payload,
+      nextbase,
     })
 
     expect(updated).toMatchObject({ height: 1200, width: 1200 })
@@ -310,11 +310,11 @@ test.suite('File transform state', { config: './config.ts' }, () => {
     ).resolves.toMatchObject({ height: 1200, width: 1200 })
   })
 
-  test('should serve the original again when the saved crop is removed', async ({ payload }) => {
+  test('should serve the original again when the saved crop is removed', async ({ nextbase }) => {
     const bytes = await readFile(imageFixture)
-    const created = await createImage({ _transforms: { crop: savedCrop }, payload })
+    const created = await createImage({ _transforms: { crop: savedCrop }, nextbase })
 
-    const updated = await updateImage({ id: created.id, data: { _transforms: null }, payload })
+    const updated = await updateImage({ id: created.id, data: { _transforms: null }, nextbase })
 
     expect(updated).toMatchObject({ _transforms: null, height: 1600, width: 1600 })
     expect(updated.filename).toBe(updated.original?.filename)
@@ -322,17 +322,17 @@ test.suite('File transform state', { config: './config.ts' }, () => {
   })
 
   test('should plan a rebuild with the fields of the original, not of the converted main file', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: convertedMediaSlug,
       data: { alt: 'converted' },
       file: { name: 'converted.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
     flipStagePlannedMimeTypes.length = 0
 
-    await payload.update({
+    await nextbase.update({
       id: created.id,
       collection: convertedMediaSlug,
       data: { _transforms: { flip: { horizontal: true } } },
@@ -342,12 +342,12 @@ test.suite('File transform state', { config: './config.ts' }, () => {
     expect(flipStagePlannedMimeTypes).toEqual(['image/png'])
   })
 
-  test('should cut image sizes around the saved focal point', async ({ payload }) => {
+  test('should cut image sizes around the saved focal point', async ({ nextbase }) => {
     // The `small` size is 200 x 200, so a cut around a focal point at x = 90 is all blue, and a cut
     // from the center starts on red.
     const created = await createHalvesImage({
       _transforms: { focalPoint: { x: 90, y: 50 } },
-      payload,
+      nextbase,
     })
 
     expect((await readFirstPixel({ filename: created.variants!.small!.filename! })).pixel).toEqual([
@@ -355,21 +355,21 @@ test.suite('File transform state', { config: './config.ts' }, () => {
     ])
   })
 
-  test('should keep the saved crop when only the focal point changes', async ({ payload }) => {
-    const created = await createImage({ _transforms: { crop: savedCrop }, payload })
+  test('should keep the saved crop when only the focal point changes', async ({ nextbase }) => {
+    const created = await createImage({ _transforms: { crop: savedCrop }, nextbase })
 
-    const updated = await updateImage({ id: created.id, data: { focalX: 75, focalY: 25 }, payload })
+    const updated = await updateImage({ id: created.id, data: { focalX: 75, focalY: 25 }, nextbase })
 
     expect(updated).toMatchObject({ height: 600, width: 800 })
     expect(updated._transforms).toEqual({ crop: savedCrop, focalPoint: { x: 75, y: 25 } })
   })
 
   test('should cut image sizes again around a focal point that an update saves', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await createHalvesImage({ payload })
+    const created = await createHalvesImage({ nextbase })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: transformedMediaSlug,
       data: { _transforms: { focalPoint: { x: 90, y: 50 } } },
@@ -383,14 +383,14 @@ test.suite('File transform state', { config: './config.ts' }, () => {
   })
 
   test('should make image sizes from the original again when the saved crop changes', async ({
-    payload,
+    nextbase,
   }) => {
     const created = await createHalvesImage({
       _transforms: { crop: { height: 200, width: 100, x: 300, y: 0 } },
-      payload,
+      nextbase,
     })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: transformedMediaSlug,
       data: { _transforms: { crop: { height: 200, width: 200, x: 200, y: 0 } } },
@@ -404,17 +404,17 @@ test.suite('File transform state', { config: './config.ts' }, () => {
     expect(small.pixel).toEqual([255, 0, 0])
   })
 
-  test('should give beforeChange hooks the final cropped dimensions', async ({ payload }) => {
+  test('should give beforeChange hooks the final cropped dimensions', async ({ nextbase }) => {
     const seen: { height?: number; width?: number }[] = []
     const hook: CollectionBeforeChangeHook = ({ data }) => {
       seen.push({ height: data.height, width: data.width })
       return data
     }
-    const hooks = payload.collections[transformedMediaSlug]!.config.hooks
+    const hooks = nextbase.collections[transformedMediaSlug]!.config.hooks
     hooks.beforeChange.push(hook)
 
     try {
-      await createImage({ payload, _transforms: { crop: savedCrop } })
+      await createImage({ nextbase, _transforms: { crop: savedCrop } })
     } finally {
       hooks.beforeChange.splice(hooks.beforeChange.indexOf(hook), 1)
     }
@@ -422,25 +422,25 @@ test.suite('File transform state', { config: './config.ts' }, () => {
     expect(seen).toEqual([{ height: 600, width: 800 }])
   })
 
-  const findSourceVersion = async ({ id, payload }: { id: number | string; payload: Payload }) =>
+  const findSourceVersion = async ({ id, nextbase }: { id: number | string; nextbase: Nextbase }) =>
     (
-      await payload.findVersions({
+      await nextbase.findVersions({
         collection: transformedMediaSlug,
         where: { parent: { equals: id } },
       })
     ).docs.find(({ version }) => version.alt === 'source')!
 
-  test('should restore the crop that belongs to the restored version', async ({ payload }) => {
-    const created = await createImage({ payload, _transforms: { crop: savedCrop } })
+  test('should restore the crop that belongs to the restored version', async ({ nextbase }) => {
+    const created = await createImage({ nextbase, _transforms: { crop: savedCrop } })
 
     await updateImage({
       id: created.id,
       data: { _transforms: { crop: { height: 400, width: 400, x: 0, y: 0 } }, alt: 'second crop' },
-      payload,
+      nextbase,
     })
 
-    const restored = await payload.restoreVersion({
-      id: (await findSourceVersion({ id: created.id, payload })).id,
+    const restored = await nextbase.restoreVersion({
+      id: (await findSourceVersion({ id: created.id, nextbase })).id,
       collection: transformedMediaSlug,
     })
 
@@ -449,54 +449,54 @@ test.suite('File transform state', { config: './config.ts' }, () => {
   })
 
   test('should reject a crop outside the version original on a draft restore, which skips field validation', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: draftMediaSlug,
       data: { _status: 'published', _transforms: { crop: savedCrop } },
       file: { name: 'draft.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
     const [version] = (
-      await payload.findVersions({
+      await nextbase.findVersions({
         collection: draftMediaSlug,
         where: { parent: { equals: created.id } },
       })
     ).docs
 
     // The version's crop no longer fits its original, for example after a manual data change.
-    await payload.db.updateVersion({
+    await nextbase.db.updateVersion({
       id: version!.id,
       collection: draftMediaSlug,
       versionData: { version: { ...version!.version, _transforms: withCrop({ x: 1000 }) } },
     })
 
     await expect(
-      payload.restoreVersion({ id: version!.id, collection: draftMediaSlug, draft: true }),
+      nextbase.restoreVersion({ id: version!.id, collection: draftMediaSlug, draft: true }),
     ).rejects.toMatchObject({ data: { errors: [{ path: '_transforms.crop' }] }, status: 400 })
   })
 
   test.options(
     'should clear transform state when restoring a version saved before it existed',
     { db: 'mongo' },
-    async ({ payload }) => {
-      const created = await createImage({ payload })
+    async ({ nextbase }) => {
+      const created = await createImage({ nextbase })
 
       await updateImage({
         id: created.id,
         data: { _transforms: { crop: { height: 400, width: 400, x: 0, y: 0 } }, alt: 'cropped' },
-        payload,
+        nextbase,
       })
 
-      const legacyVersion = await findSourceVersion({ id: created.id, payload })
+      const legacyVersion = await findSourceVersion({ id: created.id, nextbase })
 
       // Versions saved before `_transforms` existed have no key at all.
-      await (payload.db as unknown as MongooseAdapter).versions[transformedMediaSlug]!.updateOne(
+      await (nextbase.db as unknown as MongooseAdapter).versions[transformedMediaSlug]!.updateOne(
         { _id: legacyVersion.id },
         { $unset: { 'version._transforms': 1 } },
       )
 
-      const restored = await payload.restoreVersion({
+      const restored = await nextbase.restoreVersion({
         id: legacyVersion.id,
         collection: transformedMediaSlug,
       })
@@ -506,26 +506,26 @@ test.suite('File transform state', { config: './config.ts' }, () => {
     },
   )
 
-  test('should keep the cropped file and drop the crop when duplicating', async ({ payload }) => {
+  test('should keep the cropped file and drop the crop when duplicating', async ({ nextbase }) => {
     const focalPoint = { x: 20, y: 30 }
-    const created = await createImage({ _transforms: { crop: savedCrop, focalPoint }, payload })
+    const created = await createImage({ _transforms: { crop: savedCrop, focalPoint }, nextbase })
 
     // The copy is made from the cropped file, so the crop is already part of its files.
-    const copy = await payload.duplicate({ id: created.id, collection: transformedMediaSlug })
+    const copy = await nextbase.duplicate({ id: created.id, collection: transformedMediaSlug })
 
     expect(copy).toMatchObject({ height: 600, width: 800 })
     expect(copy._transforms).toEqual({ focalPoint })
   })
 
   test('should keep the saved crop when another claimed key rebuilds the file', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await createImage({ payload, _transforms: { crop: savedCrop } })
+    const created = await createImage({ nextbase, _transforms: { crop: savedCrop } })
 
     const updated = await updateImage({
       id: created.id,
       data: { _transforms: { crop: savedCrop, flip: { horizontal: true } } },
-      payload,
+      nextbase,
     })
 
     await expect(
@@ -533,24 +533,24 @@ test.suite('File transform state', { config: './config.ts' }, () => {
     ).resolves.toMatchObject({ height: 600, width: 800 })
   })
 
-  test('should not apply claimed keys again when duplicating', async ({ payload }) => {
-    const created = await createImage({ payload, _transforms: { flip: { horizontal: true } } })
+  test('should not apply claimed keys again when duplicating', async ({ nextbase }) => {
+    const created = await createImage({ nextbase, _transforms: { flip: { horizontal: true } } })
     flipStageRuns.length = 0
 
     // The copy is made from the flipped file, so the flip is already part of its files.
-    const copy = await payload.duplicate({ id: created.id, collection: transformedMediaSlug })
+    const copy = await nextbase.duplicate({ id: created.id, collection: transformedMediaSlug })
 
     // The stage ran for the copy, and saw no flip each time, in doc or in originalDoc.
     expect(new Set(flipStageRuns)).toEqual(new Set([undefined]))
     expect(copy._transforms).toBeNull()
   })
 
-  test('should apply transform state to every document in a bulk update', async ({ payload }) => {
+  test('should apply transform state to every document in a bulk update', async ({ nextbase }) => {
     // Different upload names: bulk updates of same-named files clash on main (a separate fix).
-    const first = await createImage({ name: 'first.png', payload })
-    const second = await createImage({ name: 'second.png', payload })
+    const first = await createImage({ name: 'first.png', nextbase })
+    const second = await createImage({ name: 'second.png', nextbase })
 
-    const { docs } = await payload.update({
+    const { docs } = await nextbase.update({
       collection: transformedMediaSlug,
       data: { _transforms: { crop: savedCrop } },
       where: { id: { in: [first.id, second.id] } },
@@ -564,18 +564,18 @@ test.suite('File transform state', { config: './config.ts' }, () => {
   })
 
   test('should keep the published transform state until a draft is published', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: draftMediaSlug,
       data: { _status: 'published', _transforms: { focalPoint: { x: 20, y: 30 } } },
       file: { name: 'draft.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
     const findTransforms = async ({ draft }: { draft?: boolean } = {}) =>
-      (await payload.findByID({ id: created.id, collection: draftMediaSlug, draft }))._transforms
+      (await nextbase.findByID({ id: created.id, collection: draftMediaSlug, draft }))._transforms
 
-    await payload.update({
+    await nextbase.update({
       id: created.id,
       collection: draftMediaSlug,
       data: { _transforms: { focalPoint: { x: 70, y: 80 } } },
@@ -585,7 +585,7 @@ test.suite('File transform state', { config: './config.ts' }, () => {
     expect(await findTransforms()).toEqual({ focalPoint: { x: 20, y: 30 } })
     expect(await findTransforms({ draft: true })).toEqual({ focalPoint: { x: 70, y: 80 } })
 
-    await payload.update({
+    await nextbase.update({
       id: created.id,
       collection: draftMediaSlug,
       data: { _status: 'published' },
@@ -595,11 +595,11 @@ test.suite('File transform state', { config: './config.ts' }, () => {
   })
 
   test('should return transform state, with custom keys, as JSON through GraphQL', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const saved = { focalPoint: { x: 20, y: 30 }, watermark: { opacity: 0.5, position: 'bottom' } }
-    const created = await createImage({ payload, _transforms: saved })
+    const created = await createImage({ nextbase, _transforms: saved })
 
     const response = await restClient.GRAPHQL_POST({
       body: JSON.stringify({

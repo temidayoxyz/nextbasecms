@@ -1,6 +1,6 @@
 import { expect } from 'vitest'
 
-import type { LocalizedPost } from './payload-types.js'
+import type { LocalizedPost } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import {
@@ -12,27 +12,27 @@ import {
 } from './shared.js'
 
 test.suite('Localized relationship queries', { config: './config.ts' }, () => {
-  test('should constrain localized relationship queries for drafts', async ({ payload }) => {
-    const internalTarget = await payload.create({
+  test('should constrain localized relationship queries for drafts', async ({ nextbase }) => {
+    const internalTarget = await nextbase.create({
       collection: localizedQueryTargetsSlug,
       data: { category: 'internal', title: 'Planning' },
       locale: spanishLocale,
       overrideAccess: true,
     })
-    const sharedTarget = await payload.create({
+    const sharedTarget = await nextbase.create({
       collection: localizedQueryTargetsSlug,
       data: { category: 'shared', title: 'Updates' },
       locale: spanishLocale,
       overrideAccess: true,
     })
-    const internalReference = await payload.create({
+    const internalReference = await nextbase.create({
       collection: localizedQueryReferencesSlug,
       data: { target: internalTarget.id },
       draft: true,
       locale: spanishLocale,
       overrideAccess: true,
     })
-    const sharedReference = await payload.create({
+    const sharedReference = await nextbase.create({
       collection: localizedQueryReferencesSlug,
       data: { target: sharedTarget.id },
       draft: true,
@@ -40,35 +40,35 @@ test.suite('Localized relationship queries', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const internalResult = await payload.find({
+    const internalResult = await nextbase.find({
       collection: localizedQueryReferencesSlug,
       draft: true,
       locale: spanishLocale,
       overrideAccess: false,
       where: { 'target.title': { equals: 'Planning' } },
     })
-    const sharedResult = await payload.find({
+    const sharedResult = await nextbase.find({
       collection: localizedQueryReferencesSlug,
       draft: true,
       locale: spanishLocale,
       overrideAccess: false,
       where: { 'target.title': { equals: 'Updates' } },
     })
-    const unrestrictedResult = await payload.find({
+    const unrestrictedResult = await nextbase.find({
       collection: localizedQueryReferencesSlug,
       draft: true,
       locale: spanishLocale,
       overrideAccess: true,
       where: { 'target.title': { equals: 'Planning' } },
     })
-    const allLocalesInternalResult = await payload.find({
+    const allLocalesInternalResult = await nextbase.find({
       collection: localizedQueryReferencesSlug,
       draft: true,
       locale: 'all',
       overrideAccess: false,
       where: { 'target.title.es': { equals: 'Planning' } },
     })
-    const allLocalesSharedResult = await payload.find({
+    const allLocalesSharedResult = await nextbase.find({
       collection: localizedQueryReferencesSlug,
       draft: true,
       locale: 'all',
@@ -86,12 +86,12 @@ test.suite('Localized relationship queries', { config: './config.ts' }, () => {
   // An explicit locale must not hide that the path goes into related documents, so a negated
   // operator still matches when any one related document matches.
   test('should match any related document for a negated operator with an explicit locale', async ({
-    payload,
+    nextbase,
   }) => {
     const relatedIDs: LocalizedPost['id'][] = []
 
     for (const title of ['matching', 'other']) {
-      const related = await payload.create({
+      const related = await nextbase.create({
         collection: localizedPostsSlug,
         data: { title },
         overrideAccess: true,
@@ -100,13 +100,13 @@ test.suite('Localized relationship queries', { config: './config.ts' }, () => {
       relatedIDs.push(related.id)
     }
 
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: relationshipLocalizedSlug,
       data: { relationshipHasMany: relatedIDs },
       overrideAccess: true,
     })
 
-    const result = await payload.find({
+    const result = await nextbase.find({
       collection: relationshipLocalizedSlug,
       overrideAccess: true,
       where: {

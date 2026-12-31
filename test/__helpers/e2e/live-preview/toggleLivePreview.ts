@@ -37,7 +37,7 @@ export const getLivePreviewIframeFrame = (page: Page): FrameLocator => {
   return frame
 }
 
-const endpoint = '**/api/payload-preferences/**'
+const endpoint = '**/api/nextbase-preferences/**'
 
 export const toggleLivePreview = async (
   page: Page,

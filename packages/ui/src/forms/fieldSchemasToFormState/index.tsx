@@ -8,11 +8,11 @@ import type {
   FieldSchemaMap,
   FormState,
   FormStateWithoutComponents,
-  PayloadRequest,
+  NextbaseRequest,
   SanitizedFieldsPermissions,
   SelectMode,
   SelectType,
-} from 'payload'
+} from 'nextbase'
 
 import type { RenderFieldMethod } from './types.js'
 
@@ -75,7 +75,7 @@ type Args = {
    */
   renderAllFields: boolean
   renderFieldFn?: RenderFieldMethod
-  req: PayloadRequest
+  req: NextbaseRequest
   schemaPath: string
   select?: SelectType
   selectMode?: SelectMode

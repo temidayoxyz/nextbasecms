@@ -1,16 +1,16 @@
-import { _internal_jobSystemGlobals, _internal_resetJobSystemGlobals, getPayload } from 'payload'
-import { wait } from 'payload/shared'
+import { _internal_jobSystemGlobals, _internal_resetJobSystemGlobals, getNextbase } from 'nextbase'
+import { wait } from 'nextbase/shared'
 import { expect } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
 import { waitUntilAutorunIsDone } from './utilities.js'
 
 test.suite('Queues - CLI', { config: './config.ts', cron: false }, () => {
-  test('ensure consecutive getPayload call with cron: true will autorun jobs', async ({
+  test('ensure consecutive getNextbase call with cron: true will autorun jobs', async ({
     config,
-    payload,
+    nextbase,
   }) => {
-    await payload.jobs.queue({
+    await nextbase.jobs.queue({
       workflow: 'inlineTaskTest',
       queue: 'autorunSecond',
       input: {
@@ -19,22 +19,22 @@ test.suite('Queues - CLI', { config: './config.ts', cron: false }, () => {
       overrideAccess: true,
     })
 
-    const previousDropDatabase = process.env.PAYLOAD_DROP_DATABASE
+    const previousDropDatabase = process.env.NEXTBASE_DROP_DATABASE
 
-    process.env.PAYLOAD_DROP_DATABASE = 'false'
+    process.env.NEXTBASE_DROP_DATABASE = 'false'
 
-    // Second instance of payload with the only purpose of running cron jobs
-    const _payload2 = await getPayload({
+    // Second instance of nextbase with the only purpose of running cron jobs
+    const _nextbase2 = await getNextbase({
       config,
       cron: true,
     })
 
     await waitUntilAutorunIsDone({
-      payload,
+      nextbase,
       queue: 'autorunSecond',
     })
 
-    const allSimples = await payload.find({
+    const allSimples = await nextbase.find({
       collection: 'simple',
       limit: 100,
       overrideAccess: true,
@@ -50,17 +50,17 @@ test.suite('Queues - CLI', { config: './config.ts', cron: false }, () => {
     // Wait 3 seconds to ensure all currently-running crons are done. If we shut down the db while a function is running, it can cause issues
     // Cron function runs may persist after a test has finished
     await wait(3000)
-    // getPayload may return the fixture-owned instance for the same config. Leave that instance
+    // getNextbase may return the fixture-owned instance for the same config. Leave that instance
     // connected for the fixture's next per-test reset; the file-scoped fixture destroys it later.
-    if (_payload2 !== payload) {
-      await _payload2.destroy()
+    if (_nextbase2 !== nextbase) {
+      await _nextbase2.destroy()
     }
     _internal_resetJobSystemGlobals()
 
     if (previousDropDatabase === undefined) {
-      delete process.env.PAYLOAD_DROP_DATABASE
+      delete process.env.NEXTBASE_DROP_DATABASE
     } else {
-      process.env.PAYLOAD_DROP_DATABASE = previousDropDatabase
+      process.env.NEXTBASE_DROP_DATABASE = previousDropDatabase
     }
   })
 
@@ -70,7 +70,7 @@ test.suite('Queues - CLI', { config: './config.ts', cron: false }, () => {
     // Wait 3 seconds to let potential autorun crons trigger
     await new Promise((resolve) => setTimeout(resolve, 3000))
 
-    // Expect no errors. Previously, this would throw an "error: relation "payload_jobs" does not exist" error
+    // Expect no errors. Previously, this would throw an "error: relation "nextbase_jobs" does not exist" error
     expect(true).toBe(true)
   })
 })

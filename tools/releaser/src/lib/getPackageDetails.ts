@@ -11,7 +11,7 @@ export type PackageDetails = {
   /**
    * Short name is the directory name of the package
    *
-   * @example payload, db-mongodb, ui, etc
+   * @example nextbase, db-mongodb, ui, etc
    * */
   shortName: string
   /** Version in package.json */

@@ -4,7 +4,7 @@ import { Node, SyntaxKind } from 'ts-morph'
 
 import type { Transform } from '../../types.js'
 
-const UI_MODULE = '@payloadcms/ui'
+const UI_MODULE = '@nextbasecms/ui'
 const SOURCE_HOOK = 'useDocumentInfo'
 const TARGET_HOOK = 'useDocumentTitle'
 const MOVED_PROPERTIES = new Set(['setDocumentTitle', 'title'])

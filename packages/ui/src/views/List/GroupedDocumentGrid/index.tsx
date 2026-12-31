@@ -1,6 +1,6 @@
 'use client'
 
-import type { ListViewGroup, ViewTypes } from 'payload'
+import type { ListViewGroup, ViewTypes } from 'nextbase'
 
 import React from 'react'
 
@@ -58,7 +58,7 @@ export const GroupedDocumentGrid: React.FC<GroupedDocumentGridProps> = ({
           <GroupByPageControls
             data={data}
             groupByValue={value}
-            tableId={`payload-table-${collectionSlug}-${encodeURIComponent(value)}`}
+            tableId={`nextbase-table-${collectionSlug}-${encodeURIComponent(value)}`}
           />
         </TableSection.Header>
         <TableSection.Content>
@@ -70,7 +70,7 @@ export const GroupedDocumentGrid: React.FC<GroupedDocumentGridProps> = ({
             documentURLs={documentURLs}
             enableRowSelections={enableRowSelections}
             hierarchyParentFieldName={hierarchyParentFieldName}
-            id={`payload-table-${collectionSlug}-${encodeURIComponent(value)}`}
+            id={`nextbase-table-${collectionSlug}-${encodeURIComponent(value)}`}
             useAsThumbnail={collectionConfig.admin.useAsThumbnail}
             useAsTitle={collectionConfig.admin.useAsTitle}
             viewType={viewType}

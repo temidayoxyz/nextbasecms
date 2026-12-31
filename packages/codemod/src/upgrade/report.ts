@@ -24,7 +24,7 @@ export type ReportModel = {
 /** Build the honest end-of-run report string. Pure — the caller prints it. */
 export function renderReport(model: ReportModel): string {
   const lines: string[] = []
-  lines.push('Payload v4 upgrade — mechanical steps complete', '')
+  lines.push('Nextbase v4 upgrade — mechanical steps complete', '')
 
   lines.push('Versions written -> resolved')
   for (const v of model.versions) {
@@ -60,9 +60,9 @@ export function renderReport(model: ReportModel): string {
 
   if (model.hasNext !== false) {
     lines.push('Next.js: not upgraded by this command')
-    lines.push(`  Target Next version: ${model.nextTarget ?? '(see @payloadcms/next peer range)'}`)
+    lines.push(`  Target Next version: ${model.nextTarget ?? '(see @nextbasecms/next peer range)'}`)
     lines.push(
-      '  The unmet @payloadcms/next peer is expected until you upgrade Next — that is the immediate next step.',
+      '  The unmet @nextbasecms/next peer is expected until you upgrade Next — that is the immediate next step.',
     )
     lines.push('')
   }

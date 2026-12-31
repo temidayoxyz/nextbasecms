@@ -1,6 +1,6 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { createBreadcrumbsField, createParentField } from '@payloadcms/plugin-nested-docs'
+import { createBreadcrumbsField, createParentField } from '@nextbasecms/plugin-nested-docs'
 
 import { regularUser } from '../../credentials.js'
 

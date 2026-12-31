@@ -1,8 +1,8 @@
 'use client'
 
-import type { OptionObject, UIField } from 'payload'
+import type { OptionObject, UIField } from 'nextbase'
 
-import { SelectInput, useField } from '@payloadcms/ui'
+import { SelectInput, useField } from '@nextbasecms/ui'
 import { useEffect, useMemo } from 'react'
 
 interface Props {

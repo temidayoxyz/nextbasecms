@@ -1,4 +1,4 @@
-import type { CollectionSlug } from 'payload'
+import type { CollectionSlug } from 'nextbase'
 
 export const isPolymorphicRelationship = (
   value: unknown,

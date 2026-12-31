@@ -136,7 +136,7 @@ describe('per-job workflow summary', () => {
         ],
       }),
       matchedFiles: ['a|<img>.tsx'],
-      repositoryURL: 'https://github.com/payloadcms/payload',
+      repositoryURL: 'https://example.invalid/nextbase',
       sha: 'abc',
     })
     expect(output).not.toContain('<img>')
@@ -174,7 +174,7 @@ describe('summary publication', () => {
     expect(typeof publishSummary).toBe('function')
     const directory = temporaryDirectory()
     const reportPath = path.join(directory, 'summary.md')
-    publishSummary({ reportPath, env: { PAYLOAD_FRAMEWORK: 'next', A11Y_TEST_OUTCOME: 'skipped' } })
+    publishSummary({ reportPath, env: { NEXTBASE_FRAMEWORK: 'next', A11Y_TEST_OUTCOME: 'skipped' } })
     expect(readFileSync(reportPath, 'utf8')).toContain('No test report was produced')
     expect(readFileSync(reportPath, 'utf8')).not.toContain('✅')
   })

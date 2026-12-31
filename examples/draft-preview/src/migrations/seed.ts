@@ -1,20 +1,20 @@
-import type { MigrateUpArgs } from '@payloadcms/db-mongodb'
+import type { MigrateUpArgs } from '@nextbasecms/db-mongodb'
 
 import { home } from '../seed/home'
 import { examplePage } from '../seed/page'
 import { examplePageDraft } from '../seed/pageDraft'
 
-export async function up({ payload }: MigrateUpArgs): Promise<void> {
-  await payload.create({
+export async function up({ nextbase }: MigrateUpArgs): Promise<void> {
+  await nextbase.create({
     collection: 'users',
     data: {
-      email: 'demo@payloadcms.com',
+      email: 'demo@nextbasecms.com',
       password: 'demo',
     },
     overrideAccess: true,
   })
 
-  const { id: examplePageID } = await payload.create({
+  const { id: examplePageID } = await nextbase.create({
     collection: 'pages',
     context: {
       skipRevalidate: true,
@@ -23,7 +23,7 @@ export async function up({ payload }: MigrateUpArgs): Promise<void> {
     overrideAccess: true,
   })
 
-  await payload.update({
+  await nextbase.update({
     id: examplePageID,
     collection: 'pages',
     context: {
@@ -36,7 +36,7 @@ export async function up({ payload }: MigrateUpArgs): Promise<void> {
 
   const homepageJSON = JSON.parse(JSON.stringify(home).replace('{{DRAFT_PAGE_ID}}', examplePageID))
 
-  const { id: homePageID } = await payload.create({
+  const { id: homePageID } = await nextbase.create({
     collection: 'pages',
     context: {
       skipRevalidate: true,
@@ -45,7 +45,7 @@ export async function up({ payload }: MigrateUpArgs): Promise<void> {
     overrideAccess: true,
   })
 
-  await payload.updateGlobal({
+  await nextbase.updateGlobal({
     slug: 'main-menu',
     context: {
       skipRevalidate: true,

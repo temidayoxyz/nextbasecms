@@ -1,9 +1,9 @@
 'use client'
-import type { ReactSelectOption } from '@payloadcms/ui'
-import type { ViewTypes } from 'payload'
+import type { ReactSelectOption } from '@nextbasecms/ui'
+import type { ViewTypes } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { ConfirmationModal, SelectInput, useModal, useTranslation } from '@payloadcms/ui'
+import { getTranslation } from '@nextbasecms/translations'
+import { ConfirmationModal, SelectInput, useModal, useTranslation } from '@nextbasecms/ui'
 import React from 'react'
 
 import type {

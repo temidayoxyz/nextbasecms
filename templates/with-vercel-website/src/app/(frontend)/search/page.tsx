@@ -1,8 +1,8 @@
 import type { Metadata } from 'next/types'
 
 import { CollectionArchive } from '@/components/CollectionArchive'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import React from 'react'
 import { Search } from '@/search/Component'
 import PageClient from './page.client'
@@ -15,9 +15,9 @@ type Args = {
 }
 export default async function Page({ searchParams: searchParamsPromise }: Args) {
   const { q: query } = await searchParamsPromise
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
 
-  const posts = await payload.find({
+  const posts = await nextbase.find({
     collection: 'search',
     depth: 1,
     limit: 12,

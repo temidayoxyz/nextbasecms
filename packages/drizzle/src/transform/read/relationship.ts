@@ -1,4 +1,4 @@
-import type { RelationshipField, UploadField } from 'payload'
+import type { RelationshipField, UploadField } from 'nextbase'
 
 type Args = {
   field: RelationshipField | UploadField

@@ -11,11 +11,11 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 export default buildConfigWithDefaults({
   suite: 'llm-instructions',
   disableMCP: true,
-  seed: async (payload) => {
-    const { totalDocs } = await payload.count({ collection: 'users', overrideAccess: true })
+  seed: async (nextbase) => {
+    const { totalDocs } = await nextbase.count({ collection: 'users', overrideAccess: true })
 
     if (!totalDocs) {
-      await payload.create({ collection: 'users', data: devUser, overrideAccess: true })
+      await nextbase.create({ collection: 'users', data: devUser, overrideAccess: true })
     }
   },
   config: {
@@ -46,6 +46,6 @@ export default buildConfigWithDefaults({
     llmInstructions: {
       access: ({ req }) => req.user?.email === devUser.email,
     },
-    typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+    typescript: { outputFile: path.resolve(dirname, 'nextbase-types.ts') },
   },
 })

@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .unauthorized {
     display: flex;
     align-items: center;

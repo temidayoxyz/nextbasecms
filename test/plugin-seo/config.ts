@@ -6,14 +6,14 @@ import type {
   GenerateDescription,
   GenerateImage,
   GenerateTitle,
-} from '@payloadcms/plugin-seo/types'
-import type { Field } from 'payload'
+} from '@nextbasecms/plugin-seo/types'
+import type { Field } from 'nextbase'
 
-import { seoPlugin } from '@payloadcms/plugin-seo'
-import { en } from '@payloadcms/translations/languages/en'
-import { es } from '@payloadcms/translations/languages/es'
+import { seoPlugin } from '@nextbasecms/plugin-seo'
+import { en } from '@nextbasecms/translations/languages/en'
+import { es } from '@nextbasecms/translations/languages/es'
 
-import type { Page } from './payload-types.js'
+import type { Page } from './nextbase-types.js'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { devUser } from '../credentials.js'
@@ -27,7 +27,7 @@ import { pagesSlug, siteSettingsSlug } from './shared.js'
 
 const generateTitle: GenerateTitle<Page> = async ({ doc, req }) => {
   if (doc?.id) {
-    const storedPage = await req.payload.findByID({
+    const storedPage = await req.nextbase.findByID({
       id: doc.id,
       collection: pagesSlug,
       disableErrors: true,
@@ -116,11 +116,11 @@ export default buildConfigWithDefaults({
       }),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -129,7 +129,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'users',
       data: {
         email: 'editor@example.com',
@@ -138,7 +138,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'users',
       data: {
         email: 'non-admin@example.com',
@@ -147,7 +147,7 @@ export default buildConfigWithDefaults({
       overrideAccess: true,
     })
 
-    await seed(payload)
+    await seed(nextbase)
   },
   suite: 'plugin-seo',
 })

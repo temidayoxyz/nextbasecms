@@ -1,5 +1,5 @@
 'use client'
-import type { TextFieldLabelClientProps } from 'payload'
+import type { TextFieldLabelClientProps } from 'nextbase'
 
 import React from 'react'
 

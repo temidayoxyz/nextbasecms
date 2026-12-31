@@ -1,4 +1,4 @@
-import type { LivePreviewConfig } from 'payload'
+import type { LivePreviewConfig } from 'nextbase'
 
 export const formatLivePreviewURL: LivePreviewConfig['url'] = async ({
   data,
@@ -11,7 +11,7 @@ export const formatLivePreviewURL: LivePreviewConfig['url'] = async ({
   // For example, multi-tenant apps may need to lookup additional data
   if (data?.tenant) {
     try {
-      const fullTenant = await req.payload
+      const fullTenant = await req.nextbase
         .find({
           collection: 'tenants',
           where: {

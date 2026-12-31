@@ -5,29 +5,29 @@ This package provides a way to use [Redis](https://redis.io) as a KV adapter wit
 ## Installation
 
 ```sh
-pnpm add @payloadcms/kv-redis
+pnpm add @nextbasecms/kv-redis
 ```
 
 ## Usage
 
 ```ts
-import { redisKVAdapter } from '@payloadcms/kv-redis'
+import { redisKVAdapter } from '@nextbasecms/kv-redis'
 
 export default buildConfig({
   collections: [Media],
   kv: redisKVAdapter({
     // Redis connection URL. Defaults to process.env.REDIS_URL
     redisURL: 'redis://localhost:6379',
-    // Optional prefix for Redis keys to isolate the store. Defaults to 'payload-kv'
+    // Optional prefix for Redis keys to isolate the store. Defaults to 'nextbase-kv'
     keyPrefix: 'kv-storage',
   }),
 })
 ```
 
-Then you can access the KV storage using `payload.kv`:
+Then you can access the KV storage using `nextbase.kv`:
 
 ```ts
-await payload.kv.set('key', { value: 1 })
-const data = await payload.kv.get('key')
-payload.logger.info(data)
+await nextbase.kv.set('key', { value: 1 })
+const data = await nextbase.kv.get('key')
+nextbase.logger.info(data)
 ```

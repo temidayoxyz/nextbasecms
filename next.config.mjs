@@ -1,15 +1,15 @@
 import { withSentryConfig } from '@sentry/nextjs'
-import { withPayload } from './packages/next/src/withPayload/withPayload.js'
+import { withNextbase } from './packages/next/src/withNextbase/withNextbase.js'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
-const config = withPayload(
+const config = withNextbase(
   {
-    cacheComponents: process.env.PAYLOAD_DISABLE_CACHE_COMPONENTS !== 'true',
-    partialPrefetching: process.env.PAYLOAD_DISABLE_CACHE_COMPONENTS !== 'true',
+    cacheComponents: process.env.NEXTBASE_DISABLE_CACHE_COMPONENTS !== 'true',
+    partialPrefetching: process.env.NEXTBASE_DISABLE_CACHE_COMPONENTS !== 'true',
     basePath: process.env?.NEXT_BASE_PATH || undefined,
     typescript: {
       ignoreBuildErrors: true,
@@ -24,7 +24,7 @@ const config = withPayload(
       },
     },
     env: {
-      PAYLOAD_CORE_DEV: 'true',
+      NEXTBASE_CORE_DEV: 'true',
       ROOT_DIR: path.resolve(dirname),
     },
     async redirects() {

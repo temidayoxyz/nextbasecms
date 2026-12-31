@@ -12,7 +12,7 @@ A plugin for Nextbase CMS to easily manage your redirects from within your admin
 ## Installation
 
 ```bash
-pnpm add @payloadcms/plugin-redirects
+pnpm add @nextbasecms/plugin-redirects
 ```
 
 ## Basic Usage
@@ -20,8 +20,8 @@ pnpm add @payloadcms/plugin-redirects
 In your Nextbase CMS Config, add the plugin:
 
 ```ts
-import { buildConfig } from 'payload'
-import { redirectsPlugin } from '@payloadcms/plugin-redirects'
+import { buildConfig } from 'nextbase'
+import { redirectsPlugin } from '@nextbasecms/plugin-redirects'
 
 export default buildConfig({
   plugins: [
@@ -46,8 +46,8 @@ export default buildConfig({
 ### Advanced Example
 
 ```ts
-import { buildConfig } from 'payload'
-import { redirectsPlugin } from '@payloadcms/plugin-redirects'
+import { buildConfig } from 'nextbase'
+import { redirectsPlugin } from '@nextbasecms/plugin-redirects'
 
 export default buildConfig({
   plugins: [
@@ -85,8 +85,8 @@ export default buildConfig({
 The plugin automatically includes translations for English, French, and Spanish. If you want to customize existing translations or add new languages, you can override them in your config:
 
 ```ts
-import { buildConfig } from 'payload'
-import { redirectsPlugin } from '@payloadcms/plugin-redirects'
+import { buildConfig } from 'nextbase'
+import { redirectsPlugin } from '@nextbasecms/plugin-redirects'
 
 export default buildConfig({
   i18n: {
@@ -159,6 +159,6 @@ export async function middleware(request: NextRequest) {
 
 ## Links
 
-- [Source code](https://github.com/payloadcms/payload/tree/main/packages/plugin-redirects)
-- [Documentation](https://payloadcms.com/docs/plugins/redirects)
-- [Issue tracker](https://github.com/payloadcms/payload/issues)
+- [Source code](/packages/plugin-redirects)
+- [Documentation](/docs/plugins/redirects)
+- [Issue tracker](https://example.invalid/nextbase/issues)

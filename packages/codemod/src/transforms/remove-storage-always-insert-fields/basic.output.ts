@@ -1,9 +1,9 @@
-import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
-import { azureStorage } from '@payloadcms/storage-azure'
-import { gcsStorage } from '@payloadcms/storage-gcs'
-import { r2Storage } from '@payloadcms/storage-r2'
-import { s3Storage } from '@payloadcms/storage-s3'
-import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
+import { cloudStoragePlugin } from '@nextbasecms/plugin-cloud-storage'
+import { azureStorage } from '@nextbasecms/storage-azure'
+import { gcsStorage } from '@nextbasecms/storage-gcs'
+import { r2Storage } from '@nextbasecms/storage-r2'
+import { s3Storage } from '@nextbasecms/storage-s3'
+import { vercelBlobStorage } from '@nextbasecms/storage-vercel-blob'
 
 export const storage = [
   cloudStoragePlugin({

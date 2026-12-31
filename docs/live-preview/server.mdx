@@ -29,10 +29,10 @@ If your front-end application is built with [React](#react), you can use the `Re
 
 If your front-end application is built with server-side [React](https://react.dev) like the [Next.js App Router](https://nextjs.org/docs/app) or [TanStack Start](https://tanstack.com/start/latest), you can use the `RefreshRouteOnSave` component that Nextbase CMS provides.
 
-First, install the `@payloadcms/live-preview-react` package:
+First, install the `@nextbasecms/live-preview-react` package:
 
 ```bash
-npm install @payloadcms/live-preview-react
+npm install @nextbasecms/live-preview-react
 ```
 
 Then, render the `RefreshRouteOnSave` component anywhere in your `page.tsx`. Here's an example:
@@ -42,14 +42,14 @@ Then, render the `RefreshRouteOnSave` component anywhere in your `page.tsx`. Her
 ```tsx
 import { RefreshRouteOnSave } from './RefreshRouteOnSave.tsx'
 import { headers } from 'next/headers'
-import { getPayload } from 'payload'
-import config from '../payload.config'
+import { getNextbase } from 'nextbase'
+import config from '../nextbase.config'
 
 export default async function Page() {
-  const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const nextbase = await getNextbase({ config })
+  const { user } = await nextbase.auth({ headers: await headers() })
 
-  const page = await payload.findByID({
+  const page = await nextbase.findByID({
     collection: 'pages',
     overrideAccess: false,
     user,
@@ -71,7 +71,7 @@ export default async function Page() {
 
 ```tsx
 'use client'
-import { RefreshRouteOnSave as PayloadLivePreview } from '@payloadcms/live-preview-react'
+import { RefreshRouteOnSave as NextbaseLivePreview } from '@nextbasecms/live-preview-react'
 import { useRouter } from 'next/navigation.js'
 import React from 'react'
 
@@ -79,19 +79,19 @@ export const RefreshRouteOnSave: React.FC = () => {
   const router = useRouter()
 
   return (
-    <PayloadLivePreview
+    <NextbaseLivePreview
       refresh={() => router.refresh()}
-      serverURL={process.env.NEXT_PUBLIC_PAYLOAD_URL}
+      serverURL={process.env.NEXT_PUBLIC_NEXTBASE_URL}
     />
   )
 }
 ```
 
-On TanStack Start, swap the router: import `useRouter` from `@tanstack/react-router`, refresh with `router.invalidate()`, and read the server URL from `import.meta.env.VITE_PAYLOAD_URL`:
+On TanStack Start, swap the router: import `useRouter` from `@tanstack/react-router`, refresh with `router.invalidate()`, and read the server URL from `import.meta.env.VITE_NEXTBASE_URL`:
 
 ```tsx
 'use client'
-import { RefreshRouteOnSave as PayloadLivePreview } from '@payloadcms/live-preview-react'
+import { RefreshRouteOnSave as NextbaseLivePreview } from '@nextbasecms/live-preview-react'
 import { useRouter } from '@tanstack/react-router'
 import React from 'react'
 
@@ -99,9 +99,9 @@ export const RefreshRouteOnSave: React.FC = () => {
   const router = useRouter()
 
   return (
-    <PayloadLivePreview
+    <NextbaseLivePreview
       refresh={() => router.invalidate()}
-      serverURL={import.meta.env.VITE_PAYLOAD_URL}
+      serverURL={import.meta.env.VITE_NEXTBASE_URL}
     />
   )
 }
@@ -111,10 +111,10 @@ export const RefreshRouteOnSave: React.FC = () => {
 
 No matter what front-end framework you are using, you can build your own component using the same underlying tooling that Nextbase CMS provides.
 
-First, install the base `@payloadcms/live-preview` package:
+First, install the base `@nextbasecms/live-preview` package:
 
 ```bash
-npm install @payloadcms/live-preview
+npm install @nextbasecms/live-preview
 ```
 
 This package provides the following functions:
@@ -127,7 +127,7 @@ This package provides the following functions:
 With these functions, you can build your own hook using your front-end framework of choice:
 
 ```tsx
-import { ready, isDocumentEvent } from '@payloadcms/live-preview'
+import { ready, isDocumentEvent } from '@nextbasecms/live-preview'
 
 // To build your own component:
 // 1. Listen for document-level `window.postMessage` events sent from the Admin Panel
@@ -143,7 +143,7 @@ Here is an example of what the same `RefreshRouteOnSave` React component from ab
 
 import type React from 'react'
 
-import { isDocumentEvent, ready } from '@payloadcms/live-preview'
+import { isDocumentEvent, ready } from '@nextbasecms/live-preview'
 import { useCallback, useEffect, useRef } from 'react'
 
 export const RefreshRouteOnSave: React.FC<{
@@ -192,7 +192,7 @@ export const RefreshRouteOnSave: React.FC<{
 
 ## Example
 
-For a working demonstration of this, check out the official [Live Preview Example](https://github.com/payloadcms/payload/tree/main/examples/live-preview). There you will find a fully working example of how to implement Live Preview in your Next.js App Router application.
+For a working demonstration of this, check out the official [Live Preview Example](/examples/live-preview). There you will find a fully working example of how to implement Live Preview in your Next.js App Router application.
 
 ## Troubleshooting
 

@@ -1,4 +1,4 @@
-import type { CollectionAfterReadHook, CollectionConfig, FileData, TypeWithID } from 'payload'
+import type { CollectionAfterReadHook, CollectionConfig, FileData, TypeWithID } from 'nextbase'
 
 import type { GeneratedAdapter, GenerateFileURL } from '../types.js'
 

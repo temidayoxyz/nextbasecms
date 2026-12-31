@@ -1,4 +1,4 @@
-import type { WorkflowConfig } from 'payload'
+import type { WorkflowConfig } from 'nextbase'
 
 export const retriesWorkflowLevelTestWorkflow: WorkflowConfig<'retriesWorkflowLevelTest'> = {
   slug: 'retriesWorkflowLevelTest',
@@ -11,8 +11,8 @@ export const retriesWorkflowLevelTestWorkflow: WorkflowConfig<'retriesWorkflowLe
   ],
   retries: 2, // Even though CreateSimple has 3 retries, this workflow only has 2. Thus, it will only retry once
   handler: async ({ job, tasks, req }) => {
-    const updatedJob = await req.payload.update({
-      collection: 'payload-jobs',
+    const updatedJob = await req.nextbase.update({
+      collection: 'nextbase-jobs',
       data: {
         input: {
           ...job.input,

@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, Drawer, formatDrawerSlug, Gutter, useModal } from '@payloadcms/ui'
+import { Button, Drawer, formatDrawerSlug, Gutter, useModal } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../shared.js'

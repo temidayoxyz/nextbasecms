@@ -1,4 +1,4 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
 import { describe, expect, it, vi } from 'vitest'
 
@@ -21,7 +21,7 @@ vi.mock('./adapter.js', () => ({
   },
 }))
 
-vi.mock('@payloadcms/plugin-cloud-storage', () => ({
+vi.mock('@nextbasecms/plugin-cloud-storage', () => ({
   cloudStoragePlugin: () => (config: Config) => config,
 }))
 
@@ -53,7 +53,7 @@ describe('azureStorage container creation', () => {
     const options = runContainerCreate()
 
     expect(createIfNotExists).toHaveBeenCalledTimes(1)
-    // No access level == private. Any public value would bypass Payload's
+    // No access level == private. Any public value would bypass Nextbase's
     // access-controlled route, so the default must stay private.
     expect(options?.access).toBeUndefined()
   })

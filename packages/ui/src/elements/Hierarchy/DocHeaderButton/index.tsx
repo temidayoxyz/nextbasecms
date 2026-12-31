@@ -1,6 +1,6 @@
 'use client'
-import { getTranslation } from '@payloadcms/translations'
-import { formatAdminURL } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatAdminURL } from 'nextbase/shared'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import type { SelectionWithPath } from '../Modal/types.js'

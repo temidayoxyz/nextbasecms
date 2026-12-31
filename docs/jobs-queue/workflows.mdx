@@ -153,7 +153,7 @@ export default buildConfig({
           // however its arguments will be untyped.
           const { newPost } = await inlineTask('2', {
             task: async ({ req }) => {
-              const newPost = await req.payload.update({
+              const newPost = await req.nextbase.update({
                 collection: 'post',
                 overrideAccess: true,
                 id: '2',
@@ -309,7 +309,7 @@ await tasks.processUser('process', {
     userId: '123',
   },
 })
-// Task fetches what it needs: await req.payload.findByID(...)
+// Task fetches what it needs: await req.nextbase.findByID(...)
 ```
 
 #### Set appropriate retry counts
@@ -360,13 +360,13 @@ export default buildConfig({
             task: async ({ req }) => {
               // This runs exclusively - no other job for the same
               // documentId can run at the same time
-              const doc = await req.payload.findByID({
+              const doc = await req.nextbase.findByID({
                 collection: 'posts',
                 overrideAccess: true,
                 id: job.input.documentId,
               })
 
-              await req.payload.update({
+              await req.nextbase.update({
                 collection: 'posts',
                 overrideAccess: true,
                 id: job.input.documentId,

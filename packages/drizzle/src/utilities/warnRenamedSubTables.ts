@@ -8,7 +8,7 @@ import type { DrizzleAdapter } from '../types.js'
 export const warnRenamedSubTables = ({
   adapter,
 }: {
-  adapter: Pick<DrizzleAdapter, 'payload' | 'subTableNameReplacements'>
+  adapter: Pick<DrizzleAdapter, 'nextbase' | 'subTableNameReplacements'>
 }): void => {
   if (!adapter.subTableNameReplacements?.size) {
     return
@@ -21,8 +21,8 @@ export const warnRenamedSubTables = ({
     )
     .join(', ')
 
-  adapter.payload.logger.warn(
-    `These tables share their name with a table Payload creates for the same collection or global, so they were renamed: ${renames}. Tables nested in them, including their _locales tables, are renamed the same way. If these tables already exist, rename them in a migration to keep their data. Setting a dbName on the field chooses the new name but does not move existing rows.`,
+  adapter.nextbase.logger.warn(
+    `These tables share their name with a table Nextbase creates for the same collection or global, so they were renamed: ${renames}. Tables nested in them, including their _locales tables, are renamed the same way. If these tables already exist, rename them in a migration to keep their data. Setting a dbName on the field chooses the new name but does not move existing rows.`,
   )
 }
 

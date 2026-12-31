@@ -1,5 +1,5 @@
-import { _internal_jobSystemGlobals, _internal_resetJobSystemGlobals } from 'payload'
-import { wait } from 'payload/shared'
+import { _internal_jobSystemGlobals, _internal_resetJobSystemGlobals } from 'nextbase'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -33,7 +33,7 @@ test.suite(
       _internal_jobSystemGlobals.shouldAutoSchedule = false
     })
 
-    test.beforeEach(async ({ payload, restClient }) => {
+    test.beforeEach(async ({ nextbase, restClient }) => {
       const data = await restClient
         .POST('/users/login', {
           body: JSON.stringify({
@@ -46,23 +46,23 @@ test.suite(
       if (data.token) {
         token = data.token
       }
-      payload.config.jobs.deleteJobOnComplete = true
+      nextbase.config.jobs.deleteJobOnComplete = true
       _internal_jobSystemGlobals.shouldAutoRun = true
       _internal_jobSystemGlobals.shouldAutoSchedule = true
     })
 
-    test('should preserve job statistics across scheduled queues', async ({ payload }) => {
+    test('should preserve job statistics across scheduled queues', async ({ nextbase }) => {
       await withoutAutoRun(async () => {
-        await payload.jobs.handleSchedules({ queue: 'autorunSecond' })
-        const first = await payload.findGlobal({ slug: 'payload-jobs-stats', overrideAccess: true })
+        await nextbase.jobs.handleSchedules({ queue: 'autorunSecond' })
+        const first = await nextbase.findGlobal({ slug: 'nextbase-jobs-stats', overrideAccess: true })
         expect(first.stats).toHaveProperty(
           'scheduledRuns.queues.autorunSecond.tasks.EverySecond.lastScheduledRun',
           expect.any(String),
         )
 
-        await payload.jobs.handleSchedules({ queue: 'default' })
-        const updated = await payload.findGlobal({
-          slug: 'payload-jobs-stats',
+        await nextbase.jobs.handleSchedules({ queue: 'default' })
+        const updated = await nextbase.findGlobal({
+          slug: 'nextbase-jobs-stats',
           overrideAccess: true,
         })
         expect(updated).toMatchObject({ stats: first.stats })
@@ -73,19 +73,19 @@ test.suite(
       })
     })
 
-    test('can auto-schedule through local API and autorun jobs', async ({ payload }) => {
-      // Do not call payload.jobs.queue() - the `EverySecond` task should be scheduled here
-      await payload.jobs.handleSchedules({ queue: 'autorunSecond' })
+    test('can auto-schedule through local API and autorun jobs', async ({ nextbase }) => {
+      // Do not call nextbase.jobs.queue() - the `EverySecond` task should be scheduled here
+      await nextbase.jobs.handleSchedules({ queue: 'autorunSecond' })
 
-      // Do not call payload.jobs.run{silent: true})
+      // Do not call nextbase.jobs.run{silent: true})
 
       await waitUntilAutorunIsDone({
-        payload,
+        nextbase,
         queue: 'autorunSecond',
         onlyScheduled: true,
       })
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,
@@ -96,20 +96,20 @@ test.suite(
     })
 
     test('can auto-schedule through local API and autorun jobs when passing allQueues', async ({
-      payload,
+      nextbase,
     }) => {
-      // Do not call payload.jobs.queue() - the `EverySecond` task should be scheduled here
-      await payload.jobs.handleSchedules({ queue: 'autorunSecond', allQueues: true })
+      // Do not call nextbase.jobs.queue() - the `EverySecond` task should be scheduled here
+      await nextbase.jobs.handleSchedules({ queue: 'autorunSecond', allQueues: true })
 
-      // Do not call payload.jobs.run{silent: true})
+      // Do not call nextbase.jobs.run{silent: true})
 
       await waitUntilAutorunIsDone({
-        payload,
+        nextbase,
         queue: 'autorunSecond',
         onlyScheduled: true,
       })
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,
@@ -120,20 +120,20 @@ test.suite(
     })
 
     test('should not auto-schedule through local API and autorun jobs when not passing queue and schedule is not set on the default queue', async ({
-      payload,
+      nextbase,
     }) => {
-      // Do not call payload.jobs.queue() - the `EverySecond` task should be scheduled here
-      await payload.jobs.handleSchedules()
+      // Do not call nextbase.jobs.queue() - the `EverySecond` task should be scheduled here
+      await nextbase.jobs.handleSchedules()
 
-      // Do not call payload.jobs.run{silent: true})
+      // Do not call nextbase.jobs.run{silent: true})
 
       await waitUntilAutorunIsDone({
-        payload,
+        nextbase,
         queue: 'autorunSecond',
         onlyScheduled: true,
       })
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,
@@ -143,25 +143,25 @@ test.suite(
     })
 
     test('can auto-schedule through handleSchedules REST API and autorun jobs', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      // Do not call payload.jobs.queue() - the `EverySecond` task should be scheduled here
-      await restClient.GET('/payload-jobs/handle-schedules?queue=autorunSecond', {
+      // Do not call nextbase.jobs.queue() - the `EverySecond` task should be scheduled here
+      await restClient.GET('/nextbase-jobs/handle-schedules?queue=autorunSecond', {
         headers: {
           Authorization: `JWT ${token}`,
         },
       })
 
-      // Do not call payload.jobs.run({silent: true})
+      // Do not call nextbase.jobs.run({silent: true})
 
       await waitUntilAutorunIsDone({
-        payload,
+        nextbase,
         queue: 'autorunSecond',
         onlyScheduled: true,
       })
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,
@@ -172,23 +172,23 @@ test.suite(
     })
 
     test('can auto-schedule through run REST API and autorun jobs', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      // Do not call payload.jobs.queue() - the `EverySecond` task should be scheduled here
-      await restClient.GET('/payload-jobs/run?silent=true&allQueues=true', {
+      // Do not call nextbase.jobs.queue() - the `EverySecond` task should be scheduled here
+      await restClient.GET('/nextbase-jobs/run?silent=true&allQueues=true', {
         headers: {
           Authorization: `JWT ${token}`,
         },
       })
 
       await waitUntilAutorunIsDone({
-        payload,
+        nextbase,
         queue: 'autorunSecond',
         onlyScheduled: true,
       })
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,
@@ -199,23 +199,23 @@ test.suite(
     })
 
     test('do not auto-schedule through run REST API when passing disableScheduling=true', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      // Do not call payload.jobs.queue() - the `EverySecond` task should be scheduled here
-      await restClient.GET('/payload-jobs/run?silent=true&disableScheduling=true', {
+      // Do not call nextbase.jobs.queue() - the `EverySecond` task should be scheduled here
+      await restClient.GET('/nextbase-jobs/run?silent=true&disableScheduling=true', {
         headers: {
           Authorization: `JWT ${token}`,
         },
       })
 
       await waitUntilAutorunIsDone({
-        payload,
+        nextbase,
         queue: 'autorunSecond',
         onlyScheduled: true,
       })
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,
@@ -225,21 +225,21 @@ test.suite(
     })
 
     test('ensure scheduler does not schedule more jobs than needed if executed sequentially', async ({
-      payload,
+      nextbase,
     }) => {
       await withoutAutoRun(async () => {
         for (let i = 0; i < 3; i++) {
-          await payload.jobs.handleSchedules({ allQueues: true })
+          await nextbase.jobs.handleSchedules({ allQueues: true })
         }
       })
 
       await waitUntilAutorunIsDone({
-        payload,
+        nextbase,
         queue: 'autorunSecond',
         onlyScheduled: true,
       })
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,
@@ -250,11 +250,11 @@ test.suite(
     })
 
     test('ensure scheduler max-one-job condition, by default, ignores jobs not scheduled by scheduler', async ({
-      payload,
+      nextbase,
     }) => {
       await withoutAutoRun(async () => {
         for (let i = 0; i < 2; i++) {
-          await payload.jobs.queue({
+          await nextbase.jobs.queue({
             task: 'EverySecond',
             queue: 'autorunSecond',
             input: {
@@ -264,17 +264,17 @@ test.suite(
           })
         }
         for (let i = 0; i < 3; i++) {
-          await payload.jobs.handleSchedules({ allQueues: true })
+          await nextbase.jobs.handleSchedules({ allQueues: true })
         }
       })
 
       await waitUntilAutorunIsDone({
-        payload,
+        nextbase,
         queue: 'autorunSecond',
         onlyScheduled: true,
       })
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,
@@ -285,12 +285,12 @@ test.suite(
     })
 
     test('ensure scheduler max-one-job condition, respects jobs not scheduled by scheduler due to task setting onlyScheduled: false', async ({
-      payload,
+      nextbase,
     }) => {
       timeFreeze()
       await withoutAutoRun(async () => {
         for (let i = 0; i < 2; i++) {
-          await payload.jobs.queue({
+          await nextbase.jobs.queue({
             task: 'EverySecondMax2',
             input: {
               message: 'This task runs every second - max 2 per second',
@@ -299,19 +299,19 @@ test.suite(
           })
         }
         for (let i = 0; i < 3; i++) {
-          await payload.jobs.handleSchedules({ queue: 'default' })
+          await nextbase.jobs.handleSchedules({ queue: 'default' })
         }
       })
 
       timeTravel(20) // Advance time to satisfy the waitUntil of newly scheduled jobs
 
-      await payload.jobs.run({
+      await nextbase.jobs.run({
         limit: 100,
         silent: true,
         overrideAccess: true,
       })
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,
@@ -322,23 +322,23 @@ test.suite(
     })
 
     test('ensure scheduler does not schedule more jobs than needed if executed sequentially - max. 2 jobs configured', async ({
-      payload,
+      nextbase,
     }) => {
       timeFreeze()
       for (let i = 0; i < 3; i++) {
-        await payload.jobs.handleSchedules({ queue: 'default' })
+        await nextbase.jobs.handleSchedules({ queue: 'default' })
       }
 
       // Advance time to satisfy the waitUntil of newly scheduled jobs
       timeTravel(20)
 
       // default queue is not scheduled to autorun
-      await payload.jobs.run({
+      await nextbase.jobs.run({
         silent: true,
         overrideAccess: true,
       })
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,
@@ -348,25 +348,25 @@ test.suite(
       expect(allSimples?.docs?.[0]?.title).toBe('This task runs every second - max 2 per second')
     })
 
-    test('ensure job is scheduled every second', async ({ payload }) => {
+    test('ensure job is scheduled every second', async ({ nextbase }) => {
       timeFreeze()
       for (let i = 0; i < 3; i++) {
         await withoutAutoRun(async () => {
           // Call it twice to test that it only schedules one
-          await payload.jobs.handleSchedules({ allQueues: true })
-          await payload.jobs.handleSchedules({ allQueues: true })
+          await nextbase.jobs.handleSchedules({ allQueues: true })
+          await nextbase.jobs.handleSchedules({ allQueues: true })
         })
         // Advance time to satisfy the waitUntil of newly scheduled jobs
         timeTravel(20)
 
         await waitUntilAutorunIsDone({
-          payload,
+          nextbase,
           queue: 'autorunSecond',
           onlyScheduled: true,
         })
       }
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,
@@ -376,28 +376,28 @@ test.suite(
       expect(allSimples?.docs?.[0]?.title).toBe('This task runs every second')
     })
 
-    test('ensure job is scheduled every second - max. 2 jobs configured', async ({ payload }) => {
+    test('ensure job is scheduled every second - max. 2 jobs configured', async ({ nextbase }) => {
       timeFreeze()
 
       for (let i = 0; i < 3; i++) {
         await withoutAutoRun(async () => {
           // Call it 3x to test that it only schedules two
-          await payload.jobs.handleSchedules({ queue: 'default' })
-          await payload.jobs.handleSchedules({ queue: 'default' })
-          await payload.jobs.handleSchedules({ queue: 'default' })
+          await nextbase.jobs.handleSchedules({ queue: 'default' })
+          await nextbase.jobs.handleSchedules({ queue: 'default' })
+          await nextbase.jobs.handleSchedules({ queue: 'default' })
         })
 
         // Advance time to satisfy the waitUntil of newly scheduled jobs
         timeTravel(20)
 
         // default queue is not scheduled to autorun => run manually
-        await payload.jobs.run({
+        await nextbase.jobs.run({
           silent: true,
           overrideAccess: true,
         })
       }
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         where: {
@@ -413,12 +413,12 @@ test.suite(
     })
 
     test('should not auto-schedule through automatic crons if scheduler set to manual', async ({
-      payload,
+      nextbase,
     }) => {
       // Autorun runs every second - so should definitely be done if we wait 2 seconds
       await new Promise((resolve) => setTimeout(resolve, 2000)) // Should not flake, as we are expecting nothing to happen
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,

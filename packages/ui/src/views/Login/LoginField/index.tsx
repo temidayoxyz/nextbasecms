@@ -1,8 +1,8 @@
 'use client'
 
-import type { Validate, ValidateOptions } from 'payload'
+import type { Validate, ValidateOptions } from 'nextbase'
 
-import { email, username } from 'payload/shared'
+import { email, username } from 'nextbase/shared'
 import React from 'react'
 
 import { EmailField } from '../../../fields/Email/index.js'

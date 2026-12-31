@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import type { RawColumn, RawTable } from '../../../types.js'
 
@@ -20,7 +20,7 @@ export async function getGeneratedColumnType({
   columnName,
   db,
   fallbackType,
-  payload,
+  nextbase,
   schemaName,
   sql,
   tableName,
@@ -28,12 +28,12 @@ export async function getGeneratedColumnType({
   columnName: string
   db: any
   fallbackType: string
-  payload: Payload
+  nextbase: Nextbase
   schemaName: string
   sql: any
   tableName: string
 }): Promise<any> {
-  const column = getRawColumn({ columnName, payload, tableName })
+  const column = getRawColumn({ columnName, nextbase, tableName })
 
   if (!column) {
     return sql.raw(fallbackType)
@@ -46,7 +46,7 @@ export async function getGeneratedColumnType({
   const isLocaleEnum = 'locale' in column
   const enumName = isLocaleEnum ? '_locales' : column.enumName
   const options = isLocaleEnum
-    ? (payload.config.localization || { localeCodes: [] }).localeCodes
+    ? (nextbase.config.localization || { localeCodes: [] }).localeCodes
     : column.options
   const enumType = sql`${sql.identifier(schemaName)}.${sql.identifier(enumName)}`
 
@@ -80,23 +80,23 @@ export async function getGeneratedColumnType({
  * transaction handle, which does not carry `rawTables`.
  */
 export const getRawTable = ({
-  payload,
+  nextbase,
   tableName,
 }: {
-  payload: Payload
+  nextbase: Nextbase
   tableName: string
 }): RawTable | undefined =>
-  (payload.db as unknown as { rawTables?: Record<string, RawTable> }).rawTables?.[tableName]
+  (nextbase.db as unknown as { rawTables?: Record<string, RawTable> }).rawTables?.[tableName]
 
 const getRawColumn = ({
   columnName,
-  payload,
+  nextbase,
   tableName,
 }: {
   columnName: string
-  payload: Payload
+  nextbase: Nextbase
   tableName: string
 }): RawColumn | undefined =>
-  Object.values(getRawTable({ payload, tableName })?.columns ?? {}).find(
+  Object.values(getRawTable({ nextbase, tableName })?.columns ?? {}).find(
     (column) => column.name === columnName,
   )

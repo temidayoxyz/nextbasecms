@@ -8,7 +8,7 @@ import {
   ReactSelect,
   TextInput,
   useModal,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 import React, { useState } from 'react'
 
 import { Section, Variant } from '../shared.js'

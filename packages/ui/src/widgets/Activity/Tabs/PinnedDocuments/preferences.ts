@@ -1,4 +1,4 @@
-import type { PinnedDocumentsPreferences } from 'payload'
+import type { PinnedDocumentsPreferences } from 'nextbase'
 
 import type { DocumentReference } from '../../utils/documents.js'
 
@@ -42,7 +42,7 @@ export async function updatePinnedPreferences({
   }
 
   if (typeof navigator !== 'undefined' && navigator.locks) {
-    await navigator.locks.request(`payload:pinned-documents:${url}`, update)
+    await navigator.locks.request(`nextbase:pinned-documents:${url}`, update)
   } else {
     await update()
   }

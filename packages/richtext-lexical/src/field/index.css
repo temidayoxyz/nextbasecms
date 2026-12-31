@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .rich-text-lexical {
     --lexical-border-color: var(--color-border);
 

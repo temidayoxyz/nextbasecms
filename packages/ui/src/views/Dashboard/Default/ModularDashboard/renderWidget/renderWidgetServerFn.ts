@@ -1,4 +1,4 @@
-import type { Field, ServerFunction, WidgetServerProps } from 'payload'
+import type { Field, ServerFunction, WidgetServerProps } from 'nextbase'
 
 import React from 'react'
 
@@ -28,8 +28,8 @@ export const renderWidgetHandler: ServerFunction<
   RenderWidgetServerFnArgs,
   RenderWidgetServerFnReturnType
 > = ({ cookies, locale, permissions, req, user, widgetData, widgetSlug }) => {
-  const { widgets } = req.payload.config.admin.dashboard
-  const { importMap } = req.payload
+  const { widgets } = req.nextbase.config.admin.dashboard
+  const { importMap } = req.nextbase
 
   // Find the widget configuration
   const widgetConfig = widgets.find((widget) => widget.slug === widgetSlug)
@@ -79,7 +79,7 @@ export const renderWidgetHandler: ServerFunction<
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error)
 
-    req.payload.logger.error({
+    req.nextbase.logger.error({
       err: error,
       msg: `Error rendering widget "${widgetSlug}": ${errorMessage}`,
     })

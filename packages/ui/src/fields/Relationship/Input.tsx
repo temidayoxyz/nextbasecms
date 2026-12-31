@@ -5,11 +5,11 @@ import type {
   PaginatedDocs,
   ValueWithRelation,
   Where,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import { dequal } from 'dequal/lite'
-import { formatAdminURL, wordBoundariesRegex } from 'payload/shared'
+import { formatAdminURL, wordBoundariesRegex } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 
@@ -303,7 +303,7 @@ export const RelationshipInput: React.FC<RelationshipInputProps> = (props) => {
                   headers: {
                     'Accept-Language': i18n.language,
                     'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-Payload-HTTP-Method-Override': 'GET',
+                    'X-Nextbase-HTTP-Method-Override': 'GET',
                   },
                   method: 'POST',
                 },
@@ -477,7 +477,7 @@ export const RelationshipInput: React.FC<RelationshipInputProps> = (props) => {
               headers: {
                 'Accept-Language': i18n.language,
                 'Content-Type': 'application/x-www-form-urlencoded',
-                'X-Payload-HTTP-Method-Override': 'GET',
+                'X-Nextbase-HTTP-Method-Override': 'GET',
               },
               method: 'POST',
             },

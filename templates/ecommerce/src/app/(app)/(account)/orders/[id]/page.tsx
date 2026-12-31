@@ -1,4 +1,4 @@
-import type { Order } from '@/payload-types'
+import type { Order } from '@/nextbase-types'
 import type { Metadata } from 'next'
 
 import { Price } from '@/components/Price'
@@ -10,8 +10,8 @@ import { notFound } from 'next/navigation'
 import { ChevronLeftIcon } from 'lucide-react'
 import { ProductItem } from '@/components/ProductItem'
 import { headers as getHeaders } from 'next/headers.js'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import { OrderStatus } from '@/components/OrderStatus'
 import { AddressItem } from '@/components/addresses/AddressItem'
 
@@ -24,8 +24,8 @@ type PageProps = {
 
 export default async function Order({ params, searchParams }: PageProps) {
   const headers = await getHeaders()
-  const payload = await getPayload({ config: configPromise })
-  const { user } = await payload.auth({ headers })
+  const nextbase = await getNextbase({ config: configPromise })
+  const { user } = await nextbase.auth({ headers })
 
   const { id } = await params
   const { email = '', accessToken = '' } = await searchParams
@@ -35,7 +35,7 @@ export default async function Order({ params, searchParams }: PageProps) {
   try {
     const {
       docs: [orderResult],
-    } = await payload.find({
+    } = await nextbase.find({
       collection: 'orders',
       user,
       overrideAccess: !Boolean(user),

@@ -1,4 +1,4 @@
-import type { PayloadRequest, SanitizedCollectionConfig } from 'payload'
+import type { NextbaseRequest, SanitizedCollectionConfig } from 'nextbase'
 
 import { parse } from 'csv-parse/sync'
 import { describe, expect, it, vi } from 'vitest'
@@ -35,7 +35,7 @@ type CreateRequestArgs = {
 const createRequest = ({
   fieldName = 'title',
   fieldValues = values,
-}: CreateRequestArgs = {}): PayloadRequest => {
+}: CreateRequestArgs = {}): NextbaseRequest => {
   const flattenedFields = [{ name: fieldName, type: 'text' }]
   const collectionConfig = {
     flattenedFields,
@@ -44,7 +44,7 @@ const createRequest = ({
   } as unknown as SanitizedCollectionConfig
 
   return {
-    payload: {
+    nextbase: {
       config: {
         collections: [collectionConfig],
       },
@@ -63,7 +63,7 @@ const createRequest = ({
       collection: 'users',
       id: 'user-id',
     },
-  } as unknown as PayloadRequest
+  } as unknown as NextbaseRequest
 }
 
 const parseTitles = (csv: Buffer | string): string[] => {

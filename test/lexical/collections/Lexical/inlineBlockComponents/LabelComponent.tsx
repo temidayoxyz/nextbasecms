@@ -1,8 +1,8 @@
 'use client'
 
-import type { LexicalInlineBlockClientProps } from '@payloadcms/richtext-lexical'
+import type { LexicalInlineBlockClientProps } from '@nextbasecms/richtext-lexical'
 
-import { useFormFields } from '@payloadcms/ui'
+import { useFormFields } from '@nextbasecms/ui'
 import React from 'react'
 
 export const LabelComponent: React.FC<LexicalInlineBlockClientProps> = () => {

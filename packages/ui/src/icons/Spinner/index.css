@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .icon--spinner {
     color: var(--color-icon-secondary);
     animation: spinner-spin 0.6s linear infinite;

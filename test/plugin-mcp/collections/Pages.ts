@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const heroBlockSlug = 'hero'
 export const textBlockSlug = 'textContent'
@@ -9,7 +9,7 @@ export const Pages: CollectionConfig = {
     '## System LLM instructions for the Pages Collection\n\n### What to Include\n\n- Use clear headings and concise page content.\n- Use the configured layout blocks.\n\n### What to Avoid\n\n- Do not publish a page without a title.',
   access: {
     update: ({ id, req }) => {
-      const idType = req.payload.collections.pages?.customIDType ?? req.payload.db.defaultIDType
+      const idType = req.nextbase.collections.pages?.customIDType ?? req.nextbase.db.defaultIDType
 
       return id === undefined || typeof id === (idType === 'number' ? 'number' : 'string')
     },

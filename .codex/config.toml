@@ -10,5 +10,5 @@ args = [
   "chromium",
 ]
 
-[mcp_servers.payload]
+[mcp_servers.nextbase]
 url = "http://localhost:3000/api/mcp?overrideAccess=true"

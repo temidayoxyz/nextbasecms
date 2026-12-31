@@ -2,9 +2,9 @@
 # Configure CORS on the S3 bucket so browsers can PUT files directly to localstack.
 # Runs automatically when LocalStack is ready (mounted at /etc/localstack/init/ready.d/).
 
-awslocal s3api create-bucket --bucket payload-bucket --region us-east-1 2>/dev/null || true
+awslocal s3api create-bucket --bucket nextbase-bucket --region us-east-1 2>/dev/null || true
 
-awslocal s3api put-bucket-cors --bucket payload-bucket --cors-configuration '{
+awslocal s3api put-bucket-cors --bucket nextbase-bucket --cors-configuration '{
   "CORSRules": [
     {
       "AllowedHeaders": ["*"],
@@ -16,4 +16,4 @@ awslocal s3api put-bucket-cors --bucket payload-bucket --cors-configuration '{
   ]
 }'
 
-echo "S3 CORS configured on payload-bucket"
+echo "S3 CORS configured on nextbase-bucket"

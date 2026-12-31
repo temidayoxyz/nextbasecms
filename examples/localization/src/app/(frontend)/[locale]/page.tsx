@@ -1,15 +1,15 @@
 import { Metadata } from 'next'
 // import PageTemplate from './[slug]/page'
 
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
 import { generateMeta } from '@/utilities/generateMeta'
-import { TypedLocale } from 'payload'
-import { PayloadRedirects } from '@/components/PayloadRedirects'
+import { TypedLocale } from 'nextbase'
+import { NextbaseRedirects } from '@/components/NextbaseRedirects'
 import { homeStatic } from '@/endpoints/seed/home-static'
-import type { Page as PageType } from '@/payload-types'
+import type { Page as PageType } from '@/nextbase-types'
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
 import PageClient from './[slug]/page.client'
@@ -38,7 +38,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   }
 
   if (!page) {
-    return <PayloadRedirects url={url} />
+    return <NextbaseRedirects url={url} />
   }
 
   const { hero, layout } = page
@@ -46,7 +46,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   return (
     <article className="pt-16 pb-24">
       <PageClient />
-      <PayloadRedirects disableNotFound url={url} />
+      <NextbaseRedirects disableNotFound url={url} />
 
       <RenderHero {...hero} />
       <RenderBlocks blocks={layout} locale={locale} />
@@ -67,9 +67,9 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
 const queryPage = cache(async ({ locale, slug }: { locale: TypedLocale; slug: string }) => {
   const { isEnabled: draft } = await draftMode()
 
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
 
-  const result = await payload.find({
+  const result = await nextbase.find({
     collection: 'pages',
     depth: 2,
     draft,

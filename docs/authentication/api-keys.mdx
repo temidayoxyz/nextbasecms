@@ -28,7 +28,7 @@ By default, Nextbase CMS does not return generated API keys from its built-in re
 admins. See [Revealing API keys](#revealing-api-keys) for more details.
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const ThirdPartyAccess: CollectionConfig = {
   slug: 'third-party-access',
@@ -46,7 +46,7 @@ An API key is independent of the user's password. Changing or resetting a passwo
 
 <Banner type="warning">
   **Important:**
-  If you change your `PAYLOAD_SECRET`, you will need to regenerate your API keys.
+  If you change your `NEXTBASE_SECRET`, you will need to regenerate your API keys.
 
 The secret key is used to encrypt the API keys, so if you change the secret, existing API keys will
 no longer be valid.
@@ -66,7 +66,7 @@ By default, API keys are hidden after generation. To allow users who are granted
 reveal stored keys, set `auth.useAPIKey.reveal` to `true`:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -107,7 +107,7 @@ Nextbase CMS ensures that the same, uniform [Access Control](../access-control/o
 If you want to use API keys as the only authentication method for a collection, you can disable the default local strategy by setting `disableLocalStrategy` to `true` on the collection's `auth` property. Setting it to `false` keeps local authentication enabled. Disabling the local strategy prevents authentication with email and password, leaving API keys as the collection's authentication method.
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const ThirdPartyAccess: CollectionConfig = {
   slug: 'third-party-access',

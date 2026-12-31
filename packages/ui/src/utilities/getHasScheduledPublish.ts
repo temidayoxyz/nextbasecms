@@ -1,6 +1,6 @@
-import type { Payload, SanitizedCollectionConfig, SanitizedGlobalConfig } from 'payload'
+import type { Nextbase, SanitizedCollectionConfig, SanitizedGlobalConfig } from 'nextbase'
 
-import { hasScheduledPublishEnabled } from 'payload/shared'
+import { hasScheduledPublishEnabled } from 'nextbase/shared'
 
 import { buildUpcomingScheduleWhere } from '../elements/PublishButton/ScheduleDrawer/buildUpcomingScheduleWhere.js'
 import { sanitizeID } from './sanitizeID.js'
@@ -10,7 +10,7 @@ type Args = {
   globalConfig?: SanitizedGlobalConfig
   hasPublishPermission?: boolean
   id?: number | string
-  payload: Payload
+  nextbase: Nextbase
 }
 
 export const getHasScheduledPublish = async ({
@@ -18,7 +18,7 @@ export const getHasScheduledPublish = async ({
   collectionConfig,
   globalConfig,
   hasPublishPermission,
-  payload,
+  nextbase,
 }: Args): Promise<boolean> => {
   const entityConfig = collectionConfig || globalConfig
   const id = sanitizeID(idArg)
@@ -36,8 +36,8 @@ export const getHasScheduledPublish = async ({
   }
 
   try {
-    const { totalDocs } = await payload.db.count({
-      collection: 'payload-jobs',
+    const { totalDocs } = await nextbase.db.count({
+      collection: 'nextbase-jobs',
       where: buildUpcomingScheduleWhere({ id, collectionSlug, globalSlug }),
     })
 

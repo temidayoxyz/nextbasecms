@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .field-diff-label {
     margin-bottom: var(--spacer-2);
     font-size: var(--text-body-medium-bold-font-size);

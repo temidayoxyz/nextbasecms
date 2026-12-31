@@ -1,22 +1,22 @@
-import type { Data, FieldState, FormState, PayloadRequest, User } from 'payload'
+import type { Data, FieldState, FormState, NextbaseRequest, User } from 'nextbase'
 
-import { buildFormState } from '@payloadcms/ui/utilities/buildFormState'
-import { createPayloadRequest, getAccessResults } from 'payload'
-import { getDataByPath, getDataFromFormState } from 'payload/shared'
+import { buildFormState } from '@nextbasecms/ui/utilities/buildFormState'
+import { createNextbaseRequest, getAccessResults } from 'nextbase'
+import { getDataByPath, getDataFromFormState } from 'nextbase/shared'
 import React from 'react'
 import { expect, vi } from 'vitest'
 
-// eslint-disable-next-line payload/no-relative-monorepo-imports
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
 import { fieldReducer } from '../../packages/ui/src/forms/Form/fieldReducer.js'
-// eslint-disable-next-line payload/no-relative-monorepo-imports
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
 import { mergeServerFormState } from '../../packages/ui/src/forms/Form/mergeServerFormState.js'
-// eslint-disable-next-line payload/no-relative-monorepo-imports
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
 import { hasRowPathChanged } from '../../packages/ui/src/forms/Form/rowHelpers.js'
-// eslint-disable-next-line payload/no-relative-monorepo-imports
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
 import { buildNullifyLocaleFieldUpdate } from '../../packages/ui/src/forms/NullifyField/index.js'
-// eslint-disable-next-line payload/no-relative-monorepo-imports
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
 import { reduceFieldsToValuesWithValidation } from '../../packages/ui/src/utilities/reduceFieldsToValuesWithValidation.js'
-// eslint-disable-next-line payload/no-relative-monorepo-imports
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
 import { renderDocumentHandler } from '../../packages/ui/src/views/Document/handleServerFunction.js'
 import { test } from '../__helpers/int/vitest.js'
 import { devUser } from '../credentials.js'
@@ -74,9 +74,9 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
   })
 
   test('should respect field create access when initializing an autosave draft', async ({
-    payload,
+    nextbase,
   }) => {
-    const editor = await payload.create({
+    const editor = await nextbase.create({
       collection: 'users',
       data: {
         email: 'editor@example.com',
@@ -85,13 +85,13 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
       overrideAccess: true,
     })
 
-    const req = await createPayloadRequest({ payload, user: editor })
+    const req = await createNextbaseRequest({ nextbase, user: editor })
     const permissions = await getAccessResults({ req })
     const restrictedValue = 'client supplied'
     const title = 'Access filtered autosave'
     vi.stubGlobal('React', React)
-    const previousImportMap = payload.importMap
-    payload.importMap = {
+    const previousImportMap = nextbase.importMap
+    nextbase.importMap = {
       './collections/Autosave/DocumentInfoData.js#DocumentInfoData': DocumentInfoData,
       './collections/Autosave/NonDirtyFieldUpdater.js#NonDirtyFieldUpdater': NonDirtyFieldUpdater,
     }
@@ -101,7 +101,7 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
         collectionSlug: autosavePostsSlug,
         cookies: new Map(),
         docID: undefined as never,
-        importMap: payload.importMap,
+        importMap: nextbase.importMap,
         initialData: {
           restrictedValue,
           title,
@@ -114,10 +114,10 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
         req,
       })
     } finally {
-      payload.importMap = previousImportMap
+      nextbase.importMap = previousImportMap
     }
 
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection: autosavePostsSlug,
       draft: true,
       overrideAccess: true,
@@ -132,10 +132,10 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
     expect(docs[0]).not.toHaveProperty('restrictedValue', restrictedValue)
   })
 
-  test('should build entire form state', async ({ payload }) => {
-    const req = await createPayloadRequest({ payload, user })
+  test('should build entire form state', async ({ nextbase }) => {
+    const req = await createNextbaseRequest({ nextbase, user })
 
-    const postData = await payload.create({
+    const postData = await nextbase.create({
       collection: postsSlug,
       data: {
         title: 'Test Post',
@@ -190,11 +190,11 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
   })
 
   test('should use `select` to build partial form state with only specified fields', async ({
-    payload,
+    nextbase,
   }) => {
-    const req = await createPayloadRequest({ payload, user })
+    const req = await createNextbaseRequest({ nextbase, user })
 
-    const postData = await payload.create({
+    const postData = await nextbase.create({
       collection: postsSlug,
       data: {
         title: 'Test Post',
@@ -238,11 +238,11 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
   })
 
   test('should seed tabs `activeTab` from previous form state, then preferences', async ({
-    payload,
+    nextbase,
   }) => {
-    const req = await createPayloadRequest({ payload, user })
+    const req = await createNextbaseRequest({ nextbase, user })
 
-    const postData = await payload.create({
+    const postData = await nextbase.create({
       collection: postsSlug,
       data: { title: 'Test Post' },
       overrideAccess: true,
@@ -289,9 +289,9 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
   )
 
   test('should not render custom components when `lastRenderedPath` exists', async ({
-    payload,
+    nextbase,
   }) => {
-    const req = await createPayloadRequest({ payload, user })
+    const req = await createNextbaseRequest({ nextbase, user })
 
     const { state: stateWithRow } = await buildFormState({
       collectionSlug: postsSlug,
@@ -374,11 +374,11 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
   })
 
   test('should not render custom Field components for fields hidden by admin.condition', async ({
-    payload,
+    nextbase,
   }) => {
-    const req = await createPayloadRequest({ payload, user })
+    const req = await createNextbaseRequest({ nextbase, user })
 
-    const hiddenDoc = await payload.create({
+    const hiddenDoc = await nextbase.create({
       collection: conditionsSlug,
       data: {
         showField: false,
@@ -407,7 +407,7 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
     expect(stateHidden?.conditionalCustomField).not.toHaveProperty('customComponents')
     expect(stateHidden?.conditionalCustomField?.lastRenderedPath).toBeUndefined()
 
-    const visibleDoc = await payload.create({
+    const visibleDoc = await nextbase.create({
       collection: conditionsSlug,
       data: {
         showField: true,
@@ -435,16 +435,16 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
     expect(stateVisible?.conditionalCustomField).toHaveProperty('customComponents')
     expect(stateVisible?.conditionalCustomField?.customComponents?.Field).toBeDefined()
 
-    await payload.delete({ id: hiddenDoc.id, collection: conditionsSlug, overrideAccess: true })
-    await payload.delete({ id: visibleDoc.id, collection: conditionsSlug, overrideAccess: true })
+    await nextbase.delete({ id: hiddenDoc.id, collection: conditionsSlug, overrideAccess: true })
+    await nextbase.delete({ id: visibleDoc.id, collection: conditionsSlug, overrideAccess: true })
   })
 
   test('should preserve values of fields nested inside a row hidden by admin.condition', async ({
-    payload,
+    nextbase,
   }) => {
-    const req = await createPayloadRequest({ payload, user })
+    const req = await createNextbaseRequest({ nextbase, user })
 
-    const hiddenDoc = await payload.create({
+    const hiddenDoc = await nextbase.create({
       collection: conditionsSlug,
       data: {
         conditionalRowField: 'value in db',
@@ -476,15 +476,15 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
     // `withCondition` (rather than rendering an empty, visible row).
     expect(stateHidden?.['_index-2']?.passesCondition).toBe(false)
 
-    await payload.delete({ id: hiddenDoc.id, collection: conditionsSlug, overrideAccess: true })
+    await nextbase.delete({ id: hiddenDoc.id, collection: conditionsSlug, overrideAccess: true })
   })
 
   test('should preserve values of fields nested inside a collapsible hidden by admin.condition', async ({
-    payload,
+    nextbase,
   }) => {
-    const req = await createPayloadRequest({ payload, user })
+    const req = await createNextbaseRequest({ nextbase, user })
 
-    const hiddenDoc = await payload.create({
+    const hiddenDoc = await nextbase.create({
       collection: conditionsSlug,
       data: {
         conditionalCollapsibleField: 'collapsible db value',
@@ -513,15 +513,15 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
     // nested field's value must survive even though the collapsible is hidden.
     expect(stateHidden?.conditionalCollapsibleField?.value).toBe('collapsible db value')
 
-    await payload.delete({ id: hiddenDoc.id, collection: conditionsSlug, overrideAccess: true })
+    await nextbase.delete({ id: hiddenDoc.id, collection: conditionsSlug, overrideAccess: true })
   })
 
   test('should render custom Field component when admin.condition flips from false to true via onChange', async ({
-    payload,
+    nextbase,
   }) => {
-    const req = await createPayloadRequest({ payload, user })
+    const req = await createNextbaseRequest({ nextbase, user })
 
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: conditionsSlug,
       data: {
         showField: false,
@@ -571,15 +571,15 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
     expect(flippedState?.conditionalCustomField).toHaveProperty('customComponents')
     expect(flippedState?.conditionalCustomField?.customComponents?.Field).toBeDefined()
 
-    await payload.delete({ id: doc.id, collection: conditionsSlug, overrideAccess: true })
+    await nextbase.delete({ id: doc.id, collection: conditionsSlug, overrideAccess: true })
   })
 
   test('should add `addedByServer` flag to fields that originate on the server', async ({
-    payload,
+    nextbase,
   }) => {
-    const req = await createPayloadRequest({ payload, user })
+    const req = await createNextbaseRequest({ nextbase, user })
 
-    const postData = await payload.create({
+    const postData = await nextbase.create({
       collection: postsSlug,
       data: {
         blocks: [
@@ -1786,8 +1786,8 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
           { kind: 'populated', value: testCase.rows },
         ].map((input) => ({ ...testCase, ...input })),
       ),
-    )('should round-trip $kind $path data', async ({ path, value }, { payload }) => {
-      const req = await createPayloadRequest({ payload, user })
+    )('should round-trip $kind $path data', async ({ path, value }, { nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase, user })
       const data = { [path]: value }
       const currentState = await buildRowFormState({ data, path, req })
       const incomingState = await buildRowFormState({ data, formState: currentState, path, req })
@@ -1798,8 +1798,8 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
 
     test.for(rowFieldCases)(
       'should retain client-cleared $path data during metadata merges',
-      async ({ path, rows }, { payload }) => {
-        const req = await createPayloadRequest({ payload, user })
+      async ({ path, rows }, { nextbase }) => {
+        const req = await createNextbaseRequest({ nextbase, user })
         const data = { [path]: [rows[0]] }
         const initialState = await buildRowFormState({ data, path, req })
         const incomingState = await buildRowFormState({ data, formState: initialState, path, req })
@@ -1812,8 +1812,8 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
 
     test.for(rowFieldCases)(
       'should retain a client-added $path row during metadata merges',
-      async ({ path, rows }, { payload }) => {
-        const req = await createPayloadRequest({ payload, user })
+      async ({ path, rows }, { nextbase }) => {
+        const req = await createNextbaseRequest({ nextbase, user })
         const initialState = await buildRowFormState({ data: { [path]: null }, path, req })
         const incomingState = await buildRowFormState({
           data: { [path]: null },
@@ -1846,8 +1846,8 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
 
     test.for(rowFieldCases)(
       'should retain client-reordered $path data during metadata merges',
-      async ({ path, rows }, { payload }) => {
-        const req = await createPayloadRequest({ payload, user })
+      async ({ path, rows }, { nextbase }) => {
+        const req = await createNextbaseRequest({ nextbase, user })
         const data = { [path]: rows }
         const initialState = await buildRowFormState({ data, path, req })
         const incomingState = await buildRowFormState({ data, formState: initialState, path, req })
@@ -1876,8 +1876,8 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
       ),
     )(
       'should accept server-cleared $kind $path data during authoritative merges',
-      async ({ path, rows, value }, { payload }) => {
-        const req = await createPayloadRequest({ payload, user })
+      async ({ path, rows, value }, { nextbase }) => {
+        const req = await createNextbaseRequest({ nextbase, user })
         const currentState = await buildRowFormState({ data: { [path]: rows }, path, req })
         const data = { [path]: value }
         const incomingState = await buildRowFormState({ data, formState: currentState, path, req })
@@ -1889,8 +1889,8 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
 
     test.for(rowFieldCases)(
       'should retain a null-to-empty $path change and sibling edits during a metadata refresh',
-      async ({ path }, { payload }) => {
-        const req = await createPayloadRequest({ payload, user })
+      async ({ path }, { nextbase }) => {
+        const req = await createNextbaseRequest({ nextbase, user })
         const data = { [path]: null, title: 'Before' }
         const initialState = await buildRowFormState({ data, path, req })
         const incomingState = await buildRowFormState({ data, formState: initialState, path, req })
@@ -1914,8 +1914,8 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
 
     test.for(rowFieldCases)(
       'should retain an empty-to-null $path change after a stale response',
-      async ({ path }, { payload }) => {
-        const req = await createPayloadRequest({ payload, user })
+      async ({ path }, { nextbase }) => {
+        const req = await createNextbaseRequest({ nextbase, user })
         const data = { [path]: [] }
         const initialState = await buildRowFormState({ data, path, req })
         const incomingState = await buildRowFormState({ data, formState: initialState, path, req })
@@ -1935,8 +1935,8 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
 
     test.for(rowFieldCases)(
       'should retain an explicit $path submission opt-out after a merge',
-      async ({ path }, { payload }) => {
-        const req = await createPayloadRequest({ payload, user })
+      async ({ path }, { nextbase }) => {
+        const req = await createNextbaseRequest({ nextbase, user })
         const data = { [path]: [] }
         const initialState = await buildRowFormState({ data, path, req })
         const incomingState = await buildRowFormState({ data, formState: initialState, path, req })
@@ -1961,8 +1961,8 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
       ),
     )(
       'should omit stale children when an opted-out $path is cleared to $kind',
-      async ({ path, rows, value }, { payload }) => {
-        const req = await createPayloadRequest({ payload, user })
+      async ({ path, rows, value }, { nextbase }) => {
+        const req = await createNextbaseRequest({ nextbase, user })
         const initialState = await buildRowFormState({ data: { [path]: rows }, path, req })
         const currentState = fieldReducer(initialState, {
           type: 'UPDATE',
@@ -1984,11 +1984,11 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
   })
 
   test('should resolve a promise-returning `filterOptions` on a select field into `selectFilterOptions`', async ({
-    payload,
+    nextbase,
   }) => {
-    const req = await createPayloadRequest({ payload, user })
+    const req = await createNextbaseRequest({ nextbase, user })
 
-    const postData = await payload.create({
+    const postData = await nextbase.create({
       collection: postsSlug,
       data: {
         title: 'Test Post',
@@ -2014,7 +2014,7 @@ test.suite('Form State', { config: './config.ts', resetBetweenTests: false }, ()
 
     expect(state.selectWithAsyncFilterOptions?.selectFilterOptions).toStrictEqual(['allowed'])
 
-    await payload.delete({ id: postData.id, collection: postsSlug, overrideAccess: true })
+    await nextbase.delete({ id: postData.id, collection: postsSlug, overrideAccess: true })
   })
 })
 
@@ -2027,7 +2027,7 @@ async function buildRowFormState({
   data: Data
   formState?: FormState
   path: 'array' | 'blocks'
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<FormState> {
   const { state } = await buildFormState({
     collectionSlug: postsSlug,

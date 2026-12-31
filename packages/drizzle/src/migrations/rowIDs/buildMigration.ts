@@ -90,7 +90,7 @@ export async function buildRowIDMigration({
     if (rowIDIndex) {
       // The normal migration may remove a relation that still owns the final index name.
       if (previousNames.has(relationKey({ name: rowIDIndex.name, schema: table.schema }))) {
-        rowIDIndex.name = reserve({ prefix: '__payload_row_id_idx_', schema: table.schema })
+        rowIDIndex.name = reserve({ prefix: '__nextbase_row_id_idx_', schema: table.schema })
       }
       snapshot.tables[key].indexes[rowIDIndex.name] = rowIDIndex
     }
@@ -203,12 +203,12 @@ export async function buildRowIDMigration({
       }),
       key,
       knownIndexes: Object.keys(before.tables[key].indexes),
-      mapping: reserve({ prefix: '__payload_row_map_', schema: table.schema }),
+      mapping: reserve({ prefix: '__nextbase_row_map_', schema: table.schema }),
       schema: table.schema,
       serialColumns: Object.values(table.columns)
         .filter(({ type }) => type === 'serial')
         .map(({ name }) => name),
-      temporary: reserve({ prefix: '__payload_rows_', schema: table.schema }),
+      temporary: reserve({ prefix: '__nextbase_rows_', schema: table.schema }),
     }
   })
   const clones = structuredClone(snapshot)

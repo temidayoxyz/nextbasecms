@@ -1,5 +1,5 @@
 'use client'
-import type { LinkAdapterProps, RouterAdapterRouter } from 'payload'
+import type { LinkAdapterProps, RouterAdapterRouter } from 'nextbase'
 
 import React, { createContext, use } from 'react'
 
@@ -45,7 +45,7 @@ export function useParams(): Record<string, string | string[]> {
   return useRouterAdapterContext().params
 }
 
-export const PayloadLink: React.FC<{ ref?: React.Ref<HTMLAnchorElement> } & LinkAdapterProps> = ({
+export const NextbaseLink: React.FC<{ ref?: React.Ref<HTMLAnchorElement> } & LinkAdapterProps> = ({
   ref,
   ...props
 }: { ref?: React.RefObject<HTMLAnchorElement | null> } & LinkAdapterProps) => {

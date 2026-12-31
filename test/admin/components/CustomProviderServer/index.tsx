@@ -1,11 +1,11 @@
-import type { ServerProps } from 'payload'
+import type { ServerProps } from 'nextbase'
 
 import { randomUUID } from 'node:crypto'
 import React, { Fragment } from 'react'
 
 export const CustomProviderServer: React.FC<{ children: React.ReactNode } & ServerProps> = ({
   children,
-  payload,
+  nextbase,
 }) => {
   return (
     <Fragment>
@@ -14,7 +14,7 @@ export const CustomProviderServer: React.FC<{ children: React.ReactNode } & Serv
         data-render-id={randomUUID()}
         style={{ display: 'none' }}
       >
-        {`This is a custom provider with payload: ${Boolean(payload)}`}
+        {`This is a custom provider with nextbase: ${Boolean(nextbase)}`}
       </div>
       {children}
     </Fragment>

@@ -4,8 +4,8 @@ import {
   getGlobalSchemaInputSchema,
   strictObject,
   z,
-} from 'payload'
-import { getLLMInstructions } from 'payload/internal'
+} from 'nextbase'
+import { getLLMInstructions } from 'nextbase/internal'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineGlobalTool } from '../../../defineTool.js'

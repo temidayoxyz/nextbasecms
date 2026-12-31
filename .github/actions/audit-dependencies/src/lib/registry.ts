@@ -16,7 +16,7 @@ export type RegistryClient = {
 }
 
 const DEFAULT_REGISTRY = 'https://registry.npmjs.org'
-// Abbreviated packument: smaller payload that still carries per-version dependencies.
+// Abbreviated packument: smaller nextbase that still carries per-version dependencies.
 const ABBREVIATED = 'application/vnd.npm.install-v1+json'
 // A stalled request rejects after this, so the trace reports "unknown" instead of hanging the job.
 const REQUEST_TIMEOUT_MS = 30_000

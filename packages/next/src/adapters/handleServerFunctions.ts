@@ -1,4 +1,4 @@
-import { createServerFunctionHandler } from '@payloadcms/ui/serverFunctions'
+import { createServerFunctionHandler } from '@nextbasecms/ui/serverFunctions'
 
 import { initAdminContext } from '../utilities/initAdminContext.js'
 

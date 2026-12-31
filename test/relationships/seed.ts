@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { seedDB } from '../__helpers/shared/clearAndSeed/seed.js'
 import { devUser } from '../credentials.js'
@@ -11,8 +11,8 @@ import {
   slug,
 } from './shared.js'
 
-export const seed = async (_payload: Payload) => {
-  await _payload.create({
+export const seed = async (_nextbase: Nextbase) => {
+  await _nextbase.create({
     collection: 'users',
     overrideAccess: true,
     data: {
@@ -21,7 +21,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  const rel1 = await _payload.create({
+  const rel1 = await _nextbase.create({
     collection: relationSlug,
     overrideAccess: true,
     data: {
@@ -29,7 +29,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  const filteredRelation = await _payload.create({
+  const filteredRelation = await _nextbase.create({
     collection: relationSlug,
     overrideAccess: true,
     data: {
@@ -37,7 +37,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  const defaultAccessRelation = await _payload.create({
+  const defaultAccessRelation = await _nextbase.create({
     collection: defaultAccessRelSlug,
     overrideAccess: true,
     data: {
@@ -45,7 +45,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  const chained3 = await _payload.create({
+  const chained3 = await _nextbase.create({
     collection: chainedRelSlug,
     overrideAccess: true,
     data: {
@@ -53,7 +53,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  const chained2 = await _payload.create({
+  const chained2 = await _nextbase.create({
     collection: chainedRelSlug,
     overrideAccess: true,
     data: {
@@ -62,7 +62,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  const chained = await _payload.create({
+  const chained = await _nextbase.create({
     collection: chainedRelSlug,
     overrideAccess: true,
     data: {
@@ -71,7 +71,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.update({
+  await _nextbase.update({
     id: chained3.id,
     collection: chainedRelSlug,
     overrideAccess: true,
@@ -81,7 +81,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  const customIdRelation = await _payload.create({
+  const customIdRelation = await _nextbase.create({
     collection: customIdSlug,
     overrideAccess: true,
     data: {
@@ -90,7 +90,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  const customIdNumberRelation = await _payload.create({
+  const customIdNumberRelation = await _nextbase.create({
     collection: customIdNumberSlug,
     overrideAccess: true,
     data: {
@@ -99,7 +99,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: slug,
     overrideAccess: true,
     data: {
@@ -114,7 +114,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  const root = await _payload.create({
+  const root = await _nextbase.create({
     collection: 'tree',
     overrideAccess: true,
     data: {
@@ -122,7 +122,7 @@ export const seed = async (_payload: Payload) => {
     },
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: 'tree',
     overrideAccess: true,
     data: {
@@ -132,10 +132,10 @@ export const seed = async (_payload: Payload) => {
   })
 }
 
-export async function clearAndSeedEverything(_payload: Payload) {
+export async function clearAndSeedEverything(_nextbase: Nextbase) {
   return await seedDB({
-    _payload,
-    collectionSlugs: _payload.config.collections.map((collection) => collection.slug),
+    _nextbase,
+    collectionSlugs: _nextbase.config.collections.map((collection) => collection.slug),
     seedFunction: seed,
     snapshotKey: 'relationshipsTest',
   })

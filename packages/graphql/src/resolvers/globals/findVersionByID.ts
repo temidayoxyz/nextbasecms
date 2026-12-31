@@ -1,7 +1,7 @@
 import type { GraphQLResolveInfo } from 'graphql'
-import type { Document, SanitizedGlobalConfig } from 'payload'
+import type { Document, SanitizedGlobalConfig } from 'nextbase'
 
-import { findVersionByIDOperationGlobal, isolateObjectProperty } from 'payload'
+import { findVersionByIDOperationGlobal, isolateObjectProperty } from 'nextbase'
 
 import type { Context } from '../types.js'
 

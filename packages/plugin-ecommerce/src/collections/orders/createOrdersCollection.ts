@@ -1,4 +1,4 @@
-import type { CollectionConfig, Field } from 'payload'
+import type { CollectionConfig, Field } from 'nextbase'
 
 import type { AccessConfig, CurrenciesConfig } from '../../types/index.js'
 

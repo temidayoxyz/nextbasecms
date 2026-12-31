@@ -2,7 +2,7 @@
 title: 3.0 to 4.0 Migration Guide
 label: 3.0 to 4.0
 order: 20
-desc: Upgrade guide for Payload 3.x projects migrating to 4.0.
+desc: Upgrade guide for Nextbase 3.x projects migrating to 4.0.
 keywords: local api, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react
 ---
 
@@ -10,10 +10,10 @@ All breaking changes are listed below. If you encounter changes that are not exp
 
 ## Codemod
 
-Most of the breaking changes below are auto-migratable using the [`@payloadcms/codemod`](https://github.com/payloadcms/payload/tree/main/packages/codemod) CLI:
+Most of the breaking changes below are auto-migratable using the [`@nextbasecms/codemod`](/packages/codemod) CLI:
 
 ```bash
-npx @payloadcms/codemod
+npx @nextbasecms/codemod
 ```
 
 The codemod is idempotent and safe to run on a partially-migrated project.
@@ -28,15 +28,15 @@ Nextbase CMS 4 adds new tables and columns, but existing SQL databases can also 
 4. **Generate the predefined [array/block row-ID migration](#sql-array-and-block-tables-now-store-two-ids) first** if your database has legacy relational array or block tables:
 
    ```sh
-   pnpm payload migrate:create --file @payloadcms/db-postgres/row-ids
+   pnpm nextbase migrate:create --file @nextbasecms/db-postgres/row-ids
    ```
 
-   Replace `@payloadcms/db-postgres` with your adapter package: `@payloadcms/db-vercel-postgres`, `@payloadcms/db-sqlite`, or `@payloadcms/db-d1-sqlite`. This migration preserves public row IDs and remaps nested parent references. Keep its generated intermediate snapshot with the migration.
+   Replace `@nextbasecms/db-postgres` with your adapter package: `@nextbasecms/db-vercel-postgres`, `@nextbasecms/db-sqlite`, or `@nextbasecms/db-d1-sqlite`. This migration preserves public row IDs and remaps nested parent references. Keep its generated intermediate snapshot with the migration.
 
 5. **Generate any other required predefined data migrations**, such as [upload `sizes` to `variants`](#upload-image-data-now-uses-variants), following their prerequisites. Keep their snapshots too. Only then generate an ordinary migration for the remaining v4 schema changes:
 
    ```sh
-   pnpm payload migrate:create v4_schema
+   pnpm nextbase migrate:create v4_schema
    ```
 
    The ordinary migration must be generated against the snapshots from the predefined conversions, not directly against the v3 baseline. Generating a migration file alone does not change data, but applying an ordinary diff generated in the wrong order can fail or lose data. If you already generated that diff, discard and regenerate the unapplied migration and its snapshot in the correct order.
@@ -44,7 +44,7 @@ Nextbase CMS 4 adds new tables and columns, but existing SQL databases can also 
 6. **Review and apply the migrations in the same order**: row-ID conversion, other required predefined conversions, then the remaining schema migration. Check generated SQL for unintended drops or renames before running:
 
    ```sh
-   pnpm payload migrate
+   pnpm nextbase migrate
    ```
 
    Verify the upgraded APIs and existing data, including arrays, blocks, nested ownership, and versions, before restoring traffic.
@@ -60,8 +60,8 @@ Development schema push still applies ordinary schema changes automatically, but
 `useTheme` now reads and updates the nearest provider. Use `useRootTheme` for root preference controls and all `setTheme('auto')` calls:
 
 ```diff
--import { useTheme } from '@payloadcms/ui'
-+import { useRootTheme } from '@payloadcms/ui'
+-import { useTheme } from '@nextbasecms/ui'
++import { useRootTheme } from '@nextbasecms/ui'
 
 -const { autoMode, setTheme, theme } = useTheme()
 +const { autoMode, setTheme, theme } = useRootTheme()
@@ -91,7 +91,7 @@ Without `targetRef`, control the theme through the provider's props. See [theme 
 
 ### Form-state data utilities are renamed
 
-The shared form-state utilities exported from `payload/shared` now explicitly name their source:
+The shared form-state utilities exported from `nextbase/shared` now explicitly name their source:
 
 | Old name               | New name                      |
 | ---------------------- | ----------------------------- |
@@ -101,8 +101,8 @@ The shared form-state utilities exported from `payload/shared` now explicitly na
 Update imports and calls. Their arguments are unchanged:
 
 ```diff
--import { reduceFieldsToValues, getSiblingData } from 'payload/shared'
-+import { getDataFromFormState, getSiblingDataFromFormState } from 'payload/shared'
+-import { reduceFieldsToValues, getSiblingData } from 'nextbase/shared'
++import { getDataFromFormState, getSiblingDataFromFormState } from 'nextbase/shared'
 
 -const data = reduceFieldsToValues(fields, true)
 +const data = getDataFromFormState(fields, true)
@@ -115,13 +115,13 @@ The form-context methods `useForm().getData()` and `useForm().getSiblingData()` 
 
 ### Nextbase CMS request creation is consolidated
 
-Nextbase CMS request creation now uses `createPayloadRequest` for local contexts and `createPayloadRequestFromWebRequest` to convert a Web `Request`. Admin context setup is exposed as `initAdminContext`.
+Nextbase CMS request creation now uses `createNextbaseRequest` for local contexts and `createNextbaseRequestFromWebRequest` to convert a Web `Request`. Admin context setup is exposed as `initAdminContext`.
 
 | Old name                                | New name                                    |
 | --------------------------------------- | ------------------------------------------- |
-| `createLocalReq`                        | `createPayloadRequest`                      |
-| `CreateLocalReqOptions` (internal type) | `Omit<CreatePayloadRequestArgs, 'payload'>` |
-| `createPayloadRequest`                  | `createPayloadRequestFromWebRequest`        |
+| `createLocalReq`                        | `createNextbaseRequest`                      |
+| `CreateLocalReqOptions` (internal type) | `Omit<CreateNextbaseRequestArgs, 'nextbase'>` |
+| `createNextbaseRequest`                  | `createNextbaseRequestFromWebRequest`        |
 | `initReq`                               | `initAdminContext`                          |
 | `InitReqArgs`                           | `InitAdminContextArgs`                      |
 | `InitReqResult`                         | `AdminContext`                              |
@@ -130,26 +130,26 @@ Nextbase CMS request creation now uses `createPayloadRequest` for local contexts
 
 `initAdminContext` and its cache types are primarily contracts for framework adapters. Custom Root layout adapters must rename their injected `initReq` callback to `initAdminContext`.
 
-Local request creation now takes a single object argument containing `payload`. For a request without options:
+Local request creation now takes a single object argument containing `nextbase`. For a request without options:
 
 ```diff
--import { createLocalReq } from 'payload'
-+import { createPayloadRequest } from 'payload'
+-import { createLocalReq } from 'nextbase'
++import { createNextbaseRequest } from 'nextbase'
 
--const req = await createLocalReq({}, payload)
-+const req = await createPayloadRequest({ payload })
+-const req = await createLocalReq({}, nextbase)
++const req = await createNextbaseRequest({ nextbase })
 ```
 
-`CreatePayloadRequestArgs` is exported from `payload` and requires `payload`. Options-only values should use `Omit<CreatePayloadRequestArgs, 'payload'>`. The old `CreateLocalReqOptions` type was declared in the internal request utility, not exported from the package root; relative/private imports of that type require manual migration. The codemod handles an existing named import of that type only when its source is `payload`.
+`CreateNextbaseRequestArgs` is exported from `nextbase` and requires `nextbase`. Options-only values should use `Omit<CreateNextbaseRequestArgs, 'nextbase'>`. The old `CreateLocalReqOptions` type was declared in the internal request utility, not exported from the package root; relative/private imports of that type require manual migration. The codemod handles an existing named import of that type only when its source is `nextbase`.
 
 Web request conversion uses its new role-specific name:
 
 ```diff
--import { createPayloadRequest } from 'payload'
-+import { createPayloadRequestFromWebRequest } from 'payload'
+-import { createNextbaseRequest } from 'nextbase'
++import { createNextbaseRequestFromWebRequest } from 'nextbase'
 
--const req = await createPayloadRequest({ config, request })
-+const req = await createPayloadRequestFromWebRequest({ config, request })
+-const req = await createNextbaseRequest({ config, request })
++const req = await createNextbaseRequestFromWebRequest({ config, request })
 ```
 
 #### Codemod
@@ -157,35 +157,35 @@ Web request conversion uses its new role-specific name:
 To migrate automatically, there's a codemod for this change available by running:
 
 ```bash
-npx @payloadcms/codemod --transform migrate-payload-request-creation
+npx @nextbasecms/codemod --transform migrate-nextbase-request-creation
 ```
 
-Automatic call migration requires a plain identifier payload argument and either `{}` or an initialized local `const` options identifier. The options type must expose all seven old option properties, or be `any`. For that identifier form, the generated argument captures payload first and uses forwarding getters for `context`, `depth`, `fallbackLocale`, `locale`, `req`, `urlSuffix`, and `user`. This preserves inherited getters, their read order, and rejected promises from throwing getters without reading unrelated properties. Complex expressions, mutable/unresolved options bindings, narrow option types, collisions, and unsupported type usages are left unchanged with notes for manual migration.
+Automatic call migration requires a plain identifier nextbase argument and either `{}` or an initialized local `const` options identifier. The options type must expose all seven old option properties, or be `any`. For that identifier form, the generated argument captures nextbase first and uses forwarding getters for `context`, `depth`, `fallbackLocale`, `locale`, `req`, `urlSuffix`, and `user`. This preserves inherited getters, their read order, and rejected promises from throwing getters without reading unrelated properties. Complex expressions, mutable/unresolved options bindings, narrow option types, collisions, and unsupported type usages are left unchanged with notes for manual migration.
 
 ### Cookie prefixes are normalized and validated
 
-Projects configured with `cookiePrefix: ''` now use the default `payload` prefix, changing the auth cookie name from `-token` to `payload-token`. Omitting `cookiePrefix` or using a valid non-empty custom prefix keeps the same cookie names.
+Projects configured with `cookiePrefix: ''` now use the default `nextbase` prefix, changing the auth cookie name from `-token` to `nextbase-token`. Omitting `cookiePrefix` or using a valid non-empty custom prefix keeps the same cookie names.
 
 Prefixes containing whitespace or other invalid [cookie-name characters](https://www.rfc-editor.org/rfc/rfc6265#section-4.1.1) now throw `InvalidConfiguration` during config sanitization. Update these prefixes to use valid characters before starting Nextbase CMS. Changing a prefix changes its cookie names, so existing users must sign in again.
 
 When upgrading a project with an empty prefix:
 
 - Users with existing `-token` sessions must sign in again.
-- Custom integrations that read or write `-token` must use `payload-token`.
+- Custom integrations that read or write `-token` must use `nextbase-token`.
 - Existing `-token` cookies are no longer read or cleared by Nextbase CMS. Remove them or allow them to expire.
 
 The empty `cookiePrefix` setting can be removed from the config to use the default.
 
 ### JWT authentication is versioned without moving token data
 
-Nextbase CMS 4 keeps the decoded JWT payload flat, so integrations can continue reading `id`, `collection`, `sid`, `email`, and fields selected by `saveToJWT` from the same paths as Payload 3.
+Nextbase CMS 4 keeps the decoded JWT nextbase flat, so integrations can continue reading `id`, `collection`, `sid`, `email`, and fields selected by `saveToJWT` from the same paths as Nextbase 3.
 
 Nextbase CMS now reserves `id`, `collection`, `email`, `sid`, `iat`, and `exp`. A `saveToJWT` alias using one of those names is ignored, and Nextbase CMS writes the trusted value after collecting fields configured with `saveToJWT`. This prevents an alias such as `saveToJWT: 'id'` or `saveToJWT: 'collection'` from changing which user or collection the signed token authenticates as.
 
-The token's signed protected header now contains `authVersion: 1`. This marker identifies tokens issued by the fixed authentication format. It lives in the header, rather than the payload, because earlier configurations could alias a field to any payload key. Nextbase CMS rejects tokens that do not contain the supported header version.
+The token's signed protected header now contains `authVersion: 1`. This marker identifies tokens issued by the fixed authentication format. It lives in the header, rather than the nextbase, because earlier configurations could alias a field to any nextbase key. Nextbase CMS rejects tokens that do not contain the supported header version.
 
 ```ts
-// Decoded payload: unchanged paths
+// Decoded nextbase: unchanged paths
 {
   id: 'user-id',
   collection: 'users',
@@ -216,10 +216,10 @@ Raw-token consumers do not need to change token data paths, and `/me` returns th
 
 ```ts
 import { decodeProtectedHeader } from 'jose'
-import { JWT_AUTH_VERSION } from 'payload'
+import { JWT_AUTH_VERSION } from 'nextbase'
 
 if (decodeProtectedHeader(token).authVersion !== JWT_AUTH_VERSION) {
-  throw new Error('Unsupported Payload token')
+  throw new Error('Unsupported Nextbase token')
 }
 ```
 
@@ -232,7 +232,7 @@ See [Token Data](../authentication/token-data) for the full token data shape.
 `overrideAccess` now defaults to `false` on Local API operations, so omitting it respects Access Control instead. Operations that do not expose `overrideAccess`, and operations such as `resetPassword` where it was already required or did not default to `true`, are unaffected by this change.
 
 ```diff
-const posts = await payload.find({
+const posts = await nextbase.find({
   collection: 'posts',
 + overrideAccess: true, // preserves the upstream v3 default
 })
@@ -244,7 +244,7 @@ const posts = await payload.find({
 The property stays optional on the affected operations, and there is no compile error for either TypeScript or JavaScript projects — a call that omitted `overrideAccess` before still compiles after upgrading, it just behaves differently: it now enforces Access Control instead of skipping it. Run the codemod to find every affected call site and restore the previous behavior explicitly:
 
 ```bash
-npx @payloadcms/codemod
+npx @nextbasecms/codemod
 ```
 
 Review the results afterwards. Leave the property off, or set it to `overrideAccess: false`, wherever the operation acts on behalf of a user — that is the more secure outcome and is now the default.
@@ -253,13 +253,13 @@ Review the results afterwards. Leave the property off, or set it to `overrideAcc
 
 Run a typecheck after the codemod. Three patterns it cannot resolve:
 
-- **Spread arguments** — `payload.find({ ...args })`. The codemod cannot tell whether `args` already supplies the property.
-- **Aliased or cast receivers** — `const db = payload; db.find({ ... })` and `(payload as any).find({ ... })`. It matches `payload`, `.payload`, and their `.jobs` properties only.
-- **Non-literal arguments** — `payload.find(options)`. The codemod cannot safely modify the value at the call site.
+- **Spread arguments** — `nextbase.find({ ...args })`. The codemod cannot tell whether `args` already supplies the property.
+- **Aliased or cast receivers** — `const db = nextbase; db.find({ ... })` and `(nextbase as any).find({ ... })`. It matches `nextbase`, `.nextbase`, and their `.jobs` properties only.
+- **Non-literal arguments** — `nextbase.find(options)`. The codemod cannot safely modify the value at the call site.
 
 #### Jobs operations use the same default
 
-`payload.jobs.queue`, `run`, `runByID`, `cancel`, and `cancelByID` now also default `overrideAccess` to `false`. The option remains optional, but omitting it runs the corresponding `jobs.access.queue`, `jobs.access.run`, or `jobs.access.cancel` function. The codemod adds `overrideAccess: true` to these calls—including zero-argument `payload.jobs.run()` calls—to preserve Nextbase CMS 3 behavior for review.
+`nextbase.jobs.queue`, `run`, `runByID`, `cancel`, and `cancelByID` now also default `overrideAccess` to `false`. The option remains optional, but omitting it runs the corresponding `jobs.access.queue`, `jobs.access.run`, or `jobs.access.cancel` function. The codemod adds `overrideAccess: true` to these calls—including zero-argument `nextbase.jobs.run()` calls—to preserve Nextbase CMS 3 behavior for review.
 
 ### On-demand validation adds a `validate` operation
 
@@ -268,7 +268,7 @@ The `Operation` type now includes `validate`. The `operation` argument for colle
 On-demand validation runs these hooks without saving the candidate. Update exhaustive operation checks and skip external side effects that should only run during `create` or `update`:
 
 ```ts
-import type { CollectionBeforeChangeHook } from 'payload'
+import type { CollectionBeforeChangeHook } from 'nextbase'
 
 const syncCustomer: CollectionBeforeChangeHook = async ({
   data,
@@ -294,10 +294,10 @@ Collection and Global Access Control callback arguments now include the document
 
 The `config.bin` API has been removed. Custom commands are now registered through `config.cli.commands` and use the same schema-backed CLI API as Nextbase CMS's built-in commands.
 
-In Payload 3.x, config entries connected a command name to a script path:
+In Nextbase 3.x, config entries connected a command name to a script path:
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 export default buildConfig({
   bin: [
     {
@@ -312,23 +312,23 @@ The imported module had to expose a specially named `script` function:
 
 ```ts
 // seed.ts
-import type { SanitizedConfig } from 'payload'
+import type { SanitizedConfig } from 'nextbase'
 
-import payload from 'payload'
+import nextbase from 'nextbase'
 
 export const script = async (config: SanitizedConfig) => {
-  await payload.init({ config })
+  await nextbase.init({ config })
   // Seed the database...
   process.exit(0)
 }
 ```
 
-In Payload 4.0, define a real CLI command instead:
+In Nextbase 4.0, define a real CLI command instead:
 
 ```ts
 // seed.ts
-import { strictObject, z } from 'payload'
-import { defineCLICommand } from 'payload/cli'
+import { strictObject, z } from 'nextbase'
+import { defineCLICommand } from 'nextbase/cli'
 
 export const seedCommand = defineCLICommand({
   description: 'Seed the database.',
@@ -337,15 +337,15 @@ export const seedCommand = defineCLICommand({
       ._default(z.boolean(), false)
       .check(z.describe('Delete existing documents first.')),
   }),
-  handler: async ({ args, getPayload }) => {
-    const payload = await getPayload()
+  handler: async ({ args, getNextbase }) => {
+    const nextbase = await getNextbase()
 
     if (args.clear) {
       // Delete existing documents...
     }
 
     // Seed the database...
-    payload.logger.info('Successfully seeded!')
+    nextbase.logger.info('Successfully seeded!')
   },
 })
 ```
@@ -353,7 +353,7 @@ export const seedCommand = defineCLICommand({
 Register the command export in your Nextbase CMS config:
 
 ```ts
-// payload.config.ts
+// nextbase.config.ts
 export default buildConfig({
   cli: {
     commands: {
@@ -367,12 +367,12 @@ When migrating custom scripts:
 
 - Replace `bin` entries with entries in the `cli.commands` map. The map key becomes the command name.
 - Replace the exported `script(config)` function with a schema-backed command created by `defineCLICommand`.
-- Register commands by import path to keep them out of the Nextbase CMS config's module graph. Paths use the existing `PayloadComponent` syntax, resolve relative to `payload.config.ts`, and support default or named exports. Direct `CLICommand` values are also accepted.
+- Register commands by import path to keep them out of the Nextbase CMS config's module graph. Paths use the existing `NextbaseComponent` syntax, resolve relative to `nextbase.config.ts`, and support default or named exports. Direct `CLICommand` values are also accepted.
 - Define the handler's semantic input with a Standard Schema implementation such as Zod. Supported top-level properties become options automatically; use `cli` only to mark positional arguments, hide fields, or override unusual shell syntax.
-- Use the provided `getPayload()` function so Nextbase CMS can shut down database connections after the command finishes.
+- Use the provided `getNextbase()` function so Nextbase CMS can shut down database connections after the command finishes.
 - Return an exit code from the handler when needed. Do not call `process.exit()` from the command.
 
-Nextbase CMS adds built-in command import references to `cli.commands` while sanitizing the config, then applies project entries over those defaults. All built-ins are named exports from `payload/cli/builtin`, and Nextbase CMS imports a referenced module only once even when it provides several commands. The sanitized map therefore contains the complete local CLI, and built-in and custom commands use the same loader. Custom commands appear in `payload --help` and receive Standard Schema validation and generated shell help. A command with the same map key as a built-in command replaces it, while `false` disables that command. Set `cli: false` to disable the entire Nextbase CMS CLI. Command names are case-sensitive. Because custom commands must be registered before the CLI parses input, the Nextbase CMS config is now loaded before displaying root CLI help.
+Nextbase CMS adds built-in command import references to `cli.commands` while sanitizing the config, then applies project entries over those defaults. All built-ins are named exports from `nextbase/cli/builtin`, and Nextbase CMS imports a referenced module only once even when it provides several commands. The sanitized map therefore contains the complete local CLI, and built-in and custom commands use the same loader. Custom commands appear in `nextbase --help` and receive Standard Schema validation and generated shell help. A command with the same map key as a built-in command replaces it, while `false` disables that command. Set `cli: false` to disable the entire Nextbase CMS CLI. Command names are case-sensitive. Because custom commands must be registered before the CLI parses input, the Nextbase CMS config is now loaded before displaying root CLI help.
 
 See the [Nextbase CMS CLI documentation](../configuration/cli) for the complete API.
 
@@ -383,27 +383,27 @@ The undocumented `migrateCLI` export has been removed. It accepted an already-sa
 If application code needs migration behavior rather than command-line parsing, call the database adapter directly through an initialized Nextbase CMS instance:
 
 ```ts
-await payload.db.migrate()
+await nextbase.db.migrate()
 ```
 
 The adapter also exposes the corresponding `migrateDown`, `migrateFresh`, `migrateRefresh`, `migrateReset`, `migrateStatus`, and `createMigration` methods.
 
-If you need to execute the real CLI from JavaScript, use the existing generic `payload.bin()` method. It starts the same CLI process a user would run in a terminal and returns its exit code:
+If you need to execute the real CLI from JavaScript, use the existing generic `nextbase.bin()` method. It starts the same CLI process a user would run in a terminal and returns its exit code:
 
 ```ts
-import payload from 'payload'
+import nextbase from 'nextbase'
 
-const { code } = await payload.bin({
+const { code } = await nextbase.bin({
   args: ['migrate:create', '--file', migrationPath],
   cwd: projectDirectory,
 })
 ```
 
-The spawned CLI discovers the Nextbase CMS config from `cwd` or `PAYLOAD_CONFIG_PATH`. Configure a custom migration directory through your database adapter instead of passing it as a programmatic CLI override.
+The spawned CLI discovers the Nextbase CMS config from `cwd` or `NEXTBASE_CONFIG_PATH`. Configure a custom migration directory through your database adapter instead of passing it as a programmatic CLI override.
 
 ### Generator helpers now return result objects
 
-`generateTypes` now returns `{ types, outputFile, written }` instead of returning the generated source directly when using `returnString: true`. `generateImportMap` now returns `{ outputFile, written }`, and `payload.db.generateSchema()` returns `{ outputFile }`. Code that ignores these return values does not need to change.
+`generateTypes` now returns `{ types, outputFile, written }` instead of returning the generated source directly when using `returnString: true`. `generateImportMap` now returns `{ outputFile, written }`, and `nextbase.db.generateSchema()` returns `{ outputFile }`. Code that ignores these return values does not need to change.
 
 ### SQL array and block tables now store two IDs
 
@@ -435,14 +435,14 @@ Queries that omit `depth` now populate one relationship level instead of two. Th
 If your application relies on two populated levels, prefer specifying `depth: 2` only on the queries that need it:
 
 ```ts
-const posts = await payload.find({
+const posts = await nextbase.find({
   collection: 'posts',
   overrideAccess: true,
   depth: 2,
 })
 ```
 
-To preserve the Payload 3.x behavior application-wide, set `defaultDepth: 2`:
+To preserve the Nextbase 3.x behavior application-wide, set `defaultDepth: 2`:
 
 ```diff
 export default buildConfig({
@@ -450,7 +450,7 @@ export default buildConfig({
 })
 ```
 
-One place inherits `defaultDepth` without naming it: when localization is enabled, `@payloadcms/plugin-search` refetches the document without an explicit depth before handing `originalDoc` to your `beforeSync` hook. Read only first-level relationships there, or refetch yourself with the depth you need.
+One place inherits `defaultDepth` without naming it: when localization is enabled, `@nextbasecms/plugin-search` refetches the document without an explicit depth before handing `originalDoc` to your `beforeSync` hook. Read only first-level relationships there, or refetch yourself with the depth you need.
 
 ### Versions are now enabled by default for all collections and globals
 
@@ -476,10 +476,10 @@ export const Posts: CollectionConfig = {
 
 ```bash
 # 1. Preserve existing behaviour: add versions: false everywhere versions is not set
-npx @payloadcms/codemod --transform migrate-versions-default
+npx @nextbasecms/codemod --transform migrate-versions-default
 
 # 2. Remove now-redundant versions: true (bare boolean) from your configs
-npx @payloadcms/codemod --transform remove-versions-true
+npx @nextbasecms/codemod --transform remove-versions-true
 ```
 
 Run `migrate-versions-default` if you want zero schema changes — it adds `versions: false` to every `CollectionConfig` and `GlobalConfig` that does not already set `versions`. If you want to selectively keep versions on some configs, run the codemod and then delete `versions: false` from the ones you want to enable. Each config you opt into requires a database migration.
@@ -511,12 +511,12 @@ Collections and globals now track authorship by default: Nextbase CMS injects `c
 
 - Every non-internal collection and global gains `createdBy` and `updatedBy` when your config has at least one auth collection. On SQL adapters this adds relationship rows in each entity's `_rels` table (see [Database migrations](#database-migrations)). Existing documents are backfilled with `null`.
 - `createdBy` is only derived on a document's first write, so editing a document whose `createdBy` is `null` (for example a migrated or anonymously created document) does not backfill the editor as the creator.
-- Nextbase CMS's internal system collections and globals are excluded automatically: `payload-jobs`, `payload-jobs-stats`, `payload-preferences`, `payload-locked-documents`, `payload-migrations`, `payload-query-presets`, `payload-upload-sessions`, and the KV collection.
+- Nextbase CMS's internal system collections and globals are excluded automatically: `nextbase-jobs`, `nextbase-jobs-stats`, `nextbase-preferences`, `nextbase-locked-documents`, `nextbase-migrations`, `nextbase-query-presets`, `nextbase-upload-sessions`, and the KV collection.
 
 **Plugins:** plugin-injected collections also receive authorship unless the plugin opts out. In this release:
 
-- **Opted out** (no authorship): `@payloadcms/plugin-search`, `@payloadcms/payload-cloud`, and all `@payloadcms/plugin-ecommerce` collections.
-- **Kept on** (they gain `createdBy` / `updatedBy`): `@payloadcms/plugin-redirects`, `@payloadcms/plugin-form-builder` (forms and form submissions), and `@payloadcms/plugin-import-export` (imports and exports). Existing projects using these plugins on a SQL adapter need a migration for those collections too. To opt one out, set `authorship: false` through that plugin's collection-override option.
+- **Opted out** (no authorship): `@nextbasecms/plugin-search`, `@nextbasecms/nextbase-cloud`, and all `@nextbasecms/plugin-ecommerce` collections.
+- **Kept on** (they gain `createdBy` / `updatedBy`): `@nextbasecms/plugin-redirects`, `@nextbasecms/plugin-form-builder` (forms and form submissions), and `@nextbasecms/plugin-import-export` (imports and exports). Existing projects using these plugins on a SQL adapter need a migration for those collections too. To opt one out, set `authorship: false` through that plugin's collection-override option.
 
 **To opt out for an existing collection or global:**
 
@@ -531,7 +531,7 @@ export const Posts: CollectionConfig = {
 **A codemod is available** to preserve the previous behaviour:
 
 ```bash
-npx @payloadcms/codemod --transform migrate-authorship-default
+npx @nextbasecms/codemod --transform migrate-authorship-default
 ```
 
 `migrate-authorship-default` adds `authorship: false` to every `CollectionConfig` and `GlobalConfig` in your source that does not already set `authorship`, so your own collections have zero schema changes. It only rewrites your config files — it cannot reach plugin-injected collections, so any plugin that keeps authorship on (above) still gains the fields and requires a migration (or an explicit `authorship: false` override).
@@ -540,7 +540,7 @@ npx @payloadcms/codemod --transform migrate-authorship-default
 
 The `admin.enableListViewSelectAPI` Collection Config property has been removed. The List View now always uses the [Select API](../queries/select) to query only the active columns, which was previously opt-in.
 
-If you previously set `admin.enableListViewSelectAPI: true`, remove the property — the behavior is now default. The `migrate-list-view-select-api` transform in `@payloadcms/codemod` handles this automatically.
+If you previously set `admin.enableListViewSelectAPI: true`, remove the property — the behavior is now default. The `migrate-list-view-select-api` transform in `@nextbasecms/codemod` handles this automatically.
 
 ### Global component slots now match Collections
 
@@ -578,7 +578,7 @@ The new function form **replaces** the caller's select rather than deep-merging 
 
 ```diff
 // collections/Posts.ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const PostsCollection: CollectionConfig = {
   slug: 'posts',
@@ -593,7 +593,7 @@ export const PostsCollection: CollectionConfig = {
 
 The same change applies to Globals.
 
-Run `npx @payloadcms/codemod --transform migrate-force-select` to migrate automatically. The codemod handles object-literal `forceSelect` values, including nested ones (which previously deep-merged) — those are rewritten to call `deepMergeSimple` from `payload/shared`, with the import added automatically. Non-literal values, configs that already define a sibling `select`, and unsupported member kinds are surfaced as notes for manual review.
+Run `npx @nextbasecms/codemod --transform migrate-force-select` to migrate automatically. The codemod handles object-literal `forceSelect` values, including nested ones (which previously deep-merged) — those are rewritten to call `deepMergeSimple` from `nextbase/shared`, with the import added automatically. Non-literal values, configs that already define a sibling `select`, and unsupported member kinds are surfaced as notes for manual review.
 
 #### API tab visibility now uses a condition
 
@@ -601,7 +601,7 @@ Run `npx @payloadcms/codemod --transform migrate-force-select` to migrate automa
 
 ```diff
 // collections/Posts.ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const PostsCollection: CollectionConfig = {
   slug: 'posts',
@@ -623,55 +623,55 @@ export const PostsCollection: CollectionConfig = {
 }
 ```
 
-Run `npx @payloadcms/codemod --transform remove-hide-api-url` to migrate automatically.
+Run `npx @nextbasecms/codemod --transform remove-hide-api-url` to migrate automatically.
 
 ### Aliased UI and Next.js re-exports have been removed
 
-Several types and utilities that were re-exported from `@payloadcms/ui` and `@payloadcms/next/utilities` for backwards compatibility have been removed. The canonical exports live in `payload` and `payload/shared`; import directly from there.
+Several types and utilities that were re-exported from `@nextbasecms/ui` and `@nextbasecms/next/utilities` for backwards compatibility have been removed. The canonical exports live in `nextbase` and `nextbase/shared`; import directly from there.
 
 **Pass-through re-exports** — same name, new source:
 
 | Symbol                        | Old source                   | New source                                        |
 | ----------------------------- | ---------------------------- | ------------------------------------------------- |
-| `Column`                      | `@payloadcms/ui`             | `payload`                                         |
-| `ListViewSlots`               | `@payloadcms/ui`             | `payload`                                         |
-| `ListViewClientProps`         | `@payloadcms/ui`             | `payload`                                         |
-| `EntityType`                  | `@payloadcms/ui/shared`      | `payload/shared`                                  |
-| `formatAdminURL`              | `@payloadcms/ui/shared`      | `payload/shared`                                  |
-| `mergeListSearchAndWhere`     | `@payloadcms/ui/shared`      | `payload/shared`                                  |
-| `mergeHeaders`                | `@payloadcms/next/utilities` | `payload`                                         |
-| `headersWithCors`             | `@payloadcms/next/utilities` | `payload`                                         |
-| `createPayloadRequest`        | `@payloadcms/next/utilities` | `createPayloadRequestFromWebRequest` in `payload` |
-| `addDataAndFileToRequest`     | `@payloadcms/next/utilities` | `payload`                                         |
-| `sanitizeLocales`             | `@payloadcms/next/utilities` | `payload`                                         |
-| `addLocalesToRequestFromData` | `@payloadcms/next/utilities` | `payload`                                         |
+| `Column`                      | `@nextbasecms/ui`             | `nextbase`                                         |
+| `ListViewSlots`               | `@nextbasecms/ui`             | `nextbase`                                         |
+| `ListViewClientProps`         | `@nextbasecms/ui`             | `nextbase`                                         |
+| `EntityType`                  | `@nextbasecms/ui/shared`      | `nextbase/shared`                                  |
+| `formatAdminURL`              | `@nextbasecms/ui/shared`      | `nextbase/shared`                                  |
+| `mergeListSearchAndWhere`     | `@nextbasecms/ui/shared`      | `nextbase/shared`                                  |
+| `mergeHeaders`                | `@nextbasecms/next/utilities` | `nextbase`                                         |
+| `headersWithCors`             | `@nextbasecms/next/utilities` | `nextbase`                                         |
+| `createNextbaseRequest`        | `@nextbasecms/next/utilities` | `createNextbaseRequestFromWebRequest` in `nextbase` |
+| `addDataAndFileToRequest`     | `@nextbasecms/next/utilities` | `nextbase`                                         |
+| `sanitizeLocales`             | `@nextbasecms/next/utilities` | `nextbase`                                         |
+| `addLocalesToRequestFromData` | `@nextbasecms/next/utilities` | `nextbase`                                         |
 
-**Renamed types** — use the new canonical name from `payload`:
+**Renamed types** — use the new canonical name from `nextbase`:
 
 | Old name                   | New name                | Source    |
 | -------------------------- | ----------------------- | --------- |
-| `ListPreferences`          | `CollectionPreferences` | `payload` |
-| `ListComponentClientProps` | `ListViewClientProps`   | `payload` |
-| `ListComponentServerProps` | `ListViewServerProps`   | `payload` |
+| `ListPreferences`          | `CollectionPreferences` | `nextbase` |
+| `ListComponentClientProps` | `ListViewClientProps`   | `nextbase` |
+| `ListComponentServerProps` | `ListViewServerProps`   | `nextbase` |
 
 ```diff
-- import type { Column, ListViewSlots, ListPreferences } from '@payloadcms/ui'
-- import { EntityType, formatAdminURL, mergeListSearchAndWhere } from '@payloadcms/ui/shared'
-- import { headersWithCors, mergeHeaders } from '@payloadcms/next/utilities'
-+ import type { Column, ListViewSlots, CollectionPreferences } from 'payload'
-+ import { EntityType, formatAdminURL, mergeListSearchAndWhere } from 'payload/shared'
-+ import { headersWithCors, mergeHeaders } from 'payload'
+- import type { Column, ListViewSlots, ListPreferences } from '@nextbasecms/ui'
+- import { EntityType, formatAdminURL, mergeListSearchAndWhere } from '@nextbasecms/ui/shared'
+- import { headersWithCors, mergeHeaders } from '@nextbasecms/next/utilities'
++ import type { Column, ListViewSlots, CollectionPreferences } from 'nextbase'
++ import { EntityType, formatAdminURL, mergeListSearchAndWhere } from 'nextbase/shared'
++ import { headersWithCors, mergeHeaders } from 'nextbase'
 ```
 
-Running `npx @payloadcms/codemod --transform migrate-aliased-exports` preserves old local bindings by importing renamed symbols with an `as` alias (e.g. `import type { CollectionPreferences as ListPreferences } from 'payload'` or `import { createPayloadRequestFromWebRequest as createPayloadRequest } from 'payload'`). Run `migrate-payload-request-creation` to complete the request helper's identifier and call-site migration, or drop the other aliases and rename their usages manually if you want to fully commit to the new names.
+Running `npx @nextbasecms/codemod --transform migrate-aliased-exports` preserves old local bindings by importing renamed symbols with an `as` alias (e.g. `import type { CollectionPreferences as ListPreferences } from 'nextbase'` or `import { createNextbaseRequestFromWebRequest as createNextbaseRequest } from 'nextbase'`). Run `migrate-nextbase-request-creation` to complete the request helper's identifier and call-site migration, or drop the other aliases and rename their usages manually if you want to fully commit to the new names.
 
 ### Field component types replaced by props types
 
 Field component aliases that wrapped props in `React.ComponentType<Props>` have been removed. Import the props type directly so each component can use `React.FC<Props>` or a function declaration.
 
 ```diff
-- import type { TextFieldClientComponent } from 'payload'
-+ import type { TextFieldClientProps } from 'payload'
+- import type { TextFieldClientComponent } from 'nextbase'
++ import type { TextFieldClientProps } from 'nextbase'
 + import type React from 'react'
 
 - export const CustomTextField: TextFieldClientComponent = (props) => {
@@ -683,8 +683,8 @@ Field component aliases that wrapped props in `React.ComponentType<Props>` have 
 Generic type arguments move to the props type:
 
 ```diff
-- import type { FieldErrorClientComponent, TextFieldClient } from 'payload'
-+ import type { FieldErrorClientProps, TextFieldClient } from 'payload'
+- import type { FieldErrorClientComponent, TextFieldClient } from 'nextbase'
++ import type { FieldErrorClientProps, TextFieldClient } from 'nextbase'
 + import type React from 'react'
 
 - const Error: FieldErrorClientComponent<TextFieldClient> = (props) => null
@@ -694,7 +694,7 @@ Generic type arguments move to the props type:
 Function declarations can annotate their parameter without a component wrapper:
 
 ```tsx
-import type { TextFieldServerProps } from 'payload'
+import type { TextFieldServerProps } from 'nextbase'
 
 export default async function CustomTextField(props: TextFieldServerProps) {
   // ...
@@ -708,7 +708,7 @@ This covers main field components, labels, descriptions, errors, diffs, and bloc
 To migrate automatically, there's a codemod for this change available by running:
 
 ```bash
-npx @payloadcms/codemod --transform migrate-field-component-types
+npx @nextbasecms/codemod --transform migrate-field-component-types
 ```
 
 ### Diff component props `comparisonValue` and `versionValue` renamed to `valueFrom` and `valueTo`
@@ -721,7 +721,7 @@ Custom Diff Components (`admin.components.Diff`) receive the two field values be
 | `versionValue`    | `valueTo`   | Field value from the version being compared to   |
 
 ```diff
-  import type { TextFieldDiffClientProps } from 'payload'
+  import type { TextFieldDiffClientProps } from 'nextbase'
   import type React from 'react'
 
   export const MyTextDiff: React.FC<TextFieldDiffClientProps> = ({
@@ -739,12 +739,12 @@ Custom Diff Components (`admin.components.Diff`) receive the two field values be
 To migrate automatically, there's a codemod for this change available by running:
 
 ```bash
-npx @payloadcms/codemod --transform rename-diff-value-props
+npx @nextbasecms/codemod --transform rename-diff-value-props
 ```
 
-The codemod updates functions whose props are typed with a Diff props or component type imported from `payload` (e.g. `TextFieldDiffClientProps`), or with a type in the same file built from one. It renames destructured props and reads such as `props.comparisonValue`. Untyped components and props passed on to other components (e.g. `<OtherDiff comparisonValue={...} />`) aren't changed automatically; the codemod prints a note for each leftover in files that import a Diff type.
+The codemod updates functions whose props are typed with a Diff props or component type imported from `nextbase` (e.g. `TextFieldDiffClientProps`), or with a type in the same file built from one. It renames destructured props and reads such as `props.comparisonValue`. Untyped components and props passed on to other components (e.g. `<OtherDiff comparisonValue={...} />`) aren't changed automatically; the codemod prints a note for each leftover in files that import a Diff type.
 
-### Default value functions can now return promises ([#17522](https://github.com/payloadcms/payload/pull/17522))
+### Default value functions can now return promises ([#17522](https://example.invalid/nextbase/pull/17522))
 
 The exported `DefaultValue` type's function variant previously declared a synchronous-only return type (`SerializableValue`), even though Nextbase CMS has always awaited the result of a `defaultValue` function at runtime. The type now correctly reflects this and allows `Promise<SerializableValue> | SerializableValue`.
 
@@ -754,7 +754,7 @@ The exported `DefaultValue` type's function variant previously declared a synchr
 - If you import `DefaultValue` to type your own function or variable and then call it synchronously assuming the result is never a `Promise`, you'll need to update that code to handle the `Promise` branch.
 
 ```diff
-import type { DefaultValue } from 'payload'
+import type { DefaultValue } from 'nextbase'
 
 - const resolveDefault = (fn: DefaultValue, args: Args) => {
 -   const value = fn(args)
@@ -784,11 +784,11 @@ Properties sanitization does fill, including standard access functions, hook arr
 
 `SanitizedConfig` no longer uses `DeepRequired`. This reduces TypeScript checker work and preserves optionality for nested values Nextbase CMS does not populate, such as `admin.autoLogin`, `graphQL.mutations`, `queryPresets`, and `typescript.postProcess`.
 
-Code that consumes these properties from `payload.config` may now need to handle `undefined`:
+Code that consumes these properties from `nextbase.config` may now need to handle `undefined`:
 
 ```ts
-const autoLogin = payload.config.admin.autoLogin
-const presets = payload.config.queryPresets?.constraints
+const autoLogin = nextbase.config.admin.autoLogin
+const presets = nextbase.config.queryPresets?.constraints
 ```
 
 Properties filled during sanitization, including `auth.jwtOrder`, root routes, GraphQL defaults, TypeScript output settings, and admin dashboard defaults, remain required. `Config.auth.jwtOrder` is now optional for incoming configs because Nextbase CMS supplies its documented default. The unused `SanitizedConfig.paths` property was also removed because it is not present at runtime.
@@ -815,7 +815,7 @@ Previously, the public `User` type was an alias of the loose `UntypedUser`, whil
 There are now two types:
 
 - **`User`** — the generated type for a user of an auth-enabled collection (what `TypedUser` used to be). Without generated types, it falls back to a documented shape containing Nextbase CMS's built-in auth fields.
-- **`AuthenticatedUser`** — `User` plus the optional runtime auth fields `_strategy` and `_sid`. This is what `req.user`, `payload.auth()`, auth strategies, `me` responses, and `useAuth().user` return.
+- **`AuthenticatedUser`** — `User` plus the optional runtime auth fields `_strategy` and `_sid`. This is what `req.user`, `nextbase.auth()`, auth strategies, `me` responses, and `useAuth().user` return.
 
 `AuthenticatedUser` is intentionally shared by server and client auth APIs. It describes the signed-in identity, not an exact serialization or sanitization contract: runtime, hidden, access-controlled, or unselected fields can be absent from individual responses. Use `User` for other stored or read user documents, including user documents rendered in client code.
 
@@ -829,19 +829,19 @@ The `collection` property remains available on authenticated users and in client
 - `UntypedUser` is removed — use `User` for a user document or `AuthenticatedUser` for the signed-in user.
 - `ClientUser` is removed — replace it with `AuthenticatedUser` for `useAuth().user`, `me` responses, and other client auth APIs.
 - `User` and `AuthenticatedUser` no longer have a `{ [key: string]: any }` index signature. Custom auth-collection fields require generated types or an explicit augmented type or cast.
-- `req.user` and `payload.auth().user` are now typed as `AuthenticatedUser`, so `_strategy` and `_sid` type-check.
+- `req.user` and `nextbase.auth().user` are now typed as `AuthenticatedUser`, so `_strategy` and `_sid` type-check.
 - The deprecated top-level `strategy` field is removed from `me` and `refresh` responses (REST, GraphQL, and the SDK). Read `user._strategy` instead.
-- `@payloadcms/plugin-ecommerce`'s `ClientUserWithCart` is removed — replace it with `UserWithCart`.
+- `@nextbasecms/plugin-ecommerce`'s `ClientUserWithCart` is removed — replace it with `UserWithCart`.
 - `MeOperationResult.user` and `refreshCookieAsync()` can be `null`, matching their existing runtime behavior. `refreshCookieAsync()` also preserves the custom user type passed to `useAuth<T>()`.
-- Collection `admin.hidden` callbacks now receive `PayloadRequest['user']`, including `null` when there is no authenticated user.
+- Collection `admin.hidden` callbacks now receive `NextbaseRequest['user']`, including `null` when there is no authenticated user.
 - The Local API `user` option is now `User | null` instead of the loose `Document` type for collection `count`, `create`, `delete`, `duplicate`, `find`, `findByID`, `findDistinct`, and `update`; collection and global version operations; and global `findOne` and `update`.
 - `UserSession.createdAt` is now optional and nullable (`createdAt?: Date | null | string`) to match the generated session shape. Callers must handle a missing value.
 
 `AuthenticatedUser` is assignable to `User`, so passing `req.user` to Local API operations continues to work. Passing an arbitrary object now type-errors.
 
 ```diff
-- import type { ClientUser, TypedUser, UntypedUser } from 'payload'
-+ import type { AuthenticatedUser, User } from 'payload'
+- import type { ClientUser, TypedUser, UntypedUser } from 'nextbase'
++ import type { AuthenticatedUser, User } from 'nextbase'
 
 - const user: TypedUser = req.user
 + const user: AuthenticatedUser = req.user
@@ -850,12 +850,12 @@ The `collection` property remains available on authenticated users and in client
 + type CurrentUser = AuthenticatedUser
 ```
 
-Use `User` for stored or read user documents. Use `AuthenticatedUser` when code specifically receives the signed-in user from `req.user`, `payload.auth()`, an auth strategy, a `me` response, or `useAuth()`.
+Use `User` for stored or read user documents. Use `AuthenticatedUser` when code specifically receives the signed-in user from `req.user`, `nextbase.auth()`, an auth strategy, a `me` response, or `useAuth()`.
 
-**For plugin authors:** because `User` no longer has an index signature, reading a field your plugin adds to the user collection off `req.user` (or `User`) no longer type-checks. Declare an augmented type and cast `req.user` to it — this is what the first-party plugins now do (e.g. `@payloadcms/plugin-ecommerce` for its `cart` join field):
+**For plugin authors:** because `User` no longer has an index signature, reading a field your plugin adds to the user collection off `req.user` (or `User`) no longer type-checks. Declare an augmented type and cast `req.user` to it — this is what the first-party plugins now do (e.g. `@nextbasecms/plugin-ecommerce` for its `cart` join field):
 
 ```ts
-import type { AuthenticatedUser } from 'payload'
+import type { AuthenticatedUser } from 'nextbase'
 
 // Your plugin adds a `cart` join field (or any custom field) to the user collection.
 type UserWithCart = AuthenticatedUser & {
@@ -899,16 +899,16 @@ export const myPlugin = definePlugin<MyPluginOptions>({
 })
 ```
 
-### `locale` and `payload` removed from preview URL functions
+### `locale` and `nextbase` removed from preview URL functions
 
-The `locale` argument of `admin.preview` and `admin.livePreview.url` has been removed. Use `req.locale` instead, which is a string. The deprecated `payload` argument of `admin.livePreview.url` has been removed too. Use `req.payload` instead:
+The `locale` argument of `admin.preview` and `admin.livePreview.url` has been removed. Use `req.locale` instead, which is a string. The deprecated `nextbase` argument of `admin.livePreview.url` has been removed too. Use `req.nextbase` instead:
 
 ```diff
   admin: {
 -   preview: (doc, { locale }) => `/${locale}/${doc.slug}`,
 +   preview: (doc, { req }) => `/${req.locale}/${doc.slug}`,
     livePreview: {
--     url: ({ data, locale, payload }) => `/${locale.code}/${data.slug}`,
+-     url: ({ data, locale, nextbase }) => `/${locale.code}/${data.slug}`,
 +     url: ({ data, req }) => `/${req.locale}/${data.slug}`,
     },
   },
@@ -917,36 +917,36 @@ The `locale` argument of `admin.preview` and `admin.livePreview.url` has been re
 The codemod migrates inline functions and lists the ones it can't, such as a function that reads `locale.label`:
 
 ```sh
-npx @payloadcms/codemod --transform migrate-preview-url-args
+npx @nextbasecms/codemod --transform migrate-preview-url-args
 ```
 
 Both functions also receive a new `frontendURL` argument with the URL returned by [`generateFrontendURL`](/docs/configuration/collections#frontend-url), so if the collection or global has it, you can build the preview URL from `frontendURL` instead.
 
 ### Admin routing is now framework-agnostic
 
-`@payloadcms/ui` no longer depends on `next` directly. Custom admin components (field components, custom views, plugins) that previously imported router hooks or the `Link` component from `next/*` must now import the framework-agnostic equivalents from `@payloadcms/ui`. Behavior is identical when running on Next.js — the `NextRouterAdapter` shipped by `@payloadcms/next` wires `next/navigation` hooks and `next/link` into the same context — but UI code can now also run on non-Next adapters such as TanStack Start without modification.
+`@nextbasecms/ui` no longer depends on `next` directly. Custom admin components (field components, custom views, plugins) that previously imported router hooks or the `Link` component from `next/*` must now import the framework-agnostic equivalents from `@nextbasecms/ui`. Behavior is identical when running on Next.js — the `NextRouterAdapter` shipped by `@nextbasecms/next` wires `next/navigation` hooks and `next/link` into the same context — but UI code can now also run on non-Next adapters such as TanStack Start without modification.
 
-**Hooks** — import from `@payloadcms/ui` instead of `next/navigation`:
+**Hooks** — import from `@nextbasecms/ui` instead of `next/navigation`:
 
 | Old import                                          | New import                                         |
 | --------------------------------------------------- | -------------------------------------------------- |
-| `import { useRouter } from 'next/navigation'`       | `import { useRouter } from '@payloadcms/ui'`       |
-| `import { usePathname } from 'next/navigation'`     | `import { usePathname } from '@payloadcms/ui'`     |
-| `import { useSearchParams } from 'next/navigation'` | `import { useSearchParams } from '@payloadcms/ui'` |
-| `import { useParams } from 'next/navigation'`       | `import { useParams } from '@payloadcms/ui'`       |
+| `import { useRouter } from 'next/navigation'`       | `import { useRouter } from '@nextbasecms/ui'`       |
+| `import { usePathname } from 'next/navigation'`     | `import { usePathname } from '@nextbasecms/ui'`     |
+| `import { useSearchParams } from 'next/navigation'` | `import { useSearchParams } from '@nextbasecms/ui'` |
+| `import { useParams } from 'next/navigation'`       | `import { useParams } from '@nextbasecms/ui'`       |
 
-**`Link` component** — use `PayloadLink` from `@payloadcms/ui`:
+**`Link` component** — use `NextbaseLink` from `@nextbasecms/ui`:
 
 ```diff
 - import Link from 'next/link'
-+ import { PayloadLink as Link } from '@payloadcms/ui'
++ import { NextbaseLink as Link } from '@nextbasecms/ui'
 ```
 
-**Types** — `LinkProps` from `next/link` is replaced by `LinkAdapterProps` from `payload`:
+**Types** — `LinkProps` from `next/link` is replaced by `LinkAdapterProps` from `nextbase`:
 
 ```diff
 - import type { LinkProps } from 'next/link'
-+ import type { LinkAdapterProps } from 'payload'
++ import type { LinkAdapterProps } from 'nextbase'
 ```
 
 `LinkAdapterProps` is a framework-neutral shape: `href: string`, optional `prefetch` / `replace` / `scroll` / `ref`, plus standard `AnchorHTMLAttributes<HTMLAnchorElement>` (minus `href`). The Next adapter forwards these to `next/link`.
@@ -967,7 +967,7 @@ If you were relying on Next-specific extras like `prefetch()` on the router inst
 **Custom apps embedding `RootProvider`** — `RootProvider` now requires a `RouterAdapter` prop. Apps using the default Next.js admin layout get this wired automatically. If you assemble `RootProvider` yourself, pass the framework's adapter component:
 
 ```diff
-+ import { NextRouterAdapter } from '@payloadcms/next/elements/RouterAdapter'
++ import { NextRouterAdapter } from '@nextbasecms/next/elements/RouterAdapter'
 
   <RootProvider
 +   RouterAdapter={NextRouterAdapter}
@@ -978,41 +978,41 @@ If you were relying on Next-specific extras like `prefetch()` on the router inst
 
 ### Next.js subpath exports have moved to the UI package
 
-The `./client`, `./rsc`, and `./templates` subpath exports on `@payloadcms/next` were thin re-exports of components that now live in `@payloadcms/ui`. All admin elements (DocumentHeader, FormHeader, HierarchyTypeField, Logo, Nav) and templates (DefaultTemplate, MinimalTemplate) have been relocated to `@payloadcms/ui` and no longer depend on `next/*` modules. Import them directly from the canonical source.
+The `./client`, `./rsc`, and `./templates` subpath exports on `@nextbasecms/next` were thin re-exports of components that now live in `@nextbasecms/ui`. All admin elements (DocumentHeader, FormHeader, HierarchyTypeField, Logo, Nav) and templates (DefaultTemplate, MinimalTemplate) have been relocated to `@nextbasecms/ui` and no longer depend on `next/*` modules. Import them directly from the canonical source.
 
 | Symbol                     | Old source                   | New source           |
 | -------------------------- | ---------------------------- | -------------------- |
-| `DefaultTemplate`          | `@payloadcms/next/templates` | `@payloadcms/ui/rsc` |
-| `MinimalTemplate`          | `@payloadcms/next/templates` | `@payloadcms/ui/rsc` |
-| `CollectionCards`          | `@payloadcms/next/rsc`       | `@payloadcms/ui/rsc` |
-| `DefaultNav`               | `@payloadcms/next/rsc`       | `@payloadcms/ui/rsc` |
-| `DocumentHeader`           | `@payloadcms/next/rsc`       | `@payloadcms/ui/rsc` |
-| `HierarchyTypeFieldServer` | `@payloadcms/next/rsc`       | `@payloadcms/ui/rsc` |
-| `Logo`                     | `@payloadcms/next/rsc`       | `@payloadcms/ui/rsc` |
-| `DefaultNavClient`         | `@payloadcms/next/client`    | `@payloadcms/ui`     |
-| `HierarchyTypeField`       | `@payloadcms/next/client`    | `@payloadcms/ui`     |
-| `NavSidebarToggle`         | `@payloadcms/next/client`    | `@payloadcms/ui`     |
-| `NavWrapper`               | `@payloadcms/next/client`    | `@payloadcms/ui`     |
-| `QueryPresetsAccessCell`   | `@payloadcms/next/client`    | `@payloadcms/ui`     |
-| `QueryPresetsColumnField`  | `@payloadcms/next/client`    | `@payloadcms/ui`     |
-| `QueryPresetsColumnsCell`  | `@payloadcms/next/client`    | `@payloadcms/ui`     |
-| `QueryPresetsGroupByCell`  | `@payloadcms/next/client`    | `@payloadcms/ui`     |
-| `QueryPresetsGroupByField` | `@payloadcms/next/client`    | `@payloadcms/ui`     |
-| `QueryPresetsWhereCell`    | `@payloadcms/next/client`    | `@payloadcms/ui`     |
-| `QueryPresetsWhereField`   | `@payloadcms/next/client`    | `@payloadcms/ui`     |
-| `SlugField`                | `@payloadcms/next/client`    | `@payloadcms/ui`     |
+| `DefaultTemplate`          | `@nextbasecms/next/templates` | `@nextbasecms/ui/rsc` |
+| `MinimalTemplate`          | `@nextbasecms/next/templates` | `@nextbasecms/ui/rsc` |
+| `CollectionCards`          | `@nextbasecms/next/rsc`       | `@nextbasecms/ui/rsc` |
+| `DefaultNav`               | `@nextbasecms/next/rsc`       | `@nextbasecms/ui/rsc` |
+| `DocumentHeader`           | `@nextbasecms/next/rsc`       | `@nextbasecms/ui/rsc` |
+| `HierarchyTypeFieldServer` | `@nextbasecms/next/rsc`       | `@nextbasecms/ui/rsc` |
+| `Logo`                     | `@nextbasecms/next/rsc`       | `@nextbasecms/ui/rsc` |
+| `DefaultNavClient`         | `@nextbasecms/next/client`    | `@nextbasecms/ui`     |
+| `HierarchyTypeField`       | `@nextbasecms/next/client`    | `@nextbasecms/ui`     |
+| `NavSidebarToggle`         | `@nextbasecms/next/client`    | `@nextbasecms/ui`     |
+| `NavWrapper`               | `@nextbasecms/next/client`    | `@nextbasecms/ui`     |
+| `QueryPresetsAccessCell`   | `@nextbasecms/next/client`    | `@nextbasecms/ui`     |
+| `QueryPresetsColumnField`  | `@nextbasecms/next/client`    | `@nextbasecms/ui`     |
+| `QueryPresetsColumnsCell`  | `@nextbasecms/next/client`    | `@nextbasecms/ui`     |
+| `QueryPresetsGroupByCell`  | `@nextbasecms/next/client`    | `@nextbasecms/ui`     |
+| `QueryPresetsGroupByField` | `@nextbasecms/next/client`    | `@nextbasecms/ui`     |
+| `QueryPresetsWhereCell`    | `@nextbasecms/next/client`    | `@nextbasecms/ui`     |
+| `QueryPresetsWhereField`   | `@nextbasecms/next/client`    | `@nextbasecms/ui`     |
+| `SlugField`                | `@nextbasecms/next/client`    | `@nextbasecms/ui`     |
 
 ```diff
-- import { DefaultTemplate, MinimalTemplate } from '@payloadcms/next/templates'
-- import { DocumentHeader, Logo } from '@payloadcms/next/rsc'
-- import { HierarchyTypeField, SlugField } from '@payloadcms/next/client'
-+ import { DefaultTemplate, DocumentHeader, Logo, MinimalTemplate } from '@payloadcms/ui/rsc'
-+ import { HierarchyTypeField, SlugField } from '@payloadcms/ui'
+- import { DefaultTemplate, MinimalTemplate } from '@nextbasecms/next/templates'
+- import { DocumentHeader, Logo } from '@nextbasecms/next/rsc'
+- import { HierarchyTypeField, SlugField } from '@nextbasecms/next/client'
++ import { DefaultTemplate, DocumentHeader, Logo, MinimalTemplate } from '@nextbasecms/ui/rsc'
++ import { HierarchyTypeField, SlugField } from '@nextbasecms/ui'
 ```
 
-If you reference any of these components by string path in your Nextbase CMS config (e.g. `Component: '@payloadcms/next/rsc#CollectionCards'`), update the path string too — then regenerate the import map with `payload generate:importmap`.
+If you reference any of these components by string path in your Nextbase CMS config (e.g. `Component: '@nextbasecms/next/rsc#CollectionCards'`), update the path string too — then regenerate the import map with `nextbase generate:importmap`.
 
-Run `npx @payloadcms/codemod --transform migrate-next-subpath-exports` to migrate automatically. It rewrites both `import` declarations and string component paths.
+Run `npx @nextbasecms/codemod --transform migrate-next-subpath-exports` to migrate automatically. It rewrites both `import` declarations and string component paths.
 
 ### Document title state has moved to its own hook
 
@@ -1020,8 +1020,8 @@ For performance reasons, the document title state has been split out of `Documen
 
 ```diff
 'use client'
-- import { useDocumentInfo } from '@payloadcms/ui'
-+ import { useDocumentTitle } from '@payloadcms/ui'
+- import { useDocumentInfo } from '@nextbasecms/ui'
++ import { useDocumentTitle } from '@nextbasecms/ui'
 
 const Heading: React.FC = () => {
 -  const { title, setDocumentTitle } = useDocumentInfo()
@@ -1032,7 +1032,7 @@ const Heading: React.FC = () => {
 
 If you only used `useDocumentInfo` for `title` / `setDocumentTitle`, drop the import entirely. If you used it for other properties as well, leave the original `useDocumentInfo()` call in place and add a separate `useDocumentTitle()` call alongside it.
 
-Run `npx @payloadcms/codemod --transform migrate-document-title-context` to migrate automatically. The codemod splits mixed destructures, removes the `useDocumentInfo` import when no other properties are still used, and preserves any rename aliases (e.g. `{ title: docTitle }`).
+Run `npx @nextbasecms/codemod --transform migrate-document-title-context` to migrate automatically. The codemod splits mixed destructures, removes the `useDocumentInfo` import when no other properties are still used, and preserves any rename aliases (e.g. `{ title: docTitle }`).
 
 ### `Form` makes its own form-state requests
 
@@ -1076,7 +1076,7 @@ BREAKING CHANGES:
 
 ```diff
 'use client'
-import { useQueue } from '@payloadcms/ui'
+import { useQueue } from '@nextbasecms/ui'
 
 const { queueTask } = useQueue()
 
@@ -1104,7 +1104,7 @@ Custom Client Components that read locale properties directly must handle the nu
 
 ```diff
 'use client'
-import { useLocale } from '@payloadcms/ui'
+import { useLocale } from '@nextbasecms/ui'
 
 const Greeting: React.FC = () => {
 -  const { code } = useLocale()
@@ -1134,8 +1134,8 @@ Read `readOnly` from your field component's props instead:
 
 ```diff
 'use client'
-import type { TextFieldClientComponent } from 'payload'
-import { useField } from '@payloadcms/ui'
+import type { TextFieldClientComponent } from 'nextbase'
+import { useField } from '@nextbasecms/ui'
 
 -export const MyField: TextFieldClientComponent = ({ path }) => {
 -  const { readOnly, value } = useField({ path })
@@ -1196,14 +1196,14 @@ export const myRichTextAdapter = (): RichTextAdapterProvider => {
 
 ### Config and rich-text sanitization are now synchronous
 
-Config and field sanitizers now return their result directly instead of returning a promise. This affects projects that call `sanitizeConfig`, `sanitizeField`, or `sanitizeFields` from `payload` directly:
+Config and field sanitizers now return their result directly instead of returning a promise. This affects projects that call `sanitizeConfig`, `sanitizeField`, or `sanitizeFields` from `nextbase` directly:
 
 ```diff
 - const sanitizedConfig = await sanitizeConfig(config)
 + const sanitizedConfig = sanitizeConfig(config)
 ```
 
-The same change applies to `sanitizeServerEditorConfig` and the methods on `editorConfigFactory` from `@payloadcms/richtext-lexical`. Remove `await`, and replace any `.then()` or `.catch()` usage with a direct call and `try`/`catch`.
+The same change applies to `sanitizeServerEditorConfig` and the methods on `editorConfigFactory` from `@nextbasecms/richtext-lexical`. Remove `await`, and replace any `.then()` or `.catch()` usage with a direct call and `try`/`catch`.
 
 The optional `richTextSanitizationPromises` argument on the field sanitizers has been renamed to `richTextSanitizers`. Its callbacks are now synchronous:
 
@@ -1236,7 +1236,7 @@ The Lexical HTML converters and the `RichText` JSX component now render a `dir` 
 + <p dir="rtl">مرحبا</p>
 ```
 
-Content saved with Lexical versions before 0.35, or created with `buildEditorState` before Payload 4.0, can contain a `direction: 'ltr'` that nobody chose. That content now renders as `dir="ltr"`. If text displays in the wrong direction, set `direction` to `null` on its element nodes, for example in a migration:
+Content saved with Lexical versions before 0.35, or created with `buildEditorState` before Nextbase 4.0, can contain a `direction: 'ltr'` that nobody chose. That content now renders as `dir="ltr"`. If text displays in the wrong direction, set `direction` to `null` on its element nodes, for example in a migration:
 
 ```ts
 type ElementNode = {
@@ -1266,7 +1266,7 @@ Custom HTML converters receive the attribute as `providedDirAttribute`. Add it t
 
 ### Transaction requests now use a single identifier property
 
-The `transactionIDPromise` property on `PayloadRequest` has been removed. It was deprecated and unused — `transactionID` (which already supports `Promise<number | string>`) is the correct property to use for both resolved values and pending transactions.
+The `transactionIDPromise` property on `NextbaseRequest` has been removed. It was deprecated and unused — `transactionID` (which already supports `Promise<number | string>`) is the correct property to use for both resolved values and pending transactions.
 
 ### `headers` and `languageCode` removed from `AdminContext`
 
@@ -1284,21 +1284,21 @@ const context = await initAdminContext(args)
 
 `req.i18n.language` is typed as `string`. Cast it to `AcceptedLanguages` if you need the narrower type.
 
-`languageCode` has also been removed from `PartialAdminContext`. Use `i18n.language` instead. `getRootLayoutData` from `@payloadcms/ui` no longer accepts `headers` or `languageCode` and reads both from `req`.
+`languageCode` has also been removed from `PartialAdminContext`. Use `i18n.language` instead. `getRootLayoutData` from `@nextbasecms/ui` no longer accepts `headers` or `languageCode` and reads both from `req`.
 
 #### Codemod
 
 To migrate automatically, run:
 
 ```bash
-npx @payloadcms/codemod --transform migrate-admin-context-properties
+npx @nextbasecms/codemod --transform migrate-admin-context-properties
 ```
 
 The codemod rewrites property reads and destructures on `initAdminContext()` results and on parameters or variables typed as `AdminContext` or `PartialAdminContext`. It also updates `Pick<AdminContext, ...>` and `AdminContext['...']` types and drops both arguments from `getRootLayoutData()` calls. Element access such as `context['headers']`, and contexts passed through your own wrapper functions, are left unchanged for manual migration.
 
 ### `DiffMethod` type removed
 
-The deprecated `DiffMethod` type has been removed from `payload`. It mirrored an enum from `react-diff-viewer-continued`, which Nextbase CMS no longer depends on. Remove any imports of `DiffMethod`.
+The deprecated `DiffMethod` type has been removed from `nextbase`. It mirrored an enum from `react-diff-viewer-continued`, which Nextbase CMS no longer depends on. Remove any imports of `DiffMethod`.
 
 ### `diffMethod` prop removed from Diff components
 
@@ -1339,15 +1339,15 @@ const afterOperation: CollectionAfterOperationHook = ({ operation, result }) => 
 
 `'find'` resolves the paginated result (`result.docs`), while `'findByID'` resolves a single document — narrow on the specific operation if your logic depends on the result shape.
 
-Run `npx @payloadcms/codemod --transform migrate-after-operation-read` to migrate inline hooks automatically. The codemod rewrites `operation === 'read'` (and `!==`/`==`/`!=`) comparisons against a destructured, aliased, or property-accessed `operation` argument. Non-inline hooks (hooks referenced by name) and `switch` statements with a `'read'` case are surfaced as notes for manual review.
+Run `npx @nextbasecms/codemod --transform migrate-after-operation-read` to migrate inline hooks automatically. The codemod rewrites `operation === 'read'` (and `!==`/`==`/`!=`) comparisons against a destructured, aliased, or property-accessed `operation` argument. Non-inline hooks (hooks referenced by name) and `switch` statements with a `'read'` case are surfaced as notes for manual review.
 
 The `operation: 'read'` value on the `beforeOperation` hook is unchanged.
 
-### Static configuration defaults have been removed ([#17103](https://github.com/payloadcms/payload/pull/17103))
+### Static configuration defaults have been removed ([#17103](https://example.invalid/nextbase/pull/17103))
 
-The `defaults` object exported from `payload` has been removed. It was deprecated because it was a single shared object and mutating it (or any config that used it as a base) leaked changes into every other consumer of the defaults.
+The `defaults` object exported from `nextbase` has been removed. It was deprecated because it was a single shared object and mutating it (or any config that used it as a base) leaked changes into every other consumer of the defaults.
 
-If you depended on reading a specific default value at runtime, read it from the sanitized config returned by buildConfig (or payload.config) instead of from the static defaults object.
+If you depended on reading a specific default value at runtime, read it from the sanitized config returned by buildConfig (or nextbase.config) instead of from the static defaults object.
 Alternatively, you can call `addDefaultsToConfig` to get the unsanitized config but populated with the default properties.
 
 ### Import and export field callbacks have moved to hooks
@@ -1389,7 +1389,7 @@ The `fromCSV` → `hooks.beforeImport` change is non-breaking for the `data` par
 }
 ```
 
-Run `npx @payloadcms/codemod --transform migrate-import-export-hooks` to migrate automatically. The codemod moves the function values into the correct hook positions and merges with any existing `hooks` object. Review argument names in the migrated functions — `row` references must be renamed to `siblingData` and `doc` references renamed to `data`.
+Run `npx @nextbasecms/codemod --transform migrate-import-export-hooks` to migrate automatically. The codemod moves the function values into the correct hook positions and merges with any existing `hooks` object. Review argument names in the migrated functions — `row` references must be renamed to `siblingData` and `doc` references renamed to `data`.
 
 ### Database adapter types now use the main package exports
 
@@ -1397,83 +1397,83 @@ The `/types` subpath export has been removed from all Drizzle-based database ada
 
 | Old import                             | New import                       |
 | -------------------------------------- | -------------------------------- |
-| `@payloadcms/drizzle/types`            | `@payloadcms/drizzle`            |
-| `@payloadcms/db-postgres/types`        | `@payloadcms/db-postgres`        |
-| `@payloadcms/db-sqlite/types`          | `@payloadcms/db-sqlite`          |
-| `@payloadcms/db-vercel-postgres/types` | `@payloadcms/db-vercel-postgres` |
-| `@payloadcms/db-d1-sqlite/types`       | `@payloadcms/db-d1-sqlite`       |
+| `@nextbasecms/drizzle/types`            | `@nextbasecms/drizzle`            |
+| `@nextbasecms/db-postgres/types`        | `@nextbasecms/db-postgres`        |
+| `@nextbasecms/db-sqlite/types`          | `@nextbasecms/db-sqlite`          |
+| `@nextbasecms/db-vercel-postgres/types` | `@nextbasecms/db-vercel-postgres` |
+| `@nextbasecms/db-d1-sqlite/types`       | `@nextbasecms/db-d1-sqlite`       |
 
 ```diff
-- import type { DrizzleAdapter } from '@payloadcms/drizzle/types'
-- import type { PostgresAdapter } from '@payloadcms/db-postgres/types'
-- import type { SQLiteAdapter } from '@payloadcms/db-sqlite/types'
-- import type { VercelPostgresAdapter } from '@payloadcms/db-vercel-postgres/types'
-- import type { SQLiteD1Adapter } from '@payloadcms/db-d1-sqlite/types'
-+ import type { DrizzleAdapter } from '@payloadcms/drizzle'
-+ import type { PostgresAdapter } from '@payloadcms/db-postgres'
-+ import type { SQLiteAdapter } from '@payloadcms/db-sqlite'
-+ import type { VercelPostgresAdapter } from '@payloadcms/db-vercel-postgres'
-+ import type { SQLiteD1Adapter } from '@payloadcms/db-d1-sqlite'
+- import type { DrizzleAdapter } from '@nextbasecms/drizzle/types'
+- import type { PostgresAdapter } from '@nextbasecms/db-postgres/types'
+- import type { SQLiteAdapter } from '@nextbasecms/db-sqlite/types'
+- import type { VercelPostgresAdapter } from '@nextbasecms/db-vercel-postgres/types'
+- import type { SQLiteD1Adapter } from '@nextbasecms/db-d1-sqlite/types'
++ import type { DrizzleAdapter } from '@nextbasecms/drizzle'
++ import type { PostgresAdapter } from '@nextbasecms/db-postgres'
++ import type { SQLiteAdapter } from '@nextbasecms/db-sqlite'
++ import type { VercelPostgresAdapter } from '@nextbasecms/db-vercel-postgres'
++ import type { SQLiteD1Adapter } from '@nextbasecms/db-d1-sqlite'
 ```
 
 If you use a `declare module` augmentation to extend `GeneratedDatabaseSchema` (typically found in generated schema files), update the module path as well:
 
 ```diff
-- declare module '@payloadcms/db-postgres/types' {
-+ declare module '@payloadcms/db-postgres' {
+- declare module '@nextbasecms/db-postgres/types' {
++ declare module '@nextbasecms/db-postgres' {
     export interface GeneratedDatabaseSchema {
       schema: DatabaseSchema
     }
   }
 ```
 
-Run `npx @payloadcms/codemod --transform migrate-db-types-subpath` to migrate automatically. The codemod handles import declarations, re-export declarations, and `declare module` augmentations.
+Run `npx @nextbasecms/codemod --transform migrate-db-types-subpath` to migrate automatically. The codemod handles import declarations, re-export declarations, and `declare module` augmentations.
 
-### `findMigrationDir` removed from `@payloadcms/drizzle`
+### `findMigrationDir` removed from `@nextbasecms/drizzle`
 
-The deprecated `findMigrationDir` re-export has been removed from `@payloadcms/drizzle`. Import it from `payload` instead:
+The deprecated `findMigrationDir` re-export has been removed from `@nextbasecms/drizzle`. Import it from `nextbase` instead:
 
 ```diff
-- import { findMigrationDir } from '@payloadcms/drizzle'
-+ import { findMigrationDir } from 'payload'
+- import { findMigrationDir } from '@nextbasecms/drizzle'
++ import { findMigrationDir } from 'nextbase'
 ```
 
-### Minimum supported Node.js version is now 24.22.3 ([#16540](https://github.com/payloadcms/payload/pull/16540))
+### Minimum supported Node.js version is now 24.22.3 ([#16540](https://example.invalid/nextbase/pull/16540))
 
 The minimum supported Node.js version is now **24.22.3** (previously 18.20.2). Upgrade your runtime — along with any CI, Docker images, and deployment targets — to the latest node LTS version or newer before upgrading to 4.0.
 
-### Minimum supported Next.js version is now 16.4.5 ([#16537](https://github.com/payloadcms/payload/pull/16537))
+### Minimum supported Next.js version is now 16.4.5 ([#16537](https://example.invalid/nextbase/pull/16537))
 
 Older versions of Next.js are no longer supported. Update Next.js to **16.4.5** or newer within the `16.x` release line.
 
 React and React DOM must satisfy `^19.3.1`. TanStack Start applications also require `@vitejs/plugin-rsc` `^0.5.38`. These minimums include the fixes for [GHSA-xqc2-xf4c-x3h3](https://github.com/react/react/security/advisories/GHSA-xqc2-xf4c-x3h3) and its [Next.js advisory](https://github.com/vercel/next.js/security/advisories/GHSA-673q-mjm6-r5xr). The Next.js minimum also includes the fixes from the [November 2026 Next.js security release](https://nextjs.org/blog/november-2026-security-release).
 
-### Minimum supported TypeScript version is now 6.0.3 ([#16692](https://github.com/payloadcms/payload/pull/16692))
+### Minimum supported TypeScript version is now 6.0.3 ([#16692](https://example.invalid/nextbase/pull/16692))
 
 Nextbase CMS's generated types are no longer guaranteed to work on TypeScript versions below **6.0.3** (previously 5.7.3). Upgrade the `typescript` dependency in your project to 6.0.3 or newer.
 
-### The Slate rich text editor has been removed ([#16359](https://github.com/payloadcms/payload/pull/16359))
+### The Slate rich text editor has been removed ([#16359](https://example.invalid/nextbase/pull/16359))
 
-Starting in Payload 4.0, `@payloadcms/richtext-lexical` is the only supported rich text editor. The `@payloadcms/richtext-slate` package has been deleted and will no longer be published.
+Starting in Nextbase 4.0, `@nextbasecms/richtext-lexical` is the only supported rich text editor. The `@nextbasecms/richtext-slate` package has been deleted and will no longer be published.
 
 The following are removed:
 
-- The `@payloadcms/richtext-slate` package
-- The Slate → Lexical migration utilities in `@payloadcms/richtext-lexical/migrate`
-- The `payload-plugin-lexical` migration utilities
+- The `@nextbasecms/richtext-slate` package
+- The Slate → Lexical migration utilities in `@nextbasecms/richtext-lexical/migrate`
+- The `nextbase-plugin-lexical` migration utilities
 - All Slate references in the documentation
 
 The rich text adapter pattern itself is unchanged — `editor: lexicalEditor({})` continues to work exactly as before, and third-party adapters following the same interface remain supported.
 
-If you are still using Slate, **do not upgrade to 4.0 yet.** Stay on the latest 3.x release and complete the [Slate → Lexical migration](https://payloadcms.com/docs/rich-text/migration) first.
+If you are still using Slate, **do not upgrade to 4.0 yet.** Stay on the latest 3.x release and complete the [Slate → Lexical migration](/docs/rich-text/migration) first.
 
-### Legacy Lexical HTML converters have been removed ([#16548](https://github.com/payloadcms/payload/pull/16548))
+### Legacy Lexical HTML converters have been removed ([#16548](https://example.invalid/nextbase/pull/16548))
 
-The deprecated `HTMLConverterFeature`, `lexicalHTML`, and the per-node `converters.html` API have been removed from `@payloadcms/richtext-lexical`. Use `convertLexicalToHTML` and `lexicalHTMLField` from the non-deprecated converter instead.
+The deprecated `HTMLConverterFeature`, `lexicalHTML`, and the per-node `converters.html` API have been removed from `@nextbasecms/richtext-lexical`. Use `convertLexicalToHTML` and `lexicalHTMLField` from the non-deprecated converter instead.
 
 ```diff
-- import { HTMLConverterFeature, lexicalHTML, convertLexicalToHTML } from '@payloadcms/richtext-lexical'
-+ import { lexicalHTMLField, convertLexicalToHTML } from '@payloadcms/richtext-lexical'
+- import { HTMLConverterFeature, lexicalHTML, convertLexicalToHTML } from '@nextbasecms/richtext-lexical'
++ import { lexicalHTMLField, convertLexicalToHTML } from '@nextbasecms/richtext-lexical'
 
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [
@@ -1491,12 +1491,12 @@ The deprecated `HTMLConverterFeature`, `lexicalHTML`, and the per-node `converte
 
 Custom nodes that define `converters.html` should export their converters instead.
 
-### Lexical now uses its built-in HTML element check ([#17104](https://github.com/payloadcms/payload/pull/17104))
+### Lexical now uses its built-in HTML element check ([#17104](https://example.invalid/nextbase/pull/17104))
 
-The deprecated `isHTMLElement` utility has been removed from `@payloadcms/richtext-lexical`. It was a thin wrapper around `x instanceof HTMLElement` that duplicated a utility already exported by `lexical`. Import it directly from `lexical` instead.
+The deprecated `isHTMLElement` utility has been removed from `@nextbasecms/richtext-lexical`. It was a thin wrapper around `x instanceof HTMLElement` that duplicated a utility already exported by `lexical`. Import it directly from `lexical` instead.
 
 ```diff
-- import { isHTMLElement } from '@payloadcms/richtext-lexical/client'
+- import { isHTMLElement } from '@nextbasecms/richtext-lexical/client'
 + import { isHTMLElement } from 'lexical'
 ```
 
@@ -1530,14 +1530,14 @@ The default converters already handle internal links, so you can usually remove 
 The codemod removes `internalDocToHref` from inline options and leaves a TODO comment in its place, but it can't move the logic to `generateFrontendURL` for you:
 
 ```sh
-npx @payloadcms/codemod --transform remove-lexical-internal-doc-to-href
+npx @nextbasecms/codemod --transform remove-lexical-internal-doc-to-href
 ```
 
 ### Lexical now uses the upstream Markdown package
 
-`@payloadcms/richtext-lexical` no longer ships a vendored copy of `@lexical/markdown`. The package is now a direct dependency, every `@lexical/*` package was upgraded from `0.41.0` to `0.53.0`, and `@payloadcms/richtext-lexical/lexical/markdown` is a pure passthrough of `@lexical/markdown`.
+`@nextbasecms/richtext-lexical` no longer ships a vendored copy of `@lexical/markdown`. The package is now a direct dependency, every `@lexical/*` package was upgraded from `0.41.0` to `0.53.0`, and `@nextbasecms/richtext-lexical/lexical/markdown` is a pure passthrough of `@lexical/markdown`.
 
-Most projects use markdown through the editor or through `convertMarkdownToLexical` / `convertLexicalToMarkdown` and need no changes. You are only affected if you import from `@payloadcms/richtext-lexical/lexical/markdown` directly.
+Most projects use markdown through the editor or through `convertMarkdownToLexical` / `convertLexicalToMarkdown` and need no changes. You are only affected if you import from `@nextbasecms/richtext-lexical/lexical/markdown` directly.
 
 **`$convertFromMarkdownString` no longer merges adjacent lines by default.** This matches upstream lexical. If you call it directly and relied on the old behavior, pass `shouldMergeAdjacentLines: true` (5th argument):
 
@@ -1546,24 +1546,24 @@ Most projects use markdown through the editor or through `convertMarkdownToLexic
 + $convertFromMarkdownString(markdown, transformers, undefined, false, true)
 ```
 
-**Markdown transformer defaults now match upstream lexical (not Nextbase CMS's features).** The vendored fork shipped a curated `TRANSFORMERS` set (no `CODE`, no `LINK`). Both `@payloadcms/richtext-lexical/lexical/markdown` (now a pure passthrough) and the default argument to `$convertFromMarkdownString` exported from `@payloadcms/richtext-lexical` now use lexical's `TRANSFORMERS`, which bundles `CODE`, `LINK`, and `HEADING` transformers that conflict with Nextbase CMS's features. You are affected if you imported a group (`TRANSFORMERS`, `ELEMENT_TRANSFORMERS`, ...) from the passthrough path, or called `$convertFromMarkdownString(markdown)` from the main package without passing a transformer list. Use the converters instead, which build the list from your editor config:
+**Markdown transformer defaults now match upstream lexical (not Nextbase CMS's features).** The vendored fork shipped a curated `TRANSFORMERS` set (no `CODE`, no `LINK`). Both `@nextbasecms/richtext-lexical/lexical/markdown` (now a pure passthrough) and the default argument to `$convertFromMarkdownString` exported from `@nextbasecms/richtext-lexical` now use lexical's `TRANSFORMERS`, which bundles `CODE`, `LINK`, and `HEADING` transformers that conflict with Nextbase CMS's features. You are affected if you imported a group (`TRANSFORMERS`, `ELEMENT_TRANSFORMERS`, ...) from the passthrough path, or called `$convertFromMarkdownString(markdown)` from the main package without passing a transformer list. Use the converters instead, which build the list from your editor config:
 
 ```diff
-- import { $convertFromMarkdownString, TRANSFORMERS } from '@payloadcms/richtext-lexical/lexical/markdown'
+- import { $convertFromMarkdownString, TRANSFORMERS } from '@nextbasecms/richtext-lexical/lexical/markdown'
 - $convertFromMarkdownString(markdown, TRANSFORMERS)
-+ import { convertMarkdownToLexical } from '@payloadcms/richtext-lexical'
++ import { convertMarkdownToLexical } from '@nextbasecms/richtext-lexical'
 + convertMarkdownToLexical({ editorConfig, markdown })
 ```
 
-If you keep calling `$convertFromMarkdownString` directly, pass `editorConfig.features.markdownTransformers` as the second argument. Enable `payload/no-conflicting-lexical-markdown-imports` (included in `@payloadcms/eslint-config`) to catch imports and calls that rely on these mismatching defaults.
+If you keep calling `$convertFromMarkdownString` directly, pass `editorConfig.features.markdownTransformers` as the second argument. Enable `nextbase/no-conflicting-lexical-markdown-imports` (included in `@nextbasecms/eslint-config`) to catch imports and calls that rely on these mismatching defaults.
 
 **Whitespace-only markdown table cells now import as an empty paragraph** instead of a text node of padding spaces. This comes from the lexical upgrade, not Nextbase CMS's own code. No action is required unless you assert on those padding spaces in stored content.
 
 **Markdown export escapes literal brackets and HTML-like text.** `convertLexicalToMarkdown` now writes text such as `[note]` as `&#91;note&#93;` and `<b>` as `&#60;b>`, so literal text no longer turns into links or HTML when the Markdown is parsed again. Ordinary text such as `AT&T` and `a < b` is unchanged, and `convertMarkdownToLexical` restores the original text. No action is required unless you compare exported Markdown against fixed strings or pass it to a parser that does not decode numeric character references.
 
-If you import lexical APIs directly through `@payloadcms/richtext-lexical/lexical/*`, also review the [lexical breaking changes](https://github.com/facebook/lexical/releases) between `0.41.0` and `0.53.0`. None of them require action for typical Nextbase CMS usage.
+If you import lexical APIs directly through `@nextbasecms/richtext-lexical/lexical/*`, also review the [lexical breaking changes](https://github.com/facebook/lexical/releases) between `0.41.0` and `0.53.0`. None of them require action for typical Nextbase CMS usage.
 
-If your app imports Lexical types or adds custom features, check these changes from `0.50.0`. They also apply to imports through `@payloadcms/richtext-lexical/lexical` and its subpaths:
+If your app imports Lexical types or adds custom features, check these changes from `0.50.0`. They also apply to imports through `@nextbasecms/richtext-lexical/lexical` and its subpaths:
 
 - Lexical packages are ESM only. Use ESM imports; CommonJS `require()` needs Node.js 20.19 or later.
 - `SELECTION_CHANGE_COMMAND` now runs before DOM reconciliation. Defer DOM lookups and floating UI positioning with `$onUpdate(() => editor.read('latest', callback))`, or use an update listener for work that should run after every commit.
@@ -1579,8 +1579,8 @@ If your app imports Lexical types or adds custom features, check these changes f
 `EXPERIMENTAL_TableFeature` has been renamed to `TableFeature` now that the table feature is no longer experimental.
 
 ```diff
-- import { EXPERIMENTAL_TableFeature } from '@payloadcms/richtext-lexical'
-+ import { TableFeature } from '@payloadcms/richtext-lexical'
+- import { EXPERIMENTAL_TableFeature } from '@nextbasecms/richtext-lexical'
++ import { TableFeature } from '@nextbasecms/richtext-lexical'
 
   editor: lexicalEditor({
 -   features: ({ rootFeatures }) => [...rootFeatures, EXPERIMENTAL_TableFeature()],
@@ -1592,26 +1592,26 @@ Stored content is unaffected.
 
 ### Lexical: `LexicalEditorProps` renamed to `LexicalEditorArgs`
 
-The `LexicalEditorProps` type exported from `@payloadcms/richtext-lexical` has been renamed to `LexicalEditorArgs`. It describes the arguments of the `lexicalEditor` function, not component props. The shape is unchanged.
+The `LexicalEditorProps` type exported from `@nextbasecms/richtext-lexical` has been renamed to `LexicalEditorArgs`. It describes the arguments of the `lexicalEditor` function, not component props. The shape is unchanged.
 
 ```diff
-- import type { LexicalEditorProps } from '@payloadcms/richtext-lexical'
-+ import type { LexicalEditorArgs } from '@payloadcms/richtext-lexical'
+- import type { LexicalEditorProps } from '@nextbasecms/richtext-lexical'
++ import type { LexicalEditorArgs } from '@nextbasecms/richtext-lexical'
 ```
 
-### Lexical: `UploadDataImproved` replaced by `UploadData` ([#18606](https://github.com/payloadcms/payload/pull/18606))
+### Lexical: `UploadDataImproved` replaced by `UploadData` ([#18606](https://example.invalid/nextbase/pull/18606))
 
 The internal `UploadDataImproved` type has been removed, and its definition is now used by the public `UploadData` type. Replace any `UploadDataImproved` imports and type references with `UploadData`:
 
 ```ts
-import type { UploadData } from '@payloadcms/richtext-lexical'
+import type { UploadData } from '@nextbasecms/richtext-lexical'
 ```
 
 ### Lexical: the `version` of nodes is ignored
 
 Lexical deprecated the `version` property of serialized nodes, and now ignores it when it loads a document. Nextbase CMS no longer reads it either.
 
-**Rich text written by the Payload 3.0 betas is no longer upgraded when it's loaded.** Nextbase CMS used `version: 1` to detect two older shapes:
+**Rich text written by the Nextbase 3.0 betas is no longer upgraded when it's loaded.** Nextbase CMS used `version: 1` to detect two older shapes:
 
 - Block nodes whose fields were wrapped in an extra `data` object (`fields.data`)
 - Relationship and upload nodes that stored the whole related document in `value`, instead of its ID
@@ -1619,9 +1619,9 @@ Lexical deprecated the `version` property of serialized nodes, and now ignores i
 If your database may still contain rich text from the 3.0 betas, run `upgradeLexicalData` on the latest 3.x release before you upgrade to 4.0. It re-saves every document, which converts these shapes:
 
 ```ts
-import { upgradeLexicalData } from '@payloadcms/richtext-lexical'
+import { upgradeLexicalData } from '@nextbasecms/richtext-lexical'
 
-await upgradeLexicalData({ payload })
+await upgradeLexicalData({ nextbase })
 ```
 
 **`version` is optional in the JSON schema of Lexical nodes.** The CLI and MCP no longer require it, and leave it out of the schema they show agents. They still accept it, so existing documents, which contain `version`, stay valid input.
@@ -1643,7 +1643,7 @@ await upgradeLexicalData({ payload })
 
 ### Rich text output schemas have been renamed
 
-The Rich Text adapter's `outputSchema` property has been renamed to `jsonSchema`. The arguments object also gains `typeStringDefinitions: Set<string>` — a sink for raw TS source appended to `payload-types.ts`.
+The Rich Text adapter's `outputSchema` property has been renamed to `jsonSchema`. The arguments object also gains `typeStringDefinitions: Set<string>` — a sink for raw TS source appended to `nextbase-types.ts`.
 
 ```diff
   myAdapter: RichTextAdapter = {
@@ -1654,11 +1654,11 @@ The Rich Text adapter's `outputSchema` property has been renamed to `jsonSchema`
   }
 ```
 
-`@payloadcms/richtext-lexical` is updated. Only third-party adapters need attention.
+`@nextbasecms/richtext-lexical` is updated. Only third-party adapters need attention.
 
 ### Schema generation now returns definitions alongside JSON Schema
 
-`configToJSONSchema` (from `payload`) used to return a `JSONSchema4` directly. It now returns an object with the schema plus the TS-source sink. Destructure to pull the schema out.
+`configToJSONSchema` (from `nextbase`) used to return a `JSONSchema4` directly. It now returns an object with the schema plus the TS-source sink. Destructure to pull the schema out.
 
 ```diff
 - const schema = configToJSONSchema(sanitizedConfig, 'text')
@@ -1757,7 +1757,7 @@ The built-in lists features coordinate registration through `shouldRegisterListB
 
 ### Every block now auto-generates a top-level TypeScript interface
 
-Before, a block's fields only became a top-level interface in `payload-types.ts` if you set `interfaceName` on the block. Without it, the fields were inlined wherever the block appeared in your types.
+Before, a block's fields only became a top-level interface in `nextbase-types.ts` if you set `interfaceName` on the block. Without it, the fields were inlined wherever the block appeared in your types.
 
 Now **every block always emits a top-level interface**. The name comes from the slug, converted to PascalCase (`'content-block'` → `ContentBlock`, `'richTextBlock'` → `RichTextBlock`). `interfaceName` still works, but it's now an _override_ for that default name rather than the switch that enables generation.
 
@@ -1787,7 +1787,7 @@ See [Naming collisions](/docs/typescript/generating-types#naming-collisions).
 
 The `blockReferences` property on blocks fields has been removed. The `blocks` property now accepts both inline block configs and string slugs for blocks defined in the top-level Nextbase CMS Config `blocks` array.
 
-Run `npx @payloadcms/codemod --transform migrate-block-references-to-blocks` to migrate automatically.
+Run `npx @nextbasecms/codemod --transform migrate-block-references-to-blocks` to migrate automatically.
 
 ```diff
 export const Pages: CollectionConfig = {
@@ -1820,7 +1820,7 @@ Inline blocks continue to work as before:
 
 Block nodes come through as `SerializedBlockNode<TFields>` / `SerializedInlineBlockNode<TFields>` referencing the per-block interface (see the `block.interfaceName` change above). The auto-added `id` is now required (`id: string`), since a stored lexical block always has one.
 
-Code that imported field types from `payload-types.ts` and cast through `unknown` may now type-check tighter and surface real bugs.
+Code that imported field types from `nextbase-types.ts` and cast through `unknown` may now type-check tighter and surface real bugs.
 
 The hand-written `TypedEditorState` / `DefaultTypedEditorState` helpers (used to type rich text in converters, custom renderers, and so on) got stricter to match. `TypedEditorState` dropped the `{ [k: string]: unknown }` at the editor-state root, and a node's `children` are now the real node union at any depth — they used to fall back to the loose `SerializedLexicalNode`. Runtime data is unchanged, but narrow by `node.type` where you read nested nodes loosely.
 
@@ -1833,7 +1833,7 @@ Element nodes are now generic over their `children`, and you pass the node union
     SerializedParagraphNode,
     SerializedTextNode,
     TypedEditorState,
-  } from '@payloadcms/richtext-lexical'
+  } from '@nextbasecms/richtext-lexical'
 
 - type MyNodes = SerializedParagraphNode | SerializedTextNode
 + type MyNodes = SerializedParagraphNode<MyNodes> | SerializedTextNode
@@ -1847,14 +1847,14 @@ Element nodes are now generic over their `children`, and you pass the node union
 
 ### Generated JSON Schema now uses modern definitions
 
-Nextbase CMS builds a JSON Schema from your config to generate `payload-types.ts`. That schema now stores its reusable types under the modern `$defs` key instead of the older `definitions` key, and every internal reference points at `#/$defs/...` instead of `#/definitions/...`. This follows the current JSON Schema spec.
+Nextbase CMS builds a JSON Schema from your config to generate `nextbase-types.ts`. That schema now stores its reusable types under the modern `$defs` key instead of the older `definitions` key, and every internal reference points at `#/$defs/...` instead of `#/definitions/...`. This follows the current JSON Schema spec.
 
-**Your generated `payload-types.ts` does not change.** You are only affected if you read or write that schema yourself — most commonly through `typescript.schema` on your config, a custom rich text adapter, or a custom Lexical feature.
+**Your generated `nextbase-types.ts` does not change.** You are only affected if you read or write that schema yourself — most commonly through `typescript.schema` on your config, a custom rich text adapter, or a custom Lexical feature.
 
 Update any code that adds to the schema:
 
 ```diff
-// payload.config.ts
+// nextbase.config.ts
 {
   typescript: {
     schema: [
@@ -1879,11 +1879,11 @@ Do not keep your additions on `definitions` while new ones land on `$defs`.
 
 ### Jobs: access is enforced by default
 
-The generated `payload-jobs` collection now denies generic create, read, update, and delete access by default. This affects REST and GraphQL CRUD, plus Local API collection operations because `overrideAccess` now defaults to `false`.
+The generated `nextbase-jobs` collection now denies generic create, read, update, and delete access by default. This affects REST and GraphQL CRUD, plus Local API collection operations because `overrideAccess` now defaults to `false`.
 
-Dedicated operations such as `payload.jobs.queue()`, `payload.jobs.run()`, `payload.jobs.runByID()`, `payload.jobs.cancel()`, and `payload.jobs.cancelByID()` also default `overrideAccess` to `false`. They now run the corresponding `jobs.access.queue`, `jobs.access.run`, or `jobs.access.cancel` function when the option is omitted. Add `overrideAccess: true` to trusted server-side calls that must preserve the Nextbase CMS 3 behavior of bypassing Jobs access control.
+Dedicated operations such as `nextbase.jobs.queue()`, `nextbase.jobs.run()`, `nextbase.jobs.runByID()`, `nextbase.jobs.cancel()`, and `nextbase.jobs.cancelByID()` also default `overrideAccess` to `false`. They now run the corresponding `jobs.access.queue`, `jobs.access.run`, or `jobs.access.cancel` function when the option is omitted. Add `overrideAccess: true` to trusted server-side calls that must preserve the Nextbase CMS 3 behavior of bypassing Jobs access control.
 
-If your application intentionally exposes the internal payload-jobs collection, configure only the access it needs through `jobsCollectionOverrides`. For example, the following enables read-only Admin Panel access for trusted administrators:
+If your application intentionally exposes the internal nextbase-jobs collection, configure only the access it needs through `jobsCollectionOverrides`. For example, the following enables read-only Admin Panel access for trusted administrators:
 
 ```ts
 jobs: {
@@ -1903,7 +1903,7 @@ jobs: {
 
 Job documents can contain inputs, outputs, logs, and execution state, so avoid enabling write access unless your application specifically requires it.
 
-### Job queries and hooks now have fixed behavior ([#16414](https://github.com/payloadcms/payload/pull/16414))
+### Job queries and hooks now have fixed behavior ([#16414](https://example.invalid/nextbase/pull/16414))
 
 The deprecated `jobs.depth` and `jobs.runHooks` config options have been removed. Job operations now always use direct database calls with depth `0`.
 
@@ -1916,8 +1916,8 @@ The `jobsCollectionOverrides` warning that detected extra hooks and prompted use
 The deprecated `BaseJob` type is no longer exported. Use `Job` everywhere you previously used `BaseJob`.
 
 ```diff
-- import type { BaseJob } from 'payload'
-+ import type { Job } from 'payload'
+- import type { BaseJob } from 'nextbase'
++ import type { Job } from 'nextbase'
 
 - function processJob(job: BaseJob) {
 + function processJob(job: Job) {
@@ -1925,7 +1925,7 @@ The deprecated `BaseJob` type is no longer exported. Use `Job` everywhere you pr
   }
 ```
 
-`Job` now handles its own fallback. When the generated `payload-jobs` collection type exists, `Job` uses it. Otherwise, it uses the default job document from `UntypedPayloadTypes`. Consumers no longer need to choose between a generated job type and a separate fallback type.
+`Job` now handles its own fallback. When the generated `nextbase-jobs` collection type exists, `Job` uses it. Otherwise, it uses the default job document from `UntypedNextbaseTypes`. Consumers no longer need to choose between a generated job type and a separate fallback type.
 
 The `false` fallback used by job and workflow generics has also been removed. Omit the generic when you want the default `object` input type.
 
@@ -1946,13 +1946,13 @@ Generated workflow slugs and explicit input objects continue to work as before. 
 
 ### Jobs: stats and metadata are enabled by default
 
-When jobs are enabled, Nextbase CMS now always adds the `payload-jobs-stats` global and the `meta` field on the `payload-jobs` collection. Previously, these were only added when a task or workflow used a schedule.
+When jobs are enabled, Nextbase CMS now always adds the `nextbase-jobs-stats` global and the `meta` field on the `nextbase-jobs` collection. Previously, these were only added when a task or workflow used a schedule.
 
 On SQL adapters this adds tables and columns (see [Database migrations](#database-migrations)).
 
 ### Jobs: concurrency controls and parent task logging are always enabled
 
-Concurrency controls add the indexed `concurrencyKey` field to the `payload-jobs` collection. Parent task logging adds parent information to nested task logs. Task log input is also now required and is stored as an empty object when a task has no input.
+Concurrency controls add the indexed `concurrencyKey` field to the `nextbase-jobs` collection. Parent task logging adds parent information to nested task logs. Task log input is also now required and is stored as an empty object when a task has no input.
 
 The `jobs.enableConcurrencyControl` and `jobs.addParentToTaskLog` options have been removed. The new fields are new columns on SQL adapters (see [Database migrations](#database-migrations)).
 
@@ -1961,8 +1961,8 @@ The `jobs.enableConcurrencyControl` and `jobs.addParentToTaskLog` options have b
 The `TaskType` and `WorkflowTypes` exports have been renamed to `TaskSlug` and `WorkflowSlug`.
 
 ```diff
-- import type { TaskType, WorkflowTypes } from 'payload'
-+ import type { TaskSlug, WorkflowSlug } from 'payload'
+- import type { TaskType, WorkflowTypes } from 'nextbase'
++ import type { TaskSlug, WorkflowSlug } from 'nextbase'
 ```
 
 The deprecated `RunningJob` and `RunningJobSimple` types have also been removed. Use `Job` instead.
@@ -1971,19 +1971,19 @@ JSON workflow steps without a `task` must now provide an `inlineTask` handler. T
 
 ### Custom database adapters must support job claiming
 
-Custom database adapters must now implement `updateJobs` so Nextbase CMS can use a unique `processingToken` when claiming jobs and prevent multiple workers from running the same job. This adds an internal, nullable `processingToken` field to the `payload-jobs` collection. Existing SQL databases need a migration that adds this column. MongoDB does not require a migration.
+Custom database adapters must now implement `updateJobs` so Nextbase CMS can use a unique `processingToken` when claiming jobs and prevent multiple workers from running the same job. This adds an internal, nullable `processingToken` field to the `nextbase-jobs` collection. Existing SQL databases need a migration that adds this column. MongoDB does not require a migration.
 
 The default `updateJobs` implementation has been removed because it could not safely claim jobs across multiple workers. If you maintain a custom database adapter, you must now provide `updateJobs`. It must only claim jobs that still match the provided `where` condition and, when a `processingToken` is provided, return only the jobs claimed with that token. The official Nextbase CMS database adapters already implement this behavior.
 
 ### Jobs: crashed workers are recovered with processing leases
 
-The permanent `processing` flag on `payload-jobs` has been replaced by a renewable `processingUntil` lease. If a worker exits, a later jobs runner call can claim the job after its lease expires. Worker crashes do not consume the job's handler retry configuration.
+The permanent `processing` flag on `nextbase-jobs` has been replaced by a renewable `processingUntil` lease. If a worker exits, a later jobs runner call can claim the job after its lease expires. Worker crashes do not consume the job's handler retry configuration.
 
 Worker updates use a 30-second safety buffer by default, so an update only starts when enough lease time remains for it to finish before another claim. Configure the lease with `jobs.processingLease.duration` and `jobs.processingLease.safetyBuffer`.
 
 Existing SQL databases need a migration that replaces `processing` with the nullable, indexed `processingUntil` column. MongoDB does not require a migration.
 
-### Job task results no longer include state ([#16416](https://github.com/payloadcms/payload/pull/16416))
+### Job task results no longer include state ([#16416](https://example.invalid/nextbase/pull/16416))
 
 Job task handlers and `inlineTask` callbacks can no longer use the `state` field to signal success or failure. Both shapes were deprecated in v3 and are now removed from tasks and inline tasks.
 
@@ -2008,11 +2008,11 @@ const myTask: TaskHandler<'MyTask'> = async ({ input }) => {
 }
 ```
 
-### Cron expressions now require explicit ranges ([#16546](https://github.com/payloadcms/payload/pull/16546))
+### Cron expressions now require explicit ranges ([#16546](https://example.invalid/nextbase/pull/16546))
 
 The `sloppyRanges: true` setting that kept Croner v9 stepping syntax working after the v10 upgrade has been removed. Croner now enforces stricter cron parsing rules, so stepping expressions must use either `*` or an explicit range before the `/`.
 
-This affects job autorun crons (`jobs.autoRun[].cron`), scheduled task and workflow runs (`schedule.cron`), and the `payload` bin script `--cron` flag.
+This affects job autorun crons (`jobs.autoRun[].cron`), scheduled task and workflow runs (`schedule.cron`), and the `nextbase` bin script `--cron` flag.
 
 In strict mode (now the default), only these stepping forms are valid:
 
@@ -2040,7 +2040,7 @@ Migrate any affected cron expressions:
 + cron: '30 * * * *'
 ```
 
-### Relationship and upload limits now use row-based options ([#16547](https://github.com/payloadcms/payload/pull/16547))
+### Relationship and upload limits now use row-based options ([#16547](https://example.invalid/nextbase/pull/16547))
 
 The deprecated `min` and `max` properties have been removed from `relationship` and `upload` fields with `hasMany: true`. Use `minRows` and `maxRows` instead.
 
@@ -2059,9 +2059,9 @@ The deprecated `min` and `max` properties have been removed from `relationship` 
 
 The same change applies to `upload` fields with `hasMany: true`.
 
-### Nested localized fields no longer need a compatibility flag ([#16693](https://github.com/payloadcms/payload/pull/16693))
+### Nested localized fields no longer need a compatibility flag ([#16693](https://example.invalid/nextbase/pull/16693))
 
-`config.compatibility.allowLocalizedWithinLocalized` and the `PAYLOAD_DO_NOT_SANITIZE_LOCALIZED_PROPERTY` environment variable have been removed. Sanitize no longer strips `localized: true` from fields nested under a localized parent — `fieldShouldBeLocalized` decides this at runtime instead.
+`config.compatibility.allowLocalizedWithinLocalized` and the `NEXTBASE_DO_NOT_SANITIZE_LOCALIZED_PROPERTY` environment variable have been removed. Sanitize no longer strips `localized: true` from fields nested under a localized parent — `fieldShouldBeLocalized` decides this at runtime instead.
 
 **Who is affected:**
 
@@ -2071,7 +2071,7 @@ The same change applies to `upload` fields with `hasMany: true`.
 **How to migrate:**
 
 - Remove the `compatibility` block from your config. If your MongoDB data still has the redundant nested-localized shape, flatten the config and run a data migration.
-- Replace any direct `field.localized` reads in custom code with `fieldShouldBeLocalized({ field, parentIsLocalized })` from `payload/shared`.
+- Replace any direct `field.localized` reads in custom code with `fieldShouldBeLocalized({ field, parentIsLocalized })` from `nextbase/shared`.
 
 ### Publishing now defaults to the active locale
 
@@ -2093,17 +2093,17 @@ export default buildConfig({
 })
 ```
 
-Run `npx @payloadcms/codemod --transform remove-default-locale-publish-option` to remove the property automatically. The codemod surfaces a note for any config that had it set to `'all'`, since that combination previously changed the default and now has no config equivalent.
+Run `npx @nextbasecms/codemod --transform remove-default-locale-publish-option` to remove the property automatically. The codemod surfaces a note for any config that had it set to `'all'`, since that combination previously changed the default and now has no config equivalent.
 
-### Storage adapters have moved to top-level configuration ([#16596](https://github.com/payloadcms/payload/pull/16596))
+### Storage adapters have moved to top-level configuration ([#16596](https://example.invalid/nextbase/pull/16596))
 
-Storage adapter packages (`@payloadcms/storage-s3`, `-azure`, `-gcs`, `-r2`, `-vercel-blob`) must now be placed under the top-level `storage` key in your Nextbase CMS config instead of inside `plugins`.
+Storage adapter packages (`@nextbasecms/storage-s3`, `-azure`, `-gcs`, `-r2`, `-vercel-blob`) must now be placed under the top-level `storage` key in your Nextbase CMS config instead of inside `plugins`.
 
 Declaring adapters inside `plugins` no longer works. The `storage` key ensures upload hooks, static file handlers, and upload instructions are wired up before any plugin runs.
 
 ```diff
-import { s3Storage } from '@payloadcms/storage-s3'
-import { buildConfig } from 'payload'
+import { s3Storage } from '@nextbasecms/storage-s3'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
 - plugins: [
@@ -2117,7 +2117,7 @@ export default buildConfig({
 })
 ```
 
-Run `npx @payloadcms/codemod --transform migrate-storage-adapters-to-config` to migrate automatically.
+Run `npx @nextbasecms/codemod --transform migrate-storage-adapters-to-config` to migrate automatically.
 
 ### Direct uploads now use Nextbase CMS's shared upload-instructions endpoint
 
@@ -2159,7 +2159,7 @@ const { url, ...request } = instructions.request
 await fetch(url, { ...request, body: file })
 
 const formData = new FormData()
-formData.append('_payload', JSON.stringify({}))
+formData.append('_nextbase', JSON.stringify({}))
 formData.append('file', JSON.stringify(instructions.file))
 
 await fetch('/api/media', {
@@ -2174,8 +2174,8 @@ Remove manual registrations of `S3ClientUploadHandler`, `AzureClientUploadHandle
 If you typed `clientUploads.access`, replace `ClientUploadsAccess` with `UploadInstructionsAccess`:
 
 ```diff
-- import type { ClientUploadsAccess } from '@payloadcms/plugin-cloud-storage/types'
-+ import type { UploadInstructionsAccess } from 'payload'
+- import type { ClientUploadsAccess } from '@nextbasecms/plugin-cloud-storage/types'
++ import type { UploadInstructionsAccess } from 'nextbase'
 
 - const access: ClientUploadsAccess = ({ req }) => Boolean(req.user)
 + const access: UploadInstructionsAccess = ({ req }) => Boolean(req.user)
@@ -2212,7 +2212,7 @@ uploadInstructions: {
 `useUploadHandlers().setUploadHandler` was removed. Name custom client handlers and return the same name in a `dispatch` instruction:
 
 ```ts
-import { createClientUploadHandler } from '@payloadcms/plugin-cloud-storage/client'
+import { createClientUploadHandler } from '@nextbasecms/plugin-cloud-storage/client'
 
 export const MyClientUploadHandler = createClientUploadHandler({
   name: 'uploadToMyProvider',
@@ -2247,7 +2247,7 @@ The `data` value is passed from the server instruction to the client handler. Th
 Finally, remove `initClientUploads` and declare its Admin handler and supporting endpoint on `uploadInstructions`:
 
 ```diff
-- import { initClientUploads } from '@payloadcms/plugin-cloud-storage/utilities'
+- import { initClientUploads } from '@nextbasecms/plugin-cloud-storage/utilities'
 
 - initClientUploads({
 -   clientHandler: '/MyClientUploadHandler',
@@ -2280,7 +2280,7 @@ Both are optional. Custom handler props are now passed as `props`, and the suppo
 
 With `clientUploads` enabled, storage adapters with segmented uploads now send files of 64 MiB or more through resumable upload sessions. Today that means S3, Azure, R2, GCS and Vercel Blob. Change the threshold with `upload.transfer.multipartThreshold` (in bytes) in your Nextbase CMS config, or per collection on the collection's `upload` config. Smaller files, and SVG and XML files, keep using a single upload request.
 
-Nextbase CMS tracks each session in a new hidden `payload-upload-sessions` collection. It is only added when at least one collection uses one of these adapters with `clientUploads` enabled. On SQL adapters this adds a `payload_upload_sessions` table, so existing projects need a database migration. In development the schema is pushed automatically; in production, generate a migration with `payload migrate:create` and run `payload migrate`. MongoDB needs no migration.
+Nextbase CMS tracks each session in a new hidden `nextbase-upload-sessions` collection. It is only added when at least one collection uses one of these adapters with `clientUploads` enabled. On SQL adapters this adds a `nextbase_upload_sessions` table, so existing projects need a database migration. In development the schema is pushed automatically; in production, generate a migration with `nextbase migrate:create` and run `nextbase migrate`. MongoDB needs no migration.
 
 Nextbase CMS cleans up abandoned sessions when sessions are created or listed. Some adapters need extra setup:
 
@@ -2290,23 +2290,23 @@ Sessions use S3 multipart uploads, which need more permissions than a single `Pu
 
 #### R2
 
-Each part still goes through the R2 upload endpoint, so no configuration changes. Nextbase CMS records uploaded parts as empty objects under `payload-upload-sessions/` until the upload completes.
+Each part still goes through the R2 upload endpoint, so no configuration changes. Nextbase CMS records uploaded parts as empty objects under `nextbase-upload-sessions/` until the upload completes.
 
 #### GCS
 
-Each segment is uploaded as a temporary object under `payload-upload-sessions/` and composed into the final file when the upload completes. The service account needs `storage.objects.list` and `storage.objects.delete` in addition to `storage.objects.create` and `storage.objects.get`. CORS needs no change.
+Each segment is uploaded as a temporary object under `nextbase-upload-sessions/` and composed into the final file when the upload completes. The service account needs `storage.objects.list` and `storage.objects.delete` in addition to `storage.objects.create` and `storage.objects.get`. CORS needs no change.
 
 #### Vercel Blob
 
-Each segment goes straight to Vercel Blob as a temporary blob under `payload-upload-sessions/`, with a client token scoped to that blob. Completing the upload copies the segments into the final blob with a multipart upload, about 10 seconds per request, then deletes them. No configuration changes.
+Each segment goes straight to Vercel Blob as a temporary blob under `nextbase-upload-sessions/`, with a client token scoped to that blob. Completing the upload copies the segments into the final blob with a multipart upload, about 10 seconds per request, then deletes them. No configuration changes.
 
 ### The Uploadthing storage adapter has been removed
 
-The Uploadthing storage adapter, deprecated in a previous release, has been deleted and will no longer be published. Migrate to another storage adapter such as `@payloadcms/storage-s3` before upgrading to 4.0.
+The Uploadthing storage adapter, deprecated in a previous release, has been deleted and will no longer be published. Migrate to another storage adapter such as `@nextbasecms/storage-s3` before upgrading to 4.0.
 
 ```diff
-- import { uploadthingStorage } from '@payloadcms/storage-uploadthing'
-+ import { s3Storage } from '@payloadcms/storage-s3'
+- import { uploadthingStorage } from '@nextbasecms/storage-uploadthing'
++ import { s3Storage } from '@nextbasecms/storage-s3'
 
   export default buildConfig({
     storage: [
@@ -2327,7 +2327,7 @@ The `migrate-storage-adapters-to-config` codemod no longer recognizes `uploadthi
 
 ### Azure client uploads now use the Azure Blob SDK — update your CORS rules
 
-`@payloadcms/storage-azure` client uploads (`clientUploads`) now upload through the Azure Blob SDK, which splits files into blocks (`Put Block` + `Put Block List`). This lifts the ~5GB single-request limit and raises the effective ceiling to Azure's block-blob maximum (~190TiB).
+`@nextbasecms/storage-azure` client uploads (`clientUploads`) now upload through the Azure Blob SDK, which splits files into blocks (`Put Block` + `Put Block List`). This lifts the ~5GB single-request limit and raises the effective ceiling to Azure's block-blob maximum (~190TiB).
 
 **This is an infrastructure change, not a code change — it cannot be auto-migrated.** The SDK sends additional `x-ms-*` headers and issues CORS preflight (`OPTIONS`) requests, which is broader than the previous single-`PUT` flow required. If your storage account's CORS rules are scoped narrowly to the old flow, browser uploads will start failing with `RestError: Failed to fetch`.
 
@@ -2353,27 +2353,27 @@ azureStorage({
 })
 ```
 
-Run `npx @payloadcms/codemod --transform migrate-azure-chunk-large-files` to remove the flag automatically (it collapses `clientUploads: { chunkLargeFiles: true }` to `clientUploads: true` and keeps any other `clientUploads` options).
+Run `npx @nextbasecms/codemod --transform migrate-azure-chunk-large-files` to remove the flag automatically (it collapses `clientUploads: { chunkLargeFiles: true }` to `clientUploads: true` and keeps any other `clientUploads` options).
 
-### Sharp is now an optional file transformer #sharp-moved-out-of-core-into-payloadcmstransformer-sharp
+### Sharp is now an optional file transformer #sharp-moved-out-of-core-into-nextbasecmstransformer-sharp
 
-Image resizing is no longer built into `payload` itself. It now ships as an official [file transformer](../upload/transformers), `@payloadcms/transformer-sharp`, that you register under `upload.transformers`.
+Image resizing is no longer built into `nextbase` itself. It now ships as an official [file transformer](../upload/transformers), `@nextbasecms/transformer-sharp`, that you register under `upload.transformers`.
 
 This affects four things:
 
 1. The top-level `sharp` config property has been removed. Passing a Sharp instance now happens through `sharpTransformer({ sharp })` instead.
 2. Per-collection Sharp options — `constructorOptions`, `formatOptions`, `resizeOptions`, `trimOptions`, and `withMetadata` — have been removed from `CollectionConfig['upload']`. They're now authored through `sharpTransformer({ collections })`.
    - `imageSizes` has also been removed from `CollectionConfig['upload']`. Image sizes are now declared as `variants` on `sharpTransformer({ collections: { <slug>: { variants } } })`. The entries themselves (`name`, `width`, `height`, `generateImageName`, and so on) are unchanged. A collection that still sets `upload.imageSizes` fails the build.
-3. `sharp` is no longer a dependency of `payload` at all (previously a `devDependency`, not a runtime `dependency`). Install `@payloadcms/transformer-sharp` explicitly.
-4. The Sharp-specific types `SharpDependency`, `ImageUploadFormatOptions`, `ImageUploadTrimOptions`, and `SharpImageSizeOptions` are no longer exported from `payload`. Import `SharpDependency` from `@payloadcms/transformer-sharp`. For the option types, use `SharpCollectionConfig['formatOptions']`, `SharpCollectionConfig['trimOptions']`, and `NonNullable<SharpCollectionConfig['variants']>[number]` from the same package.
+3. `sharp` is no longer a dependency of `nextbase` at all (previously a `devDependency`, not a runtime `dependency`). Install `@nextbasecms/transformer-sharp` explicitly.
+4. The Sharp-specific types `SharpDependency`, `ImageUploadFormatOptions`, `ImageUploadTrimOptions`, and `SharpImageSizeOptions` are no longer exported from `nextbase`. Import `SharpDependency` from `@nextbasecms/transformer-sharp`. For the option types, use `SharpCollectionConfig['formatOptions']`, `SharpCollectionConfig['trimOptions']`, and `NonNullable<SharpCollectionConfig['variants']>[number]` from the same package.
 
 ```sh
-pnpm add @payloadcms/transformer-sharp
+pnpm add @nextbasecms/transformer-sharp
 ```
 
 ```diff
-+ import { sharpTransformer } from '@payloadcms/transformer-sharp'
-  import { buildConfig } from 'payload'
++ import { sharpTransformer } from '@nextbasecms/transformer-sharp'
+  import { buildConfig } from 'nextbase'
 
   export default buildConfig({
     collections: [
@@ -2402,9 +2402,9 @@ pnpm add @payloadcms/transformer-sharp
   })
 ```
 
-Run `npx @payloadcms/codemod --transform migrate-sharp-to-transformer` to migrate automatically. The codemod moves a top-level `sharp` dependency and inline collection Sharp options — including `crop` and `focalPoint` — into `sharpTransformer({ collections })` (writing `imageSizes` as `variants`), appends to an existing `upload.transformers` array if you already have one, and leaves anything it can't safely rewrite in place with a note — for example, a `collections` array built by a function call, or a collection defined outside the `buildConfig` call. Review those manually. For a config that already registers `sharpTransformer`, it only renames `imageSizes` to `variants` inside the existing `sharpTransformer` call and flags a leftover top-level `sharp` property; it doesn't move any remaining collection options.
+Run `npx @nextbasecms/codemod --transform migrate-sharp-to-transformer` to migrate automatically. The codemod moves a top-level `sharp` dependency and inline collection Sharp options — including `crop` and `focalPoint` — into `sharpTransformer({ collections })` (writing `imageSizes` as `variants`), appends to an existing `upload.transformers` array if you already have one, and leaves anything it can't safely rewrite in place with a note — for example, a `collections` array built by a function call, or a collection defined outside the `buildConfig` call. Review those manually. For a config that already registers `sharpTransformer`, it only renames `imageSizes` to `variants` inside the existing `sharpTransformer` call and flags a leftover top-level `sharp` property; it doesn't move any remaining collection options.
 
-Your `variants`, `crop`, and `focalPoint` are readable at `collection.upload.variants`/`.crop`/`.focalPoint` on the **sanitized** config (for example `req.payload.collections.media.config.upload.variants`). Code that read the sanitized `upload.imageSizes` in 3.x must read `upload.variants` instead. `sharpTransformer` writes a projection of what you configure back onto the sanitized collection at startup, so the Admin Panel and the rest of core see the same configuration. For a collection configured on `sharpTransformer`, a `crop` or `focalPoint` set on the transformer replaces the collection's own value; one left unset there keeps the collection's. Neither `imageSizes` nor `variants` can be set on the collection at all.
+Your `variants`, `crop`, and `focalPoint` are readable at `collection.upload.variants`/`.crop`/`.focalPoint` on the **sanitized** config (for example `req.nextbase.collections.media.config.upload.variants`). Code that read the sanitized `upload.imageSizes` in 3.x must read `upload.variants` instead. `sharpTransformer` writes a projection of what you configure back onto the sanitized collection at startup, so the Admin Panel and the rest of core see the same configuration. For a collection configured on `sharpTransformer`, a `crop` or `focalPoint` set on the transformer replaces the collection's own value; one left unset there keeps the collection's. Neither `imageSizes` nor `variants` can be set on the collection at all.
 
 If you inject a custom Sharp build or version, pass it the same way:
 
@@ -2448,20 +2448,20 @@ Existing documents must be migrated. For SQL adapters, follow the ordered [datab
 
 ```sh
 # MongoDB
-payload migrate:create --file @payloadcms/db-mongodb/sizes-to-variants
+nextbase migrate:create --file @nextbasecms/db-mongodb/sizes-to-variants
 # Postgres
-payload migrate:create --file @payloadcms/db-postgres/sizes-to-variants
+nextbase migrate:create --file @nextbasecms/db-postgres/sizes-to-variants
 # Vercel Postgres
-payload migrate:create --file @payloadcms/db-vercel-postgres/sizes-to-variants
+nextbase migrate:create --file @nextbasecms/db-vercel-postgres/sizes-to-variants
 # SQLite
-payload migrate:create --file @payloadcms/db-sqlite/sizes-to-variants
+nextbase migrate:create --file @nextbasecms/db-sqlite/sizes-to-variants
 # Cloudflare D1
-payload migrate:create --file @payloadcms/db-d1-sqlite/sizes-to-variants
+nextbase migrate:create --file @nextbasecms/db-d1-sqlite/sizes-to-variants
 
-payload migrate
+nextbase migrate
 ```
 
-**Postgres and SQLite (including Vercel Postgres and D1):** the columns are renamed in place from `sizes_<name>_<property>` to `variants_<name>_<property>`, on each upload collection's table and its versions table, along with their indexes. Use the predefined migration above **instead of** a plain `payload migrate:create` for this change. A generated migration would drop the `sizes_*` columns and add new `variants_*` columns, losing the stored image size data. The predefined migration also writes the schema snapshot, so the next generated migration starts from the renamed columns.
+**Postgres and SQLite (including Vercel Postgres and D1):** the columns are renamed in place from `sizes_<name>_<property>` to `variants_<name>_<property>`, on each upload collection's table and its versions table, along with their indexes. Use the predefined migration above **instead of** a plain `nextbase migrate:create` for this change. A generated migration would drop the `sizes_*` columns and add new `variants_*` columns, losing the stored image size data. The predefined migration also writes the schema snapshot, so the next generated migration starts from the renamed columns.
 
 On MongoDB the migration renames `sizes` (and `version.sizes` on versions) with `$rename` and re-creates the indexes on those fields under the new path. Run the migration before the upgraded app writes to upload documents.
 
@@ -2473,7 +2473,7 @@ Registering any transformer under `upload.transformers` — including `sharpTran
 - For files whose MIME type a transformer declares (every image, with `sharpTransformer()`), `access.read` can run twice per request: once with `req.fileTransform` set to `true` to decide a possible transform, and once without it for an ordinary read. Keep `access.read` cheap, and use `req.fileTransform` to restrict transformed reads — see [Access control](../upload/transformers#access-control).
 - Responses produced by a transformer always carry Nextbase CMS's CORS headers, which `modifyResponseHeaders` can't override.
 
-To link to a file from your own code, including with transformer query parameters, use the new `generatePayloadFileURL` helper (exported from `payload` and `payload/shared`). It always builds the access-controlled Nextbase CMS file endpoint, so links never bypass `access.read` by pointing straight at storage.
+To link to a file from your own code, including with transformer query parameters, use the new `generateNextbaseFileURL` helper (exported from `nextbase` and `nextbase/shared`). It always builds the access-controlled Nextbase CMS file endpoint, so links never bypass `access.read` by pointing straight at storage.
 
 ### Storage prefixes are now always included
 
@@ -2511,16 +2511,16 @@ Upload collections also have a core-controlled `_stored` field on the main file,
 
 On Postgres and SQLite, `_stored` adds columns for file entries in each upload collection and its versions (see [Database migrations](#database-migrations)). Existing rows keep `null`.
 
-### File size types have been consolidated ([#16593](https://github.com/payloadcms/payload/pull/16593))
+### File size types have been consolidated ([#16593](https://example.invalid/nextbase/pull/16593))
 
 `FileSizeImproved` has been merged into `FileSize`. The `url`, `width`, `height`, `filesize`, `mimeType`, and `filename` properties now accept `null` directly on `FileSize`, matching what the database stores for sizes that were not generated.
 
 ```diff
-- import type { FileSizeImproved } from 'payload'
-+ import type { FileSize } from 'payload'
+- import type { FileSizeImproved } from 'nextbase'
++ import type { FileSize } from 'nextbase'
 ```
 
-### Image size admin controls have been consolidated ([#16593](https://github.com/payloadcms/payload/pull/16593))
+### Image size admin controls have been consolidated ([#16593](https://example.invalid/nextbase/pull/16593))
 
 The `disableListColumn`, `disableListFilter`, and `disableGroupBy` properties under `ImageSize.admin` have been replaced with a single `disabled` object, consistent with the shape used by all other fields.
 
@@ -2537,9 +2537,9 @@ The `disableListColumn`, `disableListFilter`, and `disableGroupBy` properties un
   }
 ```
 
-Run `npx @payloadcms/codemod --transform migrate-disabled-fields` to migrate automatically.
+Run `npx @nextbasecms/codemod --transform migrate-disabled-fields` to migrate automatically.
 
-### MongoDB queries no longer use facet aggregation ([#16612](https://github.com/payloadcms/payload/pull/16612))
+### MongoDB queries no longer use facet aggregation ([#16612](https://example.invalid/nextbase/pull/16612))
 
 The `useFacet` option in `mongooseAdapter` config has been removed. Nextbase CMS no longer uses `$facet` aggregation, so the option has no effect.
 
@@ -2551,7 +2551,7 @@ The `useFacet` option in `mongooseAdapter` config has been removed. Nextbase CMS
   })
 ```
 
-### Search plugin API paths are now derived automatically ([#16597](https://github.com/payloadcms/payload/pull/16597))
+### Search plugin API paths are now derived automatically ([#16597](https://example.invalid/nextbase/pull/16597))
 
 The deprecated `apiBasePath` option on the search plugin has been removed. The plugin now derives the correct path from the root config automatically.
 
@@ -2562,7 +2562,7 @@ Remove any `apiBasePath` key from your search plugin config.
 The `generateURL` option of `seoPlugin` and the `GenerateURL` type have been removed. The search preview now shows the URL returned by [`generateFrontendURL`](/docs/configuration/collections#frontend-url) on the collection or global, with paths resolved against `serverURL` or the origin of the Admin Panel. The URL updates when you save the document. Move your URL logic there:
 
 ```diff
-  // payload.config.ts
+  // nextbase.config.ts
   seoPlugin({
     collections: ['pages'],
 -   generateURL: ({ doc }) => `https://example.com/${doc.slug}`,
@@ -2581,7 +2581,7 @@ The `generateURL` option of `seoPlugin` and the `GenerateURL` type have been rem
 The codemod removes `generateURL` from inline `seoPlugin` configs and leaves a TODO comment in its place, but it can't move the logic for you:
 
 ```sh
-npx @payloadcms/codemod --transform remove-seo-generate-url
+npx @nextbasecms/codemod --transform remove-seo-generate-url
 ```
 
 Its notes list every file to finish by hand, including files that import the `GenerateURL` type or pass the options through a spread.
@@ -2599,10 +2599,10 @@ The `hasGenerateFn` option of `PreviewField` has been removed, since the preview
 The codemod removes it for you:
 
 ```sh
-npx @payloadcms/codemod --transform remove-seo-has-generate-fn
+npx @nextbasecms/codemod --transform remove-seo-has-generate-fn
 ```
 
-### API keys created before v3.46.0 must be regenerated ([#16628](https://github.com/payloadcms/payload/pull/16628))
+### API keys created before v3.46.0 must be regenerated ([#16628](https://example.invalid/nextbase/pull/16628))
 
 The sha1 HMAC fallback for API key authentication has been removed. API keys are now matched exclusively against the sha256 index. Any API key that was created before v3.46.0 and never re-saved will no longer authenticate.
 
@@ -2610,11 +2610,11 @@ The sha1 HMAC fallback for API key authentication has been removed. API keys are
 
 ### API key fields now use a factory
 
-The `baseAPIKeyFields` export from `payload` has been removed. Use `createAPIKeyFields()` instead. It returns the same default auth API key storage fields, and also accepts overrides for projects or plugins that need to customize the generated field configs.
+The `baseAPIKeyFields` export from `nextbase` has been removed. Use `createAPIKeyFields()` instead. It returns the same default auth API key storage fields, and also accepts overrides for projects or plugins that need to customize the generated field configs.
 
 ```diff
-- import { baseAPIKeyFields } from 'payload'
-+ import { createAPIKeyFields } from 'payload'
+- import { baseAPIKeyFields } from 'nextbase'
++ import { createAPIKeyFields } from 'nextbase'
 
   export const MyCollection = {
     fields: [
@@ -2639,7 +2639,7 @@ createAPIKeyFields({
 
 ### MCP plugin configuration and authentication have changed
 
-`@payloadcms/plugin-mcp` has a new public config API, built-in tool inputs, and API-key authentication flow. Update your plugin config and recreate MCP credentials as user API keys.
+`@nextbasecms/plugin-mcp` has a new public config API, built-in tool inputs, and API-key authentication flow. Update your plugin config and recreate MCP credentials as user API keys.
 
 **Collections and globals are now opt-out.** Drop the `enabled` flag. Every collection and global is exposed by default through the generic built-in tools. For collections, this includes tools like `getCollectionSchema`, `findDocuments`, `countDocuments`, `createDocuments`, `updateDocument`, `deleteDocuments`, `duplicateDocument`, and `findDistinct`, plus version tools when versions are enabled. For globals, this includes `getGlobalSchema`, `findGlobal`, and `updateGlobal`, plus version tools when versions are enabled. Turn individual operations off via simple config keys like `tools: { create: false }`.
 
@@ -2698,7 +2698,7 @@ If a custom tool calls Nextbase CMS's local API, pass `req` and
 `authorizedMCP.overrideAccess`. The local API reads the user from `req.user`:
 
 ```diff
-const result = await req.payload.find({
+const result = await req.nextbase.find({
   collection: 'posts',
   req,
 - overrideAccess: false,
@@ -2798,17 +2798,17 @@ The default v4 resolver assigns `req.user` automatically when it authenticates
 a normal Nextbase CMS user API key. Only custom `overrideGetAuthorizedMCP`
 implementations need to assign it themselves.
 
-**MCP now uses user API keys.** The `payload-mcp-api-keys` collection was removed. API keys sent to MCP now use Nextbase CMS's normal `Authorization: <authCollectionSlug> API-Key <key>` header and Nextbase CMS's normal `auth.useAPIKey` fields. Enable `auth.useAPIKey` on the auth collection whose users should call MCP. Existing `payload-mcp-api-keys` documents no longer authenticate, and `overrideApiKeyCollection` was removed.
+**MCP now uses user API keys.** The `nextbase-mcp-api-keys` collection was removed. API keys sent to MCP now use Nextbase CMS's normal `Authorization: <authCollectionSlug> API-Key <key>` header and Nextbase CMS's normal `auth.useAPIKey` fields. Enable `auth.useAPIKey` on the auth collection whose users should call MCP. Existing `nextbase-mcp-api-keys` documents no longer authenticate, and `overrideApiKeyCollection` was removed.
 
 The `userCollection` option was also removed. MCP now accepts any Nextbase CMS user authenticated through API-key auth, using the collection slug from the `Authorization` header.
 
-Because the `payload-mcp-api-keys` collection config was removed, run your normal database migration workflow after upgrading so the old collection/table is removed where your database adapter requires schema migrations. Back up any existing MCP API key documents first if you need to reference them while recreating credentials as user API keys.
+Because the `nextbase-mcp-api-keys` collection config was removed, run your normal database migration workflow after upgrading so the old collection/table is removed where your database adapter requires schema migrations. Back up any existing MCP API key documents first if you need to reference them while recreating credentials as user API keys.
 
 **MCP tool access is configured in code.** The old per-key permissions UI was removed with the MCP API-key collection. Tools, prompts, and resources can now define an `access` callback; built-in collection/global tools accept `access` in their override object.
 
 By default, MCP items require an authenticated user. Built-in collection and global tools also include Nextbase CMS permission checks in their default `access` callbacks. If you provide an `access` callback for a built-in tool, it replaces the default callback.
 
-**Dependencies.** The plugin now builds on `@modelcontextprotocol/server` instead of `@modelcontextprotocol/sdk` + `mcp-handler`. It no longer depends on Zod directly; its built-in tools use the Zod Mini export from `payload`. If your custom tools use regular Zod, install Zod v4 in your project and import it directly.
+**Dependencies.** The plugin now builds on `@modelcontextprotocol/server` instead of `@modelcontextprotocol/sdk` + `mcp-handler`. It no longer depends on Zod directly; its built-in tools use the Zod Mini export from `nextbase`. If your custom tools use regular Zod, install Zod v4 in your project and import it directly.
 
 **HTTP requests have a size limit.** `POST /api/mcp` now answers request bodies over 4 MiB with `413`. Base64 file uploads count toward this limit. Raise it with `mcp.maxRequestBodySize`.
 
@@ -2816,20 +2816,20 @@ By default, MCP items require an authenticated user. Built-in collection and glo
 
 ### Admin UI styles now use CSS and semantic tokens
 
-The Admin UI styles were migrated from SCSS to plain CSS. The `@payloadcms/ui/scss` package export and its SCSS source files have been removed, and the legacy `--theme-*` CSS variables were retired in favor of semantic `--color-*` tokens and the raw `--ramp-*` color palette.
+The Admin UI styles were migrated from SCSS to plain CSS. The `@nextbasecms/ui/scss` package export and its SCSS source files have been removed, and the legacy `--theme-*` CSS variables were retired in favor of semantic `--color-*` tokens and the raw `--ramp-*` color palette.
 
-**Stylesheet imports.** SCSS partials and mixins are gone. All design tokens are now global CSS variables on `:root`, so custom stylesheets no longer need to import anything to consume them — remove any `@import '~@payloadcms/ui/scss';` line. If you referenced the package export directly, use the CSS export instead:
+**Stylesheet imports.** SCSS partials and mixins are gone. All design tokens are now global CSS variables on `:root`, so custom stylesheets no longer need to import anything to consume them — remove any `@import '~@nextbasecms/ui/scss';` line. If you referenced the package export directly, use the CSS export instead:
 
 ```diff
-- @import '~@payloadcms/ui/scss';
+- @import '~@nextbasecms/ui/scss';
 ```
 
 ```diff
-- @payloadcms/ui/scss
-+ @payloadcms/ui/css
+- @nextbasecms/ui/scss
++ @nextbasecms/ui/css
 
-- @payloadcms/ui/scss/app.scss
-+ @payloadcms/ui/css/app.css
+- @nextbasecms/ui/scss/app.scss
++ @nextbasecms/ui/css/app.css
 ```
 
 **Token renames.** The `--theme-*` variables were replaced by semantic `--color-*` tokens. Update any custom CSS that referenced them:
@@ -2863,7 +2863,7 @@ transactionless database failure behavior and reconciliation guidance.
 
 ### Stripe REST proxy requires an explicit method allowlist
 
-`@payloadcms/plugin-stripe` no longer accepts `rest: true`. To enable the REST proxy in v4, use
+`@nextbasecms/plugin-stripe` no longer accepts `rest: true`. To enable the REST proxy in v4, use
 an object with a non-empty `allowedMethods` array of exact Stripe SDK method names, such as
 `subscriptions.list`:
 
@@ -2907,9 +2907,9 @@ export default buildConfig({
 })
 ```
 
-### Nodemailer adapter now uses nodemailer 10 ([#18737](https://github.com/payloadcms/payload/pull/18737))
+### Nodemailer adapter now uses nodemailer 10 ([#18737](https://example.invalid/nextbase/pull/18737))
 
-`@payloadcms/email-nodemailer` now depends on nodemailer 10, which ships its own types. If you pass your own `transport` created with nodemailer 9, it no longer type-checks against the adapter. Upgrade `nodemailer` and remove `@types/nodemailer`:
+`@nextbasecms/email-nodemailer` now depends on nodemailer 10, which ships its own types. If you pass your own `transport` created with nodemailer 9, it no longer type-checks against the adapter. Upgrade `nodemailer` and remove `@types/nodemailer`:
 
 ```diff
   "dependencies": {

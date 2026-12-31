@@ -33,7 +33,7 @@ const baseClass = 'btn'
 
 export const ButtonContents = ({ children, icon, loading, showTooltip, tooltip }) => {
   const BuiltInIcon = typeof icon === 'string' ? icons[icon] : undefined
-  // Check if icon is a React element (including RSC payloads) - not a string icon name
+  // Check if icon is a React element (including RSC nextbases) - not a string icon name
   const isReactIcon = icon && typeof icon !== 'string'
 
   return (

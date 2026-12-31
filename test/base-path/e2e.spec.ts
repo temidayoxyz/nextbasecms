@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
 import { login } from '../__helpers/e2e/auth/login.js'
@@ -10,7 +10,7 @@ import { goToListDoc } from '../__helpers/e2e/goToListDoc.js'
 import { saveDocAndAssert } from '../__helpers/e2e/helpers.js'
 import { openNav } from '../__helpers/e2e/toggleNav.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { BASE_PATH } from './shared.js'
@@ -28,10 +28,10 @@ test.describe('Base Path', () => {
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
 
-    const { payload } = await initPayloadE2ENoConfig({
+    const { nextbase } = await initNextbaseE2ENoConfig({
       dirname,
     })
-    serverURL = payload.serverURL
+    serverURL = nextbase.serverURL
     url = new AdminUrlUtil(serverURL, 'posts')
 
     const context = await browser.newContext()
@@ -59,7 +59,7 @@ test.describe('Base Path', () => {
     await expect(page.getByRole('link', { name: 'Back to login' })).toBeVisible()
 
     const storedRequest = await page.evaluate(() =>
-      JSON.parse(window.sessionStorage.getItem('payload-forgot-password:users') || 'null'),
+      JSON.parse(window.sessionStorage.getItem('nextbase-forgot-password:users') || 'null'),
     )
     expect(storedRequest).toEqual({
       identifier: 'dev@nextbase.test',

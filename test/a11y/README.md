@@ -39,7 +39,7 @@ Install the pinned tools and dependencies, then run `pnpm build:core` before the
 ```bash
 pnpm test:a11y:report
 pnpm test:a11y:report --grep 'Relationships and drawers' # One workflow
-PAYLOAD_FRAMEWORK=tanstack-start pnpm test:a11y:report   # Other framework
+NEXTBASE_FRAMEWORK=tanstack-start pnpm test:a11y:report   # Other framework
 ```
 
 These run real tests in development mode; CI uses production builds. Each run saves a Markdown report in `.temp/a11y-reports/` and prints its full path, including on failure. Filenames use a UTC timestamp and framework, e.g. `2026-10-28T15-55-12-123Z-next.md`. Open the file in your editor's Markdown preview.

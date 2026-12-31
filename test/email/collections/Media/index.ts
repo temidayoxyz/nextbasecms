@@ -1,6 +1,6 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { getPayload } from 'payload'
+import { getNextbase } from 'nextbase'
 
 export const mediaSlug = 'media'
 

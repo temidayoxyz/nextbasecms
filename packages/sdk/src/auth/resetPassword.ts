@@ -1,12 +1,12 @@
-import type { AuthCollectionSlug, PayloadTypesShape } from 'payload'
+import type { AuthCollectionSlug, NextbaseTypesShape } from 'nextbase'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 import type { DataFromAuthSlug } from '../types.js'
 
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
 export type ResetPasswordOptions<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends AuthCollectionSlug<T>,
 > = {
   collection: TSlug
@@ -17,7 +17,7 @@ export type ResetPasswordOptions<
 }
 
 export type ResetPasswordResult<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends AuthCollectionSlug<T>,
 > = {
   token?: string
@@ -25,10 +25,10 @@ export type ResetPasswordResult<
 }
 
 export async function resetPassword<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends AuthCollectionSlug<T>,
 >(
-  sdk: PayloadSDK<T>,
+  sdk: NextbaseSDK<T>,
   options: ResetPasswordOptions<T, TSlug>,
   init?: RequestInit,
 ): Promise<ResetPasswordResult<T, TSlug>> {

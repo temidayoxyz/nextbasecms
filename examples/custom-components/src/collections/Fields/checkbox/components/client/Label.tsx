@@ -1,7 +1,7 @@
 'use client'
-import type { CheckboxFieldLabelClientProps } from 'payload'
+import type { CheckboxFieldLabelClientProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomCheckboxFieldLabelClient: React.FC<CheckboxFieldLabelClientProps> = ({

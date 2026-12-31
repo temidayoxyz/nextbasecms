@@ -7,14 +7,14 @@ import { writeFloors } from '../upgrade-shared/toolchain.js'
 const resolved: ResolvedVersions = {
   enginesNode: '^24.22.3 || >=26.13.1',
   nextTarget: '16.9.3',
-  payloadVersion: '4.0.0-canary.20',
+  nextbaseVersion: '4.0.0-canary.20',
   typesNode: '24.12.3',
   typescript: '6.0.3',
 }
 
 describe('writeFloors', () => {
   it('adds floors to devDependencies when absent', () => {
-    const data: Record<string, unknown> = { dependencies: { payload: '^3.0.0' } }
+    const data: Record<string, unknown> = { dependencies: { nextbase: '^3.0.0' } }
 
     writeFloors({ data, resolved })
 

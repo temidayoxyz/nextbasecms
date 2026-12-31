@@ -1,6 +1,6 @@
 'use client'
 
-import type { SidebarTabClientProps } from 'payload'
+import type { SidebarTabClientProps } from 'nextbase'
 
 import React from 'react'
 

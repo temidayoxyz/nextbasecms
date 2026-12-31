@@ -127,7 +127,7 @@ test('should clean partial artifacts after recorder failure', async () => {
 
 test('should handle failure to start the recorder without leaving artifacts', async () => {
   await fixture({
-    command: '/nonexistent/payload-recorder',
+    command: '/nonexistent/nextbase-recorder',
     run: async ({ start, output }) => {
       const state = await start({ code: '' })
       assert.equal(state.status, 'failed')
@@ -286,7 +286,7 @@ test('should keep cancelling when writing stopping status fails', { timeout: 500
 })
 
 test('should discover healthy jobs alongside incomplete and corrupt entries', async () => {
-  const root = path.join(tmpdir(), `payload-demo-jobs-${process.getuid?.() ?? 'local'}`)
+  const root = path.join(tmpdir(), `nextbase-demo-jobs-${process.getuid?.() ?? 'local'}`)
   const ids = [randomUUID(), randomUUID(), randomUUID()]
   try {
     for (const id of ids) await mkdir(path.join(root, id), { recursive: true, mode: 0o700 })

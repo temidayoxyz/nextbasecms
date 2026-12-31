@@ -1,15 +1,15 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-import { isolateObjectProperty } from 'payload'
+import { isolateObjectProperty } from 'nextbase'
 
-type Args = { overrideAccess?: boolean; req: PayloadRequest }
+type Args = { overrideAccess?: boolean; req: NextbaseRequest }
 
 export const canOverrideBreadcrumbAccess = ({ overrideAccess, req }: Args): boolean =>
   overrideAccess === true && req.context.nestedDocsEnforceReadAccess !== true
 
 // Maintenance writes may bypass write access. Retain the initiating read mode
 // for their breadcrumb hooks without changing the outer request's context.
-export const getRefreshRequest = ({ overrideAccess, req }: Args): PayloadRequest => {
+export const getRefreshRequest = ({ overrideAccess, req }: Args): NextbaseRequest => {
   if (canOverrideBreadcrumbAccess({ overrideAccess, req })) {
     return req
   }

@@ -1,4 +1,4 @@
-import type { FieldAccess } from 'payload'
+import type { FieldAccess } from 'nextbase'
 
 import { checkRole } from '@/access/utilities'
 

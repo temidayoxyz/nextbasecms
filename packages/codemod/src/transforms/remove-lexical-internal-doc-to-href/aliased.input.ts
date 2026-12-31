@@ -1,5 +1,5 @@
-import { LinkHTMLConverter as LinkConverter } from '@payloadcms/richtext-lexical/html'
-import { LinkHTMLConverterAsync } from '@payloadcms/richtext-lexical/html-async'
+import { LinkHTMLConverter as LinkConverter } from '@nextbasecms/richtext-lexical/html'
+import { LinkHTMLConverterAsync } from '@nextbasecms/richtext-lexical/html-async'
 
 const internalDocToHref = ({ linkNode }) => `/${linkNode.fields.doc?.value.slug}`
 

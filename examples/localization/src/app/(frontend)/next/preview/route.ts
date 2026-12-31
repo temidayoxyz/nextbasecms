@@ -1,11 +1,11 @@
 import jwt from 'jsonwebtoken'
 import { draftMode } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { getPayload } from 'payload'
-import configPromise from '@payload-config'
-import { CollectionSlug, TypedLocale } from 'payload'
+import { getNextbase } from 'nextbase'
+import configPromise from '@nextbase-config'
+import { CollectionSlug, TypedLocale } from 'nextbase'
 
-const payloadToken = 'payload-token'
+const nextbaseToken = 'nextbase-token'
 
 export async function GET(
   req: Request & {
@@ -16,8 +16,8 @@ export async function GET(
     }
   },
 ): Promise<Response> {
-  const payload = await getPayload({ config: configPromise })
-  const token = req.cookies.get(payloadToken)?.value
+  const nextbase = await getNextbase({ config: configPromise })
+  const token = req.cookies.get(nextbaseToken)?.value
   const { searchParams } = new URL(req.url)
   const path = searchParams.get('path')
   const collection = searchParams.get('collection') as CollectionSlug
@@ -51,9 +51,9 @@ export async function GET(
     let user
 
     try {
-      user = jwt.verify(token, payload.secret)
+      user = jwt.verify(token, nextbase.secret)
     } catch (error) {
-      payload.logger.error('Error verifying token for live preview:', error)
+      nextbase.logger.error('Error verifying token for live preview:', error)
     }
 
     const draft = await draftMode()
@@ -66,7 +66,7 @@ export async function GET(
 
     // Verify the given slug exists
     try {
-      const docs = await payload.find({
+      const docs = await nextbase.find({
         collection: collection,
         draft: true,
         locale: path.split('/')[0] as TypedLocale,
@@ -82,7 +82,7 @@ export async function GET(
         return new Response('Document not found', { status: 404 })
       }
     } catch (error) {
-      payload.logger.error('Error verifying token for live preview:', error)
+      nextbase.logger.error('Error verifying token for live preview:', error)
     }
 
     draft.enable()

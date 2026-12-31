@@ -1,10 +1,10 @@
-import type { CollectionSlug } from 'payload'
+import type { CollectionSlug } from 'nextbase'
 
-import { ValidationError } from 'payload'
+import { ValidationError } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
-import type { DifferentiatedTrashCollection, Post, RestrictedCollection } from './payload-types.js'
+import type { DifferentiatedTrashCollection, Post, RestrictedCollection } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { idToString } from '../__helpers/shared/idToString.js'
@@ -23,13 +23,13 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
   let postsDocOne: Post
   let postsDocTwo: Post
 
-  test.beforeEach(async ({ payload, restClient }) => {
+  test.beforeEach(async ({ nextbase, restClient }) => {
     await restClient.login({
       slug: usersSlug,
       credentials: regularUser,
     })
 
-    user = await payload.login({
+    user = await nextbase.login({
       collection: usersSlug,
       data: {
         email: regularUser.email,
@@ -38,7 +38,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       overrideAccess: true,
     })
 
-    restrictedCollectionDoc = await payload.create({
+    restrictedCollectionDoc = await nextbase.create({
       collection: restrictedCollectionSlug as CollectionSlug,
       data: {
         title: 'With Access Control one',
@@ -46,7 +46,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       overrideAccess: true,
     })
 
-    postsDocOne = await payload.create({
+    postsDocOne = await nextbase.create({
       collection: postsSlug,
       data: {
         title: 'Doc one',
@@ -54,7 +54,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       overrideAccess: true,
     })
 
-    postsDocTwo = await payload.create({
+    postsDocTwo = await nextbase.create({
       collection: postsSlug,
       data: {
         deletedAt: new Date().toISOString(),
@@ -64,8 +64,8 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
     })
   })
 
-  test.afterEach(async ({ payload }) => {
-    await payload.delete({
+  test.afterEach(async ({ nextbase }) => {
+    await nextbase.delete({
       collection: postsSlug,
       overrideAccess: true,
       trash: true,
@@ -81,10 +81,10 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
   // The Post collection does not have any access restrictions and is used for general CRUD tests.
   test.describe('Access control', () => {
     test('should not allow bulk soft-deleting documents when restricted by delete access', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.update({
+        nextbase.update({
           collection: restrictedCollectionSlug,
           data: {
             deletedAt: new Date().toISOString(),
@@ -106,10 +106,10 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should not allow soft-deleting a document when restricted by delete access', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.update({
+        nextbase.update({
           id: restrictedCollectionDoc.id, // Using ID to target specific document
           collection: restrictedCollectionSlug,
           data: {
@@ -137,9 +137,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
     let adminUser: any
     const createdDocIds: (number | string)[] = []
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
       // Login as admin user
-      adminUser = await payload.login({
+      adminUser = await nextbase.login({
         collection: usersSlug,
         data: {
           email: devUser.email,
@@ -149,11 +149,11 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
     })
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       // Clean up created documents
       for (const id of createdDocIds) {
         try {
-          await payload.delete({
+          await nextbase.delete({
             id,
             collection: differentiatedTrashCollectionSlug,
             overrideAccess: true,
@@ -167,9 +167,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test.describe('trashing documents (soft delete)', () => {
-      test('should allow regular user to trash (soft-delete) a document', async ({ payload }) => {
+      test('should allow regular user to trash (soft-delete) a document', async ({ nextbase }) => {
         // Create a document as admin
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: differentiatedTrashCollectionSlug as CollectionSlug,
           data: { title: 'Regular user trash test' },
           overrideAccess: true,
@@ -178,7 +178,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         createdDocIds.push(doc.id)
 
         // Regular user should be able to trash the document
-        const trashedDoc = await payload.update({
+        const trashedDoc = await nextbase.update({
           id: doc.id,
           collection: differentiatedTrashCollectionSlug,
           data: {
@@ -191,9 +191,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(trashedDoc.deletedAt).toBeDefined()
       })
 
-      test('should allow admin to trash (soft-delete) a document', async ({ payload }) => {
+      test('should allow admin to trash (soft-delete) a document', async ({ nextbase }) => {
         // Create a document
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: differentiatedTrashCollectionSlug as CollectionSlug,
           data: { title: 'Admin trash test' },
           overrideAccess: true,
@@ -202,7 +202,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         createdDocIds.push(doc.id)
 
         // Admin should be able to trash the document
-        const trashedDoc = await payload.update({
+        const trashedDoc = await nextbase.update({
           id: doc.id,
           collection: differentiatedTrashCollectionSlug,
           data: {
@@ -218,10 +218,10 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
     test.describe('permanently deleting documents', () => {
       test('should NOT allow regular user to permanently delete a trashed document', async ({
-        payload,
+        nextbase,
       }) => {
         // Create and trash a document
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: differentiatedTrashCollectionSlug as CollectionSlug,
           data: {
             deletedAt: new Date().toISOString(),
@@ -234,7 +234,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
         // Regular user should NOT be able to permanently delete
         await expect(
-          payload.delete({
+          nextbase.delete({
             id: doc.id,
             collection: differentiatedTrashCollectionSlug,
             overrideAccess: false,
@@ -248,9 +248,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         })
       })
 
-      test('should allow admin to permanently delete a trashed document', async ({ payload }) => {
+      test('should allow admin to permanently delete a trashed document', async ({ nextbase }) => {
         // Create and trash a document
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: differentiatedTrashCollectionSlug as CollectionSlug,
           data: {
             deletedAt: new Date().toISOString(),
@@ -260,7 +260,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         // Admin should be able to permanently delete
-        const deletedDoc = await payload.delete({
+        const deletedDoc = await nextbase.delete({
           id: doc.id,
           collection: differentiatedTrashCollectionSlug,
           overrideAccess: false,
@@ -272,7 +272,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
         // Verify document is gone
         await expect(
-          payload.findByID({
+          nextbase.findByID({
             id: doc.id,
             collection: differentiatedTrashCollectionSlug,
             overrideAccess: true,
@@ -283,15 +283,15 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test.describe('bulk operations with differentiated permissions', () => {
-      test('should allow regular user to bulk trash documents', async ({ payload }) => {
+      test('should allow regular user to bulk trash documents', async ({ nextbase }) => {
         // Create multiple documents
-        const doc1 = await payload.create({
+        const doc1 = await nextbase.create({
           collection: differentiatedTrashCollectionSlug as CollectionSlug,
           data: { title: 'Bulk trash test 1' },
           overrideAccess: true,
         })
 
-        const doc2 = await payload.create({
+        const doc2 = await nextbase.create({
           collection: differentiatedTrashCollectionSlug as CollectionSlug,
           data: { title: 'Bulk trash test 2' },
           overrideAccess: true,
@@ -300,7 +300,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         createdDocIds.push(doc1.id, doc2.id)
 
         // Regular user should be able to bulk trash
-        const result = await payload.update({
+        const result = await nextbase.update({
           collection: differentiatedTrashCollectionSlug,
           data: {
             deletedAt: new Date().toISOString(),
@@ -319,10 +319,10 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should NOT allow regular user to bulk permanently delete trashed documents', async ({
-        payload,
+        nextbase,
       }) => {
         // Create multiple trashed documents
-        const doc1 = await payload.create({
+        const doc1 = await nextbase.create({
           collection: differentiatedTrashCollectionSlug as CollectionSlug,
           data: {
             deletedAt: new Date().toISOString(),
@@ -331,7 +331,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const doc2 = await payload.create({
+        const doc2 = await nextbase.create({
           collection: differentiatedTrashCollectionSlug as CollectionSlug,
           data: {
             deletedAt: new Date().toISOString(),
@@ -344,7 +344,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
         // Regular user should NOT be able to bulk permanently delete
         await expect(
-          payload.delete({
+          nextbase.delete({
             collection: differentiatedTrashCollectionSlug,
             overrideAccess: false,
             trash: true,
@@ -362,7 +362,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         // Verify documents still exist
-        const remaining = await payload.find({
+        const remaining = await nextbase.find({
           collection: differentiatedTrashCollectionSlug,
           overrideAccess: true,
           trash: true,
@@ -377,10 +377,10 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should allow admin to bulk permanently delete trashed documents', async ({
-        payload,
+        nextbase,
       }) => {
         // Create multiple trashed documents
-        const doc1 = await payload.create({
+        const doc1 = await nextbase.create({
           collection: differentiatedTrashCollectionSlug as CollectionSlug,
           data: {
             deletedAt: new Date().toISOString(),
@@ -389,7 +389,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const doc2 = await payload.create({
+        const doc2 = await nextbase.create({
           collection: differentiatedTrashCollectionSlug as CollectionSlug,
           data: {
             deletedAt: new Date().toISOString(),
@@ -399,7 +399,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         // Admin should be able to bulk permanently delete
-        const result = await payload.delete({
+        const result = await nextbase.delete({
           collection: differentiatedTrashCollectionSlug,
           overrideAccess: false,
           trash: true,
@@ -417,7 +417,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         )
 
         // Verify documents are gone
-        const remaining = await payload.find({
+        const remaining = await nextbase.find({
           collection: differentiatedTrashCollectionSlug,
           overrideAccess: true,
           trash: true,
@@ -436,9 +436,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
   test.describe('LOCAL API', () => {
     test.describe('find', () => {
       test('should return all docs including soft-deleted docs in find with trash: true', async ({
-        payload,
+        nextbase,
       }) => {
-        const allDocs = await payload.find({
+        const allDocs = await nextbase.find({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -447,8 +447,8 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(allDocs.totalDocs).toEqual(2)
       })
 
-      test('should return only soft-deleted docs in find with trash: true', async ({ payload }) => {
-        const trashedDocs = await payload.find({
+      test('should return only soft-deleted docs in find with trash: true', async ({ nextbase }) => {
+        const trashedDocs = await nextbase.find({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -464,9 +464,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should return only non-soft-deleted docs in find with trash: false', async ({
-        payload,
+        nextbase,
       }) => {
-        const normalDocs = await payload.find({
+        const normalDocs = await nextbase.find({
           collection: postsSlug,
           overrideAccess: true,
           trash: false,
@@ -477,9 +477,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should find restored documents after setting deletedAt to null', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.update({
+        await nextbase.update({
           id: postsDocTwo.id,
           collection: postsSlug,
           data: {
@@ -489,7 +489,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
           trash: true,
         })
 
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: postsSlug,
           overrideAccess: true, // Normal query should return it now
           trash: false,
@@ -506,16 +506,16 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
     test.describe('findDistinct', () => {
       test('should return all unique values for a field (excluding soft-deleted docs by default)', async ({
-        payload,
+        nextbase,
       }) => {
         // Add a duplicate title
-        await payload.create({
+        await nextbase.create({
           collection: postsSlug,
           data: { title: 'Doc one' },
           overrideAccess: true,
         })
 
-        const result = await payload.findDistinct({
+        const result = await nextbase.findDistinct({
           collection: postsSlug,
           field: 'title',
           overrideAccess: true,
@@ -529,8 +529,8 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(titles).toHaveLength(1)
       })
 
-      test('should include soft-deleted docs when trash: true', async ({ payload }) => {
-        const result = await payload.findDistinct({
+      test('should include soft-deleted docs when trash: true', async ({ nextbase }) => {
+        const result = await nextbase.findDistinct({
           collection: postsSlug,
           field: 'title',
           overrideAccess: true,
@@ -544,9 +544,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should return only distinct values from soft-deleted docs when where[deletedAt][exists]=true', async ({
-        payload,
+        nextbase,
       }) => {
-        const result = await payload.findDistinct({
+        const result = await nextbase.findDistinct({
           collection: postsSlug,
           field: 'title',
           overrideAccess: true,
@@ -560,8 +560,8 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(titles).toEqual(['Doc two']) // Only the soft-deleted doc
       })
 
-      test('should respect where filters when retrieving distinct values', async ({ payload }) => {
-        const result = await payload.findDistinct({
+      test('should respect where filters when retrieving distinct values', async ({ nextbase }) => {
+        const result = await nextbase.findDistinct({
           collection: postsSlug,
           field: 'title',
           overrideAccess: true,
@@ -577,8 +577,8 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test.describe('findByID operation', () => {
-      test('should return a soft-deleted document when trash: true', async ({ payload }) => {
-        const trashedPostDoc: Post = await payload.findByID({
+      test('should return a soft-deleted document when trash: true', async ({ nextbase }) => {
+        const trashedPostDoc: Post = await nextbase.findByID({
           id: postsDocTwo.id,
           collection: postsSlug,
           overrideAccess: true,
@@ -592,10 +592,10 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should throw NotFound error when trying to find a soft-deleted document w/o trash: true', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.findByID({
+          nextbase.findByID({
             id: postsDocTwo.id,
             collection: postsSlug,
             overrideAccess: true,
@@ -603,7 +603,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         ).rejects.toThrow('Not Found')
 
         await expect(
-          payload.findByID({
+          nextbase.findByID({
             id: postsDocTwo.id,
             collection: postsSlug,
             overrideAccess: true,
@@ -615,9 +615,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
     test.describe('findVersions operation', () => {
       test('should return all versions including soft-deleted docs in findVersions with trash: true', async ({
-        payload,
+        nextbase,
       }) => {
-        const allVersions = await payload.findVersions({
+        const allVersions = await nextbase.findVersions({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -629,9 +629,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should return only soft-deleted docs in findVersions with trash: true', async ({
-        payload,
+        nextbase,
       }) => {
-        const trashedVersions = await payload.findVersions({
+        const trashedVersions = await nextbase.findVersions({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -647,9 +647,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should return only non-soft-deleted docs in findVersions with trash: false', async ({
-        payload,
+        nextbase,
       }) => {
-        const normalVersions = await payload.findVersions({
+        const normalVersions = await nextbase.findVersions({
           collection: postsSlug,
           overrideAccess: true,
           trash: false,
@@ -660,9 +660,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should find versions where version.deletedAt is null after restore', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.update({
+        await nextbase.update({
           id: postsDocTwo.id,
           collection: postsSlug,
           data: {
@@ -672,7 +672,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
           trash: true,
         })
 
-        const versions = await payload.findVersions({
+        const versions = await nextbase.findVersions({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -689,9 +689,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
     test.describe('findVersionByID operation', () => {
       test('should return a soft-deleted version document when trash: true', async ({
-        payload,
+        nextbase,
       }) => {
-        const trashedVersions = await payload.findVersions({
+        const trashedVersions = await nextbase.findVersions({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -706,7 +706,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
         const version = trashedVersions.docs[0]
 
-        const trashedVersionDoc = await payload.findVersionByID({
+        const trashedVersionDoc = await nextbase.findVersionByID({
           id: version!.id,
           collection: postsSlug,
           overrideAccess: true,
@@ -720,9 +720,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should throw NotFound error when trying to find a soft-deleted version document w/o trash: true', async ({
-        payload,
+        nextbase,
       }) => {
-        const trashedVersions = await payload.findVersions({
+        const trashedVersions = await nextbase.findVersions({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -738,7 +738,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         const version = trashedVersions.docs[0]
 
         await expect(
-          payload.findVersionByID({
+          nextbase.findVersionByID({
             id: version!.id,
             collection: postsSlug,
             overrideAccess: true,
@@ -746,7 +746,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         ).rejects.toThrow('Not Found')
 
         await expect(
-          payload.findVersionByID({
+          nextbase.findVersionByID({
             id: version!.id,
             collection: postsSlug,
             overrideAccess: true,
@@ -757,8 +757,8 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test.describe('updateByID operation', () => {
-      test('should update a single soft-deleted document when trash: true', async ({ payload }) => {
-        const updatedPostDoc: Post = await payload.update({
+      test('should update a single soft-deleted document when trash: true', async ({ nextbase }) => {
+        const updatedPostDoc: Post = await nextbase.update({
           id: postsDocTwo.id,
           collection: postsSlug,
           data: {
@@ -776,10 +776,10 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should throw NotFound error when trying to update a soft-deleted document w/o trash: true', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.update({
+          nextbase.update({
             id: postsDocTwo.id,
             collection: postsSlug,
             data: {
@@ -790,7 +790,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         ).rejects.toThrow('Not Found')
 
         await expect(
-          payload.update({
+          nextbase.update({
             id: postsDocTwo.id,
             collection: postsSlug,
             data: {
@@ -802,8 +802,8 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         ).rejects.toThrow('Not Found')
       })
 
-      test('should update a single normal document when trash: false', async ({ payload }) => {
-        const updatedPostDoc: Post = await payload.update({
+      test('should update a single normal document when trash: false', async ({ nextbase }) => {
+        const updatedPostDoc: Post = await nextbase.update({
           id: postsDocOne.id,
           collection: postsSlug,
           data: {
@@ -819,9 +819,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should restore a soft-deleted document by setting deletedAt to null', async ({
-        payload,
+        nextbase,
       }) => {
-        const restored = await payload.update({
+        const restored = await nextbase.update({
           id: postsDocTwo.id,
           collection: postsSlug,
           data: {
@@ -834,7 +834,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(restored.deletedAt).toBeNull()
 
         // Should now show up in trash: false queries
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: postsSlug,
           overrideAccess: true,
           trash: false,
@@ -847,8 +847,8 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test.describe('update operation', () => {
-      test('should update only normal document when trash: false', async ({ payload }) => {
-        const result = await payload.update({
+      test('should update only normal document when trash: false', async ({ nextbase }) => {
+        const result = await nextbase.update({
           collection: postsSlug,
           data: {
             title: 'Updated Doc',
@@ -873,9 +873,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should update all documents including soft-deleted documents when trash: true', async ({
-        payload,
+        nextbase,
       }) => {
-        const result = await payload.update({
+        const result = await nextbase.update({
           collection: postsSlug,
           data: {
             title: 'A New Updated Doc',
@@ -903,9 +903,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should only update soft-deleted documents when trash: true and where[deletedAt][exists]=true', async ({
-        payload,
+        nextbase,
       }) => {
-        const docThree = await payload.create({
+        const docThree = await nextbase.create({
           collection: postsSlug,
           data: {
             deletedAt: new Date().toISOString(),
@@ -914,7 +914,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const result = await payload.update({
+        const result = await nextbase.update({
           collection: postsSlug,
           data: {
             title: 'Updated Soft Deleted Doc',
@@ -936,7 +936,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(result.docs[1]?.deletedAt).toEqual(postsDocTwo.deletedAt)
 
         // Clean up
-        await payload.delete({
+        await nextbase.delete({
           id: docThree.id,
           collection: postsSlug,
           overrideAccess: true,
@@ -947,9 +947,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
     test.describe('delete operation', () => {
       test('should perma delete all docs including soft-deleted documents when trash: true', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.delete({
+        await nextbase.delete({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -960,7 +960,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
           },
         })
 
-        const allDocs = await payload.find({
+        const allDocs = await nextbase.find({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -969,8 +969,8 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(allDocs.totalDocs).toEqual(0)
       })
 
-      test('should only perma delete normal docs when trash: false', async ({ payload }) => {
-        await payload.delete({
+      test('should only perma delete normal docs when trash: false', async ({ nextbase }) => {
+        await nextbase.delete({
           collection: postsSlug,
           overrideAccess: true,
           trash: false,
@@ -981,7 +981,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
           },
         })
 
-        const allDocs = await payload.find({
+        const allDocs = await nextbase.find({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -993,8 +993,8 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test.describe('trashing documents with validation issues', () => {
-      test('should validate submitted fields when trashing a document', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should validate submitted fields when trashing a document', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: postsSlug,
           data: {
             title: 'Validate trash update',
@@ -1004,7 +1004,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
         try {
           await expect(
-            payload.update({
+            nextbase.update({
               id: doc.id,
               collection: postsSlug,
               data: {
@@ -1015,7 +1015,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
             }),
           ).rejects.toThrow(ValidationError)
         } finally {
-          await payload.delete({
+          await nextbase.delete({
             id: doc.id,
             collection: postsSlug,
             overrideAccess: true,
@@ -1025,9 +1025,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should validate submitted fields when updating a trashed document', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: postsSlug,
           data: {
             deletedAt: new Date().toISOString(),
@@ -1038,7 +1038,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
         try {
           await expect(
-            payload.update({
+            nextbase.update({
               id: doc.id,
               collection: postsSlug,
               data: {
@@ -1049,7 +1049,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
             }),
           ).rejects.toThrow(ValidationError)
         } finally {
-          await payload.delete({
+          await nextbase.delete({
             id: doc.id,
             collection: postsSlug,
             overrideAccess: true,
@@ -1059,9 +1059,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should allow trashing a draft with an omitted incomplete rich text field', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: postsSlug,
           data: {
             richText: {
@@ -1094,7 +1094,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         try {
-          const trashedDoc = await payload.update({
+          const trashedDoc = await nextbase.update({
             id: doc.id,
             collection: postsSlug,
             data: {
@@ -1105,7 +1105,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
           expect(trashedDoc.deletedAt).toBeDefined()
         } finally {
-          await payload.delete({
+          await nextbase.delete({
             id: doc.id,
             collection: postsSlug,
             overrideAccess: true,
@@ -1115,10 +1115,10 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should allow trashing documents with empty required fields (draft scenario)', async ({
-        payload,
+        nextbase,
       }) => {
         // Create a draft document with empty required field
-        const draftDoc = await payload.create({
+        const draftDoc = await nextbase.create({
           collection: postsSlug,
           data: {
             _status: 'draft',
@@ -1132,7 +1132,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(draftDoc._status).toBe('draft')
 
         // Should be able to trash the document even with empty required field
-        const trashedDoc = await payload.update({
+        const trashedDoc = await nextbase.update({
           id: draftDoc.id,
           collection: postsSlug,
           data: {
@@ -1146,7 +1146,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(trashedDoc._status).toBe('draft')
 
         // Clean up
-        await payload.delete({
+        await nextbase.delete({
           id: draftDoc.id,
           collection: postsSlug,
           overrideAccess: true,
@@ -1155,10 +1155,10 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should allow restoring trashed drafts with empty required fields as draft', async ({
-        payload,
+        nextbase,
       }) => {
         // Create a draft document with empty required field
-        const draftDoc = await payload.create({
+        const draftDoc = await nextbase.create({
           collection: postsSlug,
           data: {
             _status: 'draft',
@@ -1169,7 +1169,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         // Trash it
-        await payload.update({
+        await nextbase.update({
           id: draftDoc.id,
           collection: postsSlug,
           data: {
@@ -1179,7 +1179,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         // Should be able to restore as draft without validation errors
-        const restoredDoc = await payload.update({
+        const restoredDoc = await nextbase.update({
           id: draftDoc.id,
           collection: postsSlug,
           data: {
@@ -1195,7 +1195,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(restoredDoc._status).toBe('draft')
 
         // Clean up
-        await payload.delete({
+        await nextbase.delete({
           id: draftDoc.id,
           collection: postsSlug,
           overrideAccess: true,
@@ -1204,10 +1204,10 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should NOT allow restoring trashed drafts with empty required fields as published', async ({
-        payload,
+        nextbase,
       }) => {
         // Create a draft document with empty required field
-        const draftDoc = await payload.create({
+        const draftDoc = await nextbase.create({
           collection: postsSlug,
           data: {
             _status: 'draft',
@@ -1218,7 +1218,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         // Trash it
-        await payload.update({
+        await nextbase.update({
           id: draftDoc.id,
           collection: postsSlug,
           data: {
@@ -1229,7 +1229,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
         // Should NOT be able to restore as published - should fail validation
         await expect(
-          payload.update({
+          nextbase.update({
             id: draftDoc.id,
             collection: postsSlug,
             data: {
@@ -1242,7 +1242,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         ).rejects.toThrow(/invalid/i)
 
         // Clean up
-        await payload.delete({
+        await nextbase.delete({
           id: draftDoc.id,
           collection: postsSlug,
           overrideAccess: true,
@@ -1253,10 +1253,10 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
     test.describe('deleteByID operation', () => {
       test('should throw NotFound error when trying to delete a soft-deleted document w/o trash: true', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.delete({
+          nextbase.delete({
             id: postsDocTwo.id,
             collection: postsSlug,
             overrideAccess: true,
@@ -1264,7 +1264,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         ).rejects.toThrow('Not Found')
 
         await expect(
-          payload.delete({
+          nextbase.delete({
             id: postsDocTwo.id,
             collection: postsSlug,
             overrideAccess: true,
@@ -1273,15 +1273,15 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         ).rejects.toThrow('Not Found')
       })
 
-      test('should delete a soft-deleted document when trash: true', async ({ payload }) => {
-        await payload.delete({
+      test('should delete a soft-deleted document when trash: true', async ({ nextbase }) => {
+        await nextbase.delete({
           id: postsDocTwo.id,
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
         })
 
-        const allDocs = await payload.find({
+        const allDocs = await nextbase.find({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -1294,10 +1294,10 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
     test.describe('restoreVersion operation', () => {
       test('should throw error when restoring a version of a trashed document', async ({
-        payload,
+        nextbase,
       }) => {
         // Create a version of postsDocTwo (which is soft-deleted)
-        await payload.update({
+        await nextbase.update({
           id: postsDocTwo.id,
           collection: postsSlug,
           data: { title: 'Updated Before Restore Attempt' },
@@ -1305,7 +1305,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
           trash: true,
         })
 
-        const { docs: versions } = await payload.findVersions({
+        const { docs: versions } = await nextbase.findVersions({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -1315,7 +1315,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(version).toBeDefined()
 
         await expect(
-          payload.restoreVersion({
+          nextbase.restoreVersion({
             id: version!.id,
             collection: postsSlug,
             overrideAccess: true,
@@ -1324,15 +1324,15 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should restore a version saved while the document was trashed after the document is restored', async ({
-        payload,
+        nextbase,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: postsSlug,
           data: { title: 'Saved while trashed' },
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: post.id,
           collection: postsSlug,
           data: { deletedAt: new Date().toISOString() },
@@ -1340,7 +1340,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
           trash: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: post.id,
           collection: postsSlug,
           data: { deletedAt: null, title: 'Current' },
@@ -1348,7 +1348,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
           trash: true,
         })
 
-        const { docs: versions } = await payload.findVersions({
+        const { docs: versions } = await nextbase.findVersions({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -1359,7 +1359,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
         expect(versions).toHaveLength(1)
 
-        const restored = await payload.restoreVersion({
+        const restored = await nextbase.restoreVersion({
           id: versions[0]!.id,
           collection: postsSlug,
           overrideAccess: false,
@@ -1369,7 +1369,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(restored.title).toBe('Saved while trashed')
         expect(restored.deletedAt).toBeFalsy()
 
-        const { docs: notTrashed } = await payload.find({
+        const { docs: notTrashed } = await nextbase.find({
           collection: postsSlug,
           overrideAccess: true,
           where: { id: { equals: post.id } },
@@ -1377,7 +1377,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
         expect(notTrashed).toHaveLength(1)
 
-        await payload.restoreVersion({
+        await nextbase.restoreVersion({
           id: versions[0]!.id,
           collection: postsSlug,
           draft: true,
@@ -1385,7 +1385,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
           user: user.user,
         })
 
-        const latestDraft = await payload.findByID({
+        const latestDraft = await nextbase.findByID({
           id: post.id,
           collection: postsSlug,
           draft: true,
@@ -1399,9 +1399,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
     test.describe('count operation', () => {
       test('should return total count of non-soft-deleted documents by default (trash: false)', async ({
-        payload,
+        nextbase,
       }) => {
-        const result = await payload.count({
+        const result = await nextbase.count({
           collection: postsSlug,
           overrideAccess: true,
         })
@@ -1410,9 +1410,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should return total count of all documents including soft-deleted when trash: true', async ({
-        payload,
+        nextbase,
       }) => {
-        const result = await payload.count({
+        const result = await nextbase.count({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -1422,9 +1422,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should return count of only soft-deleted documents when where[deletedAt][exists]=true', async ({
-        payload,
+        nextbase,
       }) => {
-        const result = await payload.count({
+        const result = await nextbase.count({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -1436,12 +1436,12 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should preserve localized field data when bulk trashing draft documents', async ({
-      payload,
+      nextbase,
     }) => {
       const localizedFieldValueEN = 'Localized Draft Content EN'
       const localizedFieldValueES = 'Localized Draft Content ES'
 
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsSlug,
         data: {
           _status: 'draft',
@@ -1452,7 +1452,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
       // Update en locale as draft - isSavingDraft = true skips updateOne on the main table,
       // storing localized data only in the versions table
-      await payload.update({
+      await nextbase.update({
         id: post.id,
         collection: postsSlug,
         data: {
@@ -1464,7 +1464,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: post.id,
         collection: postsSlug,
         data: {
@@ -1478,7 +1478,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
       // Bulk trash the document (simulates list view "Move to Trash")
       // This reads from the main table which has stale/empty localizedField
-      const trashResult = await payload.update({
+      const trashResult = await nextbase.update({
         collection: postsSlug,
         data: {
           deletedAt: new Date().toISOString(),
@@ -1495,7 +1495,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(trashResult.docs[0]?.deletedAt).toBeTruthy()
 
       // Fetch the latest draft version of the trashed document for each locale
-      const trashedDocEN = await payload.findByID({
+      const trashedDocEN = await nextbase.findByID({
         id: post.id,
         collection: postsSlug,
         draft: true,
@@ -1504,7 +1504,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         trash: true,
       })
 
-      const trashedDocES = await payload.findByID({
+      const trashedDocES = await nextbase.findByID({
         id: post.id,
         collection: postsSlug,
         draft: true,
@@ -1758,12 +1758,12 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should only update soft-deleted documents when trash: true and where[deletedAt][exists]=true', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const query = `?trash=true&where[deletedAt][exists]=true`
 
-        const docThree = await payload.create({
+        const docThree = await nextbase.create({
           collection: postsSlug,
           data: {
             deletedAt: new Date().toISOString(),
@@ -1788,7 +1788,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(result.docs[1]?.deletedAt).toEqual(postsDocTwo.deletedAt)
 
         // Clean up
-        await payload.delete({
+        await nextbase.delete({
           id: docThree.id,
           collection: postsSlug,
           overrideAccess: true,
@@ -1850,7 +1850,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
     test.describe('restoreVersion operation', () => {
       test('should throw error when restoring a version of a trashed document', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const updateRes = await restClient.PATCH(`/${postsSlug}/${postsDocTwo.id}?trash=true`, {
@@ -1858,7 +1858,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
         })
         expect(updateRes.status).toBe(200)
 
-        const { docs: versions } = await payload.findVersions({
+        const { docs: versions } = await nextbase.findVersions({
           collection: postsSlug,
           overrideAccess: true,
           trash: true,
@@ -1977,12 +1977,12 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should find restored documents after setting deletedAt to null', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const mutation = `
           mutation {
-            updatePost(id: ${idToString(postsDocTwo.id, payload)}, trash: true, data: {
+            updatePost(id: ${idToString(postsDocTwo.id, nextbase)}, trash: true, data: {
               deletedAt: null
             }) {
               id
@@ -2013,12 +2013,12 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
     test.describe('findByID query', () => {
       test('should return a soft-deleted doc by ID with trash=true', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const query = `
           query {
-            Post(id: ${idToString(postsDocTwo.id, payload)}, trash: true) {
+            Post(id: ${idToString(postsDocTwo.id, nextbase)}, trash: true) {
               id
               deletedAt
             }
@@ -2034,12 +2034,12 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should 404 when trying to get a soft-deleted doc without trash=true', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const query = `
           query {
-            Post(id: ${idToString(postsDocTwo.id, payload)}) {
+            Post(id: ${idToString(postsDocTwo.id, nextbase)}) {
               id
             }
           }
@@ -2144,12 +2144,12 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should find versions where version.deletedAt is null after restore', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const mutation = `
           mutation {
-            updatePost(id: ${idToString(postsDocTwo.id, payload)}, trash: true, data: { deletedAt: null }) {
+            updatePost(id: ${idToString(postsDocTwo.id, nextbase)}, trash: true, data: { deletedAt: null }) {
               id
               title
               deletedAt
@@ -2195,7 +2195,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
     test.describe('findVersionByID endpoint', () => {
       test('should return a soft-deleted document when trash: true', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         // First, get the version ID of the soft-deleted trash enabled doc
@@ -2226,7 +2226,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
         const detailQuery = `
           query {
-            versionPost(id: ${idToString(trashedVersion.id, payload)}, trash: true) {
+            versionPost(id: ${idToString(trashedVersion.id, nextbase)}, trash: true) {
               id
               version {
                 deletedAt
@@ -2243,7 +2243,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should throw NotFound error when trying to find a soft-deleted version document w/o trash: true', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         // First, get the version ID of the soft-deleted trash enabled doc
@@ -2271,7 +2271,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
         const detailQuery = `
           query {
-            versionPost(id: ${idToString(trashedVersion.id, payload)}) {
+            versionPost(id: ${idToString(trashedVersion.id, nextbase)}) {
               id
             }
           }
@@ -2286,12 +2286,12 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
     test.describe('updateByID query', () => {
       test('should update a single soft-deleted doc when trash=true', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const query = `
           mutation {
-            updatePost(id: ${idToString(postsDocTwo.id, payload)}, trash: true, data: { title: "Updated Soft Deleted via GQL" }) {
+            updatePost(id: ${idToString(postsDocTwo.id, nextbase)}, trash: true, data: { title: "Updated Soft Deleted via GQL" }) {
               id
               title
               deletedAt
@@ -2308,12 +2308,12 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should throw NotFound error when trying to update a soft-deleted document w/o trash: true', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const query = `
           mutation {
-            updatePost(id: ${idToString(postsDocTwo.id, payload)}, data: { title: "Should Fail" }) {
+            updatePost(id: ${idToString(postsDocTwo.id, nextbase)}, data: { title: "Should Fail" }) {
               id
             }
           }
@@ -2325,12 +2325,12 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should update a single normal document when trash: false', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const query = `
           mutation {
-            updatePost(id: ${idToString(postsDocOne.id, payload)}, trash: false, data: { title: "Updated Normal via GQL" }) {
+            updatePost(id: ${idToString(postsDocOne.id, nextbase)}, trash: false, data: { title: "Updated Normal via GQL" }) {
               id
               title
               deletedAt
@@ -2347,12 +2347,12 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should restore a soft-deleted document by setting deletedAt to null', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const mutation = `
           mutation {
-            updatePost(id: ${idToString(postsDocTwo.id, payload)}, trash: true, data: {
+            updatePost(id: ${idToString(postsDocTwo.id, nextbase)}, trash: true, data: {
               deletedAt: null
             }) {
               id
@@ -2404,12 +2404,12 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
     test.describe('deleteByID query', () => {
       test('should throw NotFound error when trying to delete a soft-deleted document w/o trash: true', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const query = `
           mutation {
-            deletePost(id: ${idToString(postsDocTwo.id, payload)}) {
+            deletePost(id: ${idToString(postsDocTwo.id, nextbase)}) {
                 id
             }
           }
@@ -2422,12 +2422,12 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should delete a soft-deleted document when trash: true', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const query = `
           mutation {
-            deletePost(id: ${idToString(postsDocTwo.id, payload)}, trash: true) {
+            deletePost(id: ${idToString(postsDocTwo.id, nextbase)}, trash: true) {
                 id
             }
           }
@@ -2441,12 +2441,12 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
     test.describe('restoreVersion operation', () => {
       test('should throw error when restoring a version of a trashed document', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const updateMutation = `
           mutation {
-            updatePost(id: ${idToString(postsDocTwo.id, payload)}, trash: true, data: {
+            updatePost(id: ${idToString(postsDocTwo.id, nextbase)}, trash: true, data: {
               title: "Soft Deleted Version"
             }) {
               id
@@ -2487,7 +2487,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
 
         const restoreMutation = `
           mutation {
-            restoreVersionPost(id: ${idToString(version.id, payload)}) {
+            restoreVersionPost(id: ${idToString(version.id, nextbase)}) {
               id
             }
           }
@@ -2559,18 +2559,18 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
   test.describe('Relationship population', () => {
     const createdPageIDs: (number | string)[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdPageIDs) {
-        await payload.delete({ id, collection: pagesSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: pagesSlug, overrideAccess: true })
       }
       createdPageIDs.length = 0
     })
 
     test('should not include trashed document IDs in hasMany relationship population', async ({
-      payload,
+      nextbase,
     }) => {
       // postsDocOne is non-trashed, postsDocTwo is trashed
-      const page = await payload.create({
+      const page = await nextbase.create({
         collection: pagesSlug,
         data: {
           relatedPosts: [postsDocOne.id, postsDocTwo.id],
@@ -2580,7 +2580,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
       createdPageIDs.push(page.id)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: page.id,
         collection: pagesSlug,
         depth: 1,
@@ -2595,9 +2595,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should return null for a trashed document in a single relationship', async ({
-      payload,
+      nextbase,
     }) => {
-      const page = await payload.create({
+      const page = await nextbase.create({
         collection: pagesSlug,
         data: {
           featuredPost: postsDocTwo.id,
@@ -2607,7 +2607,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
       createdPageIDs.push(page.id)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: page.id,
         collection: pagesSlug,
         depth: 1,
@@ -2617,8 +2617,8 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(result.featuredPost).toBeNull()
     })
 
-    test('should populate a non-trashed document in a single relationship', async ({ payload }) => {
-      const page = await payload.create({
+    test('should populate a non-trashed document in a single relationship', async ({ nextbase }) => {
+      const page = await nextbase.create({
         collection: pagesSlug,
         data: {
           featuredPost: postsDocOne.id,
@@ -2628,7 +2628,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
       createdPageIDs.push(page.id)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: page.id,
         collection: pagesSlug,
         depth: 1,
@@ -2638,9 +2638,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       expect((result.featuredPost as Post)?.id).toBe(postsDocOne.id)
     })
 
-    test('should include trashed documents in relationship when depth=0', async ({ payload }) => {
+    test('should include trashed documents in relationship when depth=0', async ({ nextbase }) => {
       // At depth=0, relationships are returned as IDs - but trashed IDs should still be filtered
-      const page = await payload.create({
+      const page = await nextbase.create({
         collection: pagesSlug,
         data: {
           relatedPosts: [postsDocOne.id, postsDocTwo.id],
@@ -2650,7 +2650,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
       createdPageIDs.push(page.id)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: page.id,
         collection: pagesSlug,
         depth: 0,
@@ -2668,9 +2668,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
   test.describe('Writes referencing a trashed document', () => {
     const createdRegistrationIDs: (number | string)[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdRegistrationIDs) {
-        await payload.delete({ id, collection: registrationsSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: registrationsSlug, overrideAccess: true })
       }
       createdRegistrationIDs.length = 0
     })
@@ -2678,9 +2678,9 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
     // The `registrations` afterChange hook reads the related post and swallows the
     // resulting NotFound. That swallowed read must not roll back the create.
     test('should persist a document whose required relationship points at a trashed document', async ({
-      payload,
+      nextbase,
     }) => {
-      const registration = await payload.create({
+      const registration = await nextbase.create({
         collection: registrationsSlug,
         data: {
           post: postsDocTwo.id,
@@ -2690,7 +2690,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       })
       createdRegistrationIDs.push(registration.id)
 
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: registrationsSlug,
         overrideAccess: true,
         where: {
@@ -2704,7 +2704,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test('should persist a document created over REST whose relationship points at a trashed document', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const response = await restClient.POST(`/${registrationsSlug}`, {
@@ -2719,7 +2719,7 @@ test.suite('trash', { config: './config.ts', resetBetweenTests: false }, () => {
       expect(response.status).toBe(201)
       createdRegistrationIDs.push(doc.id)
 
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: registrationsSlug,
         overrideAccess: true,
         where: {

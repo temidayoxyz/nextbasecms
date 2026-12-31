@@ -1,0 +1,28 @@
+import { mongooseAdapter } from '@nextbasecms/db-mongodb'
+import { slateEditor } from '@nextbasecms/richtext-slate'
+import { fileURLToPath } from 'node:url'
+import path from 'path'
+import { buildConfig } from 'nextbase'
+
+import { Users } from './collections/Users'
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+export default buildConfig({
+  admin: {
+    components: {
+      beforeLogin: ['@/components/BeforeLogin#BeforeLogin'],
+    },
+  },
+  collections: [Users],
+  cors: [process.env.NEXT_PUBLIC_SERVER_URL || ''].filter(Boolean),
+  csrf: [process.env.NEXT_PUBLIC_SERVER_URL || ''].filter(Boolean),
+  db: mongooseAdapter({
+    url: process.env.DATABASE_URL || '',
+  }),
+  editor: slateEditor({}),
+  secret: process.env.NEXTBASE_SECRET || '',
+  typescript: {
+    outputFile: path.resolve(dirname, 'nextbase-types.ts'),
+  },
+})

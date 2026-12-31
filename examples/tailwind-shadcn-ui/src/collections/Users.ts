@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload/types'
+import type { CollectionConfig } from 'nextbase/types'
 
 export const Users: CollectionConfig = {
   slug: 'users',

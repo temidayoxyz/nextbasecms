@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .slot-table__tr--clickable {
     cursor: pointer;
 

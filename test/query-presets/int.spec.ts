@@ -1,18 +1,18 @@
-import type { User } from 'payload'
+import type { User } from 'nextbase'
 
 import { expect } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
 import { devUser, regularUser } from '../credentials.js'
 
-const queryPresetsCollectionSlug = 'payload-query-presets'
+const queryPresetsCollectionSlug = 'nextbase-query-presets'
 let adminUser: User
 let editorUser: User
 let publicUser: User
 
 test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false }, () => {
-  test.beforeAll(async ({ payloadInstance: payload }) => {
-    adminUser = await payload
+  test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+    adminUser = await nextbase
       .login({
         collection: 'users',
         data: {
@@ -23,7 +23,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       })
       ?.then((result) => result.user)
 
-    editorUser = await payload
+    editorUser = await nextbase
       .login({
         collection: 'users',
         data: {
@@ -34,7 +34,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       })
       ?.then((result) => result.user)
 
-    publicUser = await payload
+    publicUser = await nextbase
       .login({
         collection: 'users',
         data: {
@@ -47,9 +47,9 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
   })
 
   test('should not inject authorship fields into the internal query-presets collection', ({
-    payload,
+    nextbase,
   }) => {
-    const fields = payload.collections[queryPresetsCollectionSlug].config.fields
+    const fields = nextbase.collections[queryPresetsCollectionSlug].config.fields
     const names = fields.filter((f) => 'name' in f).map((f) => (f as { name: string }).name)
 
     expect(names).not.toContain('createdBy')
@@ -57,10 +57,10 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
   })
 
   test.describe('default access control', () => {
-    test('should only allow logged in users to perform actions', async ({ payload }) => {
+    test('should only allow logged in users to perform actions', async ({ nextbase }) => {
       // create
       await expect(
-        payload.create({
+        nextbase.create({
           collection: queryPresetsCollectionSlug,
           user: undefined,
           overrideAccess: false,
@@ -71,7 +71,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
         }),
       ).rejects.toThrow('You are not allowed to perform this action.')
 
-      const { id } = await payload.create({
+      const { id } = await nextbase.create({
         collection: queryPresetsCollectionSlug,
         data: {
           title: 'Only Logged In Users',
@@ -82,7 +82,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
 
       // read
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           collection: queryPresetsCollectionSlug,
           depth: 0,
           user: undefined,
@@ -93,7 +93,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
 
       // update
       await expect(
-        payload.update({
+        nextbase.update({
           collection: queryPresetsCollectionSlug,
           id,
           user: undefined,
@@ -105,7 +105,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       ).rejects.toThrow('You are not allowed to perform this action.')
 
       // make sure the update didn't go through
-      const preset = await payload.findByID({
+      const preset = await nextbase.findByID({
         collection: queryPresetsCollectionSlug,
         depth: 0,
         id,
@@ -116,7 +116,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
 
       // delete
       await expect(
-        payload.delete({
+        nextbase.delete({
           collection: queryPresetsCollectionSlug,
           id: 'some-id',
           user: undefined,
@@ -125,7 +125,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       ).rejects.toThrow('You are not allowed to perform this action.')
 
       // make sure the delete didn't go through
-      const presetAfterDelete = await payload.findByID({
+      const presetAfterDelete = await nextbase.findByID({
         collection: queryPresetsCollectionSlug,
         depth: 0,
         id,
@@ -135,8 +135,8 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       expect(presetAfterDelete.title).toBe('Only Logged In Users')
     })
 
-    test('should respect access when set to "specificUsers"', async ({ payload }) => {
-      const presetForSpecificUsers = await payload.create({
+    test('should respect access when set to "specificUsers"', async ({ nextbase }) => {
+      const presetForSpecificUsers = await nextbase.create({
         collection: queryPresetsCollectionSlug,
         user: adminUser,
         overrideAccess: false,
@@ -161,7 +161,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
         },
       })
 
-      const foundPresetWithUser1 = await payload.findByID({
+      const foundPresetWithUser1 = await nextbase.findByID({
         collection: queryPresetsCollectionSlug,
         depth: 0,
         user: adminUser,
@@ -172,7 +172,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       expect(foundPresetWithUser1.id).toBe(presetForSpecificUsers.id)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           collection: queryPresetsCollectionSlug,
           depth: 0,
           user: editorUser,
@@ -181,7 +181,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
         }),
       ).rejects.toThrow('Not Found')
 
-      const presetUpdatedByAdminUser = await payload.update({
+      const presetUpdatedByAdminUser = await nextbase.update({
         collection: queryPresetsCollectionSlug,
         id: presetForSpecificUsers.id,
         user: adminUser,
@@ -194,7 +194,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       expect(presetUpdatedByAdminUser.title).toBe('Specific Users (Updated)')
 
       await expect(
-        payload.update({
+        nextbase.update({
           collection: queryPresetsCollectionSlug,
           id: presetForSpecificUsers.id,
           user: editorUser,
@@ -206,8 +206,8 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       ).rejects.toThrow('You are not allowed to perform this action.')
     })
 
-    test('should respect access when set to "onlyMe"', async ({ payload }) => {
-      const presetForOnlyMe = await payload.create({
+    test('should respect access when set to "onlyMe"', async ({ nextbase }) => {
+      const presetForOnlyMe = await nextbase.create({
         collection: queryPresetsCollectionSlug,
         overrideAccess: false,
         user: adminUser,
@@ -230,7 +230,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
         },
       })
 
-      const foundPresetWithUser1 = await payload.findByID({
+      const foundPresetWithUser1 = await nextbase.findByID({
         collection: queryPresetsCollectionSlug,
         depth: 0,
         user: adminUser,
@@ -241,7 +241,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       expect(foundPresetWithUser1.id).toBe(presetForOnlyMe.id)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           collection: queryPresetsCollectionSlug,
           depth: 0,
           user: editorUser,
@@ -250,7 +250,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
         }),
       ).rejects.toThrow('Not Found')
 
-      const presetUpdatedByUser1 = await payload.update({
+      const presetUpdatedByUser1 = await nextbase.update({
         collection: queryPresetsCollectionSlug,
         id: presetForOnlyMe.id,
         user: adminUser,
@@ -263,7 +263,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       expect(presetUpdatedByUser1.title).toBe('Only Me (Updated)')
 
       await expect(
-        payload.update({
+        nextbase.update({
           collection: queryPresetsCollectionSlug,
           id: presetForOnlyMe.id,
           user: editorUser,
@@ -275,8 +275,8 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       ).rejects.toThrow('You are not allowed to perform this action.')
     })
 
-    test('should respect access when set to "everyone"', async ({ payload }) => {
-      const presetForEveryone = await payload.create({
+    test('should respect access when set to "everyone"', async ({ nextbase }) => {
+      const presetForEveryone = await nextbase.create({
         collection: queryPresetsCollectionSlug,
         overrideAccess: false,
         user: adminUser,
@@ -302,7 +302,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
         },
       })
 
-      const foundPresetWithUser1 = await payload.findByID({
+      const foundPresetWithUser1 = await nextbase.findByID({
         collection: queryPresetsCollectionSlug,
         depth: 0,
         user: adminUser,
@@ -312,7 +312,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
 
       expect(foundPresetWithUser1.id).toBe(presetForEveryone.id)
 
-      const foundPresetWithEditorUser = await payload.findByID({
+      const foundPresetWithEditorUser = await nextbase.findByID({
         collection: queryPresetsCollectionSlug,
         depth: 0,
         user: editorUser,
@@ -322,7 +322,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
 
       expect(foundPresetWithEditorUser.id).toBe(presetForEveryone.id)
 
-      const presetUpdatedByUser1 = await payload.update({
+      const presetUpdatedByUser1 = await nextbase.update({
         collection: queryPresetsCollectionSlug,
         id: presetForEveryone.id,
         user: adminUser,
@@ -334,7 +334,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
 
       expect(presetUpdatedByUser1.title).toBe('Everyone (Update 1)')
 
-      const presetUpdatedByEditorUser = await payload.update({
+      const presetUpdatedByEditorUser = await nextbase.update({
         collection: queryPresetsCollectionSlug,
         id: presetForEveryone.id,
         user: editorUser,
@@ -347,12 +347,12 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       expect(presetUpdatedByEditorUser.title).toBe('Everyone (Update 2)')
     })
 
-    test('should prevent accidental lockout', async ({ payload }) => {
+    test('should prevent accidental lockout', async ({ nextbase }) => {
       // create a preset using "specificRoles"
       // this will ensure the user on the request is _NOT_ automatically added to the `users` list
       // and will throw a validation error instead
       await expect(
-        payload.create({
+        nextbase.create({
           collection: queryPresetsCollectionSlug,
           user: editorUser,
           overrideAccess: false,
@@ -376,7 +376,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       // create a preset using "specificUsers"
       // this will ensure the user on the request _IS_ automatically added to the `users` list
       // this will avoid a validation error
-      const presetWithoutAccess = await payload.create({
+      const presetWithoutAccess = await nextbase.create({
         collection: queryPresetsCollectionSlug,
         user: adminUser,
         overrideAccess: false,
@@ -413,7 +413,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
         ),
       ).toBeTruthy()
 
-      const presetWithUser1 = await payload.create({
+      const presetWithUser1 = await nextbase.create({
         collection: queryPresetsCollectionSlug,
         user: adminUser,
         overrideAccess: false,
@@ -435,7 +435,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
 
       // attempt to update the preset to lock the user out of access
       await expect(
-        payload.update({
+        nextbase.update({
           collection: queryPresetsCollectionSlug,
           id: presetWithUser1.id,
           user: adminUser,
@@ -459,8 +459,8 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
   })
 
   test.describe('user-defined access control', () => {
-    test('should respect top-level access control overrides', async ({ payload }) => {
-      const preset = await payload.create({
+    test('should respect top-level access control overrides', async ({ nextbase }) => {
+      const preset = await nextbase.create({
         collection: queryPresetsCollectionSlug,
         user: adminUser,
         overrideAccess: false,
@@ -481,7 +481,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
         },
       })
 
-      const foundPresetWithUser1 = await payload.findByID({
+      const foundPresetWithUser1 = await nextbase.findByID({
         collection: queryPresetsCollectionSlug,
         depth: 0,
         user: adminUser,
@@ -492,7 +492,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       expect(foundPresetWithUser1.id).toBe(preset.id)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           collection: queryPresetsCollectionSlug,
           depth: 0,
           user: publicUser,
@@ -503,10 +503,10 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
     })
 
     test('should only allow admins to select the "onlyAdmins" preset (via `filterOptions`)', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.create({
+        nextbase.create({
           collection: queryPresetsCollectionSlug,
           user: editorUser,
           overrideAccess: false,
@@ -532,7 +532,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
         'The following fields are invalid: Read > Specify who can read this Preset, Update > Specify who can update this Preset',
       )
 
-      const presetForAdminsCreatedByAdmin = await payload.create({
+      const presetForAdminsCreatedByAdmin = await nextbase.create({
         collection: queryPresetsCollectionSlug,
         user: adminUser,
         overrideAccess: false,
@@ -559,7 +559,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
 
       // attempt to update the preset using an editor user
       await expect(
-        payload.update({
+        nextbase.update({
           collection: queryPresetsCollectionSlug,
           id: presetForAdminsCreatedByAdmin.id,
           user: editorUser,
@@ -579,8 +579,8 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       ).rejects.toThrow('You are not allowed to perform this action.')
     })
 
-    test('should respect access when set to "specificRoles"', async ({ payload }) => {
-      const presetForSpecificRoles = await payload.create({
+    test('should respect access when set to "specificRoles"', async ({ nextbase }) => {
+      const presetForSpecificRoles = await nextbase.create({
         collection: queryPresetsCollectionSlug,
         user: adminUser,
         overrideAccess: false,
@@ -605,7 +605,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
         },
       })
 
-      const foundPresetWithUser1 = await payload.findByID({
+      const foundPresetWithUser1 = await nextbase.findByID({
         collection: queryPresetsCollectionSlug,
         depth: 0,
         user: adminUser,
@@ -616,7 +616,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       expect(foundPresetWithUser1.id).toBe(presetForSpecificRoles.id)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           collection: queryPresetsCollectionSlug,
           depth: 0,
           user: editorUser,
@@ -625,7 +625,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
         }),
       ).rejects.toThrow('Not Found')
 
-      const presetUpdatedByUser1 = await payload.update({
+      const presetUpdatedByUser1 = await nextbase.update({
         collection: queryPresetsCollectionSlug,
         id: presetForSpecificRoles.id,
         user: adminUser,
@@ -638,7 +638,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       expect(presetUpdatedByUser1.title).toBe('Specific Roles (Updated)')
 
       await expect(
-        payload.update({
+        nextbase.update({
           collection: queryPresetsCollectionSlug,
           id: presetForSpecificRoles.id,
           user: editorUser,
@@ -650,9 +650,9 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       ).rejects.toThrow('You are not allowed to perform this action.')
     })
 
-    test('should respect boolean access control results', async ({ payload }) => {
+    test('should respect boolean access control results', async ({ nextbase }) => {
       // create a preset with the read constraint set to "noone"
-      const presetForNoone = await payload.create({
+      const presetForNoone = await nextbase.create({
         collection: queryPresetsCollectionSlug,
         user: adminUser,
         data: {
@@ -673,7 +673,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       })
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           collection: queryPresetsCollectionSlug,
           depth: 0,
           user: adminUser,
@@ -685,11 +685,11 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
   })
 
   test.skip('should disable query presets when "enabledQueryPresets" is not true on the collection', async ({
-    payload,
+    nextbase,
   }) => {
     await expect(
-      payload.create({
-        collection: 'payload-query-presets',
+      nextbase.create({
+        collection: 'nextbase-query-presets',
         user: adminUser,
         overrideAccess: false,
         data: {
@@ -701,8 +701,8 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
   })
 
   test.describe('Where object formatting', () => {
-    test('transforms "where" query objects into the "and" / "or" format', async ({ payload }) => {
-      const result = await payload.create({
+    test('transforms "where" query objects into the "and" / "or" format', async ({ nextbase }) => {
+      const result = await nextbase.create({
         collection: queryPresetsCollectionSlug,
         user: adminUser,
         overrideAccess: false,
@@ -743,8 +743,8 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       })
     })
 
-    test('should handle empty where and columns fields', async ({ payload }) => {
-      const result = await payload.create({
+    test('should handle empty where and columns fields', async ({ nextbase }) => {
+      const result = await nextbase.create({
         collection: queryPresetsCollectionSlug,
         user: adminUser,
         overrideAccess: false,
@@ -769,7 +769,7 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
       expect(result.where == null).toBe(true)
       expect(result.columns == null).toBe(true)
 
-      const fetched = await payload.findByID({
+      const fetched = await nextbase.findByID({
         collection: queryPresetsCollectionSlug,
         depth: 0,
         user: adminUser,
@@ -782,8 +782,8 @@ test.suite('Query Presets', { config: './config.ts', resetBetweenTests: false },
     })
   })
 
-  test('should normalise shared access before on-demand validation', async ({ payload }) => {
-    const result = await payload.validate({
+  test('should normalise shared access before on-demand validation', async ({ nextbase }) => {
+    const result = await nextbase.validate({
       collection: queryPresetsCollectionSlug,
       data: {
         access: {

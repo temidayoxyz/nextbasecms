@@ -1,14 +1,14 @@
-import type { I18n, I18nClient } from '@payloadcms/translations'
-import type { FieldSchemaMap, SanitizedConfig } from 'payload'
+import type { I18n, I18nClient } from '@nextbasecms/translations'
+import type { FieldSchemaMap, SanitizedConfig } from 'nextbase'
 
 import { cache } from 'react'
 
 import { buildFieldSchemaMap } from './buildFieldSchemaMap/index.js'
 
-let cachedSchemaMap = global._payload_schemaMap
+let cachedSchemaMap = global._nextbase_schemaMap
 
 if (!cachedSchemaMap) {
-  cachedSchemaMap = global._payload_schemaMap = null
+  cachedSchemaMap = global._nextbase_schemaMap = null
 }
 
 export const getSchemaMap = cache(
@@ -21,7 +21,7 @@ export const getSchemaMap = cache(
   }): FieldSchemaMap => {
     const { collectionSlug, config, globalSlug, i18n, widgetSlug } = args
 
-    if (!cachedSchemaMap || global._payload_doNotCacheSchemaMap) {
+    if (!cachedSchemaMap || global._nextbase_doNotCacheSchemaMap) {
       cachedSchemaMap = new Map()
     }
 
@@ -44,9 +44,9 @@ export const getSchemaMap = cache(
 
     cachedSchemaMap.set(cacheKey, entityFieldMap)
 
-    global._payload_schemaMap = cachedSchemaMap
+    global._nextbase_schemaMap = cachedSchemaMap
 
-    global._payload_doNotCacheSchemaMap = false
+    global._nextbase_doNotCacheSchemaMap = false
 
     return entityFieldMap
   },

@@ -1,6 +1,6 @@
 'use client'
 
-import type { EmailFieldClientProps } from 'payload'
+import type { EmailFieldClientProps } from 'nextbase'
 
 import React from 'react'
 

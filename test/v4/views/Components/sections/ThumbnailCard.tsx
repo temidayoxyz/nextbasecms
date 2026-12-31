@@ -1,6 +1,6 @@
 'use client'
 
-import { ThumbnailCard } from '@payloadcms/ui'
+import { ThumbnailCard } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section } from '../shared.js'

@@ -6,7 +6,7 @@ desc: Add Import and export functionality to create CSV and JSON data exports
 keywords: plugins, plugin, import, export, csv, JSON, data, ETL, download
 ---
 
-![https://www.npmjs.com/package/@payloadcms/plugin-import-export](https://img.shields.io/npm/v/@payloadcms/plugin-import-export)
+![https://www.npmjs.com/package/@nextbasecms/plugin-import-export](https://img.shields.io/npm/v/@nextbasecms/plugin-import-export)
 
 This plugin adds features that give admin users the ability to download or create export data as an upload collection and import it back into a project.
 
@@ -30,7 +30,7 @@ The generated import and export collections track [authorship](../configuration/
 Install the plugin using any JavaScript package manager like [pnpm](https://pnpm.io), [npm](https://npmjs.com), or [Yarn](https://yarnpkg.com):
 
 ```bash
-pnpm add @payloadcms/plugin-import-export
+pnpm add @nextbasecms/plugin-import-export
 ```
 
 ## Basic Usage
@@ -38,8 +38,8 @@ pnpm add @payloadcms/plugin-import-export
 In the `plugins` array of your [Nextbase CMS Config](/docs/configuration/overview), call the plugin with [options](#options):
 
 ```ts
-import { buildConfig } from 'payload'
-import { importExportPlugin } from '@payloadcms/plugin-import-export'
+import { buildConfig } from 'nextbase'
+import { importExportPlugin } from '@nextbasecms/plugin-import-export'
 
 const config = buildConfig({
   collections: [Users, Pages],
@@ -61,8 +61,8 @@ By default, the plugin uses Nextbase CMS's [Jobs Queue](/docs/jobs-queue/overvie
 Configure `jobs.autoRun` in your Nextbase CMS config so that queued jobs are processed:
 
 ```ts
-import { buildConfig } from 'payload'
-import { importExportPlugin } from '@payloadcms/plugin-import-export'
+import { buildConfig } from 'nextbase'
+import { importExportPlugin } from '@nextbasecms/plugin-import-export'
 
 const config = buildConfig({
   collections: [Users, Pages],
@@ -147,7 +147,7 @@ Each item in the `collections` array can have the following properties:
 ### Example Configuration
 
 ```ts
-import { importExportPlugin } from '@payloadcms/plugin-import-export'
+import { importExportPlugin } from '@nextbasecms/plugin-import-export'
 
 export default buildConfig({
   plugins: [
@@ -197,7 +197,7 @@ export default buildConfig({
 The `exports` and `imports` collections are hidden from the admin navigation by default (`admin.group: false`). Their routes remain accessible (for example `/admin/collections/exports` and `/admin/collections/imports`), so you can open them directly or link to them from your app. To list them in the sidebar, use `overrideExportCollection` and `overrideImportCollection` to set a `group`:
 
 ```ts
-import { importExportPlugin } from '@payloadcms/plugin-import-export'
+import { importExportPlugin } from '@nextbasecms/plugin-import-export'
 
 importExportPlugin({
   overrideExportCollection: ({ collection }) => ({
@@ -267,7 +267,7 @@ When you change the slug using the `overrideCollection` function at the per-coll
 ### Example: Separate Export Targets
 
 ```ts
-import { importExportPlugin } from '@payloadcms/plugin-import-export'
+import { importExportPlugin } from '@nextbasecms/plugin-import-export'
 
 export default buildConfig({
   plugins: [
@@ -383,7 +383,7 @@ All hooks receive:
 | `data`         | `Record<string, unknown>[]` | Transformed batch — flat rows for CSV export, nested docs otherwise. |
 | `format`       | string                      | Export/import format. Open-ended (`'csv' \| 'json' \| string`).      |
 | `originalData` | array                       | Source data before transformation. Read-only — do not mutate.        |
-| `req`          | `PayloadRequest`            | The full request object.                                             |
+| `req`          | `NextbaseRequest`            | The full request object.                                             |
 | `totalBatches` | number                      | Total number of batches in this operation.                           |
 
 Export hooks also receive `exportDoc`, and import hooks also receive `importDoc`. `ImportAfterHook` additionally receives `result: ImportResult` (per-batch counts and errors) instead of `data`/`originalData`.
@@ -420,7 +420,7 @@ Both are read once at the start of processing and reused for every batch. For qu
 
 For queued exports, the built-in export options still come from the job input captured when the export was queued; `exportDoc` is the document read when processing starts.
 
-The `ExportDoc` and `ImportDoc` types are available from `@payloadcms/plugin-import-export/types`.
+The `ExportDoc` and `ImportDoc` types are available from `@nextbasecms/plugin-import-export/types`.
 
 <Banner type="warning">
   `id` is optional on both, so check for it before using it. An `id` means the
@@ -449,7 +449,7 @@ Previews always use the current submitted form values, including on a saved oper
 `before` hooks return the (optionally modified) `data` array, which replaces the batch going into the write step. Returning an empty array skips the write for that batch without aborting remaining batches.
 
 ```ts
-import { importExportPlugin } from '@payloadcms/plugin-import-export'
+import { importExportPlugin } from '@nextbasecms/plugin-import-export'
 
 importExportPlugin({
   collections: [
@@ -497,7 +497,7 @@ importExportPlugin({
       export: {
         hooks: {
           after: ({ batchNumber, totalBatches, data, format, req }) => {
-            req.payload.logger.info({
+            req.nextbase.logger.info({
               msg: `Export batch ${batchNumber}/${totalBatches} written`,
               format,
               docsInBatch: data.length,
@@ -508,7 +508,7 @@ importExportPlugin({
       import: {
         hooks: {
           after: ({ batchNumber, totalBatches, result, req }) => {
-            req.payload.logger.info({
+            req.nextbase.logger.info({
               msg: `Import batch ${batchNumber}/${totalBatches} complete`,
               imported: result.imported,
               updated: result.updated,
@@ -549,7 +549,7 @@ When importing from or exporting to a foreign system, column names rarely match 
 Use `export.hooks.before` to rewrite every row's keys to the foreign system's column names. The returned shape is what gets written to the file.
 
 ```ts
-import { importExportPlugin } from '@payloadcms/plugin-import-export'
+import { importExportPlugin } from '@nextbasecms/plugin-import-export'
 
 const exportRenameMap: Record<string, string> = {
   title: 'Post Title',
@@ -601,9 +601,9 @@ importExportPlugin({
             data.map((doc) => {
               const renamed: Record<string, unknown> = {}
               for (const [key, value] of Object.entries(doc)) {
-                const payloadKey = importRenameMap[key]
-                if (payloadKey) {
-                  renamed[payloadKey] = value
+                const nextbaseKey = importRenameMap[key]
+                if (nextbaseKey) {
+                  renamed[nextbaseKey] = value
                 }
                 // Foreign keys not present in the rename map are dropped.
               }
@@ -623,7 +623,7 @@ CSV cell values arrive as strings. Nextbase CMS coerces basic scalar types autom
 When a field definition is shared across collections and the rename should travel with the field, use the field's own `hooks.beforeExport`. Mutate `siblingData` to add the renamed key and return `undefined` so the original field key is dropped from the output:
 
 ```ts
-import type { FieldBeforeExportHook } from '@payloadcms/plugin-import-export'
+import type { FieldBeforeExportHook } from '@nextbasecms/plugin-import-export'
 
 const sharedNameField = {
   name: 'sharedName',
@@ -698,7 +698,7 @@ Return a value to replace the field, `undefined` to use default behavior, or mut
 Example — splitting a relationship into multiple columns:
 
 ```ts
-import type { FieldBeforeExportHook } from '@payloadcms/plugin-import-export'
+import type { FieldBeforeExportHook } from '@nextbasecms/plugin-import-export'
 
 const authorFieldWithHooks = {
   name: 'author',
@@ -751,7 +751,7 @@ The `beforeImport` function receives:
 Return the transformed value, `undefined` to skip, or `null` to explicitly set `null`.
 
 ```ts
-import type { FieldBeforeImportHook } from '@payloadcms/plugin-import-export'
+import type { FieldBeforeImportHook } from '@nextbasecms/plugin-import-export'
 
 {
   name: 'author',
@@ -793,8 +793,8 @@ There are four possible ways that the plugin allows for exporting documents, the
 
 1. Direct download - Using a `POST` to `/api/exports/download` and streams the response as a file download
 2. File storage - Goes to the `exports` collection as an uploads enabled collection
-3. Local API - A create call to the exports collection: `payload.create({ collection: 'exports', data: { collectionSlug: 'pages', format: 'json' }, overrideAccess: true })`
-4. Jobs Queue - `payload.jobs.queue({ task: 'createCollectionExport', input: parameters, overrideAccess: true })`
+3. Local API - A create call to the exports collection: `nextbase.create({ collection: 'exports', data: { collectionSlug: 'pages', format: 'json' }, overrideAccess: true })`
+4. Jobs Queue - `nextbase.jobs.queue({ task: 'createCollectionExport', input: parameters, overrideAccess: true })`
 
 In the Export drawer you can choose:
 
@@ -845,8 +845,8 @@ The plugin allows importing data from CSV or JSON files. There are several ways 
 
 1. **Admin UI** - Use the Import drawer from the list view of a collection
 2. **File storage** - Create an import document in the `imports` collection with an uploaded file
-3. **Local API** - Create an import document: `payload.create({ collection: 'imports', data: { collectionSlug: 'pages', importMode: 'create' }, file: { ... }, overrideAccess: true })`
-4. **Jobs Queue** - `payload.jobs.queue({ task: 'createCollectionImport', input: parameters, overrideAccess: true })`
+3. **Local API** - Create an import document: `nextbase.create({ collection: 'imports', data: { collectionSlug: 'pages', importMode: 'create' }, file: { ... }, overrideAccess: true })`
+4. **Jobs Queue** - `nextbase.jobs.queue({ task: 'createCollectionImport', input: parameters, overrideAccess: true })`
 
 ### Import Parameters
 
@@ -860,7 +860,7 @@ The plugin allows importing data from CSV or JSON files. There are several ways 
 The `matchField` option allows you to match documents by a field other than `id`. For example, if importing users, you could match by `email` instead of `id`:
 
 ```ts
-payload.create({
+nextbase.create({
   collection: 'imports',
   overrideAccess: true,
   data: {

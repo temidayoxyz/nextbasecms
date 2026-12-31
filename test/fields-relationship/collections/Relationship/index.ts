@@ -1,6 +1,6 @@
-import type { CollectionConfig, FilterOptionsProps } from 'payload'
+import type { CollectionConfig, FilterOptionsProps } from 'nextbase'
 
-import type { FieldsRelationship } from '../../payload-types.js'
+import type { FieldsRelationship } from '../../nextbase-types.js'
 
 import {
   relationFalseFilterOptionSlug,

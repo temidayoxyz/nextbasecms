@@ -1,20 +1,20 @@
-import type { DefaultNodeTypes, SerializedBlockNode } from '@payloadcms/richtext-lexical'
+import type { DefaultNodeTypes, SerializedBlockNode } from '@nextbasecms/richtext-lexical'
 import type {
   CollectionPermission,
   CollectionSlug,
   DataFromCollectionSlug,
-  Payload,
-  PayloadRequest,
+  Nextbase,
+  NextbaseRequest,
   RequiredDataFromCollectionSlug,
-} from 'payload'
+} from 'nextbase'
 
-import { buildEditorState } from '@payloadcms/richtext-lexical'
-import { AuthenticationError, createPayloadRequest, docAccessOperation, Forbidden } from 'payload'
-import { getEntityPermissions, sanitizePermissions } from 'payload/internal'
+import { buildEditorState } from '@nextbasecms/richtext-lexical'
+import { AuthenticationError, createNextbaseRequest, docAccessOperation, Forbidden } from 'nextbase'
+import { getEntityPermissions, sanitizePermissions } from 'nextbase/internal'
 import { expect, vitest } from 'vitest'
 
 import type { DatabaseAdapterType } from '../dbAdapters.js'
-import type { FullyRestricted, Post } from './payload-types.js'
+import type { FullyRestricted, Post } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { mongooseList } from '../__helpers/shared/isMongoose.js'
@@ -66,24 +66,24 @@ const shouldTestDraftJoinQueries = (adapterType: DatabaseAdapterType): boolean =
 test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }, () => {
   let post1: Post
   let restricted: FullyRestricted
-  let payload!: Payload
+  let nextbase!: Nextbase
 
-  test.beforeAll(({ payloadInstance }) => {
-    payload = payloadInstance
+  test.beforeAll(({ nextbaseInstance }) => {
+    nextbase = nextbaseInstance
   })
 
-  test.beforeEach(async ({ payloadInstance }) => {
-    payload = payloadInstance
+  test.beforeEach(async ({ nextbaseInstance }) => {
+    nextbase = nextbaseInstance
     setInheritedReadVersionsAllowedID(undefined)
     setInheritedReadVersionsAllowedVersionID(undefined)
 
-    post1 = await payload.create({
+    post1 = await nextbase.create({
       collection: slug,
       data: {},
       overrideAccess: true,
     })
 
-    restricted = await payload.create({
+    restricted = await nextbase.create({
       collection: fullyRestrictedSlug,
       data: { name: 'restricted' },
       overrideAccess: true,
@@ -94,17 +94,17 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     test.describe('fallback values', () => {
       const createdIDs: (number | string)[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of createdIDs) {
-          await payload.delete({ id, collection: blocksFieldAccessSlug, overrideAccess: true })
+          await nextbase.delete({ id, collection: blocksFieldAccessSlug, overrideAccess: true })
         }
         createdIDs.length = 0
       })
 
       test('should allow nested field updates when sibling access permits them', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: blocksFieldAccessSlug,
           data: {
             rows: [{ children: [{ allowCodeChanges: true, code: 'stored' }] }],
@@ -116,7 +116,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdIDs.push(doc.id)
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: blocksFieldAccessSlug,
           data: {
@@ -130,7 +130,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           overrideAccess: false,
         })
 
-        const stored = await payload.findByID({
+        const stored = await nextbase.findByID({
           id: doc.id,
           collection: blocksFieldAccessSlug,
         })
@@ -142,9 +142,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         const operation = draft ? 'draft save' : 'published update'
 
         test(`should preserve omitted protected nested fields after a ${operation}`, async ({
-          payload,
+          nextbase,
         }) => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: blocksFieldAccessSlug,
             data: {
               _status: draft ? 'draft' : 'published',
@@ -156,7 +156,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
           createdIDs.push(doc.id)
 
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: blocksFieldAccessSlug,
             data: { title: 'updated' },
@@ -164,7 +164,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
             overrideAccess: false,
           })
 
-          const stored = await payload.findByID({
+          const stored = await nextbase.findByID({
             id: doc.id,
             collection: blocksFieldAccessSlug,
             draft,
@@ -174,9 +174,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         })
 
         test(`should reject changes to protected nested fields during a ${operation}`, async ({
-          payload,
+          nextbase,
         }) => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: blocksFieldAccessSlug,
             data: {
               _status: draft ? 'draft' : 'published',
@@ -190,7 +190,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
           createdIDs.push(doc.id)
 
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: blocksFieldAccessSlug,
             data: {
@@ -200,7 +200,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
             overrideAccess: false,
           })
 
-          const stored = await payload.findByID({
+          const stored = await nextbase.findByID({
             id: doc.id,
             collection: blocksFieldAccessSlug,
             draft,
@@ -211,9 +211,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       }
 
       test('should not use values stored under a different block type as protected field fallbacks', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: blocksFieldAccessSlug,
           data: {
             blockTypeRows: [{ blockType: 'lockedValueBlock', value: 'stored' }],
@@ -225,21 +225,21 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdIDs.push(doc.id)
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: blocksFieldAccessSlug,
           data: { blockTypeRows: [{ id: rowID, blockType: 'openValueBlock', value: 'changed' }] },
           overrideAccess: false,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: blocksFieldAccessSlug,
           data: { blockTypeRows: [{ id: rowID, blockType: 'lockedValueBlock' }] },
           overrideAccess: false,
         })
 
-        const stored = await payload.findByID({
+        const stored = await nextbase.findByID({
           id: doc.id,
           collection: blocksFieldAccessSlug,
         })
@@ -249,9 +249,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should keep stored protected values when an array row field named blockType changes', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: blocksFieldAccessSlug,
           data: {
             arrayRowsWithBlockType: [{ blockType: 'first', value: 'stored' }],
@@ -263,14 +263,14 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdIDs.push(doc.id)
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: blocksFieldAccessSlug,
           data: { arrayRowsWithBlockType: [{ id: rowID, blockType: 'second' }] },
           overrideAccess: false,
         })
 
-        const stored = await payload.findByID({
+        const stored = await nextbase.findByID({
           id: doc.id,
           collection: blocksFieldAccessSlug,
         })
@@ -282,8 +282,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
     })
 
-    test('should not affect hidden fields when patching data', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should not affect hidden fields when patching data', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: hiddenFieldsSlug,
         data: {
           partiallyHiddenArray: [
@@ -300,7 +300,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: hiddenFieldsSlug,
         data: {
@@ -309,7 +309,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         overrideAccess: true,
       })
 
-      const updatedDoc = await payload.findByID({
+      const updatedDoc = await nextbase.findByID({
         id: doc.id,
         collection: hiddenFieldsSlug,
         overrideAccess: true,
@@ -321,9 +321,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should not affect hidden fields when patching data - update many', async ({
-      payload,
+      nextbase,
     }) => {
-      const docsMany = await payload.create({
+      const docsMany = await nextbase.create({
         collection: hiddenFieldsSlug,
         data: {
           partiallyHiddenArray: [
@@ -340,7 +340,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         collection: hiddenFieldsSlug,
         data: {
           title: 'Doc Title',
@@ -351,7 +351,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         },
       })
 
-      const updatedMany = await payload.findByID({
+      const updatedMany = await nextbase.findByID({
         id: docsMany.id,
         collection: hiddenFieldsSlug,
         overrideAccess: true,
@@ -362,8 +362,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(updatedMany.partiallyHiddenArray[0].value).toStrictEqual('private_value')
     })
 
-    test('should be able to restrict access based upon siblingData', async ({ payload }) => {
-      const { id } = await payload.create({
+    test('should be able to restrict access based upon siblingData', async ({ nextbase }) => {
+      const { id } = await nextbase.create({
         collection: siblingDataSlug,
         data: {
           array: [
@@ -380,7 +380,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         overrideAccess: true,
       })
 
-      const doc = await payload.findByID({
+      const doc = await nextbase.findByID({
         id,
         collection: siblingDataSlug,
         overrideAccess: false,
@@ -390,7 +390,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       // Should respect PublicReadabilityAccess function and not be sent
       expect(doc.array?.[1].text).toBeUndefined()
 
-      const docOverride = await payload.findByID({
+      const docOverride = await nextbase.findByID({
         id,
         collection: siblingDataSlug,
         overrideAccess: true,
@@ -401,9 +401,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should use fallback value when trying to update a field without permission', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: hooksSlug,
         data: {
           cannotMutateRequired: 'original',
@@ -411,7 +411,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         overrideAccess: true,
       })
 
-      const updatedDoc = await payload.update({
+      const updatedDoc = await nextbase.update({
         id: doc.id,
         collection: hooksSlug,
         data: {
@@ -424,8 +424,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(updatedDoc.cannotMutateRequired).toBe('original')
     })
 
-    test('should use fallback value when required data is missing', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should use fallback value when required data is missing', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: hooksSlug,
         data: {
           cannotMutateRequired: 'original',
@@ -433,7 +433,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         overrideAccess: true,
       })
 
-      const updatedDoc = await payload.update({
+      const updatedDoc = await nextbase.update({
         id: doc.id,
         collection: hooksSlug,
         data: {
@@ -447,9 +447,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should pass fallback value through to beforeChange hook when access returns false', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: hooksSlug,
         data: {
           cannotMutateNotRequired: 'cannotMutateNotRequired',
@@ -458,7 +458,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         overrideAccess: true,
       })
 
-      const updatedDoc = await payload.update({
+      const updatedDoc = await nextbase.update({
         id: doc.id,
         collection: hooksSlug,
         data: {
@@ -476,24 +476,24 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       const createdAdminUserIDs: string[] = []
       const createdAuthIDs: string[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of createdAdminUserIDs) {
-          await payload.delete({ id, collection: usersSlug, overrideAccess: true })
+          await nextbase.delete({ id, collection: usersSlug, overrideAccess: true })
         }
         for (const id of createdAuthIDs) {
-          await payload.delete({ id, collection: authSlug, overrideAccess: true })
+          await nextbase.delete({ id, collection: authSlug, overrideAccess: true })
         }
         createdAdminUserIDs.length = 0
         createdAuthIDs.length = 0
       })
 
       test('should allow a user to update their own password based on the document id', async ({
-        payload,
+        nextbase,
       }) => {
         const originalPassword = 'OriginalPassword123!'
         const replacementPassword = 'ReplacementPassword123!'
 
-        const account = await payload.create({
+        const account = await nextbase.create({
           collection: authSlug,
           data: {
             _verified: true,
@@ -506,7 +506,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdAuthIDs.push(account.id)
 
-        await payload.update({
+        await nextbase.update({
           id: account.id,
           collection: authSlug,
           data: {
@@ -517,7 +517,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         })
 
         await expect(
-          payload.login({
+          nextbase.login({
             collection: authSlug,
             data: {
               email: account.email,
@@ -527,7 +527,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         ).resolves.toMatchObject({ user: { id: account.id } })
 
         await expect(
-          payload.login({
+          nextbase.login({
             collection: authSlug,
             data: {
               email: account.email,
@@ -537,8 +537,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         ).rejects.toThrow(AuthenticationError)
       })
 
-      test('should pass the document id to password field update access', async ({ payload }) => {
-        const account = await payload.create({
+      test('should pass the document id to password field update access', async ({ nextbase }) => {
+        const account = await nextbase.create({
           collection: authSlug,
           data: {
             _verified: true,
@@ -551,13 +551,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdAuthIDs.push(account.id)
 
-        const req = await createPayloadRequest({
-          payload,
+        const req = await createNextbaseRequest({
+          nextbase,
           user: { ...account, collection: authSlug },
         })
         const permissions = await docAccessOperation({
           id: account.id,
-          collection: payload.collections[authSlug],
+          collection: nextbase.collections[authSlug],
           req,
         })
 
@@ -565,12 +565,12 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should preserve credentials when password update access is denied', async ({
-        payload,
+        nextbase,
       }) => {
         const originalPassword = 'OriginalPassword123!'
         const replacementPassword = 'ReplacementPassword123!'
 
-        const caller = await payload.create({
+        const caller = await nextbase.create({
           collection: usersSlug,
           data: {
             email: 'credential-editor@example.com',
@@ -582,7 +582,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdAdminUserIDs.push(caller.id)
 
-        const account = await payload.create({
+        const account = await nextbase.create({
           collection: authSlug,
           data: {
             _verified: true,
@@ -595,14 +595,14 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdAuthIDs.push(account.id)
 
-        const credentialsBefore = await payload.findByID({
+        const credentialsBefore = await nextbase.findByID({
           id: account.id,
           collection: authSlug,
           overrideAccess: true,
           showHiddenFields: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: account.id,
           collection: authSlug,
           data: {
@@ -612,7 +612,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           user: { ...caller, collection: usersSlug },
         })
 
-        const credentialsAfter = await payload.findByID({
+        const credentialsAfter = await nextbase.findByID({
           id: account.id,
           collection: authSlug,
           overrideAccess: true,
@@ -624,7 +624,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           salt: credentialsBefore.salt,
         })
 
-        const authenticated = await payload.login({
+        const authenticated = await nextbase.login({
           collection: authSlug,
           data: {
             email: account.email,
@@ -635,7 +635,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         expect(authenticated.user.id).toBe(account.id)
         await expect(
-          payload.login({
+          nextbase.login({
             collection: authSlug,
             data: {
               email: account.email,
@@ -647,8 +647,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
     })
 
-    test('should not return default values for hidden fields with values', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should not return default values for hidden fields with values', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: hiddenFieldsSlug,
         data: {
           title: 'Test Title',
@@ -659,7 +659,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       expect(doc.hiddenWithDefault).toBe('default value')
 
-      const findDoc2 = await payload.findByID({
+      const findDoc2 = await nextbase.findByID({
         id: doc.id,
         collection: hiddenFieldsSlug,
         overrideAccess: false,
@@ -677,49 +677,49 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     const createdSiblingDataIDs: (number | string)[] = []
     const createdUserIDs: (number | string)[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdAuthCollectionIDs) {
-        await payload.delete({ id, collection: authSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: authSlug, overrideAccess: true })
       }
       createdAuthCollectionIDs.length = 0
 
       for (const id of createdOwnedDocumentIDs) {
-        await payload.delete({ id, collection: ownedDocumentsSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: ownedDocumentsSlug, overrideAccess: true })
       }
       createdOwnedDocumentIDs.length = 0
 
       for (const id of createdPostIDs) {
-        await payload.delete({ id, collection: slug, overrideAccess: true })
+        await nextbase.delete({ id, collection: slug, overrideAccess: true })
       }
       createdPostIDs.length = 0
 
       for (const id of createdPublicUserIDs) {
-        await payload.delete({ id, collection: publicUsersSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: publicUsersSlug, overrideAccess: true })
       }
       createdPublicUserIDs.length = 0
 
       for (const id of createdSiblingDataIDs) {
-        await payload.delete({ id, collection: siblingDataSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: siblingDataSlug, overrideAccess: true })
       }
       createdSiblingDataIDs.length = 0
 
       for (const id of createdUserIDs) {
-        await payload.delete({ id, collection: usersSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: usersSlug, overrideAccess: true })
       }
       createdUserIDs.length = 0
     })
 
     test('should reject REST duplication when disableDuplicate is true', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const hasDuplicateEndpoint = payload.collections[publicUsersSlug].config.endpoints.some(
+      const hasDuplicateEndpoint = nextbase.collections[publicUsersSlug].config.endpoints.some(
         ({ method, path }) => method === 'post' && path === '/:id/duplicate',
       )
 
       expect.soft(hasDuplicateEndpoint).toBe(false)
 
-      const sourceResult = await payload.find({
+      const sourceResult = await nextbase.find({
         collection: publicUsersSlug,
         limit: 1,
         overrideAccess: true,
@@ -729,7 +729,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           },
         },
       })
-      const duplicateEmail = 'duplicate-disabled@payloadcms.com'
+      const duplicateEmail = 'duplicate-disabled@nextbasecms.com'
 
       const response = await restClient.POST(
         `/${publicUsersSlug}/${sourceResult.docs[0]!.id}/duplicate`,
@@ -741,7 +741,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           }),
         },
       )
-      const duplicateResult = await payload.find({
+      const duplicateResult = await nextbase.find({
         collection: publicUsersSlug,
         overrideAccess: true,
         where: {
@@ -758,9 +758,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should reject create with duplicateFromID when disableDuplicate is true', async ({
-      payload,
+      nextbase,
     }) => {
-      const sourceResult = await payload.find({
+      const sourceResult = await nextbase.find({
         collection: publicUsersSlug,
         limit: 1,
         overrideAccess: true,
@@ -770,10 +770,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           },
         },
       })
-      const duplicateEmail = 'duplicate-direct-disabled@payloadcms.com'
+      const duplicateEmail = 'duplicate-direct-disabled@nextbasecms.com'
 
       await expect(
-        payload.create({
+        nextbase.create({
           collection: publicUsersSlug,
           data: {
             email: duplicateEmail,
@@ -784,7 +784,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         }),
       ).rejects.toThrow(`The collection with slug ${publicUsersSlug} cannot be duplicated.`)
 
-      const duplicateResult = await payload.find({
+      const duplicateResult = await nextbase.find({
         collection: publicUsersSlug,
         overrideAccess: true,
         where: {
@@ -800,20 +800,20 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should not copy fields denied by create access when duplicating', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: authSlug,
         data: {
           _verified: true,
-          email: 'duplicate-source@payloadcms.com',
+          email: 'duplicate-source@nextbasecms.com',
           password: 'test-password',
           roles: ['admin'],
         },
         overrideAccess: true,
       })
-      const duplicateEmail = 'duplicate-request@payloadcms.com'
+      const duplicateEmail = 'duplicate-request@nextbasecms.com'
 
       createdAuthCollectionIDs.push(source.id)
 
@@ -836,7 +836,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdAuthCollectionIDs.push(doc.id)
 
-      const duplicated = await payload.findByID({
+      const duplicated = await nextbase.findByID({
         id: doc.id,
         collection: authSlug,
         overrideAccess: true,
@@ -859,10 +859,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should not copy fields denied by read access when duplicating', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: slug,
         data: {
           restrictedField: 'source value',
@@ -881,7 +881,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdPostIDs.push(doc.id)
 
-      const duplicated = await payload.findByID({
+      const duplicated = await nextbase.findByID({
         id: doc.id,
         collection: slug,
         overrideAccess: true,
@@ -892,8 +892,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(duplicated.restrictedField ?? null).toBeNull()
     })
 
-    test('should evaluate read access for each array row when duplicating', async ({ payload }) => {
-      const source = await payload.create({
+    test('should evaluate read access for each array row when duplicating', async ({ nextbase }) => {
+      const source = await nextbase.create({
         collection: siblingDataSlug,
         data: {
           array: [
@@ -912,7 +912,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdSiblingDataIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: siblingDataSlug,
         overrideAccess: false,
@@ -920,7 +920,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdSiblingDataIDs.push(duplicate.id)
 
-      const duplicated = await payload.findByID({
+      const duplicated = await nextbase.findByID({
         id: duplicate.id,
         collection: siblingDataSlug,
         overrideAccess: true,
@@ -932,12 +932,12 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should evaluate read access against the source document when duplicating', async ({
-      payload,
+      nextbase,
     }) => {
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: usersSlug,
         data: {
-          email: 'duplicate-owner@payloadcms.com',
+          email: 'duplicate-owner@nextbasecms.com',
           password: 'test-password',
         },
         overrideAccess: true,
@@ -945,13 +945,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdUserIDs.push(user.id)
 
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: ownedDocumentsSlug,
         data: {
           details: {
             ownerNotes: 'source details',
           },
-          owner: 'source-owner@payloadcms.com',
+          owner: 'source-owner@nextbasecms.com',
           ownerNotes: 'source notes',
         },
         overrideAccess: true,
@@ -959,7 +959,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdOwnedDocumentIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: ownedDocumentsSlug,
         overrideAccess: false,
@@ -968,7 +968,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdOwnedDocumentIDs.push(duplicate.id)
 
-      const duplicated = await payload.findByID({
+      const duplicated = await nextbase.findByID({
         id: duplicate.id,
         collection: ownedDocumentsSlug,
         overrideAccess: true,
@@ -980,12 +980,12 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should not copy rich text block fields denied by read access when duplicating', async ({
-      payload,
+      nextbase,
     }) => {
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: usersSlug,
         data: {
-          email: 'duplicate-owner@payloadcms.com',
+          email: 'duplicate-owner@nextbasecms.com',
           password: 'test-password',
         },
         overrideAccess: true,
@@ -993,7 +993,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdUserIDs.push(user.id)
 
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: ownedDocumentsSlug,
         data: {
           content: buildEditorState<SerializedBlockNode>({
@@ -1011,14 +1011,14 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
               },
             ],
           }),
-          owner: 'source-owner@payloadcms.com',
+          owner: 'source-owner@nextbasecms.com',
         },
         overrideAccess: true,
       })
 
       createdOwnedDocumentIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: ownedDocumentsSlug,
         overrideAccess: false,
@@ -1027,7 +1027,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdOwnedDocumentIDs.push(duplicate.id)
 
-      const duplicated = await payload.findByID({
+      const duplicated = await nextbase.findByID({
         id: duplicate.id,
         collection: ownedDocumentsSlug,
         overrideAccess: true,
@@ -1040,12 +1040,12 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should not copy rich text nodes removed by read when duplicating', async ({
-      payload,
+      nextbase,
     }) => {
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: usersSlug,
         data: {
-          email: 'duplicate-owner@payloadcms.com',
+          email: 'duplicate-owner@nextbasecms.com',
           password: 'test-password',
         },
         overrideAccess: true,
@@ -1053,7 +1053,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdUserIDs.push(user.id)
 
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: ownedDocumentsSlug,
         data: {
           content: buildEditorState({
@@ -1063,14 +1063,14 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
               ...buildEditorState({ text: 'source public text' }).root.children,
             ],
           }),
-          owner: 'source-owner@payloadcms.com',
+          owner: 'source-owner@nextbasecms.com',
         },
         overrideAccess: true,
       })
 
       createdOwnedDocumentIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: ownedDocumentsSlug,
         overrideAccess: false,
@@ -1079,7 +1079,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdOwnedDocumentIDs.push(duplicate.id)
 
-      const duplicated = await payload.findByID({
+      const duplicated = await nextbase.findByID({
         id: duplicate.id,
         collection: ownedDocumentsSlug,
         overrideAccess: false,
@@ -1092,11 +1092,11 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(duplicatedContent).not.toContain('source private text')
     })
 
-    test('should keep rich text around links when duplicating', async ({ payload }) => {
-      const user = await payload.create({
+    test('should keep rich text around links when duplicating', async ({ nextbase }) => {
+      const user = await nextbase.create({
         collection: usersSlug,
         data: {
-          email: 'duplicate-owner@payloadcms.com',
+          email: 'duplicate-owner@nextbasecms.com',
           password: 'test-password',
         },
         overrideAccess: true,
@@ -1104,7 +1104,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdUserIDs.push(user.id)
 
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: ownedDocumentsSlug,
         data: {
           content: buildEditorState<DefaultNodeTypes>({
@@ -1139,7 +1139,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
                     fields: {
                       linkType: 'custom',
                       newTab: false,
-                      url: 'https://payloadcms.com',
+                      url: 'https://cms.example.invalid',
                     },
                     format: '',
                     indent: 0,
@@ -1164,14 +1164,14 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
               },
             ],
           }),
-          owner: 'source-owner@payloadcms.com',
+          owner: 'source-owner@nextbasecms.com',
         },
         overrideAccess: true,
       })
 
       createdOwnedDocumentIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: ownedDocumentsSlug,
         overrideAccess: false,
@@ -1180,7 +1180,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdOwnedDocumentIDs.push(duplicate.id)
 
-      const duplicated = await payload.findByID({
+      const duplicated = await nextbase.findByID({
         id: duplicate.id,
         collection: ownedDocumentsSlug,
         overrideAccess: true,
@@ -1189,23 +1189,23 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(duplicated.content).toStrictEqual(source.content)
     })
 
-    test('should keep JSON array items without an id when duplicating', async ({ payload }) => {
+    test('should keep JSON array items without an id when duplicating', async ({ nextbase }) => {
       const metadata = {
         items: [{ id: 'first-item', label: 'first item' }, { label: 'second item' }],
       }
 
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: ownedDocumentsSlug,
         data: {
           metadata,
-          owner: 'source-owner@payloadcms.com',
+          owner: 'source-owner@nextbasecms.com',
         },
         overrideAccess: true,
       })
 
       createdOwnedDocumentIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: ownedDocumentsSlug,
         overrideAccess: false,
@@ -1213,7 +1213,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdOwnedDocumentIDs.push(duplicate.id)
 
-      const duplicated = await payload.findByID({
+      const duplicated = await nextbase.findByID({
         id: duplicate.id,
         collection: ownedDocumentsSlug,
         overrideAccess: true,
@@ -1222,7 +1222,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(duplicated.metadata).toStrictEqual(metadata)
     })
 
-    test('should keep JSON array items that share an id when duplicating', async ({ payload }) => {
+    test('should keep JSON array items that share an id when duplicating', async ({ nextbase }) => {
       const metadata = {
         items: [
           { id: 'shared-item', label: 'first item' },
@@ -1230,18 +1230,18 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         ],
       }
 
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: ownedDocumentsSlug,
         data: {
           metadata,
-          owner: 'source-owner@payloadcms.com',
+          owner: 'source-owner@nextbasecms.com',
         },
         overrideAccess: true,
       })
 
       createdOwnedDocumentIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: ownedDocumentsSlug,
         overrideAccess: false,
@@ -1249,7 +1249,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdOwnedDocumentIDs.push(duplicate.id)
 
-      const duplicated = await payload.findByID({
+      const duplicated = await nextbase.findByID({
         id: duplicate.id,
         collection: ownedDocumentsSlug,
         overrideAccess: true,
@@ -1259,9 +1259,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should copy fields denied by read access when duplicating with overrideAccess', async ({
-      payload,
+      nextbase,
     }) => {
-      const source = await payload.create({
+      const source = await nextbase.create({
         collection: slug,
         data: {
           restrictedField: 'source value',
@@ -1271,7 +1271,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdPostIDs.push(source.id)
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         id: source.id,
         collection: slug,
         overrideAccess: true,
@@ -1279,7 +1279,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       createdPostIDs.push(duplicate.id)
 
-      const duplicated = await payload.findByID({
+      const duplicated = await nextbase.findByID({
         id: duplicate.id,
         collection: slug,
         overrideAccess: true,
@@ -1293,8 +1293,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     test.describe('document-level delete access', () => {
       const createdDocumentIDs: Array<number | string> = []
 
-      test.afterEach(async ({ payload }) => {
-        await payload.delete({
+      test.afterEach(async ({ nextbase }) => {
+        await nextbase.delete({
           collection: docLevelAccessSlug,
           overrideAccess: true,
           where: {
@@ -1307,10 +1307,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should not run beforeDelete hooks for documents outside delete access', async ({
-        payload,
+        nextbase,
       }) => {
         const beforeDeleteCalls: Array<number | string> = []
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: docLevelAccessSlug,
           data: {
             approvedForRemoval: false,
@@ -1321,7 +1321,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         createdDocumentIDs.push(doc.id)
 
         await expect(
-          payload.delete({
+          nextbase.delete({
             id: doc.id,
             collection: docLevelAccessSlug,
             context: { beforeDeleteCalls },
@@ -1332,10 +1332,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should run beforeDelete hooks for documents within delete access', async ({
-        payload,
+        nextbase,
       }) => {
         const beforeDeleteCalls: Array<number | string> = []
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: docLevelAccessSlug,
           data: {
             approvedForRemoval: true,
@@ -1345,7 +1345,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdDocumentIDs.push(doc.id)
 
-        const deletedDoc = await payload.delete({
+        const deletedDoc = await nextbase.delete({
           id: doc.id,
           collection: docLevelAccessSlug,
           context: { beforeDeleteCalls },
@@ -1361,23 +1361,23 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       const createdPostIDs: (number | string)[] = []
       const createdPostReferenceIDs: (number | string)[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of createdPostReferenceIDs) {
-          await payload.delete({ id, collection: postReferencesSlug, overrideAccess: true })
+          await nextbase.delete({ id, collection: postReferencesSlug, overrideAccess: true })
         }
         createdPostReferenceIDs.length = 0
 
         for (const id of createdPostIDs) {
-          await payload.delete({ id, collection: slug, overrideAccess: true })
+          await nextbase.delete({ id, collection: slug, overrideAccess: true })
         }
         createdPostIDs.length = 0
       })
 
       test('should apply related collection access constraints to relationship queries', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const postWithHiddenField = await payload.create({
+        const postWithHiddenField = await nextbase.create({
           collection: slug,
           data: {
             title: 'archived',
@@ -1385,7 +1385,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           overrideAccess: true,
         })
 
-        const postWithVisibleField = await payload.create({
+        const postWithVisibleField = await nextbase.create({
           collection: slug,
           data: {
             title: 'public',
@@ -1395,7 +1395,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostIDs.push(postWithHiddenField.id, postWithVisibleField.id)
 
-        const postReference = await payload.create({
+        const postReference = await nextbase.create({
           collection: postReferencesSlug,
           data: {
             post: [postWithHiddenField.id, postWithVisibleField.id],
@@ -1420,13 +1420,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         expect(result.docs).toHaveLength(0)
       })
 
-      test('should constrain draft queries through many relationships', async ({ payload }) => {
-        const archivedPost = await payload.create({
+      test('should constrain draft queries through many relationships', async ({ nextbase }) => {
+        const archivedPost = await nextbase.create({
           collection: slug,
           data: { title: 'archived' },
           overrideAccess: true,
         })
-        const publicPost = await payload.create({
+        const publicPost = await nextbase.create({
           collection: slug,
           data: { title: 'public' },
           overrideAccess: true,
@@ -1434,7 +1434,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostIDs.push(archivedPost.id, publicPost.id)
 
-        const reference = await payload.create({
+        const reference = await nextbase.create({
           collection: postReferencesSlug,
           data: { post: [archivedPost.id, publicPost.id] },
           draft: true,
@@ -1444,7 +1444,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         createdPostReferenceIDs.push(reference.id)
 
         for (const title of ['archived', 'missing']) {
-          const result = await payload.find({
+          const result = await nextbase.find({
             collection: postReferencesSlug,
             draft: true,
             overrideAccess: false,
@@ -1454,7 +1454,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           expect(result.docs).toHaveLength(0)
         }
 
-        const readableResult = await payload.find({
+        const readableResult = await nextbase.find({
           collection: postReferencesSlug,
           draft: true,
           overrideAccess: false,
@@ -1464,13 +1464,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         expect(readableResult.docs.map(({ id }) => id)).toEqual([reference.id])
       })
 
-      test('should constrain draft queries through single relationships', async ({ payload }) => {
-        const archivedPost = await payload.create({
+      test('should constrain draft queries through single relationships', async ({ nextbase }) => {
+        const archivedPost = await nextbase.create({
           collection: slug,
           data: { title: 'archived' },
           overrideAccess: true,
         })
-        const publicPost = await payload.create({
+        const publicPost = await nextbase.create({
           collection: slug,
           data: { title: 'public' },
           overrideAccess: true,
@@ -1478,13 +1478,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostIDs.push(archivedPost.id, publicPost.id)
 
-        const archivedReference = await payload.create({
+        const archivedReference = await nextbase.create({
           collection: postReferencesSlug,
           data: { singlePost: archivedPost.id },
           draft: true,
           overrideAccess: true,
         })
-        const publicReference = await payload.create({
+        const publicReference = await nextbase.create({
           collection: postReferencesSlug,
           data: { singlePost: publicPost.id },
           draft: true,
@@ -1494,7 +1494,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         createdPostReferenceIDs.push(archivedReference.id, publicReference.id)
 
         for (const title of ['archived', 'missing']) {
-          const result = await payload.find({
+          const result = await nextbase.find({
             collection: postReferencesSlug,
             draft: true,
             overrideAccess: false,
@@ -1504,7 +1504,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           expect(result.docs).toHaveLength(0)
         }
 
-        const readableResult = await payload.find({
+        const readableResult = await nextbase.find({
           collection: postReferencesSlug,
           draft: true,
           overrideAccess: false,
@@ -1518,8 +1518,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       test.options(
         'should constrain draft queries through joined relationships with nested conditions',
         { db: shouldTestDraftJoinQueries },
-        async ({ payload }) => {
-          const reference = await payload.create({
+        async ({ nextbase }) => {
+          const reference = await nextbase.create({
             collection: postReferencesSlug,
             data: {},
             draft: true,
@@ -1528,12 +1528,12 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
           createdPostReferenceIDs.push(reference.id)
 
-          const archivedPost = await payload.create({
+          const archivedPost = await nextbase.create({
             collection: slug,
             data: { reference: reference.id, title: 'archived' },
             overrideAccess: true,
           })
-          const publicPost = await payload.create({
+          const publicPost = await nextbase.create({
             collection: slug,
             data: { reference: reference.id, title: 'public' },
             overrideAccess: true,
@@ -1542,7 +1542,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           createdPostIDs.push(archivedPost.id, publicPost.id)
 
           for (const title of ['archived', 'missing']) {
-            const result = await payload.find({
+            const result = await nextbase.find({
               collection: postReferencesSlug,
               draft: true,
               overrideAccess: false,
@@ -1562,7 +1562,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
             expect(result.docs).toHaveLength(0)
           }
 
-          const readableResult = await payload.find({
+          const readableResult = await nextbase.find({
             collection: postReferencesSlug,
             draft: true,
             overrideAccess: false,
@@ -1584,10 +1584,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       )
 
       test('should constrain draft relationship queries through REST', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const archivedPost = await payload.create({
+        const archivedPost = await nextbase.create({
           collection: slug,
           data: { title: 'archived' },
           overrideAccess: true,
@@ -1595,7 +1595,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostIDs.push(archivedPost.id)
 
-        const reference = await payload.create({
+        const reference = await nextbase.create({
           collection: postReferencesSlug,
           data: { singlePost: archivedPost.id },
           draft: true,
@@ -1618,10 +1618,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should apply related collection access constraints when querying another related field', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const postWithHiddenField = await payload.create({
+        const postWithHiddenField = await nextbase.create({
           collection: slug,
           data: {
             title: 'archived',
@@ -1630,7 +1630,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           overrideAccess: true,
         })
 
-        const postWithVisibleField = await payload.create({
+        const postWithVisibleField = await nextbase.create({
           collection: slug,
           data: {
             title: 'public',
@@ -1641,7 +1641,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostIDs.push(postWithHiddenField.id, postWithVisibleField.id)
 
-        const postReference = await payload.create({
+        const postReference = await nextbase.create({
           collection: postReferencesSlug,
           data: {
             post: [postWithHiddenField.id, postWithVisibleField.id],
@@ -1668,10 +1668,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should apply related collection access constraints to non-hasMany relationship queries', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const archivedPost = await payload.create({
+        const archivedPost = await nextbase.create({
           collection: slug,
           data: {
             title: 'archived',
@@ -1679,7 +1679,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           overrideAccess: true,
         })
 
-        const publicPost = await payload.create({
+        const publicPost = await nextbase.create({
           collection: slug,
           data: {
             title: 'public',
@@ -1689,7 +1689,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostIDs.push(archivedPost.id, publicPost.id)
 
-        const archivedReference = await payload.create({
+        const archivedReference = await nextbase.create({
           collection: postReferencesSlug,
           data: {
             singlePost: archivedPost.id,
@@ -1697,7 +1697,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           overrideAccess: true,
         })
 
-        const publicReference = await payload.create({
+        const publicReference = await nextbase.create({
           collection: postReferencesSlug,
           data: {
             singlePost: publicPost.id,
@@ -1743,25 +1743,25 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         const createdFullyRestrictedIDs: (number | string)[] = []
         const createdUnrestrictedIDs: (number | string)[] = []
 
-        test.afterEach(async ({ payload }) => {
+        test.afterEach(async ({ nextbase }) => {
           for (const id of createdUnrestrictedIDs) {
-            await payload.delete({ id, collection: unrestrictedSlug, overrideAccess: true })
+            await nextbase.delete({ id, collection: unrestrictedSlug, overrideAccess: true })
           }
           createdUnrestrictedIDs.length = 0
 
           for (const id of createdFullyRestrictedIDs) {
-            await payload.delete({ id, collection: fullyRestrictedSlug, overrideAccess: true })
+            await nextbase.delete({ id, collection: fullyRestrictedSlug, overrideAccess: true })
           }
           createdFullyRestrictedIDs.length = 0
         })
 
-        const createReferences = async ({ payload }: { payload: Payload }) => {
-          const archivedPost = await payload.create({
+        const createReferences = async ({ nextbase }: { nextbase: Nextbase }) => {
+          const archivedPost = await nextbase.create({
             collection: slug,
             data: { title: 'archived' },
             overrideAccess: true,
           })
-          const publicPost = await payload.create({
+          const publicPost = await nextbase.create({
             collection: slug,
             data: { title: 'public' },
             overrideAccess: true,
@@ -1769,17 +1769,17 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
           createdPostIDs.push(archivedPost.id, publicPost.id)
 
-          const mixedReference = await payload.create({
+          const mixedReference = await nextbase.create({
             collection: postReferencesSlug,
             data: { post: [archivedPost.id, publicPost.id] },
             overrideAccess: true,
           })
-          const publicReference = await payload.create({
+          const publicReference = await nextbase.create({
             collection: postReferencesSlug,
             data: { post: [publicPost.id] },
             overrideAccess: true,
           })
-          const archivedReference = await payload.create({
+          const archivedReference = await nextbase.create({
             collection: postReferencesSlug,
             data: { post: [archivedPost.id] },
             overrideAccess: true,
@@ -1791,10 +1791,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         }
 
         test('should apply related collection access constraints to nested contains queries', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          await createReferences({ payload })
+          await createReferences({ nextbase })
 
           const response = await restClient.GET(`/${postReferencesSlug}`, {
             auth: false,
@@ -1817,10 +1817,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         })
 
         test('should apply related collection access constraints to nested contains like queries', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          await createReferences({ payload })
+          await createReferences({ nextbase })
 
           const response = await restClient.GET(`/${postReferencesSlug}`, {
             auth: false,
@@ -1843,13 +1843,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         })
 
         test('should ignore unreadable related documents in nested equals queries', async ({
-          payload,
+          nextbase,
         }) => {
           const { archivedReference, mixedReference, publicReference } = await createReferences({
-            payload,
+            nextbase,
           })
 
-          const result = await payload.find({
+          const result = await nextbase.find({
             collection: postReferencesSlug,
             overrideAccess: false,
             where: {
@@ -1869,12 +1869,12 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         })
 
         test('should match nested equals queries the same way regardless of unreadable related values', async ({
-          payload,
+          nextbase,
         }) => {
-          const { archivedReference } = await createReferences({ payload })
+          const { archivedReference } = await createReferences({ nextbase })
 
           const findByRelatedTitle = (title: string) =>
-            payload.find({
+            nextbase.find({
               collection: postReferencesSlug,
               overrideAccess: false,
               where: {
@@ -1896,13 +1896,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         })
 
         test('should apply related collection access constraints to nested not_equals queries', async ({
-          payload,
+          nextbase,
         }) => {
           const { archivedReference, mixedReference, publicReference } = await createReferences({
-            payload,
+            nextbase,
           })
 
-          const result = await payload.find({
+          const result = await nextbase.find({
             collection: postReferencesSlug,
             overrideAccess: false,
             where: {
@@ -1922,10 +1922,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         })
 
         test('should keep nested contains queries working when the related document is readable', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          const { mixedReference, publicReference } = await createReferences({ payload })
+          const { mixedReference, publicReference } = await createReferences({ nextbase })
 
           const response = await restClient.GET(`/${postReferencesSlug}`, {
             auth: false,
@@ -1950,11 +1950,11 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         })
 
         test('should not apply related collection access constraints when overriding access', async ({
-          payload,
+          nextbase,
         }) => {
-          const { archivedReference, mixedReference } = await createReferences({ payload })
+          const { archivedReference, mixedReference } = await createReferences({ nextbase })
 
-          const result = await payload.find({
+          const result = await nextbase.find({
             collection: postReferencesSlug,
             overrideAccess: true,
             where: {
@@ -1974,9 +1974,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         })
 
         test('should leave a reused nested query unchanged by access constraints', async ({
-          payload,
+          nextbase,
         }) => {
-          const { archivedReference, mixedReference } = await createReferences({ payload })
+          const { archivedReference, mixedReference } = await createReferences({ nextbase })
 
           const where = {
             post: {
@@ -1988,13 +1988,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
             },
           }
 
-          const restrictedResult = await payload.find({
+          const restrictedResult = await nextbase.find({
             collection: postReferencesSlug,
             overrideAccess: false,
             where,
           })
 
-          const overriddenResult = await payload.find({
+          const overriddenResult = await nextbase.find({
             collection: postReferencesSlug,
             overrideAccess: true,
             where,
@@ -2008,9 +2008,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         })
 
         test('should leave a reused relationship path query unchanged by access constraints', async ({
-          payload,
+          nextbase,
         }) => {
-          const { archivedReference, mixedReference } = await createReferences({ payload })
+          const { archivedReference, mixedReference } = await createReferences({ nextbase })
 
           const where = {
             'post.title': {
@@ -2018,13 +2018,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
             },
           }
 
-          const restrictedResult = await payload.find({
+          const restrictedResult = await nextbase.find({
             collection: postReferencesSlug,
             overrideAccess: false,
             where,
           })
 
-          const overriddenResult = await payload.find({
+          const overriddenResult = await nextbase.find({
             collection: postReferencesSlug,
             overrideAccess: true,
             where,
@@ -2038,10 +2038,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         })
 
         test('should reject nested relationship queries when the related collection cannot be read', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
-          const restrictedDoc = await payload.create({
+          const restrictedDoc = await nextbase.create({
             collection: fullyRestrictedSlug,
             data: { name: 'restricted' },
             overrideAccess: true,
@@ -2049,7 +2049,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
           createdFullyRestrictedIDs.push(restrictedDoc.id)
 
-          const unrestrictedDoc = await payload.create({
+          const unrestrictedDoc = await nextbase.create({
             collection: unrestrictedSlug,
             data: { fullyRestrictedDocs: [restrictedDoc.id] },
             overrideAccess: true,
@@ -2077,10 +2077,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should apply related collection access constraints to join field queries', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const postReference = await payload.create({
+        const postReference = await nextbase.create({
           collection: postReferencesSlug,
           data: {},
           overrideAccess: true,
@@ -2088,7 +2088,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostReferenceIDs.push(postReference.id)
 
-        const archivedPost = await payload.create({
+        const archivedPost = await nextbase.create({
           collection: slug,
           data: {
             reference: postReference.id,
@@ -2097,7 +2097,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           overrideAccess: true,
         })
 
-        const publicPost = await payload.create({
+        const publicPost = await nextbase.create({
           collection: slug,
           data: {
             reference: postReference.id,
@@ -2141,10 +2141,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should apply related collection access constraints to an all query on a join field', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const postReference = await payload.create({
+        const postReference = await nextbase.create({
           collection: postReferencesSlug,
           data: {},
           overrideAccess: true,
@@ -2152,7 +2152,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostReferenceIDs.push(postReference.id)
 
-        const archivedPost = await payload.create({
+        const archivedPost = await nextbase.create({
           collection: slug,
           data: {
             reference: postReference.id,
@@ -2161,7 +2161,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           overrideAccess: true,
         })
 
-        const publicPost = await payload.create({
+        const publicPost = await nextbase.create({
           collection: slug,
           data: {
             reference: postReference.id,
@@ -2177,7 +2177,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           'joinedPosts.title': { all: ['archived'] },
         }
 
-        const visible = await payload.find({
+        const visible = await nextbase.find({
           collection: postReferencesSlug,
           overrideAccess: true,
           where,
@@ -2197,10 +2197,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should apply related collection access constraints to hasMany join field queries', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const postReference = await payload.create({
+        const postReference = await nextbase.create({
           collection: postReferencesSlug,
           data: {},
           overrideAccess: true,
@@ -2208,7 +2208,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostReferenceIDs.push(postReference.id)
 
-        const archivedPost = await payload.create({
+        const archivedPost = await nextbase.create({
           collection: slug,
           data: {
             references: [postReference.id],
@@ -2217,7 +2217,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           overrideAccess: true,
         })
 
-        const publicPost = await payload.create({
+        const publicPost = await nextbase.create({
           collection: slug,
           data: {
             references: [postReference.id],
@@ -2261,10 +2261,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should apply related collection access constraints to a user-supplied join contains query', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const postReference = await payload.create({
+        const postReference = await nextbase.create({
           collection: postReferencesSlug,
           data: {},
           overrideAccess: true,
@@ -2272,7 +2272,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostReferenceIDs.push(postReference.id)
 
-        const archivedPost = await payload.create({
+        const archivedPost = await nextbase.create({
           collection: slug,
           data: {
             reference: postReference.id,
@@ -2302,8 +2302,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         expect(result.docs ?? []).toHaveLength(0)
       })
 
-      test('should reject nested queries against a polymorphic join field', async ({ payload }) => {
-        const postReference = await payload.create({
+      test('should reject nested queries against a polymorphic join field', async ({ nextbase }) => {
+        const postReference = await nextbase.create({
           collection: postReferencesSlug,
           data: {},
           overrideAccess: true,
@@ -2311,7 +2311,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostReferenceIDs.push(postReference.id)
 
-        const archivedPost = await payload.create({
+        const archivedPost = await nextbase.create({
           collection: slug,
           data: {
             reference: postReference.id,
@@ -2323,7 +2323,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         createdPostIDs.push(archivedPost.id)
 
         await expect(
-          payload.find({
+          nextbase.find({
             collection: postReferencesSlug,
             overrideAccess: false,
             where: {
@@ -2336,9 +2336,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should reject nested queries against a join with a polymorphic on relationship', async ({
-        payload,
+        nextbase,
       }) => {
-        const postReference = await payload.create({
+        const postReference = await nextbase.create({
           collection: postReferencesSlug,
           data: {},
           overrideAccess: true,
@@ -2346,7 +2346,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostReferenceIDs.push(postReference.id)
 
-        const archivedPost = await payload.create({
+        const archivedPost = await nextbase.create({
           collection: slug,
           data: {
             polymorphicReference: { relationTo: postReferencesSlug, value: postReference.id },
@@ -2364,28 +2364,28 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         }
 
         await expect(
-          payload.find({ collection: postReferencesSlug, overrideAccess: false, where }),
+          nextbase.find({ collection: postReferencesSlug, overrideAccess: false, where }),
         ).rejects.toThrow('Not supported')
 
         await expect(
-          payload.find({ collection: postReferencesSlug, overrideAccess: true, where }),
+          nextbase.find({ collection: postReferencesSlug, overrideAccess: true, where }),
         ).rejects.toThrow('Not supported')
       })
 
       test('should not apply parent query constraints to a related collections nested query', async ({
-        payload,
+        nextbase,
       }) => {
-        const child = await payload.create({
+        const child = await nextbase.create({
           collection: accessRelationChildSlug,
           data: { name: 'child', nested: { isActive: true } },
         })
 
-        const parent = await payload.create({
+        const parent = await nextbase.create({
           collection: accessRelationParentSlug,
           data: { title: 'parent', status: 'published', child: child.id },
         })
 
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: accessRelationParentSlug,
           overrideAccess: false,
           where: {
@@ -2393,36 +2393,36 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           },
         })
 
-        await payload.delete({ collection: accessRelationParentSlug, id: parent.id })
-        await payload.delete({ collection: accessRelationChildSlug, id: child.id })
+        await nextbase.delete({ collection: accessRelationParentSlug, id: parent.id })
+        await nextbase.delete({ collection: accessRelationChildSlug, id: child.id })
 
         expect(result.docs).toHaveLength(1)
         expect(result.docs[0]!.id).toBe(parent.id)
       })
 
       test('should apply the related collection constraint through a self-referential relationship', async ({
-        payload,
+        nextbase,
       }) => {
-        const parentA = await payload.create({
+        const parentA = await nextbase.create({
           collection: selfReferentialSlug,
           data: { label: 'target', isPublic: false },
         })
-        const parentB = await payload.create({
+        const parentB = await nextbase.create({
           collection: selfReferentialSlug,
           data: { label: 'target', isPublic: true },
         })
-        const childA = await payload.create({
+        const childA = await nextbase.create({
           collection: selfReferentialSlug,
           data: { label: 'child-a', isPublic: true, parent: parentA.id },
         })
-        const childB = await payload.create({
+        const childB = await nextbase.create({
           collection: selfReferentialSlug,
           data: { label: 'child-b', isPublic: true, parent: parentB.id },
         })
 
         // `parent` points back to the same collection, whose access control returns a where
         // constraint that must also apply to the related document.
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: selfReferentialSlug,
           overrideAccess: false,
           where: {
@@ -2432,7 +2432,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         const ids = [parentA.id, parentB.id, childA.id, childB.id]
         for (const id of ids) {
-          await payload.delete({ collection: selfReferentialSlug, id })
+          await nextbase.delete({ collection: selfReferentialSlug, id })
         }
 
         expect(result.docs).toHaveLength(1)
@@ -2440,14 +2440,14 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should constrain bulk relationship updates through a virtual field', async ({
-        payload,
+        nextbase,
       }) => {
-        const archivedPost = await payload.create({
+        const archivedPost = await nextbase.create({
           collection: slug,
           data: { title: 'archived' },
           overrideAccess: true,
         })
-        const publicPost = await payload.create({
+        const publicPost = await nextbase.create({
           collection: slug,
           data: { title: 'public' },
           overrideAccess: true,
@@ -2455,12 +2455,12 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostIDs.push(archivedPost.id, publicPost.id)
 
-        const archivedReference = await payload.create({
+        const archivedReference = await nextbase.create({
           collection: postReferencesSlug,
           data: { singlePost: archivedPost.id },
           overrideAccess: true,
         })
-        const publicReference = await payload.create({
+        const publicReference = await nextbase.create({
           collection: postReferencesSlug,
           data: { singlePost: publicPost.id },
           overrideAccess: true,
@@ -2469,7 +2469,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         createdPostReferenceIDs.push(archivedReference.id, publicReference.id)
 
         for (const isDraft of [false, true]) {
-          const restrictedResult = await payload.update({
+          const restrictedResult = await nextbase.update({
             collection: postReferencesSlug,
             data: { singlePost: publicPost.id },
             draft: isDraft,
@@ -2479,7 +2479,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
           expect(restrictedResult.docs).toHaveLength(0)
 
-          const readableResult = await payload.update({
+          const readableResult = await nextbase.update({
             collection: postReferencesSlug,
             data: { singlePost: publicPost.id },
             draft: isDraft,
@@ -2490,7 +2490,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           expect(readableResult.docs.map(({ id }) => id)).toEqual([publicReference.id])
         }
 
-        const storedReference = await payload.findByID({
+        const storedReference = await nextbase.findByID({
           collection: postReferencesSlug,
           id: archivedReference.id,
           overrideAccess: true,
@@ -2500,14 +2500,14 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should constrain bulk relationship deletes through a virtual field', async ({
-        payload,
+        nextbase,
       }) => {
-        const archivedPost = await payload.create({
+        const archivedPost = await nextbase.create({
           collection: slug,
           data: { title: 'archived' },
           overrideAccess: true,
         })
-        const publicPost = await payload.create({
+        const publicPost = await nextbase.create({
           collection: slug,
           data: { title: 'public' },
           overrideAccess: true,
@@ -2515,12 +2515,12 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostIDs.push(archivedPost.id, publicPost.id)
 
-        const archivedReference = await payload.create({
+        const archivedReference = await nextbase.create({
           collection: postReferencesSlug,
           data: { singlePost: archivedPost.id },
           overrideAccess: true,
         })
-        const publicReference = await payload.create({
+        const publicReference = await nextbase.create({
           collection: postReferencesSlug,
           data: { singlePost: publicPost.id },
           overrideAccess: true,
@@ -2528,7 +2528,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostReferenceIDs.push(archivedReference.id)
 
-        const restrictedResult = await payload.delete({
+        const restrictedResult = await nextbase.delete({
           collection: postReferencesSlug,
           overrideAccess: false,
           where: { singlePostTitle: { equals: 'archived' } },
@@ -2536,7 +2536,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         expect(restrictedResult.docs).toHaveLength(0)
 
-        const storedReference = await payload.findByID({
+        const storedReference = await nextbase.findByID({
           collection: postReferencesSlug,
           id: archivedReference.id,
           overrideAccess: true,
@@ -2544,7 +2544,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         expect(storedReference.id).toBe(archivedReference.id)
 
-        const readableResult = await payload.delete({
+        const readableResult = await nextbase.delete({
           collection: postReferencesSlug,
           overrideAccess: false,
           where: { singlePostTitle: { equals: 'public' } },
@@ -2554,14 +2554,14 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should constrain version queries through a virtual relationship field', async ({
-        payload,
+        nextbase,
       }) => {
-        const archivedPost = await payload.create({
+        const archivedPost = await nextbase.create({
           collection: slug,
           data: { title: 'archived' },
           overrideAccess: true,
         })
-        const publicPost = await payload.create({
+        const publicPost = await nextbase.create({
           collection: slug,
           data: { title: 'public' },
           overrideAccess: true,
@@ -2569,12 +2569,12 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostIDs.push(archivedPost.id, publicPost.id)
 
-        const archivedReference = await payload.create({
+        const archivedReference = await nextbase.create({
           collection: postReferencesSlug,
           data: { singlePost: archivedPost.id },
           overrideAccess: true,
         })
-        const publicReference = await payload.create({
+        const publicReference = await nextbase.create({
           collection: postReferencesSlug,
           data: { singlePost: publicPost.id },
           overrideAccess: true,
@@ -2582,7 +2582,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         createdPostReferenceIDs.push(archivedReference.id, publicReference.id)
 
-        const restrictedResult = await payload.findVersions({
+        const restrictedResult = await nextbase.findVersions({
           collection: postReferencesSlug,
           overrideAccess: false,
           where: { 'version.singlePostTitle': { equals: 'archived' } },
@@ -2590,7 +2590,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         expect(restrictedResult.docs).toHaveLength(0)
 
-        const readableResult = await payload.findVersions({
+        const readableResult = await nextbase.findVersions({
           collection: postReferencesSlug,
           overrideAccess: false,
           where: { 'version.singlePostTitle': { equals: 'public' } },
@@ -2600,26 +2600,26 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should constrain global version queries through a virtual relationship field', async ({
-        payload,
+        nextbase,
       }) => {
-        const previousSettings = await payload.findGlobal({
+        const previousSettings = await nextbase.findGlobal({
           slug: 'settings',
           depth: 0,
           overrideAccess: true,
         })
-        const previousVersions = await payload.findGlobalVersions({
+        const previousVersions = await nextbase.findGlobalVersions({
           slug: 'settings',
           overrideAccess: true,
           pagination: false,
         })
         const previousVersionIDs = new Set(previousVersions.docs.map(({ id }) => id))
 
-        const archivedPost = await payload.create({
+        const archivedPost = await nextbase.create({
           collection: slug,
           data: { title: 'archived' },
           overrideAccess: true,
         })
-        const publicPost = await payload.create({
+        const publicPost = await nextbase.create({
           collection: slug,
           data: { title: 'public' },
           overrideAccess: true,
@@ -2628,13 +2628,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         createdPostIDs.push(archivedPost.id, publicPost.id)
 
         try {
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: 'settings',
             data: { post: archivedPost.id },
             overrideAccess: true,
           })
 
-          const restrictedResult = await payload.findGlobalVersions({
+          const restrictedResult = await nextbase.findGlobalVersions({
             slug: 'settings',
             overrideAccess: false,
             where: { 'version.postTitle': { equals: 'archived' } },
@@ -2642,13 +2642,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
           expect(restrictedResult.docs).toHaveLength(0)
 
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: 'settings',
             data: { post: publicPost.id },
             overrideAccess: true,
           })
 
-          const readableResult = await payload.findGlobalVersions({
+          const readableResult = await nextbase.findGlobalVersions({
             slug: 'settings',
             overrideAccess: false,
             where: { 'version.postTitle': { equals: 'public' } },
@@ -2656,13 +2656,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
           expect(readableResult.docs).toHaveLength(1)
         } finally {
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: 'settings',
             data: { post: previousSettings.post ?? null },
             overrideAccess: true,
           })
 
-          const currentVersions = await payload.findGlobalVersions({
+          const currentVersions = await nextbase.findGlobalVersions({
             slug: 'settings',
             overrideAccess: true,
             pagination: false,
@@ -2672,19 +2672,19 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
             .filter((id) => !previousVersionIDs.has(id))
 
           if (createdVersionIDs.length > 0) {
-            await payload.db.deleteVersions({
+            await nextbase.db.deleteVersions({
               globalSlug: 'settings',
               where: { id: { in: createdVersionIDs } },
             })
           }
         }
 
-        const restoredSettings = await payload.findGlobal({
+        const restoredSettings = await nextbase.findGlobal({
           slug: 'settings',
           depth: 0,
           overrideAccess: true,
         })
-        const restoredVersions = await payload.findGlobalVersions({
+        const restoredVersions = await nextbase.findGlobalVersions({
           slug: 'settings',
           overrideAccess: true,
           pagination: false,
@@ -2698,21 +2698,21 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test.describe('restricted collection', () => {
-      test('field without read access should not show', async ({ payload }) => {
-        const { id } = await createDoc({ payload }, { restrictedField: 'restricted' })
+      test('field without read access should not show', async ({ nextbase }) => {
+        const { id } = await createDoc({ nextbase }, { restrictedField: 'restricted' })
 
-        const retrievedDoc = await payload.findByID({ id, collection: slug, overrideAccess: false })
+        const retrievedDoc = await nextbase.findByID({ id, collection: slug, overrideAccess: false })
 
         expect(retrievedDoc.restrictedField).toBeUndefined()
       })
 
       test.for(['AND', 'OR', 'AnD', 'oR'])(
         'validates field read access inside case-insensitive %s conditions',
-        async (logicalOperator, { payload }) => {
-          const { id } = await createDoc({ payload }, { restrictedField: 'example' })
+        async (logicalOperator, { nextbase }) => {
+          const { id } = await createDoc({ nextbase }, { restrictedField: 'example' })
 
           await expect(
-            payload.find({
+            nextbase.find({
               collection: slug,
               overrideAccess: false,
               where: {
@@ -2732,9 +2732,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         },
       )
 
-      test('rejects array-valued field conditions', async ({ payload }) => {
+      test('rejects array-valued field conditions', async ({ nextbase }) => {
         await expect(
-          payload.find({
+          nextbase.find({
             collection: slug,
             overrideAccess: false,
             where: {
@@ -2745,12 +2745,12 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should respect access control for join request where queries of relationship properties', async ({
-        payload,
+        nextbase,
       }) => {
-        const post = await createDoc({ payload }, {})
-        await createDoc({ payload }, { name: 'test', post: post.id }, 'relation-restricted')
+        const post = await createDoc({ nextbase }, {})
+        await createDoc({ nextbase }, { name: 'test', post: post.id }, 'relation-restricted')
         await expect(
-          payload.find({
+          nextbase.find({
             collection: 'relation-restricted',
             overrideAccess: false,
             where: {
@@ -2762,33 +2762,33 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         ).rejects.toThrow('The following path cannot be queried: restrictedField')
       })
 
-      test('should reject constrained sort paths', async ({ payload }) => {
+      test('should reject constrained sort paths', async ({ nextbase }) => {
         const requests = [
-          payload.find({
+          nextbase.find({
             collection: slug,
             overrideAccess: false,
             sort: 'restrictedField',
           }),
-          payload.find({
+          nextbase.find({
             collection: 'relation-restricted',
             overrideAccess: false,
             sort: 'post.restrictedField',
           }),
-          payload.find({
+          nextbase.find({
             collection: 'relation-restricted',
             overrideAccess: false,
             sort: 'postLabel',
           }),
-          payload.find({
+          nextbase.find({
             collection: 'relation-restricted',
             overrideAccess: false,
             sort: 'unrestrictedDoc.hiddenName',
           }),
-          payload.find({
+          nextbase.find({
             collection: 'sort-default-restricted',
             overrideAccess: false,
           }),
-          payload.find({
+          nextbase.find({
             collection: slug,
             joins: {
               relatedItems: {
@@ -2797,13 +2797,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
             },
             overrideAccess: false,
           }),
-          payload.findDistinct({
+          nextbase.findDistinct({
             collection: 'relation-restricted',
             field: 'name',
             overrideAccess: false,
             sort: 'rank',
           }),
-          payload.update({
+          nextbase.update({
             collection: 'relation-restricted',
             data: {
               name: 'updated',
@@ -2813,18 +2813,18 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
             sort: 'rank',
             where: {},
           }),
-          payload.find({
+          nextbase.find({
             collection: 'fields-and-top-access',
             draft: true,
             overrideAccess: false,
             sort: 'secret',
           }),
-          payload.findVersions({
+          nextbase.findVersions({
             collection: 'fields-and-top-access',
             overrideAccess: false,
             sort: 'version.secret',
           }),
-          payload.findGlobalVersions({
+          nextbase.findGlobalVersions({
             slug: 'settings',
             overrideAccess: false,
             sort: 'version.secret',
@@ -2839,47 +2839,47 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should show a field without read access when overrideAccess is true', async ({
-        payload,
+        nextbase,
       }) => {
         const { id, restrictedField } = await createDoc(
-          { payload },
+          { nextbase },
           { restrictedField: 'restricted' },
         )
 
-        const retrievedDoc = await payload.findByID({ id, collection: slug, overrideAccess: true })
+        const retrievedDoc = await nextbase.findByID({ id, collection: slug, overrideAccess: true })
 
         expect(retrievedDoc.restrictedField).toStrictEqual(restrictedField)
       })
 
       test('should hide a field without read access when overrideAccess defaults to false', async ({
-        payload,
+        nextbase,
       }) => {
-        const { id } = await createDoc({ payload }, { restrictedField: 'restricted' })
+        const { id } = await createDoc({ nextbase }, { restrictedField: 'restricted' })
 
-        const retrievedDoc = await payload.findByID({ id, collection: slug })
+        const retrievedDoc = await nextbase.findByID({ id, collection: slug })
 
         expect(retrievedDoc.restrictedField).toBeUndefined()
       })
     })
     test.describe('non-enumerated request properties passed to access control', () => {
-      test('access control ok when passing request headers', async ({ payload }) => {
+      test('access control ok when passing request headers', async ({ nextbase }) => {
         const req = {
           headers: requestHeaders,
-        } as PayloadRequest
+        } as NextbaseRequest
         const name = 'name'
         const overrideAccess = false
 
-        const { id } = await createDoc({ payload }, { name }, relyOnRequestHeadersSlug, {
+        const { id } = await createDoc({ nextbase }, { name }, relyOnRequestHeadersSlug, {
           overrideAccess,
           req,
         })
-        const docById = await payload.findByID({
+        const docById = await nextbase.findByID({
           id,
           collection: relyOnRequestHeadersSlug,
           overrideAccess,
           req,
         })
-        const { docs: docsByName } = await payload.find({
+        const { docs: docsByName } = await nextbase.find({
           collection: relyOnRequestHeadersSlug,
           overrideAccess,
           req,
@@ -2894,23 +2894,23 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         expect(docsByName.length).toBeGreaterThan(0)
       })
 
-      test('access control fails when omitting request headers', async ({ payload }) => {
+      test('access control fails when omitting request headers', async ({ nextbase }) => {
         const name = 'name'
         const overrideAccess = false
 
         await expect(() =>
-          createDoc({ payload }, { name }, relyOnRequestHeadersSlug, {
+          createDoc({ nextbase }, { name }, relyOnRequestHeadersSlug, {
             overrideAccess,
           }),
         ).rejects.toThrow(Forbidden)
-        const { id } = await createDoc({ payload }, { name }, relyOnRequestHeadersSlug)
+        const { id } = await createDoc({ nextbase }, { name }, relyOnRequestHeadersSlug)
 
         await expect(() =>
-          payload.findByID({ id, collection: relyOnRequestHeadersSlug, overrideAccess }),
+          nextbase.findByID({ id, collection: relyOnRequestHeadersSlug, overrideAccess }),
         ).rejects.toThrow(Forbidden)
 
         await expect(() =>
-          payload.find({
+          nextbase.find({
             collection: relyOnRequestHeadersSlug,
             overrideAccess,
             where: {
@@ -2926,9 +2926,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
   test.describe('Override Access', () => {
     test.describe('Fields', () => {
-      test('should reject field update with overrideAccess: false', async ({ payload }) => {
+      test('should reject field update with overrideAccess: false', async ({ nextbase }) => {
         const req = async () =>
-          await payload.update({
+          await nextbase.update({
             id: post1.id,
             collection: slug,
             data: { restrictedField: restricted.id },
@@ -2938,8 +2938,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         await expect(req).rejects.toThrow(Forbidden)
       })
 
-      test('should allow field update with overrideAccess: true', async ({ payload }) => {
-        const doc = await payload.update({
+      test('should allow field update with overrideAccess: true', async ({ nextbase }) => {
+        const doc = await nextbase.update({
           id: post1.id,
           collection: slug,
           data: { restrictedField: restricted.id },
@@ -2949,9 +2949,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         expect(doc).toMatchObject({ id: post1.id })
       })
 
-      test('should respect field access control by default', async ({ payload }) => {
+      test('should respect field access control by default', async ({ nextbase }) => {
         const req = async () =>
-          await payload.update({
+          await nextbase.update({
             id: post1.id,
             collection: slug,
             data: { restrictedField: restricted.id },
@@ -2960,9 +2960,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         await expect(req).rejects.toThrow(Forbidden)
       })
 
-      test('should reject field update many with overrideAccess: false', async ({ payload }) => {
+      test('should reject field update many with overrideAccess: false', async ({ nextbase }) => {
         const req = async () =>
-          await payload.update({
+          await nextbase.update({
             collection: slug,
             data: { restrictedField: restricted.id },
             overrideAccess: false, // this should respect access control
@@ -2974,8 +2974,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         await expect(req).rejects.toThrow(Forbidden)
       })
 
-      test('should allow field update many with overrideAccess: true', async ({ payload }) => {
-        const doc = await payload.update({
+      test('should allow field update many with overrideAccess: true', async ({ nextbase }) => {
+        const doc = await nextbase.update({
           collection: slug,
           data: { restrictedField: restricted.id },
           overrideAccess: true, // this should override access control
@@ -2987,9 +2987,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         expect(doc.docs[0]).toMatchObject({ id: post1.id })
       })
 
-      test('should respect field access control by default - update many', async ({ payload }) => {
+      test('should respect field access control by default - update many', async ({ nextbase }) => {
         const req = async () =>
-          await payload.update({
+          await nextbase.update({
             collection: slug,
             data: { restrictedField: restricted.id },
             where: {
@@ -3004,9 +3004,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     test.describe('Collections', () => {
       const updatedName = 'updated'
 
-      test('should reject collection update with overrideAccess: false', async ({ payload }) => {
+      test('should reject collection update with overrideAccess: false', async ({ nextbase }) => {
         const req = async () =>
-          await payload.update({
+          await nextbase.update({
             id: restricted.id,
             collection: fullyRestrictedSlug,
             data: { name: updatedName },
@@ -3016,8 +3016,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         await expect(req).rejects.toThrow(Forbidden)
       })
 
-      test('should allow collection update with overrideAccess: true', async ({ payload }) => {
-        const doc = await payload.update({
+      test('should allow collection update with overrideAccess: true', async ({ nextbase }) => {
+        const doc = await nextbase.update({
           id: restricted.id,
           collection: fullyRestrictedSlug,
           data: { name: updatedName },
@@ -3027,9 +3027,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         expect(doc).toMatchObject({ id: restricted.id, name: updatedName })
       })
 
-      test('should respect collection access control by default', async ({ payload }) => {
+      test('should respect collection access control by default', async ({ nextbase }) => {
         const req = async () =>
-          await payload.update({
+          await nextbase.update({
             id: restricted.id,
             collection: fullyRestrictedSlug,
             data: { name: updatedName },
@@ -3039,10 +3039,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should reject collection update many with overrideAccess: false', async ({
-        payload,
+        nextbase,
       }) => {
         const req = async () =>
-          await payload.update({
+          await nextbase.update({
             collection: fullyRestrictedSlug,
             data: { name: updatedName },
             overrideAccess: false, // this should respect access control
@@ -3054,8 +3054,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         await expect(req).rejects.toThrow(Forbidden)
       })
 
-      test('should allow collection update many with overrideAccess: true', async ({ payload }) => {
-        const doc = await payload.update({
+      test('should allow collection update many with overrideAccess: true', async ({ nextbase }) => {
+        const doc = await nextbase.update({
           collection: fullyRestrictedSlug,
           data: { name: updatedName },
           overrideAccess: true, // this should override access control
@@ -3068,10 +3068,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should respect collection access control by default - update many', async ({
-        payload,
+        nextbase,
       }) => {
         const req = async () =>
-          await payload.update({
+          await nextbase.update({
             collection: fullyRestrictedSlug,
             data: { name: updatedName },
             where: {
@@ -3085,8 +3085,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
   })
 
   test.describe('Querying', () => {
-    test('should query readable block children and omit unreadable values', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should query readable block children and omit unreadable values', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: blocksFieldAccessSlug,
         overrideAccess: true,
         data: {
@@ -3098,7 +3098,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         } as unknown as RequiredDataFromCollectionSlug<typeof blocksFieldAccessSlug>,
       })
 
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: blocksFieldAccessSlug,
         overrideAccess: false,
         where: { 'queryRestrictedBlocks.title': { equals: 'Visible' } },
@@ -3112,10 +3112,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should reject queries on unreadable inline and referenced block children', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.find({
+        nextbase.find({
           collection: blocksFieldAccessSlug,
           overrideAccess: false,
           where: { 'queryRestrictedBlocks.content': { equals: 'Private' } },
@@ -3123,7 +3123,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       ).rejects.toThrow('cannot be queried')
 
       await expect(
-        payload.count({
+        nextbase.count({
           collection: blocksFieldAccessSlug,
           overrideAccess: false,
           where: { 'queryRestrictedBlockRefs.privateTitle': { equals: 'Private' } },
@@ -3131,7 +3131,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       ).rejects.toThrow('cannot be queried')
 
       await expect(
-        payload.find({
+        nextbase.find({
           collection: blocksFieldAccessSlug,
           overrideAccess: false,
           sort: 'queryRestrictedBlocks.content',
@@ -3139,8 +3139,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       ).rejects.toThrow('cannot be queried')
     })
 
-    test('should resolve complete paths and check every matching block', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should resolve complete paths and check every matching block', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: blocksFieldAccessSlug,
         overrideAccess: true,
         data: {
@@ -3151,7 +3151,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         } as unknown as RequiredDataFromCollectionSlug<typeof blocksFieldAccessSlug>,
       })
 
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: blocksFieldAccessSlug,
         overrideAccess: false,
         where: { 'queryRestrictedBlocks.details.title': { equals: 'Visible' } },
@@ -3159,7 +3159,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       expect(result.docs.map(({ id }) => id)).toContain(doc.id)
       await expect(
-        payload.find({
+        nextbase.find({
           collection: blocksFieldAccessSlug,
           overrideAccess: false,
           where: { 'queryRestrictedBlocks.shared': { equals: 'Private' } },
@@ -3167,9 +3167,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       ).rejects.toThrow('cannot be queried')
     })
 
-    test('should apply block child permissions to drafts and versions', async ({ payload }) => {
+    test('should apply block child permissions to drafts and versions', async ({ nextbase }) => {
       await expect(
-        payload.find({
+        nextbase.find({
           collection: blocksFieldAccessSlug,
           draft: true,
           overrideAccess: false,
@@ -3178,7 +3178,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       ).rejects.toThrow('cannot be queried')
 
       await expect(
-        payload.findVersions({
+        nextbase.findVersions({
           collection: blocksFieldAccessSlug,
           overrideAccess: false,
           where: { 'version.queryRestrictedBlockRefs.privateTitle': { equals: 'Private' } },
@@ -3186,13 +3186,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       ).rejects.toThrow('cannot be queried')
     })
 
-    test('should keep referenced block permissions local to each field', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload })
+    test('should keep referenced block permissions local to each field', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
       const permissions = await getEntityPermissions({
         blockReferencesPermissions: {} as Parameters<
           typeof getEntityPermissions
         >[0]['blockReferencesPermissions'],
-        entity: payload.collections[blocksFieldAccessSlug].config,
+        entity: nextbase.collections[blocksFieldAccessSlug].config,
         entityType: 'collection',
         fetchData: false,
         operations: ['read'],
@@ -3208,7 +3208,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       ).toBe(false)
     })
 
-    test('should reuse block permissions with matching inherited access', async ({ payload }) => {
+    test('should reuse block permissions with matching inherited access', async ({ nextbase }) => {
       let evaluations = 0
       const block = {
         slug: 'shared',
@@ -3225,9 +3225,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           },
           { name: 'private', type: 'text', access: { read: () => false } },
         ],
-      } as unknown as (typeof payload.config.blocks)[number]
-      const entity = payload.collections[blocksFieldAccessSlug].config
-      const req = await createPayloadRequest({ payload })
+      } as unknown as (typeof nextbase.config.blocks)[number]
+      const entity = nextbase.collections[blocksFieldAccessSlug].config
+      const req = await createNextbaseRequest({ nextbase })
       const permissions = await getEntityPermissions({
         blockReferencesPermissions: {},
         entity: {
@@ -3257,7 +3257,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       )
     })
 
-    test('should reuse block permissions nested in different blocks', async ({ payload }) => {
+    test('should reuse block permissions nested in different blocks', async ({ nextbase }) => {
       let evaluations = 0
       const leaf = {
         slug: 'leaf',
@@ -3274,14 +3274,14 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
           },
           { name: 'private', type: 'text', access: { read: () => false } },
         ],
-      } as unknown as (typeof payload.config.blocks)[number]
+      } as unknown as (typeof nextbase.config.blocks)[number]
       const makeParent = (slug: string) =>
         ({
           slug,
           fields: [{ name: 'children', type: 'blocks', blocks: [leaf] }],
-        }) as unknown as (typeof payload.config.blocks)[number]
-      const entity = payload.collections[blocksFieldAccessSlug].config
-      const req = await createPayloadRequest({ payload })
+        }) as unknown as (typeof nextbase.config.blocks)[number]
+      const entity = nextbase.collections[blocksFieldAccessSlug].config
+      const req = await createNextbaseRequest({ nextbase })
       const permissions = await getEntityPermissions({
         blockReferencesPermissions: {},
         entity: {
@@ -3310,16 +3310,16 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(blocks.second.fields.children.blocks.leaf).toEqual(expectedLeaf)
     })
 
-    test('should keep recursive block permissions finite and scoped', async ({ payload }) => {
-      const self = { slug: 'self', fields: [] } as unknown as (typeof payload.config.blocks)[number]
+    test('should keep recursive block permissions finite and scoped', async ({ nextbase }) => {
+      const self = { slug: 'self', fields: [] } as unknown as (typeof nextbase.config.blocks)[number]
       const first = {
         slug: 'first',
         fields: [],
-      } as unknown as (typeof payload.config.blocks)[number]
+      } as unknown as (typeof nextbase.config.blocks)[number]
       const second = {
         slug: 'second',
         fields: [],
-      } as unknown as (typeof payload.config.blocks)[number]
+      } as unknown as (typeof nextbase.config.blocks)[number]
 
       self.fields = [
         { name: 'title', type: 'text' },
@@ -3333,8 +3333,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         { name: 'title', type: 'text' },
         { name: 'children', type: 'blocks', blocks: [first] },
       ] as typeof second.fields
-      const entity = payload.collections[blocksFieldAccessSlug].config
-      const req = await createPayloadRequest({ payload })
+      const entity = nextbase.collections[blocksFieldAccessSlug].config
+      const req = await createNextbaseRequest({ nextbase })
       const permissions = await getEntityPermissions({
         blockReferencesPermissions: {},
         entity: {
@@ -3368,7 +3368,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       ).toBe(false)
       const sanitized = sanitizePermissions({ collections: { [entity.slug]: permissions } })
       const json = JSON.stringify(sanitized)
-      expect(json).not.toContain('payload.recursive-block-boundary')
+      expect(json).not.toContain('nextbase.recursive-block-boundary')
       const serialized = JSON.parse(json)
       expect(serialized.collections[entity.slug].fields.editable).not.toBe(true)
       expect(
@@ -3385,9 +3385,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       ).toBe(json)
     })
 
-    test('should reject session queries without a user', async ({ payload }) => {
+    test('should reject session queries without a user', async ({ nextbase }) => {
       await expect(
-        payload.find({
+        nextbase.find({
           collection: publicUsersSlug,
           overrideAccess: false,
           where: { 'sessions.id': { equals: 'session-id' } },
@@ -3400,20 +3400,20 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       const parentDocumentIDs: (number | string)[] = []
       const userRestrictedDocumentIDs: (number | string)[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         await Promise.all(
           parentDocumentIDs.map((id) =>
-            payload.delete({ id, collection: unrestrictedSlug, overrideAccess: true }),
+            nextbase.delete({ id, collection: unrestrictedSlug, overrideAccess: true }),
           ),
         )
         await Promise.all(
           createNotUpdateDocumentIDs.map((id) =>
-            payload.delete({ id, collection: createNotUpdateCollectionSlug, overrideAccess: true }),
+            nextbase.delete({ id, collection: createNotUpdateCollectionSlug, overrideAccess: true }),
           ),
         )
         await Promise.all(
           userRestrictedDocumentIDs.map((id) =>
-            payload.delete({ id, collection: userRestrictedCollectionSlug, overrideAccess: true }),
+            nextbase.delete({ id, collection: userRestrictedCollectionSlug, overrideAccess: true }),
           ),
         )
 
@@ -3423,27 +3423,27 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should constrain distinct paths by related collection read access', async ({
-        payload,
+        nextbase,
       }) => {
-        const availableDocument = await payload.create({
+        const availableDocument = await nextbase.create({
           collection: userRestrictedCollectionSlug,
           data: { name: 'available' },
           overrideAccess: true,
         })
-        const archivedDocument = await payload.create({
+        const archivedDocument = await nextbase.create({
           collection: userRestrictedCollectionSlug,
           data: { name: 'archived' },
           overrideAccess: true,
         })
         userRestrictedDocumentIDs.push(availableDocument.id, archivedDocument.id)
-        const parentDocument = await payload.create({
+        const parentDocument = await nextbase.create({
           collection: unrestrictedSlug,
           data: { userRestrictedDocs: [availableDocument.id, archivedDocument.id] },
           overrideAccess: true,
         })
         parentDocumentIDs.push(parentDocument.id)
 
-        const result = await payload.findDistinct({
+        const result = await nextbase.findDistinct({
           collection: unrestrictedSlug,
           field: 'userRestrictedDocs.name' as any,
           limit: 1,
@@ -3457,10 +3457,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should reject distinct paths through collections with denied read access', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.findDistinct({
+          nextbase.findDistinct({
             collection: unrestrictedSlug,
             field: 'fullyRestrictedDocs.name' as any,
             overrideAccess: false,
@@ -3469,9 +3469,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should return no distinct values for denied related access when errors are disabled', async ({
-        payload,
+        nextbase,
       }) => {
-        const result = await payload.findDistinct({
+        const result = await nextbase.findDistinct({
           collection: unrestrictedSlug,
           disableErrors: true,
           field: 'fullyRestrictedDocs.name' as any,
@@ -3482,10 +3482,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should validate related access for terminal IDs reached through joins', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.findDistinct({
+          nextbase.findDistinct({
             collection: unrestrictedSlug,
             field: 'restrictedRelatedItems.id' as any,
             overrideAccess: false,
@@ -3496,10 +3496,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should reject distinct paths through unreadable relationship fields', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.findDistinct({
+          nextbase.findDistinct({
             collection: unrestrictedSlug,
             field: 'restrictedUserDocs.name' as any,
             overrideAccess: false,
@@ -3507,21 +3507,21 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         ).rejects.toThrow('The following path cannot be queried')
       })
 
-      test('should find distinct values through readable relationships', async ({ payload }) => {
-        const relatedDocument = await payload.create({
+      test('should find distinct values through readable relationships', async ({ nextbase }) => {
+        const relatedDocument = await nextbase.create({
           collection: createNotUpdateCollectionSlug,
           data: { name: 'available' },
           overrideAccess: true,
         })
         createNotUpdateDocumentIDs.push(relatedDocument.id)
-        const parentDocument = await payload.create({
+        const parentDocument = await nextbase.create({
           collection: unrestrictedSlug,
           data: { createNotUpdateDocs: [relatedDocument.id] },
           overrideAccess: true,
         })
         parentDocumentIDs.push(parentDocument.id)
 
-        const result = await payload.findDistinct({
+        const result = await nextbase.findDistinct({
           collection: unrestrictedSlug,
           field: 'createNotUpdateDocs.name' as any,
           overrideAccess: false,
@@ -3531,22 +3531,22 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should find distinct relationship IDs without reading the related collection', async ({
-        payload,
+        nextbase,
       }) => {
-        const relatedDocument = await payload.create({
+        const relatedDocument = await nextbase.create({
           collection: userRestrictedCollectionSlug,
           data: { name: 'archived' },
           overrideAccess: true,
         })
         userRestrictedDocumentIDs.push(relatedDocument.id)
-        const parentDocument = await payload.create({
+        const parentDocument = await nextbase.create({
           collection: unrestrictedSlug,
           data: { userRestrictedDoc: relatedDocument.id },
           overrideAccess: true,
         })
         parentDocumentIDs.push(parentDocument.id)
 
-        const result = await payload.findDistinct({
+        const result = await nextbase.findDistinct({
           collection: unrestrictedSlug,
           field: 'userRestrictedDoc.id' as any,
           overrideAccess: false,
@@ -3556,22 +3556,22 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should allow distinct paths through constrained relationships when overriding access', async ({
-        payload,
+        nextbase,
       }) => {
-        const relatedDocument = await payload.create({
+        const relatedDocument = await nextbase.create({
           collection: userRestrictedCollectionSlug,
           data: { name: 'archived' },
           overrideAccess: true,
         })
         userRestrictedDocumentIDs.push(relatedDocument.id)
-        const parentDocument = await payload.create({
+        const parentDocument = await nextbase.create({
           collection: unrestrictedSlug,
           data: { userRestrictedDocs: [relatedDocument.id] },
           overrideAccess: true,
         })
         parentDocumentIDs.push(parentDocument.id)
 
-        const result = await payload.findDistinct({
+        const result = await nextbase.findDistinct({
           collection: unrestrictedSlug,
           field: 'userRestrictedDocs.name' as any,
           overrideAccess: true,
@@ -3581,16 +3581,16 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should find distinct hidden values when hidden fields are explicitly shown', async ({
-        payload,
+        nextbase,
       }) => {
-        const parentDocument = await payload.create({
+        const parentDocument = await nextbase.create({
           collection: unrestrictedSlug,
           data: { hiddenName: 'visible by request' } as any,
           overrideAccess: true,
         })
         parentDocumentIDs.push(parentDocument.id)
 
-        const result = await payload.findDistinct({
+        const result = await nextbase.findDistinct({
           collection: unrestrictedSlug,
           field: 'hiddenName' as any,
           overrideAccess: false,
@@ -3601,22 +3601,22 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should find distinct nested hidden values when hidden fields are explicitly shown', async ({
-        payload,
+        nextbase,
       }) => {
-        const relatedDocument = await payload.create({
+        const relatedDocument = await nextbase.create({
           collection: createNotUpdateCollectionSlug,
           data: { name: 'available', hiddenName: 'visible by request' } as any,
           overrideAccess: true,
         })
         createNotUpdateDocumentIDs.push(relatedDocument.id)
-        const parentDocument = await payload.create({
+        const parentDocument = await nextbase.create({
           collection: unrestrictedSlug,
           data: { createNotUpdateDocs: [relatedDocument.id] },
           overrideAccess: true,
         })
         parentDocumentIDs.push(parentDocument.id)
 
-        const result = await payload.findDistinct({
+        const result = await nextbase.findDistinct({
           collection: unrestrictedSlug,
           field: 'createNotUpdateDocs.hiddenName' as any,
           overrideAccess: false,
@@ -3628,9 +3628,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         ])
       })
 
-      test('should preserve forbidden errors for hidden distinct fields', async ({ payload }) => {
+      test('should preserve forbidden errors for hidden distinct fields', async ({ nextbase }) => {
         await expect(
-          payload.findDistinct({
+          nextbase.findDistinct({
             collection: unrestrictedSlug,
             field: 'hiddenName' as any,
             overrideAccess: false,
@@ -3639,10 +3639,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should preserve forbidden errors for unreadable distinct fields', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.findDistinct({
+          nextbase.findDistinct({
             collection: unrestrictedSlug,
             field: 'restrictedName' as any,
             overrideAccess: false,
@@ -3651,10 +3651,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should preserve forbidden errors for nested hidden distinct fields', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.findDistinct({
+          nextbase.findDistinct({
             collection: unrestrictedSlug,
             field: 'fullyRestrictedDocs.hiddenName' as any,
             overrideAccess: false,
@@ -3663,10 +3663,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       test('should preserve forbidden errors for nested unreadable fields when errors are disabled', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.findDistinct({
+          nextbase.findDistinct({
             collection: unrestrictedSlug,
             disableErrors: true,
             field: 'fullyRestrictedDocs.restrictedName' as any,
@@ -3676,8 +3676,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
     })
 
-    test('should respect query constraint using hidden field', async ({ payload }) => {
-      await payload.create({
+    test('should respect query constraint using hidden field', async ({ nextbase }) => {
+      await nextbase.create({
         collection: hiddenAccessSlug,
         data: {
           title: 'hello',
@@ -3685,7 +3685,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: hiddenAccessSlug,
         data: {
           hidden: true,
@@ -3694,7 +3694,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         overrideAccess: true,
       })
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: hiddenAccessSlug,
         overrideAccess: false,
       })
@@ -3702,8 +3702,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(docs).toHaveLength(1)
     })
 
-    test('should respect query constraint using hidden field on count', async ({ payload }) => {
-      await payload.create({
+    test('should respect query constraint using hidden field on count', async ({ nextbase }) => {
+      await nextbase.create({
         collection: hiddenAccessCountSlug,
         data: {
           title: 'hello',
@@ -3711,7 +3711,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: hiddenAccessCountSlug,
         data: {
           hidden: true,
@@ -3720,7 +3720,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         overrideAccess: true,
       })
 
-      const { totalDocs } = await payload.count({
+      const { totalDocs } = await nextbase.count({
         collection: hiddenAccessCountSlug,
         overrideAccess: false,
       })
@@ -3728,8 +3728,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(totalDocs).toBe(1)
     })
 
-    test('should respect query constraint using hidden field on versions', async ({ payload }) => {
-      await payload.create({
+    test('should respect query constraint using hidden field on versions', async ({ nextbase }) => {
+      await nextbase.create({
         collection: restrictedVersionsSlug,
         data: {
           name: 'match',
@@ -3738,7 +3738,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: restrictedVersionsSlug,
         data: {
           name: 'match',
@@ -3747,7 +3747,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         overrideAccess: true,
       })
 
-      const { docs } = await payload.findVersions({
+      const { docs } = await nextbase.findVersions({
         collection: restrictedVersionsSlug,
         overrideAccess: false,
         where: {
@@ -3759,26 +3759,26 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should ignore false access on query constraint added by top collection level access control', async ({
-      payload,
+      nextbase,
     }) => {
-      await payload.create({
+      await nextbase.create({
         collection: 'fields-and-top-access',
         data: { secret: 'will-fail-access-read' },
         overrideAccess: true,
       })
-      const { id: hitID } = await payload.create({
+      const { id: hitID } = await nextbase.create({
         collection: 'fields-and-top-access',
         data: { secret: 'will-success-access-read' },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: 'fields-and-top-access',
         data: { secret: 'will-fail-access-read' },
         overrideAccess: true,
       })
 
       // assert find, only will-success should be in the result
-      const resFind = await payload.find({
+      const resFind = await nextbase.find({
         collection: 'fields-and-top-access',
         overrideAccess: false,
       })
@@ -3786,7 +3786,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(resFind.docs).toHaveLength(1)
 
       // assert find draft: true
-      const resFindDraft = await payload.find({
+      const resFindDraft = await nextbase.find({
         collection: 'fields-and-top-access',
         draft: true,
         overrideAccess: false,
@@ -3796,7 +3796,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(resFind.docs[0].id).toBe(hitID)
 
       // assert findByID
-      const res = await payload.findByID({
+      const res = await nextbase.findByID({
         id: hitID,
         collection: 'fields-and-top-access',
         overrideAccess: false,
@@ -3806,29 +3806,29 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should ignore false access in versions on query constraint added by top collection level access control', async ({
-      payload,
+      nextbase,
     }) => {
       // clean up
-      await payload.delete({ collection: 'fields-and-top-access', overrideAccess: true, where: {} })
+      await nextbase.delete({ collection: 'fields-and-top-access', overrideAccess: true, where: {} })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'fields-and-top-access',
         data: { secret: 'will-fail-access-read' },
         overrideAccess: true,
       })
-      const { id: hitID } = await payload.create({
+      const { id: hitID } = await nextbase.create({
         collection: 'fields-and-top-access',
         data: { secret: 'will-success-access-read' },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: 'fields-and-top-access',
         data: { secret: 'will-fail-access-read' },
         overrideAccess: true,
       })
 
       // Assert findVersions only will-success should be in the result
-      const resFind = await payload.findVersions({
+      const resFind = await nextbase.findVersions({
         collection: 'fields-and-top-access',
         overrideAccess: false,
       })
@@ -3838,7 +3838,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(version.parent).toBe(hitID)
 
       // Assert findVersionByID
-      const res = await payload.findVersionByID({
+      const res = await nextbase.findVersionByID({
         id: version.id,
         collection: 'fields-and-top-access',
         overrideAccess: false,
@@ -3848,25 +3848,25 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should use the query fallback from id-based read access for version lists', async () => {
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {},
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: inheritedReadVersionsSlug,
         data: { secret: 'denied' },
         overrideAccess: true,
       })
-      const { id: allowedID } = await payload.create({
+      const { id: allowedID } = await nextbase.create({
         collection: inheritedReadVersionsSlug,
         data: { secret: 'allowed' },
         overrideAccess: true,
       })
       setInheritedReadVersionsAllowedID(allowedID)
 
-      const allowedVersions = await payload.findVersions({
+      const allowedVersions = await nextbase.findVersions({
         collection: inheritedReadVersionsSlug,
         overrideAccess: false,
       })
@@ -3874,14 +3874,14 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(allowedVersions.docs).toHaveLength(1)
       expect(allowedVersions.docs[0].parent).toBe(allowedID)
 
-      const allowedVersionsCount = await payload.countVersions({
+      const allowedVersionsCount = await nextbase.countVersions({
         collection: inheritedReadVersionsSlug,
         overrideAccess: false,
       })
 
       expect(allowedVersionsCount.totalDocs).toBe(1)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {},
@@ -3889,18 +3889,18 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should preserve the document id when checking inherited version permissions', async () => {
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {},
       })
 
-      const { id: allowedID } = await payload.create({
+      const { id: allowedID } = await nextbase.create({
         collection: inheritedReadVersionsSlug,
         data: { secret: 'denied' },
         overrideAccess: true,
       })
-      const deniedDoc = await payload.create({
+      const deniedDoc = await nextbase.create({
         collection: inheritedReadVersionsSlug,
         data: { secret: 'allowed' },
         overrideAccess: true,
@@ -3910,17 +3910,17 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       const permissions = await getEntityPermissions({
         id: deniedDoc.id,
         blockReferencesPermissions: {},
-        entity: payload.collections[inheritedReadVersionsSlug].config,
+        entity: nextbase.collections[inheritedReadVersionsSlug].config,
         entityType: 'collection',
         fetchData: true,
         operations: ['read', 'readVersions'],
-        req: await createPayloadRequest({ payload }),
+        req: await createNextbaseRequest({ nextbase }),
       })
 
       expect(permissions.read?.permission).toBe(false)
       expect(permissions.readVersions?.permission).toBe(false)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {},
@@ -3928,25 +3928,25 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should pass the parent document id to inherited read access for findVersionByID', async () => {
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {},
       })
 
-      const { id: deniedID } = await payload.create({
+      const { id: deniedID } = await nextbase.create({
         collection: inheritedReadVersionsSlug,
         data: { secret: 'denied' },
         overrideAccess: true,
       })
-      const { id: allowedID } = await payload.create({
+      const { id: allowedID } = await nextbase.create({
         collection: inheritedReadVersionsSlug,
         data: { secret: 'allowed' },
         overrideAccess: true,
       })
       setInheritedReadVersionsAllowedID(allowedID)
 
-      const versions = await payload.findVersions({
+      const versions = await nextbase.findVersions({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
       })
@@ -3954,7 +3954,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       const deniedVersion = versions.docs.find(({ parent }) => parent === deniedID)!
 
       await expect(
-        payload.findVersionByID({
+        nextbase.findVersionByID({
           id: allowedVersion.id,
           collection: inheritedReadVersionsSlug,
           disableErrors: true,
@@ -3963,7 +3963,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       ).resolves.toMatchObject({ parent: allowedID })
 
       await expect(
-        payload.findVersionByID({
+        nextbase.findVersionByID({
           id: deniedVersion.id,
           collection: inheritedReadVersionsSlug,
           disableErrors: true,
@@ -3971,7 +3971,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         }),
       ).resolves.toBeNull()
 
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {},
@@ -3979,25 +3979,25 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should pass the version id to base readVersions access for findVersionByID', async () => {
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {},
       })
 
-      const { id: allowedParentID } = await payload.create({
+      const { id: allowedParentID } = await nextbase.create({
         collection: inheritedReadVersionsSlug,
         data: { secret: 'allowed' },
         overrideAccess: true,
       })
-      await payload.update({
+      await nextbase.update({
         id: allowedParentID,
         collection: inheritedReadVersionsSlug,
         data: { secret: 'allowed' },
         overrideAccess: true,
       })
 
-      const { docs } = await payload.findVersions({
+      const { docs } = await nextbase.findVersions({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {
@@ -4012,7 +4012,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       setInheritedReadVersionsAllowedVersionID(allowedVersion!.id)
 
       await expect(
-        payload.findVersionByID({
+        nextbase.findVersionByID({
           id: allowedVersion!.id,
           collection: inheritedReadVersionsSlug,
           disableErrors: true,
@@ -4021,7 +4021,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       ).resolves.toMatchObject({ id: allowedVersion!.id, parent: allowedParentID })
 
       await expect(
-        payload.findVersionByID({
+        nextbase.findVersionByID({
           id: deniedVersion!.id,
           collection: inheritedReadVersionsSlug,
           disableErrors: true,
@@ -4029,7 +4029,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         }),
       ).resolves.toBeNull()
 
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {},
@@ -4037,28 +4037,28 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should reuse the version lookup when inherited read access returns a boolean', async () => {
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {},
       })
 
-      const { id: allowedID } = await payload.create({
+      const { id: allowedID } = await nextbase.create({
         collection: inheritedReadVersionsSlug,
         data: { secret: 'allowed' },
         overrideAccess: true,
       })
       setInheritedReadVersionsAllowedID(allowedID)
 
-      const { docs } = await payload.findVersions({
+      const { docs } = await nextbase.findVersions({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
       })
-      const findVersions = vitest.spyOn(payload.db, 'findVersions')
+      const findVersions = vitest.spyOn(nextbase.db, 'findVersions')
 
       try {
         await expect(
-          payload.findVersionByID({
+          nextbase.findVersionByID({
             id: docs[0].id,
             collection: inheritedReadVersionsSlug,
             overrideAccess: false,
@@ -4070,7 +4070,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         findVersions.mockRestore()
       }
 
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {},
@@ -4078,25 +4078,25 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should omit the parent field from findVersionByID when it is not selected', async () => {
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {},
       })
 
-      const { id: allowedID } = await payload.create({
+      const { id: allowedID } = await nextbase.create({
         collection: inheritedReadVersionsSlug,
         data: { secret: 'allowed' },
         overrideAccess: true,
       })
       setInheritedReadVersionsAllowedID(allowedID)
 
-      const { docs } = await payload.findVersions({
+      const { docs } = await nextbase.findVersions({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
       })
 
-      const res = await payload.findVersionByID({
+      const res = await nextbase.findVersionByID({
         id: docs[0].id,
         collection: inheritedReadVersionsSlug,
         overrideAccess: false,
@@ -4105,7 +4105,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       expect(res.parent).toBeUndefined()
 
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {},
@@ -4113,25 +4113,25 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should include the parent field on findVersionByID when it is selected', async () => {
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {},
       })
 
-      const { id: allowedID } = await payload.create({
+      const { id: allowedID } = await nextbase.create({
         collection: inheritedReadVersionsSlug,
         data: { secret: 'allowed' },
         overrideAccess: true,
       })
       setInheritedReadVersionsAllowedID(allowedID)
 
-      const { docs } = await payload.findVersions({
+      const { docs } = await nextbase.findVersions({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
       })
 
-      const res = await payload.findVersionByID({
+      const res = await nextbase.findVersionByID({
         id: docs[0].id,
         collection: inheritedReadVersionsSlug,
         overrideAccess: false,
@@ -4140,7 +4140,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       expect(res.parent).toBe(allowedID)
 
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsSlug,
         overrideAccess: true,
         where: {},
@@ -4148,18 +4148,18 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should inherit global read access for version operations', async () => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: inheritedReadVersionsGlobalSlug,
         data: { visible: false },
         overrideAccess: true,
       })
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: inheritedReadVersionsGlobalSlug,
         data: { visible: true },
         overrideAccess: true,
       })
 
-      const allVersions = await payload.findGlobalVersions({
+      const allVersions = await nextbase.findGlobalVersions({
         slug: inheritedReadVersionsGlobalSlug,
         overrideAccess: true,
         pagination: false,
@@ -4167,7 +4167,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       const allowedVersion = allVersions.docs.find(({ version }) => version.visible === true)!
       const deniedVersion = allVersions.docs.find(({ version }) => version.visible === false)!
 
-      const allowedVersions = await payload.findGlobalVersions({
+      const allowedVersions = await nextbase.findGlobalVersions({
         slug: inheritedReadVersionsGlobalSlug,
         overrideAccess: false,
         pagination: false,
@@ -4176,7 +4176,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(allowedVersions.docs.length).toBeGreaterThan(0)
       expect(allowedVersions.docs.every(({ version }) => version.visible === true)).toBe(true)
 
-      const allowedVersionsCount = await payload.countGlobalVersions({
+      const allowedVersionsCount = await nextbase.countGlobalVersions({
         global: inheritedReadVersionsGlobalSlug,
         overrideAccess: false,
       })
@@ -4184,7 +4184,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       expect(allowedVersionsCount.totalDocs).toBe(allowedVersions.totalDocs)
 
       await expect(
-        payload.findGlobalVersionByID({
+        nextbase.findGlobalVersionByID({
           id: allowedVersion.id,
           slug: inheritedReadVersionsGlobalSlug,
           disableErrors: true,
@@ -4193,7 +4193,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       ).resolves.toMatchObject({ id: allowedVersion.id })
 
       await expect(
-        payload.findGlobalVersionByID({
+        nextbase.findGlobalVersionByID({
           id: deniedVersion.id,
           slug: inheritedReadVersionsGlobalSlug,
           disableErrors: true,
@@ -4203,16 +4203,16 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should evaluate inherited global read version permissions against versions', async () => {
-      const req = await createPayloadRequest({ payload })
+      const req = await createNextbaseRequest({ nextbase })
 
-      await payload.db.deleteVersions({
+      await nextbase.db.deleteVersions({
         globalSlug: inheritedReadVersionsGlobalSlug,
         req,
         where: {},
       })
 
       try {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: inheritedReadVersionsGlobalSlug,
           data: { visible: false },
           overrideAccess: true,
@@ -4221,7 +4221,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         const permissions = await getEntityPermissions({
           id: undefined,
           blockReferencesPermissions: {},
-          entity: payload.globals.config.find(
+          entity: nextbase.globals.config.find(
             ({ slug }) => slug === inheritedReadVersionsGlobalSlug,
           )!,
           entityType: 'global',
@@ -4232,12 +4232,12 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
         expect(permissions.readVersions?.permission).toBe(false)
       } finally {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: inheritedReadVersionsGlobalSlug,
           data: { visible: true },
           overrideAccess: true,
         })
-        await payload.db.deleteVersions({
+        await nextbase.db.deleteVersions({
           globalSlug: inheritedReadVersionsGlobalSlug,
           req,
           where: {},
@@ -4246,48 +4246,48 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should resolve virtual-field constraints from inherited read access on findVersionByID', async () => {
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsVirtualSlug,
         overrideAccess: true,
         where: {},
       })
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsVirtualRelatedSlug,
         overrideAccess: true,
         where: {},
       })
 
-      const { id: relatedID } = await payload.create({
+      const { id: relatedID } = await nextbase.create({
         collection: inheritedReadVersionsVirtualRelatedSlug,
         data: { label: 'allowed' },
         overrideAccess: true,
       })
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: inheritedReadVersionsVirtualSlug,
         data: { related: relatedID },
         overrideAccess: true,
       })
 
-      const versions = await payload.findVersions({
+      const versions = await nextbase.findVersions({
         collection: inheritedReadVersionsVirtualSlug,
         overrideAccess: true,
       })
       const version = versions.docs.find(({ parent: parentID }) => parentID === parent.id)!
 
       await expect(
-        payload.findVersionByID({
+        nextbase.findVersionByID({
           id: version.id,
           collection: inheritedReadVersionsVirtualSlug,
           overrideAccess: false,
         }),
       ).resolves.toMatchObject({ parent: parent.id })
 
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsVirtualSlug,
         overrideAccess: true,
         where: {},
       })
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsVirtualRelatedSlug,
         overrideAccess: true,
         where: {},
@@ -4295,49 +4295,49 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should sanitize virtual-field constraints from inherited global read access', async () => {
-      const req = await createPayloadRequest({ payload })
+      const req = await createNextbaseRequest({ nextbase })
 
-      await payload.db.deleteVersions({
+      await nextbase.db.deleteVersions({
         globalSlug: inheritedReadVersionsVirtualGlobalSlug,
         req,
         where: {},
       })
-      await payload.delete({
+      await nextbase.delete({
         collection: inheritedReadVersionsVirtualRelatedSlug,
         overrideAccess: true,
         where: {},
       })
 
-      const { id: allowedID } = await payload.create({
+      const { id: allowedID } = await nextbase.create({
         collection: inheritedReadVersionsVirtualRelatedSlug,
         data: { label: 'allowed' },
         overrideAccess: true,
       })
-      const { id: deniedID } = await payload.create({
+      const { id: deniedID } = await nextbase.create({
         collection: inheritedReadVersionsVirtualRelatedSlug,
         data: { label: 'denied' },
         overrideAccess: true,
       })
 
       try {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: inheritedReadVersionsVirtualGlobalSlug,
           data: { related: deniedID },
           overrideAccess: true,
         })
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: inheritedReadVersionsVirtualGlobalSlug,
           data: { related: allowedID },
           overrideAccess: true,
         })
 
-        const allVersions = await payload.findGlobalVersions({
+        const allVersions = await nextbase.findGlobalVersions({
           slug: inheritedReadVersionsVirtualGlobalSlug,
           overrideAccess: true,
           pagination: false,
         })
 
-        const allowedVersions = await payload.findGlobalVersions({
+        const allowedVersions = await nextbase.findGlobalVersions({
           slug: inheritedReadVersionsVirtualGlobalSlug,
           overrideAccess: false,
           pagination: false,
@@ -4347,7 +4347,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         const allowedVersion = allowedVersions.docs[0]
         expect(allVersions.docs).toContainEqual(allowedVersion)
 
-        const allowedVersionsCount = await payload.countGlobalVersions({
+        const allowedVersionsCount = await nextbase.countGlobalVersions({
           global: inheritedReadVersionsVirtualGlobalSlug,
           overrideAccess: false,
         })
@@ -4356,7 +4356,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         const permissions = await getEntityPermissions({
           id: undefined,
           blockReferencesPermissions: {},
-          entity: payload.globals.config.find(
+          entity: nextbase.globals.config.find(
             ({ slug }) => slug === inheritedReadVersionsVirtualGlobalSlug,
           )!,
           entityType: 'global',
@@ -4367,19 +4367,19 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         expect(permissions.readVersions?.permission).toBe(true)
 
         await expect(
-          payload.restoreGlobalVersion({
+          nextbase.restoreGlobalVersion({
             id: allowedVersion.id,
             slug: inheritedReadVersionsVirtualGlobalSlug,
             overrideAccess: false,
           }),
         ).resolves.toMatchObject({ related: { id: allowedID } })
       } finally {
-        await payload.db.deleteVersions({
+        await nextbase.db.deleteVersions({
           globalSlug: inheritedReadVersionsVirtualGlobalSlug,
           req,
           where: {},
         })
-        await payload.delete({
+        await nextbase.delete({
           collection: inheritedReadVersionsVirtualRelatedSlug,
           overrideAccess: true,
           where: {},
@@ -4390,7 +4390,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
   test.describe('Auth - Local API', () => {
     test('should not allow reset password if forgotPassword expiration token is expired', async ({
-      payload,
+      nextbase,
     }) => {
       // Mock Date.now() to simulate the forgotPassword call happening 1 hour ago (default is 1 hour)
       const originalDateNow = Date.now
@@ -4402,7 +4402,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       let forgot
       try {
         // Call forgotPassword while the mocked Date.now() is active
-        forgot = await payload.forgotPassword({
+        forgot = await nextbase.forgotPassword({
           collection: 'users',
           data: {
             email: 'dev@nextbase.test',
@@ -4416,7 +4416,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
       // Attempt to reset password, which should fail because the token is expired
       await expect(
-        payload.resetPassword({
+        nextbase.resetPassword({
           collection: 'users',
           data: {
             password: 'test',
@@ -4430,9 +4430,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 
   test.describe('async parent permission inheritance', () => {
     test('should inherit async parent field permissions to nested children', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: asyncParentSlug,
         data: {
           title: 'Test Document',
@@ -4440,8 +4440,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         overrideAccess: true,
       })
 
-      const req = await createPayloadRequest({
-        payload,
+      const req = await createNextbaseRequest({
+        nextbase,
         user: {
           id: 123 as any,
           collection: 'users',
@@ -4456,7 +4456,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       const permissions = await getEntityPermissions({
         id: doc.id,
         blockReferencesPermissions: {} as any,
-        entity: payload.collections[asyncParentSlug].config,
+        entity: nextbase.collections[asyncParentSlug].config,
         entityType: 'collection',
         fetchData: true,
         operations: ['read', 'update'],
@@ -4499,9 +4499,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should correctly deny access when async parent denies (non-admin user)', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: asyncParentSlug,
         data: {
           title: 'Test Document 2',
@@ -4510,8 +4510,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
 
       // Create non-admin user request
-      const nonAdminReq = await createPayloadRequest({
-        payload,
+      const nonAdminReq = await createNextbaseRequest({
+        nextbase,
         user: {
           id: 456 as any,
           collection: 'users',
@@ -4525,7 +4525,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       const permissions = await getEntityPermissions({
         id: doc.id,
         blockReferencesPermissions: {} as any,
-        entity: payload.collections[asyncParentSlug].config,
+        entity: nextbase.collections[asyncParentSlug].config,
         entityType: 'collection',
         fetchData: true,
         operations: ['read', 'update'],
@@ -4572,8 +4572,8 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     let adminUser: Record<string, unknown>
     let publicUser: Record<string, unknown>
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      const { docs: adminDocs } = await payload.find({
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      const { docs: adminDocs } = await nextbase.find({
         collection: 'users',
         limit: 1,
         overrideAccess: true,
@@ -4581,7 +4581,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
       })
       adminUser = { ...adminDocs[0], collection: 'users' }
 
-      const { docs: publicDocs } = await payload.find({
+      const { docs: publicDocs } = await nextbase.find({
         collection: publicUsersSlug,
         limit: 1,
         overrideAccess: true,
@@ -4591,9 +4591,9 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should grant default access to a user from the admin auth collection', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: unrestrictedSlug,
         data: { name: 'created by admin user' },
         overrideAccess: false,
@@ -4604,10 +4604,10 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
     })
 
     test('should deny default access to a user from a non-admin auth collection', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.create({
+        nextbase.create({
           collection: unrestrictedSlug,
           data: { name: 'created by public user' },
           overrideAccess: false,
@@ -4619,13 +4619,13 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
 })
 
 async function createDoc<TSlug extends CollectionSlug = 'posts'>(
-  { payload }: { payload: Payload },
+  { nextbase }: { nextbase: Nextbase },
   data: RequiredDataFromCollectionSlug<TSlug>,
   overrideSlug?: TSlug,
-  options?: Partial<Parameters<Payload['create']>[0]>,
+  options?: Partial<Parameters<Nextbase['create']>[0]>,
 ): Promise<DataFromCollectionSlug<TSlug>> {
   // @ts-expect-error
-  return await payload.create({
+  return await nextbase.create({
     ...options,
     collection: overrideSlug ?? slug,
     // @ts-expect-error

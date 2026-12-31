@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 
 import { expect } from '@playwright/test'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 
 import { POLL_TOPASS_TIMEOUT } from '../../playwright.config.js'
 import { closeAllToasts } from './helpers.js'
@@ -27,7 +27,7 @@ export async function waitForAutoSaveToRunAndComplete(
     })
   } else {
     await expect(async () => {
-      await expect(page.locator('.payload-toast-container .toast-error')).toBeVisible()
+      await expect(page.locator('.nextbase-toast-container .toast-error')).toBeVisible()
     }).toPass({
       timeout: POLL_TOPASS_TIMEOUT,
     })

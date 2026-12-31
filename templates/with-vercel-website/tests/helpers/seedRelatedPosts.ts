@@ -1,10 +1,10 @@
-import type { Payload, RequiredDataFromCollectionSlug } from 'payload'
+import type { Nextbase, RequiredDataFromCollectionSlug } from 'nextbase'
 
 import path from 'path'
-import { getPayload } from 'payload'
+import { getNextbase } from 'nextbase'
 import { fileURLToPath } from 'url'
 
-import config from '../../src/payload.config.js'
+import config from '../../src/nextbase.config.js'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -28,11 +28,11 @@ export const relatedPostsFixture = {
  * the post page something to render.
  */
 export async function seedRelatedPosts(): Promise<void> {
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
-  await deleteFixture({ payload })
+  await deleteFixture({ nextbase })
 
-  const category = await payload.create({
+  const category = await nextbase.create({
     collection: 'categories',
     data: {
       slug: relatedPostsFixture.categorySlug,
@@ -42,7 +42,7 @@ export async function seedRelatedPosts(): Promise<void> {
     ...disableRevalidate,
   })
 
-  const image = await payload.create({
+  const image = await nextbase.create({
     collection: 'media',
     data: { alt: relatedPostsFixture.imageAlt },
     filePath: path.resolve(dirname, '../../src/endpoints/seed/image-post1.webp'),
@@ -50,7 +50,7 @@ export async function seedRelatedPosts(): Promise<void> {
     ...disableRevalidate,
   })
 
-  const relatedPost = await payload.create({
+  const relatedPost = await nextbase.create({
     collection: 'posts',
     data: {
       _status: 'published',
@@ -64,7 +64,7 @@ export async function seedRelatedPosts(): Promise<void> {
     ...disableRevalidate,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'posts',
     data: {
       _status: 'published',
@@ -79,13 +79,13 @@ export async function seedRelatedPosts(): Promise<void> {
 }
 
 export async function cleanupRelatedPosts(): Promise<void> {
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
-  await deleteFixture({ payload })
+  await deleteFixture({ nextbase })
 }
 
-async function deleteFixture({ payload }: { payload: Payload }): Promise<void> {
-  await payload.delete({
+async function deleteFixture({ nextbase }: { nextbase: Nextbase }): Promise<void> {
+  await nextbase.delete({
     collection: 'posts',
     where: {
       slug: {
@@ -96,7 +96,7 @@ async function deleteFixture({ payload }: { payload: Payload }): Promise<void> {
     ...disableRevalidate,
   })
 
-  await payload.delete({
+  await nextbase.delete({
     collection: 'categories',
     where: {
       slug: { equals: relatedPostsFixture.categorySlug },
@@ -105,7 +105,7 @@ async function deleteFixture({ payload }: { payload: Payload }): Promise<void> {
     ...disableRevalidate,
   })
 
-  await payload.delete({
+  await nextbase.delete({
     collection: 'media',
     where: {
       alt: { equals: relatedPostsFixture.imageAlt },

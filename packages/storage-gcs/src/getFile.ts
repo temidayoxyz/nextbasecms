@@ -1,12 +1,12 @@
 import type { Storage } from '@google-cloud/storage'
-import type { CollectionConfig, FileHandlerOperation, PayloadRequest, TypeWithID } from 'payload'
+import type { CollectionConfig, FileHandlerOperation, NextbaseRequest, TypeWithID } from 'nextbase'
 
 import { ApiError } from '@google-cloud/storage'
 import {
   buildStoragePathData,
   getFilePrefix as getDocPrefix,
-} from '@payloadcms/plugin-cloud-storage/utilities'
-import { getRangeRequestInfo, isXmlMimeType, uploadContentSecurityPolicy } from 'payload/internal'
+} from '@nextbasecms/plugin-cloud-storage/utilities'
+import { getRangeRequestInfo, isXmlMimeType, uploadContentSecurityPolicy } from 'nextbase/internal'
 
 interface GetFileArgs {
   bucket: string
@@ -18,7 +18,7 @@ interface GetFileArgs {
   incomingHeaders?: Headers
   isOriginal?: boolean
   operation?: FileHandlerOperation
-  req: PayloadRequest
+  req: NextbaseRequest
   uploadReference?: unknown
   useCompositePrefixes?: boolean
 }
@@ -85,7 +85,7 @@ export async function getFile({
     headers.append('Content-Type', String(metadata.contentType))
     headers.append('ETag', String(metadata.etag))
 
-    // Apply a restrictive policy to XML-family responses served through Payload.
+    // Apply a restrictive policy to XML-family responses served through Nextbase.
     if (isXmlMimeType(metadata.contentType)) {
       headers.append('Content-Security-Policy', uploadContentSecurityPolicy)
     }
@@ -162,7 +162,7 @@ export async function getFile({
     if (err instanceof ApiError && err.code === 404) {
       return new Response(null, { status: 404, statusText: 'Not Found' })
     }
-    req.payload.logger.error(err)
+    req.nextbase.logger.error(err)
     return new Response('Internal Server Error', { status: 500 })
   }
 }

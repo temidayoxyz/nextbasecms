@@ -1,7 +1,7 @@
 'use client'
-import type { Data, FormState, Row } from 'payload'
+import type { Data, FormState, Row } from 'nextbase'
 
-import { getObjectDotNotation } from 'payload/shared'
+import { getObjectDotNotation } from 'nextbase/shared'
 
 /** Clears cached render paths whose row ownership changed in the saved data. */
 export const clearRenderPathsForChangedRows = ({

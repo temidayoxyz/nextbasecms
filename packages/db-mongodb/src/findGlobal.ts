@@ -1,7 +1,7 @@
 import type { QueryOptions } from 'mongoose'
-import type { FindGlobal } from 'payload'
+import type { FindGlobal } from 'nextbase'
 
-import { combineQueries } from 'payload'
+import { combineQueries } from 'nextbase'
 
 import type { MongooseAdapter } from './index.js'
 

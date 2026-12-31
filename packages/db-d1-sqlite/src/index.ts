@@ -1,5 +1,5 @@
-import type { DrizzleAdapter, Operators } from '@payloadcms/drizzle'
-import type { DatabaseAdapterObj, Payload } from 'payload'
+import type { DrizzleAdapter, Operators } from '@nextbasecms/drizzle'
+import type { DatabaseAdapterObj, Nextbase } from 'nextbase'
 
 import {
   beginTransaction,
@@ -40,7 +40,7 @@ import {
   updateOne,
   updateVersion,
   upsert,
-} from '@payloadcms/drizzle'
+} from '@nextbasecms/drizzle'
 import {
   columnToCodeConverter,
   convertPathToJSONTraversal,
@@ -51,9 +51,9 @@ import {
   deleteWhere,
   init,
   insert,
-} from '@payloadcms/drizzle/sqlite'
+} from '@nextbasecms/drizzle/sqlite'
 import { like, notLike } from 'drizzle-orm'
-import { createDatabaseAdapter, defaultBeginTransaction, findMigrationDir } from 'payload'
+import { createDatabaseAdapter, defaultBeginTransaction, findMigrationDir } from 'nextbase'
 import { fileURLToPath } from 'url'
 
 import type { Args, SQLiteD1Adapter } from './types.js'
@@ -71,10 +71,10 @@ const requireDrizzleKit = createRequireDrizzleKit({
 
 export function sqliteD1Adapter(args: Args): DatabaseAdapterObj<SQLiteD1Adapter> {
   const sqliteIDType = args.idType || 'number'
-  const payloadIDType = sqliteIDType === 'uuid' || sqliteIDType === 'uuidv7' ? 'text' : 'number'
+  const nextbaseIDType = sqliteIDType === 'uuid' || sqliteIDType === 'uuidv7' ? 'text' : 'number'
   const allowIDOnCreate = args.allowIDOnCreate ?? false
 
-  function adapter({ payload }: { payload: Payload }) {
+  function adapter({ nextbase }: { nextbase: Nextbase }) {
     const migrationDir = findMigrationDir(args.migrationDir)
     let resolveInitializing: () => void = () => {}
     let rejectInitializing: () => void = () => {}
@@ -178,7 +178,7 @@ export function sqliteD1Adapter(args: Args): DatabaseAdapterObj<SQLiteD1Adapter>
         sanitizeStatements,
       }),
       createVersion,
-      defaultIDType: payloadIDType,
+      defaultIDType: nextbaseIDType,
       deleteMany,
       deleteOne,
       deleteVersions,
@@ -201,8 +201,8 @@ export function sqliteD1Adapter(args: Args): DatabaseAdapterObj<SQLiteD1Adapter>
       migrateReset,
       migrateStatus,
       migrationDir,
-      packageName: '@payloadcms/db-d1-sqlite',
-      payload,
+      packageName: '@nextbasecms/db-d1-sqlite',
+      nextbase,
       queryDrafts,
       rejectInitializing,
       requireDrizzleKit,
@@ -227,7 +227,7 @@ export function sqliteD1Adapter(args: Args): DatabaseAdapterObj<SQLiteD1Adapter>
   return {
     name: 'd1-sqlite',
     allowIDOnCreate,
-    defaultIDType: payloadIDType,
+    defaultIDType: nextbaseIDType,
     init: adapter,
   }
 }

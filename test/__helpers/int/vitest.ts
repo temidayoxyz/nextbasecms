@@ -1,7 +1,7 @@
-import type { Payload, SanitizedConfig } from 'payload'
+import type { Nextbase, SanitizedConfig } from 'nextbase'
 
 import path from 'node:path'
-import { getPayload } from 'payload'
+import { getNextbase } from 'nextbase'
 import { expect, test as vitestTest } from 'vitest'
 
 import type { DatabaseAdapterType } from '../../dbAdapters.js'
@@ -33,8 +33,8 @@ type IntegrationFixtures = {
   $file: {
     config: SanitizedConfig
     configPath: null | string
-    /** Raw file-scoped instance for suite hooks. Tests should use `payload`. */
-    payloadInstance: Payload
+    /** Raw file-scoped instance for suite hooks. Tests should use `nextbase`. */
+    nextbaseInstance: Nextbase
     resetBetweenTests: boolean
     /** Config supplied to `test.suite`, imported automatically before file hooks run. */
     resolvedConfig: null | SanitizedConfig
@@ -47,7 +47,7 @@ type IntegrationFixtures = {
   }
   $test: {
     cli: (input: Parameters<typeof runCLICommand>[0]) => ReturnType<typeof runCLICommand>
-    payload: Payload
+    nextbase: Nextbase
     restClient: RESTClient
     sdk: ReturnType<typeof getSDK>
   }
@@ -55,28 +55,28 @@ type IntegrationFixtures = {
 
 // Keep all fixtures in one extension so Vitest can trace test calls back to their source lines.
 const testWithFixtures = vitestTest.extend<IntegrationFixtures>({
-  cli: async ({ configPath, payload, skip, testDir }, use) => {
+  cli: async ({ configPath, nextbase, skip, testDir }, use) => {
     // The child CLI process can't reach the in-memory D1 database, which only exists in this process.
-    if (process.env.PAYLOAD_DATABASE === 'd1') {
+    if (process.env.NEXTBASE_DATABASE === 'd1') {
       skip('CLI commands run in a child process without access to the D1 binding')
     }
 
-    // Resolving this dependency initializes Payload and resets and seeds the database first.
-    void payload
+    // Resolving this dependency initializes Nextbase and resets and seeds the database first.
+    void nextbase
 
-    const previousDropDatabase = process.env.PAYLOAD_DROP_DATABASE
+    const previousDropDatabase = process.env.NEXTBASE_DROP_DATABASE
 
     if (previousDropDatabase !== 'true') {
-      throw new Error('The CLI fixture expected PAYLOAD_DROP_DATABASE to be true before setup.')
+      throw new Error('The CLI fixture expected NEXTBASE_DROP_DATABASE to be true before setup.')
     }
 
-    // The parent Payload instance already prepared the database. The child CLI process must reuse it.
-    process.env.PAYLOAD_DROP_DATABASE = 'false'
+    // The parent Nextbase instance already prepared the database. The child CLI process must reuse it.
+    process.env.NEXTBASE_DROP_DATABASE = 'false'
 
     try {
       if (configPath === null) {
         throw new Error(
-          "This integration test requires Payload. Pass its config path to test.suite('Name', { config: './config.ts' }, ...).",
+          "This integration test requires Nextbase. Pass its config path to test.suite('Name', { config: './config.ts' }, ...).",
         )
       }
 
@@ -87,14 +87,14 @@ const testWithFixtures = vitestTest.extend<IntegrationFixtures>({
         }),
       )
     } finally {
-      process.env.PAYLOAD_DROP_DATABASE = previousDropDatabase
+      process.env.NEXTBASE_DROP_DATABASE = previousDropDatabase
     }
   },
   config: [
     async ({ resolvedConfig }, use) => {
       if (resolvedConfig === null) {
         throw new Error(
-          "This integration test requires Payload. Pass its config path to test.suite('Name', { config: './config.ts' }, ...).",
+          "This integration test requires Nextbase. Pass its config path to test.suite('Name', { config: './config.ts' }, ...).",
         )
       }
 
@@ -109,26 +109,26 @@ const testWithFixtures = vitestTest.extend<IntegrationFixtures>({
     },
     { scope: 'file' },
   ],
-  payload: async ({ payloadInstance, resetBetweenTests }, use) => {
+  nextbase: async ({ nextbaseInstance, resetBetweenTests }, use) => {
     if (resetBetweenTests) {
-      const testDataConfig = getTestDataConfig(payloadInstance.config)
+      const testDataConfig = getTestDataConfig(nextbaseInstance.config)
 
       if (!testDataConfig) {
         throw new Error('Test suite metadata was not registered by buildConfigWithDefaults.')
       }
 
-      await resetAndSeed({ payload: payloadInstance, ...testDataConfig })
+      await resetAndSeed({ nextbase: nextbaseInstance, ...testDataConfig })
     }
-    await use(payloadInstance)
+    await use(nextbaseInstance)
   },
-  payloadInstance: [
+  nextbaseInstance: [
     async ({ config, testCron }, use) => {
-      const payload = await getPayload({ config, cron: testCron })
+      const nextbase = await getNextbase({ config, cron: testCron })
 
       try {
-        await use(payload)
+        await use(nextbase)
       } finally {
-        await payload.destroy()
+        await nextbase.destroy()
       }
     },
     { scope: 'file' },
@@ -155,17 +155,17 @@ const testWithFixtures = vitestTest.extend<IntegrationFixtures>({
     },
     { auto: true, scope: 'file' },
   ],
-  restClient: async ({ payload, resetBetweenTests, restClientInstance }, use) => {
-    await use(resetBetweenTests ? new RESTClient(payload.config) : restClientInstance)
+  restClient: async ({ nextbase, resetBetweenTests, restClientInstance }, use) => {
+    await use(resetBetweenTests ? new RESTClient(nextbase.config) : restClientInstance)
   },
   restClientInstance: [
-    async ({ payloadInstance }, use) => {
-      await use(new RESTClient(payloadInstance.config))
+    async ({ nextbaseInstance }, use) => {
+      await use(new RESTClient(nextbaseInstance.config))
     },
     { scope: 'file' },
   ],
-  sdk: async ({ payload }, use) => {
-    await use(getSDK(payload.config))
+  sdk: async ({ nextbase }, use) => {
+    await use(getSDK(nextbase.config))
   },
   seedAtStart: [
     // Overridden by test.suite only when a suite disables resets between tests.
@@ -192,20 +192,20 @@ const testWithFixtures = vitestTest.extend<IntegrationFixtures>({
 })
 
 /**
- * Integration test API with Payload's shared lifecycle and database filtering.
+ * Integration test API with Nextbase's shared lifecycle and database filtering.
  *
- * Payload-backed test files supply their config to one root `test.suite`. The config module is
- * imported once before file hooks run. Payload is initialized lazily, once per file, and destroyed
- * afterward. Before every test that uses Payload, REST, or the SDK, the database and upload
+ * Nextbase-backed test files supply their config to one root `test.suite`. The config module is
+ * imported once before file hooks run. Nextbase is initialized lazily, once per file, and destroyed
+ * afterward. Before every test that uses Nextbase, REST, or the SDK, the database and upload
  * directories are reset and the suite's optional seed function is run. REST and SDK clients are
  * recreated per test. Suites that already manage their own isolation can set `resetBetweenTests` to
  * false to reset and seed once, then share their database state and REST client. Standalone
- * integration tests use `test.suite('Name', {}, ...)` and do not initialize Payload.
+ * integration tests use `test.suite('Name', {}, ...)` and do not initialize Nextbase.
  *
  * @example
  * test.suite('Posts', { config: './config.ts' }, () => {
- *   test('reads posts', async ({ payload }) => {
- *     await payload.find({ collection: 'posts' })
+ *   test('reads posts', async ({ nextbase }) => {
+ *     await nextbase.find({ collection: 'posts' })
  *   })
  * })
  */
@@ -238,8 +238,8 @@ export const test = Object.assign(testWithFixtures, {
     this.override('testCron', cron)
 
     if (!resetBetweenTests) {
-      this.override('seedAtStart', async ({ payloadInstance: payload }) => {
-        const testDataConfig = getTestDataConfig(payload.config)
+      this.override('seedAtStart', async ({ nextbaseInstance: nextbase }) => {
+        const testDataConfig = getTestDataConfig(nextbase.config)
 
         if (!testDataConfig) {
           throw new Error('Test suite metadata was not registered by buildConfigWithDefaults.')
@@ -247,7 +247,7 @@ export const test = Object.assign(testWithFixtures, {
 
         // This state is used for the whole file, so there is no later reset to restore it into.
         // Skip creating a snapshot that would never be read.
-        await resetAndSeed({ alwaysSeed: true, payload, ...testDataConfig })
+        await resetAndSeed({ alwaysSeed: true, nextbase, ...testDataConfig })
       })
     }
 
@@ -267,7 +267,7 @@ const getTestDirectory = (): string => {
   return path.dirname(testPath)
 }
 
-const isMongo = mongooseList.includes(process.env.PAYLOAD_DATABASE!)
+const isMongo = mongooseList.includes(process.env.NEXTBASE_DATABASE!)
 
 const matchesDatabase = ({ db = 'all' }: TestOptions = {}): boolean => {
   if (typeof db === 'function') {

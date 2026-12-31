@@ -1,6 +1,6 @@
 'use client'
 
-import { Gutter, SetStepNav } from '@payloadcms/ui'
+import { Gutter, SetStepNav } from '@nextbasecms/ui'
 import React, { useState } from 'react'
 
 import { IconsView } from '../Icons/index.js'

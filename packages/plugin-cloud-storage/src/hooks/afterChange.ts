@@ -1,6 +1,6 @@
-import type { CollectionAfterChangeHook, CollectionConfig, FileData, TypeWithID } from 'payload'
+import type { CollectionAfterChangeHook, CollectionConfig, FileData, TypeWithID } from 'nextbase'
 
-import { deepMergeWithSourceArrays } from 'payload'
+import { deepMergeWithSourceArrays } from 'nextbase'
 
 import type { GeneratedAdapter } from '../types.js'
 
@@ -16,7 +16,7 @@ interface Args {
   adapter: GeneratedAdapter
   collection: CollectionConfig
   collectionPrefix?: string
-  disablePayloadAccessControl?: boolean
+  disableNextbaseAccessControl?: boolean
   hasCustomFileURL?: boolean
   useCompositePrefixes?: boolean
 }
@@ -32,7 +32,7 @@ export const getAfterChangeHook =
     adapter,
     collection,
     collectionPrefix,
-    disablePayloadAccessControl,
+    disableNextbaseAccessControl,
     hasCustomFileURL,
     useCompositePrefixes,
   }: Args): CollectionAfterChangeHook<FileData & TypeWithID> =>
@@ -47,7 +47,7 @@ export const getAfterChangeHook =
     const withProxyPrefix = (upload: FileData & TypeWithID): FileData & TypeWithID => {
       const { prefix } = upload
 
-      if (disablePayloadAccessControl || hasCustomFileURL || !useCompositePrefixes || !prefix) {
+      if (disableNextbaseAccessControl || hasCustomFileURL || !useCompositePrefixes || !prefix) {
         return upload
       }
 
@@ -68,8 +68,8 @@ export const getAfterChangeHook =
     const isDraftOverPublished =
       isDraftSave && (previousDoc as { _status?: string } | undefined)?._status === 'published'
 
-    if (req.context?._payloadManagedCloudStorage) {
-      const metadata = req.context._payloadManagedCloudMetadata as
+    if (req.context?._nextbaseManagedCloudStorage) {
+      const metadata = req.context._nextbaseManagedCloudMetadata as
         | Partial<FileData & TypeWithID>
         | undefined
 
@@ -79,13 +79,13 @@ export const getAfterChangeHook =
 
       req.context.skipCloudStorage = true
       req.file = undefined
-      req.payloadUploadSizes = undefined
+      req.nextbaseUploadSizes = undefined
       const originalQuery = req.query
       req.query = { ...req.query }
       delete req.query.uploadEdits
 
       try {
-        const updatedDoc = await req.payload.update({
+        const updatedDoc = await req.nextbase.update({
           id: doc.id,
           collection: collection.slug,
           data: metadata,
@@ -153,10 +153,10 @@ export const getAfterChangeHook =
 
           // Clear to prevent re-processing
           req.file = undefined
-          req.payloadUploadSizes = undefined
+          req.nextbaseUploadSizes = undefined
 
           try {
-            const updatedDoc = await req.payload.update({
+            const updatedDoc = await req.nextbase.update({
               id: doc.id,
               collection: collection.slug,
               data: uploadMetadata,
@@ -263,10 +263,10 @@ export const getAfterChangeHook =
         }
       }
     } catch (err: unknown) {
-      req.payload.logger.error(
+      req.nextbase.logger.error(
         `There was an error while uploading files corresponding to the collection ${collection.slug} with filename ${doc.filename}:`,
       )
-      req.payload.logger.error({ err })
+      req.nextbase.logger.error({ err })
       throw err
     }
     return doc

@@ -1,8 +1,8 @@
 import type { Browser, Page } from '@playwright/test'
 
 import { expect } from '@playwright/test'
-import { type Config } from 'payload'
-import { formatAdminURL, wait } from 'payload/shared'
+import { type Config } from 'nextbase'
+import { formatAdminURL, wait } from 'nextbase/shared'
 
 import type { AdminRoutes } from '../../__helpers/e2e/helpers.js'
 
@@ -54,8 +54,8 @@ export async function ensureCompilationIsDone({
   // Disable the hydration wait during compilation polling — the page won't
   // have the React tree mounted yet, so waiting 15s per attempt for the
   // hydration marker would exhaust the beforeAll hook timeout.
-  const patchedPage = page as unknown as { __payloadSkipHydrationWait?: boolean }
-  patchedPage.__payloadSkipHydrationWait = true
+  const patchedPage = page as unknown as { __nextbaseSkipHydrationWait?: boolean }
+  patchedPage.__nextbaseSkipHydrationWait = true
 
   const maxAttempts = 15
   let attempt = 1
@@ -93,14 +93,14 @@ export async function ensureCompilationIsDone({
       }
 
       console.log('Successfully compiled')
-      patchedPage.__payloadSkipHydrationWait = false
+      patchedPage.__nextbaseSkipHydrationWait = false
       if (browser) {
         await page.close()
       }
       return
     } catch (error) {
       if (attempt === maxAttempts) {
-        patchedPage.__payloadSkipHydrationWait = false
+        patchedPage.__nextbaseSkipHydrationWait = false
         console.error(
           'Compilation not done yet. Giving up. The dev server is probably not running or crashed.',
         )
@@ -113,7 +113,7 @@ export async function ensureCompilationIsDone({
     }
   }
 
-  patchedPage.__payloadSkipHydrationWait = false
+  patchedPage.__nextbaseSkipHydrationWait = false
 
   if (noAutoLogin) {
     if (browser) {

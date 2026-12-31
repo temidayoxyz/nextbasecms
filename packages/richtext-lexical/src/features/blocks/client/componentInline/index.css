@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .LexicalEditorTheme__inlineBlock {
     --inline-block-max-width: 18rem;
     --inline-block-not-found-max-width: 25rem;

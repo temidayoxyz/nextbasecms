@@ -1,4 +1,4 @@
-import { FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { FixedToolbarFeature, lexicalEditor } from '@nextbasecms/richtext-lexical'
 
 export const editor = lexicalEditor({
   features: ({ defaultFeatures }) => [...defaultFeatures, FixedToolbarFeature()],

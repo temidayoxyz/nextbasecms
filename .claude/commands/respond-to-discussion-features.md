@@ -19,9 +19,9 @@ Find open GitHub discussions in "Feature Requests & Ideas" that have been resolv
 
 1. Parse time period from `$ARGUMENTS` (default: 2months)
 2. Create TodoWrite with: Fetch releases | Parse release notes | Fetch discussions | Match features to discussions | Generate output
-3. Run `gh release list --repo payloadcms/payload --limit 30` to get recent releases
+3. Run `gh release list --repo nextbasecms/nextbase --limit 30` to get recent releases
 4. Filter to releases within the time period
-5. For each release, fetch notes: `gh release view <tag> --repo payloadcms/payload --json body -q '.body'`
+5. For each release, fetch notes: `gh release view <tag> --repo nextbasecms/nextbase --json body -q '.body'`
 
 ### Step 2: Parse Release Notes
 
@@ -42,7 +42,7 @@ Find open GitHub discussions in "Feature Requests & Ideas" that have been resolv
 ```
 gh api graphql -f query='
 {
-  repository(owner: "payloadcms", name: "payload") {
+  repository(owner: "nextbasecms", name: "nextbase") {
     discussions(first: 100, states: OPEN, categoryId: "MDE4OkRpc2N1c3Npb25DYXRlZ29yeTMyMzY4NTUx", orderBy: {field: CREATED_AT, direction: DESC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
@@ -90,13 +90,13 @@ Found **N discussions** resolved by releases vX.XX.X → vX.XX.X
 
 | Discussion Title | Discussion Link                                        | PR Title   | PR Link                                         |
 | ---------------- | ------------------------------------------------------ | ---------- | ----------------------------------------------- |
-| [title]          | https://github.com/payloadcms/payload/discussions/NNNN | [pr title] | https://github.com/payloadcms/payload/pull/NNNN |
+| [title]          | https://example.invalid/nextbase/discussions/NNNN | [pr title] | https://example.invalid/nextbase/pull/NNNN |
 
 ## Draft Comments
 
 ### 1. [Discussion Title]
 
-**Link:** https://github.com/payloadcms/payload/discussions/NNNN
+**Link:** https://example.invalid/nextbase/discussions/NNNN
 
 > [Draft comment]
 

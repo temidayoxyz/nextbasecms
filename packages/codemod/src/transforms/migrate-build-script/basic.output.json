@@ -1,5 +1,5 @@
 {
   "scripts": {
-    "build": "payload build"
+    "build": "nextbase build"
   }
 }

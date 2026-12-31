@@ -1,23 +1,23 @@
 import type {
-  PayloadHandler,
-  PayloadRequest,
+  NextbaseHandler,
+  NextbaseRequest,
   ReconciledSegments,
   ReservedObject,
   SegmentedUploadCapability,
   UploadInstructionsAccess,
-} from 'payload'
+} from 'nextbase'
 
-import { resolveReservedObject } from '@payloadcms/plugin-cloud-storage/utilities'
+import { resolveReservedObject } from '@nextbasecms/plugin-cloud-storage/utilities'
 import crypto from 'node:crypto'
-import { APIError, Forbidden } from 'payload'
+import { APIError, Forbidden } from 'nextbase'
 import {
   assertUploadInstructionsAccess,
   getStagedPartNumber,
   getStagedPartPath,
   getStagedPartsPrefix,
   mapWithConcurrency,
-} from 'payload/internal'
-import { formatAdminURL } from 'payload/shared'
+} from 'nextbase/internal'
+import { formatAdminURL } from 'nextbase/shared'
 
 import type { R2Bucket, R2Object, R2UploadedPart } from './types.js'
 
@@ -27,7 +27,7 @@ const MiB = 1024 * 1024
 export const SEGMENT_TOKEN_PARAM = 'uploadSessionSegment'
 
 // Separates these signatures from client upload receipts and any future token format.
-const SEGMENT_TOKEN_DOMAIN = 'payload-r2-upload-session-segment-v1'
+const SEGMENT_TOKEN_DOMAIN = 'nextbase-r2-upload-session-segment-v1'
 
 const DELETE_CONCURRENCY = 8
 
@@ -56,7 +56,7 @@ type Args = {
   bucket: R2Bucket
   collectionPrefix: string
   /** The handler of the R2 upload endpoint, which segment requests are sent to. */
-  endpointHandler: PayloadHandler
+  endpointHandler: NextbaseHandler
   useCompositePrefixes?: boolean
 }
 
@@ -157,7 +157,7 @@ export const createSegmentedUpload = ({
 
   getSegmentRequests: ({ expiresIn, object, providerState, req, segments }) => {
     const { uploadId } = providerState as R2ProviderState
-    const endpointPath = req.payload.config.endpoints?.find(
+    const endpointPath = req.nextbase.config.endpoints?.find(
       ({ handler }) => handler === endpointHandler,
     )?.path
 
@@ -183,9 +183,9 @@ export const createSegmentedUpload = ({
         method: 'POST' as const,
         number,
         url: `${formatAdminURL({
-          apiRoute: req.payload.config.routes.api,
+          apiRoute: req.nextbase.config.routes.api,
           path: endpointPath as `/${string}`,
-          serverURL: req.payload.config.serverURL,
+          serverURL: req.nextbase.config.serverURL,
         })}?${new URLSearchParams({ [SEGMENT_TOKEN_PARAM]: token }).toString()}`,
       }
     })
@@ -242,7 +242,7 @@ export const uploadSessionSegment = async ({
   signedToken,
 }: {
   bucket: R2Bucket
-  req: PayloadRequest
+  req: NextbaseRequest
   signedToken: string
 }): Promise<Response> => {
   const token = verifySegmentToken({ req, signedToken })
@@ -276,7 +276,7 @@ const storeSegment = async ({
   token,
 }: {
   bucket: R2Bucket
-  req: PayloadRequest
+  req: NextbaseRequest
   reservation: SegmentReservation
   token: SegmentToken
 }): Promise<void> => {
@@ -330,7 +330,7 @@ const readSegmentBody = async ({
   reservation,
   size,
 }: {
-  req: PayloadRequest
+  req: NextbaseRequest
   reservation: SegmentReservation
   size: number
 }): Promise<Uint8Array> => {
@@ -489,10 +489,10 @@ const deleteMarkers = async ({
   })
 }
 
-const signSegmentToken = ({ req, token }: { req: PayloadRequest; token: SegmentToken }): string => {
+const signSegmentToken = ({ req, token }: { req: NextbaseRequest; token: SegmentToken }): string => {
   const encodedToken = Buffer.from(JSON.stringify(token)).toString('base64url')
 
-  return `${encodedToken}.${sign({ encodedToken, secret: req.payload.secret })}`
+  return `${encodedToken}.${sign({ encodedToken, secret: req.nextbase.secret })}`
 }
 
 /** Refusals answer 403, so the browser asks for fresh segment URLs instead of giving up. */
@@ -500,12 +500,12 @@ const verifySegmentToken = ({
   req,
   signedToken,
 }: {
-  req: PayloadRequest
+  req: NextbaseRequest
   signedToken: string
 }): SegmentToken => {
   const [encodedToken, signature, extra] = signedToken.split('.')
   const expected = Buffer.from(
-    encodedToken ? sign({ encodedToken, secret: req.payload.secret }) : '',
+    encodedToken ? sign({ encodedToken, secret: req.nextbase.secret }) : '',
   )
   // Compared as bytes: a non-ASCII signature can match the expected length in characters only.
   const received = Buffer.from(signature ?? '')

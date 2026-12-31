@@ -41,7 +41,7 @@ async function createSite() {
   })
     .split('\0')
     .filter(Boolean)
-  if (!files.includes('package.json') || !files.includes('src/payload.config.ts')) {
+  if (!files.includes('package.json') || !files.includes('src/nextbase.config.ts')) {
     throw Error('Run from a Nextbase CMS source checkout with the website starter.')
   }
 
@@ -66,17 +66,17 @@ async function createSite() {
   pkg.description = 'Nextbase CMS website'
   if (database !== 'mongodb') {
     const { tsImport } = await import('tsx/esm/api')
-    const { configurePayloadConfig } = await tsImport(
-      '../packages/create-payload-app/src/lib/ast/payload-config.ts',
+    const { configureNextbaseConfig } = await tsImport(
+      '../packages/create-nextbase-app/src/lib/ast/nextbase-config.ts',
       import.meta.url,
     )
-    const result = await configurePayloadConfig(join(target, 'src/payload.config.ts'), {
+    const result = await configureNextbaseConfig(join(target, 'src/nextbase.config.ts'), {
       db: { type: database, envVarName: 'DATABASE_URL' },
       formatWithOxfmt: true,
     })
     if (!result.success) throw Error(result.error?.userMessage || 'Database configuration failed')
-    delete pkg.dependencies['@payloadcms/db-mongodb']
-    pkg.dependencies['@payloadcms/db-' + database] = 'workspace:*'
+    delete pkg.dependencies['@nextbasecms/db-mongodb']
+    pkg.dependencies['@nextbasecms/db-' + database] = 'workspace:*'
     const example = join(target, '.env.example')
     const contents = await readFile(example, 'utf8')
     await writeFile(
@@ -92,7 +92,7 @@ async function createSite() {
     'NEXT_PUBLIC_SERVER_URL=http://localhost:3000',
     'NEXTBASE_SITE_THEME=studio',
     'NEXTBASE_CACHE_NAMESPACE=' + name,
-    ...['PAYLOAD_SECRET', 'CRON_SECRET', 'PREVIEW_SECRET'].map(
+    ...['NEXTBASE_SECRET', 'CRON_SECRET', 'PREVIEW_SECRET'].map(
       (key) => key + '=' + randomBytes(32).toString('hex'),
     ),
   ]

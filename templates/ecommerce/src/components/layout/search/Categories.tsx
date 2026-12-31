@@ -1,5 +1,5 @@
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import clsx from 'clsx'
 import React, { Suspense } from 'react'
 
@@ -7,9 +7,9 @@ import { FilterList } from './filter'
 import { CategoryItem } from './Categories.client'
 
 async function CategoryList() {
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
 
-  const categories = await payload.find({
+  const categories = await nextbase.find({
     collection: 'categories',
     sort: 'title',
     overrideAccess: true,

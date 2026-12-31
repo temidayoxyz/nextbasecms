@@ -1,14 +1,14 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { mapAsync } from 'payload'
+import { mapAsync } from 'nextbase'
 import * as qs from 'qs-esm'
 
-import type { Config, Geo, Post, Virtual } from '../../payload-types.js'
+import type { Config, Geo, Post, Virtual } from '../../nextbase-types.js'
 
 import { exactText, getRoutes, openColumnControls } from '../../../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../../../__setup/e2e/initPage.js'
 import { BASE_PATH, customAdminRoutes } from '../../shared.js'
@@ -33,14 +33,14 @@ const { beforeAll, beforeEach, describe } = test
 const title = 'Title'
 const description = 'Description'
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 
 import { readFile } from 'node:fs/promises'
 import path from 'path'
-import { formatAdminURL, wait } from 'payload/shared'
+import { formatAdminURL, wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
 
 import {
   clickColumnSelectorItem,
@@ -96,7 +96,7 @@ describe('List View', () => {
     const prebuild = false // Boolean(process.env.CI)
 
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({
       dirname,
       prebuild,
     }))
@@ -119,7 +119,7 @@ describe('List View', () => {
 
     adminRoutes = getRoutes({ customAdminRoutes })
 
-    user = await payload.login({
+    user = await nextbase.login({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -174,7 +174,7 @@ describe('List View', () => {
 
     test.afterEach(async () => {
       for (const id of fallbackDocumentIDs) {
-        await payload.delete({
+        await nextbase.delete({
           id,
           collection: listViewSelectAPISlug,
           overrideAccess: true,
@@ -192,7 +192,7 @@ describe('List View', () => {
     })
 
     test('should label grid row checkboxes with the document ID and row number when useAsTitle is not configured', async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: listViewSelectAPISlug,
         data: {
           title: 'Fallback test title',
@@ -640,13 +640,13 @@ describe('List View', () => {
 
     test('should retain the selected relationship filter label throughout the filtered load', async () => {
       const targetTitle = 'post1'
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: postsCollectionSlug,
         where: { title: { equals: targetTitle } },
       })
       const target = docs[0]
 
-      await payload.update({
+      await nextbase.update({
         collection: postsCollectionSlug,
         data: { relationship: target.id },
         where: { title: { equals: 'post2' } },
@@ -704,7 +704,7 @@ describe('List View', () => {
         // eslint-disable-next-line playwright/no-networkidle -- Keep observing through debounced navigation and relationship option reloads.
         await page.waitForLoadState('networkidle')
 
-        // eslint-disable-next-line payload/no-flaky-assertions -- Check the complete history without retrying away a transient reset.
+        // eslint-disable-next-line nextbase/no-flaky-assertions -- Check the complete history without retrying away a transient reset.
         expect(await selectionHistory.evaluate(({ values }) => values)).toEqual([targetTitle])
       } finally {
         await selectionHistory.evaluate(({ observer }) => observer.disconnect())
@@ -1231,7 +1231,7 @@ describe('List View', () => {
 
     describe('list view select API', () => {
       test('`id` should always be selected even when toggled off', async () => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: listViewSelectAPISlug,
           data: {
             description: 'This is a test description',
@@ -1291,7 +1291,7 @@ describe('List View', () => {
       })
 
       test('group fields should populate with the select API', async () => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: listViewSelectAPISlug,
           data: {
             description: 'This is a test description',
@@ -1326,7 +1326,7 @@ describe('List View', () => {
         })
 
         // cleanup after run
-        await payload.delete({
+        await nextbase.delete({
           id: doc.id,
           collection: listViewSelectAPISlug,
           overrideAccess: true,
@@ -1364,7 +1364,7 @@ describe('List View', () => {
       // clear preferences first, ensure that they don't automatically populate in the URL on load
       await deletePreferences({
         key: `${postsCollectionSlug}.list`,
-        payload,
+        nextbase,
         user,
       })
 
@@ -1635,7 +1635,7 @@ describe('List View', () => {
     })
 
     test('should hide edit many from collection with disableBulkEdit: true', async () => {
-      await payload.create({ collection: 'disable-bulk-edit', data: {}, overrideAccess: true })
+      await nextbase.create({ collection: 'disable-bulk-edit', data: {}, overrideAccess: true })
       await page.goto(disableBulkEditUrl.list)
 
       // select one row
@@ -1767,14 +1767,14 @@ describe('List View', () => {
     })
 
     test('should persist per-page limit in list drawer', async () => {
-      await payload.delete({
+      await nextbase.delete({
         collection: listDrawerSlug,
         overrideAccess: true,
         where: {},
       })
 
       await mapAsync([...Array(20)], async (_, i) => {
-        await payload.create({
+        await nextbase.create({
           collection: listDrawerSlug,
           data: {
             description: `Description ${i + 1}`,
@@ -1953,7 +1953,7 @@ describe('List View', () => {
     test('should sort without resetting column preferences', async () => {
       await deletePreferences({
         key: `${postsCollectionSlug}.list`,
-        payload,
+        nextbase,
         user,
       })
 
@@ -2155,13 +2155,13 @@ describe('List View', () => {
   test('should refresh custom list drawer using the refresh method from context', async () => {
     const url = new AdminUrlUtil(serverURL, 'custom-list-drawer')
 
-    await payload.delete({
+    await nextbase.delete({
       collection: 'custom-list-drawer',
       overrideAccess: true,
       where: { id: { exists: true } },
     })
 
-    const { id } = await payload.create({
+    const { id } = await nextbase.create({
       collection: 'custom-list-drawer',
       data: {},
       overrideAccess: true,
@@ -2183,7 +2183,7 @@ describe('List View', () => {
     const createNewDrawer = page.locator('[id^=doc-drawer_custom-list-drawer_1_]')
     await createNewDrawer.locator('#create-custom-list-drawer-doc').click()
 
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
 
     await createNewDrawer.locator('.doc-drawer__header-close').click()
 
@@ -2193,7 +2193,7 @@ describe('List View', () => {
   describe('formatDocURL', () => {
     beforeEach(async () => {
       // Clean up any existing formatDocURL documents
-      await payload.delete({
+      await nextbase.delete({
         collection: formatDocURLCollectionSlug,
         overrideAccess: true,
         where: { id: { exists: true } },
@@ -2202,13 +2202,13 @@ describe('List View', () => {
 
     test('should disable linking for documents with title "no-link"', async () => {
       // Create test documents
-      await payload.create({
+      await nextbase.create({
         collection: formatDocURLCollectionSlug,
         data: { description: 'This should not be linkable', title: 'no-link' },
         overrideAccess: true,
       })
 
-      const normalDoc = await payload.create({
+      const normalDoc = await nextbase.create({
         collection: formatDocURLCollectionSlug,
         data: { description: 'This should be linkable normally', title: 'normal' },
         overrideAccess: true,
@@ -2235,7 +2235,7 @@ describe('List View', () => {
     })
 
     test('should use custom destination for documents with title "custom-link"', async () => {
-      await payload.create({
+      await nextbase.create({
         collection: formatDocURLCollectionSlug,
         data: { description: 'This should link to custom destination', title: 'custom-link' },
         overrideAccess: true,
@@ -2254,7 +2254,7 @@ describe('List View', () => {
 
     test('should add admin query param for dev@nextbase.test user', async () => {
       // This test verifies the user-based URL modification
-      const adminDoc = await payload.create({
+      const adminDoc = await nextbase.create({
         collection: formatDocURLCollectionSlug,
         data: { description: 'This should have admin query param', title: 'admin-test' },
         overrideAccess: true,
@@ -2278,14 +2278,14 @@ describe('List View', () => {
 
     test('should use different URL for trash view', async () => {
       // Create a document and then move it to trash
-      const trashDoc = await payload.create({
+      const trashDoc = await nextbase.create({
         collection: formatDocURLCollectionSlug,
         data: { description: 'This should show trash URL', title: 'trash-test' },
         overrideAccess: true,
       })
 
       // Move the document to trash by setting deletedAt (not delete)
-      await payload.update({
+      await nextbase.update({
         id: trashDoc.id,
         collection: formatDocURLCollectionSlug,
         data: {
@@ -2313,7 +2313,7 @@ describe('List View', () => {
 
     test('should add published query param for published documents', async () => {
       // Create a published document
-      const publishedDoc = await payload.create({
+      const publishedDoc = await nextbase.create({
         collection: formatDocURLCollectionSlug,
         data: {
           _status: 'published',
@@ -2340,12 +2340,12 @@ describe('List View', () => {
     })
 
     test('should honor formatDocURL destinations and disabled links in grid layout', async () => {
-      const noLinkDoc = await payload.create({
+      const noLinkDoc = await nextbase.create({
         collection: formatDocURLCollectionSlug,
         data: { title: 'no-link' },
       })
 
-      const customLinkDoc = await payload.create({
+      const customLinkDoc = await nextbase.create({
         collection: formatDocURLCollectionSlug,
         data: { title: 'custom-link' },
       })
@@ -2377,7 +2377,7 @@ describe('List View', () => {
     })
 
     test('should choose a document with the keyboard in a drawer after saving grid layout', async () => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: formatDocURLCollectionSlug,
         data: { title: 'linkable' },
       })
@@ -2388,7 +2388,7 @@ describe('List View', () => {
         (response) =>
           response
             .url()
-            .includes(`/payload-preferences/collection-${formatDocURLCollectionSlug}`) &&
+            .includes(`/nextbase-preferences/collection-${formatDocURLCollectionSlug}`) &&
           response.request().method() === 'POST',
       )
 
@@ -2422,13 +2422,13 @@ describe('List View', () => {
     })
 
     test('should disable linking in ListDrawer for documents with formatDocURL returning null', async () => {
-      await payload.create({
+      await nextbase.create({
         collection: formatDocURLCollectionSlug,
         data: { description: 'This should not be linkable in drawer', title: 'no-link' },
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: formatDocURLCollectionSlug,
         data: { description: 'This should be linkable in drawer', title: 'linkable' },
         overrideAccess: true,
@@ -2486,7 +2486,7 @@ describe('List View', () => {
         mimetype: string
         name: string
       }) =>
-        payload.create({
+        nextbase.create({
           collection: uploadTwoCollectionSlug,
           data: {},
           file: { data, mimetype, name, size: data.length },
@@ -2523,8 +2523,8 @@ describe('List View', () => {
         )
         await expect(textFileCard.locator('.icon--media')).toBeVisible()
       } finally {
-        await payload.delete({ collection: uploadTwoCollectionSlug, id: textFile.id })
-        await payload.delete({ collection: uploadTwoCollectionSlug, id: image.id })
+        await nextbase.delete({ collection: uploadTwoCollectionSlug, id: textFile.id })
+        await nextbase.delete({ collection: uploadTwoCollectionSlug, id: image.id })
       }
     })
 
@@ -2537,7 +2537,7 @@ describe('List View', () => {
     test('should keep a saved table layout for upload collections', async () => {
       await upsertPreferences({
         key: `collection-${uploadCollectionSlug}`,
-        payload,
+        nextbase,
         user,
         value: { documentLayout: 'table' },
       })
@@ -2550,7 +2550,7 @@ describe('List View', () => {
 })
 
 async function createPost(overrides?: Partial<Post>): Promise<Post> {
-  return payload.create({
+  return nextbase.create({
     collection: postsCollectionSlug,
     data: {
       description,
@@ -2563,7 +2563,7 @@ async function createPost(overrides?: Partial<Post>): Promise<Post> {
 }
 
 async function deleteAllPosts() {
-  await payload.delete({
+  await nextbase.delete({
     collection: postsCollectionSlug,
     overrideAccess: true,
     where: { id: { exists: true } },
@@ -2571,7 +2571,7 @@ async function deleteAllPosts() {
 }
 
 async function createGeo(overrides?: Partial<Geo>): Promise<Geo> {
-  return payload.create({
+  return nextbase.create({
     collection: geoCollectionSlug,
     data: {
       point: [4, -4],
@@ -2583,7 +2583,7 @@ async function createGeo(overrides?: Partial<Geo>): Promise<Geo> {
 }
 
 async function createNoTimestampPost(overrides?: Partial<Post>): Promise<Post> {
-  return payload.create({
+  return nextbase.create({
     collection: noTimestampsSlug,
     data: {
       title,
@@ -2595,7 +2595,7 @@ async function createNoTimestampPost(overrides?: Partial<Post>): Promise<Post> {
 }
 
 async function createArray() {
-  return payload.create({
+  return nextbase.create({
     collection: arrayCollectionSlug,
     data: {
       array: [{ text: 'test' }],
@@ -2606,7 +2606,7 @@ async function createArray() {
 }
 
 async function createVirtualDoc(overrides?: Partial<Virtual>): Promise<Virtual> {
-  return payload.create({
+  return nextbase.create({
     collection: virtualsSlug,
     data: {
       post: overrides?.post,

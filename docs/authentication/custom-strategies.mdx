@@ -32,7 +32,7 @@ The `authenticate` function is passed the following arguments:
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | **`canSetHeaders`** \* | Whether or not the strategy is being executed from a context where response headers can be set. Default is `false`. |
 | **`headers`** \*       | The headers on the incoming request. Useful for retrieving identifiable information on a request.                   |
-| **`payload`** \*       | The Nextbase CMS class. Useful for authenticating the identifiable information against Nextbase CMS.                          |
+| **`nextbase`** \*       | The Nextbase CMS class. Useful for authenticating the identifiable information against Nextbase CMS.                          |
 | **`isGraphQL`**        | Whether or not the strategy is being executed within the GraphQL endpoint. Default is `false`.                      |
 | **`req`**              | The request that initiated authentication, when available.                                                          |
 
@@ -45,7 +45,7 @@ The example below sets `disableLocalStrategy` to `true` because the custom strat
 Your `authenticate` method should return an object containing a Nextbase CMS user document and any optional headers that you'd like Nextbase CMS to set for you when we return a response.
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -55,8 +55,8 @@ export const Users: CollectionConfig = {
     strategies: [
       {
         name: 'custom-strategy',
-        authenticate: async ({ payload, headers }) => {
-          const usersQuery = await payload.find({
+        authenticate: async ({ nextbase, headers }) => {
+          const usersQuery = await nextbase.find({
             collection: 'users',
             overrideAccess: true,
             where: {

@@ -1,4 +1,4 @@
-import type { CollectionSlug, Data } from 'payload'
+import type { CollectionSlug, Data } from 'nextbase'
 
 import { createContext, use } from 'react'
 

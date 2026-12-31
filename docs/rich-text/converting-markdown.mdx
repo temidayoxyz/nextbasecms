@@ -11,7 +11,7 @@ keywords: lexical, richtext, markdown, md, mdx
 Lexical provides `converters.fromMarkdown` and `converters.toMarkdown` using the editor's configured features:
 
 ```ts
-const converters = payload.config.editor?.converters
+const converters = nextbase.config.editor?.converters
 
 if (converters?.fromMarkdown && converters.toMarkdown) {
   const data = converters.fromMarkdown({
@@ -29,12 +29,12 @@ For a field with its own editor, use the converters on that field's initialized 
 If you have access to the Nextbase CMS Config and the [lexical editor config](/docs/rich-text/converters#retrieving-the-editor-config), you can convert the lexical editor state to Markdown with the following:
 
 ```ts
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
+import type { SerializedEditorState } from '@nextbasecms/richtext-lexical/lexical'
 
 import {
   convertLexicalToMarkdown,
   editorConfigFactory,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
 // Your richtext data here
 const data: SerializedEditorState = {}
@@ -50,14 +50,14 @@ const markdown = convertLexicalToMarkdown({
 ### Example - outputting Markdown from the Collection
 
 ```ts
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
-import type { CollectionConfig, RichTextField } from 'payload'
+import type { SerializedEditorState } from '@nextbasecms/richtext-lexical/lexical'
+import type { CollectionConfig, RichTextField } from 'nextbase'
 
 import {
   convertLexicalToMarkdown,
   editorConfigFactory,
   lexicalEditor,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
 const Pages: CollectionConfig = {
   slug: 'pages',
@@ -117,7 +117,7 @@ If you have access to the Nextbase CMS Config and the [lexical editor config](/d
 import {
   convertMarkdownToLexical,
   editorConfigFactory,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
 const lexicalJSON = convertMarkdownToLexical({
   editorConfig: editorConfigFactory.default({
@@ -164,22 +164,22 @@ This block:
 - Can parse that MDX `Banner` back into a Lexical state.
 
 <LightDarkImage
-  srcLight="https://payloadcms.com/images/docs/mdx-example-light.png"
-  srcDark="https://payloadcms.com/images/docs/mdx-example-dark.png"
+  srcLight="https://cms.example.invalid/images/docs/mdx-example-light.png"
+  srcDark="https://cms.example.invalid/images/docs/mdx-example-dark.png"
   alt="Shows the Banner field in a lexical editor and the MDX output"
   caption="Banner field in a lexical editor and the MDX output"
 />
 
 ```ts
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
-import type { Block, CollectionConfig, RichTextField } from 'payload'
+import type { SerializedEditorState } from '@nextbasecms/richtext-lexical/lexical'
+import type { Block, CollectionConfig, RichTextField } from 'nextbase'
 
 import {
   BlocksFeature,
   convertLexicalToMarkdown,
   editorConfigFactory,
   lexicalEditor,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
 const BannerBlock: Block = {
   slug: 'Banner',

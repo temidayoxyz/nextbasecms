@@ -1,4 +1,4 @@
-import type { CollectionConfig, Field, FieldHook, FieldHookArgs } from 'payload'
+import type { CollectionConfig, Field, FieldHook, FieldHookArgs } from 'nextbase'
 
 import { fieldPathsSlug } from '../../shared.js'
 

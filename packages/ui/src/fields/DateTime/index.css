@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .date-time-field--has-error .date-time-picker .react-datepicker__input-container input {
     border-color: var(--field-color-border-error);
 

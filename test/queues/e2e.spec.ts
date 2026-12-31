@@ -4,11 +4,11 @@ import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import { login } from '../__helpers/e2e/auth/login.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 
@@ -17,7 +17,7 @@ const dirname = path.dirname(filename)
 
 const { beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 
 describe('Queues', () => {
@@ -26,7 +26,7 @@ describe('Queues', () => {
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     const context = await browser.newContext()
     ;({ page } = await initPage({ context, noAutoLogin: true, serverURL }))
@@ -43,7 +43,7 @@ describe('Queues', () => {
 
   beforeEach(async () => {
     // Clear simple collection before each test
-    await payload.delete({
+    await nextbase.delete({
       collection: 'simple',
       where: {
         id: { exists: true },
@@ -52,8 +52,8 @@ describe('Queues', () => {
     })
 
     // Clear jobs collection before each test
-    await payload.delete({
-      collection: 'payload-jobs',
+    await nextbase.delete({
+      collection: 'nextbase-jobs',
       where: {
         id: { exists: true },
       },
@@ -71,13 +71,13 @@ describe('Queues', () => {
       // by int.spec.ts. The TanStack/Vite bundle resolves dynamic imports
       // differently, so this Next.js-specific e2e does not apply.
       test.skip(
-        process.env.PAYLOAD_FRAMEWORK === 'tanstack-start',
+        process.env.NEXTBASE_FRAMEWORK === 'tanstack-start',
         'Next.js-bundled-environment specific; generic behaviour covered by int.spec.ts.',
       )
       // Queue a job using the externalWorkflow which uses file path handlers
       // This tests that dynamic imports work correctly in the Next.js bundled environment
-      await payload.create({
-        collection: 'payload-jobs',
+      await nextbase.create({
+        collection: 'nextbase-jobs',
         data: {
           input: {
             message: 'externalWorkflowE2E',
@@ -89,7 +89,7 @@ describe('Queues', () => {
 
       // Run the job via the jobs endpoint (this runs within Next.js context)
       // Using apiContext to make authenticated requests (shares cookies with page)
-      const runResponse = await apiContext.get(`${serverURL}/api/payload-jobs/run?silent=true`)
+      const runResponse = await apiContext.get(`${serverURL}/api/nextbase-jobs/run?silent=true`)
       expect(runResponse.ok()).toBeTruthy()
 
       const runResult = await runResponse.json()
@@ -99,7 +99,7 @@ describe('Queues', () => {
       await expect
         .poll(
           async () => {
-            const allSimples = await payload.find({
+            const allSimples = await nextbase.find({
               collection: 'simple',
               limit: 100,
               overrideAccess: true,
@@ -110,7 +110,7 @@ describe('Queues', () => {
         )
         .toBe(1)
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,
@@ -120,13 +120,13 @@ describe('Queues', () => {
 
     test('can queue and run external task with file path handler within Next.js', async () => {
       test.skip(
-        process.env.PAYLOAD_FRAMEWORK === 'tanstack-start',
+        process.env.NEXTBASE_FRAMEWORK === 'tanstack-start',
         'Next.js-bundled-environment specific; generic behaviour covered by int.spec.ts.',
       )
 
       // Queue a task directly using the ExternalTask which uses a file path handler
-      await payload.create({
-        collection: 'payload-jobs',
+      await nextbase.create({
+        collection: 'nextbase-jobs',
         data: {
           input: {
             message: 'externalTaskE2E',
@@ -136,14 +136,14 @@ describe('Queues', () => {
         overrideAccess: true,
       })
 
-      const runResponse = await apiContext.get(`${serverURL}/api/payload-jobs/run?silent=true`)
+      const runResponse = await apiContext.get(`${serverURL}/api/nextbase-jobs/run?silent=true`)
       expect(runResponse.ok()).toBeTruthy()
 
       // Verify the job was executed
       await expect
         .poll(
           async () => {
-            const allSimples = await payload.find({
+            const allSimples = await nextbase.find({
               collection: 'simple',
               limit: 100,
               overrideAccess: true,
@@ -154,7 +154,7 @@ describe('Queues', () => {
         )
         .toBe(1)
 
-      const allSimples = await payload.find({
+      const allSimples = await nextbase.find({
         collection: 'simple',
         limit: 100,
         overrideAccess: true,

@@ -1,11 +1,11 @@
-import type { SidebarTabServerProps, Where } from 'payload'
+import type { SidebarTabServerProps, Where } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { DEFAULT_HIERARCHY_TREE_LIMIT, getInitialTreeData } from 'payload'
-import { HIERARCHY_CONTENTS_FIELD, PREFERENCE_KEYS } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { DEFAULT_HIERARCHY_TREE_LIMIT, getInitialTreeData } from 'nextbase'
+import { HIERARCHY_CONTENTS_FIELD, PREFERENCE_KEYS } from 'nextbase/shared'
 import React from 'react'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
 import { HierarchySidebarTab } from '../../../exports/client/index.js'
 
 export type HierarchySidebarTabServerProps = {
@@ -15,7 +15,7 @@ export type HierarchySidebarTabServerProps = {
 export const HierarchySidebarTabServer: React.FC<HierarchySidebarTabServerProps> = async ({
   hierarchyCollectionSlug,
   i18n,
-  payload,
+  nextbase,
   req,
   searchParams,
   user,
@@ -36,7 +36,7 @@ export const HierarchySidebarTabServer: React.FC<HierarchySidebarTabServerProps>
   let baseFilter: null | Where = null
 
   // Get collection config (outside try block - doesn't need async)
-  const collectionConfig = payload.collections[hierarchyCollectionSlug]?.config
+  const collectionConfig = nextbase.collections[hierarchyCollectionSlug]?.config
   const hierarchyConfig =
     collectionConfig?.hierarchy && typeof collectionConfig.hierarchy === 'object'
       ? collectionConfig.hierarchy
@@ -53,8 +53,8 @@ export const HierarchySidebarTabServer: React.FC<HierarchySidebarTabServerProps>
     // STEP 1: Load user's expanded node preferences
     const preferenceKey = `${PREFERENCE_KEYS.HIERARCHY_TREE}-${hierarchyCollectionSlug}`
 
-    const preferences = await payload.findOne({
-      collection: 'payload-preferences',
+    const preferences = await nextbase.findOne({
+      collection: 'nextbase-preferences',
       overrideAccess: false,
       user,
       where: {
@@ -86,7 +86,7 @@ export const HierarchySidebarTabServer: React.FC<HierarchySidebarTabServerProps>
     if (hierarchyConfig.collectionSpecific && hierarchyConfig?.relatedCollections) {
       collectionSpecificOptions = Object.keys(hierarchyConfig.relatedCollections)
         .map((slug) => {
-          const relatedConfig = payload.collections[slug]?.config
+          const relatedConfig = nextbase.collections[slug]?.config
           const label = relatedConfig?.labels?.plural ?? slug
 
           return {
@@ -109,7 +109,7 @@ export const HierarchySidebarTabServer: React.FC<HierarchySidebarTabServerProps>
 
       while (currentNodeId) {
         try {
-          const node = await payload.findByID({
+          const node = await nextbase.findByID({
             id: currentNodeId,
             collection: hierarchyCollectionSlug,
             depth: 0,
@@ -160,13 +160,13 @@ export const HierarchySidebarTabServer: React.FC<HierarchySidebarTabServerProps>
       expandedNodeIds: initialExpandedNodes,
       ...(initialSelectedFilters.length > 0 && { filterByCollections: initialSelectedFilters }),
       ...(treeLimit !== undefined && { limit: treeLimit }),
-      payload,
+      nextbase,
       selectedNodeId,
       selectedNodeParentId,
       user: req.user,
     })
   } catch (error) {
-    payload.logger.warn({
+    nextbase.logger.warn({
       err: error,
       msg: `Failed to fetch hierarchy data for ${hierarchyCollectionSlug}`,
     })

@@ -4,8 +4,8 @@ import { expect, test } from '@playwright/test'
 import * as path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config } from './nextbase-types.js'
 
 import { login } from '../__helpers/e2e/auth/login.js'
 import {
@@ -14,7 +14,7 @@ import {
   saveDocAndAssert,
 } from '../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { devUser } from '../credentials.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { createdOnlySlug, draftPostsSlug, postsSlug, updatedOnlySlug, usersSlug } from './slugs.js'
@@ -25,21 +25,21 @@ const dirname = path.dirname(filename)
 type AuthUser = { collection: string; id: number | string } & Record<string, unknown>
 
 // A second user (created in the config's onInit) who can only read their own record.
-const otherUserEmail = 'other@payloadcms.com'
+const otherUserEmail = 'other@nextbasecms.com'
 const otherUserPassword = devUser.password
 
 test.describe('Authorship', () => {
   let page: Page
   let serverURL: string
-  let payload: PayloadTestSDK<Config>
+  let nextbase: NextbaseTestSDK<Config>
   let devUserAuth: AuthUser
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     const devUserDoc = (
-      await payload.find({
+      await nextbase.find({
         collection: usersSlug,
         depth: 0,
         limit: 1,
@@ -56,13 +56,13 @@ test.describe('Authorship', () => {
   })
 
   test('renders createdBy and updatedBy labels in the version compare view', async () => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: draftPostsSlug,
       data: { title: 'version one' },
       depth: 0,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: doc.id,
       collection: draftPostsSlug,
       data: { title: 'version two' },
@@ -70,7 +70,7 @@ test.describe('Authorship', () => {
       draft: true,
     })
 
-    const versions = await payload.findVersions({
+    const versions = await nextbase.findVersions({
       collection: draftPostsSlug,
       depth: 0,
       limit: 1,
@@ -114,7 +114,7 @@ test.describe('Authorship', () => {
     browser,
   }) => {
     // Author the post as devUser, whom the restricted reader cannot read.
-    const post = await payload.create({
+    const post = await nextbase.create({
       collection: postsSlug,
       data: {
         createdBy: { relationTo: usersSlug, value: devUserAuth.id as string },
@@ -149,7 +149,7 @@ test.describe('Authorship', () => {
     browser,
   }) => {
     // Author the versioned doc as devUser, whom the restricted reader cannot read.
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: draftPostsSlug,
       data: {
         createdBy: { relationTo: usersSlug, value: devUserAuth.id as string },
@@ -158,7 +158,7 @@ test.describe('Authorship', () => {
       depth: 0,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: doc.id,
       collection: draftPostsSlug,
       data: { title: 'restricted version two' },
@@ -166,7 +166,7 @@ test.describe('Authorship', () => {
       draft: true,
     })
 
-    const versions = await payload.findVersions({
+    const versions = await nextbase.findVersions({
       collection: draftPostsSlug,
       depth: 0,
       limit: 1,
@@ -206,7 +206,7 @@ test.describe('Authorship', () => {
     await page.locator('#field-title').fill('created only api')
 
     await page.click('#action-save', { delay: 100 })
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
 
     await page.getByRole('link', { name: 'API' }).click()
 
@@ -232,13 +232,13 @@ test.describe('Authorship', () => {
   })
 
   test('shows only the Created By label in the version compare view when updatedBy is disabled', async () => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: createdOnlySlug,
       data: { title: 'created only v1' },
       depth: 0,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: doc.id,
       collection: createdOnlySlug,
       data: { title: 'created only v2' },
@@ -246,7 +246,7 @@ test.describe('Authorship', () => {
       draft: true,
     })
 
-    const versions = await payload.findVersions({
+    const versions = await nextbase.findVersions({
       collection: createdOnlySlug,
       depth: 0,
       limit: 1,
@@ -264,13 +264,13 @@ test.describe('Authorship', () => {
   })
 
   test('shows only the Updated By label in the version compare view when createdBy is disabled', async () => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: updatedOnlySlug,
       data: { title: 'updated only v1' },
       depth: 0,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: doc.id,
       collection: updatedOnlySlug,
       data: { title: 'updated only v2' },
@@ -278,7 +278,7 @@ test.describe('Authorship', () => {
       draft: true,
     })
 
-    const versions = await payload.findVersions({
+    const versions = await nextbase.findVersions({
       collection: updatedOnlySlug,
       depth: 0,
       limit: 1,

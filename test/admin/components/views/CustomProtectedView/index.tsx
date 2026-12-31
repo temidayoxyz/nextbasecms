@@ -1,6 +1,6 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { Button } from '@payloadcms/ui'
+import { Button } from '@nextbasecms/ui'
 import React from 'react'
 
 import { customNestedViewTitle, customViewPath } from '../../../shared.js'
@@ -9,7 +9,7 @@ import { settingsGlobalSlug } from '../../../slugs.js'
 export async function CustomProtectedView({ initPageResult }: AdminViewServerProps) {
   const {
     req: {
-      payload: {
+      nextbase: {
         config: {
           routes: { admin: adminRoute },
         },
@@ -19,7 +19,7 @@ export async function CustomProtectedView({ initPageResult }: AdminViewServerPro
     req,
   } = initPageResult
 
-  const settings = await req.payload.findGlobal({
+  const settings = await req.nextbase.findGlobal({
     slug: settingsGlobalSlug,
     overrideAccess: true,
   })
@@ -41,7 +41,7 @@ export async function CustomProtectedView({ initPageResult }: AdminViewServerPro
       }}
     >
       <h1 id="custom-view-title">{customNestedViewTitle}</h1>
-      <p>This custom view was added through the Payload config:</p>
+      <p>This custom view was added through the Nextbase config:</p>
       <ul>
         <li>
           <code>components.views[key].Component</code>

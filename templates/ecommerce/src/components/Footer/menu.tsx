@@ -1,4 +1,4 @@
-import type { Footer } from '@/payload-types'
+import type { Footer } from '@/nextbase-types'
 
 import { CMSLink } from '@/components/Link'
 import React from 'react'

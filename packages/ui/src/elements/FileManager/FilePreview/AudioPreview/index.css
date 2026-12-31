@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .audio-preview {
     --audio-preview-max-width: 480px;
 

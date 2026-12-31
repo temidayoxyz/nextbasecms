@@ -1,4 +1,4 @@
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 /**
  * Merges the allowed field overrides: `name`, `label`, and `admin.hidden`.

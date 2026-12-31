@@ -1,4 +1,4 @@
-import type { CollectionSlug, GlobalSlug } from 'payload'
+import type { CollectionSlug, GlobalSlug } from 'nextbase'
 
 export const collectionSlugs: {
   [key: string]: CollectionSlug

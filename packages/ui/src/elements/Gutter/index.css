@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .gutter--left {
     padding-left: var(--gutter-h);
   }

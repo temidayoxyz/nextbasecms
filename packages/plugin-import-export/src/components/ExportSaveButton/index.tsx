@@ -10,8 +10,8 @@ import {
   useForm,
   useFormModified,
   useTranslation,
-} from '@payloadcms/ui'
-import { formatAdminURL } from 'payload/shared'
+} from '@nextbasecms/ui'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import type {

@@ -1,5 +1,5 @@
 import type { BrowserContext, Page } from '@playwright/test'
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
 import type { AdminRoutes } from '../../__helpers/e2e/helpers.js'
 

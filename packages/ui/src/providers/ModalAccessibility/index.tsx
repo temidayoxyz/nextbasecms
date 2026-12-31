@@ -26,7 +26,7 @@ export function ModalAccessibility() {
       observedRoots.add(root)
       root.addEventListener('slotchange', update)
       observer.observe(root instanceof Document ? root.body : root, {
-        attributeFilter: ['data-payload-modal-trap-focus', 'open', 'slot'],
+        attributeFilter: ['data-nextbase-modal-trap-focus', 'open', 'slot'],
         attributes: true,
         childList: true,
         subtree: true,
@@ -48,7 +48,7 @@ export function ModalAccessibility() {
 
       const background = new Set<HTMLElement>()
       let current: Element | null | undefined =
-        activeModal?.getAttribute('data-payload-modal-trap-focus') === 'false' ? null : activeModal
+        activeModal?.getAttribute('data-nextbase-modal-trap-focus') === 'false' ? null : activeModal
 
       while (current && current !== document.body) {
         observeRoot({ root: getRootNode({ element: current }) })

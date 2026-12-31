@@ -4,7 +4,7 @@ import React from 'react'
 
 import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
 import { CMSLink } from '@/components/Link'
-import { TypedLocale } from 'payload'
+import { TypedLocale } from 'nextbase'
 
 export async function Footer({ locale }: { locale: TypedLocale }) {
   const footer = await getCachedGlobal('footer', 1, locale)()
@@ -17,9 +17,9 @@ export async function Footer({ locale }: { locale: TypedLocale }) {
         <Link className="flex items-center" href="/">
           <picture>
             <img
-              alt="Payload Logo"
+              alt="Nextbase Logo"
               className="max-w-[6rem] invert-0"
-              src="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-logo-light.svg"
+              src="https://raw.githubusercontent.com/nextbasecms/nextbase/main/packages/ui/src/assets/nextbase-logo-light.svg"
             />
           </picture>
         </Link>

@@ -7,9 +7,9 @@ import type {
   JoinFieldClientProps,
   PaginatedDocs,
   Where,
-} from 'payload'
+} from 'nextbase'
 
-import { fieldAffectsData, flattenTopLevelFields, generateObjectIdHex } from 'payload/shared'
+import { fieldAffectsData, flattenTopLevelFields, generateObjectIdHex } from 'nextbase/shared'
 import React, { useMemo } from 'react'
 
 import { ErrorPill } from '../../elements/ErrorPill/index.js'

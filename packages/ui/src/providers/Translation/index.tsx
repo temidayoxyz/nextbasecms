@@ -1,9 +1,9 @@
 'use client'
-import type { I18nClient, I18nOptions, Language } from '@payloadcms/translations'
+import type { I18nClient, I18nOptions, Language } from '@nextbasecms/translations'
 import type { Locale } from 'date-fns'
-import type { LanguageOptions } from 'payload'
+import type { LanguageOptions } from 'nextbase'
 
-import { importDateFNSLocale, t } from '@payloadcms/translations'
+import { importDateFNSLocale, t } from '@nextbasecms/translations'
 import { enUS } from 'date-fns/locale/en-US'
 import React, { useEffect, useState } from 'react'
 
@@ -32,7 +32,7 @@ export type TranslationProviderProps = {
 }
 
 /**
- * Provides a shared translation context for native Payload components and custom UI, including standalone integrations such as visual editing.
+ * Provides a shared translation context for native Nextbase components and custom UI, including standalone integrations such as visual editing.
  *
  * Must remain independent of admin routing and server functions because standalone consumers do not have the admin provider tree.
  * Keep admin language persistence and navigation in `AdminTranslationProvider`; use `onLanguageChange` for integration callbacks.

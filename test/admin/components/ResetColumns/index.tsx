@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, useTableColumns } from '@payloadcms/ui'
+import { Button, useTableColumns } from '@nextbasecms/ui'
 
 function ResetDefaultColumnsButton() {
   const { resetColumnsState } = useTableColumns()

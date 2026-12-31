@@ -1,6 +1,6 @@
-import type { Payload, User, Where } from 'payload'
+import type { Nextbase, User, Where } from 'nextbase'
 
-import { createPayloadRequest, generateFrontendURL } from 'payload'
+import { createNextbaseRequest, generateFrontendURL } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -11,9 +11,9 @@ import type {
   LocalizedSort,
   Nested,
   WithLocalizedRelationship,
-} from './payload-types.js'
+} from './nextbase-types.js'
 
-// eslint-disable-next-line payload/no-relative-monorepo-imports
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
 import { copyDataFromLocaleHandler } from '../../packages/ui/src/utilities/copyDataFromLocale.js'
 import { test } from '../__helpers/int/vitest.js'
 import { idToString } from '../__helpers/shared/idToString.js'
@@ -73,8 +73,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     let post1: LocalizedPost
     let postWithLocalizedData: LocalizedPost
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      post1 = await payload.create({
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      post1 = await nextbase.create({
         collection,
         data: {
           title: englishTitle,
@@ -82,7 +82,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         overrideAccess: true,
       })
 
-      postWithLocalizedData = await payload.create({
+      postWithLocalizedData = await nextbase.create({
         collection,
         data: {
           title: englishTitle,
@@ -90,7 +90,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: postWithLocalizedData.id,
         collection,
         data: {
@@ -100,7 +100,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         overrideAccess: true,
       })
 
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: global,
         data: {
           text: spanishTitle,
@@ -109,7 +109,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         overrideAccess: true,
       })
 
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: global,
         data: {
           text: englishTitle,
@@ -120,8 +120,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     })
 
     test.describe('Localized text', () => {
-      test('create english', async ({ payload }) => {
-        const allDocs = await payload.find({
+      test('create english', async ({ nextbase }) => {
+        const allDocs = await nextbase.find({
           collection,
           overrideAccess: true,
           where: {
@@ -131,8 +131,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(allDocs.docs).toContainEqual(expect.objectContaining(post1))
       })
 
-      test('add spanish translation', async ({ payload }) => {
-        const updated = await payload.update({
+      test('add spanish translation', async ({ nextbase }) => {
+        const updated = await nextbase.update({
           id: post1.id,
           collection,
           data: {
@@ -144,7 +144,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         expect(updated.title).toEqual(spanishTitle)
 
-        const localized: any = await payload.findByID({
+        const localized: any = await nextbase.findByID({
           id: post1.id,
           collection,
           locale: 'all',
@@ -155,8 +155,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(localized.title.es).toEqual(spanishTitle)
       })
 
-      test('should fallback to english translation when empty', async ({ payload }) => {
-        await payload.update({
+      test('should fallback to english translation when empty', async ({ nextbase }) => {
+        await nextbase.update({
           id: post1.id,
           collection,
           data: {
@@ -166,7 +166,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const retrievedInSpanish = await payload.findByID({
+        const retrievedInSpanish = await nextbase.findByID({
           id: post1.id,
           collection,
           locale: spanishLocale,
@@ -175,7 +175,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         expect(retrievedInSpanish.title).toEqual(englishTitle)
 
-        const localizedFallback: any = await payload.findByID({
+        const localizedFallback: any = await nextbase.findByID({
           id: post1.id,
           collection,
           locale: 'all',
@@ -186,8 +186,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(localizedFallback.title.es).toEqual('')
       })
 
-      test('should show correct fallback data for arrays', async ({ payload }) => {
-        const localizedArrayPost = await payload.create({
+      test('should show correct fallback data for arrays', async ({ nextbase }) => {
+        const localizedArrayPost = await nextbase.create({
           collection: arrayCollectionSlug,
           data: {
             items: [
@@ -199,7 +199,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const resultAllLocales: any = await payload.findByID({
+        const resultAllLocales: any = await nextbase.findByID({
           id: localizedArrayPost.id,
           collection: arrayCollectionSlug,
           locale: 'all',
@@ -209,7 +209,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(resultAllLocales.items.en[0].text).toEqual('localized array item')
         expect(resultAllLocales.items.es).toEqual(undefined)
 
-        const resultSpanishLocale: any = await payload.findByID({
+        const resultSpanishLocale: any = await nextbase.findByID({
           id: localizedArrayPost.id,
           collection: arrayCollectionSlug,
           locale: spanishLocale,
@@ -220,9 +220,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should fallback to spanish translation when empty and locale-specific fallback is provided', async ({
-        payload,
+        nextbase,
       }) => {
-        const localizedFallback: any = await payload.findByID({
+        const localizedFallback: any = await nextbase.findByID({
           id: postWithLocalizedData.id,
           collection,
           locale: portugueseLocale,
@@ -232,8 +232,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(localizedFallback.title).toEqual(spanishTitle)
       })
 
-      test('should respect fallback none', async ({ payload }) => {
-        const localizedFallback: any = await payload.findByID({
+      test('should respect fallback none', async ({ nextbase }) => {
+        const localizedFallback: any = await nextbase.findByID({
           id: postWithLocalizedData.id,
           collection,
           fallbackLocale: 'none',
@@ -249,7 +249,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         let spanishData
         let localizedDoc
 
-        test.beforeAll(async ({ payloadInstance: payload }) => {
+        test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
           englishData = {
             localizedCheckbox: false,
           }
@@ -258,21 +258,21 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             title: 'spanish title',
           }
 
-          localizedDoc = await payload.create({
+          localizedDoc = await nextbase.create({
             collection: localizedPostsSlug,
             data: englishData,
             locale: englishLocale,
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             id: localizedDoc.id,
             collection: localizedPostsSlug,
             data: spanishData,
             locale: spanishLocale,
             overrideAccess: true,
           })
-          await payload.update({
+          await nextbase.update({
             id: localizedDoc.id,
             collection: localizedPostsSlug,
             data: { localizedCheckbox: true },
@@ -282,9 +282,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         test('should return localized fields using fallbackLocale specified in the requested locale config', async ({
-          payload,
+          nextbase,
         }) => {
-          const portugueseDoc = await payload.findByID({
+          const portugueseDoc = await nextbase.findByID({
             id: localizedDoc.id,
             collection: localizedPostsSlug,
             locale: portugueseLocale,
@@ -298,8 +298,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
       test.describe('querying', () => {
         let localizedPost: LocalizedPost
-        test.beforeEach(async ({ payload }) => {
-          const { id } = await payload.create({
+        test.beforeEach(async ({ nextbase }) => {
+          const { id } = await nextbase.create({
             collection,
             data: {
               title: englishTitle,
@@ -307,7 +307,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          localizedPost = await payload.update({
+          localizedPost = await nextbase.update({
             id,
             collection,
             data: {
@@ -318,8 +318,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           })
         })
 
-        test('unspecified locale returns default', async ({ payload }) => {
-          const localized = await payload.findByID({
+        test('unspecified locale returns default', async ({ nextbase }) => {
+          const localized = await nextbase.findByID({
             id: localizedPost.id,
             collection,
             overrideAccess: true,
@@ -328,8 +328,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(localized.title).toEqual(englishTitle)
         })
 
-        test('specific locale - same as default', async ({ payload }) => {
-          const localized = await payload.findByID({
+        test('specific locale - same as default', async ({ nextbase }) => {
+          const localized = await nextbase.findByID({
             id: localizedPost.id,
             collection,
             locale: defaultLocale,
@@ -339,8 +339,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(localized.title).toEqual(englishTitle)
         })
 
-        test('specific locale - not default', async ({ payload }) => {
-          const localized = await payload.findByID({
+        test('specific locale - not default', async ({ nextbase }) => {
+          const localized = await nextbase.findByID({
             id: localizedPost.id,
             collection,
             locale: spanishLocale,
@@ -350,8 +350,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(localized.title).toEqual(spanishTitle)
         })
 
-        test('all locales', async ({ payload }) => {
-          const localized: any = await payload.findByID({
+        test('all locales', async ({ nextbase }) => {
+          const localized: any = await nextbase.findByID({
             id: localizedPost.id,
             collection,
             locale: 'all',
@@ -390,8 +390,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(localized.title.es).toEqual(spanishTitle)
         })
 
-        test('by localized field value - default locale', async ({ payload }) => {
-          const result = await payload.find({
+        test('by localized field value - default locale', async ({ nextbase }) => {
+          const result = await nextbase.find({
             collection,
             overrideAccess: true,
             where: {
@@ -404,8 +404,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(result.docs.map(({ id }) => id)).toContain(localizedPost.id)
         })
 
-        test('by localized field value - alternate locale', async ({ payload }) => {
-          const result = await payload.find({
+        test('by localized field value - alternate locale', async ({ nextbase }) => {
+          const result = await nextbase.find({
             collection,
             locale: spanishLocale,
             overrideAccess: true,
@@ -419,8 +419,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(result.docs.map(({ id }) => id)).toContain(localizedPost.id)
         })
 
-        test('by localized field value - opposite locale???', async ({ payload }) => {
-          const result = await payload.find({
+        test('by localized field value - opposite locale???', async ({ nextbase }) => {
+          const result = await nextbase.find({
             collection,
             locale: 'all',
             overrideAccess: true,
@@ -434,26 +434,26 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(result.docs.map(({ id }) => id)).toContain(localizedPost.id)
         })
 
-        test('by localized field value with sorting', async ({ payload }) => {
-          const doc_1 = await payload.create({
+        test('by localized field value with sorting', async ({ nextbase }) => {
+          const doc_1 = await nextbase.create({
             collection,
             data: { title: 'word_b' },
             overrideAccess: true,
           })
-          const doc_2 = await payload.create({
+          const doc_2 = await nextbase.create({
             collection,
             data: { title: 'word_a' },
             overrideAccess: true,
           })
-          const doc_3 = await payload.create({
+          const doc_3 = await nextbase.create({
             collection,
             data: { title: 'word_c' },
             overrideAccess: true,
           })
 
-          await payload.create({ collection, data: { title: 'others_c' }, overrideAccess: true })
+          await nextbase.create({ collection, data: { title: 'others_c' }, overrideAccess: true })
 
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection,
             overrideAccess: true,
             sort: 'title',
@@ -470,12 +470,12 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(docs[2].id).toBe(doc_3.id)
         })
 
-        if (mongooseList.includes(process.env.PAYLOAD_DATABASE)) {
+        if (mongooseList.includes(process.env.NEXTBASE_DATABASE)) {
           test.describe('Localized sorting', () => {
             let localizedAccentPostOne: LocalizedPost
             let localizedAccentPostTwo: LocalizedPost
-            test.beforeEach(async ({ payload }) => {
-              localizedAccentPostOne = await payload.create({
+            test.beforeEach(async ({ nextbase }) => {
+              localizedAccentPostOne = await nextbase.create({
                 collection,
                 data: {
                   localizedDescription: 'something',
@@ -485,7 +485,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
                 overrideAccess: true,
               })
 
-              localizedAccentPostTwo = await payload.create({
+              localizedAccentPostTwo = await nextbase.create({
                 collection,
                 data: {
                   localizedDescription: 'veterinarian',
@@ -495,7 +495,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
                 overrideAccess: true,
               })
 
-              await payload.update({
+              await nextbase.update({
                 id: localizedAccentPostOne.id,
                 collection,
                 data: {
@@ -506,7 +506,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
                 overrideAccess: true,
               })
 
-              await payload.update({
+              await nextbase.update({
                 id: localizedAccentPostTwo.id,
                 collection,
                 data: {
@@ -518,8 +518,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
               })
             })
 
-            test('should sort alphabetically even with accented letters', async ({ payload }) => {
-              const sortByDescriptionQuery = await payload.find({
+            test('should sort alphabetically even with accented letters', async ({ nextbase }) => {
+              const sortByDescriptionQuery = await nextbase.find({
                 collection,
                 locale: hungarianLocale,
                 overrideAccess: true,
@@ -539,8 +539,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     })
 
     test.describe('Localized date', () => {
-      test('can create a localized date', async ({ payload }) => {
-        const document = await payload.create({
+      test('can create a localized date', async ({ nextbase }) => {
+        const document = await nextbase.create({
           collection: localizedDateFieldsSlug,
           data: {
             date: new Date().toISOString(),
@@ -551,8 +551,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(document.localizedDate).toBeTruthy()
       })
 
-      test('data is typed as string', async ({ payload }) => {
-        const document = await payload.create({
+      test('data is typed as string', async ({ nextbase }) => {
+        const document = await nextbase.create({
           collection: localizedDateFieldsSlug,
           data: {
             date: new Date().toISOString(),
@@ -569,9 +569,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     test.describe('Localized Sort Count', () => {
       const expectedTotalDocs = 5
       const posts: LocalizedSort[] = []
-      test.beforeAll(async ({ payloadInstance: payload }) => {
+      test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
         for (let i = 1; i <= expectedTotalDocs; i++) {
-          const post = await payload.create({
+          const post = await nextbase.create({
             collection: localizedSortSlug,
             data: {
               date: new Date().toISOString(),
@@ -583,7 +583,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
           posts.push(post)
 
-          await payload.update({
+          await nextbase.update({
             id: post.id,
             collection: localizedSortSlug,
             data: {
@@ -596,12 +596,12 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         }
       })
 
-      test('should have correct totalDocs when unsorted', async ({ payload }) => {
-        const simpleQuery = await payload.find({
+      test('should have correct totalDocs when unsorted', async ({ nextbase }) => {
+        const simpleQuery = await nextbase.find({
           collection: localizedSortSlug,
           overrideAccess: true,
         })
-        const sortByIdQuery = await payload.find({
+        const sortByIdQuery = await nextbase.find({
           collection: localizedSortSlug,
           overrideAccess: true,
           sort: 'id',
@@ -611,14 +611,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(sortByIdQuery.totalDocs).toEqual(expectedTotalDocs)
       })
 
-      // https://github.com/payloadcms/payload/issues/4889
-      test('should have correct totalDocs when sorted by localized fields', async ({ payload }) => {
-        const sortByTitleQuery = await payload.find({
+      // https://example.invalid/nextbase/issues/4889
+      test('should have correct totalDocs when sorted by localized fields', async ({ nextbase }) => {
+        const sortByTitleQuery = await nextbase.find({
           collection: localizedSortSlug,
           overrideAccess: true,
           sort: 'title',
         })
-        const sortByDateQuery = await payload.find({
+        const sortByDateQuery = await nextbase.find({
           collection: localizedSortSlug,
           overrideAccess: true,
           sort: 'date',
@@ -628,8 +628,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(sortByDateQuery.totalDocs).toEqual(expectedTotalDocs)
       })
 
-      test('should return correct order when sorted by localized fields', async ({ payload }) => {
-        const { docs: docsAsc } = await payload.find({
+      test('should return correct order when sorted by localized fields', async ({ nextbase }) => {
+        const { docs: docsAsc } = await nextbase.find({
           collection: localizedSortSlug,
           overrideAccess: true,
           sort: 'title',
@@ -638,7 +638,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(posts[i].id).toBe(doc.id)
         })
 
-        const { docs: docsDesc } = await payload.find({
+        const { docs: docsDesc } = await nextbase.find({
           collection: localizedSortSlug,
           overrideAccess: true,
           sort: '-title',
@@ -680,13 +680,13 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         for (let i = 0; i < randomWords.length; i++) {
           const en = randomWords[i]
-          const post = await payload.create({
+          const post = await nextbase.create({
             collection: 'localized-sort',
             data: { title: en },
             overrideAccess: true,
           })
           const es = randomWordsSpanish[i]
-          await payload.update({
+          await nextbase.update({
             id: post.id,
             collection: 'localized-sort',
             data: { title: es },
@@ -702,7 +702,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         const q = { id: { in: randomWordsPosts } }
 
-        const { docs: randomWordsEnAsc } = await payload.find({
+        const { docs: randomWordsEnAsc } = await nextbase.find({
           collection: localizedSortSlug,
           overrideAccess: true,
           sort: 'title',
@@ -712,7 +712,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(ascSortedWordsEn[i]).toBe(doc.title)
         })
 
-        const { docs: randomWordsEnDesc } = await payload.find({
+        const { docs: randomWordsEnDesc } = await nextbase.find({
           collection: localizedSortSlug,
           overrideAccess: true,
           sort: '-title',
@@ -728,7 +728,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         const descSortedWordsEs = randomWordsSpanish.toSorted((a, b) => b.localeCompare(a))
 
         // Fetch sorted words in Spanish (ascending)
-        const { docs: randomWordsEsAsc } = await payload.find({
+        const { docs: randomWordsEsAsc } = await nextbase.find({
           collection: localizedSortSlug,
           locale: 'es',
           overrideAccess: true,
@@ -741,7 +741,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         // Fetch sorted words in Spanish (descending)
-        const { docs: randomWordsEsDesc } = await payload.find({
+        const { docs: randomWordsEsDesc } = await nextbase.find({
           collection: localizedSortSlug,
           locale: 'es',
           overrideAccess: true,
@@ -760,9 +760,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       let localizedRelation2: LocalizedPost
       let withRelationship: WithLocalizedRelationship
 
-      test.beforeAll(async ({ payloadInstance: payload }) => {
+      test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
         localizedRelation = await createLocalizedPost(
-          { payload },
+          { nextbase },
           {
             title: {
               [defaultLocale]: relationEnglishTitle,
@@ -771,7 +771,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           },
         )
         localizedRelation2 = await createLocalizedPost(
-          { payload },
+          { nextbase },
           {
             title: {
               [defaultLocale]: relationEnglishTitle2,
@@ -780,7 +780,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           },
         )
 
-        withRelationship = await payload.create({
+        withRelationship = await nextbase.create({
           collection: withLocalizedRelSlug,
           data: {
             localizedRelationHasManyField: [localizedRelation.id, localizedRelation2.id],
@@ -799,8 +799,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test.describe('regular relationship', () => {
-        test('can query localized relationship', async ({ payload }) => {
-          const result = await payload.find({
+        test('can query localized relationship', async ({ nextbase }) => {
+          const result = await nextbase.find({
             collection: withLocalizedRelSlug,
             overrideAccess: true,
             where: {
@@ -813,8 +813,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(result.docs[0].id).toEqual(withRelationship.id)
         })
 
-        test('specific locale', async ({ payload }) => {
-          const result = await payload.find({
+        test('specific locale', async ({ nextbase }) => {
+          const result = await nextbase.find({
             collection: withLocalizedRelSlug,
             locale: spanishLocale,
             overrideAccess: true,
@@ -828,8 +828,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(result.docs[0].id).toEqual(withRelationship.id)
         })
 
-        test('all locales', async ({ payload }) => {
-          const result = await payload.find({
+        test('all locales', async ({ nextbase }) => {
+          const result = await nextbase.find({
             collection: withLocalizedRelSlug,
             locale: 'all',
             overrideAccess: true,
@@ -843,9 +843,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(result.docs[0].id).toEqual(withRelationship.id)
         })
 
-        test('populates relationships with all locales', async ({ payload }) => {
+        test('populates relationships with all locales', async ({ nextbase }) => {
           // the relationship fields themselves are localized on this collection
-          const result: any = await payload.find({
+          const result: any = await nextbase.find({
             collection: relationshipLocalizedSlug,
             depth: 1,
             locale: 'all',
@@ -861,8 +861,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test.describe('relationship - hasMany', () => {
-        test('default locale', async ({ payload }) => {
-          const result = await payload.find({
+        test('default locale', async ({ nextbase }) => {
+          const result = await nextbase.find({
             collection: withLocalizedRelSlug,
             overrideAccess: true,
             where: {
@@ -875,7 +875,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(result.docs.map(({ id }) => id)).toContain(withRelationship.id)
 
           // Second relationship
-          const result2 = await payload.find({
+          const result2 = await nextbase.find({
             collection: withLocalizedRelSlug,
             overrideAccess: true,
             where: {
@@ -888,8 +888,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(result2.docs.map(({ id }) => id)).toContain(withRelationship.id)
         })
 
-        test('specific locale', async ({ payload }) => {
-          const result = await payload.find({
+        test('specific locale', async ({ nextbase }) => {
+          const result = await nextbase.find({
             collection: withLocalizedRelSlug,
             locale: spanishLocale,
             overrideAccess: true,
@@ -903,7 +903,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(result.docs[0].id).toEqual(withRelationship.id)
 
           // Second relationship
-          const result2 = await payload.find({
+          const result2 = await nextbase.find({
             collection: withLocalizedRelSlug,
             locale: spanishLocale,
             overrideAccess: true,
@@ -917,8 +917,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(result2.docs[0].id).toEqual(withRelationship.id)
         })
 
-        test('relationship population uses locale', async ({ payload }) => {
-          const result = await payload.findByID({
+        test('relationship population uses locale', async ({ nextbase }) => {
+          const result = await nextbase.findByID({
             id: withRelationship.id,
             collection: withLocalizedRelSlug,
             depth: 1,
@@ -930,9 +930,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           )
         })
 
-        test('all locales', async ({ payload }) => {
+        test('all locales', async ({ nextbase }) => {
           const queryRelation = (where: Where) => {
-            return payload.find({
+            return nextbase.find({
               collection: withLocalizedRelSlug,
               locale: 'all',
               overrideAccess: true,
@@ -978,8 +978,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test.describe('relationTo multi', () => {
-        test('by id', async ({ payload }) => {
-          const result = await payload.find({
+        test('by id', async ({ nextbase }) => {
+          const result = await nextbase.find({
             collection: withLocalizedRelSlug,
             overrideAccess: true,
             where: {
@@ -992,7 +992,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(result.docs[0].id).toEqual(withRelationship.id)
 
           // Second relationship
-          const result2 = await payload.find({
+          const result2 = await nextbase.find({
             collection: withLocalizedRelSlug,
             locale: spanishLocale,
             overrideAccess: true,
@@ -1008,8 +1008,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test.describe('relationTo multi hasMany', () => {
-        test('by id', async ({ payload }) => {
-          const result = await payload.find({
+        test('by id', async ({ nextbase }) => {
+          const result = await nextbase.find({
             collection: withLocalizedRelSlug,
             overrideAccess: true,
             where: {
@@ -1022,7 +1022,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(result.docs[0].id).toEqual(withRelationship.id)
 
           // First relationship - spanish locale
-          const result2 = await payload.find({
+          const result2 = await nextbase.find({
             collection: withLocalizedRelSlug,
             locale: spanishLocale,
             overrideAccess: true,
@@ -1036,7 +1036,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(result2.docs[0].id).toEqual(withRelationship.id)
 
           // Second relationship
-          const result3 = await payload.find({
+          const result3 = await nextbase.find({
             collection: withLocalizedRelSlug,
             overrideAccess: true,
             where: {
@@ -1049,7 +1049,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(result3.docs[0].id).toEqual(withRelationship.id)
 
           // Second relationship - spanish locale
-          const result4 = await payload.find({
+          const result4 = await nextbase.find({
             collection: withLocalizedRelSlug,
             overrideAccess: true,
             where: {
@@ -1067,21 +1067,21 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     test.describe('Localized - custom validator context', () => {
       const translations = { en: 'English text', es: 'Spanish text' }
 
-      test.afterEach(async ({ payload }) => {
-        await payload.delete({ collection: localeValidationSlug, overrideAccess: true, where: {} })
+      test.afterEach(async ({ nextbase }) => {
+        await nextbase.delete({ collection: localeValidationSlug, overrideAccess: true, where: {} })
       })
 
       test('should validate matching translated siblings and persist every locale', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: localeValidationSlug,
           data: { confirmation: translations, matchingText: translations } as any,
           // @ts-expect-error locale all writes are supported at runtime
           locale: 'all',
           overrideAccess: true,
         })
-        const refetched: any = await payload.findByID({
+        const refetched: any = await nextbase.findByID({
           collection: localeValidationSlug,
           id: doc.id,
           locale: 'all',
@@ -1093,10 +1093,10 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should reject a mismatched translation and identify its locale', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.create({
+          nextbase.create({
             collection: localeValidationSlug,
             data: {
               confirmation: { ...translations, es: 'Different' },
@@ -1110,9 +1110,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should validate a partial update against stored translated siblings', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: localeValidationSlug,
           data: { confirmation: translations, matchingText: translations } as any,
           // @ts-expect-error locale all writes are supported at runtime
@@ -1120,7 +1120,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           collection: localeValidationSlug,
           id: doc.id,
           data: { matchingText: { es: translations.es } } as any,
@@ -1129,7 +1129,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const refetched: any = await payload.findByID({
+        const refetched: any = await nextbase.findByID({
           collection: localeValidationSlug,
           id: doc.id,
           locale: 'all',
@@ -1141,9 +1141,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should project nested arrays inside named tabs for a custom validator', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: localeValidationSlug,
           data: {
             arrayText: translations,
@@ -1153,7 +1153,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           locale: 'all',
           overrideAccess: true,
         })
-        const refetched: any = await payload.findByID({
+        const refetched: any = await nextbase.findByID({
           collection: localeValidationSlug,
           id: doc.id,
           locale: 'all',
@@ -1165,9 +1165,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should project the nearest referenced block context through nested groups', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: localeValidationSlug,
           data: {
             confirmation: translations,
@@ -1183,7 +1183,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           locale: 'all',
           overrideAccess: true,
         })
-        const refetched: any = await payload.findByID({
+        const refetched: any = await nextbase.findByID({
           collection: localeValidationSlug,
           id: doc.id,
           locale: 'all',
@@ -1195,11 +1195,11 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should preserve JSON locale-like keys while projecting validation context', async ({
-        payload,
+        nextbase,
       }) => {
         const localizedJSON = { en: { en: 'English JSON' }, es: { en: 'Spanish JSON' } }
         const sharedJSON = { en: 'shared JSON' }
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: localeValidationSlug,
           data: {
             localizedJSON,
@@ -1210,7 +1210,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           locale: 'all',
           overrideAccess: true,
         })
-        const refetched: any = await payload.findByID({
+        const refetched: any = await nextbase.findByID({
           collection: localeValidationSlug,
           id: doc.id,
           locale: 'all',
@@ -1221,14 +1221,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(refetched.sharedJSON).toEqual(sharedJSON)
       })
 
-      test('should project global validation context for each locale', async ({ payload }) => {
-        await payload.updateGlobal({
+      test('should project global validation context for each locale', async ({ nextbase }) => {
+        await nextbase.updateGlobal({
           slug: localeValidationGlobalSlug,
           data: { confirmation: translations, matchingText: translations } as any,
           locale: 'all',
           overrideAccess: true,
         })
-        const refetched: any = await payload.findGlobal({
+        const refetched: any = await nextbase.findGlobal({
           slug: localeValidationGlobalSlug,
           locale: 'all',
           overrideAccess: true,
@@ -1239,15 +1239,15 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should keep single locale custom validation behavior unchanged', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: localeValidationSlug,
           data: { confirmation: translations.en, matchingText: translations.en },
           locale: 'en',
           overrideAccess: true,
         })
-        const refetched = await payload.findByID({
+        const refetched = await nextbase.findByID({
           collection: localeValidationSlug,
           id: doc.id,
           locale: 'en',
@@ -1259,8 +1259,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     })
 
     test.describe('Localized - global length validation', () => {
-      test('should persist each locale on a global write with locale all', async ({ payload }) => {
-        await payload.updateGlobal({
+      test('should persist each locale on a global write with locale all', async ({ nextbase }) => {
+        await nextbase.updateGlobal({
           slug: 'global-text',
           data: {
             localizedTextWithLength: {
@@ -1272,7 +1272,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const refetched: any = await payload.findGlobal({
+        const refetched: any = await nextbase.findGlobal({
           slug: 'global-text',
           locale: 'all',
           overrideAccess: true,
@@ -1283,10 +1283,10 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should reject a global write where one locale violates minLength with locale all', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.updateGlobal({
+          nextbase.updateGlobal({
             slug: 'global-text',
             data: {
               localizedTextWithLength: {
@@ -1303,10 +1303,10 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
     test.describe('Localized - nested length validation', () => {
       test('should reject a locale that violates minLength on a localized scalar inside a non-localized group', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.create({
+          nextbase.create({
             collection: allFieldsLocalizedSlug,
             data: {
               text: { en: 'valid text', es: 'valido es' },
@@ -1322,10 +1322,10 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should reject a locale that violates minLength on a localized scalar inside a non-localized array', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.create({
+          nextbase.create({
             collection: allFieldsLocalizedSlug,
             data: {
               text: { en: 'valid text', es: 'valido es' },
@@ -1339,15 +1339,15 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     })
 
     test.describe('Localized - arrays with nested localized fields', () => {
-      test('should allow moving rows and retain existing row locale data', async ({ payload }) => {
-        const globalArray: any = await payload.findGlobal({
+      test('should allow moving rows and retain existing row locale data', async ({ nextbase }) => {
+        const globalArray: any = await nextbase.findGlobal({
           slug: 'global-array',
           overrideAccess: true,
         })
 
         const reversedArrayRows = [...globalArray.array].reverse()
 
-        const updatedGlobal = await payload.updateGlobal({
+        const updatedGlobal = await nextbase.updateGlobal({
           slug: 'global-array',
           data: {
             array: reversedArrayRows,
@@ -1362,8 +1362,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     })
 
     test.describe('Localized - required', () => {
-      test('should update without passing all required fields', async ({ payload }) => {
-        const newDoc = await payload.create({
+      test('should update without passing all required fields', async ({ nextbase }) => {
+        const newDoc = await nextbase.create({
           collection: withRequiredLocalizedFields,
           data: {
             nav: {
@@ -1379,7 +1379,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: newDoc.id,
           collection: withRequiredLocalizedFields,
           data: {
@@ -1397,7 +1397,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const updatedDoc = await payload.update({
+        const updatedDoc = await nextbase.update({
           id: newDoc.id,
           collection: withRequiredLocalizedFields,
           data: {
@@ -1408,7 +1408,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         expect(updatedDoc.nav.layout[0].blockType).toStrictEqual('text')
 
-        const spanishDoc = await payload.findByID({
+        const spanishDoc = await nextbase.findByID({
           id: newDoc.id,
           collection: withRequiredLocalizedFields,
           locale: spanishLocale,
@@ -1493,7 +1493,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(typeof result.user.relation.title).toStrictEqual('string')
       })
 
-      test('should create and update collections', async ({ payload, restClient }) => {
+      test('should create and update collections', async ({ nextbase, restClient }) => {
         const create = `mutation {
         createLocalizedPost(
           data: {
@@ -1519,7 +1519,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         const update = `mutation {
         updateLocalizedPost(
-          id: ${payload.db.defaultIDType === 'number' ? createResult.id : `"${createResult.id}"`},
+          id: ${nextbase.db.defaultIDType === 'number' ? createResult.id : `"${createResult.id}"`},
           data: {
             title: "${spanishTitle}"
           }
@@ -1540,7 +1540,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           .then((res) => res.json())
         const updateResult = updateData.updateLocalizedPost
 
-        const result = await payload.findByID({
+        const result = await nextbase.findByID({
           id: createResult.id,
           collection: localizedPostsSlug,
           locale: 'all',
@@ -1553,8 +1553,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(result.title[spanishLocale]).toStrictEqual(spanishTitle)
       })
 
-      test('should query multiple locales', async ({ payload, restClient }) => {
-        const englishDoc = await payload.create({
+      test('should query multiple locales', async ({ nextbase, restClient }) => {
+        const englishDoc = await nextbase.create({
           collection: localizedPostsSlug,
           data: {
             title: englishTitle,
@@ -1562,7 +1562,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           locale: defaultLocale,
           overrideAccess: true,
         })
-        const spanishDoc = await payload.create({
+        const spanishDoc = await nextbase.create({
           collection: localizedPostsSlug,
           data: {
             title: spanishTitle,
@@ -1572,10 +1572,10 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
         const query = `
       {
-        es: LocalizedPost(id: ${idToString(spanishDoc.id, payload)}, locale: es) {
+        es: LocalizedPost(id: ${idToString(spanishDoc.id, nextbase)}, locale: es) {
           title
         }
-        en: LocalizedPost(id: ${idToString(englishDoc.id, payload)}, locale: en) {
+        en: LocalizedPost(id: ${idToString(englishDoc.id, nextbase)}, locale: en) {
           title
         }
       }
@@ -1601,8 +1601,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     test.describe('Localized - Arrays', () => {
       let docID
 
-      test.beforeAll(async ({ payloadInstance: payload }) => {
-        const englishDoc = await payload.create({
+      test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+        const englishDoc = await nextbase.create({
           collection: arrayCollectionSlug,
           data: {
             items: [
@@ -1617,8 +1617,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         docID = englishDoc.id
       })
 
-      test('should use default locale as fallback', async ({ payload }) => {
-        const spanishDoc = await payload.findByID({
+      test('should use default locale as fallback', async ({ nextbase }) => {
+        const spanishDoc = await nextbase.findByID({
           id: docID,
           collection: arrayCollectionSlug,
           locale: spanishLocale,
@@ -1628,8 +1628,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(spanishDoc.items[0].text).toStrictEqual(englishTitle)
       })
 
-      test('should use empty array as value', async ({ payload }) => {
-        const updatedSpanishDoc = await payload.update({
+      test('should use empty array as value', async ({ nextbase }) => {
+        const updatedSpanishDoc = await nextbase.update({
           id: docID,
           collection: arrayCollectionSlug,
           data: {
@@ -1643,8 +1643,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(updatedSpanishDoc.items).toStrictEqual(null)
       })
 
-      test('should allow optional fallback data', async ({ payload }) => {
-        const englishDoc = await payload.create({
+      test('should allow optional fallback data', async ({ nextbase }) => {
+        const englishDoc = await nextbase.create({
           collection: arrayCollectionSlug,
           data: {
             items: [
@@ -1657,7 +1657,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: englishDoc.id,
           collection: arrayCollectionSlug,
           data: {
@@ -1667,14 +1667,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const docWithoutFallback = await payload.findByID({
+        const docWithoutFallback = await nextbase.findByID({
           id: englishDoc.id,
           collection: arrayCollectionSlug,
           locale: spanishLocale,
           overrideAccess: true,
         })
 
-        if (isMongoose(payload)) {
+        if (isMongoose(nextbase)) {
           expect(docWithoutFallback.items).toStrictEqual(null)
         } else {
           // TODO: build out compatability with SQL databases
@@ -1687,8 +1687,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         }
       })
 
-      test('should use fallback value if setting null', async ({ payload }) => {
-        await payload.update({
+      test('should use fallback value if setting null', async ({ nextbase }) => {
+        await nextbase.update({
           id: docID,
           collection: arrayCollectionSlug,
           data: {
@@ -1698,7 +1698,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const updatedSpanishDoc = await payload.update({
+        const updatedSpanishDoc = await nextbase.update({
           id: docID,
           collection: arrayCollectionSlug,
           data: {
@@ -1715,10 +1715,10 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
     test.describe('Localized - Field Paths', () => {
       test('should allow querying by non-localized field names ending in a locale', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        await payload.update({
+        await nextbase.update({
           id: post1.id,
           collection,
           data: {
@@ -1761,8 +1761,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     })
 
     test.describe('Nested To Array And Block', () => {
-      test('should be equal to the created document', async ({ payload }) => {
-        const { id, blocks } = await payload.create({
+      test('should be equal to the created document', async ({ nextbase }) => {
+        const { id, blocks } = await nextbase.create({
           collection: nestedToArrayAndBlockCollectionSlug,
           data: {
             blocks: [
@@ -1781,7 +1781,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id,
           collection: nestedToArrayAndBlockCollectionSlug,
           data: {
@@ -1794,14 +1794,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const docDefaultLocale = await payload.findByID({
+        const docDefaultLocale = await nextbase.findByID({
           id,
           collection: nestedToArrayAndBlockCollectionSlug,
           locale: defaultLocale,
           overrideAccess: true,
         })
 
-        const docSpanishLocale = await payload.findByID({
+        const docSpanishLocale = await nextbase.findByID({
           id,
           collection: nestedToArrayAndBlockCollectionSlug,
           locale: spanishLocale,
@@ -1819,8 +1819,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     })
 
     test.describe('Duplicate Collection', () => {
-      test('should duplicate localized document', async ({ payload }) => {
-        const localizedPost = await payload.create({
+      test('should duplicate localized document', async ({ nextbase }) => {
+        const localizedPost = await nextbase.create({
           collection: localizedPostsSlug,
           data: {
             localizedCheckbox: true,
@@ -1832,7 +1832,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         const id = localizedPost.id.toString()
 
-        await payload.update({
+        await nextbase.update({
           id,
           collection: localizedPostsSlug,
           data: {
@@ -1843,14 +1843,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const result = await payload.duplicate({
+        const result = await nextbase.duplicate({
           id,
           collection: localizedPostsSlug,
           locale: defaultLocale,
           overrideAccess: true,
         })
 
-        const allLocales = await payload.findByID({
+        const allLocales = await nextbase.findByID({
           id: result.id,
           collection: localizedPostsSlug,
           locale: 'all',
@@ -1866,7 +1866,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(allLocales.localizedCheckbox.es).toBeFalsy()
       })
 
-      test('should duplicate with localized blocks', async ({ payload }) => {
+      test('should duplicate with localized blocks', async ({ nextbase }) => {
         // This test covers a few things:
         // 1. make sure we can duplicate localized blocks
         //    - in relational DBs, we need to create new block / array IDs
@@ -1878,7 +1878,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         const englishText = 'english'
         const spanishText = 'spanish'
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: withRequiredLocalizedFields,
           data: {
             myTab: {
@@ -1943,7 +1943,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: withRequiredLocalizedFields,
           data: {
@@ -2009,14 +2009,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const result = await payload.duplicate({
+        const result = await nextbase.duplicate({
           id: doc.id,
           collection: withRequiredLocalizedFields,
           locale: defaultLocale,
           overrideAccess: true,
         })
 
-        const allLocales = await payload.findByID({
+        const allLocales = await nextbase.findByID({
           id: result.id,
           collection: withRequiredLocalizedFields,
           locale: 'all',
@@ -2039,9 +2039,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should retain non-localized fields when duplicating select locales', async ({
-        payload,
+        nextbase,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection,
           data: {
             description: 'keep me',
@@ -2050,7 +2050,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: post.id,
           collection,
           data: {
@@ -2060,14 +2060,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const duplicated = await payload.duplicate({
+        const duplicated = await nextbase.duplicate({
           id: post.id,
           collection,
           overrideAccess: true,
           selectedLocales: [spanishLocale],
         })
 
-        const allLocales = await payload.findByID({
+        const allLocales = await nextbase.findByID({
           id: duplicated.id,
           collection,
           locale: 'all',
@@ -2081,8 +2081,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     })
 
     test.describe('Localized group and tabs', () => {
-      test('should properly create/update/read localized group field', async ({ payload }) => {
-        const result = await payload.create({
+      test('should properly create/update/read localized group field', async ({ nextbase }) => {
+        const result = await nextbase.create({
           collection: groupSlug,
           data: {
             groupLocalized: {
@@ -2095,7 +2095,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         expect(result.groupLocalized?.title).toBe('hello en')
 
-        await payload.update({
+        await nextbase.update({
           id: result.id,
           collection: groupSlug,
           data: {
@@ -2107,13 +2107,13 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const docEn = await payload.findByID({
+        const docEn = await nextbase.findByID({
           id: result.id,
           collection: groupSlug,
           locale: englishLocale,
           overrideAccess: true,
         })
-        const docEs = await payload.findByID({
+        const docEs = await nextbase.findByID({
           id: result.id,
           collection: groupSlug,
           locale: spanishLocale,
@@ -2125,9 +2125,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should properly create/update/read localized field inside of group', async ({
-        payload,
+        nextbase,
       }) => {
-        const result = await payload.create({
+        const result = await nextbase.create({
           collection: groupSlug,
           data: {
             group: {
@@ -2140,7 +2140,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         expect(result.group.title).toBe('hello en')
 
-        await payload.update({
+        await nextbase.update({
           id: result.id,
           collection: groupSlug,
           data: {
@@ -2152,13 +2152,13 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const docEn = await payload.findByID({
+        const docEn = await nextbase.findByID({
           id: result.id,
           collection: groupSlug,
           locale: englishLocale,
           overrideAccess: true,
         })
-        const docEs = await payload.findByID({
+        const docEs = await nextbase.findByID({
           id: result.id,
           collection: groupSlug,
           locale: spanishLocale,
@@ -2170,9 +2170,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should properly create/update/read deep localized field inside of group', async ({
-        payload,
+        nextbase,
       }) => {
-        const result = await payload.create({
+        const result = await nextbase.create({
           collection: groupSlug,
           data: {
             deep: {
@@ -2191,7 +2191,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         expect(result.deep.array[0].title).toBe('hello en')
 
-        await payload.update({
+        await nextbase.update({
           id: result.id,
           collection: groupSlug,
           data: {
@@ -2215,13 +2215,13 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const docEn = await payload.findByID({
+        const docEn = await nextbase.findByID({
           id: result.id,
           collection: groupSlug,
           locale: englishLocale,
           overrideAccess: true,
         })
-        const docEs = await payload.findByID({
+        const docEs = await nextbase.findByID({
           id: result.id,
           collection: groupSlug,
           locale: spanishLocale,
@@ -2234,8 +2234,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(docEs.deep.blocks[0].title).toBe('hello es')
       })
 
-      test('should create/updated/read localized group with row field', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should create/updated/read localized group with row field', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: 'groups',
           data: {
             groupLocalizedRow: {
@@ -2248,7 +2248,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         expect(doc.groupLocalizedRow.text).toBe('hello world')
 
-        const docES = await payload.update({
+        const docES = await nextbase.update({
           id: doc.id,
           collection: 'groups',
           data: {
@@ -2263,7 +2263,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(docES.groupLocalizedRow.text).toBe('hola world or something')
 
         // check if docES didnt break EN
-        const docEN = await payload.findByID({
+        const docEN = await nextbase.findByID({
           id: doc.id,
           collection: 'groups',
           locale: 'en',
@@ -2271,7 +2271,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
         expect(docEN.groupLocalizedRow.text).toBe('hello world')
 
-        const all = await payload.findByID({
+        const all = await nextbase.findByID({
           id: doc.id,
           collection: 'groups',
           locale: 'all',
@@ -2282,8 +2282,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(all.groupLocalizedRow.es.text).toBe('hola world or something')
       })
 
-      test('should not crash on empty localized tab', async ({ payload }) => {
-        const result = await payload.create({
+      test('should not crash on empty localized tab', async ({ nextbase }) => {
+        const result = await nextbase.create({
           collection: tabSlug,
           data: {
             tabLocalized: {},
@@ -2296,9 +2296,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should properly create/update/read array field inside localized tab field', async ({
-        payload,
+        nextbase,
       }) => {
-        const result = await payload.create({
+        const result = await nextbase.create({
           collection: tabSlug,
           data: {
             tabLocalized: {
@@ -2311,7 +2311,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         expect(result.tabLocalized?.title).toBe('hello en')
 
-        await payload.update({
+        await nextbase.update({
           id: result.id,
           collection: tabSlug,
           data: {
@@ -2323,14 +2323,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const docEn = await payload.findByID({
+        const docEn = await nextbase.findByID({
           id: result.id,
           collection: tabSlug,
           locale: englishLocale,
           overrideAccess: true,
         })
 
-        const docEs = await payload.findByID({
+        const docEs = await nextbase.findByID({
           id: result.id,
           collection: tabSlug,
           locale: spanishLocale,
@@ -2341,8 +2341,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(docEs.tabLocalized.title).toBe('hello es')
       })
 
-      test('should properly create/update/read localized tab field', async ({ payload }) => {
-        const result = await payload.create({
+      test('should properly create/update/read localized tab field', async ({ nextbase }) => {
+        const result = await nextbase.create({
           collection: tabSlug,
           data: {
             tabLocalized: {
@@ -2359,7 +2359,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         expect(result.tabLocalized.array[0].title).toBe('hello en')
 
-        await payload.update({
+        await nextbase.update({
           id: result.id,
           collection: tabSlug,
           data: {
@@ -2371,14 +2371,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const docEn = await payload.findByID({
+        const docEn = await nextbase.findByID({
           id: result.id,
           collection: tabSlug,
           locale: englishLocale,
           overrideAccess: true,
         })
 
-        const docEs = await payload.findByID({
+        const docEs = await nextbase.findByID({
           id: result.id,
           collection: tabSlug,
           locale: spanishLocale,
@@ -2390,9 +2390,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should properly create/update/read localized field inside of tab', async ({
-        payload,
+        nextbase,
       }) => {
-        const result = await payload.create({
+        const result = await nextbase.create({
           collection: tabSlug,
           data: {
             tab: {
@@ -2405,7 +2405,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         expect(result.tab.title).toBe('hello en')
 
-        await payload.update({
+        await nextbase.update({
           id: result.id,
           collection: tabSlug,
           data: {
@@ -2417,13 +2417,13 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const docEn = await payload.findByID({
+        const docEn = await nextbase.findByID({
           id: result.id,
           collection: tabSlug,
           locale: englishLocale,
           overrideAccess: true,
         })
-        const docEs = await payload.findByID({
+        const docEs = await nextbase.findByID({
           id: result.id,
           collection: tabSlug,
           locale: spanishLocale,
@@ -2435,9 +2435,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should properly create/update/read deep localized field inside of tab', async ({
-        payload,
+        nextbase,
       }) => {
-        const result = await payload.create({
+        const result = await nextbase.create({
           collection: tabSlug,
           data: {
             deep: {
@@ -2456,7 +2456,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         expect(result.deep.array[0].title).toBe('hello en')
 
-        await payload.update({
+        await nextbase.update({
           id: result.id,
           collection: tabSlug,
           data: {
@@ -2480,13 +2480,13 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const docEn = await payload.findByID({
+        const docEn = await nextbase.findByID({
           id: result.id,
           collection: tabSlug,
           locale: englishLocale,
           overrideAccess: true,
         })
-        const docEs = await payload.findByID({
+        const docEs = await nextbase.findByID({
           id: result.id,
           collection: tabSlug,
           locale: spanishLocale,
@@ -2500,9 +2500,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should properly isolate locales for a group inside a localized tab', async ({
-        payload,
+        nextbase,
       }) => {
-        const docEs = await payload.create({
+        const docEs = await nextbase.create({
           collection: tabSlug,
           data: {
             tabLocalized: {
@@ -2515,7 +2515,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: docEs.id,
           collection: tabSlug,
           data: {
@@ -2529,14 +2529,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const readEn = await payload.findByID({
+        const readEn = await nextbase.findByID({
           id: docEs.id,
           collection: tabSlug,
           locale: englishLocale,
           overrideAccess: true,
         })
 
-        const readEs = await payload.findByID({
+        const readEs = await nextbase.findByID({
           id: docEs.id,
           collection: tabSlug,
           locale: spanishLocale,
@@ -2551,8 +2551,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     // Nested localized fields do no longer have their localized property stripped in
     // this monorepo, as this is handled at runtime.
     test.describe('nested localized field sanitization', () => {
-      test('ensure nested localized fields keep localized property in monorepo', ({ payload }) => {
-        const collection = payload.collections['localized-within-localized'].config
+      test('ensure nested localized fields keep localized property in monorepo', ({ nextbase }) => {
+        const collection = nextbase.collections['localized-within-localized'].config
 
         expect(collection.fields[0].tabs[0].fields[0].localized).toBeDefined()
         expect(collection.fields[1].fields[0].localized).toBeDefined()
@@ -2563,8 +2563,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
     test.describe('nested blocks', () => {
       let id
-      test('should allow creating nested blocks per locale', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should allow creating nested blocks per locale', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: 'blocks-fields',
           data: {
             content: [
@@ -2596,13 +2596,13 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         id = doc.id
 
-        const retrievedInEN = await payload.findByID({
+        const retrievedInEN = await nextbase.findByID({
           id,
           collection: 'blocks-fields',
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id,
           collection: 'blocks-fields',
           data: {
@@ -2634,7 +2634,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const retrieved = await payload.findByID({
+        const retrieved = await nextbase.findByID({
           id,
           collection: 'blocks-fields',
           locale: 'all',
@@ -2654,10 +2654,10 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
     test.describe('nested arrays', () => {
       test('should clear blocks omitted from a replacement row in a localized array', async ({
-        payload,
+        nextbase,
       }) => {
         const collection = 'nested-arrays'
-        const { id } = await payload.db.create({
+        const { id } = await nextbase.db.create({
           collection,
           data: {
             arrayWithBlocks: {
@@ -2672,13 +2672,13 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         try {
-          await payload.db.updateOne({
+          await nextbase.db.updateOne({
             id,
             collection,
             data: { arrayWithBlocks: { en: [{ id: '000000000000000000000003' }] } },
           })
 
-          const updated = await payload.findByID({
+          const updated = await nextbase.findByID({
             id,
             collection,
             locale: 'en',
@@ -2688,15 +2688,15 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(updated.arrayWithBlocks).toHaveLength(1)
           expect(updated.arrayWithBlocks?.[0]?.blocksWithinArray ?? []).toEqual([])
         } finally {
-          await payload.db.deleteOne({ collection, where: { id: { equals: id } } })
+          await nextbase.db.deleteOne({ collection, where: { id: { equals: id } } })
         }
       })
 
       test('should not duplicate block rows for blocks within localized array fields', async ({
-        payload,
+        nextbase,
       }) => {
         const randomDoc = (
-          await payload.find({
+          await nextbase.find({
             collection: 'localized-posts',
             depth: 0,
             overrideAccess: true,
@@ -2704,7 +2704,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         ).docs[0]
 
         const randomDoc2 = (
-          await payload.find({
+          await nextbase.find({
             collection: 'localized-posts',
             depth: 0,
             overrideAccess: true,
@@ -2765,7 +2765,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           },
         ]
 
-        const createdEnDoc = await payload.create({
+        const createdEnDoc = await nextbase.create({
           collection: 'nested-arrays',
           data: {
             arrayWithBlocks: [
@@ -2779,7 +2779,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const updatedEsDoc = await payload.update({
+        const updatedEsDoc = await nextbase.update({
           id: createdEnDoc.id,
           collection: 'nested-arrays',
           data: {
@@ -2809,7 +2809,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(createdEnDoc.arrayWithBlocks[0].blocksWithinArray).toEqual(blocksWithinArrayEN)
 
         // pull enDoc again and make sure the update of esDoc did not mess with the data of enDoc
-        const enDoc2 = await payload.findByID({
+        const enDoc2 = await nextbase.findByID({
           id: createdEnDoc.id,
           collection: 'nested-arrays',
           depth: 0,
@@ -2820,23 +2820,23 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(enDoc2.arrayWithBlocks[0].blocksWithinArray).toEqual(blocksWithinArrayEN)
       })
 
-      test('should update localized relation within unLocalized array', async ({ payload }) => {
+      test('should update localized relation within unLocalized array', async ({ nextbase }) => {
         const randomTextDoc = (
-          await payload.find({
+          await nextbase.find({
             collection: 'localized-posts',
             depth: 0,
             overrideAccess: true,
           })
         ).docs[0]
         const randomTextDoc2 = (
-          await payload.find({
+          await nextbase.find({
             collection: 'localized-posts',
             depth: 0,
             overrideAccess: true,
           })
         ).docs[1]
 
-        const createdEnDoc = await payload.create({
+        const createdEnDoc = await nextbase.create({
           collection: 'nested-arrays',
           data: {
             arrayWithLocalizedRelation: [
@@ -2850,7 +2850,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const updatedEsDoc = await payload.update({
+        const updatedEsDoc = await nextbase.update({
           id: createdEnDoc.id,
           collection: 'nested-arrays',
           data: {
@@ -2873,7 +2873,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(createdEnDoc.arrayWithLocalizedRelation[0].localizedRelation).toBe(randomTextDoc.id)
 
         // pull enDoc again and make sure the update of esDoc did not mess with the data of enDoc
-        const enDoc2 = await payload.findByID({
+        const enDoc2 = await nextbase.findByID({
           id: createdEnDoc.id,
           collection: 'nested-arrays',
           depth: 0,
@@ -2886,8 +2886,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     })
 
     test.describe('nested fields', () => {
-      test('should update localized block', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should update localized block', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: 'blocks-fields',
           data: {
             content: [
@@ -2906,7 +2906,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const updated = await payload.update({
+        const updated = await nextbase.update({
           id: doc.id,
           collection: 'blocks-fields',
           data: {
@@ -2942,9 +2942,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('update specific locale should not erease the others in blocks and arrays', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'nested',
           data: {
             blocks: [
@@ -2969,7 +2969,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(doc.topLevelArray?.[0]?.notLocalizedText).toBe('some-not-localized-text')
         expect(doc.topLevelArray).toHaveLength(1)
 
-        const findAllLocales = await payload.findByID({
+        const findAllLocales = await nextbase.findByID({
           id: doc.id,
           collection: 'nested',
           locale: 'all',
@@ -2983,7 +2983,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           en: 'some-localized-text',
         })
 
-        const updatedDoc = await payload.update({
+        const updatedDoc = await nextbase.update({
           id: doc.id,
           collection: 'nested',
           data: {
@@ -3010,7 +3010,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(updatedDoc.topLevelArray?.[0]?.localizedText).toBe('some-localized-text-es')
         expect(updatedDoc.topLevelArray?.[0]?.notLocalizedText).toBe('some-not-localized-text-es')
 
-        const refreshedDoc = await payload.findByID({
+        const refreshedDoc = await nextbase.findByID({
           id: doc.id,
           collection: 'nested',
           locale: 'all',
@@ -3028,9 +3028,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('update specific locale should not erease the others in simple fields', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'localized-posts',
           data: {
             description: 'some-not-localized-description',
@@ -3044,7 +3044,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(doc.title).toBe('some-localized-title')
         expect(doc.localizedDescription).toBe('some-localized-description')
 
-        const findAllLocales = await payload.findByID({
+        const findAllLocales = await nextbase.findByID({
           id: doc.id,
           collection: 'localized-posts',
           locale: 'all',
@@ -3058,7 +3058,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           en: 'some-localized-description',
         })
 
-        const updatedDoc = await payload.update({
+        const updatedDoc = await nextbase.update({
           id: doc.id,
           collection: 'localized-posts',
           data: {
@@ -3073,7 +3073,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(updatedDoc.title).toBe('some-localized-title-es')
         expect(updatedDoc.localizedDescription).toBe('some-localized-description-es')
 
-        const refreshedDoc = await payload.findByID({
+        const refreshedDoc = await nextbase.findByID({
           id: doc.id,
           collection: 'localized-posts',
           locale: 'all',
@@ -3090,24 +3090,24 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
       })
       test('should allow for fields which could contain new tables within localized arrays to be stored', async ({
-        payload,
+        nextbase,
       }) => {
         const randomDoc = (
-          await payload.find({
+          await nextbase.find({
             collection: 'localized-posts',
             depth: 0,
             overrideAccess: true,
           })
         ).docs[0]
         const randomDoc2 = (
-          await payload.find({
+          await nextbase.find({
             collection: 'localized-posts',
             depth: 0,
             overrideAccess: true,
           })
         ).docs[1]
 
-        const newDoc = await payload.create({
+        const newDoc = await nextbase.create({
           collection: 'nested-field-tables',
           data: {
             array: [
@@ -3136,7 +3136,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: newDoc.id,
           collection: 'nested-field-tables',
           data: {
@@ -3167,7 +3167,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const retrieved = await payload.findByID({
+        const retrieved = await nextbase.findByID({
           id: newDoc.id,
           collection: 'nested-field-tables',
           depth: 0,
@@ -3201,24 +3201,24 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should allow for relationship in new tables within blocks inside of localized blocks to be stored', async ({
-        payload,
+        nextbase,
       }) => {
         const randomDoc = (
-          await payload.find({
+          await nextbase.find({
             collection: 'localized-posts',
             depth: 0,
             overrideAccess: true,
           })
         ).docs[0]
         const randomDoc2 = (
-          await payload.find({
+          await nextbase.find({
             collection: 'localized-posts',
             depth: 0,
             overrideAccess: true,
           })
         ).docs[1]
 
-        const docEn = await payload.create({
+        const docEn = await nextbase.create({
           collection: 'nested-field-tables',
           data: {
             blocks: [
@@ -3268,7 +3268,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(docEn.blocks[1].nestedBlocks[0].relation.value).toBe(randomDoc.id)
         expect(docEn.blocks[2].nestedBlocks[0].relation.value).toBe(randomDoc.id)
 
-        const docEs = await payload.update({
+        const docEs = await nextbase.update({
           id: docEn.id,
           collection: 'nested-field-tables',
           data: {
@@ -3320,7 +3320,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(docEs.blocks[1].nestedBlocks[0].relation.value).toBe(randomDoc2.id)
         expect(docEs.blocks[2].nestedBlocks[0].relation.value).toBe(randomDoc2.id)
 
-        const docAll = await payload.findByID({
+        const docAll = await nextbase.findByID({
           id: docEn.id,
           collection: 'nested-field-tables',
           depth: 0,
@@ -3338,24 +3338,24 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should allow for relationship in new tables within arrays inside of localized blocks to be stored', async ({
-        payload,
+        nextbase,
       }) => {
         const randomDoc = (
-          await payload.find({
+          await nextbase.find({
             collection: 'localized-posts',
             depth: 0,
             overrideAccess: true,
           })
         ).docs[0]
         const randomDoc2 = (
-          await payload.find({
+          await nextbase.find({
             collection: 'localized-posts',
             depth: 0,
             overrideAccess: true,
           })
         ).docs[1]
 
-        const docEn = await payload.create({
+        const docEn = await nextbase.create({
           collection: 'nested-field-tables',
           data: {
             blocks: [
@@ -3402,7 +3402,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(docEn.blocks[1].array[0].relation.value).toBe(randomDoc.id)
         expect(docEn.blocks[2].array[0].relation.value).toBe(randomDoc.id)
 
-        const docEs = await payload.update({
+        const docEs = await nextbase.update({
           id: docEn.id,
           collection: 'nested-field-tables',
           data: {
@@ -3451,7 +3451,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(docEs.blocks[1].array[0].relation.value).toBe(randomDoc2.id)
         expect(docEs.blocks[2].array[0].relation.value).toBe(randomDoc2.id)
 
-        const docAll = await payload.findByID({
+        const docAll = await nextbase.findByID({
           id: docEn.id,
           collection: 'nested-field-tables',
           depth: 0,
@@ -3470,8 +3470,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     })
 
     test.describe('localized with unique', () => {
-      test('localized with unique should work for each locale', async ({ payload }) => {
-        await payload.create({
+      test('localized with unique should work for each locale', async ({ nextbase }) => {
+        await nextbase.create({
           collection: 'localized-posts',
           data: {
             unique: 'text',
@@ -3480,7 +3480,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: 'localized-posts',
           data: {
             unique: 'text',
@@ -3489,7 +3489,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: 'localized-posts',
           data: {
             unique: 'text',
@@ -3499,7 +3499,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         await expect(
-          payload.create({
+          nextbase.create({
             collection: 'localized-posts',
             data: {
               unique: 'text',
@@ -3511,11 +3511,11 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should return correct error path without locale suffix for top-level localized unique field', async ({
-        payload,
+        nextbase,
       }) => {
         const uniqueValue = `unique-path-test-${Date.now()}`
 
-        await payload.create({
+        await nextbase.create({
           collection: localizedPostsSlug,
           data: {
             unique: uniqueValue,
@@ -3525,7 +3525,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         try {
-          await payload.create({
+          await nextbase.create({
             collection: localizedPostsSlug,
             data: {
               unique: uniqueValue,
@@ -3546,13 +3546,13 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should return correct error path without locale suffix for localized unique field inside tabs', async ({
-        payload,
+        nextbase,
       }) => {
         const uniqueValue = `seo-unique-test-${Date.now()}`
 
         const blockData = [{ blockType: 'text', text: 'test' }]
 
-        await payload.create({
+        await nextbase.create({
           collection: withRequiredLocalizedFields,
           data: {
             nav: {
@@ -3566,7 +3566,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         try {
-          await payload.create({
+          await nextbase.create({
             collection: withRequiredLocalizedFields,
             data: {
               nav: {
@@ -3594,9 +3594,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     test.describe('Copying To Locale', () => {
       let user: User
 
-      test.beforeAll(async ({ payloadInstance: payload }) => {
+      test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
         user = (
-          await payload.find({
+          await nextbase.find({
             collection: 'users',
             overrideAccess: true,
             where: {
@@ -3610,8 +3610,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         user['collection'] = 'users'
       })
 
-      test('should copy to locale', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should copy to locale', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: 'localized-posts',
           data: {
             group: {
@@ -3624,7 +3624,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
 
         const res = (await copyDataFromLocaleHandler({
           collectionSlug: 'localized-posts',
@@ -3640,11 +3640,11 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(res.localizedCheckbox).toBe(true)
       })
 
-      test('should copy block to locale', async ({ payload }) => {
+      test('should copy block to locale', async ({ nextbase }) => {
         // This was previously an e2e test but it was migrated to int
         // because at the moment only int tests run in Postgres in CI,
         // and that's where the bug occurs.
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'blocks-fields',
           data: {
             content: [
@@ -3663,7 +3663,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
 
         const res = (await copyDataFromLocaleHandler({
           collectionSlug: 'blocks-fields',
@@ -3676,11 +3676,11 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(res.content?.[0]?.content?.[0]?.text).toBe('some-text')
       })
 
-      test('should copy block inside tab to locale', async ({ payload }) => {
+      test('should copy block inside tab to locale', async ({ nextbase }) => {
         // This was previously an e2e test but it was migrated to int
         // because at the moment only int tests run in Postgres in CI,
         // and that's where the bug occurs.
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'blocks-fields',
           data: {
             tabContent: [
@@ -3694,7 +3694,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
         const res = (await copyDataFromLocaleHandler({
           collectionSlug: 'blocks-fields',
           docID: doc.id,
@@ -3706,8 +3706,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(res.tabContent?.[0]?.text).toBe('some-text')
       })
 
-      test('should copy localized nested to arrays', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should copy localized nested to arrays', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: 'nested',
           data: {
             topLevelArray: [
@@ -3721,7 +3721,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
 
         const res = (await copyDataFromLocaleHandler({
           collectionSlug: 'nested',
@@ -3734,7 +3734,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(res.topLevelArray?.[0]?.localizedText).toBe('some-localized-text')
         expect(res.topLevelArray?.[0]?.notLocalizedText).toBe('some-not-localized-text')
 
-        const refreshedDoc = await payload.findByID({
+        const refreshedDoc = await nextbase.findByID({
           id: doc.id,
           collection: 'nested',
           overrideAccess: true,
@@ -3746,8 +3746,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(refreshedDoc.topLevelArray).toHaveLength(1)
       })
 
-      test('should copy localized arrays', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should copy localized arrays', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: 'nested',
           data: {
             topLevelArrayLocalized: [
@@ -3760,7 +3760,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
 
         const res = (await copyDataFromLocaleHandler({
           collectionSlug: 'nested',
@@ -3772,7 +3772,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         expect(res.topLevelArrayLocalized?.[0]?.text).toBe('some-text')
 
-        const refreshedDoc = await payload.findByID({
+        const refreshedDoc = await nextbase.findByID({
           id: doc.id,
           collection: 'nested',
           overrideAccess: true,
@@ -3783,9 +3783,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should copy nested arrays through tabs within localized arrays', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: arrayCollectionSlug,
           data: {
             items: [
@@ -3803,7 +3803,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         try {
-          const req = await createPayloadRequest({ payload, user })
+          const req = await createNextbaseRequest({ nextbase, user })
 
           const res = (await copyDataFromLocaleHandler({
             collectionSlug: arrayCollectionSlug,
@@ -3815,7 +3815,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
           expect(res.items?.[0]?.nestedItems?.[0]?.text).toBe('nested text')
         } finally {
-          await payload.delete({
+          await nextbase.delete({
             id: doc.id,
             collection: arrayCollectionSlug,
             overrideAccess: true,
@@ -3824,14 +3824,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should copy to locale without losing data when autosave and drafts are enabled', async ({
-        payload,
+        nextbase,
       }) => {
         // The blocks-fields collection has versions.drafts.autosave: true
         // This test verifies that copyToLocale doesn't cause data loss
         // when operating on a collection with autosave enabled
 
         // Create a document with content in en locale
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'blocks-fields',
           data: {
             content: [
@@ -3853,7 +3853,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         // Add content to Spanish locale separately
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: 'blocks-fields',
           data: {
@@ -3870,7 +3870,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         // Verify initial state - English data should exist
-        const enDocBefore = await payload.findByID({
+        const enDocBefore = await nextbase.findByID({
           id: doc.id,
           collection: 'blocks-fields',
           locale: 'en',
@@ -3881,7 +3881,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(enDocBefore.content?.[0]?.text).toBe('English block text')
 
         // Copy data from en to es
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
 
         await copyDataFromLocaleHandler({
           collectionSlug: 'blocks-fields',
@@ -3893,7 +3893,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         // CRITICAL: Verify English data is NOT lost after copy operation
-        const enDocAfter = await payload.findByID({
+        const enDocAfter = await nextbase.findByID({
           id: doc.id,
           collection: 'blocks-fields',
           locale: 'en',
@@ -3905,7 +3905,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(enDocAfter.content?.[0]?.content?.[0]?.text).toBe('Nested English text')
 
         // Verify Spanish locale received the copied data (as a draft)
-        const esDocAfter = await payload.findByID({
+        const esDocAfter = await nextbase.findByID({
           id: doc.id,
           collection: 'blocks-fields',
           draft: true,
@@ -3918,10 +3918,10 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should copy to locale without losing draft data when autosave is enabled', async ({
-        payload,
+        nextbase,
       }) => {
         // Create a document with draft content
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'blocks-fields',
           data: {
             content: [
@@ -3938,7 +3938,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         // Verify draft exists
-        const draftBefore = await payload.findByID({
+        const draftBefore = await nextbase.findByID({
           id: doc.id,
           collection: 'blocks-fields',
           draft: true,
@@ -3949,7 +3949,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(draftBefore.title).toBe('Draft English Title')
 
         // Copy draft data to another locale
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
 
         await copyDataFromLocaleHandler({
           collectionSlug: 'blocks-fields',
@@ -3960,7 +3960,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         // Verify the source draft is not lost
-        const draftAfter = await payload.findByID({
+        const draftAfter = await nextbase.findByID({
           id: doc.id,
           collection: 'blocks-fields',
           draft: true,
@@ -3973,10 +3973,10 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should not overwrite published content when source has both published and draft versions', async ({
-        payload,
+        nextbase,
       }) => {
         // Create published doc in en
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'blocks-fields',
           data: {
             title: 'Published EN',
@@ -3986,7 +3986,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         // Create draft with different content
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: 'blocks-fields',
           data: {
@@ -3998,14 +3998,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         // Verify both published and draft exist with different content
-        const enPublishedBefore = await payload.findByID({
+        const enPublishedBefore = await nextbase.findByID({
           id: doc.id,
           collection: 'blocks-fields',
           draft: false,
           locale: 'en',
           overrideAccess: true,
         })
-        const enDraftBefore = await payload.findByID({
+        const enDraftBefore = await nextbase.findByID({
           id: doc.id,
           collection: 'blocks-fields',
           draft: true,
@@ -4017,7 +4017,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(enDraftBefore.title).toBe('Draft EN')
 
         // Copy to another locale using the actual handler
-        const req = await createPayloadRequest({ payload, user })
+        const req = await createNextbaseRequest({ nextbase, user })
 
         await copyDataFromLocaleHandler({
           collectionSlug: 'blocks-fields',
@@ -4029,7 +4029,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         // Verify published content in source locale is NOT overwritten
-        const enPublishedAfter = await payload.findByID({
+        const enPublishedAfter = await nextbase.findByID({
           id: doc.id,
           collection: 'blocks-fields',
           draft: false,
@@ -4044,8 +4044,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     test.describe('Multiple fallback locales', () => {
       test.describe('Local API', () => {
         test.describe('Collections', () => {
-          test('should allow fallback locale to be an array', async ({ payload }) => {
-            const result = await payload.findByID({
+          test('should allow fallback locale to be an array', async ({ nextbase }) => {
+            const result = await nextbase.findByID({
               id: postWithLocalizedData.id,
               collection,
               fallbackLocale: [spanishLocale, englishLocale],
@@ -4058,9 +4058,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           })
 
           test('should pass over fallback locales until it finds one that exists', async ({
-            payload,
+            nextbase,
           }) => {
-            const result = await payload.findByID({
+            const result = await nextbase.findByID({
               id: postWithLocalizedData.id,
               collection,
               fallbackLocale: ['hu', 'ar', spanishLocale],
@@ -4072,8 +4072,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             expect((result as any).title).toBe(spanishTitle)
           })
 
-          test('should return undefined if no fallback locales exist', async ({ payload }) => {
-            const result = await payload.findByID({
+          test('should return undefined if no fallback locales exist', async ({ nextbase }) => {
+            const result = await nextbase.findByID({
               id: postWithLocalizedData.id,
               collection,
               fallbackLocale: ['hu', 'ar'],
@@ -4087,8 +4087,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         test.describe('Globals', () => {
-          test('should allow fallback locale to be an array', async ({ payload }) => {
-            const result = await payload.findGlobal({
+          test('should allow fallback locale to be an array', async ({ nextbase }) => {
+            const result = await nextbase.findGlobal({
               slug: global,
               fallbackLocale: [spanishLocale, englishLocale],
               locale: portugueseLocale,
@@ -4100,9 +4100,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           })
 
           test('should pass over fallback locales until it finds one that exists', async ({
-            payload,
+            nextbase,
           }) => {
-            const result = await payload.findGlobal({
+            const result = await nextbase.findGlobal({
               slug: global,
               fallbackLocale: ['hu', spanishLocale],
               locale: portugueseLocale,
@@ -4112,8 +4112,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             expect(result.text).toBe(spanishTitle)
           })
 
-          test('should return undefined if no fallback locales exist', async ({ payload }) => {
-            const result = await payload.findGlobal({
+          test('should return undefined if no fallback locales exist', async ({ nextbase }) => {
+            const result = await nextbase.findGlobal({
               slug: global,
               fallbackLocale: ['hu', 'ar'],
               locale: portugueseLocale,
@@ -4203,10 +4203,10 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
       test.describe('GraphQL', () => {
         test.describe('Collections', () => {
-          test('should allow fallback locale to be an array', async ({ payload, restClient }) => {
+          test('should allow fallback locale to be an array', async ({ nextbase, restClient }) => {
             const query = `
       {
-        LocalizedPost(id: ${idToString(postWithLocalizedData.id, payload)}, locale: pt) {
+        LocalizedPost(id: ${idToString(postWithLocalizedData.id, nextbase)}, locale: pt) {
           title
         }
       }
@@ -4224,12 +4224,12 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           })
 
           test('should pass over fallback locales until it finds one that exists', async ({
-            payload,
+            nextbase,
             restClient,
           }) => {
             const query = `
       {
-        LocalizedPost(id: ${idToString(postWithLocalizedData.id, payload)}, locale: pt) {
+        LocalizedPost(id: ${idToString(postWithLocalizedData.id, nextbase)}, locale: pt) {
           title
         }
       }
@@ -4246,12 +4246,12 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           })
 
           test('should return null if no fallback locales exist', async ({
-            payload,
+            nextbase,
             restClient,
           }) => {
             const query = `
       {
-        LocalizedPost(id: ${idToString(postWithLocalizedData.id, payload)}, locale: pt) {
+        LocalizedPost(id: ${idToString(postWithLocalizedData.id, nextbase)}, locale: pt) {
           title
         }
       }
@@ -4330,12 +4330,12 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     let post1: LocalizedPost
     let postWithLocalizedData: LocalizedPost
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      if (payload.config.localization) {
-        payload.config.localization.fallback = false
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      if (nextbase.config.localization) {
+        nextbase.config.localization.fallback = false
       }
 
-      post1 = await payload.create({
+      post1 = await nextbase.create({
         collection,
         data: {
           title: englishTitle,
@@ -4343,7 +4343,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         overrideAccess: true,
       })
 
-      postWithLocalizedData = await payload.create({
+      postWithLocalizedData = await nextbase.create({
         collection,
         data: {
           title: englishTitle,
@@ -4351,7 +4351,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: postWithLocalizedData.id,
         collection,
         data: {
@@ -4363,8 +4363,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     })
 
     test.describe('fallback locale', () => {
-      test('create english', async ({ payload }) => {
-        const allDocs = await payload.find({
+      test('create english', async ({ nextbase }) => {
+        const allDocs = await nextbase.find({
           collection,
           overrideAccess: true,
           where: {
@@ -4374,8 +4374,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(allDocs.docs).toContainEqual(expect.objectContaining(post1))
       })
 
-      test('add spanish translation', async ({ payload }) => {
-        const updated = await payload.update({
+      test('add spanish translation', async ({ nextbase }) => {
+        const updated = await nextbase.update({
           id: post1.id,
           collection,
           data: {
@@ -4387,7 +4387,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         expect(updated.title).toEqual(spanishTitle)
 
-        const localized: any = await payload.findByID({
+        const localized: any = await nextbase.findByID({
           id: post1.id,
           collection,
           locale: 'all',
@@ -4398,8 +4398,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(localized.title.es).toEqual(spanishTitle)
       })
 
-      test('should not fallback to english', async ({ payload }) => {
-        const retrievedDoc = await payload.findByID({
+      test('should not fallback to english', async ({ nextbase }) => {
+        const retrievedDoc = await nextbase.findByID({
           id: post1.id,
           collection,
           locale: portugueseLocale,
@@ -4409,8 +4409,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(retrievedDoc.title).not.toBeDefined()
       })
 
-      test('should fallback to english with explicit fallbackLocale', async ({ payload }) => {
-        const fallbackDoc = await payload.findByID({
+      test('should fallback to english with explicit fallbackLocale', async ({ nextbase }) => {
+        const fallbackDoc = await nextbase.findByID({
           id: post1.id,
           collection,
           fallbackLocale: englishLocale,
@@ -4422,9 +4422,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should not fallback to spanish translation and no explicit fallback is provided', async ({
-        payload,
+        nextbase,
       }) => {
-        const localizedFallback: any = await payload.findByID({
+        const localizedFallback: any = await nextbase.findByID({
           id: postWithLocalizedData.id,
           collection,
           locale: portugueseLocale,
@@ -4434,8 +4434,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(localizedFallback.title).not.toBeDefined()
       })
 
-      test('should respect fallback none', async ({ payload }) => {
-        const localizedFallback: any = await payload.findByID({
+      test('should respect fallback none', async ({ nextbase }) => {
+        const localizedFallback: any = await nextbase.findByID({
           id: postWithLocalizedData.id,
           collection,
           fallbackLocale: false,
@@ -4446,8 +4446,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(localizedFallback.title).not.toBeDefined()
       })
 
-      test('should respect fallback: false on relationship values', async ({ payload }) => {
-        const originalPost = await payload.create({
+      test('should respect fallback: false on relationship values', async ({ nextbase }) => {
+        const originalPost = await nextbase.create({
           collection: allFieldsLocalizedSlug,
           data: {
             text: 'Post EN',
@@ -4456,7 +4456,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: originalPost.id,
           collection: allFieldsLocalizedSlug,
           data: {
@@ -4466,7 +4466,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const spanishPostWithEnglishFallback = await payload.findByID({
+        const spanishPostWithEnglishFallback = await nextbase.findByID({
           id: originalPost.id,
           collection: allFieldsLocalizedSlug,
           fallbackLocale: 'en',
@@ -4476,7 +4476,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
         expect(spanishPostWithEnglishFallback.text).toBe('Post EN')
 
-        const spanishPostWithNoFallback = await payload.findByID({
+        const spanishPostWithNoFallback = await nextbase.findByID({
           id: originalPost.id,
           collection: allFieldsLocalizedSlug,
           fallbackLocale: false,
@@ -4488,16 +4488,16 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
     })
 
-    test.afterAll(({ payloadInstance }) => {
-      if (payloadInstance.config.localization) {
-        payloadInstance.config.localization.fallback = true
+    test.afterAll(({ nextbaseInstance }) => {
+      if (nextbaseInstance.config.localization) {
+        nextbaseInstance.config.localization.fallback = true
       }
     })
   })
 
   test.describe('Localized data shape', () => {
-    test.beforeEach(async ({ payload }) => {
-      await payload.delete({
+    test.beforeEach(async ({ nextbase }) => {
+      await nextbase.delete({
         collection: allFieldsLocalizedSlug,
         overrideAccess: true,
         where: {
@@ -4508,9 +4508,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
     })
     test('should only nest the top level localized field values under locale keys', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: allFieldsLocalizedSlug,
         data: {
           _status: 'draft',
@@ -4549,7 +4549,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         overrideAccess: true,
       })
 
-      const allLocalesDoc = await payload.findByID({
+      const allLocalesDoc = await nextbase.findByID({
         id: doc.id,
         collection: allFieldsLocalizedSlug,
         locale: 'all',
@@ -4612,9 +4612,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
   test.describe('Localization like fields', () => {
     test('should not localize fields that merely resemble localization fields', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: noLocalizedFieldsCollectionSlug,
         data: {
           group: {
@@ -4627,7 +4627,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         overrideAccess: true,
       })
 
-      const queriedDoc = await payload.find({
+      const queriedDoc = await nextbase.find({
         collection: noLocalizedFieldsCollectionSlug,
         overrideAccess: true,
         where: {
@@ -4644,16 +4644,16 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     test.describe('publication authorization', () => {
       const createdDocuments: Array<{ collection: string; id: number | string }> = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const { id, collection } of createdDocuments) {
-          await payload.delete({ id, collection: collection as any, overrideAccess: true })
+          await nextbase.delete({ id, collection: collection as any, overrideAccess: true })
         }
         createdDocuments.length = 0
       })
 
-      test('should authorize publishAllLocales during collection create', async ({ payload }) => {
+      test('should authorize publishAllLocales during collection create', async ({ nextbase }) => {
         await expect(
-          payload.create({
+          nextbase.create({
             collection: publicationAccessSlug as any,
             data: { title: 'unauthorized publication' },
             locale: defaultLocale,
@@ -4664,10 +4664,10 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should expose publishAllLocales intent to collection create beforeOperation hooks', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.create({
+          nextbase.create({
             collection: publicationBeforeOperationSlug as any,
             data: { title: 'unauthorized publication' },
             overrideAccess: true,
@@ -4677,9 +4677,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should authorize publishAllLocales during collection update by ID', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: publicationAccessSlug as any,
           data: { _status: 'draft', title: 'draft' },
           locale: defaultLocale,
@@ -4689,7 +4689,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         createdDocuments.push({ id: doc.id, collection: publicationAccessSlug })
 
         await expect(
-          payload.update({
+          nextbase.update({
             id: doc.id,
             collection: publicationAccessSlug as any,
             data: {},
@@ -4701,9 +4701,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should authorize unpublishAllLocales during collection update by ID', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: publicationAccessSlug as any,
           data: { _status: 'published', title: 'published' },
           locale: defaultLocale,
@@ -4713,7 +4713,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         createdDocuments.push({ id: doc.id, collection: publicationAccessSlug })
 
         await expect(
-          payload.update({
+          nextbase.update({
             id: doc.id,
             collection: publicationAccessSlug as any,
             data: {},
@@ -4725,9 +4725,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should expose publishAllLocales intent to collection update beforeOperation hooks', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: publicationBeforeOperationSlug as any,
           data: { _status: 'draft', title: 'draft' },
           overrideAccess: true,
@@ -4736,7 +4736,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         createdDocuments.push({ id: doc.id, collection: publicationBeforeOperationSlug })
 
         await expect(
-          payload.update({
+          nextbase.update({
             id: doc.id,
             collection: publicationBeforeOperationSlug as any,
             data: {},
@@ -4746,8 +4746,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         ).rejects.toThrow('Publication is not allowed in beforeOperation')
       })
 
-      test('should pass publication data to collection bulk update access', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should pass publication data to collection bulk update access', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: publicationAccessSlug as any,
           data: { _status: 'draft', title: 'bulk draft' },
           locale: defaultLocale,
@@ -4757,7 +4757,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         createdDocuments.push({ id: doc.id, collection: publicationAccessSlug })
 
         await expect(
-          payload.update({
+          nextbase.update({
             collection: publicationAccessSlug as any,
             data: { _status: 'published' },
             overrideAccess: false,
@@ -4767,9 +4767,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should authorize publishAllLocales during collection bulk update', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: publicationAccessSlug as any,
           data: { _status: 'draft', title: 'bulk draft' },
           locale: defaultLocale,
@@ -4779,7 +4779,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         createdDocuments.push({ id: doc.id, collection: publicationAccessSlug })
 
         await expect(
-          payload.update({
+          nextbase.update({
             collection: publicationAccessSlug as any,
             data: {},
             locale: defaultLocale,
@@ -4791,9 +4791,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should expose publishAllLocales intent to collection bulk beforeOperation hooks', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: publicationBeforeOperationSlug as any,
           data: { _status: 'draft', title: 'bulk draft' },
           overrideAccess: true,
@@ -4802,7 +4802,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         createdDocuments.push({ id: doc.id, collection: publicationBeforeOperationSlug })
 
         await expect(
-          payload.update({
+          nextbase.update({
             collection: publicationBeforeOperationSlug as any,
             data: {},
             overrideAccess: true,
@@ -4812,8 +4812,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         ).rejects.toThrow('Publication is not allowed in beforeOperation')
       })
 
-      test('should authorize publishAllLocales during global update', async ({ payload }) => {
-        await payload.updateGlobal({
+      test('should authorize publishAllLocales during global update', async ({ nextbase }) => {
+        await nextbase.updateGlobal({
           slug: publicationAccessGlobalSlug as any,
           data: { _status: 'draft', title: 'draft' },
           locale: defaultLocale,
@@ -4822,7 +4822,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         await expect(
-          payload.updateGlobal({
+          nextbase.updateGlobal({
             slug: publicationAccessGlobalSlug as any,
             data: {},
             locale: defaultLocale,
@@ -4833,9 +4833,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should expose publishAllLocales intent to global beforeOperation hooks', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: publicationBeforeOperationGlobalSlug as any,
           data: { _status: 'draft', title: 'draft' },
           overrideAccess: true,
@@ -4843,7 +4843,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         await expect(
-          payload.updateGlobal({
+          nextbase.updateGlobal({
             slug: publicationBeforeOperationGlobalSlug as any,
             data: {},
             overrideAccess: true,
@@ -4853,15 +4853,15 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should preserve global beforeOperation sanitization of publishAllLocales', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: publicationBeforeOperationSanitizeGlobalSlug as any,
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
           publishAllLocales: true,
         })
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: publicationBeforeOperationSanitizeGlobalSlug as any,
           data: { _status: 'draft' },
           draft: true,
@@ -4869,7 +4869,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: publicationBeforeOperationSanitizeGlobalSlug as any,
           context: { sanitizePublicationIntent: true },
           data: {},
@@ -4878,7 +4878,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           publishAllLocales: true,
         })
 
-        const unchanged = await payload.findGlobal({
+        const unchanged = await nextbase.findGlobal({
           slug: publicationBeforeOperationSanitizeGlobalSlug as any,
           draft: true,
           locale: 'all',
@@ -4889,16 +4889,16 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should preserve async sibling field hook removal of publishAllLocales intent', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: publicationAsyncFieldHookSlug as any,
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
           publishAllLocales: true,
         })
         createdDocuments.push({ id: doc.id, collection: publicationAsyncFieldHookSlug })
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: publicationAsyncFieldHookSlug as any,
           data: { _status: 'draft' },
@@ -4907,7 +4907,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: publicationAsyncFieldHookSlug as any,
           context: { removePublicationIntent: true },
@@ -4917,7 +4917,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           publishAllLocales: true,
         })
 
-        const unchanged = await payload.findByID({
+        const unchanged = await nextbase.findByID({
           id: doc.id,
           collection: publicationAsyncFieldHookSlug as any,
           draft: true,
@@ -4929,9 +4929,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should remove synthesized status when beforeOperation changes the update to a draft', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: publicationAsyncFieldHookSlug as any,
           data: { _status: 'draft', title: 'draft' },
           overrideAccess: true,
@@ -4939,7 +4939,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
         createdDocuments.push({ id: doc.id, collection: publicationAsyncFieldHookSlug })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: publicationAsyncFieldHookSlug as any,
           context: { saveAsDraft: true },
@@ -4948,7 +4948,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           publishAllLocales: true,
         })
 
-        const unchanged = await payload.findByID({
+        const unchanged = await nextbase.findByID({
           id: doc.id,
           collection: publicationAsyncFieldHookSlug as any,
           draft: true,
@@ -4960,9 +4960,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should restore an explicit status when beforeOperation neutralizes the publish flag', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: publicationAsyncFieldHookSlug as any,
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
@@ -4974,7 +4974,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         // The synthesized 'published' overwrites it before beforeOperation, then the saveAsDraft
         // hook clears the publish flag. The explicit 'draft' must be restored (hadStatus branch),
         // and the neutralized publish intent must not leak to the other locale.
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: publicationAsyncFieldHookSlug as any,
           context: { saveAsDraft: true },
@@ -4984,7 +4984,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           publishAllLocales: true,
         })
 
-        const unchanged = await payload.findByID({
+        const unchanged = await nextbase.findByID({
           id: doc.id,
           collection: publicationAsyncFieldHookSlug as any,
           draft: true,
@@ -4996,9 +4996,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should respect _status field access when unpublishing all locales', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: publicationFieldAccessSlug as any,
           data: { _status: 'published', title: 'published' },
           locale: defaultLocale,
@@ -5007,7 +5007,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
         createdDocuments.push({ id: doc.id, collection: publicationFieldAccessSlug })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: publicationFieldAccessSlug as any,
           data: {},
@@ -5016,7 +5016,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           unpublishAllLocales: true,
         })
 
-        const unchanged = await payload.findByID({
+        const unchanged = await nextbase.findByID({
           id: doc.id,
           collection: publicationFieldAccessSlug as any,
           draft: false,
@@ -5028,9 +5028,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should not infer field access from an already-published active locale', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: publicationFieldAccessSlug as any,
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
@@ -5038,7 +5038,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
         createdDocuments.push({ id: doc.id, collection: publicationFieldAccessSlug })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: publicationFieldAccessSlug as any,
           data: { _status: 'draft' },
@@ -5047,7 +5047,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: publicationFieldAccessSlug as any,
           context: { comparePublicationStatus: true },
@@ -5057,7 +5057,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           publishAllLocales: true,
         })
 
-        const unchanged = await payload.findByID({
+        const unchanged = await nextbase.findByID({
           id: doc.id,
           collection: publicationFieldAccessSlug as any,
           draft: true,
@@ -5069,9 +5069,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should not infer field access from an already-draft active locale', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: publicationFieldAccessSlug as any,
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
@@ -5079,7 +5079,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
         createdDocuments.push({ id: doc.id, collection: publicationFieldAccessSlug })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: publicationFieldAccessSlug as any,
           data: { _status: 'draft' },
@@ -5088,7 +5088,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: publicationFieldAccessSlug as any,
           data: {},
@@ -5097,7 +5097,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           unpublishAllLocales: true,
         })
 
-        const unchanged = await payload.findByID({
+        const unchanged = await nextbase.findByID({
           id: doc.id,
           collection: publicationFieldAccessSlug as any,
           draft: true,
@@ -5109,16 +5109,16 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should expose differing locale status to field beforeValidate hooks', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: publicationFieldAccessSlug as any,
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
           publishAllLocales: true,
         })
         createdDocuments.push({ id: doc.id, collection: publicationFieldAccessSlug })
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: publicationFieldAccessSlug as any,
           data: { _status: 'draft' },
@@ -5128,7 +5128,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         await expect(
-          payload.update({
+          nextbase.update({
             id: doc.id,
             collection: publicationFieldAccessSlug as any,
             context: { validatePublicationStatus: true },
@@ -5141,9 +5141,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should not infer create field access from duplicated publication status', async ({
-        payload,
+        nextbase,
       }) => {
-        const original = await payload.create({
+        const original = await nextbase.create({
           collection: publicationFieldAccessSlug as any,
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
@@ -5151,7 +5151,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
         createdDocuments.push({ id: original.id, collection: publicationFieldAccessSlug })
 
-        const duplicate = await payload.create({
+        const duplicate = await nextbase.create({
           collection: publicationFieldAccessSlug as any,
           data: { title: 'duplicate' },
           duplicateFromID: original.id,
@@ -5161,7 +5161,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
         createdDocuments.push({ id: duplicate.id, collection: publicationFieldAccessSlug })
 
-        const unchanged = await payload.findByID({
+        const unchanged = await nextbase.findByID({
           id: duplicate.id,
           collection: publicationFieldAccessSlug as any,
           draft: true,
@@ -5173,15 +5173,15 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should not infer global field access from an already-published active locale', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: publicationFieldAccessGlobalSlug as any,
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
           publishAllLocales: true,
         })
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: publicationFieldAccessGlobalSlug as any,
           data: { _status: 'draft' },
           draft: true,
@@ -5189,7 +5189,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: publicationFieldAccessGlobalSlug as any,
           context: { comparePublicationStatus: true },
           data: {},
@@ -5198,7 +5198,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           publishAllLocales: true,
         })
 
-        const unchanged = await payload.findGlobal({
+        const unchanged = await nextbase.findGlobal({
           slug: publicationFieldAccessGlobalSlug as any,
           draft: true,
           locale: 'all',
@@ -5209,15 +5209,15 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should expose differing global status to field beforeValidate hooks', async ({
-        payload,
+        nextbase,
       }) => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: publicationFieldAccessGlobalSlug as any,
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
           publishAllLocales: true,
         })
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: publicationFieldAccessGlobalSlug as any,
           data: { _status: 'draft' },
           draft: true,
@@ -5226,7 +5226,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         await expect(
-          payload.updateGlobal({
+          nextbase.updateGlobal({
             slug: publicationFieldAccessGlobalSlug as any,
             context: { validatePublicationStatus: true },
             data: {},
@@ -5238,9 +5238,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test('should publish accessible collection locales when locale is all', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: publicationAccessSlug as any,
           data: { _status: 'draft', title: 'draft' },
           overrideAccess: true,
@@ -5248,7 +5248,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
         createdDocuments.push({ id: doc.id, collection: publicationAccessSlug })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: publicationAccessSlug as any,
           data: {},
@@ -5257,7 +5257,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           publishAllLocales: true,
         })
 
-        const published = await payload.findByID({
+        const published = await nextbase.findByID({
           id: doc.id,
           collection: publicationAccessSlug as any,
           draft: false,
@@ -5269,15 +5269,15 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(published._status.xx).not.toBe('published')
       })
 
-      test('should publish accessible global locales when locale is all', async ({ payload }) => {
-        await payload.updateGlobal({
+      test('should publish accessible global locales when locale is all', async ({ nextbase }) => {
+        await nextbase.updateGlobal({
           slug: globalWithDraftsSlug,
           data: { _status: 'draft', text: 'draft' },
           overrideAccess: true,
           publishAllLocales: false,
         })
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: globalWithDraftsSlug,
           data: {},
           locale: 'all',
@@ -5285,7 +5285,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           publishAllLocales: true,
         })
 
-        const published = await payload.findGlobal({
+        const published = await nextbase.findGlobal({
           slug: globalWithDraftsSlug,
           draft: false,
           locale: 'all',
@@ -5296,8 +5296,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(published._status.xx).not.toBe('published')
       })
 
-      test('should expose publishAllLocales intent to collection hooks', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should expose publishAllLocales intent to collection hooks', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: publicationHookSlug as any,
           data: { _status: 'draft', title: 'draft' },
           locale: defaultLocale,
@@ -5307,7 +5307,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         createdDocuments.push({ id: doc.id, collection: publicationHookSlug })
 
         await expect(
-          payload.update({
+          nextbase.update({
             id: doc.id,
             collection: publicationHookSlug as any,
             data: {},
@@ -5318,15 +5318,15 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         ).rejects.toThrow('Publication status changes are not allowed')
       })
 
-      test('should expose differing locale status to collection hooks', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should expose differing locale status to collection hooks', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: publicationHookSlug as any,
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
           publishAllLocales: true,
         })
         createdDocuments.push({ id: doc.id, collection: publicationHookSlug })
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: publicationHookSlug as any,
           context: { seedPublicationStatus: true },
@@ -5337,7 +5337,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         await expect(
-          payload.update({
+          nextbase.update({
             id: doc.id,
             collection: publicationHookSlug as any,
             data: {},
@@ -5348,15 +5348,15 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         ).rejects.toThrow('Publication status changes are not allowed')
       })
 
-      test('should expose differing locale status to global hooks', async ({ payload }) => {
-        await payload.updateGlobal({
+      test('should expose differing locale status to global hooks', async ({ nextbase }) => {
+        await nextbase.updateGlobal({
           slug: publicationHookGlobalSlug as any,
           context: { seedPublicationStatus: true },
           data: { _status: 'published', title: 'published' },
           overrideAccess: true,
           publishAllLocales: true,
         })
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: publicationHookGlobalSlug as any,
           context: { seedPublicationStatus: true },
           data: { _status: 'draft' },
@@ -5366,7 +5366,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         await expect(
-          payload.updateGlobal({
+          nextbase.updateGlobal({
             slug: publicationHookGlobalSlug as any,
             data: {},
             locale: defaultLocale,
@@ -5376,8 +5376,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         ).rejects.toThrow('Publication status changes are not allowed')
       })
 
-      test('should reject contradictory all-locale publication flags', async ({ payload }) => {
-        const doc = await payload.create({
+      test('should reject contradictory all-locale publication flags', async ({ nextbase }) => {
+        const doc = await nextbase.create({
           collection: publicationAccessSlug as any,
           data: { _status: 'draft', title: 'draft' },
           locale: defaultLocale,
@@ -5387,7 +5387,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         createdDocuments.push({ id: doc.id, collection: publicationAccessSlug })
 
         await expect(
-          payload.update({
+          nextbase.update({
             id: doc.id,
             collection: publicationAccessSlug as any,
             data: {},
@@ -5401,14 +5401,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
     test.describe('collections', () => {
       test.describe('on create', () => {
-        test('should set other locales to draft upon creation', async ({ payload }) => {
+        test('should set other locales to draft upon creation', async ({ nextbase }) => {
           // Only MongoDB initializes all locales to draft on create
           // SQL databases do not do this otherwise all fields get initialized to null
-          if (!mongooseList.includes(process.env.PAYLOAD_DATABASE || '')) {
+          if (!mongooseList.includes(process.env.NEXTBASE_DATABASE || '')) {
             return
           }
 
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: allFieldsLocalizedSlug,
             data: {
               _status: 'published',
@@ -5418,7 +5418,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          const esDoc = await payload.findByID({
+          const esDoc = await nextbase.findByID({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             locale: spanishLocale,
@@ -5428,8 +5428,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(esDoc._status).toContain('draft')
         })
 
-        test('should allow publishing of all locales upon creation', async ({ payload }) => {
-          const doc = await payload.create({
+        test('should allow publishing of all locales upon creation', async ({ nextbase }) => {
+          const doc = await nextbase.create({
             collection: allFieldsLocalizedSlug,
             data: {
               _status: 'published',
@@ -5440,13 +5440,13 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             publishAllLocales: true,
           })
 
-          const esDoc = await payload.findByID({
+          const esDoc = await nextbase.findByID({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             locale: spanishLocale,
             overrideAccess: true,
           })
-          const allLocalesDoc = await payload.findByID({
+          const allLocalesDoc = await nextbase.findByID({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             locale: 'all',
@@ -5459,12 +5459,12 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test.describe('querying', () => {
-        test('should return correct data based on draft arg', async ({ payload }) => {
+        test('should return correct data based on draft arg', async ({ nextbase }) => {
           // NOTE: passes in MongoDB, fails in PG
           // -> fails to query on version._status.[localeCode] in `replaceWithDraftIfAvailable` when locale = 'all'
 
           // create english draft 1
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: allFieldsLocalizedSlug,
             data: {
               _status: 'draft',
@@ -5475,7 +5475,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
           // update english published 1
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             data: {
@@ -5487,7 +5487,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           })
 
           // create spanish draft 1
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             data: {
@@ -5499,7 +5499,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
           // update spanish published 1
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             data: {
@@ -5510,7 +5510,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
           // update spanish draft 2
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             data: {
@@ -5522,7 +5522,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          const publishedDoc = await payload.findByID({
+          const publishedDoc = await nextbase.findByID({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             draft: false,
@@ -5535,7 +5535,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(publishedDoc._status!.es).toBe('published')
           expect(publishedDoc.text!.es).toBe('spanish published 1')
 
-          const latestVersionDoc = await payload.findByID({
+          const latestVersionDoc = await nextbase.findByID({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             draft: true,
@@ -5550,11 +5550,11 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         test('should mark all locales as draft when a draft save changes a non-localized field', async ({
-          payload,
+          nextbase,
         }) => {
-          const doc = await publishSharedCollectionLocales({ payload })
+          const doc = await publishSharedCollectionLocales({ nextbase })
 
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             data: {
@@ -5569,7 +5569,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          const allLocalesDraft = await payload.findByID({
+          const allLocalesDraft = await nextbase.findByID({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             draft: true,
@@ -5583,7 +5583,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(allLocalesDraft.text!.es).toBe('spanish published')
           expect(allLocalesDraft.nonLocalizedGroup?.nonLocalizedText).toBe('shared draft')
 
-          const spanishView = await payload.findByID({
+          const spanishView = await nextbase.findByID({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             draft: true,
@@ -5597,11 +5597,11 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         test('should preserve non-localized draft changes when another locale saves a localized draft', async ({
-          payload,
+          nextbase,
         }) => {
-          const doc = await publishSharedCollectionLocales({ payload })
+          const doc = await publishSharedCollectionLocales({ nextbase })
 
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             data: {
@@ -5616,7 +5616,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             data: {
@@ -5628,7 +5628,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          const englishDraft = await payload.findByID({
+          const englishDraft = await nextbase.findByID({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             draft: true,
@@ -5639,7 +5639,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(englishDraft._status).toBe('draft')
           expect(englishDraft.nonLocalizedGroup?.nonLocalizedText).toBe('shared draft from english')
 
-          const allLocalesDraft = await payload.findByID({
+          const allLocalesDraft = await nextbase.findByID({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             draft: true,
@@ -5655,11 +5655,11 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         test('should keep published locales published when a draft save changes only localized fields', async ({
-          payload,
+          nextbase,
         }) => {
-          const doc = await publishSharedCollectionLocales({ payload })
+          const doc = await publishSharedCollectionLocales({ nextbase })
 
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             data: {
@@ -5671,7 +5671,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          const allLocalesDraft = await payload.findByID({
+          const allLocalesDraft = await nextbase.findByID({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             draft: true,
@@ -5687,9 +5687,9 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         test('should mark all locales as draft when saving a draft with locale all', async ({
-          payload,
+          nextbase,
         }) => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: localizedDraftsSlug,
             data: {
               _status: 'published',
@@ -5699,7 +5699,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: localizedDraftsSlug,
             data: {
@@ -5710,7 +5710,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: localizedDraftsSlug,
             data: {
@@ -5725,7 +5725,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          const allLocalesDraft = await payload.findByID({
+          const allLocalesDraft = await nextbase.findByID({
             id: doc.id,
             collection: localizedDraftsSlug,
             draft: true,
@@ -5737,8 +5737,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(allLocalesDraft._status!.es).toBe('draft')
         })
 
-        test('should allow querying metadata per locale', async ({ payload }) => {
-          const doc = await payload.create({
+        test('should allow querying metadata per locale', async ({ nextbase }) => {
+          const doc = await nextbase.create({
             collection: allFieldsLocalizedSlug,
             data: {
               _status: 'published',
@@ -5747,7 +5747,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             locale: defaultLocale,
             overrideAccess: true,
           })
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             data: {
@@ -5759,7 +5759,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          const esPublished = await payload.find({
+          const esPublished = await nextbase.find({
             collection: allFieldsLocalizedSlug,
             locale: spanishLocale,
             overrideAccess: true,
@@ -5780,7 +5780,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           })
           expect(esPublished.totalDocs).toBe(0)
 
-          const esDraft = await payload.find({
+          const esDraft = await nextbase.find({
             collection: allFieldsLocalizedSlug,
             draft: true,
             locale: spanishLocale,
@@ -5804,7 +5804,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(esDraft.totalDocs).toBe(1)
           expect(esDraft.docs[0]!.text).toBe('Localized Metadata ES')
 
-          const enPublished = await payload.find({
+          const enPublished = await nextbase.find({
             collection: allFieldsLocalizedSlug,
             draft: true,
             locale: defaultLocale,
@@ -5830,8 +5830,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test.describe('on update', () => {
-        test('should publish and unpublish single locales', async ({ payload }) => {
-          const doc = await payload.create({
+        test('should publish and unpublish single locales', async ({ nextbase }) => {
+          const doc = await nextbase.create({
             collection: allFieldsLocalizedSlug,
             data: {
               _status: 'published',
@@ -5841,7 +5841,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             data: {
@@ -5853,7 +5853,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             data: {
@@ -5864,7 +5864,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          const mainDocument = await payload.findByID({
+          const mainDocument = await nextbase.findByID({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             draft: false,
@@ -5877,7 +5877,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(mainDocument._status!.en).toBe('published')
           expect(mainDocument.text!.en).toBe('en published')
 
-          const latestVersion = await payload.findByID({
+          const latestVersion = await nextbase.findByID({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             draft: true,
@@ -5891,8 +5891,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(latestVersion.text!.en).toBe('en draft')
         })
 
-        test('should publish and unpublish all', async ({ payload }) => {
-          const doc = await payload.create({
+        test('should publish and unpublish all', async ({ nextbase }) => {
+          const doc = await nextbase.create({
             collection: allFieldsLocalizedSlug,
             data: {
               _status: 'draft',
@@ -5902,7 +5902,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             data: {
@@ -5913,7 +5913,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             data: {
@@ -5925,7 +5925,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             publishAllLocales: true,
           })
 
-          const mainDocument = await payload.findByID({
+          const mainDocument = await nextbase.findByID({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             draft: false,
@@ -5938,7 +5938,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(mainDocument._status!.es).toBe('published')
           expect(mainDocument.text!.es).toBe('es draft')
 
-          await payload.update({
+          await nextbase.update({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             data: {},
@@ -5946,7 +5946,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             unpublishAllLocales: true,
           })
 
-          const unpublishedDocument = await payload.findByID({
+          const unpublishedDocument = await nextbase.findByID({
             id: doc.id,
             collection: allFieldsLocalizedSlug,
             draft: false,
@@ -5959,11 +5959,11 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         test('should mark all locales as draft when a global draft save changes a non-localized field', async ({
-          payload,
+          nextbase,
         }) => {
-          await publishSharedGlobalLocales({ payload })
+          await publishSharedGlobalLocales({ nextbase })
 
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: localizedStatusSharedGlobalSlug,
             data: {
               _status: 'draft',
@@ -5974,7 +5974,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          const allLocalesDraft = await payload.findGlobal({
+          const allLocalesDraft = await nextbase.findGlobal({
             slug: localizedStatusSharedGlobalSlug,
             draft: true,
             locale: 'all',
@@ -5986,11 +5986,11 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         test('should keep published locales published when a global draft save changes only localized fields', async ({
-          payload,
+          nextbase,
         }) => {
-          await publishSharedGlobalLocales({ payload })
+          await publishSharedGlobalLocales({ nextbase })
 
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: localizedStatusSharedGlobalSlug,
             data: {
               _status: 'draft',
@@ -6001,7 +6001,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          const allLocalesDraft = await payload.findGlobal({
+          const allLocalesDraft = await nextbase.findGlobal({
             slug: localizedStatusSharedGlobalSlug,
             draft: true,
             locale: 'all',
@@ -6016,11 +6016,11 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
 
         test('should mark all locales as draft when saving a global draft with locale all', async ({
-          payload,
+          nextbase,
         }) => {
-          await publishSharedGlobalLocales({ payload })
+          await publishSharedGlobalLocales({ nextbase })
 
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: localizedStatusSharedGlobalSlug,
             data: {
               _status: 'draft',
@@ -6034,7 +6034,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          const allLocalesDraft = await payload.findGlobal({
+          const allLocalesDraft = await nextbase.findGlobal({
             slug: localizedStatusSharedGlobalSlug,
             draft: true,
             locale: 'all',
@@ -6049,12 +6049,12 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
     test.describe('globals', () => {
       test.describe('querying', () => {
-        test('should return correct data based on draft arg', async ({ payload }) => {
+        test('should return correct data based on draft arg', async ({ nextbase }) => {
           // NOTE: passes in MongoDB, fails in PG
           // -> fails to query on version._status.[localeCode] in `replaceWithDraftIfAvailable` when locale = 'all'
 
           // create english draft 1
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: globalWithDraftsSlug,
             data: {
               _status: 'draft',
@@ -6065,7 +6065,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
           // update english published 1
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: globalWithDraftsSlug,
             data: {
               _status: 'published',
@@ -6076,7 +6076,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           })
 
           // create spanish draft 1
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: globalWithDraftsSlug,
             data: {
               _status: 'draft',
@@ -6087,7 +6087,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
           // update spanish published 1
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: globalWithDraftsSlug,
             data: {
               _status: 'published',
@@ -6097,7 +6097,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
           // update spanish draft 2
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: globalWithDraftsSlug,
             data: {
               _status: 'draft',
@@ -6108,7 +6108,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          const publishedDoc = await payload.findGlobal({
+          const publishedDoc = await nextbase.findGlobal({
             slug: globalWithDraftsSlug,
             draft: false,
             locale: 'all',
@@ -6120,7 +6120,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(publishedDoc._status!.es).toBe('published')
           expect(publishedDoc.text!.es).toBe('spanish published 1')
 
-          const latestVersionDoc = await payload.findGlobal({
+          const latestVersionDoc = await nextbase.findGlobal({
             slug: globalWithDraftsSlug,
             draft: true,
             locale: 'all',
@@ -6135,8 +6135,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
       })
 
       test.describe('on update', () => {
-        test('should publish and unpublish single locales', async ({ payload }) => {
-          const doc = await payload.updateGlobal({
+        test('should publish and unpublish single locales', async ({ nextbase }) => {
+          const doc = await nextbase.updateGlobal({
             slug: globalWithDraftsSlug,
             data: {
               _status: 'published',
@@ -6146,7 +6146,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: globalWithDraftsSlug,
             data: {
               _status: 'draft',
@@ -6157,7 +6157,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: globalWithDraftsSlug,
             data: {
               _status: 'published',
@@ -6167,7 +6167,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          const mainDocument = await payload.findGlobal({
+          const mainDocument = await nextbase.findGlobal({
             slug: globalWithDraftsSlug,
             draft: false,
             locale: 'all',
@@ -6179,7 +6179,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(mainDocument._status!.en).toBe('published')
           expect(mainDocument.text!.en).toBe('en published')
 
-          const latestVersion = await payload.findGlobal({
+          const latestVersion = await nextbase.findGlobal({
             slug: globalWithDraftsSlug,
             draft: true,
             locale: 'all',
@@ -6192,8 +6192,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(latestVersion.text!.en).toBe('en draft')
         })
 
-        test('should publish and unpublish all', async ({ payload }) => {
-          const doc = await payload.updateGlobal({
+        test('should publish and unpublish all', async ({ nextbase }) => {
+          const doc = await nextbase.updateGlobal({
             slug: globalWithDraftsSlug,
             data: {
               _status: 'draft',
@@ -6203,7 +6203,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: globalWithDraftsSlug,
             data: {
               _status: 'draft',
@@ -6213,7 +6213,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             overrideAccess: true,
           })
 
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: globalWithDraftsSlug,
             data: {
               _status: 'published',
@@ -6224,7 +6224,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
             publishAllLocales: true,
           })
 
-          const mainDocument = await payload.findGlobal({
+          const mainDocument = await nextbase.findGlobal({
             slug: globalWithDraftsSlug,
             draft: false,
             locale: 'all',
@@ -6236,14 +6236,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           expect(mainDocument._status!.es).toBe('published')
           expect(mainDocument.text!.es).toBe('es draft')
 
-          await payload.updateGlobal({
+          await nextbase.updateGlobal({
             slug: globalWithDraftsSlug,
             data: {},
             overrideAccess: true,
             unpublishAllLocales: true,
           })
 
-          const unpublishedDocument = await payload.findGlobal({
+          const unpublishedDocument = await nextbase.findGlobal({
             slug: globalWithDraftsSlug,
             draft: false,
             locale: 'all',
@@ -6259,8 +6259,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     test.describe('fallback behavior', () => {
       let allFieldsPostWithLocalizedData: any
 
-      test.beforeAll(async ({ payloadInstance: payload }) => {
-        allFieldsPostWithLocalizedData = await payload.create({
+      test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+        allFieldsPostWithLocalizedData = await nextbase.create({
           collection: allFieldsLocalizedSlug,
           data: {
             text: englishTitle,
@@ -6269,7 +6269,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: allFieldsPostWithLocalizedData.id,
           collection: allFieldsLocalizedSlug,
           data: {
@@ -6280,8 +6280,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         })
       })
 
-      test('should fallback to english translation when empty', async ({ payload }) => {
-        await payload.update({
+      test('should fallback to english translation when empty', async ({ nextbase }) => {
+        await nextbase.update({
           id: allFieldsPostWithLocalizedData.id,
           collection: allFieldsLocalizedSlug,
           data: {
@@ -6291,7 +6291,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
           overrideAccess: true,
         })
 
-        const localizedFallback: any = await payload.findByID({
+        const localizedFallback: any = await nextbase.findByID({
           id: allFieldsPostWithLocalizedData.id,
           collection: allFieldsLocalizedSlug,
           locale: 'all',
@@ -6301,7 +6301,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(localizedFallback.text.en).toEqual(englishTitle)
         expect(localizedFallback.text.es).toEqual('')
 
-        const retrievedInSpanish = await payload.findByID({
+        const retrievedInSpanish = await nextbase.findByID({
           id: allFieldsPostWithLocalizedData.id,
           collection: allFieldsLocalizedSlug,
           locale: spanishLocale,
@@ -6311,8 +6311,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         expect(retrievedInSpanish.text).toEqual(englishTitle)
       })
 
-      test('should respect fallback none', async ({ payload }) => {
-        const localizedFallback: any = await payload.findByID({
+      test('should respect fallback none', async ({ nextbase }) => {
+        const localizedFallback: any = await nextbase.findByID({
           id: allFieldsPostWithLocalizedData.id,
           collection: allFieldsLocalizedSlug,
           fallbackLocale: 'none',
@@ -6326,8 +6326,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
   })
 
   test.describe('localized queries', () => {
-    test('should count versions with query on localized field', async ({ payload }) => {
-      await payload.create({
+    test('should count versions with query on localized field', async ({ nextbase }) => {
+      await nextbase.create({
         collection: localizedDraftsSlug,
         data: {
           title: 'Localized Drafts EN',
@@ -6336,7 +6336,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         overrideAccess: true,
       })
 
-      const result2 = await payload.countVersions({
+      const result2 = await nextbase.countVersions({
         collection: localizedDraftsSlug,
         overrideAccess: true,
         where: {
@@ -6349,16 +6349,16 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
     })
 
     test('should count global versions with query on localized field respecting locale', async ({
-      payload,
+      nextbase,
     }) => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: globalWithDraftsSlug,
         data: { _status: 'published', text: 'global count en' },
         locale: defaultLocale,
         overrideAccess: true,
       })
 
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: globalWithDraftsSlug,
         data: { _status: 'published', text: 'global count es' },
         locale: spanishLocale,
@@ -6367,14 +6367,14 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
       const englishWhere = { 'version.text': { equals: 'global count en' } }
 
-      const inEnglish = await payload.countGlobalVersions({
+      const inEnglish = await nextbase.countGlobalVersions({
         global: globalWithDraftsSlug,
         locale: defaultLocale,
         overrideAccess: true,
         where: englishWhere,
       })
 
-      const inSpanish = await payload.countGlobalVersions({
+      const inSpanish = await nextbase.countGlobalVersions({
         global: globalWithDraftsSlug,
         locale: spanishLocale,
         overrideAccess: true,
@@ -6387,8 +6387,8 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
   })
 
   test.describe('generateFrontendURL', () => {
-    test('should keep the fallbackLocale of the request', async ({ payload }) => {
-      const req = await createPayloadRequest({ fallbackLocale: false, payload })
+    test('should keep the fallbackLocale of the request', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ fallbackLocale: false, nextbase })
 
       await generateFrontendURL({
         collection: localizedPostsSlug,
@@ -6402,7 +6402,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 })
 
 async function createLocalizedPost(
-  { payload }: { payload: Payload },
+  { nextbase }: { nextbase: Nextbase },
   data: {
     title: {
       [defaultLocale]: string
@@ -6410,7 +6410,7 @@ async function createLocalizedPost(
     }
   },
 ): Promise<LocalizedPost> {
-  const localizedRelation: any = await payload.create({
+  const localizedRelation: any = await nextbase.create({
     collection,
     data: {
       title: data.title.en,
@@ -6418,7 +6418,7 @@ async function createLocalizedPost(
     overrideAccess: true,
   })
 
-  await payload.update({
+  await nextbase.update({
     id: localizedRelation.id,
     collection,
     data: {

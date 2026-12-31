@@ -1,4 +1,4 @@
-import type { Product, Variant } from '@/payload-types'
+import type { Product, Variant } from '@/nextbase-types'
 
 import Link from 'next/link'
 import React from 'react'

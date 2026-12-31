@@ -1,7 +1,7 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import path from 'path'
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 import { fileURLToPath } from 'url'
 
 import { bulkUploadsHookErrorSlug } from '../../shared.js'

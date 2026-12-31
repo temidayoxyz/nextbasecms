@@ -1,14 +1,14 @@
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
 import {
   getCollectionInputSchema,
   getCollectionVirtualFieldNames,
   parseDocumentID,
   stripVirtualFields,
-  transformPointDataToPayload,
+  transformPointDataToNextbase,
   updateDocumentInputSchema,
   validateCollectionData,
-} from 'payload'
+} from 'nextbase'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineCollectionTool } from '../../../defineTool.js'
@@ -32,8 +32,8 @@ export const updateDocumentTool = defineCollectionTool({
   description: DEFAULT_DESCRIPTION,
   input: updateDocumentInputSchema({ file: fileInputSchema }),
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const payload = req.payload
-  const logger = getLogger({ payload })
+  const nextbase = req.nextbase
+  const logger = getLogger({ nextbase })
 
   const {
     id,
@@ -60,7 +60,7 @@ export const updateDocumentTool = defineCollectionTool({
   )
 
   try {
-    const virtualFieldNames = getCollectionVirtualFieldNames(payload.config, slug)
+    const virtualFieldNames = getCollectionVirtualFieldNames(nextbase.config, slug)
     const inputData = stripVirtualFields(data, virtualFieldNames)
     validateCollectionData({
       slug,
@@ -69,14 +69,14 @@ export const updateDocumentTool = defineCollectionTool({
       req,
     })
 
-    const parsedData = transformPointDataToPayload(inputData)
+    const parsedData = transformPointDataToNextbase(inputData)
     const file = await resolveFile({ slug, input: fileInput, req })
 
     const whereClause: Where = where ?? {}
 
     if (id !== undefined) {
-      const result = await payload.update({
-        id: parseDocumentID({ id, collectionSlug: slug, payload }),
+      const result = await nextbase.update({
+        id: parseDocumentID({ id, collectionSlug: slug, nextbase }),
         collection: slug,
         data: parsedData,
         depth,
@@ -107,7 +107,7 @@ export const updateDocumentTool = defineCollectionTool({
       }
     }
 
-    const result = await payload.update({
+    const result = await nextbase.update({
       collection: slug,
       data: parsedData,
       depth,

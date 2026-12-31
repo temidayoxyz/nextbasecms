@@ -5,7 +5,7 @@ import type {
   ClientField,
   FieldPaths,
   SanitizedFieldPermissions,
-} from 'payload'
+} from 'nextbase'
 
 import React from 'react'
 

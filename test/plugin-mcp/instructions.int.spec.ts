@@ -1,19 +1,19 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-import { buildEditorState } from '@payloadcms/richtext-lexical'
+import { buildEditorState } from '@nextbasecms/richtext-lexical'
 import { randomUUID } from 'node:crypto'
-import { instructionsCollectionSlug } from 'payload/shared'
+import { instructionsCollectionSlug } from 'nextbase/shared'
 import { assert, expect, onTestFinished } from 'vitest'
 
 import type { TestRBAC } from '../__helpers/plugins/rbac/index.js'
 import type { RESTClient } from '../__helpers/shared/RESTClient.js'
-import type { PayloadLlmInstruction } from './payload-types.js'
+import type { NextbaseLlmInstruction } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { devUser } from '../credentials.js'
 import { createMcpClient } from './helpers/mcpClient.js'
 
-const additionalInstructions = buildEditorState<PayloadLlmInstruction['additionalInstructions']>({
+const additionalInstructions = buildEditorState<NextbaseLlmInstruction['additionalInstructions']>({
   text: 'Keep page summaries under 100 words.',
 })
 const paragraph = additionalInstructions.root.children[0]
@@ -32,23 +32,23 @@ test.suite('Shared LLM instructions', { config: './config.ts' }, () => {
     { slug: 'site-settings', type: 'global', name: 'getGlobalSchema', operation: 'update' },
   ] as const) {
     test(`should return ${target.type} schemas with ${target.operation} access and no target read access`, async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       await saveAdditionalInstructions({
         entitySlug: target.slug,
         entityType: target.type,
-        payload,
+        nextbase,
       })
 
       const rbac: TestRBAC = {
         collections: Object.fromEntries(
-          payload.config.collections
+          nextbase.config.collections
             .filter(({ slug }) => slug !== instructionsCollectionSlug)
             .map(({ slug }) => [slug, { read: false }]),
         ),
         globals: Object.fromEntries(
-          payload.config.globals.map(({ slug }) => [slug, { read: false }]),
+          nextbase.config.globals.map(({ slug }) => [slug, { read: false }]),
         ),
       }
 
@@ -59,15 +59,15 @@ test.suite('Shared LLM instructions', { config: './config.ts' }, () => {
         }
       }
 
-      const client = await connectMcp({ payload, rbac, restClient })
+      const client = await connectMcp({ nextbase, rbac, restClient })
       const response = await client.callTool({
         name: target.name,
         arguments: { slug: target.slug },
       })
       const configured =
         target.type === 'collection'
-          ? payload.collections[target.slug].config.llmInstructions
-          : payload.config.globals.find(({ slug }) => slug === target.slug)?.llmInstructions
+          ? nextbase.collections[target.slug].config.llmInstructions
+          : nextbase.config.globals.find(({ slug }) => slug === target.slug)?.llmInstructions
 
       expect(response.isError).not.toBe(true)
       expect(response.structuredContent).toMatchObject({
@@ -93,12 +93,12 @@ test.suite('Shared LLM instructions', { config: './config.ts' }, () => {
   ] as const) {
     test(`should return the same instructions alongside the ${name} schema through MCP and CLI`, async ({
       cli,
-      payload,
+      nextbase,
       restClient,
     }) => {
-      await saveAdditionalInstructions({ ...target, payload })
+      await saveAdditionalInstructions({ ...target, nextbase })
 
-      const client = await connectMcp({ payload, restClient })
+      const client = await connectMcp({ nextbase, restClient })
       const response = await client.callTool({ name, arguments: { slug } })
       const output = await cli(`${name} --slug ${slug} --json`)
       const cliResponse = JSON.parse(output.stdout)
@@ -119,10 +119,10 @@ test.suite('Shared LLM instructions', { config: './config.ts' }, () => {
   }
 
   test('should omit MCP schema instructions when none are configured or saved', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const client = await connectMcp({ payload, restClient })
+    const client = await connectMcp({ nextbase, restClient })
     const response = await client.callTool({
       name: 'getGlobalSchema',
       arguments: { slug: 'site-settings' },
@@ -156,10 +156,10 @@ test.suite('Shared LLM instructions', { config: './config.ts' }, () => {
       name: 'updateGlobal',
     },
   ] as const) {
-    test(`should omit instructions from MCP ${name} responses`, async ({ payload, restClient }) => {
-      await saveAdditionalInstructions({ ...target, payload })
+    test(`should omit instructions from MCP ${name} responses`, async ({ nextbase, restClient }) => {
+      await saveAdditionalInstructions({ ...target, nextbase })
 
-      const client = await connectMcp({ payload, restClient })
+      const client = await connectMcp({ nextbase, restClient })
       const response = await client.callTool({ name, arguments: input })
       const text = JSON.stringify(response.content)
 
@@ -172,20 +172,20 @@ test.suite('Shared LLM instructions', { config: './config.ts' }, () => {
 })
 
 const connectMcp = async ({
-  payload,
+  nextbase,
   rbac,
   restClient,
 }: {
-  payload: Payload
+  nextbase: Nextbase
   rbac?: TestRBAC
   restClient: RESTClient
 }) => {
-  const { user } = await payload.login({ collection: 'users', data: devUser })
+  const { user } = await nextbase.login({ collection: 'users', data: devUser })
   const apiKey = randomUUID()
 
   assert(user)
 
-  await payload.update({
+  await nextbase.update({
     id: user.id,
     collection: 'users',
     data: { apiKey, rbac },
@@ -203,21 +203,21 @@ const connectMcp = async ({
 const saveAdditionalInstructions = async ({
   entitySlug,
   entityType,
-  payload,
+  nextbase,
 }: {
   entitySlug: string
   entityType: 'collection' | 'global'
-  payload: Payload
+  nextbase: Nextbase
 }) => {
-  const { user } = await payload.login({ collection: 'users', data: devUser })
-  const doc = await payload.findByID({
+  const { user } = await nextbase.login({ collection: 'users', data: devUser })
+  const doc = await nextbase.findByID({
     id: `${entityType}-${entitySlug}`,
     collection: instructionsCollectionSlug,
     overrideAccess: false,
     user,
   })
 
-  return payload.update({
+  return nextbase.update({
     id: doc.id,
     collection: instructionsCollectionSlug,
     data: { additionalInstructions },

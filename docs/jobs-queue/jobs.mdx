@@ -16,16 +16,16 @@ Now that we have covered Tasks and Workflows, we can tie them together with a co
 
 For example, let's say we have a Workflow or Task that describes the logic to sync information from Nextbase CMS to a third-party system. This is how you'd declare how to sync that info, but it wouldn't do anything on its own. In order to run that task or workflow, you'd create a Job that references the corresponding Task or Workflow.
 
-Jobs are stored in the Nextbase CMS database in the `payload-jobs` collection, and you can decide to keep a running list of all jobs, or configure Nextbase CMS to delete the job when it has been successfully executed.
+Jobs are stored in the Nextbase CMS database in the `nextbase-jobs` collection, and you can decide to keep a running list of all jobs, or configure Nextbase CMS to delete the job when it has been successfully executed.
 
 #### Queuing a new job
 
-In order to queue a job, you can use the `payload.jobs.queue` function.
+In order to queue a job, you can use the `nextbase.jobs.queue` function.
 
 Here's how you'd queue a new Job, which will run a `createPostAndUpdate` workflow:
 
 ```ts
-const createdJob = await payload.jobs.queue({
+const createdJob = await nextbase.jobs.queue({
   // Pass the name of the workflow
   workflow: 'createPostAndUpdate',
   // The input type will be automatically typed
@@ -40,7 +40,7 @@ const createdJob = await payload.jobs.queue({
 In addition to being able to queue new Jobs based on Workflows, you can also queue a job for a single Task:
 
 ```ts
-const createdJob = await payload.jobs.queue({
+const createdJob = await nextbase.jobs.queue({
   task: 'createPost',
   input: {
     title: 'my title',
@@ -65,7 +65,7 @@ The most common place - queue jobs in response to document changes:
       async ({ req, doc, operation }) => {
         // Only send notification for published posts
         if (operation === 'update' && doc.status === 'published') {
-          await req.payload.jobs.queue({
+          await req.nextbase.jobs.queue({
             task: 'notifySubscribers',
             input: {
               postId: doc.id,
@@ -93,7 +93,7 @@ Queue jobs based on specific field changes:
       async ({ req, value, previousValue }) => {
         // Generate image variants when image changes
         if (value !== previousValue) {
-          await req.payload.jobs.queue({
+          await req.nextbase.jobs.queue({
             task: 'generateImageVariants',
             input: {
               imageId: value,
@@ -112,8 +112,8 @@ Queue jobs based on specific field changes:
 Queue jobs from your API routes:
 
 ```ts
-export const POST = async (req: PayloadRequest) => {
-  const job = await req.payload.jobs.queue({
+export const POST = async (req: NextbaseRequest) => {
+  const job = await req.nextbase.jobs.queue({
     workflow: 'generateMonthlyReport',
     input: {
       month: new Date().getMonth(),
@@ -138,20 +138,20 @@ Queue jobs from server actions or server functions:
 'use server'
 
 import { headers } from 'next/headers'
-import { createLocalReq, getPayload, UnauthorizedError } from 'payload'
-import config from '@payload-config'
+import { createLocalReq, getNextbase, UnauthorizedError } from 'nextbase'
+import config from '@nextbase-config'
 
 export async function scheduleEmail() {
-  const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const nextbase = await getNextbase({ config })
+  const { user } = await nextbase.auth({ headers: await headers() })
 
   if (!user) {
     throw new UnauthorizedError()
   }
 
-  const req = await createLocalReq({ user }, payload)
+  const req = await createLocalReq({ user }, nextbase)
 
-  await payload.jobs.queue({
+  await nextbase.jobs.queue({
     task: 'sendEmail',
     input: { userId: user.id },
     overrideAccess: false,
@@ -165,7 +165,7 @@ export async function scheduleEmail() {
 When queuing a job, you can pass additional options:
 
 ```ts
-await payload.jobs.queue({
+await nextbase.jobs.queue({
   task: 'sendEmail',
   input: { userId: '123' },
   overrideAccess: true,
@@ -199,15 +199,15 @@ await payload.jobs.queue({
 After queuing a job, you can check its status:
 
 ```ts
-const job = await payload.jobs.queue({
+const job = await nextbase.jobs.queue({
   task: 'processPayment',
   input: { orderId: '123' },
   overrideAccess: true,
 })
 
 // Later, check the job status
-const updatedJob = await payload.findByID({
-  collection: 'payload-jobs',
+const updatedJob = await nextbase.findByID({
+  collection: 'nextbase-jobs',
   overrideAccess: true,
   id: job.id,
 })
@@ -252,16 +252,16 @@ Nextbase CMS increments `totalTried` after each completed attempt. While the han
 
 #### Access Control
 
-Use Nextbase CMS's dedicated Jobs APIs and endpoints, such as `payload.jobs.*`, `/run`, and `/handle-schedules`. Calling generic Local API, REST, or GraphQL CRUD directly on `payload-jobs` is not recommended because it bypasses the job operations and does not run `jobs.access.*`.
+Use Nextbase CMS's dedicated Jobs APIs and endpoints, such as `nextbase.jobs.*`, `/run`, and `/handle-schedules`. Calling generic Local API, REST, or GraphQL CRUD directly on `nextbase-jobs` is not recommended because it bypasses the job operations and does not run `jobs.access.*`.
 
 Raw collection create, read, update, and delete access is denied by default. You can adjust these rules through `jobsCollectionOverrides`. REST, GraphQL, and Local API CRUD run these access rules by default. Set `overrideAccess: true` only for trusted server-side operations that should bypass them.
 
-The dedicated job operations use `jobs.access.queue`, `run`, and `cancel`. `payload.jobs.queue()`, `run()`, `runByID()`, `cancel()`, and `cancelByID()` run these functions by default because their `overrideAccess` option defaults to `false`. Set `overrideAccess: true` to bypass Jobs access control for trusted server-side work. The `/run` and `/handle-schedules` endpoints always check `jobs.access.run`.
+The dedicated job operations use `jobs.access.queue`, `run`, and `cancel`. `nextbase.jobs.queue()`, `run()`, `runByID()`, `cancel()`, and `cancelByID()` run these functions by default because their `overrideAccess` option defaults to `false`. Set `overrideAccess: true` to bypass Jobs access control for trusted server-side work. The `/run` and `/handle-schedules` endpoints always check `jobs.access.run`.
 
 Configure access for the dedicated job operations in your Jobs Config:
 
 ```ts
-import type { SanitizedConfig } from 'payload'
+import type { SanitizedConfig } from 'nextbase'
 
 const config: SanitizedConfig = {
   // ...
@@ -289,9 +289,9 @@ These functions receive the current `req` and return a boolean. By default, they
 Omit `overrideAccess` or pass `overrideAccess: false` to run them from the Local API:
 
 ```ts
-const req = await createPayloadRequest({ payload, user })
+const req = await createNextbaseRequest({ nextbase, user })
 
-await payload.jobs.queue({
+await nextbase.jobs.queue({
   workflow: 'createPost',
   input: { title: 'My Post' },
   overrideAccess: false, // Enable access control
@@ -303,19 +303,19 @@ await payload.jobs.queue({
 
 Nextbase CMS allows you to cancel jobs that are either queued or currently running. When cancelling a running job, the current task will finish executing, but no subsequent tasks will run. This happens because the job checks its cancellation status between tasks.
 
-To cancel a specific job, use the `payload.jobs.cancelByID` method with the job's ID:
+To cancel a specific job, use the `nextbase.jobs.cancelByID` method with the job's ID:
 
 ```ts
-await payload.jobs.cancelByID({
+await nextbase.jobs.cancelByID({
   id: createdJob.id,
   overrideAccess: true,
 })
 ```
 
-To cancel multiple jobs at once, use the `payload.jobs.cancel` method with a `Where` query:
+To cancel multiple jobs at once, use the `nextbase.jobs.cancel` method with a `Where` query:
 
 ```ts
-await payload.jobs.cancel({
+await nextbase.jobs.cancel({
   overrideAccess: true,
   where: {
     workflowSlug: {

@@ -9,8 +9,8 @@ keywords: group, fields, config, configuration, documentation, Content Managemen
 The Group Field allows [Fields](./overview) to be nested under a common property name. It also groups fields together visually in the [Admin Panel](../admin/overview).
 
 <LightDarkImage
-  srcLight="https://payloadcms.com/images/docs/fields/group.png"
-  srcDark="https://payloadcms.com/images/docs/fields/group-dark.png"
+  srcLight="https://cms.example.invalid/images/docs/fields/group.png"
+  srcDark="https://cms.example.invalid/images/docs/fields/group-dark.png"
   alt="Shows a Group field in the Nextbase CMS Admin Panel"
   caption="Admin Panel screenshot of a Group field"
 />
@@ -18,7 +18,7 @@ The Group Field allows [Fields](./overview) to be nested under a common property
 To add a Group Field, set the `type` to `group` in your [Field Config](./overview):
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyGroupField: Field = {
   // ...
@@ -49,7 +49,7 @@ export const MyGroupField: Field = {
 | **`custom`**        | Extension point for adding custom data (e.g. for plugins)                                                                                                                                                                                                                          |
 | **`interfaceName`** | Create a top level, reusable [Typescript interface](/docs/typescript/generating-types#custom-field-interfaces) & [GraphQL type](/docs/graphql/graphql-schema#custom-field-schemas).                                                                                                |
 | **`jsonSchema`**    | Override field JSON Schema used for type generation and MCP validation                                                                                                                                                                                                             |
-| **`virtual`**       | Provide `true` to disable field in the database. See [Virtual Fields](https://payloadcms.com/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges)                                                                                                                   |
+| **`virtual`**       | Provide `true` to disable field in the database. See [Virtual Fields](https://cms.example.invalid/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges)                                                                                                                   |
 
 _\* An asterisk denotes that a property is required._
 
@@ -58,7 +58,7 @@ _\* An asterisk denotes that a property is required._
 To customize the appearance and behavior of the Group Field in the [Admin Panel](../admin/overview), you can use the `admin` option:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyGroupField: Field = {
   // ...
@@ -78,7 +78,7 @@ The Group Field inherits all of the default admin options from the base [Field A
 ## Example
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const ExampleCollection: CollectionConfig = {
   slug: 'example-collection',
@@ -114,7 +114,7 @@ export const ExampleCollection: CollectionConfig = {
 You can also use the Group field to only visually group fields without affecting the data structure. Not defining a `name` will render just the grouped fields (no nested object is created). If you want the group to appear as a titled section in the Admin UI, set a `label`.
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const ExampleCollection: CollectionConfig = {
   slug: 'example-collection',
@@ -146,7 +146,7 @@ export const ExampleCollection: CollectionConfig = {
 ## Named group
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const ExampleCollection: CollectionConfig = {
   slug: 'example-collection',

@@ -8,19 +8,19 @@ keywords: lexical, richtext, jsx
 
 ## Richtext to JSX
 
-To convert richtext to JSX, import the `RichText` component from `@payloadcms/richtext-lexical/react` and pass the richtext content to it:
+To convert richtext to JSX, import the `RichText` component from `@nextbasecms/richtext-lexical/react` and pass the richtext content to it:
 
 ```tsx
 import React from 'react'
-import { RichText } from '@payloadcms/richtext-lexical/react'
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
+import { RichText } from '@nextbasecms/richtext-lexical/react'
+import type { SerializedEditorState } from '@nextbasecms/richtext-lexical/lexical'
 
 export const MyComponent = ({ data }: { data: SerializedEditorState }) => {
   return <RichText data={data} />
 }
 ```
 
-The `RichText` component includes built-in converters for common Lexical nodes. You can add or override converters via the `converters` prop for custom blocks, custom nodes, or any modifications you need. See the [website template](https://github.com/payloadcms/payload/blob/main/templates/website/src/components/RichText/index.tsx) for a working example.
+The `RichText` component includes built-in converters for common Lexical nodes. You can add or override converters via the `converters` prop for custom blocks, custom nodes, or any modifications you need. See the [website template](/templates/website/src/components/RichText/index.tsx) for a working example.
 
 If you want to share the same node rendering logic between the admin panel and your frontend, consider using [Views](/docs/rich-text/views) instead. Views let you define a single node map that works in both contexts.
 
@@ -35,7 +35,7 @@ If you want to share the same node rendering logic between the admin panel and y
 Internal links store a reference to a document, not a URL. To render them, add [`generateFrontendURL`](../configuration/collections#frontend-url) to the linked collections:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -58,18 +58,18 @@ For example:
 
 ```tsx
 'use client'
-import type { MyInlineBlock, MyNumberBlock, MyTextBlock } from '@/payload-types'
+import type { MyInlineBlock, MyNumberBlock, MyTextBlock } from '@/nextbase-types'
 import type {
   SerializedBlockNode,
   SerializedInlineBlockNode,
   WithDefaultNodes,
-} from '@payloadcms/richtext-lexical'
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
+} from '@nextbasecms/richtext-lexical'
+import type { SerializedEditorState } from '@nextbasecms/richtext-lexical/lexical'
 
 import {
   type JSXConvertersFunction,
   RichText,
-} from '@payloadcms/richtext-lexical/react'
+} from '@nextbasecms/richtext-lexical/react'
 import React from 'react'
 
 // The default nodes plus your custom blocks for full type safety
@@ -113,13 +113,13 @@ Example - overriding the upload node converter to use next/image:
 import type {
   DefaultNodeTypes,
   SerializedUploadNode,
-} from '@payloadcms/richtext-lexical'
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
+} from '@nextbasecms/richtext-lexical'
+import type { SerializedEditorState } from '@nextbasecms/richtext-lexical/lexical'
 
 import {
   type JSXConvertersFunction,
   RichText,
-} from '@payloadcms/richtext-lexical/react'
+} from '@nextbasecms/richtext-lexical/react'
 import Image from 'next/image'
 import React from 'react'
 

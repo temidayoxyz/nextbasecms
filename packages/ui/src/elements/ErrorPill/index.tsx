@@ -1,5 +1,5 @@
 'use client'
-import type { I18nClient } from '@payloadcms/translations'
+import type { I18nClient } from '@nextbasecms/translations'
 
 import React from 'react'
 

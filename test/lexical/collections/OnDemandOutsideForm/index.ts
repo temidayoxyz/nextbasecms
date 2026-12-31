@@ -1,6 +1,6 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { lexicalEditor, TableFeature } from '@payloadcms/richtext-lexical'
+import { lexicalEditor, TableFeature } from '@nextbasecms/richtext-lexical'
 
 export const OnDemandOutsideForm: CollectionConfig = {
   slug: 'OnDemandOutsideForm',

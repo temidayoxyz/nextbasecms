@@ -1,6 +1,6 @@
-import type { CodeFieldLabelServerProps } from 'payload'
+import type { CodeFieldLabelServerProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomCodeFieldLabelServer: React.FC<CodeFieldLabelServerProps> = ({

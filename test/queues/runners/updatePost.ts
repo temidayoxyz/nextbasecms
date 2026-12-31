@@ -1,4 +1,4 @@
-import type { TaskHandler } from 'payload'
+import type { TaskHandler } from 'nextbase'
 
 export const updatePostStep1: TaskHandler<'UpdatePost'> = async ({ req, input }) => {
   const postID =
@@ -8,7 +8,7 @@ export const updatePostStep1: TaskHandler<'UpdatePost'> = async ({ req, input })
     throw new Error('No post ID provided')
   }
 
-  await req.payload.update({
+  await req.nextbase.update({
     collection: 'posts',
     id: postID,
     req,
@@ -33,7 +33,7 @@ export const updatePostStep2: TaskHandler<'UpdatePostStep2'> = async ({ req, inp
     throw new Error('No post ID provided')
   }
 
-  await req.payload.update({
+  await req.nextbase.update({
     collection: 'posts',
     id: postID,
     req,

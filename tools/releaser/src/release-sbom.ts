@@ -6,7 +6,7 @@
  *
  * Usage: pnpm release-sbom --out-dir <absolute dir>
  *
- * SBOMs list the production dependencies Payload builds and tests each package with
+ * SBOMs list the production dependencies Nextbase builds and tests each package with
  * (repo lockfile); direct peer dependencies are excluded.
  */
 import { PROJECT_ROOT } from '@tools/constants'

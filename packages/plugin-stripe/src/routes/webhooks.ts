@@ -1,6 +1,6 @@
-import type { Config as PayloadConfig, PayloadRequest } from 'payload'
+import type { Config as NextbaseConfig, NextbaseRequest } from 'nextbase'
 
-import { dynamicImport } from 'payload'
+import { dynamicImport } from 'nextbase'
 import Stripe from 'stripe'
 
 import type { StripePluginConfig } from '../types.js'
@@ -8,9 +8,9 @@ import type { StripePluginConfig } from '../types.js'
 import { handleWebhooks } from '../webhooks/index.js'
 
 export const stripeWebhooks = async (args: {
-  config: PayloadConfig
+  config: NextbaseConfig
   pluginConfig: StripePluginConfig
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<any> => {
   const { config, pluginConfig, req } = args
   let returnStatus = 200
@@ -22,8 +22,7 @@ export const stripeWebhooks = async (args: {
       // api version can only be the latest, stripe recommends ts ignoring it
       apiVersion: '2022-08-01',
       appInfo: {
-        name: 'Stripe Payload Plugin',
-        url: 'https://payloadcms.com',
+        name: 'Stripe Nextbase Plugin',
       },
     })
 
@@ -37,7 +36,7 @@ export const stripeWebhooks = async (args: {
         event = stripe.webhooks.constructEvent(body, stripeSignature, stripeWebhooksEndpointSecret)
       } catch (err: unknown) {
         const msg: string = err instanceof Error ? err.message : JSON.stringify(err)
-        req.payload.logger.error(`Error constructing Stripe event: ${msg}`)
+        req.nextbase.logger.error(`Error constructing Stripe event: ${msg}`)
         returnStatus = 400
       }
 
@@ -46,7 +45,7 @@ export const stripeWebhooks = async (args: {
           await handleWebhooks({
             config,
             event,
-            payload: req.payload,
+            nextbase: req.nextbase,
             pluginConfig,
             req,
             stripe,
@@ -57,7 +56,7 @@ export const stripeWebhooks = async (args: {
             await webhooks({
               config,
               event,
-              payload: req.payload,
+              nextbase: req.nextbase,
               pluginConfig,
               req,
               stripe,
@@ -70,7 +69,7 @@ export const stripeWebhooks = async (args: {
               await webhookEventHandler({
                 config,
                 event,
-                payload: req.payload,
+                nextbase: req.nextbase,
                 pluginConfig,
                 req,
                 stripe,

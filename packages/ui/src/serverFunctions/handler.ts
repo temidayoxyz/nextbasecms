@@ -1,14 +1,14 @@
 import type {
   AdminContext,
-  createPayloadRequest,
+  createNextbaseRequest,
   DefaultServerFunctionArgs,
   ImportMap,
   SanitizedConfig,
   ServerFunction,
   ServerFunctionHandler,
-} from 'payload'
+} from 'nextbase'
 
-import { canAccessAdmin, UnauthorizedError } from 'payload'
+import { canAccessAdmin, UnauthorizedError } from 'nextbase'
 
 import { isFirstUserFormStateRequest } from './isFirstUserFormStateRequest.js'
 import { sharedServerFunctions } from './registry.js'
@@ -16,7 +16,7 @@ import { sharedServerFunctions } from './registry.js'
 type InitAdminContextFn = (args: {
   configPromise: Promise<SanitizedConfig> | SanitizedConfig
   importMap: ImportMap
-  overrides?: Omit<Parameters<typeof createPayloadRequest>[0], 'payload'>
+  overrides?: Omit<Parameters<typeof createNextbaseRequest>[0], 'nextbase'>
 }) => Promise<AdminContext>
 
 type CreateServerFunctionHandlerArgs = {
@@ -88,7 +88,7 @@ export const createServerFunctionHandler = ({
     }
 
     if (!customFn) {
-      // Reserve anonymous setup for Payload's original form-state handler.
+      // Reserve anonymous setup for Nextbase's original form-state handler.
       const isFirstUserSetupRequest =
         !req.user &&
         fnKey === 'form-state' &&

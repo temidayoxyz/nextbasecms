@@ -1,10 +1,10 @@
-import type { PayloadRequest, User } from 'payload'
+import type { NextbaseRequest, User } from 'nextbase'
 
 type Args = {
   collectionSlug?: string
   globalSlug?: string
   id?: number | string
-  req: PayloadRequest
+  req: NextbaseRequest
   updateLastEdited?: boolean
 }
 
@@ -26,7 +26,7 @@ export const handleFormStateLocking = async ({
   let result: Result
 
   // Check if the locked-documents collection exists
-  if (!req.payload.collections?.['payload-locked-documents']) {
+  if (!req.nextbase.collections?.['nextbase-locked-documents']) {
     // If the collection doesn't exist, locking is not available
     return result
   }
@@ -48,8 +48,8 @@ export const handleFormStateLocking = async ({
     }
 
     const lockDocumentsProp = collectionSlug
-      ? req.payload.collections?.[collectionSlug]?.config.lockDocuments
-      : req.payload.config.globals.find((g) => g.slug === globalSlug)?.lockDocuments
+      ? req.nextbase.collections?.[collectionSlug]?.config.lockDocuments
+      : req.nextbase.config.globals.find((g) => g.slug === globalSlug)?.lockDocuments
 
     const lockDuration =
       typeof lockDocumentsProp === 'object' ? lockDocumentsProp.duration : lockDurationDefault
@@ -64,8 +64,8 @@ export const handleFormStateLocking = async ({
         },
       })
 
-      const lockedDocument = await req.payload.findOne({
-        collection: 'payload-locked-documents',
+      const lockedDocument = await req.nextbase.findOne({
+        collection: 'nextbase-locked-documents',
         depth: 1,
         overrideAccess: false,
         user: req.user,
@@ -85,9 +85,9 @@ export const handleFormStateLocking = async ({
             : lockedDocument.user?.value
         // Should only update doc if the incoming / current user is also the owner of the locked doc
         if (updateLastEdited && req.user && lockOwnerID === req.user.id) {
-          await req.payload.db.updateOne({
+          await req.nextbase.db.updateOne({
             id: lockedDocument.id,
-            collection: 'payload-locked-documents',
+            collection: 'nextbase-locked-documents',
             data: {},
             returning: false,
           })
@@ -121,13 +121,13 @@ export const handleFormStateLocking = async ({
           }
         }
 
-        await req.payload.db.deleteMany({
-          collection: 'payload-locked-documents',
+        await req.nextbase.db.deleteMany({
+          collection: 'nextbase-locked-documents',
           where: deleteExpiredLocksQuery,
         })
 
-        await req.payload.db.create({
-          collection: 'payload-locked-documents',
+        await req.nextbase.db.create({
+          collection: 'nextbase-locked-documents',
           data: {
             document: collectionSlug
               ? {

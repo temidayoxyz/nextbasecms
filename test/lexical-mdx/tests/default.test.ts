@@ -441,7 +441,7 @@ there4
     // This test ensures that the JSX within the code block is does not disrupt the main JSX parsing
     input: `
 <Banner>
-  \`https://<some link>.payloadcms.com/page\`
+  \`https://<some link>.nextbasecms.com/page\`
 </Banner>
 `,
     blockNode: {
@@ -457,7 +457,7 @@ there4
                     format: 16, // Format 16 => inline code
                     mode: 'normal',
                     style: '',
-                    text: 'https://<some link>.payloadcms.com/page',
+                    text: 'https://<some link>.nextbasecms.com/page',
                     type: 'text',
                     version: 1,
                   },

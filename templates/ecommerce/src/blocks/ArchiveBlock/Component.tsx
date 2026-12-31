@@ -1,7 +1,7 @@
-import type { Product, ArchiveBlock as ArchiveBlockProps } from '@/payload-types'
+import type { Product, ArchiveBlock as ArchiveBlockProps } from '@/nextbase-types'
 
-import configPromise from '@payload-config'
-import { DefaultDocumentIDType, getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { DefaultDocumentIDType, getNextbase } from 'nextbase'
 import React from 'react'
 import { RichText } from '@/components/RichText'
 
@@ -20,14 +20,14 @@ export const ArchiveBlock: React.FC<
   let posts: Product[] = []
 
   if (populateBy === 'collection') {
-    const payload = await getPayload({ config: configPromise })
+    const nextbase = await getNextbase({ config: configPromise })
 
     const flattenedCategories = categories?.map((category) => {
       if (typeof category === 'object') return category.id
       else return category
     })
 
-    const fetchedProducts = await payload.find({
+    const fetchedProducts = await nextbase.find({
       collection: 'products',
       depth: 1,
       limit,

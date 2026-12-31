@@ -42,7 +42,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
               command: resolveSelfCommand(),
               currentVersion: plan.project.currentVersion,
               hasNext: plan.project.dependencies.some(
-                ({ name }) => name === 'next' || name === '@payloadcms/next',
+                ({ name }) => name === 'next' || name === '@nextbasecms/next',
               ),
               kind: plan.kind,
               packageManager: flags.packageManager,

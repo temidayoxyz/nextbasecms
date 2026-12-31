@@ -2,7 +2,7 @@ import type {
   FilterOptionsResult,
   RelationshipFieldClientProps,
   SanitizedHierarchyConfig,
-} from 'payload'
+} from 'nextbase'
 
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -20,7 +20,7 @@ const state = vi.hoisted(() => ({
   setValue: vi.fn(),
 }))
 
-vi.mock('@payloadcms/translations', () => ({ getTranslation: (label: string) => label }))
+vi.mock('@nextbasecms/translations', () => ({ getTranslation: (label: string) => label }))
 vi.mock('../../../fields/mergeFieldStyles.js', () => ({ mergeFieldStyles: () => ({}) }))
 vi.mock('../../../fields/Relationship/Input.js', () => ({
   RelationshipInput: (props: {

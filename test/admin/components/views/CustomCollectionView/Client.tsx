@@ -1,7 +1,7 @@
 'use client'
-import type { AdminViewClientProps } from 'payload'
+import type { AdminViewClientProps } from 'nextbase'
 
-import { useConfig } from '@payloadcms/ui'
+import { useConfig } from '@nextbasecms/ui'
 import React from 'react'
 
 import { customCollectionViewClientTitle } from '../../../shared.js'

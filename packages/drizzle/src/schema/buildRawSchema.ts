@@ -2,8 +2,8 @@ import {
   buildVersionCollectionFields,
   buildVersionCompoundIndexes,
   buildVersionGlobalFields,
-} from 'payload'
-import { hasDraftsEnabled } from 'payload/shared'
+} from 'nextbase'
+import { hasDraftsEnabled } from 'nextbase/shared'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter, RawIndex, SetColumnID } from '../types.js'
@@ -19,7 +19,7 @@ type Args = {
 }
 
 /**
- * Builds abstract Payload SQL schema
+ * Builds abstract Nextbase SQL schema
  */
 export const buildRawSchema = ({ adapter, setColumnID }: Args) => {
   adapter.subTableNameReplacements = new Map()
@@ -131,7 +131,7 @@ const buildTables = ({ adapter, setColumnID }: Args) => {
   adapter.indexes = new Set()
   adapter.foreignKeys = new Set()
 
-  adapter.payload.config.collections.forEach((collection) => {
+  adapter.nextbase.config.collections.forEach((collection) => {
     createTableName({
       adapter,
       config: collection,
@@ -147,9 +147,9 @@ const buildTables = ({ adapter, setColumnID }: Args) => {
     }
   })
 
-  adapter.payload.config.collections.forEach((collection) => {
+  adapter.nextbase.config.collections.forEach((collection) => {
     const tableName = adapter.tableNameMap.get(toSnakeCase(collection.slug))
-    const config = adapter.payload.config
+    const config = adapter.nextbase.config
 
     const baseIndexes: Record<string, RawIndex> = {}
 
@@ -200,7 +200,7 @@ const buildTables = ({ adapter, setColumnID }: Args) => {
     }
   })
 
-  adapter.payload.config.globals.forEach((global) => {
+  adapter.nextbase.config.globals.forEach((global) => {
     const tableName = createTableName({
       adapter,
       config: global,
@@ -226,7 +226,7 @@ const buildTables = ({ adapter, setColumnID }: Args) => {
         versions: true,
         versionsCustomName: true,
       })
-      const config = adapter.payload.config
+      const config = adapter.nextbase.config
       const versionFields = buildVersionGlobalFields(config, global, true)
 
       buildTable({

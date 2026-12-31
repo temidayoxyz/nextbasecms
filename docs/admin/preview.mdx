@@ -20,7 +20,7 @@ The Preview feature can also be used to achieve something known as "Draft Previe
 To add Preview, pass a function to the `admin.preview` property in any [Collection Config](../configuration/collections#admin-options) or [Global Config](../configuration/globals#admin-options):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -91,7 +91,7 @@ If you're using Next.js, you can do the following code to enter [Draft Mode](htt
 First, format your `admin.preview` function to point to a custom endpoint that you'll open on your front-end. This URL should include a few key query search params:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -123,13 +123,13 @@ Then, create an API route that verifies the preview secret, authenticates the us
 `/app/preview/route.ts`
 
 ```ts
-import type { PayloadRequest } from 'payload'
-import { getPayload } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
+import { getNextbase } from 'nextbase'
 
 import { draftMode } from 'next/headers'
 import { redirect } from 'next/navigation'
 
-import configPromise from '@payload-config'
+import configPromise from '@nextbase-config'
 
 export async function GET(
   req: {
@@ -140,7 +140,7 @@ export async function GET(
     }
   } & Request,
 ): Promise<Response> {
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
 
   const { searchParams } = new URL(req.url)
 
@@ -167,12 +167,12 @@ export async function GET(
   let user
 
   try {
-    user = await payload.auth({
-      req: req as unknown as PayloadRequest,
+    user = await nextbase.auth({
+      req: req as unknown as NextbaseRequest,
       headers: req.headers,
     })
   } catch (error) {
-    payload.logger.error(
+    nextbase.logger.error(
       { err: error },
       'Error verifying token for live preview',
     )
@@ -210,9 +210,9 @@ export default async function Page({ params: paramsPromise }) {
 
   const { isEnabled: isDraftMode } = await draftMode()
 
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
-  const page = await payload.find({
+  const page = await nextbase.find({
     collection: 'pages',
     depth: 0,
     draft: isDraftMode, // highlight-line
@@ -240,9 +240,9 @@ export default async function Page({ params: paramsPromise }) {
 <Banner type="success">
   **Note:** For fully working example of this, check out the official [Draft
   Preview
-  Example](https://github.com/payloadcms/payload/tree/main/examples/draft-preview)
+  Example](/examples/draft-preview)
   in the [Examples
-  Directory](https://github.com/payloadcms/payload/tree/main/examples).
+  Directory](/examples).
 </Banner>
 
 ### Conditional Preview URLs
@@ -252,7 +252,7 @@ You can also conditionally enable or disable the preview button based on the doc
 To do this, simply return `null` from the `preview` function when you want to hide the preview button:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',

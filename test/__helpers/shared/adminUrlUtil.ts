@@ -1,6 +1,6 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
 // IMPORTANT: ensure that imports do not contain React components, etc. as this breaks Playwright tests
 // Instead of pointing to the bundled code, which will include React components, use direct import paths
@@ -77,7 +77,7 @@ export class AdminUrlUtil {
 
     this.byFolder = formatAdminURL({
       adminRoute: this.routes.admin,
-      path: `/collections/${this.entitySlug}/payload-folders`,
+      path: `/collections/${this.entitySlug}/nextbase-folders`,
       serverURL: this.serverURL,
     })
 

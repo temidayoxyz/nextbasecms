@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { expect } from 'vitest'
 
@@ -7,12 +7,12 @@ import type { RESTClient } from '../../__helpers/shared/RESTClient.js'
 import { test } from '../../__helpers/int/vitest.js'
 import { firstUsersSlug } from './shared.js'
 
-let payload: Payload
+let nextbase: Nextbase
 let restClient: RESTClient
 
 test.suite('First user registration', { config: './config.ts', resetBetweenTests: false }, () => {
-  test.beforeAll(({ payloadInstance, restClientInstance }) => {
-    payload = payloadInstance
+  test.beforeAll(({ nextbaseInstance, restClientInstance }) => {
+    nextbase = nextbaseInstance
     restClient = restClientInstance
   })
 
@@ -42,7 +42,7 @@ test.suite('First user registration', { config: './config.ts', resetBetweenTests
       expect(registered.user).not.toHaveProperty('restrictedField')
     } finally {
       if (createdUserID) {
-        await payload.delete({
+        await nextbase.delete({
           id: createdUserID,
           collection: firstUsersSlug as any,
           overrideAccess: true,

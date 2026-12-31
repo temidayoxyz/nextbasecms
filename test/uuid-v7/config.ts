@@ -1,7 +1,7 @@
-import type { PostgresAdapter } from '@payloadcms/db-postgres'
+import type { PostgresAdapter } from '@nextbasecms/db-postgres'
 
 import path from 'path'
-import { type DatabaseAdapterObj } from 'payload'
+import { type DatabaseAdapterObj } from 'nextbase'
 import { fileURLToPath } from 'url'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'

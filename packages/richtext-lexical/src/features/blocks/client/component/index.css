@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .LexicalEditorTheme__block {
     margin: var(--spacer-3) 0;
     z-index: 1;

@@ -9,7 +9,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 test.suite('typescript.postProcess', {}, () => {
   test('should apply postProcess functions to generated types', async () => {
-    const outputFile = path.resolve(dirname, 'payload-types.ts')
+    const outputFile = path.resolve(dirname, 'nextbase-types.ts')
     const content = await fs.readFile(outputFile, 'utf-8')
 
     // Verify custom types were injected by postProcess
@@ -18,7 +18,7 @@ test.suite('typescript.postProcess', {}, () => {
   })
 
   test('should apply multiple postProcess functions in order', async () => {
-    const outputFile = path.resolve(dirname, 'payload-types.ts')
+    const outputFile = path.resolve(dirname, 'nextbase-types.ts')
     const content = await fs.readFile(outputFile, 'utf-8')
 
     // SecondGeneric (from second function) should appear before TestPluginGeneric

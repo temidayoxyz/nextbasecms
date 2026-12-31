@@ -39,7 +39,7 @@ async function processSequentially<T, R>({
 
 ;(async function main() {
   try {
-    const payload = github.context.payload as Webhooks.EventPayloadMap['release']
+    const nextbase = github.context.nextbase as Webhooks.EventNextbaseMap['release']
 
     const githubToken = core.getInput('GITHUB_TOKEN')
     const tagFilter = core.getInput('tag-filter') || undefined // Accept tag filter as an input
@@ -56,7 +56,7 @@ async function processSequentially<T, R>({
     })
 
     // Get the current release tag or latest tag
-    const currentTag = payload?.release?.tag_name || rawReleases?.[0]?.tag_name
+    const currentTag = nextbase?.release?.tag_name || rawReleases?.[0]?.tag_name
 
     let releases = rawReleases
 
@@ -138,7 +138,7 @@ async function processSequentially<T, R>({
         (async () => {
           const query = `
             {
-              resource(url: "${payload.repository.html_url}/commit/${commit.sha}") {
+              resource(url: "${nextbase.repository.html_url}/commit/${commit.sha}") {
                 ... on Commit {
                   messageHeadlineHTML
                   messageBodyHTML
@@ -230,7 +230,7 @@ async function processSequentially<T, R>({
 
           // core.info(JSON.stringify(response.resource, null, 2))
 
-          core.info(`Checking commit: ${payload.repository.html_url}/commit/${commit.sha}`)
+          core.info(`Checking commit: ${nextbase.repository.html_url}/commit/${commit.sha}`)
 
           const associatedClosedPREdges = response.resource.associatedPullRequests.edges.filter(
             (e) => e.node.state === 'MERGED',
@@ -238,7 +238,7 @@ async function processSequentially<T, R>({
 
           if (associatedClosedPREdges.length) {
             core.info(
-              `  Associated Merged PRs:\n    ${associatedClosedPREdges.map((pr) => `${payload.repository.html_url}/pull/${pr.node.number}`).join('\n    ')}`,
+              `  Associated Merged PRs:\n    ${associatedClosedPREdges.map((pr) => `${nextbase.repository.html_url}/pull/${pr.node.number}`).join('\n    ')}`,
             )
           } else {
             core.info('  No associated merged PRs')
@@ -254,7 +254,7 @@ async function processSequentially<T, R>({
             const [, num] = match
             linkedIssuesPrs.add(parseInt(num, 10))
             core.info(
-              `  Linked issue/PR from closesMatcher: ${payload.repository.html_url}/pull/${num}`,
+              `  Linked issue/PR from closesMatcher: ${nextbase.repository.html_url}/pull/${num}`,
             )
           }
 
@@ -279,7 +279,7 @@ async function processSequentially<T, R>({
 
             linkedIssuesPrs.add(associatedPR.node.number)
             core.info(
-              `  Linked issue/PR from associated PR: ${payload.repository.html_url}/pull/${associatedPR.node.number}`,
+              `  Linked issue/PR from associated PR: ${nextbase.repository.html_url}/pull/${associatedPR.node.number}`,
             )
 
             // These are sorted by creation date in ascending order. The latest event for a given issue/PR is all we need
@@ -294,7 +294,7 @@ async function processSequentially<T, R>({
               if (link.__typename == 'ConnectedEvent') {
                 linkedIssuesPrs.add(link.subject.number)
                 core.info(
-                  `Linked issue/PR from connected event: ${payload.repository.html_url}/pull/${link.subject.number}`,
+                  `Linked issue/PR from connected event: ${nextbase.repository.html_url}/pull/${link.subject.number}`,
                 )
               }
               seen.add(link.subject.number)
@@ -306,7 +306,7 @@ async function processSequentially<T, R>({
 
     core.info(
       `Final issues/PRs to be commented on: \n${Array.from(linkedIssuesPrs)
-        .map((num) => `  ${payload.repository.html_url}/pull/${num}`)
+        .map((num) => `  ${nextbase.repository.html_url}/pull/${num}`)
         .join('\n')}`,
     )
 
@@ -338,12 +338,12 @@ async function processSequentially<T, R>({
             } catch (error) {
               core.error(error as Error)
               core.error(
-                `Failed to comment on issue/PR: ${issueNumber}. ${payload.repository.html_url}/pull/${issueNumber}`,
+                `Failed to comment on issue/PR: ${issueNumber}. ${nextbase.repository.html_url}/pull/${issueNumber}`,
               )
             }
           } else {
             core.info(
-              `Issue/PR is locked: ${issueNumber}. Unlocking, commenting, and re-locking. ${payload.repository.html_url}/pull/${issueNumber}`,
+              `Issue/PR is locked: ${issueNumber}. Unlocking, commenting, and re-locking. ${nextbase.repository.html_url}/pull/${issueNumber}`,
             )
             try {
               core.debug(`Unlocking issue/PR: ${issueNumber}`)
@@ -355,7 +355,7 @@ async function processSequentially<T, R>({
             } catch (error) {
               core.error(error as Error)
               core.error(
-                `Failed to unlock, comment, and re-lock issue/PR: ${issueNumber}. ${payload.repository.html_url}/pull/${issueNumber}`,
+                `Failed to unlock, comment, and re-lock issue/PR: ${issueNumber}. ${nextbase.repository.html_url}/pull/${issueNumber}`,
               )
             }
           }

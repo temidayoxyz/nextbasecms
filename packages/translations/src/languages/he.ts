@@ -296,7 +296,7 @@ export const heTranslations: DefaultTranslationsObject = {
     changesNotSaved: 'השינויים שלך לא נשמרו. אם תצא כעת, תאבד את השינויים שלך.',
     checked: 'נבדק',
     clear:
-      'בהתחשב במשמעות של הטקסט המקורי בהקשר של Payload. הנה רשימה של מונחים מקוריים של Payload שנושאים משמעויות מסוימות:\n- אוסף: אוסף הוא קבוצה של מסמכים ששותפים למבנה ולמטרה משות',
+      'בהתחשב במשמעות של הטקסט המקורי בהקשר של Nextbase. הנה רשימה של מונחים מקוריים של Nextbase שנושאים משמעויות מסוימות:\n- אוסף: אוסף הוא קבוצה של מסמכים ששותפים למבנה ולמטרה משות',
     clearAll: 'נקה הכל',
     clearSearch: 'ניקוי החיפוש',
     close: 'סגור',
@@ -461,7 +461,7 @@ export const heTranslations: DefaultTranslationsObject = {
     pasteBelow: 'הדבק למטה',
     pasteField: 'הדבק שדה',
     pasteRow: 'הדבק שורה',
-    payloadSettings: 'הגדרות מערכת Nextbase',
+    nextbaseSettings: 'הגדרות מערכת Nextbase',
     permanentlyDelete: 'מחק לצמיתות',
     permanentlyDeletedCountSuccessfully: 'נמחקו לצמיתות {{count}} {{label}} בהצלחה.',
     perPage: '{{limit}} בכל עמוד',
@@ -485,7 +485,7 @@ export const heTranslations: DefaultTranslationsObject = {
     restoreAsPublished: 'שחזר כגרסה שפורסמה',
     restoredCountSuccessfully: 'שוחזרו בהצלחה {{count}} {{label}}.',
     restoring:
-      'שמעו למשמעות של הטקסט המקורי בהקשר של Payload. הנה רשימה של מונחים נפוצים של Payload שנושאים משמעויות מאוד מסוימות:\n- אוסף: אוסף הוא קבוצה של מסמכים ששותפים למבנה ולמטרה מש',
+      'שמעו למשמעות של הטקסט המקורי בהקשר של Nextbase. הנה רשימה של מונחים נפוצים של Nextbase שנושאים משמעויות מאוד מסוימות:\n- אוסף: אוסף הוא קבוצה של מסמכים ששותפים למבנה ולמטרה מש',
     retry: 'נסה שוב',
     row: 'שורה',
     rows: 'שורות',

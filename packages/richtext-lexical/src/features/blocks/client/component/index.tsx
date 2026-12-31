@@ -1,10 +1,10 @@
 'use client'
 
-import type { FormProps } from '@payloadcms/ui'
+import type { FormProps } from '@nextbasecms/ui'
 
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   Button,
   Collapsible,
@@ -27,16 +27,16 @@ import {
   useOperation,
   useServerFunctions,
   useTranslation,
-} from '@payloadcms/ui'
-import { abortAndIgnore } from '@payloadcms/ui/shared'
+} from '@nextbasecms/ui'
+import { abortAndIgnore } from '@nextbasecms/ui/shared'
 import { $getNodeByKey, $getRoot, SKIP_DOM_SELECTION_TAG } from 'lexical'
 import {
   type BlocksFieldClient,
   type ClientBlock,
   type CollapsedPreferences,
   type FormState,
-} from 'payload'
-import { deepCopyObjectSimpleWithoutReactComponents, getDataFromFormState } from 'payload/shared'
+} from 'nextbase'
+import { deepCopyObjectSimpleWithoutReactComponents, getDataFromFormState } from 'nextbase/shared'
 import React, { useCallback, useEffect, useMemo, useRef } from 'react'
 import { v4 as uuid } from 'uuid'
 

@@ -1,8 +1,8 @@
-import { Gutter } from '@payloadcms/ui'
+import { Gutter } from '@nextbasecms/ui'
 import { notFound } from 'next/navigation.js'
 import React, { Fragment } from 'react'
 
-import type { Page } from '../../../../../payload-types.js'
+import type { Page } from '../../../../../nextbase-types.js'
 
 import { renderedPageTitleID, ssrAutosavePagesSlug } from '../../../../../shared.js'
 import { getDoc } from '../../../_api/getDoc.js'
@@ -43,7 +43,7 @@ export default async function SSRAutosavePage({ params: paramsPromise }: Args) {
 }
 
 export async function generateStaticParams() {
-  process.env.PAYLOAD_DROP_DATABASE = 'false'
+  process.env.NEXTBASE_DROP_DATABASE = 'false'
   try {
     const ssrPages = await getDocs<Page>(ssrAutosavePagesSlug)
     return ssrPages?.map((page) => {

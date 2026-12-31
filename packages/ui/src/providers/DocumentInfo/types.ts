@@ -11,7 +11,7 @@ import type {
   UploadTransferProgress,
   User,
   WithFrontendURL,
-} from 'payload'
+} from 'nextbase'
 
 import React from 'react'
 
@@ -100,7 +100,7 @@ export type DocumentInfoContext = {
   setLastUpdateTime: React.Dispatch<React.SetStateAction<number>>
   setMostRecentVersionIsAutosaved: React.Dispatch<React.SetStateAction<boolean>>
   setUnpublishedVersionCount: React.Dispatch<React.SetStateAction<number>>
-  /** @internal Set by Payload while a save uploads a file. */
+  /** @internal Set by Nextbase while a save uploads a file. */
   setUploadProgress?: React.Dispatch<React.SetStateAction<SaveUploadProgress | undefined>>
   setUploadStatus?: (status: 'failed' | 'idle' | 'uploading') => void
   unlockDocument: (docID: number | string, slug: string) => Promise<void>

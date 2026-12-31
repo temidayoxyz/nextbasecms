@@ -1,6 +1,6 @@
-import type { GenericLanguages, GenericTranslationsObject } from '@payloadcms/translations'
+import type { GenericLanguages, GenericTranslationsObject } from '@nextbasecms/translations'
 
-import { checkDependencies, deepMergeSimple } from 'payload'
+import { checkDependencies, deepMergeSimple } from 'nextbase'
 
 import type { FeatureProviderServer, ResolvedServerFeatureMap } from './features/typesServer.js'
 import type { SanitizedServerEditorConfig } from './lexical/config/types.js'
@@ -31,7 +31,7 @@ export const lexicalTargetVersion = '0.53.0'
 export function lexicalEditor(args?: LexicalEditorArgs): LexicalRichTextAdapterProvider {
   if (
     process.env.NODE_ENV !== 'production' &&
-    process.env.PAYLOAD_DISABLE_DEPENDENCY_CHECKER !== 'true' &&
+    process.env.NEXTBASE_DISABLE_DEPENDENCY_CHECKER !== 'true' &&
     !checkedDependencies
   ) {
     checkedDependencies = true
@@ -105,18 +105,18 @@ export function lexicalEditor(args?: LexicalEditorArgs): LexicalRichTextAdapterP
     config.i18n.translations = deepMergeSimple(config.i18n.translations, supportedLanguagesToMerge)
 
     return {
-      CellComponent: '@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell',
+      CellComponent: '@nextbasecms/richtext-lexical/rsc#RscEntryLexicalCell',
       converters: {
         fromMarkdown: ({ markdown }) =>
           convertMarkdownToLexical({ editorConfig: finalSanitizedEditorConfig, markdown }),
         toMarkdown: ({ data }) =>
           convertLexicalToMarkdown({ data, editorConfig: finalSanitizedEditorConfig }),
       },
-      DiffComponent: '@payloadcms/richtext-lexical/rsc#LexicalDiffComponent',
+      DiffComponent: '@nextbasecms/richtext-lexical/rsc#LexicalDiffComponent',
       editorConfig: finalSanitizedEditorConfig,
       features,
       FieldComponent: {
-        path: '@payloadcms/richtext-lexical/rsc#RscEntryLexicalField',
+        path: '@nextbasecms/richtext-lexical/rsc#RscEntryLexicalField',
         serverProps: {
           admin: args?.admin,
           views: args?.views,
@@ -219,7 +219,7 @@ export { lexicalHTMLField } from './features/converters/lexicalToHtml/async/fiel
 
 export { convertLexicalToMarkdown } from './features/converters/lexicalToMarkdown/index.js'
 export { convertMarkdownToLexical } from './features/converters/markdownToLexical/index.js'
-export { getPayloadPopulateFn } from './features/converters/utilities/payloadPopulateFn.js'
+export { getNextbasePopulateFn } from './features/converters/utilities/nextbasePopulateFn.js'
 
 export { getRestPopulateFn } from './features/converters/utilities/restPopulateFn.js'
 export { DebugJsxConverterFeature } from './features/debug/jsxConverter/server/index.js'

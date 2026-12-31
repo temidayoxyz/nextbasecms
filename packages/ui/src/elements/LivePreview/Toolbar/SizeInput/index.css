@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   /* Keep the toolbar size input compact rather than filling available space */
   .toolbar-input {
     width: max-content;

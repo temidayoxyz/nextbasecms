@@ -11,7 +11,7 @@ import {
   readProject,
   resolveTargets,
 } from '../upgrade-shared/index.js'
-import { payloadPackageNames } from '../upgrade-shared/payload-package-names.js'
+import { nextbasePackageNames } from '../upgrade-shared/nextbase-package-names.js'
 import {
   assertApprovedUpgradePlan,
   formatMigrationPreview,
@@ -47,11 +47,11 @@ export async function prepareUpgrade({
   if (!tag) {
     if (!isInteractive) {
       throw new Error(
-        `Detected Payload ${project.currentVersion}. Choose a target with --tag <version-or-dist-tag>. Available targets: ${targets.map(({ label, version }) => `${label} (${version})`).join('; ')}.`,
+        `Detected Nextbase ${project.currentVersion}. Choose a target with --tag <version-or-dist-tag>. Available targets: ${targets.map(({ label, version }) => `${label} (${version})`).join('; ')}.`,
       )
     }
     const choice = await p.select({
-      message: `Detected Payload ${project.currentVersion}. What would you like to do?`,
+      message: `Detected Nextbase ${project.currentVersion}. What would you like to do?`,
       options: [
         ...targets.map(({ label, version }) => ({ label, value: version })),
         { label: 'Cancel', value: 'cancel' },
@@ -66,7 +66,7 @@ export async function prepareUpgrade({
     throw new Error('No upgrade target is available for this project.')
   }
   const plan = await createUpgradePlan({
-    corePackageNames: payloadPackageNames,
+    corePackageNames: nextbasePackageNames,
     fetchRegistry,
     packageManager: packageManager ?? detectPackageManager(path),
     project,
@@ -81,7 +81,7 @@ export async function prepareUpgrade({
     plan.toolchain = await resolveVersions({
       fetchRegistry,
       hasNext: plan.project.dependencies.some(
-        ({ name }) => name === 'next' || name === '@payloadcms/next',
+        ({ name }) => name === 'next' || name === '@nextbasecms/next',
       ),
       tag: plan.targetVersion,
     })

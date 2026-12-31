@@ -35,7 +35,7 @@ export const basicForm = {
   emails: [
     {
       id: '6644edb9cffd2c6c48a44730',
-      emailFrom: '"Payload" \u003Cdemo@payloadcms.com\u003E',
+      emailFrom: '"Nextbase" \u003Cdemo@nextbasecms.com\u003E',
       emailTo: '{{email}}',
       message: {
         root: {
@@ -103,7 +103,7 @@ export const basicForm = {
       name: 'coolest-project',
       blockName: 'coolest-project',
       blockType: 'textarea',
-      label: "What's the coolest project you've built with Payload so far?",
+      label: "What's the coolest project you've built with Nextbase so far?",
       required: false,
       width: 100,
     },
@@ -143,7 +143,7 @@ export const basicForm = {
                   format: 0,
                   mode: 'normal',
                   style: '',
-                  text: 'Sincerely, \n\nPayload Team.',
+                  text: 'Sincerely, \n\nNextbase Team.',
                   version: 1,
                 },
               ],

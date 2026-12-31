@@ -1,11 +1,11 @@
-import type { I18nClient } from '@payloadcms/translations'
+import type { I18nClient } from '@nextbasecms/translations'
 import type {
   AdminViewConfig,
   MetaConfig,
   SanitizedCollectionConfig,
   SanitizedConfig,
   SanitizedGlobalConfig,
-} from 'payload'
+} from 'nextbase'
 
 import { formatMetadata } from '../../utilities/formatMetadata.js'
 
@@ -27,14 +27,14 @@ export const generateCustomViewMetadata = async (args: {
   }
 
   return formatMetadata({
-    description: `Payload`,
-    keywords: `Payload`,
+    description: `Nextbase`,
+    keywords: `Nextbase`,
     serverURL: config.serverURL,
-    title: 'Payload',
+    title: 'Nextbase',
     ...(config.admin.meta || {}),
     ...(viewConfig.meta || {}),
     openGraph: {
-      title: 'Payload',
+      title: 'Nextbase',
       ...(config.admin.meta?.openGraph || {}),
       ...(viewConfig.meta?.openGraph || {}),
     },

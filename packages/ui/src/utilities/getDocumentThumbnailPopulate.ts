@@ -1,4 +1,4 @@
-import type { PopulateType, SanitizedCollectionConfig } from 'payload'
+import type { PopulateType, SanitizedCollectionConfig } from 'nextbase'
 
 import { getDocumentThumbnailSelect } from './getDocumentThumbnailSelect.js'
 

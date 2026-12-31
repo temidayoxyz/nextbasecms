@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import type { DrizzleAdapter } from '../types.js'
 
@@ -15,7 +15,7 @@ import { shouldReadFromPrimary } from './readAfterWrite.js'
  */
 export const getTransaction = async <T extends DrizzleAdapter = DrizzleAdapter>(
   adapter: T,
-  req?: Partial<PayloadRequest>,
+  req?: Partial<NextbaseRequest>,
 ): Promise<T['drizzle']> => {
   if (!req?.transactionID) {
     if (shouldReadFromPrimary(adapter)) {

@@ -6,7 +6,7 @@ import { buildSummary } from './report.mjs'
 /** Collects reporting evidence without changing Playwright's test outcomes. */
 export default class A11yReporter {
   constructor({
-    framework = process.env.PAYLOAD_FRAMEWORK || 'next',
+    framework = process.env.NEXTBASE_FRAMEWORK || 'next',
     outputFile = process.env.A11Y_REPORT_PATH,
     outputDirectory = process.env.A11Y_REPORT_DIR,
   } = {}) {

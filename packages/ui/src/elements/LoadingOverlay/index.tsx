@@ -34,7 +34,7 @@ export const LoadingOverlayProvider: React.FC<{ children?: React.ReactNode }> = 
         triggerDelayedRender()
         dispatchOverlay({
           type: 'add',
-          payload: {
+          nextbase: {
             type,
             key,
             loadingText,
@@ -43,7 +43,7 @@ export const LoadingOverlayProvider: React.FC<{ children?: React.ReactNode }> = 
       } else {
         dispatchOverlay({
           type: 'remove',
-          payload: {
+          nextbase: {
             type,
             key,
           },

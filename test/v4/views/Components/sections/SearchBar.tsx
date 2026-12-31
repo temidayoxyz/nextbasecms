@@ -1,6 +1,6 @@
 'use client'
 
-import { SearchInput } from '@payloadcms/ui'
+import { SearchInput } from '@nextbasecms/ui'
 import React, { useState } from 'react'
 
 import { Section, Variant } from '../shared.js'

@@ -18,11 +18,11 @@ import {
 
 test.suite('Localized draft preservation', { config: './config.ts' }, () => {
   test('should preserve other published collection locales when unpublishing with a pending draft', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await publishSharedCollectionLocales({ payload })
+    const doc = await publishSharedCollectionLocales({ nextbase })
 
-    await payload.update({
+    await nextbase.update({
       overrideAccess: true,
       collection: allFieldsLocalizedSlug,
       id: doc.id,
@@ -31,7 +31,7 @@ test.suite('Localized draft preservation', { config: './config.ts' }, () => {
       data: { _status: 'draft', text: 'Spanish draft' },
     })
 
-    await payload.update({
+    await nextbase.update({
       overrideAccess: true,
       collection: allFieldsLocalizedSlug,
       id: doc.id,
@@ -39,7 +39,7 @@ test.suite('Localized draft preservation', { config: './config.ts' }, () => {
       data: { _status: 'draft', text: 'English unpublished' },
     })
 
-    const stored = await payload.db.findOne({
+    const stored = await nextbase.db.findOne({
       collection: allFieldsLocalizedSlug,
       locale: 'all',
       where: { id: { equals: doc.id } },
@@ -50,11 +50,11 @@ test.suite('Localized draft preservation', { config: './config.ts' }, () => {
   })
 
   test('should preserve other published global locales when unpublishing with a pending draft', async ({
-    payload,
+    nextbase,
   }) => {
-    await publishSharedGlobalLocales({ payload })
+    await publishSharedGlobalLocales({ nextbase })
 
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       overrideAccess: true,
       slug: localizedStatusSharedGlobalSlug,
       locale: spanishLocale,
@@ -62,14 +62,14 @@ test.suite('Localized draft preservation', { config: './config.ts' }, () => {
       data: { _status: 'draft', localizedText: 'Spanish draft' },
     })
 
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       overrideAccess: true,
       slug: localizedStatusSharedGlobalSlug,
       locale: defaultLocale,
       data: { _status: 'draft', localizedText: 'English unpublished' },
     })
 
-    const stored = await payload.db.findGlobal({
+    const stored = await nextbase.db.findGlobal({
       slug: localizedStatusSharedGlobalSlug,
       locale: 'all',
     })
@@ -80,14 +80,14 @@ test.suite('Localized draft preservation', { config: './config.ts' }, () => {
 
   test.for(['localized', 'shared'] as const)(
     'should preserve collection status when field access denies draft status changes during a %s edit',
-    async (editType, { payload }) => {
-      const doc = await payload.create({
+    async (editType, { nextbase }) => {
+      const doc = await nextbase.create({
         collection: publicationFieldAccessSlug,
         data: { _status: 'published', sharedText: 'Published shared value', title: 'Published' },
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: publicationFieldAccessSlug,
         data: {
@@ -100,7 +100,7 @@ test.suite('Localized draft preservation', { config: './config.ts' }, () => {
         overrideAccess: false,
       })
 
-      const draft = await payload.findByID({
+      const draft = await nextbase.findByID({
         id: doc.id,
         collection: publicationFieldAccessSlug,
         draft: true,
@@ -118,14 +118,14 @@ test.suite('Localized draft preservation', { config: './config.ts' }, () => {
 
   test.for(['localized', 'shared'] as const)(
     'should preserve global status when field access denies draft status changes during a %s edit',
-    async (editType, { payload }) => {
-      await payload.updateGlobal({
+    async (editType, { nextbase }) => {
+      await nextbase.updateGlobal({
         slug: publicationFieldAccessGlobalSlug,
         data: { _status: 'published', sharedText: 'Published shared value', title: 'Published' },
         overrideAccess: true,
       })
 
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: publicationFieldAccessGlobalSlug,
         data: {
           _status: 'draft',
@@ -137,7 +137,7 @@ test.suite('Localized draft preservation', { config: './config.ts' }, () => {
         overrideAccess: false,
       })
 
-      const versions = await payload.findGlobalVersions({
+      const versions = await nextbase.findGlobalVersions({
         slug: publicationFieldAccessGlobalSlug,
         limit: 1,
         locale: defaultLocale,
@@ -156,17 +156,17 @@ test.suite('Localized draft preservation', { config: './config.ts' }, () => {
     },
   )
 
-  test('should draft all locales when a shared array is cleared with null', async ({ payload }) => {
-    expect(payload.collections[allFieldsLocalizedSlug].config.versions).toMatchObject({
+  test('should draft all locales when a shared array is cleared with null', async ({ nextbase }) => {
+    expect(nextbase.collections[allFieldsLocalizedSlug].config.versions).toMatchObject({
       drafts: { localizeStatus: true },
     })
 
     const doc = await publishSharedCollectionLocales({
-      payload,
+      nextbase,
       data: { nonLocalizedArray: [{ localizedItem: 'Published row' }] },
     })
 
-    await payload.update({
+    await nextbase.update({
       id: doc.id,
       collection: allFieldsLocalizedSlug,
       data: { _status: 'draft', nonLocalizedArray: null },
@@ -175,7 +175,7 @@ test.suite('Localized draft preservation', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const draft = await payload.findByID({
+    const draft = await nextbase.findByID({
       id: doc.id,
       collection: allFieldsLocalizedSlug,
       draft: true,
@@ -190,14 +190,14 @@ test.suite('Localized draft preservation', { config: './config.ts' }, () => {
 
   for (const field of ['sharedRows', 'sharedBlocks'] as const) {
     test(`should preserve other global locale statuses when only a localized ${field} child changes`, async ({
-      payload,
+      nextbase,
     }) => {
       const row = {
         ...(field === 'sharedBlocks' ? { blockType: 'sharedTextBlock' as const } : {}),
         localizedText: 'English published',
         sharedText: 'Shared published',
       }
-      const english = await payload.updateGlobal({
+      const english = await nextbase.updateGlobal({
         slug: localizedStatusSharedGlobalSlug,
         data: { _status: 'published', [field]: [row] },
         locale: defaultLocale,
@@ -205,7 +205,7 @@ test.suite('Localized draft preservation', { config: './config.ts' }, () => {
       })
       const rowID = english[field]![0]!.id
 
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: localizedStatusSharedGlobalSlug,
         data: {
           _status: 'published',
@@ -214,7 +214,7 @@ test.suite('Localized draft preservation', { config: './config.ts' }, () => {
         locale: spanishLocale,
         overrideAccess: true,
       })
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: localizedStatusSharedGlobalSlug,
         data: {
           _status: 'draft',
@@ -231,7 +231,7 @@ test.suite('Localized draft preservation', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const draft = await payload.findGlobal({
+      const draft = await nextbase.findGlobal({
         slug: localizedStatusSharedGlobalSlug,
         draft: true,
         locale: 'all',

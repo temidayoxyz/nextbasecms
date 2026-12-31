@@ -5,7 +5,7 @@ import type {
   TransformFileResult,
   TransformValidate,
   UploadTransformer,
-} from 'payload'
+} from 'nextbase'
 
 /**
  * What the contract test transformer does in one `transformFile` call. A test passes these as

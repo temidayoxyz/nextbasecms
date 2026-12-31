@@ -17,7 +17,7 @@ The configuration for folders is done in two places, the collection config and t
 
 ## Folder Configuration
 
-On the payload config, you can configure the following settings under the `folders` property:
+On the nextbase config, you can configure the following settings under the `folders` property:
 
 ```ts
 // Type definition
@@ -53,7 +53,7 @@ type RootFoldersConfiguration = {
   /**
    * Slug for the folder collection
    *
-   * @default "payload-folders"
+   * @default "nextbase-folders"
    */
   slug?: string
 }
@@ -62,7 +62,7 @@ type RootFoldersConfiguration = {
 ```ts
 // Example usage
 
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -75,7 +75,7 @@ const config = buildConfig({
       },
     ], // optional
     fieldName: 'folder', // optional
-    slug: 'payload-folders', // optional
+    slug: 'nextbase-folders', // optional
     // highlight-end
   },
 })
@@ -103,7 +103,7 @@ type CollectionFoldersConfiguration =
 ```ts
 // Example usage
 
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   collections: [

@@ -1,4 +1,4 @@
-import type { WidgetServerProps } from 'payload'
+import type { WidgetServerProps } from 'nextbase'
 
 import React from 'react'
 
@@ -9,8 +9,8 @@ import './index.css'
  * @internal - may change or be removed without a major version bump
  */
 export function WelcomeWidget({ req, user }: WidgetServerProps) {
-  const userCollection = req.payload.config.collections.find(
-    ({ slug }) => slug === req.payload.config.admin.user,
+  const userCollection = req.nextbase.config.collections.find(
+    ({ slug }) => slug === req.nextbase.config.admin.user,
   )
   const displayName = getWelcomeDisplay({
     useAsTitle: userCollection?.admin.useAsTitle,

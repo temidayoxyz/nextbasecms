@@ -1,8 +1,8 @@
-import type { PostgresAdapter } from '@payloadcms/db-postgres'
-import type { DrizzleAdapter } from '@payloadcms/drizzle'
+import type { PostgresAdapter } from '@nextbasecms/db-postgres'
+import type { DrizzleAdapter } from '@nextbasecms/drizzle'
 
 import path from 'path'
-import { BasePayload, buildConfig, type DatabaseAdapterObj, type Payload } from 'payload'
+import { BaseNextbase, buildConfig, type DatabaseAdapterObj, type Nextbase } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -15,7 +15,7 @@ test.suite(
   'postgres read replicas',
   { db: (adapter) => adapter === 'postgres-read-replicas' },
   () => {
-    let payload: Payload
+    let nextbase: Nextbase
     let adapter: DrizzleAdapter
 
     test.beforeAll(async () => {
@@ -72,12 +72,12 @@ test.suite(
         ],
       })
 
-      payload = await new BasePayload().init({ config })
-      adapter = payload.db
+      nextbase = await new BaseNextbase().init({ config })
+      adapter = nextbase.db
     })
 
     test.afterAll(async () => {
-      await payload.destroy()
+      await nextbase.destroy()
     })
 
     test.describe('adapter wiring', () => {
@@ -89,7 +89,7 @@ test.suite(
       test('should set lastWriteTimestamp after a create', async () => {
         adapter.lastWriteTimestamp = undefined
 
-        await payload.create({
+        await nextbase.create({
           collection: 'posts',
           data: { title: 'write-tracking' },
           overrideAccess: true,
@@ -101,14 +101,14 @@ test.suite(
       })
 
       test('should set lastWriteTimestamp after an update', async () => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'posts',
           data: { title: 'before-update' },
           overrideAccess: true,
         })
         adapter.lastWriteTimestamp = undefined
 
-        await payload.update({
+        await nextbase.update({
           collection: 'posts',
           id: doc.id,
           data: { title: 'after-update' },
@@ -119,14 +119,14 @@ test.suite(
       })
 
       test('should set lastWriteTimestamp after a delete', async () => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'posts',
           data: { title: 'to-delete' },
           overrideAccess: true,
         })
         adapter.lastWriteTimestamp = undefined
 
-        await payload.delete({ collection: 'posts', id: doc.id, overrideAccess: true })
+        await nextbase.delete({ collection: 'posts', id: doc.id, overrideAccess: true })
 
         expect(adapter.lastWriteTimestamp).toBeDefined()
       })
@@ -134,13 +134,13 @@ test.suite(
 
     test.describe('read-after-write consistency (default window)', () => {
       test('should find a document immediately after creating it', async () => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'posts',
           data: { title: 'find-after-create' },
           overrideAccess: true,
         })
 
-        const found = await payload.findByID({
+        const found = await nextbase.findByID({
           collection: 'posts',
           id: doc.id,
           overrideAccess: true,
@@ -151,20 +151,20 @@ test.suite(
       })
 
       test('should find updated data immediately after updating', async () => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'posts',
           data: { title: 'original' },
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           collection: 'posts',
           id: doc.id,
           data: { title: 'updated' },
           overrideAccess: true,
         })
 
-        const found = await payload.findByID({
+        const found = await nextbase.findByID({
           collection: 'posts',
           id: doc.id,
           overrideAccess: true,
@@ -176,11 +176,11 @@ test.suite(
       test('should return correct count immediately after creating documents', async () => {
         const unique = `count-test-${Date.now()}`
 
-        await payload.create({ collection: 'posts', data: { title: unique }, overrideAccess: true })
-        await payload.create({ collection: 'posts', data: { title: unique }, overrideAccess: true })
-        await payload.create({ collection: 'posts', data: { title: unique }, overrideAccess: true })
+        await nextbase.create({ collection: 'posts', data: { title: unique }, overrideAccess: true })
+        await nextbase.create({ collection: 'posts', data: { title: unique }, overrideAccess: true })
+        await nextbase.create({ collection: 'posts', data: { title: unique }, overrideAccess: true })
 
-        const result = await payload.count({
+        const result = await nextbase.count({
           collection: 'posts',
           where: { title: { equals: unique } },
           overrideAccess: true,
@@ -190,15 +190,15 @@ test.suite(
       })
 
       test('should not find a document after deleting it', async () => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'posts',
           data: { title: 'delete-me' },
           overrideAccess: true,
         })
 
-        await payload.delete({ collection: 'posts', id: doc.id, overrideAccess: true })
+        await nextbase.delete({ collection: 'posts', id: doc.id, overrideAccess: true })
 
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'posts',
           where: { id: { equals: doc.id } },
           overrideAccess: true,
@@ -214,7 +214,7 @@ test.suite(
         adapter.readReplicasAfterWriteInterval = 0
 
         // Create a doc — this sets lastWriteTimestamp
-        await payload.create({
+        await nextbase.create({
           collection: 'posts',
           data: { title: 'interval-zero' },
           overrideAccess: true,
@@ -237,7 +237,7 @@ test.suite(
     test.describe('expired write window falls back to replica routing', () => {
       test('should route to replica when lastWriteTimestamp is old', async () => {
         // Create a doc so the table has data
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'posts',
           data: { title: 'old-write' },
           overrideAccess: true,
@@ -249,7 +249,7 @@ test.suite(
         // This read should go through adapter.drizzle (replica-wrapped).
         // With real replication in Docker, the replica should have caught up
         // by now, so the read still succeeds.
-        const found = await payload.findByID({
+        const found = await nextbase.findByID({
           collection: 'posts',
           id: doc.id,
           overrideAccess: true,
@@ -264,7 +264,7 @@ test.suite(
       test('should create a document with a version without errors', async () => {
         // This exercises createVersion which previously lacked getPrimaryDb,
         // causing the read-back after insert to hit a stale replica
-        const doc = await (payload as any).create({
+        const doc = await (nextbase as any).create({
           overrideAccess: true,
           collection: 'posts',
           data: { title: 'versioned-doc', _status: 'draft' },
@@ -274,7 +274,7 @@ test.suite(
         expect(doc).toBeDefined()
         expect(doc.title).toBe('versioned-doc')
 
-        const versions = await (payload as any).findVersions({
+        const versions = await (nextbase as any).findVersions({
           overrideAccess: true,
           collection: 'posts',
           where: { parent: { equals: doc.id } },
@@ -284,7 +284,7 @@ test.suite(
       })
 
       test('should update a draft and create a new version without errors', async () => {
-        const doc = await (payload as any).create({
+        const doc = await (nextbase as any).create({
           overrideAccess: true,
           collection: 'posts',
           data: { title: 'draft-original', _status: 'draft' },
@@ -292,7 +292,7 @@ test.suite(
         })
 
         // This triggers updateOne (has getPrimaryDb) + createVersion (now fixed)
-        const updated = await (payload as any).update({
+        const updated = await (nextbase as any).update({
           overrideAccess: true,
           collection: 'posts',
           id: doc.id,
@@ -302,7 +302,7 @@ test.suite(
 
         expect(updated.title).toBe('draft-updated')
 
-        const versions = await (payload as any).findVersions({
+        const versions = await (nextbase as any).findVersions({
           overrideAccess: true,
           collection: 'posts',
           where: { parent: { equals: doc.id } },
@@ -312,14 +312,14 @@ test.suite(
       })
 
       test('should restore a version without errors', async () => {
-        const doc = await (payload as any).create({
+        const doc = await (nextbase as any).create({
           overrideAccess: true,
           collection: 'posts',
           data: { title: 'restore-v1', _status: 'draft' },
           draft: true,
         })
 
-        await (payload as any).update({
+        await (nextbase as any).update({
           overrideAccess: true,
           collection: 'posts',
           id: doc.id,
@@ -327,7 +327,7 @@ test.suite(
           draft: true,
         })
 
-        const versions = await (payload as any).findVersions({
+        const versions = await (nextbase as any).findVersions({
           overrideAccess: true,
           collection: 'posts',
           where: { parent: { equals: doc.id } },
@@ -337,7 +337,7 @@ test.suite(
         const firstVersion = versions.docs[versions.docs.length - 1]!
 
         // restoreVersion triggers updateVersion (now fixed)
-        const restored = await (payload as any).restoreVersion({
+        const restored = await (nextbase as any).restoreVersion({
           overrideAccess: true,
           collection: 'posts',
           id: firstVersion.id,
@@ -350,7 +350,7 @@ test.suite(
     test.describe('global operations use primary for read-back', () => {
       test('should create and update a global without errors', async () => {
         // First update creates the global row (createGlobal, now fixed)
-        const result = await (payload as any).updateGlobal({
+        const result = await (nextbase as any).updateGlobal({
           overrideAccess: true,
           slug: 'settings',
           data: { siteTitle: 'My Site' },
@@ -360,7 +360,7 @@ test.suite(
         expect(result.siteTitle).toBe('My Site')
 
         // Second update uses updateGlobal path (also fixed)
-        const updated = await (payload as any).updateGlobal({
+        const updated = await (nextbase as any).updateGlobal({
           overrideAccess: true,
           slug: 'settings',
           data: { siteTitle: 'Updated Site' },
@@ -371,7 +371,7 @@ test.suite(
 
       test('should create and update a versioned global without errors', async () => {
         // This exercises createGlobalVersion (now fixed)
-        const result = await (payload as any).updateGlobal({
+        const result = await (nextbase as any).updateGlobal({
           overrideAccess: true,
           slug: 'nav',
           data: { label: 'Home' },
@@ -380,7 +380,7 @@ test.suite(
         expect(result).toBeDefined()
         expect(result.label).toBe('Home')
 
-        const versions = await (payload as any).findGlobalVersions({
+        const versions = await (nextbase as any).findGlobalVersions({
           overrideAccess: true,
           slug: 'nav',
         })
@@ -388,7 +388,7 @@ test.suite(
         expect(versions.docs.length).toBeGreaterThanOrEqual(1)
 
         // Update again to exercise updateGlobalVersion path
-        const updated = await (payload as any).updateGlobal({
+        const updated = await (nextbase as any).updateGlobal({
           overrideAccess: true,
           slug: 'nav',
           data: { label: 'Updated Home' },
@@ -400,14 +400,14 @@ test.suite(
 
     test.describe('delete operations use primary for pre-delete read', () => {
       test('should delete a document and return the deleted data without errors', async () => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'posts',
           data: { title: 'to-delete-replica-test' },
           overrideAccess: true,
         })
 
         // deleteOne reads the doc before deleting (now uses getPrimaryDb)
-        const deleted = await payload.delete({
+        const deleted = await nextbase.delete({
           collection: 'posts',
           id: doc.id,
           overrideAccess: true,

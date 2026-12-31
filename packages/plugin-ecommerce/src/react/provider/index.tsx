@@ -1,7 +1,7 @@
 'use client'
-import type { DefaultDocumentIDType } from 'payload'
+import type { DefaultDocumentIDType } from 'nextbase'
 
-import { deepMergeSimple, formatAdminURL } from 'payload/shared'
+import { deepMergeSimple, formatAdminURL } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 

@@ -1,6 +1,6 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { slugField } from 'payload'
+import { slugField } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',

@@ -1,18 +1,18 @@
-import type { BasePayload, User } from 'payload'
+import type { BaseNextbase, User } from 'nextbase'
 
-import { PREFERENCE_KEYS } from 'payload/shared'
+import { PREFERENCE_KEYS } from 'nextbase/shared'
 
 import type { WidgetItem } from '../index.client.js'
 
 import { getPreferences } from '../../../../../utilities/upsertPreferences.js'
 
 export async function getItemsFromPreferences(
-  payload: BasePayload,
+  nextbase: BaseNextbase,
   user: User,
 ): Promise<null | WidgetItem[]> {
   const savedPreferences = await getPreferences(
     PREFERENCE_KEYS.DASHBOARD_LAYOUT,
-    payload,
+    nextbase,
     user.id,
     user.collection,
   )

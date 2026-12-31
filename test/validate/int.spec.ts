@@ -1,19 +1,19 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test"] }] -- Tests use the shared fixture wrapper. */
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
-import { buildEditorState } from '@payloadcms/richtext-lexical'
+import { buildEditorState } from '@nextbasecms/richtext-lexical'
 import { randomUUID } from 'crypto'
 import fs from 'fs/promises'
 import path from 'path'
 import {
-  createPayloadRequest,
+  createNextbaseRequest,
   getCollectionInputSchema,
   getGlobalInputSchema,
   initTransaction,
   validateCollectionData,
   validateGlobalData,
   ValidationError,
-} from 'payload'
+} from 'nextbase'
 import { expect, vitest } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
@@ -62,8 +62,8 @@ import {
   writeTargetsSlug,
 } from './shared.js'
 
-const formatGraphQLID = ({ id, payload }: { id: number | string; payload: Payload }) =>
-  payload.db.defaultIDType === 'number' ? id : `"${id}"`
+const formatGraphQLID = ({ id, nextbase }: { id: number | string; nextbase: Nextbase }) =>
+  nextbase.db.defaultIDType === 'number' ? id : `"${id}"`
 
 function buildNestedFieldValidateBlockRichText(value: string) {
   return {
@@ -108,13 +108,13 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       requiredSettings: { count: 1 },
     }
 
-    const validate = ({ data, req }: { data: Record<string, unknown>; req: PayloadRequest }) =>
+    const validate = ({ data, req }: { data: Record<string, unknown>; req: NextbaseRequest }) =>
       entity === 'collection'
         ? validateCollectionData({ slug: inputSchemaCollectionSlug, data, req })
         : validateGlobalData({ slug: inputSchemaGlobalSlug, data, req })
 
-    test('should accept populated optional fields', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload })
+    test('should accept populated optional fields', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
 
       expect(() =>
         validate({
@@ -138,8 +138,8 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       { field: 'nullableCoordinates', value: { latitude: -90, longitude: 180 } },
       { field: 'location', value: { coords: [10, 20] } },
       { field: 'location', value: { coords: { latitude: 20, longitude: 10 } } },
-    ])('should accept $value for $field', async ({ field, value }, { payload }) => {
-      const req = await createPayloadRequest({ payload })
+    ])('should accept $value for $field', async ({ field, value }, { nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
 
       expect(() => validate({ data: { ...requiredData, [field]: value }, req })).not.toThrow()
     })
@@ -153,8 +153,8 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       'nullableCoordinates',
       'location',
       'exclusive',
-    ])('should accept null for optional %s', async (field, { payload }) => {
-      const req = await createPayloadRequest({ payload })
+    ])('should accept null for optional %s', async (field, { nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
 
       expect(() => validate({ data: { ...requiredData, [field]: null }, req })).not.toThrow()
     })
@@ -175,16 +175,16 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       { field: 'content', value: { root: { children: 'invalid' } } },
       { field: 'requiredSettings', value: null },
       { field: 'requiredContent', value: null },
-    ])('should reject invalid $value for $field', async ({ field, value }, { payload }) => {
-      const req = await createPayloadRequest({ payload })
+    ])('should reject invalid $value for $field', async ({ field, value }, { nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
 
       expect(() => validate({ data: { ...requiredData, [field]: value }, req })).toThrow(
         ValidationError,
       )
     })
 
-    test('should keep the default tool schema compact', async ({ payload }) => {
-      const req = await createPayloadRequest({ payload })
+    test('should keep the default tool schema compact', async ({ nextbase }) => {
+      const req = await createNextbaseRequest({ nextbase })
       const schema =
         entity === 'collection'
           ? getCollectionInputSchema({ collectionSlug: inputSchemaCollectionSlug, req })
@@ -214,9 +214,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
   })
 
   test('should reuse a named group in the collection input schema and Lexical blocks, links and uploads', async ({
-    payload,
+    nextbase,
   }) => {
-    const req = await createPayloadRequest({ payload })
+    const req = await createNextbaseRequest({ nextbase })
     const schema = getCollectionInputSchema({ collectionSlug: inputSchemaCollectionSlug, req })
 
     expect(schema?.properties?.meta).toEqual({ $ref: '#/$defs/InputMetaInput' })
@@ -226,9 +226,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
   })
 
   test('should reject missing required fields in the collection input schema', async ({
-    payload,
+    nextbase,
   }) => {
-    const req = await createPayloadRequest({ payload })
+    const req = await createNextbaseRequest({ nextbase })
 
     expect(() =>
       validateCollectionData({ slug: inputSchemaCollectionSlug, data: {}, req }),
@@ -237,12 +237,12 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
   test.describe('collections', () => {
     test('should not add locale metadata to normal create validation errors', async ({
-      payload,
+      nextbase,
     }) => {
       let validationError: unknown
 
       try {
-        await payload.create({
+        await nextbase.create({
           collection: publishCollectionSlug,
           data: {
             ...getPublishCollectionLocaleData({ title: '' }),
@@ -271,9 +271,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should not add locale metadata to normal update validation errors', async ({
-      payload,
+      nextbase,
     }) => {
-      const stored = await payload.create({
+      const stored = await nextbase.create({
         collection: publishCollectionSlug,
         data: getPublishCollectionLocaleData({ title: 'Stored title' }),
         locale: 'en',
@@ -282,7 +282,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       let validationError: unknown
 
       try {
-        await payload.update({
+        await nextbase.update({
           id: stored.id,
           collection: publishCollectionSlug,
           data: {
@@ -317,14 +317,14 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         db: (adapter) =>
           adapter === 'mongodb' || adapter === 'mongodb-atlas' || adapter === 'documentdb',
       },
-      async ({ payload }) => {
-        const req = await createPayloadRequest({ payload })
+      async ({ nextbase }) => {
+        const req = await createNextbaseRequest({ nextbase })
 
         await initTransaction(req)
         expect(req.transactionID).toBeTruthy()
 
         try {
-          const result = await payload.validate({
+          const result = await nextbase.validate({
             collection: validationUniqueCollectionSlug,
             data: { localizedUniqueValue: 'new-localized-value', uniqueValue: 'new-value' },
             locale: 'en',
@@ -334,13 +334,13 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
           expect(result).toMatchObject({ valid: true })
         } finally {
-          await payload.db.rollbackTransaction(await req.transactionID!)
+          await nextbase.db.rollbackTransaction(await req.transactionID!)
         }
       },
     )
 
-    test('should report a configured unique field conflict', async ({ payload }) => {
-      await payload.create({
+    test('should report a configured unique field conflict', async ({ nextbase }) => {
+      await nextbase.create({
         collection: validationUniqueCollectionSlug,
         data: {
           uniqueValue: 'already-used',
@@ -348,7 +348,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationUniqueCollectionSlug,
         data: {
           uniqueValue: ' already-used ',
@@ -373,16 +373,16 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         db: (adapter) =>
           adapter === 'mongodb' || adapter === 'mongodb-atlas' || adapter === 'documentdb',
       },
-      async ({ payload }) => {
-        const transactionID = await payload.db.beginTransaction()
+      async ({ nextbase }) => {
+        const transactionID = await nextbase.db.beginTransaction()
 
         expect(transactionID).toBeTruthy()
 
-        const req = await createPayloadRequest({ payload, req: { transactionID } })
+        const req = await createNextbaseRequest({ nextbase, req: { transactionID } })
         const data = { uniqueValue: 'uncommitted' }
 
         try {
-          await payload.create({
+          await nextbase.create({
             collection: validationUniqueCollectionSlug,
             data,
             overrideAccess: true,
@@ -390,14 +390,14 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
           })
 
           expect(
-            await payload.validate({
+            await nextbase.validate({
               collection: validationUniqueCollectionSlug,
               data,
               overrideAccess: true,
             }),
           ).toMatchObject({ valid: true })
           expect(
-            await payload.validate({
+            await nextbase.validate({
               collection: validationUniqueCollectionSlug,
               data,
               overrideAccess: true,
@@ -406,13 +406,13 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
           ).toMatchObject({ errors: [{ path: 'uniqueValue' }], valid: false })
           expect(req.transactionID).toBe(transactionID)
         } finally {
-          await payload.db.rollbackTransaction(transactionID!)
+          await nextbase.db.rollbackTransaction(transactionID!)
         }
       },
     )
 
-    test('should report a localized unique field conflict', async ({ payload }) => {
-      await payload.create({
+    test('should report a localized unique field conflict', async ({ nextbase }) => {
+      await nextbase.create({
         collection: validationUniqueCollectionSlug,
         data: {
           localizedUniqueValue: 'already-used-localized-value',
@@ -422,7 +422,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationUniqueCollectionSlug,
         data: {
           localizedUniqueValue: 'already-used-localized-value',
@@ -442,8 +442,8 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
     })
 
-    test('should report a unique field conflict with a trashed document', async ({ payload }) => {
-      const storedDocument = await payload.create({
+    test('should report a unique field conflict with a trashed document', async ({ nextbase }) => {
+      const storedDocument = await nextbase.create({
         collection: validationUniqueCollectionSlug,
         data: {
           uniqueValue: 'trashed-unique-value',
@@ -451,7 +451,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: storedDocument.id,
         collection: validationUniqueCollectionSlug,
         data: {
@@ -460,7 +460,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationUniqueCollectionSlug,
         data: {
           uniqueValue: 'trashed-unique-value',
@@ -480,9 +480,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should report a configured compound unique index conflict for a partial update', async ({
-      payload,
+      nextbase,
     }) => {
-      await payload.create({
+      await nextbase.create({
         collection: validationUniqueCollectionSlug,
         data: {
           compoundScope: 'scope-a',
@@ -491,7 +491,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         },
         overrideAccess: true,
       })
-      const storedDocument = await payload.create({
+      const storedDocument = await nextbase.create({
         collection: validationUniqueCollectionSlug,
         data: {
           compoundScope: 'scope-b',
@@ -501,7 +501,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         id: storedDocument.id,
         collection: validationUniqueCollectionSlug,
         data: {
@@ -525,9 +525,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should report a compound unique index conflict with a trashed document', async ({
-      payload,
+      nextbase,
     }) => {
-      const storedDocument = await payload.create({
+      const storedDocument = await nextbase.create({
         collection: validationUniqueCollectionSlug,
         data: {
           compoundScope: 'trashed-scope',
@@ -537,7 +537,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: storedDocument.id,
         collection: validationUniqueCollectionSlug,
         data: {
@@ -546,7 +546,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationUniqueCollectionSlug,
         data: {
           compoundScope: 'trashed-scope',
@@ -571,9 +571,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should exclude the stored document from configured uniqueness checks', async ({
-      payload,
+      nextbase,
     }) => {
-      const storedDocument = await payload.create({
+      const storedDocument = await nextbase.create({
         collection: validationUniqueCollectionSlug,
         data: {
           compoundScope: 'stored-scope',
@@ -583,7 +583,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         id: storedDocument.id,
         collection: validationUniqueCollectionSlug,
         data: {},
@@ -597,9 +597,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
     })
 
-    test('should use collection update access as the validate fallback', async ({ payload }) => {
+    test('should use collection update access as the validate fallback', async ({ nextbase }) => {
       await expect(
-        payload.validate({
+        nextbase.validate({
           collection: validationFallbackCollectionSlug,
           data: {
             title: 'Candidate title',
@@ -612,7 +612,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.validate({
+        nextbase.validate({
           collection: validationFallbackCollectionSlug,
           context: {
             allowUpdateFallback: true,
@@ -636,10 +636,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should prefer explicit collection validate access over its update access fallback', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.validate({
+        nextbase.validate({
           collection: validationDeniedCollectionSlug,
           data: {
             title: 'Candidate title',
@@ -653,17 +653,17 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should let an explicit null user override an authenticated reused collection request', async ({
-      payload,
+      nextbase,
     }) => {
       const req = {
         user: {
           id: 'authenticated-user',
           collection: validationCollectionSlug,
         } as never,
-      } satisfies Partial<PayloadRequest>
+      } satisfies Partial<NextbaseRequest>
 
       await expect(
-        payload.validate({
+        nextbase.validate({
           collection: validationFallbackCollectionSlug,
           context: {
             requireValidationUser: true,
@@ -685,9 +685,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should fall back to field update access with the validate operation', async ({
-      payload,
+      nextbase,
     }) => {
-      const excludedResult = await payload.validate({
+      const excludedResult = await nextbase.validate({
         collection: validationFallbackCollectionSlug,
         context: {
           allowUpdateFallback: true,
@@ -707,7 +707,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
       clearValidationEvents()
 
-      const includedResult = await payload.validate({
+      const includedResult = await nextbase.validate({
         collection: validationFallbackCollectionSlug,
         context: {
           allowFieldUpdateFallback: true,
@@ -737,9 +737,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should prefer explicit field validate access over its update access fallback', async ({
-      payload,
+      nextbase,
     }) => {
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationFallbackCollectionSlug,
         context: {
           allowUpdateFallback: true,
@@ -764,9 +764,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should apply update access fallback constraints to stored collection validation', async ({
-      payload,
+      nextbase,
     }) => {
-      const stored = await payload.create({
+      const stored = await nextbase.create({
         collection: validationWhereCollectionSlug,
         data: {
           scope: 'allowed',
@@ -776,7 +776,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.validate({
+        nextbase.validate({
           id: stored.id,
           collection: validationWhereCollectionSlug,
           context: {
@@ -791,7 +791,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.validate({
+        nextbase.validate({
           id: stored.id,
           collection: validationWhereCollectionSlug,
           context: {
@@ -807,10 +807,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject a Where policy for collection create-candidate validation', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.validate({
+        nextbase.validate({
           collection: validationWhereCollectionSlug,
           context: {
             validationScope: 'allowed',
@@ -830,9 +830,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should apply validation access to the latest collection draft before the main document', async ({
-      payload,
+      nextbase,
     }) => {
-      const stored = await payload.create({
+      const stored = await nextbase.create({
         collection: validationWhereCollectionSlug,
         data: {
           scope: 'main-denied',
@@ -841,7 +841,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: stored.id,
         collection: validationWhereCollectionSlug,
         data: {
@@ -853,7 +853,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.validate({
+        nextbase.validate({
           id: stored.id,
           collection: validationWhereCollectionSlug,
           context: {
@@ -870,9 +870,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should not fall back to an allowed main document when the latest draft is denied', async ({
-      payload,
+      nextbase,
     }) => {
-      const stored = await payload.create({
+      const stored = await nextbase.create({
         collection: validationWhereCollectionSlug,
         data: {
           scope: 'main-allowed',
@@ -881,7 +881,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: stored.id,
         collection: validationWhereCollectionSlug,
         data: {
@@ -893,7 +893,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.validate({
+        nextbase.validate({
           id: stored.id,
           collection: validationWhereCollectionSlug,
           context: {
@@ -909,17 +909,17 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should expose operation-sensitive validation permissions without changing the caller request', async ({
-      payload,
+      nextbase,
     }) => {
-      const req = await createPayloadRequest({
+      const req = await createNextbaseRequest({
         context: {
           allowValidation: true,
         },
-        payload,
+        nextbase,
       })
       req.operation = 'update'
 
-      const authResult = await payload.auth({
+      const authResult = await nextbase.auth({
         headers: new Headers(),
         req,
       })
@@ -946,9 +946,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should validate explicit locales and tag only the invalid locale', async ({
-      payload,
+      nextbase,
     }) => {
-      const stored = await payload.create({
+      const stored = await nextbase.create({
         collection: validationCollectionSlug,
         data: {
           summary: 'stored summary',
@@ -957,7 +957,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         locale: 'en',
         overrideAccess: true,
       })
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         id: stored.id,
         collection: validationCollectionSlug,
         locale: ['en', 'es'],
@@ -975,9 +975,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should not honor fallbackLocale when the checked locale has no value of its own', async ({
-      payload,
+      nextbase,
     }) => {
-      const stored = await payload.create({
+      const stored = await nextbase.create({
         collection: validationCollectionSlug,
         data: {
           summary: 'stored summary',
@@ -987,7 +987,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         id: stored.id,
         collection: validationCollectionSlug,
         locale: 'de',
@@ -1005,10 +1005,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject null localized rows when validating a secondary collection locale', async ({
-      payload,
+      nextbase,
     }) => {
       for (const fieldName of ['localizedArray', 'localizedBlocks'] as const) {
-        const result = await payload.validate({
+        const result = await nextbase.validate({
           collection: publishCollectionSlug,
           data: {
             ...getPublishCollectionLocaleData({ title: 'Spanish candidate' }),
@@ -1031,10 +1031,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should accept null localized arrays and blocks when saving a secondary collection locale', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.create({
+        nextbase.create({
           collection: publishCollectionSlug,
           data: {
             ...getPublishCollectionLocaleData({ title: 'Spanish candidate' }),
@@ -1048,9 +1048,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should resolve all to every available locale through locale filtering', async ({
-      payload,
+      nextbase,
     }) => {
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationCollectionSlug,
         context: {
           availableLocaleCodes: ['en', 'de'],
@@ -1072,9 +1072,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should not duplicate a non-localized field error once per resolved locale', async ({
-      payload,
+      nextbase,
     }) => {
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationCollectionSlug,
         context: {
           availableLocaleCodes: ['en', 'de'],
@@ -1090,9 +1090,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should preserve the locale when a non-localized field fails for one locale', async ({
-      payload,
+      nextbase,
     }) => {
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationCollectionSlug,
         context: {
           failNonLocalizedFieldForLocale: 'de',
@@ -1118,9 +1118,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should preserve locale information for a stored localized field inside an omitted array', async ({
-      payload,
+      nextbase,
     }) => {
-      const draft = await payload.create({
+      const draft = await nextbase.create({
         collection: publishCollectionSlug,
         data: {
           ...getPublishCollectionLocaleData({ title: 'English draft' }),
@@ -1133,7 +1133,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       const nestedRowID = (draft as unknown as { nestedLocalizedArray: { id: string }[] })
         .nestedLocalizedArray[0]!.id
 
-      await payload.update({
+      await nextbase.update({
         id: draft.id,
         collection: publishCollectionSlug,
         data: {
@@ -1145,7 +1145,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         id: draft.id,
         collection: publishCollectionSlug,
         draft: true,
@@ -1168,9 +1168,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should preserve locale information when an omitted array hook returns a nested localized error', async ({
-      payload,
+      nextbase,
     }) => {
-      const draft = await payload.create({
+      const draft = await nextbase.create({
         collection: publishCollectionSlug,
         data: {
           ...getPublishCollectionLocaleData({ title: 'English draft' }),
@@ -1183,7 +1183,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       const nestedRowID = (draft as unknown as { nestedLocalizedArray: { id: string }[] })
         .nestedLocalizedArray[0]!.id
 
-      await payload.update({
+      await nextbase.update({
         id: draft.id,
         collection: publishCollectionSlug,
         data: {
@@ -1195,7 +1195,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         id: draft.id,
         collection: publishCollectionSlug,
         context: {
@@ -1220,8 +1220,8 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       ])
     })
 
-    test('should preserve different messages for one non-localized path', async ({ payload }) => {
-      const result = await payload.validate({
+    test('should preserve different messages for one non-localized path', async ({ nextbase }) => {
+      const result = await nextbase.validate({
         collection: validationCollectionSlug,
         context: {
           availableLocaleCodes: ['en', 'de'],
@@ -1251,8 +1251,8 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
     })
 
-    test('should deduplicate explicit locales in deterministic order', async ({ payload }) => {
-      const result = await payload.validate({
+    test('should deduplicate explicit locales in deterministic order', async ({ nextbase }) => {
+      const result = await nextbase.validate({
         collection: validationCollectionSlug,
         context: {
           trackLocalePasses: true,
@@ -1268,8 +1268,8 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       expect(localePassEvents.map(({ localeAtStart }) => localeAtStart)).toEqual(['es', 'en'])
     })
 
-    test('should use the default locale when locale is omitted', async ({ payload }) => {
-      const result = await payload.validate({
+    test('should use the default locale when locale is omitted', async ({ nextbase }) => {
+      const result = await nextbase.validate({
         collection: validationCollectionSlug,
         data: {
           summary: 'candidate summary',
@@ -1288,9 +1288,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
     })
 
-    test('should reject empty, unknown, and unavailable locale selectors', async ({ payload }) => {
+    test('should reject empty, unknown, and unavailable locale selectors', async ({ nextbase }) => {
       await expect(
-        payload.validate({
+        nextbase.validate({
           collection: validationCollectionSlug,
           data: {
             summary: 'candidate summary',
@@ -1301,7 +1301,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       ).rejects.toThrow('Validation requires a locale')
 
       await expect(
-        payload.validate({
+        nextbase.validate({
           collection: validationCollectionSlug,
           data: {
             summary: 'candidate summary',
@@ -1312,7 +1312,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       ).rejects.toThrow('unknown')
 
       await expect(
-        payload.validate({
+        nextbase.validate({
           collection: validationCollectionSlug,
           context: {
             availableLocaleCodes: ['en'],
@@ -1326,7 +1326,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       ).rejects.toThrow('es')
 
       await expect(
-        payload.validate({
+        nextbase.validate({
           collection: validationCollectionSlug,
           context: {
             availableLocaleCodes: [],
@@ -1341,9 +1341,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should cap concurrent locale passes at three with isolated request state', async ({
-      payload,
+      nextbase,
     }) => {
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationCollectionSlug,
         context: {
           trackLocalePasses: true,
@@ -1370,7 +1370,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should isolate mutable access data and request state between collection locale passes', async ({
-      payload,
+      nextbase,
     }) => {
       const candidateData = {
         isolation: { marker: 'caller' },
@@ -1398,9 +1398,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         responseHeaders: new Headers({ 'x-validation-isolation': 'caller' }),
         routeParams,
         transactionID,
-      } satisfies Partial<PayloadRequest>
+      } satisfies Partial<NextbaseRequest>
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationCollectionSlug,
         context,
         data: candidateData,
@@ -1447,19 +1447,19 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       expect(user.isolation.marker).toBe('caller')
       expect(
         validationRuntimeIdentityEvents.every(
-          (event) => event.payload === payload && event.transactionID === transactionID,
+          (event) => event.nextbase === nextbase && event.transactionID === transactionID,
         ),
       ).toBe(true)
       expect(req.transactionID).toBe(transactionID)
     })
 
     test('should return field errors for invalid create data without creating a document', async ({
-      payload,
+      nextbase,
     }) => {
       const req = {
         operation: 'update',
-      } satisfies Partial<PayloadRequest>
-      const result = await payload.validate({
+      } satisfies Partial<NextbaseRequest>
+      const result = await nextbase.validate({
         collection: validationCollectionSlug,
         data: {
           summary: 'candidate summary',
@@ -1479,7 +1479,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         valid: false,
       })
       expect(
-        await payload.count({ collection: validationCollectionSlug, overrideAccess: true }),
+        await nextbase.count({ collection: validationCollectionSlug, overrideAccess: true }),
       ).toEqual({
         totalDocs: 0,
       })
@@ -1487,9 +1487,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should require a username or email for auth collection create validation', async ({
-      payload,
+      nextbase,
     }) => {
-      const authFields = payload.collections[validationAuthCollectionSlug]!.config.fields
+      const authFields = nextbase.collections[validationAuthCollectionSlug]!.config.fields
 
       expect(
         authFields
@@ -1503,7 +1503,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         { name: 'username', required: false },
       ])
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationAuthCollectionSlug,
         data: {
           password: 'validation-password',
@@ -1522,9 +1522,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should prevent clearing both username and email during auth collection validation', async ({
-      payload,
+      nextbase,
     }) => {
-      const stored = await payload.create({
+      const stored = await nextbase.create({
         collection: validationAuthCollectionSlug,
         data: {
           password: 'validation-password',
@@ -1533,7 +1533,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         id: stored.id,
         collection: validationAuthCollectionSlug,
         data: {
@@ -1554,9 +1554,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should run validation hooks in order with the validate operation and unchanged context', async ({
-      payload,
+      nextbase,
     }) => {
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationCollectionSlug,
         context: {
           marker: 'caller context',
@@ -1590,9 +1590,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should pass the validate operation into nested Lexical field hooks', async ({
-      payload,
+      nextbase,
     }) => {
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationCollectionSlug,
         data: {
           blockRichText: buildNestedFieldValidateBlockRichText('nested block value'),
@@ -1620,8 +1620,8 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       expect(nestedBlockFieldBeforeChangeEvent?.requestOperation).toBe('validate')
     })
 
-    test('should apply defaults before validating required fields', async ({ payload }) => {
-      const result = await payload.validate({
+    test('should apply defaults before validating required fields', async ({ nextbase }) => {
+      const result = await nextbase.validate({
         collection: validationCollectionSlug,
         data: {
           summary: 'candidate summary',
@@ -1638,9 +1638,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should apply required createdBy authorship during create validation', async ({
-      payload,
+      nextbase,
     }) => {
-      const userDocument = await payload.create({
+      const userDocument = await nextbase.create({
         collection: 'users',
         data: {
           email: 'validation-authorship@example.com',
@@ -1650,7 +1650,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
       const user = { ...userDocument, collection: 'users' as const }
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationNonLocalizedCollectionSlug,
         data: {
           title: 'Candidate title',
@@ -1665,7 +1665,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
     })
 
-    test('should reject missing required runtime arguments', async ({ payload }) => {
+    test('should reject missing required runtime arguments', async ({ nextbase }) => {
       const invalidArguments = [
         {
           args: {
@@ -1677,14 +1677,14 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       ]
 
       for (const { args, errorMessage } of invalidArguments) {
-        await expect(payload.validate(args as never)).rejects.toThrow(errorMessage)
+        await expect(nextbase.validate(args as never)).rejects.toThrow(errorMessage)
       }
     })
 
     test('should merge partial update data over the stored locale without persisting it', async ({
-      payload,
+      nextbase,
     }) => {
-      const stored = await payload.create({
+      const stored = await nextbase.create({
         collection: validationCollectionSlug,
         data: {
           location: [-0.12, 51.5],
@@ -1694,7 +1694,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         locale: 'en',
       })
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         id: stored.id,
         collection: validationCollectionSlug,
         data: {
@@ -1702,7 +1702,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         },
         locale: 'en',
       })
-      const afterValidation = await payload.findByID({
+      const afterValidation = await nextbase.findByID({
         id: stored.id,
         collection: validationCollectionSlug,
         locale: 'en',
@@ -1721,9 +1721,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject an explicit null point instead of restoring the stored collection value', async ({
-      payload,
+      nextbase,
     }) => {
-      const stored = await payload.create({
+      const stored = await nextbase.create({
         collection: validationCollectionSlug,
         data: {
           location: [-0.12, 51.5],
@@ -1733,7 +1733,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         locale: 'en',
       })
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         id: stored.id,
         collection: validationCollectionSlug,
         data: {
@@ -1741,7 +1741,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         },
         locale: 'en',
       })
-      const afterValidation = await payload.findByID({
+      const afterValidation = await nextbase.findByID({
         id: stored.id,
         collection: validationCollectionSlug,
         locale: 'en',
@@ -1761,9 +1761,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject a malformed point instead of restoring the stored collection value', async ({
-      payload,
+      nextbase,
     }) => {
-      const stored = await payload.create({
+      const stored = await nextbase.create({
         collection: validationCollectionSlug,
         data: {
           location: [-0.12, 51.5],
@@ -1773,7 +1773,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         locale: 'en',
       })
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         id: stored.id,
         collection: validationCollectionSlug,
         data: {
@@ -1793,8 +1793,8 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
     })
 
-    test('should use after-read values from a stored collection document', async ({ payload }) => {
-      const stored = await payload.create({
+    test('should use after-read values from a stored collection document', async ({ nextbase }) => {
+      const stored = await nextbase.create({
         collection: validationCollectionSlug,
         data: {
           afterReadValue: 'stored',
@@ -1805,7 +1805,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         id: stored.id,
         collection: validationCollectionSlug,
         context: {
@@ -1825,9 +1825,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should classify errors using data returned from collection hooks', async ({
-      payload,
+      nextbase,
     }) => {
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationCollectionSlug,
         context: {
           replaceSharedBlockWithLocalizedBlock: true,
@@ -1859,16 +1859,16 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should use the published collection as the validation base unless draft is true', async ({
-      payload,
+      nextbase,
     }) => {
       const draft = await seedPublishCollection({
         de: 'German optional',
         en: 'English draft',
         es: 'Spanish valid',
-        payload,
+        nextbase,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: draft.id,
         collection: publishCollectionSlug,
         data: {
@@ -1878,7 +1878,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         locale: 'en',
         overrideAccess: true,
       })
-      await payload.update({
+      await nextbase.update({
         id: draft.id,
         collection: publishCollectionSlug,
         data: {
@@ -1889,7 +1889,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const versionsBefore = await payload.countVersions({
+      const versionsBefore = await nextbase.countVersions({
         collection: publishCollectionSlug,
         overrideAccess: true,
         where: {
@@ -1898,37 +1898,37 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
           },
         },
       })
-      const defaultResult = await payload.validate({
+      const defaultResult = await nextbase.validate({
         id: draft.id,
         collection: publishCollectionSlug,
         locale: 'en',
       })
-      const publishedResult = await payload.validate({
+      const publishedResult = await nextbase.validate({
         id: draft.id,
         collection: publishCollectionSlug,
         draft: false,
         locale: 'en',
       })
-      const draftResult = await payload.validate({
+      const draftResult = await nextbase.validate({
         id: draft.id,
         collection: publishCollectionSlug,
         draft: true,
         locale: 'en',
       })
-      const publishedAfter = await payload.findByID({
+      const publishedAfter = await nextbase.findByID({
         id: draft.id,
         collection: publishCollectionSlug,
         locale: 'en',
         overrideAccess: true,
       })
-      const draftAfter = await payload.findByID({
+      const draftAfter = await nextbase.findByID({
         id: draft.id,
         collection: publishCollectionSlug,
         draft: true,
         locale: 'en',
         overrideAccess: true,
       })
-      const versionsAfter = await payload.countVersions({
+      const versionsAfter = await nextbase.countVersions({
         collection: publishCollectionSlug,
         overrideAccess: true,
         where: {
@@ -1961,14 +1961,14 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should execute first-class collection validation access and throw on denial', async ({
-      payload,
+      nextbase,
     }) => {
       const req = {
         operation: 'delete',
-      } satisfies Partial<PayloadRequest>
+      } satisfies Partial<NextbaseRequest>
 
       await expect(
-        payload.validate({
+        nextbase.validate({
           collection: validationCollectionSlug,
           context: {
             denyValidationAccess: true,
@@ -1990,14 +1990,14 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should restore the caller request operation after a collection hook throws', async ({
-      payload,
+      nextbase,
     }) => {
       const req = {
         operation: 'create',
-      } satisfies Partial<PayloadRequest>
+      } satisfies Partial<NextbaseRequest>
 
       await expect(
-        payload.validate({
+        nextbase.validate({
           collection: validationCollectionSlug,
           context: {
             throwValidationHook: true,
@@ -2015,9 +2015,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should return a validation result instead of throwing when a collection hook throws a ValidationError', async ({
-      payload,
+      nextbase,
     }) => {
-      const result = await payload.validate({
+      const result = await nextbase.validate({
         collection: validationCollectionSlug,
         context: {
           throwValidationErrorHook: true,
@@ -2041,10 +2041,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should return a validation result when a collection field beforeValidate hook throws a ValidationError', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.validate({
+        nextbase.validate({
           collection: validationCollectionSlug,
           context: {
             throwFieldValidationError: true,
@@ -2068,9 +2068,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
   })
 
   test.describe('globals', () => {
-    test('should use global update access as the validate fallback', async ({ payload }) => {
+    test('should use global update access as the validate fallback', async ({ nextbase }) => {
       await expect(
-        payload.validateGlobal({
+        nextbase.validateGlobal({
           slug: validationFallbackGlobalSlug,
           data: {
             title: 'Candidate title',
@@ -2083,7 +2083,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.validateGlobal({
+        nextbase.validateGlobal({
           slug: validationFallbackGlobalSlug,
           context: {
             allowUpdateFallback: true,
@@ -2107,10 +2107,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should prefer explicit global validate access over its update access fallback', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.validateGlobal({
+        nextbase.validateGlobal({
           slug: validationDeniedGlobalSlug,
           data: {
             title: 'Candidate title',
@@ -2124,31 +2124,31 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should load a draft-only global only when draft validation is requested', async ({
-      payload,
+      nextbase,
     }) => {
-      const versionsBefore = await payload.countGlobalVersions({
+      const versionsBefore = await nextbase.countGlobalVersions({
         global: validationDraftSourceGlobalSlug,
         overrideAccess: true,
       })
 
-      const draftResult = await payload.validateGlobal({
+      const draftResult = await nextbase.validateGlobal({
         slug: validationDraftSourceGlobalSlug,
         draft: true,
         locale: 'en',
         overrideAccess: true,
       })
-      const defaultResult = await payload.validateGlobal({
+      const defaultResult = await nextbase.validateGlobal({
         slug: validationDraftSourceGlobalSlug,
         locale: 'en',
         overrideAccess: true,
       })
-      const mainResult = await payload.validateGlobal({
+      const mainResult = await nextbase.validateGlobal({
         slug: validationDraftSourceGlobalSlug,
         draft: false,
         locale: 'en',
         overrideAccess: true,
       })
-      const versionsAfter = await payload.countGlobalVersions({
+      const versionsAfter = await nextbase.countGlobalVersions({
         global: validationDraftSourceGlobalSlug,
         overrideAccess: true,
       })
@@ -2171,13 +2171,13 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should resolve an access-constrained draft when no matching main global exists', async ({
-      payload,
+      nextbase,
     }) => {
       const req = {
         operation: 'read',
-      } satisfies Partial<PayloadRequest>
+      } satisfies Partial<NextbaseRequest>
 
-      const result = await payload.validateGlobal({
+      const result = await nextbase.validateGlobal({
         slug: validationDraftSourceGlobalSlug,
         context: {
           validationScope: 'draft-visible',
@@ -2197,9 +2197,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should not fall back to an allowed main global when the latest draft is denied', async ({
-      payload,
+      nextbase,
     }) => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: validationDraftSourceGlobalSlug,
         data: {
           _status: 'published',
@@ -2209,7 +2209,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         locale: 'en',
         overrideAccess: true,
       })
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: validationDraftSourceGlobalSlug,
         data: {
           scope: 'draft-denied',
@@ -2221,7 +2221,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.validateGlobal({
+        nextbase.validateGlobal({
           slug: validationDraftSourceGlobalSlug,
           context: {
             validationScope: 'main-allowed',
@@ -2236,9 +2236,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject the newest global draft when only an older draft satisfies access', async ({
-      payload,
+      nextbase,
     }) => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: validationDraftSourceGlobalSlug,
         data: {
           _status: 'draft',
@@ -2252,7 +2252,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       clearValidationEvents()
 
       await expect(
-        payload.validateGlobal({
+        nextbase.validateGlobal({
           slug: validationDraftSourceGlobalSlug,
           context: {
             validationScope: 'draft-visible',
@@ -2269,10 +2269,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject a Where policy that filters out the persisted main global', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.validateGlobal({
+        nextbase.validateGlobal({
           slug: validationAccessSourceGlobalSlug,
           context: {
             validationScope: 'candidate-public',
@@ -2291,11 +2291,11 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       expect(globalValidationSourceEvents).toEqual([])
     })
 
-    test('should validate valid partial global data without persisting it', async ({ payload }) => {
+    test('should validate valid partial global data without persisting it', async ({ nextbase }) => {
       const req = {
         operation: 'read',
-      } satisfies Partial<PayloadRequest>
-      const result = await payload.validateGlobal({
+      } satisfies Partial<NextbaseRequest>
+      const result = await nextbase.validateGlobal({
         slug: validationGlobalSlug,
         data: {
           summary: 'candidate summary',
@@ -2303,7 +2303,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         locale: 'en',
         req,
       })
-      const afterValidation = await payload.findGlobal({
+      const afterValidation = await nextbase.findGlobal({
         slug: validationGlobalSlug,
         locale: 'en',
         overrideAccess: true,
@@ -2323,9 +2323,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should use the default locale for global validation when locale is omitted', async ({
-      payload,
+      nextbase,
     }) => {
-      const result = await payload.validateGlobal({
+      const result = await nextbase.validateGlobal({
         slug: validationGlobalSlug,
         data: {
           title: '',
@@ -2344,12 +2344,12 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should return errors for invalid partial global data without persisting it', async ({
-      payload,
+      nextbase,
     }) => {
       const req = {
         operation: 'update',
-      } satisfies Partial<PayloadRequest>
-      const result = await payload.validateGlobal({
+      } satisfies Partial<NextbaseRequest>
+      const result = await nextbase.validateGlobal({
         slug: validationGlobalSlug,
         data: {
           title: '',
@@ -2357,7 +2357,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         locale: 'en',
         req,
       })
-      const afterValidation = await payload.findGlobal({
+      const afterValidation = await nextbase.findGlobal({
         slug: validationGlobalSlug,
         locale: 'en',
         overrideAccess: true,
@@ -2376,8 +2376,8 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       expect(req.operation).toBe('update')
     })
 
-    test('should use after-read values from a stored global document', async ({ payload }) => {
-      await payload.updateGlobal({
+    test('should use after-read values from a stored global document', async ({ nextbase }) => {
+      await nextbase.updateGlobal({
         slug: validationGlobalSlug,
         data: {
           afterReadValue: 'stored',
@@ -2388,7 +2388,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.validateGlobal({
+      const result = await nextbase.validateGlobal({
         slug: validationGlobalSlug,
         context: {
           requireAfterReadPreviousValue: true,
@@ -2407,15 +2407,15 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should use the published global as the validation base unless draft is true', async ({
-      payload,
+      nextbase,
     }) => {
       await seedPublishGlobal({
         de: 'German optional',
         en: 'English draft',
         es: 'Spanish valid',
-        payload,
+        nextbase,
       })
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: publishGlobalSlug,
         data: {
           _status: 'published',
@@ -2424,7 +2424,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         locale: 'en',
         overrideAccess: true,
       })
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: publishGlobalSlug,
         data: {
           title: '',
@@ -2434,36 +2434,36 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const versionsBefore = await payload.countGlobalVersions({
+      const versionsBefore = await nextbase.countGlobalVersions({
         global: publishGlobalSlug,
         overrideAccess: true,
       })
-      const defaultResult = await payload.validateGlobal({
+      const defaultResult = await nextbase.validateGlobal({
         slug: publishGlobalSlug,
         locale: 'en',
       })
-      const publishedResult = await payload.validateGlobal({
+      const publishedResult = await nextbase.validateGlobal({
         slug: publishGlobalSlug,
         draft: false,
         locale: 'en',
       })
-      const draftResult = await payload.validateGlobal({
+      const draftResult = await nextbase.validateGlobal({
         slug: publishGlobalSlug,
         draft: true,
         locale: 'en',
       })
-      const publishedAfter = await payload.findGlobal({
+      const publishedAfter = await nextbase.findGlobal({
         slug: publishGlobalSlug,
         locale: 'en',
         overrideAccess: true,
       })
-      const draftAfter = await payload.findGlobal({
+      const draftAfter = await nextbase.findGlobal({
         slug: publishGlobalSlug,
         draft: true,
         locale: 'en',
         overrideAccess: true,
       })
-      const versionsAfter = await payload.countGlobalVersions({
+      const versionsAfter = await nextbase.countGlobalVersions({
         global: publishGlobalSlug,
         overrideAccess: true,
       })
@@ -2491,14 +2491,14 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should execute first-class global validation access and throw on denial', async ({
-      payload,
+      nextbase,
     }) => {
       const req = {
         operation: 'delete',
-      } satisfies Partial<PayloadRequest>
+      } satisfies Partial<NextbaseRequest>
 
       await expect(
-        payload.validateGlobal({
+        nextbase.validateGlobal({
           slug: validationGlobalSlug,
           context: {
             denyValidationAccess: true,
@@ -2518,11 +2518,11 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
   test.describe('REST API', () => {
     test('should not backfill API key metadata during REST validation', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const apiKey = randomUUID()
-      const apiKeyUser = await payload.create({
+      const apiKeyUser = await nextbase.create({
         collection: validationAuthCollectionSlug,
         data: {
           apiKey,
@@ -2532,7 +2532,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         id: apiKeyUser.id,
         collection: validationAuthCollectionSlug,
         data: { apiKeyLast4: null },
@@ -2548,7 +2548,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
           Authorization: `${validationAuthCollectionSlug} API-Key ${apiKey}`,
         },
       })
-      const storedUser = await payload.db.findOne({
+      const storedUser = await nextbase.db.findOne({
         collection: validationAuthCollectionSlug,
         req: {},
         where: { id: { equals: apiKeyUser.id } },
@@ -2559,11 +2559,11 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should not backfill API key metadata during REST validation with a trailing slash', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const apiKey = randomUUID()
-      const apiKeyUser = await payload.create({
+      const apiKeyUser = await nextbase.create({
         collection: validationAuthCollectionSlug,
         data: {
           apiKey,
@@ -2573,7 +2573,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         id: apiKeyUser.id,
         collection: validationAuthCollectionSlug,
         data: { apiKeyLast4: null },
@@ -2589,7 +2589,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
           Authorization: `${validationAuthCollectionSlug} API-Key ${apiKey}`,
         },
       })
-      const storedUser = await payload.db.findOne({
+      const storedUser = await nextbase.db.findOne({
         collection: validationAuthCollectionSlug,
         req: {},
         where: { id: { equals: apiKeyUser.id } },
@@ -2600,10 +2600,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should remove multipart temp files when REST validation access is denied', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const storedDocument = await payload.create({
+      const storedDocument = await nextbase.create({
         collection: validationDeniedCollectionSlug,
         data: { title: 'Stored title' },
         overrideAccess: true,
@@ -2616,7 +2616,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
       for (const endpoint of endpoints) {
         const formData = new FormData()
-        formData.append('_payload', JSON.stringify({ title: 'Candidate title' }))
+        formData.append('_nextbase', JSON.stringify({ title: 'Candidate title' }))
         formData.append('file', new Blob(['must be removed']), 'temporary.txt')
         formData.append('secondary', new Blob(['must also be removed']), 'secondary.txt')
 
@@ -2628,10 +2628,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should remove multipart temp files when the validation locale is invalid', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const storedDocument = await payload.create({
+      const storedDocument = await nextbase.create({
         collection: validationDeniedCollectionSlug,
         data: { title: 'Stored title' },
         overrideAccess: true,
@@ -2644,7 +2644,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
       for (const endpoint of endpoints) {
         const formData = new FormData()
-        formData.append('_payload', JSON.stringify({ title: 'Candidate title' }))
+        formData.append('_nextbase', JSON.stringify({ title: 'Candidate title' }))
         formData.append('file', new Blob(['must be removed']), 'temporary.txt')
 
         const response = await restClient.POST(endpoint, { body: formData })
@@ -2655,10 +2655,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should remove multipart temp files when validation data is malformed', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const storedDocument = await payload.create({
+      const storedDocument = await nextbase.create({
         collection: validationDeniedCollectionSlug,
         data: { title: 'Stored title' },
         overrideAccess: true,
@@ -2671,7 +2671,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
       for (const endpoint of endpoints) {
         const formData = new FormData()
-        formData.append('_payload', JSON.stringify([]))
+        formData.append('_nextbase', JSON.stringify([]))
         formData.append('file', new Blob(['must be removed']), 'temporary.txt')
 
         const response = await restClient.POST(endpoint, { body: formData })
@@ -2701,10 +2701,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should return 404 for a nonexistent collection document', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const stored = await payload.create({
+      const stored = await nextbase.create({
         collection: validationCollectionSlug,
         data: {
           summary: 'stored summary',
@@ -2722,7 +2722,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should return invalid collection create validation without creating a document', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const response = await restClient.POST(`/${validationCollectionSlug}/validate`, {
@@ -2744,7 +2744,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         valid: false,
       })
       expect(
-        await payload.count({ collection: validationCollectionSlug, overrideAccess: true }),
+        await nextbase.count({ collection: validationCollectionSlug, overrideAccess: true }),
       ).toEqual({
         totalDocs: 0,
       })
@@ -2813,10 +2813,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should merge by-ID validation data without persisting it', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const stored = await payload.create({
+      const stored = await nextbase.create({
         collection: validationCollectionSlug,
         data: {
           location: [-0.12, 51.5],
@@ -2834,7 +2834,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
           }),
         },
       )
-      const afterValidation = await payload.findByID({
+      const afterValidation = await nextbase.findByID({
         id: stored.id,
         collection: validationCollectionSlug,
         locale: 'en',
@@ -2853,13 +2853,13 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
     })
 
-    test('should validate global data without persisting it', async ({ payload, restClient }) => {
+    test('should validate global data without persisting it', async ({ nextbase, restClient }) => {
       const response = await restClient.POST(`/globals/${validationGlobalSlug}/validate`, {
         body: JSON.stringify({
           title: '',
         }),
       })
-      const afterValidation = await payload.findGlobal({
+      const afterValidation = await nextbase.findGlobal({
         slug: validationGlobalSlug,
         locale: 'en',
         overrideAccess: true,
@@ -2879,10 +2879,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should keep body control-shaped fields as data without changing trusted access inputs', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const collection = payload.collections[validationCollectionSlug]!
+      const collection = nextbase.collections[validationCollectionSlug]!
       const validate = collection.config.access.validate
       const accessRequests: unknown[] = []
 
@@ -2949,8 +2949,8 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
   })
 
   test.describe('GraphQL API', () => {
-    test.beforeEach(async ({ payload, restClient }) => {
-      await payload.create({
+    test.beforeEach(async ({ nextbase, restClient }) => {
+      await nextbase.create({
         collection: 'users',
         data: {
           email: devUser.email,
@@ -2969,11 +2969,11 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should not backfill API key metadata during GraphQL validation', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const apiKey = randomUUID()
-      const apiKeyUser = await payload.create({
+      const apiKeyUser = await nextbase.create({
         collection: validationAuthCollectionSlug,
         data: {
           apiKey,
@@ -2983,7 +2983,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         id: apiKeyUser.id,
         collection: validationAuthCollectionSlug,
         data: { apiKeyLast4: null },
@@ -3005,7 +3005,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
           Authorization: `${validationAuthCollectionSlug} API-Key ${apiKey}`,
         },
       })
-      const storedUser = await payload.db.findOne({
+      const storedUser = await nextbase.db.findOne({
         collection: validationAuthCollectionSlug,
         req: {},
         where: { id: { equals: apiKeyUser.id } },
@@ -3040,10 +3040,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should return a validation result for an invalid collection create candidate without persisting it', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const docsBefore = await payload.count({
+      const docsBefore = await nextbase.count({
         collection: writeTargetsSlug,
         overrideAccess: true,
       })
@@ -3066,7 +3066,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       expect(data.validateValidationWriteTarget.errors).toEqual(
         expect.arrayContaining([expect.objectContaining({ path: 'title' })]),
       )
-      expect(await payload.count({ collection: writeTargetsSlug, overrideAccess: true })).toEqual(
+      expect(await nextbase.count({ collection: writeTargetsSlug, overrideAccess: true })).toEqual(
         docsBefore,
       )
     })
@@ -3114,13 +3114,13 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should validate a stored collection document by id without persisting the candidate', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const target = await createWriteTarget({ payload })
+      const target = await createWriteTarget({ nextbase })
 
       const query = `mutation {
-        validateValidationWriteTarget(id: ${formatGraphQLID({ id: target.id, payload })}, data: { title: "" }) {
+        validateValidationWriteTarget(id: ${formatGraphQLID({ id: target.id, nextbase })}, data: { title: "" }) {
           valid
           errors {
             path
@@ -3135,7 +3135,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
       expect(data.validateValidationWriteTarget.valid).toBe(false)
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: target.id,
           collection: writeTargetsSlug,
           overrideAccess: true,
@@ -3242,14 +3242,14 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
   test.describe('publish all locale enforcement', () => {
     test('should reject collection create with default draft settings when another locale is invalid', async ({
-      payload,
+      nextbase,
     }) => {
-      const drafts = payload.collections[defaultDraftPublishCollectionSlug].config.versions?.drafts
+      const drafts = nextbase.collections[defaultDraftPublishCollectionSlug].config.versions?.drafts
 
       expect(drafts).toMatchObject({ localizeStatus: false })
 
       await expect(
-        payload.create({
+        nextbase.create({
           collection: defaultDraftPublishCollectionSlug,
           data: {
             ...getDefaultDraftLocaleData({ title: 'English candidate' }),
@@ -3270,7 +3270,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.count({
+        nextbase.count({
           collection: defaultDraftPublishCollectionSlug,
           draft: true,
           overrideAccess: true,
@@ -3279,10 +3279,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject collection publish through REST with default draft settings', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const draft = await payload.create({
+      const draft = await nextbase.create({
         collection: defaultDraftPublishCollectionSlug,
         data: getDefaultDraftLocaleData({ title: 'English draft' }),
         draft: true,
@@ -3314,7 +3314,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         ],
       })
 
-      const latestDraft = await payload.findByID({
+      const latestDraft = await nextbase.findByID({
         id: draft.id,
         collection: defaultDraftPublishCollectionSlug,
         draft: true,
@@ -3326,15 +3326,15 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject global publish with default draft settings when another locale is invalid', async ({
-      payload,
+      nextbase,
     }) => {
-      const globalConfig = payload.config.globals.find(
+      const globalConfig = nextbase.config.globals.find(
         ({ slug }) => slug === defaultDraftPublishGlobalSlug,
       )
 
       expect(globalConfig?.versions?.drafts).toMatchObject({ localizeStatus: false })
 
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: defaultDraftPublishGlobalSlug,
         data: getDefaultDraftLocaleData({ title: 'English draft' }),
         draft: true,
@@ -3343,7 +3343,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.updateGlobal({
+        nextbase.updateGlobal({
           slug: defaultDraftPublishGlobalSlug,
           data: {
             _status: 'published',
@@ -3362,7 +3362,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         },
       })
 
-      const latestDraft = await payload.findGlobal({
+      const latestDraft = await nextbase.findGlobal({
         slug: defaultDraftPublishGlobalSlug,
         draft: true,
         locale: 'en',
@@ -3373,10 +3373,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should preserve the stored upload when final locale validation fails', async ({
-      payload,
+      nextbase,
     }) => {
       const originalContents = Buffer.from(`original-${randomUUID()}`)
-      const original = await payload.create({
+      const original = await nextbase.create({
         collection: defaultDraftPublishUploadCollectionSlug,
         data: getDefaultDraftLocaleData({ title: 'English draft' }),
         draft: true,
@@ -3393,7 +3393,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       const storedFilesBefore = await fs.readdir(validationUploadsDir)
 
       await expect(
-        payload.update({
+        nextbase.update({
           id: original.id,
           collection: defaultDraftPublishUploadCollectionSlug,
           data: {
@@ -3410,7 +3410,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         }),
       ).rejects.toBeInstanceOf(ValidationError)
 
-      const stored = await payload.findByID({
+      const stored = await nextbase.findByID({
         id: original.id,
         collection: defaultDraftPublishUploadCollectionSlug,
         draft: true,
@@ -3425,9 +3425,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       await expect(fs.readdir(validationUploadsDir)).resolves.toEqual(storedFilesBefore)
     })
 
-    test('should write a managed upload replacement once', async ({ payload }) => {
+    test('should write a managed upload replacement once', async ({ nextbase }) => {
       const originalContents = Buffer.from(`original-${randomUUID()}`)
-      const draft = await payload.create({
+      const draft = await nextbase.create({
         collection: defaultDraftPublishUploadCollectionSlug,
         data: getDefaultDraftLocaleData({ title: 'English draft' }),
         draft: true,
@@ -3447,7 +3447,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         ['de', 'German draft'],
         ['fr', 'French draft'],
       ] as const) {
-        await payload.update({
+        await nextbase.update({
           id: draft.id,
           collection: defaultDraftPublishUploadCollectionSlug,
           data: getDefaultDraftLocaleData({ id: blockID, title }),
@@ -3461,7 +3461,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       const writeFileSpy = vitest.spyOn(fs, 'writeFile')
 
       try {
-        const updated = await payload.update({
+        const updated = await nextbase.update({
           id: draft.id,
           collection: defaultDraftPublishUploadCollectionSlug,
           data: {
@@ -3488,15 +3488,15 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       }
     })
 
-    test('should reject collection create when another locale is invalid', async ({ payload }) => {
-      const documentsBefore = await payload.count({
+    test('should reject collection create when another locale is invalid', async ({ nextbase }) => {
+      const documentsBefore = await nextbase.count({
         collection: publishCollectionSlug,
         draft: true,
         overrideAccess: true,
       })
 
       await expect(
-        payload.create({
+        nextbase.create({
           collection: publishCollectionSlug,
           data: {
             ...getPublishCollectionLocaleData({ title: 'English candidate' }),
@@ -3518,7 +3518,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.count({
+        nextbase.count({
           collection: publishCollectionSlug,
           draft: true,
           overrideAccess: true,
@@ -3527,14 +3527,14 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject collection publish-all through the REST API', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const draft = await seedPublishCollection({
         de: '',
         en: 'English valid',
         es: 'Spanish valid',
-        payload,
+        nextbase,
       })
       const response = await restClient.PATCH(
         `/${publishCollectionSlug}/${draft.id}?locale=en&publishAllLocales=true`,
@@ -3563,16 +3563,16 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject collection publish-all when a sibling changes after precheck', async ({
-      payload,
+      nextbase,
     }) => {
       const draft = await seedPublishCollection({
         de: 'German valid',
         en: 'English valid',
         es: 'Spanish valid',
         fr: 'French valid',
-        payload,
+        nextbase,
       })
-      const precheck = await payload.validate({
+      const precheck = await nextbase.validate({
         id: draft.id,
         collection: publishCollectionSlug,
         data: {
@@ -3585,7 +3585,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
       expect(precheck.valid).toBe(true)
 
-      await payload.update({
+      await nextbase.update({
         id: draft.id,
         collection: publishCollectionSlug,
         data: {
@@ -3597,7 +3597,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.update({
+        nextbase.update({
           id: draft.id,
           collection: publishCollectionSlug,
           data: {
@@ -3618,7 +3618,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         },
       })
 
-      const latestDraft = await payload.findByID({
+      const latestDraft = await nextbase.findByID({
         id: draft.id,
         collection: publishCollectionSlug,
         draft: true,
@@ -3634,18 +3634,18 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should use the publication operation when filtering final validation locales', async ({
-      payload,
+      nextbase,
     }) => {
       const draft = await seedPublishCollection({
         de: '',
         en: 'English valid',
         es: 'Spanish valid',
         fr: 'French valid',
-        payload,
+        nextbase,
       })
 
       await expect(
-        payload.update({
+        nextbase.update({
           id: draft.id,
           collection: publishCollectionSlug,
           context: {
@@ -3671,17 +3671,17 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject collection publish-all when a sibling uses a null localized fallback', async ({
-      payload,
+      nextbase,
     }) => {
       const draft = await seedPublishCollection({
         de: 'German valid',
         en: 'English valid',
         es: 'Spanish valid',
         fr: 'French valid',
-        payload,
+        nextbase,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: draft.id,
         collection: publishCollectionSlug,
         data: {
@@ -3693,7 +3693,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       await expect(
-        payload.update({
+        nextbase.update({
           id: draft.id,
           collection: publishCollectionSlug,
           data: {
@@ -3716,19 +3716,19 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should not rerun beforeChange hooks while checking the final publish candidate', async ({
-      payload,
+      nextbase,
     }) => {
       const draft = await seedPublishCollection({
         de: 'German valid',
         en: 'English valid',
         es: 'Spanish valid',
         fr: 'French valid',
-        payload,
+        nextbase,
       })
 
       clearValidationEvents()
 
-      await payload.update({
+      await nextbase.update({
         id: draft.id,
         collection: publishCollectionSlug,
         context: {
@@ -3750,19 +3750,19 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should not rerun afterRead hooks while checking the final publish candidate', async ({
-      payload,
+      nextbase,
     }) => {
       const draft = await seedPublishCollection({
         de: 'German valid',
         en: 'English valid',
         es: 'Spanish valid',
         fr: 'French valid',
-        payload,
+        nextbase,
       })
 
       clearValidationEvents()
 
-      await payload.update({
+      await nextbase.update({
         id: draft.id,
         collection: publishCollectionSlug,
         context: {
@@ -3780,17 +3780,17 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject global publish-all when a sibling locale is invalid', async ({
-      payload,
+      nextbase,
     }) => {
       await seedPublishGlobal({
         de: '',
         en: 'English valid',
         es: 'Spanish valid',
-        payload,
+        nextbase,
       })
 
       await expect(
-        payload.updateGlobal({
+        nextbase.updateGlobal({
           slug: publishGlobalSlug,
           data: {
             _status: 'published',
@@ -3810,7 +3810,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         },
       })
 
-      const latestDraft = await payload.findGlobal({
+      const latestDraft = await nextbase.findGlobal({
         slug: publishGlobalSlug,
         draft: true,
         locale: 'all',
@@ -3825,16 +3825,16 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject scheduled publish-all when a sibling locale is invalid', async ({
-      payload,
+      nextbase,
     }) => {
       const draft = await seedPublishCollection({
         de: 'German valid',
         en: 'English valid',
         es: 'Spanish valid',
         fr: 'French valid',
-        payload,
+        nextbase,
       })
-      const job = await payload.jobs.queue({
+      const job = await nextbase.jobs.queue({
         input: {
           doc: {
             relationTo: publishCollectionSlug,
@@ -3845,7 +3845,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         task: 'schedulePublish',
       })
 
-      await payload.update({
+      await nextbase.update({
         id: draft.id,
         collection: publishCollectionSlug,
         data: {
@@ -3856,8 +3856,8 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const result = await payload.jobs.run({ overrideAccess: true, silent: true })
-      const latestDraft = await payload.findByID({
+      const result = await nextbase.jobs.run({ overrideAccess: true, silent: true })
+      const latestDraft = await nextbase.findByID({
         id: draft.id,
         collection: publishCollectionSlug,
         draft: true,
@@ -3876,27 +3876,27 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
   test.describe('write safety', () => {
     test('should reject a create that reuses the validation request before a row is written', async ({
-      payload,
+      nextbase,
     }) => {
-      await expect(runWriteAttempt({ payload, writeAttempt: 'create' })).rejects.toThrow(
-        'Payload writes are not allowed during validation',
+      await expect(runWriteAttempt({ nextbase, writeAttempt: 'create' })).rejects.toThrow(
+        'Nextbase writes are not allowed during validation',
       )
 
-      expect(await payload.count({ collection: writeTargetsSlug, overrideAccess: true })).toEqual({
+      expect(await nextbase.count({ collection: writeTargetsSlug, overrideAccess: true })).toEqual({
         totalDocs: 0,
       })
     })
 
-    test('should reject document writes that reuse the validation request', async ({ payload }) => {
+    test('should reject document writes that reuse the validation request', async ({ nextbase }) => {
       for (const writeAttempt of ['update', 'updateMany', 'delete', 'deleteMany'] as const) {
-        const target = await createWriteTarget({ payload })
+        const target = await createWriteTarget({ nextbase })
 
         await expect(
-          runWriteAttempt({ payload, targetID: target.id, writeAttempt }),
-        ).rejects.toThrow('Payload writes are not allowed during validation')
+          runWriteAttempt({ nextbase, targetID: target.id, writeAttempt }),
+        ).rejects.toThrow('Nextbase writes are not allowed during validation')
 
         await expect(
-          payload.findByID({
+          nextbase.findByID({
             id: target.id,
             collection: writeTargetsSlug,
             overrideAccess: true,
@@ -3908,9 +3908,9 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject a global update that reuses the validation request before data is written', async ({
-      payload,
+      nextbase,
     }) => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: validationWriteTargetGlobalSlug,
         data: {
           title: 'stored global target',
@@ -3918,12 +3918,12 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await expect(runWriteAttempt({ payload, writeAttempt: 'updateGlobal' })).rejects.toThrow(
-        'Payload writes are not allowed during validation',
+      await expect(runWriteAttempt({ nextbase, writeAttempt: 'updateGlobal' })).rejects.toThrow(
+        'Nextbase writes are not allowed during validation',
       )
 
       await expect(
-        payload.findGlobal({
+        nextbase.findGlobal({
           slug: validationWriteTargetGlobalSlug,
           overrideAccess: true,
         }),
@@ -3933,11 +3933,11 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject a collection version restore before the document is written', async ({
-      payload,
+      nextbase,
     }) => {
-      const target = await createWriteTarget({ payload })
+      const target = await createWriteTarget({ nextbase })
 
-      await payload.update({
+      await nextbase.update({
         id: target.id,
         collection: writeTargetsSlug,
         data: {
@@ -3947,7 +3947,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const versions = await payload.findVersions({
+      const versions = await nextbase.findVersions({
         collection: writeTargetsSlug,
         overrideAccess: true,
         where: {
@@ -3961,11 +3961,11 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       expect(originalVersion).toBeDefined()
 
       await expect(
-        runWriteAttempt({ payload, targetID: originalVersion!.id, writeAttempt: 'restoreVersion' }),
-      ).rejects.toThrow('Payload writes are not allowed during validation')
+        runWriteAttempt({ nextbase, targetID: originalVersion!.id, writeAttempt: 'restoreVersion' }),
+      ).rejects.toThrow('Nextbase writes are not allowed during validation')
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: target.id,
           collection: writeTargetsSlug,
           overrideAccess: true,
@@ -3976,16 +3976,16 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject a global version restore before the global is written', async ({
-      payload,
+      nextbase,
     }) => {
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: validationWriteTargetGlobalSlug,
         data: {
           title: 'stored global target',
         },
         overrideAccess: true,
       })
-      await payload.updateGlobal({
+      await nextbase.updateGlobal({
         slug: validationWriteTargetGlobalSlug,
         data: {
           title: 'latest global target',
@@ -3993,7 +3993,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const versions = await payload.findGlobalVersions({
+      const versions = await nextbase.findGlobalVersions({
         slug: validationWriteTargetGlobalSlug,
         overrideAccess: true,
       })
@@ -4005,14 +4005,14 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
       await expect(
         runWriteAttempt({
-          payload,
+          nextbase,
           targetID: originalVersion!.id,
           writeAttempt: 'restoreGlobalVersion',
         }),
-      ).rejects.toThrow('Payload writes are not allowed during validation')
+      ).rejects.toThrow('Nextbase writes are not allowed during validation')
 
       await expect(
-        payload.findGlobal({
+        nextbase.findGlobal({
           slug: validationWriteTargetGlobalSlug,
           overrideAccess: true,
         }),
@@ -4022,25 +4022,25 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject an upload that reuses the validation request before a row or file is written', async ({
-      payload,
+      nextbase,
     }) => {
       await fs.mkdir(validationUploadsDir, { recursive: true })
 
-      await expect(runWriteAttempt({ payload, writeAttempt: 'upload' })).rejects.toThrow(
-        'Payload writes are not allowed during validation',
+      await expect(runWriteAttempt({ nextbase, writeAttempt: 'upload' })).rejects.toThrow(
+        'Nextbase writes are not allowed during validation',
       )
 
       expect(
-        await payload.count({ collection: validationUploadsSlug, overrideAccess: true }),
+        await nextbase.count({ collection: validationUploadsSlug, overrideAccess: true }),
       ).toEqual({ totalDocs: 0 })
       await expect(fs.stat(path.join(validationUploadsDir, 'blocked.txt'))).rejects.toThrow()
     })
 
     test('should reject a version save that reuses the validation request before a version is written', async ({
-      payload,
+      nextbase,
     }) => {
-      const target = await createWriteTarget({ payload })
-      const versionsBefore = await payload.countVersions({
+      const target = await createWriteTarget({ nextbase })
+      const versionsBefore = await nextbase.countVersions({
         collection: writeTargetsSlug,
         overrideAccess: true,
         where: {
@@ -4051,10 +4051,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       await expect(
-        runWriteAttempt({ payload, targetID: target.id, writeAttempt: 'version' }),
-      ).rejects.toThrow('Payload writes are not allowed during validation')
+        runWriteAttempt({ nextbase, targetID: target.id, writeAttempt: 'version' }),
+      ).rejects.toThrow('Nextbase writes are not allowed during validation')
 
-      const versionsAfter = await payload.countVersions({
+      const versionsAfter = await nextbase.countVersions({
         collection: writeTargetsSlug,
         overrideAccess: true,
         where: {
@@ -4067,26 +4067,26 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject a job queue call that reuses the validation request before a job is written', async ({
-      payload,
+      nextbase,
     }) => {
-      const jobsBefore = await payload.count({
-        collection: 'payload-jobs',
+      const jobsBefore = await nextbase.count({
+        collection: 'nextbase-jobs',
         overrideAccess: true,
       })
 
-      await expect(runWriteAttempt({ payload, writeAttempt: 'jobsQueue' })).rejects.toThrow(
-        'Payload writes are not allowed during validation',
+      await expect(runWriteAttempt({ nextbase, writeAttempt: 'jobsQueue' })).rejects.toThrow(
+        'Nextbase writes are not allowed during validation',
       )
 
-      expect(await payload.count({ collection: 'payload-jobs', overrideAccess: true })).toEqual(
+      expect(await nextbase.count({ collection: 'nextbase-jobs', overrideAccess: true })).toEqual(
         jobsBefore,
       )
     })
 
     test('should reject schedule handling before job statistics are written', async ({
-      payload,
+      nextbase,
     }) => {
-      const scheduleTask = payload.config.jobs?.tasks?.find(
+      const scheduleTask = nextbase.config.jobs?.tasks?.find(
         ({ slug }) => slug === 'validationWriteGuardProbe',
       )
 
@@ -4095,12 +4095,12 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       }
 
       const originalSchedule = scheduleTask.schedule
-      const jobsBefore = await payload.count({
-        collection: 'payload-jobs',
+      const jobsBefore = await nextbase.count({
+        collection: 'nextbase-jobs',
         overrideAccess: true,
       })
       const statsBefore = structuredClone(
-        await payload.db.findGlobal({ slug: 'payload-jobs-stats' }),
+        await nextbase.db.findGlobal({ slug: 'nextbase-jobs-stats' }),
       )
 
       scheduleTask.schedule = [
@@ -4112,20 +4112,20 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
       try {
         const outcome = await runWriteAttempt({
-          payload,
+          nextbase,
           writeAttempt: 'jobsHandleSchedules',
         }).then(
           () => ({ error: null }),
           (error: unknown) => ({ error }),
         )
 
-        expect(await payload.db.findGlobal({ slug: 'payload-jobs-stats' })).toEqual(statsBefore)
-        expect(await payload.count({ collection: 'payload-jobs', overrideAccess: true })).toEqual(
+        expect(await nextbase.db.findGlobal({ slug: 'nextbase-jobs-stats' })).toEqual(statsBefore)
+        expect(await nextbase.count({ collection: 'nextbase-jobs', overrideAccess: true })).toEqual(
           jobsBefore,
         )
         expect(outcome.error).toHaveProperty(
           'message',
-          'Payload writes are not allowed during validation.',
+          'Nextbase writes are not allowed during validation.',
         )
       } finally {
         scheduleTask.schedule = originalSchedule
@@ -4133,10 +4133,10 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
     })
 
     test('should reject forgot password before the request interval reservation is written', async ({
-      payload,
+      nextbase,
     }) => {
       const originalRequestedAt = '2000-01-01T00:00:00.000Z'
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: 'users',
         data: {
           email: 'validation-write-guard-forgot-password@example.com',
@@ -4145,7 +4145,7 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         id: user.id,
         collection: 'users',
         data: {
@@ -4154,11 +4154,11 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       try {
-        await expect(runWriteAttempt({ payload, writeAttempt: 'forgotPassword' })).rejects.toThrow(
-          'Payload writes are not allowed during validation',
+        await expect(runWriteAttempt({ nextbase, writeAttempt: 'forgotPassword' })).rejects.toThrow(
+          'Nextbase writes are not allowed during validation',
         )
 
-        const userAfter = await payload.findByID({
+        const userAfter = await nextbase.findByID({
           id: user.id,
           collection: 'users',
           overrideAccess: true,
@@ -4167,14 +4167,14 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
         expect(userAfter.resetPasswordRequestedAt).toEqual(originalRequestedAt)
       } finally {
-        await payload.delete({ id: user.id, collection: 'users', overrideAccess: true })
+        await nextbase.delete({ id: user.id, collection: 'users', overrideAccess: true })
       }
     })
 
     test('should reject a login that reuses the validation request before login attempts are recorded', async ({
-      payload,
+      nextbase,
     }) => {
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: 'users',
         data: {
           email: 'validation-write-guard-login@example.com',
@@ -4184,11 +4184,11 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
       })
 
       try {
-        await expect(runWriteAttempt({ payload, writeAttempt: 'login' })).rejects.toThrow(
-          'Payload writes are not allowed during validation',
+        await expect(runWriteAttempt({ nextbase, writeAttempt: 'login' })).rejects.toThrow(
+          'Nextbase writes are not allowed during validation',
         )
 
-        const userAfter = await payload.findByID({
+        const userAfter = await nextbase.findByID({
           id: user.id,
           collection: 'users',
           overrideAccess: true,
@@ -4197,19 +4197,19 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
 
         expect(userAfter.loginAttempts).toEqual(0)
       } finally {
-        await payload.delete({ id: user.id, collection: 'users', overrideAccess: true })
+        await nextbase.delete({ id: user.id, collection: 'users', overrideAccess: true })
       }
     })
 
-    test('should reject auth writes that reuse the validation request', async ({ payload }) => {
+    test('should reject auth writes that reuse the validation request', async ({ nextbase }) => {
       for (const writeAttempt of ['logout', 'refresh', 'resetPassword', 'verifyEmail'] as const) {
-        const usersBefore = await payload.count({ collection: 'users', overrideAccess: true })
+        const usersBefore = await nextbase.count({ collection: 'users', overrideAccess: true })
 
-        await expect(runWriteAttempt({ payload, writeAttempt })).rejects.toThrow(
-          'Payload writes are not allowed during validation',
+        await expect(runWriteAttempt({ nextbase, writeAttempt })).rejects.toThrow(
+          'Nextbase writes are not allowed during validation',
         )
 
-        expect(await payload.count({ collection: 'users', overrideAccess: true })).toEqual(
+        expect(await nextbase.count({ collection: 'users', overrideAccess: true })).toEqual(
           usersBefore,
         )
       }
@@ -4217,8 +4217,8 @@ test.suite('validate Local API', { config: './config.ts' }, () => {
   })
 })
 
-async function createWriteTarget({ payload }: { payload: Payload }) {
-  return payload.create({
+async function createWriteTarget({ nextbase }: { nextbase: Nextbase }) {
+  return nextbase.create({
     collection: writeTargetsSlug,
     data: {
       title: 'stored target',
@@ -4229,11 +4229,11 @@ async function createWriteTarget({ payload }: { payload: Payload }) {
 }
 
 function runWriteAttempt({
-  payload,
+  nextbase,
   targetID,
   writeAttempt,
 }: {
-  payload: Payload
+  nextbase: Nextbase
   targetID?: number | string
   writeAttempt:
     | 'create'
@@ -4255,7 +4255,7 @@ function runWriteAttempt({
     | 'verifyEmail'
     | 'version'
 }) {
-  return payload.validate({
+  return nextbase.validate({
     collection: validationCollectionSlug,
     data: {
       summary: 'candidate summary',
@@ -4299,16 +4299,16 @@ async function seedPublishCollection({
   en,
   es,
   fr,
-  payload,
+  nextbase,
 }: {
   de: string
   deletedAt?: string
   en: string
   es: string
   fr?: string
-  payload: Payload
+  nextbase: Nextbase
 }) {
-  const draft = await payload.create({
+  const draft = await nextbase.create({
     collection: publishCollectionSlug,
     data: {
       ...getPublishCollectionLocaleData({ title: en }),
@@ -4319,7 +4319,7 @@ async function seedPublishCollection({
     overrideAccess: true,
   })
 
-  await payload.update({
+  await nextbase.update({
     id: draft.id,
     collection: publishCollectionSlug,
     data: getPublishCollectionLocaleData({ title: es }),
@@ -4328,7 +4328,7 @@ async function seedPublishCollection({
     overrideAccess: true,
     trash: Boolean(deletedAt),
   })
-  await payload.update({
+  await nextbase.update({
     id: draft.id,
     collection: publishCollectionSlug,
     data: getPublishCollectionLocaleData({ title: de }),
@@ -4338,7 +4338,7 @@ async function seedPublishCollection({
     trash: Boolean(deletedAt),
   })
   if (fr !== undefined) {
-    await payload.update({
+    await nextbase.update({
       id: draft.id,
       collection: publishCollectionSlug,
       data: getPublishCollectionLocaleData({ title: fr }),
@@ -4365,35 +4365,35 @@ async function seedPublishGlobal({
   en,
   es,
   fr,
-  payload,
+  nextbase,
 }: {
   de: string
   en: string
   es: string
   fr?: string
-  payload: Payload
+  nextbase: Nextbase
 }) {
-  await payload.updateGlobal({
+  await nextbase.updateGlobal({
     slug: publishGlobalSlug,
     data: {},
     overrideAccess: true,
     unpublishAllLocales: true,
   })
-  await payload.updateGlobal({
+  await nextbase.updateGlobal({
     slug: publishGlobalSlug,
     data: getPublishGlobalLocaleData({ title: en }),
     draft: true,
     locale: 'en',
     overrideAccess: true,
   })
-  await payload.updateGlobal({
+  await nextbase.updateGlobal({
     slug: publishGlobalSlug,
     data: getPublishGlobalLocaleData({ title: es }),
     draft: true,
     locale: 'es',
     overrideAccess: true,
   })
-  await payload.updateGlobal({
+  await nextbase.updateGlobal({
     slug: publishGlobalSlug,
     data: getPublishGlobalLocaleData({ title: de }),
     draft: true,
@@ -4401,7 +4401,7 @@ async function seedPublishGlobal({
     overrideAccess: true,
   })
   if (fr !== undefined) {
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: publishGlobalSlug,
       data: getPublishGlobalLocaleData({
         title: fr,

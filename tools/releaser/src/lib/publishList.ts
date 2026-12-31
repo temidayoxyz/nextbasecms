@@ -11,7 +11,7 @@
 export const packagePublishList = [
   // Foundation
   'translations',
-  'payload',
+  'nextbase',
   'transformer-sharp',
 
   // Core UI/API
@@ -32,7 +32,7 @@ export const packagePublishList = [
   // Email -> cloud
   'email-nodemailer',
   'email-resend',
-  'payload-cloud',
+  'nextbase-cloud',
 
   // Storage
   'plugin-cloud-storage',
@@ -66,7 +66,7 @@ export const packagePublishList = [
   'admin-bar',
 
   // Standalone
-  'create-payload-app',
+  'create-nextbase-app',
   'typescript-plugin',
   'codemod',
 ]

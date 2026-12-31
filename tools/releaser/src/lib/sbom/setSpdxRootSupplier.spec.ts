@@ -10,7 +10,7 @@ describe('setSpdxRootSupplier', () => {
     expect(result.packages.find((p) => p.SPDXID === 'SPDXRef-RootPackage')?.supplier).toBe(
       'Organization: Nextbase CMS',
     )
-    expect(result.packages.find((p) => p.name === '@payloadcms/ui')?.supplier).toBe(
+    expect(result.packages.find((p) => p.name === '@nextbasecms/ui')?.supplier).toBe(
       'Person: Example Author <author@example.com> (https://example.com)',
     )
   })

@@ -1,4 +1,4 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 import { draftUnlimitedGlobalSlug } from '../slugs.js'
 
@@ -6,7 +6,7 @@ const DraftUnlimitedGlobal: GlobalConfig = {
   slug: draftUnlimitedGlobalSlug,
   label: 'Draft Unlimited Global',
   admin: {
-    preview: () => 'https://payloadcms.com',
+    preview: () => 'https://cms.example.invalid',
     components: {
       views: {
         edit: {

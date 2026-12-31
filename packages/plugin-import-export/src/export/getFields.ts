@@ -1,5 +1,5 @@
-import type { TFunction } from '@payloadcms/translations'
-import type { Config, Field, PayloadRequest, SelectField } from 'payload'
+import type { TFunction } from '@nextbasecms/translations'
+import type { Config, Field, NextbaseRequest, SelectField } from 'nextbase'
 
 import { getFilename } from '../utilities/getFilename.js'
 import { validateLimitValue } from '../utilities/validateLimitValue.js'
@@ -28,7 +28,7 @@ export const getFields = (options: GetFieldsOptions): Field[] => {
       type: 'select',
       admin: {
         components: {
-          Field: '@payloadcms/plugin-import-export/rsc#LocaleField',
+          Field: '@nextbasecms/plugin-import-export/rsc#LocaleField',
         },
         width: '25%',
       },
@@ -67,7 +67,7 @@ export const getFields = (options: GetFieldsOptions): Field[] => {
               type: 'select',
               admin: {
                 components: {
-                  Field: '@payloadcms/plugin-import-export/rsc#FormatField',
+                  Field: '@nextbasecms/plugin-import-export/rsc#FormatField',
                 },
                 width: '33.3333%',
               },
@@ -91,7 +91,7 @@ export const getFields = (options: GetFieldsOptions): Field[] => {
               type: 'number',
               admin: {
                 components: {
-                  Field: '@payloadcms/plugin-import-export/rsc#LimitField',
+                  Field: '@nextbasecms/plugin-import-export/rsc#LimitField',
                 },
                 placeholder: 'No limit',
                 step: 100,
@@ -108,7 +108,7 @@ export const getFields = (options: GetFieldsOptions): Field[] => {
               type: 'number',
               admin: {
                 components: {
-                  Field: '@payloadcms/plugin-import-export/rsc#Page',
+                  Field: '@nextbasecms/plugin-import-export/rsc#Page',
                 },
                 condition: ({ limit }) => {
                   // Show the page field only if limit is set
@@ -130,7 +130,7 @@ export const getFields = (options: GetFieldsOptions): Field[] => {
               type: 'text',
               admin: {
                 components: {
-                  Field: '@payloadcms/plugin-import-export/rsc#SortBy',
+                  Field: '@nextbasecms/plugin-import-export/rsc#SortBy',
                 },
               },
               // @ts-expect-error - this is not correctly typed in plugins right now
@@ -141,7 +141,7 @@ export const getFields = (options: GetFieldsOptions): Field[] => {
               type: 'select',
               admin: {
                 components: {
-                  Field: '@payloadcms/plugin-import-export/rsc#SortOrder',
+                  Field: '@nextbasecms/plugin-import-export/rsc#SortOrder',
                 },
                 // Only show when `sort` has a value
                 condition: ({ sort }) => typeof sort === 'string' && sort.trim().length > 0,
@@ -201,7 +201,7 @@ export const getFields = (options: GetFieldsOptions): Field[] => {
           type: 'radio',
           admin: {
             components: {
-              Field: '@payloadcms/plugin-import-export/rsc#SelectionToUseField',
+              Field: '@nextbasecms/plugin-import-export/rsc#SelectionToUseField',
             },
           },
           options: [
@@ -228,7 +228,7 @@ export const getFields = (options: GetFieldsOptions): Field[] => {
           type: 'text',
           admin: {
             components: {
-              Field: '@payloadcms/plugin-import-export/rsc#FieldsToExport',
+              Field: '@nextbasecms/plugin-import-export/rsc#FieldsToExport',
             },
           },
           hasMany: true,
@@ -240,17 +240,17 @@ export const getFields = (options: GetFieldsOptions): Field[] => {
           type: 'text',
           admin: {
             components: {
-              Field: '@payloadcms/plugin-import-export/rsc#CollectionField',
+              Field: '@nextbasecms/plugin-import-export/rsc#CollectionField',
             },
           },
           defaultValue: collectionSlugs[0],
           required: true,
-          validate: (value: null | string | undefined, { req }: { req: PayloadRequest }) => {
+          validate: (value: null | string | undefined, { req }: { req: NextbaseRequest }) => {
             if (!value) {
               return 'Collection is required'
             }
             // Validate that the collection exists
-            const collectionExists = req?.payload?.collections?.[value]
+            const collectionExists = req?.nextbase?.collections?.[value]
             if (!collectionExists) {
               return `Collection "${value}" does not exist`
             }
@@ -281,7 +281,7 @@ export const getFields = (options: GetFieldsOptions): Field[] => {
       type: 'ui',
       admin: {
         components: {
-          Field: '@payloadcms/plugin-import-export/rsc#ExportPreview',
+          Field: '@nextbasecms/plugin-import-export/rsc#ExportPreview',
         },
       },
     },

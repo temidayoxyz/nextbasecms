@@ -1,5 +1,5 @@
-import { createPayloadRequestFromWebRequest as createPayloadRequest, createPayloadRequestFromWebRequest as webRequest } from 'payload'
-import { unrelated } from '@payloadcms/next/utilities'
+import { createNextbaseRequestFromWebRequest as createNextbaseRequest, createNextbaseRequestFromWebRequest as webRequest } from 'nextbase'
+import { unrelated } from '@nextbasecms/next/utilities'
 
-const req = createPayloadRequest(args)
+const req = createNextbaseRequest(args)
 const aliased = webRequest(args)

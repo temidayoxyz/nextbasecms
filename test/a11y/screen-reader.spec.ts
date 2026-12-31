@@ -2,11 +2,11 @@ import { screenReaderTest as test } from '@guidepup/playwright'
 import { expect } from '@playwright/test'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
 import { openGroupBy } from '../__helpers/e2e/groupBy/index.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { devUser } from '../credentials.js'
 import {
@@ -32,7 +32,7 @@ test.describe('WCAG 2.2 Level AA — Screen readers', () => {
   test.use({ screenReaderStartOptions: { capture: true } })
 
   test.beforeAll(async ({ browser: _browser }) => {
-    ;({ serverURL } = await initPayloadE2ENoConfig({ dirname }))
+    ;({ serverURL } = await initNextbaseE2ENoConfig({ dirname }))
     postsURL = new AdminUrlUtil(serverURL, 'posts')
   })
 

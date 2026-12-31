@@ -1,7 +1,7 @@
-import type { SupportedLanguages } from '@payloadcms/translations'
-import type { ClientConfig, CreateClientConfigArgs } from 'payload'
+import type { SupportedLanguages } from '@nextbasecms/translations'
+import type { ClientConfig, CreateClientConfigArgs } from 'nextbase'
 
-import { createClientConfig, createUnauthenticatedClientConfig } from 'payload'
+import { createClientConfig, createUnauthenticatedClientConfig } from 'nextbase'
 import { cache } from 'react'
 
 type CachedClientConfigs = Record<keyof SupportedLanguages, ClientConfig>
@@ -10,17 +10,17 @@ type GetClientConfigArgs = {
   user: CreateClientConfigArgs['user'] | null
 } & Omit<CreateClientConfigArgs, 'user'>
 
-let cachedClientConfigs = global._payload_clientConfigs as CachedClientConfigs
+let cachedClientConfigs = global._nextbase_clientConfigs as CachedClientConfigs
 
 if (!cachedClientConfigs) {
-  cachedClientConfigs = global._payload_clientConfigs = {} as CachedClientConfigs
+  cachedClientConfigs = global._nextbase_clientConfigs = {} as CachedClientConfigs
 }
 
 export const getClientConfig = cache(
   ({ config, i18n, importMap, user }: GetClientConfigArgs): ClientConfig => {
     const currentLanguage = i18n.language
 
-    if (cachedClientConfigs[currentLanguage] && !global._payload_doNotCacheClientConfig) {
+    if (cachedClientConfigs[currentLanguage] && !global._nextbase_doNotCacheClientConfig) {
       if (!user) {
         return createUnauthenticatedClientConfig({
           clientConfig: cachedClientConfigs[currentLanguage],
@@ -39,8 +39,8 @@ export const getClientConfig = cache(
     })
 
     cachedClientConfigs[currentLanguage] = cachedClientConfig
-    global._payload_clientConfigs = cachedClientConfigs
-    global._payload_doNotCacheClientConfig = false
+    global._nextbase_clientConfigs = cachedClientConfigs
+    global._nextbase_doNotCacheClientConfig = false
 
     if (!user) {
       return createUnauthenticatedClientConfig({

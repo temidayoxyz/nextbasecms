@@ -1,4 +1,4 @@
-import type { WorkflowConfig } from 'payload'
+import type { WorkflowConfig } from 'nextbase'
 
 export const subTaskWorkflow: WorkflowConfig<'subTask'> = {
   slug: 'subTask',
@@ -14,7 +14,7 @@ export const subTaskWorkflow: WorkflowConfig<'subTask'> = {
       task: async ({ input, inlineTask }) => {
         const { newSimple } = await inlineTask('create doc 1', {
           task: async ({ req }) => {
-            const newSimple = await req.payload.create({
+            const newSimple = await req.nextbase.create({
               collection: 'simple',
               req,
               data: {
@@ -32,7 +32,7 @@ export const subTaskWorkflow: WorkflowConfig<'subTask'> = {
 
         const { newSimple2 } = await inlineTask('create doc 2', {
           task: async ({ req }) => {
-            const newSimple2 = await req.payload.create({
+            const newSimple2 = await req.nextbase.create({
               collection: 'simple',
               req,
               data: {

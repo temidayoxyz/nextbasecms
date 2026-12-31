@@ -25,14 +25,14 @@ test.describe('Admin Panel', () => {
     await expect(dashboardArtifact).toBeVisible()
   })
 
-  test('should load Payload admin styles and fonts', async () => {
+  test('should load Nextbase admin styles and fonts', async () => {
     await page.goto('http://localhost:3000/admin')
 
-    const payloadFontFamily = await page.evaluate(() =>
+    const nextbaseFontFamily = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue('--text-body-family').trim(),
     )
 
-    expect(payloadFontFamily).not.toBe('')
+    expect(nextbaseFontFamily).not.toBe('')
     await expect(page.locator('link[href*="fonts.googleapis.com"]')).toHaveCount(2)
   })
 

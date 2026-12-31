@@ -1,7 +1,7 @@
 'use client'
-import type { EmailFieldClientProps, EmailFieldValidation } from 'payload'
+import type { EmailFieldClientProps, EmailFieldValidation } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { useCallback, useMemo } from 'react'
 
 import { RenderCustomComponent } from '../../elements/RenderCustomComponent/index.js'

@@ -1,16 +1,16 @@
-import type { I18n } from '@payloadcms/translations'
+import type { I18n } from '@nextbasecms/translations'
 import type {
   ClientBlock,
   ClientConfig,
   ClientField,
   ClientFieldSchemaMap,
   FieldSchemaMap,
-  Payload,
+  Nextbase,
   TabAsFieldClient,
-} from 'payload'
+} from 'nextbase'
 
-import { createClientBlocks, createClientFields } from 'payload'
-import { fieldAffectsData, getFieldPaths, tabHasName } from 'payload/shared'
+import { createClientBlocks, createClientFields } from 'nextbase'
+import { fieldAffectsData, getFieldPaths, tabHasName } from 'nextbase/shared'
 
 type Args = {
   clientSchemaMap: ClientFieldSchemaMap
@@ -19,7 +19,7 @@ type Args = {
   i18n: I18n<any, any>
   parentIndexPath: string
   parentSchemaPath: string
-  payload: Payload
+  nextbase: Nextbase
   schemaMap: FieldSchemaMap
 }
 
@@ -30,7 +30,7 @@ export const traverseFields = ({
   i18n,
   parentIndexPath,
   parentSchemaPath,
-  payload,
+  nextbase,
   schemaMap,
 }: Args) => {
   for (const [index, field] of fields.entries()) {
@@ -52,7 +52,7 @@ export const traverseFields = ({
           i18n,
           parentIndexPath: '',
           parentSchemaPath: schemaPath,
-          payload,
+          nextbase,
           schemaMap,
         })
 
@@ -78,7 +78,7 @@ export const traverseFields = ({
             i18n,
             parentIndexPath: '',
             parentSchemaPath: schemaPath + '.' + block.slug,
-            payload,
+            nextbase,
             schemaMap,
           })
         })
@@ -94,7 +94,7 @@ export const traverseFields = ({
           i18n,
           parentIndexPath: indexPath,
           parentSchemaPath: schemaPath,
-          payload,
+          nextbase,
           schemaMap,
         })
         break
@@ -109,7 +109,7 @@ export const traverseFields = ({
             i18n,
             parentIndexPath: '',
             parentSchemaPath: schemaPath,
-            payload,
+            nextbase,
             schemaMap,
           })
         } else {
@@ -120,7 +120,7 @@ export const traverseFields = ({
             i18n,
             parentIndexPath: indexPath,
             parentSchemaPath: schemaPath,
-            payload,
+            nextbase,
             schemaMap,
           })
         }
@@ -146,9 +146,9 @@ export const traverseFields = ({
           if ('slug' in subField) {
             const clientBlocks = createClientBlocks({
               blocks: [subField],
-              defaultIDType: payload.config.db.defaultIDType,
+              defaultIDType: nextbase.config.db.defaultIDType,
               i18n,
-              importMap: payload.importMap,
+              importMap: nextbase.importMap,
             })
 
             clientSchemaMap.set(path, clientBlocks[0] as ClientBlock)
@@ -157,11 +157,11 @@ export const traverseFields = ({
 
           if ('type' in subField) {
             const clientFields = createClientFields({
-              defaultIDType: payload.config.db.defaultIDType,
+              defaultIDType: nextbase.config.db.defaultIDType,
               disableAddingID: true,
               fields: [subField],
               i18n,
-              importMap: payload.importMap,
+              importMap: nextbase.importMap,
             })
 
             clientSchemaMap.set(path, clientFields[0])
@@ -170,11 +170,11 @@ export const traverseFields = ({
 
           if ('fields' in subField) {
             const clientFields = createClientFields({
-              defaultIDType: payload.config.db.defaultIDType,
+              defaultIDType: nextbase.config.db.defaultIDType,
               disableAddingID: true,
               fields: subField.fields,
               i18n,
-              importMap: payload.importMap,
+              importMap: nextbase.importMap,
             })
 
             clientSchemaMap.set(path, { fields: clientFields })
@@ -196,7 +196,7 @@ export const traverseFields = ({
           i18n,
           parentIndexPath: isNamedTab ? '' : indexPath,
           parentSchemaPath: schemaPath,
-          payload,
+          nextbase,
           schemaMap,
         })
 
@@ -211,7 +211,7 @@ export const traverseFields = ({
           i18n,
           parentIndexPath: indexPath,
           parentSchemaPath: schemaPath,
-          payload,
+          nextbase,
           schemaMap,
         })
 

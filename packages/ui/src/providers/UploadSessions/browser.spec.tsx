@@ -1,4 +1,4 @@
-import type { TFunction } from '@payloadcms/translations'
+import type { TFunction } from '@nextbasecms/translations'
 
 import { renderToStaticMarkup } from 'react-dom/server'
 import { toast } from 'sonner'

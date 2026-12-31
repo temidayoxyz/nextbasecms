@@ -1,6 +1,6 @@
-import type { PayloadRequest, WithFrontendURL } from 'payload'
+import type { NextbaseRequest, WithFrontendURL } from 'nextbase'
 
-import { generateFrontendURL } from 'payload'
+import { generateFrontendURL } from 'nextbase'
 
 /**
  * Returns the frontend URL of the data of a document or global, or `null` when it has none.
@@ -17,7 +17,7 @@ export const getFrontendURL = async ({
   collectionSlug?: string
   data: Record<string, unknown>
   globalSlug?: string
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<WithFrontendURL['frontendURL']> => {
   try {
     if (collectionSlug) {
@@ -28,7 +28,7 @@ export const getFrontendURL = async ({
       return await generateFrontendURL({ doc: data, global: globalSlug, req })
     }
   } catch (err) {
-    req.payload.logger.error({
+    req.nextbase.logger.error({
       err,
       msg: `There was an error generating the frontend URL for ${collectionSlug || globalSlug}`,
     })

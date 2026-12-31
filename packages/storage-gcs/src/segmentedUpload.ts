@@ -4,9 +4,9 @@ import type {
   ReservedObject,
   SegmentedUploadCapability,
   UploadInstructionsAccess,
-} from 'payload'
+} from 'nextbase'
 
-import { resolveReservedObject } from '@payloadcms/plugin-cloud-storage/utilities'
+import { resolveReservedObject } from '@nextbasecms/plugin-cloud-storage/utilities'
 import crypto from 'node:crypto'
 import {
   assertUploadInstructionsAccess,
@@ -15,7 +15,7 @@ import {
   getStagedPartsPrefix,
   mapWithConcurrency,
   withPermanentStorageErrors,
-} from 'payload/internal'
+} from 'nextbase/internal'
 
 const MiB = 1024 * 1024
 const GiB = 1024 * MiB
@@ -41,11 +41,11 @@ type GcsProviderState = { contentType: string }
  * GCS uploads for durable upload sessions. The browser uploads each segment as its own staged
  * object, with a V4 signed URL for that object only. The server reconciles progress by listing the
  * staged objects, then composes them into the final object inside GCS, so no segment passes
- * through Payload. XML API multipart uploads can list parts too, but the Node SDK does not expose
+ * through Nextbase. XML API multipart uploads can list parts too, but the Node SDK does not expose
  * them and fake-gcs-server does not implement them.
  *
  * Like a single client upload, the composed object keeps the bucket's default access: the
- * adapter's `acl` applies only to files uploaded through Payload.
+ * adapter's `acl` applies only to files uploaded through Nextbase.
  */
 export const createSegmentedUpload = ({
   access,
@@ -104,7 +104,7 @@ export const createSegmentedUpload = ({
       // The final object is stored, so staged objects that cannot be deleted yet (e.g. under a
       // bucket retention policy) must not fail completion. A lifecycle rule removes them later.
       await deleteStagedObjects({ bucket: getBucket(), object }).catch((err: unknown) => {
-        req.payload.logger.warn({
+        req.nextbase.logger.warn({
           err,
           msg: `Could not remove the staged parts of ${object.storageFilePath}.`,
         })

@@ -1,4 +1,4 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
 import type { Adapter, AllowList, PluginOptions } from './types.js'
 
@@ -46,7 +46,7 @@ export const cloudStoragePlugin =
             const fields = getFields({
               adapter,
               collection: existingCollection,
-              disablePayloadAccessControl: options.disablePayloadAccessControl,
+              disableNextbaseAccessControl: options.disableNextbaseAccessControl,
               generateFileURL: options.generateFileURL,
               prefix: options.prefix,
               useCompositePrefixes,
@@ -130,7 +130,7 @@ export const cloudStoragePlugin =
         const fields = getFields({
           adapter,
           collection: existingCollection,
-          disablePayloadAccessControl: options.disablePayloadAccessControl,
+          disableNextbaseAccessControl: options.disableNextbaseAccessControl,
           generateFileURL: options.generateFileURL,
           prefix: options.prefix,
           useCompositePrefixes,
@@ -143,9 +143,9 @@ export const cloudStoragePlugin =
             : []),
         ]
 
-        if (!options.disablePayloadAccessControl) {
+        if (!options.disableNextbaseAccessControl) {
           handlers.push(adapter.staticHandler)
-          // Public files still need a server path when Payload reads them for a transform.
+          // Public files still need a server path when Nextbase reads them for a transform.
         } else {
           handlers.push((req, args) => {
             if ('uploadReference' in args.params || args.params.operation === 'transform') {
@@ -203,7 +203,7 @@ export const cloudStoragePlugin =
                 adapter,
                 collection: existingCollection,
                 collectionPrefix: options.prefix,
-                disablePayloadAccessControl: options.disablePayloadAccessControl,
+                disableNextbaseAccessControl: options.disableNextbaseAccessControl,
                 hasCustomFileURL: Boolean(options.generateFileURL),
                 useCompositePrefixes,
               }),
@@ -219,7 +219,7 @@ export const cloudStoragePlugin =
             ],
             afterRead: [
               ...(existingCollection.hooks?.afterRead || []),
-              ...(options.disablePayloadAccessControl &&
+              ...(options.disableNextbaseAccessControl &&
               (options.generateFileURL || adapter.generateURL)
                 ? [
                     getPublicOriginalURLHook({
@@ -247,7 +247,7 @@ export const cloudStoragePlugin =
               adapter,
               collection: existingCollection,
               collectionPrefix: options.prefix,
-              disablePayloadAccessControl: options.disablePayloadAccessControl,
+              disableNextbaseAccessControl: options.disableNextbaseAccessControl,
               generateFileURL: options.generateFileURL,
               useCompositePrefixes,
             }),
@@ -268,12 +268,12 @@ export const cloudStoragePlugin =
     return {
       ...config,
       collections,
-      onInit: async (payload) => {
-        // Await each init so a provisioning failure fails Payload startup
+      onInit: async (nextbase) => {
+        // Await each init so a provisioning failure fails Nextbase startup
         // instead of becoming an unhandled rejection.
         await Promise.all(initFunctions.map((fn) => fn()))
         if (config.onInit) {
-          await config.onInit(payload)
+          await config.onInit(nextbase)
         }
       },
     }

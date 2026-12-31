@@ -1,6 +1,6 @@
 'use client'
 
-import { Banner } from '@payloadcms/ui'
+import { Banner } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../../shared.js'

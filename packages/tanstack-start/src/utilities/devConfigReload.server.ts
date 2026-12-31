@@ -1,18 +1,18 @@
-import { registerDevReloadStrategy } from 'payload'
+import { registerDevReloadStrategy } from 'nextbase'
 
-import { PAYLOAD_CONFIG_CHANGED_EVENT } from './devConfigReloadEvent.js'
+import { NEXTBASE_CONFIG_CHANGED_EVENT } from './devConfigReloadEvent.js'
 
 /**
- * Subscribes the Payload instance to the config-changed event that the
- * `payload:dev-config-reload` Vite plugin broadcasts.
+ * Subscribes the Nextbase instance to the config-changed event that the
+ * `nextbase:dev-config-reload` Vite plugin broadcasts.
  *
  * Imported by the admin context and REST route module, so the strategy is registered before an instance can be built or a config-change event can arrive after a program reload.
- * Registration is module-scoped on both ends: this runs inside the app's server graph and so resolves the same copy of `payload` that
- * `getPayload` is called on, and each Vite environment (`ssr`, `rsc`) registers
+ * Registration is module-scoped on both ends: this runs inside the app's server graph and so resolves the same copy of `nextbase` that
+ * `getNextbase` is called on, and each Vite environment (`ssr`, `rsc`) registers
  * its own listener against its own copy.
  *
  * Vite re-evaluates this module on a program reload, which drops the listeners
- * the previous instance had collected. `getPayload` reconnects on its next call
+ * the previous instance had collected. `getNextbase` reconnects on its next call
  * because the registered strategy is a new object - see `connectDevReload`.
  *
  * `import.meta.hot` is only defined during dev serve, so this is inert in a
@@ -29,8 +29,8 @@ if (hot) {
  * connected instance.
  *
  * After a program reload, the first request to re-import this module replaces
- * the old listener with a new one, but the cached Payload instance only connects
- * to it on its next `getPayload` call - and a request such as a frontend page
+ * the old listener with a new one, but the cached Nextbase instance only connects
+ * to it on its next `getNextbase` call - and a request such as a frontend page
  * render may never make one. An event that lands in that gap has no one to
  * notify, so it is held and replayed to the next connection instead of being
  * dropped - which would otherwise leave the instance serving the old config
@@ -42,7 +42,7 @@ function createConfigChangedStrategy({ hot }: { hot: ViteHotContext }): {
   const listeners = new Set<() => void>()
   let hasPendingReload = false
 
-  hot.on(PAYLOAD_CONFIG_CHANGED_EVENT, () => {
+  hot.on(NEXTBASE_CONFIG_CHANGED_EVENT, () => {
     if (listeners.size === 0) {
       hasPendingReload = true
       return

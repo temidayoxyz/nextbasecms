@@ -1,7 +1,7 @@
 import type { CountOptions } from 'mongodb'
-import type { Count } from 'payload'
+import type { Count } from 'nextbase'
 
-import { flattenWhereToOperators } from 'payload'
+import { flattenWhereToOperators } from 'nextbase'
 
 import type { MongooseAdapter } from './index.js'
 
@@ -38,7 +38,7 @@ export const count: Count = async function count(
   }
 
   if (this.collation) {
-    const localizationConfig = this.payload.config.localization
+    const localizationConfig = this.nextbase.config.localization
     const defaultLocale =
       (typeof localizationConfig === 'object' && localizationConfig?.defaultLocale) || 'en'
 

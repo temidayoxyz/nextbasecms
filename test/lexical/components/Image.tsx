@@ -1,9 +1,9 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
 import React from 'react'
 
-export const Image: React.FC<AdminViewServerProps> = async ({ payload }) => {
-  const images = await payload.find({
+export const Image: React.FC<AdminViewServerProps> = async ({ nextbase }) => {
+  const images = await nextbase.find({
     collection: 'uploads',
     limit: 1,
     overrideAccess: true,

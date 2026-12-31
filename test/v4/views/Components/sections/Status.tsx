@@ -8,7 +8,7 @@ import { Section, Variant } from '../shared.js'
  * Status component visual demo.
  * The actual Status component requires DocumentInfo context, so we render
  * the visual states directly for the component gallery.
- * Styles are loaded from @payloadcms/ui/elements/Status.
+ * Styles are loaded from @nextbasecms/ui/elements/Status.
  */
 export const StatusSection: React.FC<{ selectedComponent: string }> = ({ selectedComponent }) => (
   <Section id="status" selectedComponent={selectedComponent} title="Status">

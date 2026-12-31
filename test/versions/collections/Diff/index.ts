@@ -1,6 +1,6 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { lexicalEditor, ParagraphFeature, RelationshipFeature } from '@payloadcms/richtext-lexical'
+import { lexicalEditor, ParagraphFeature, RelationshipFeature } from '@nextbasecms/richtext-lexical'
 
 import { diffCollectionSlug, draftCollectionSlug, textCollectionSlug } from '../../slugs.js'
 

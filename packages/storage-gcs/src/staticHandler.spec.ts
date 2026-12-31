@@ -29,7 +29,7 @@ describe('static handler document locations', () => {
     const response = await generatedAdapter.staticHandler(
       {
         headers: new Headers(),
-        payload: { find, logger: { error: vi.fn() } },
+        nextbase: { find, logger: { error: vi.fn() } },
       } as never,
       {
         doc,

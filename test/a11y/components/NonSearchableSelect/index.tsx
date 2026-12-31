@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactSelect } from '@payloadcms/ui'
+import { ReactSelect } from '@nextbasecms/ui'
 import React, { useState } from 'react'
 
 export const NonSearchableSelect = () => {

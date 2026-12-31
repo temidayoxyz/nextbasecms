@@ -1,8 +1,8 @@
 import type { SerializedLexicalNode } from 'lexical'
 
-import { getTranslation } from '@payloadcms/translations'
-import { Link } from '@payloadcms/ui'
-import { formatAdminURL } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { Link } from '@nextbasecms/ui'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import type { LexicalRichTextCellProps } from '../types/index.js'
@@ -38,7 +38,7 @@ export const RscEntryLexicalCell: React.FC<LexicalRichTextCellProps> = (props) =
     i18n,
     link,
     onClick: onClickFromProps,
-    payload,
+    nextbase,
     rowData,
   } = props
 
@@ -48,8 +48,8 @@ export const RscEntryLexicalCell: React.FC<LexicalRichTextCellProps> = (props) =
     classNameFromProps ||
     (field.admin && 'className' in field.admin ? field.admin.className : null) ||
     classNameFromConfigContext
-  const adminRoute = payload?.config?.routes?.admin
-  const serverURL = payload?.config?.serverURL
+  const adminRoute = nextbase?.config?.routes?.admin
+  const serverURL = nextbase?.config?.serverURL
 
   const onClick = onClickFromProps
 

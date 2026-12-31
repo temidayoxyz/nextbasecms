@@ -68,7 +68,7 @@ export async function validateConfigTypes({
   configPath,
 }: {
   configContent: string
-  /** Fixture directory containing the original payload.config.ts. */
+  /** Fixture directory containing the original nextbase.config.ts. */
   configPath: string
   /** Path-like result identifier, such as `collections/codegen/posts-title-content`. */
   name: string
@@ -86,7 +86,7 @@ export async function validateConfigTypes({
   const typecheckFilePath = path.join(
     fixturesDir,
     configPath,
-    `payload.generated.${invocationId}.config.ts`,
+    `nextbase.generated.${invocationId}.config.ts`,
   )
 
   const relToFixtures = path.relative(outputDir, fixturesDir).replace(/\\/g, '/')
@@ -98,7 +98,7 @@ export async function validateConfigTypes({
   }
 
   // Keep an exact copy in eval-results for review, but type-check from the fixture directory so
-  // relative imports resolve exactly as they do in payload.config.ts.
+  // relative imports resolve exactly as they do in nextbase.config.ts.
   writeFileSync(configFilePath, configContent, 'utf-8')
   writeFileSync(typecheckFilePath, configContent, 'utf-8')
   writeFileSync(tsconfigFilePath, JSON.stringify(tsconfig, null, 2), 'utf-8')

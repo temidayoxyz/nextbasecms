@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import {
   ChecklistFeature,
@@ -7,7 +7,7 @@ import {
   OrderedListFeature,
   TreeViewFeature,
   UnorderedListFeature,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
 import { lexicalListsFeatureSlug } from '../../slugs.js'
 

@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .selected-hierarchies__pills {
     display: flex;
     flex-wrap: wrap;

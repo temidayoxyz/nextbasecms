@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, useField, useForm } from '@payloadcms/ui'
+import { Button, useField, useForm } from '@nextbasecms/ui'
 import * as React from 'react'
 
 import './index.css'

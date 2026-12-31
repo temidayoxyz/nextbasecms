@@ -1,7 +1,7 @@
 'use client'
-import type { TextFieldClientProps } from 'payload'
+import type { TextFieldClientProps } from 'nextbase'
 
-import { ConfirmPasswordField, PasswordField } from '@payloadcms/ui'
+import { ConfirmPasswordField, PasswordField } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomPasswordField: React.FC<TextFieldClientProps> = (props) => {

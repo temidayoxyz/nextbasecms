@@ -1,10 +1,10 @@
-import type { AuthCollectionSlug, PayloadTypesShape } from 'payload'
+import type { AuthCollectionSlug, NextbaseTypesShape } from 'nextbase'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
-export type LogoutOptions<T extends PayloadTypesShape, TSlug extends AuthCollectionSlug<T>> = {
+export type LogoutOptions<T extends NextbaseTypesShape, TSlug extends AuthCollectionSlug<T>> = {
   /**
    * End every session of the user, not only the one making the request.
    */
@@ -12,8 +12,8 @@ export type LogoutOptions<T extends PayloadTypesShape, TSlug extends AuthCollect
   collection: TSlug
 }
 
-export async function logout<T extends PayloadTypesShape, TSlug extends AuthCollectionSlug<T>>(
-  sdk: PayloadSDK<T>,
+export async function logout<T extends NextbaseTypesShape, TSlug extends AuthCollectionSlug<T>>(
+  sdk: NextbaseSDK<T>,
   options: LogoutOptions<T, TSlug>,
   init?: RequestInit,
 ): Promise<{ message: string }> {

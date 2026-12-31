@@ -347,7 +347,7 @@ describe('generateReleaseNotes', () => {
     })
 
     expect(releaseTag).toBe('v4.0.0-canary.6')
-    expect(releaseUrl).toContain('github.com/payloadcms/payload/releases/new')
+    expect(releaseUrl).toContain('github.com/nextbasecms/nextbase/releases/new')
     // A canary (non-'latest') version is flagged as a prerelease in the URL.
     expect(releaseUrl).toContain('prerelease=1')
   })
@@ -374,7 +374,7 @@ describe('generateReleaseNotes', () => {
     expect(getLatestCommits).toHaveBeenCalledWith('v4.0.0-canary.8', 'v4.0.0-canary.10')
     expect(releaseTag).toBe('v4.0.0-canary.10')
     expect(changelog).toContain(
-      'github.com/payloadcms/payload/compare/v4.0.0-canary.8...v4.0.0-canary.10',
+      'github.com/nextbasecms/nextbase/compare/v4.0.0-canary.8...v4.0.0-canary.10',
     )
     expect(releaseNotes).toContain('add a new field')
     expect(releaseNotes).not.toContain('**release:** v4.0.0-canary.10')

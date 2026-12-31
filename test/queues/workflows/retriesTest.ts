@@ -1,4 +1,4 @@
-import type { WorkflowConfig } from 'payload'
+import type { WorkflowConfig } from 'nextbase'
 
 export const retriesTestWorkflow: WorkflowConfig<'retriesTest'> = {
   slug: 'retriesTest',
@@ -10,8 +10,8 @@ export const retriesTestWorkflow: WorkflowConfig<'retriesTest'> = {
     },
   ],
   handler: async ({ job, tasks, req }) => {
-    const updatedJob = await req.payload.update({
-      collection: 'payload-jobs',
+    const updatedJob = await req.nextbase.update({
+      collection: 'nextbase-jobs',
       data: {
         input: {
           ...job.input,

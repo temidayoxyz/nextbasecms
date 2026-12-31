@@ -9,8 +9,8 @@ on:
         default: ''
 
 env:
-  PAYLOAD_PUSH_MAIN_EVENT: payload-push-main-event
-  PAYLOAD_RELEASE_EVENT: payload-release-event
+  NEXTBASE_PUSH_MAIN_EVENT: nextbase-push-main-event
+  NEXTBASE_RELEASE_EVENT: nextbase-release-event
 
 jobs:
   repository-dispatch:
@@ -23,17 +23,17 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' }}
         uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
         with:
-          token: ${{ secrets.PAYLOAD_REPOSITORY_DISPATCH }}
+          token: ${{ secrets.NEXTBASE_REPOSITORY_DISPATCH }}
           repository: ${{ secrets.REMOTE_REPOSITORY }}
-          event-type: ${{ env.PAYLOAD_PUSH_MAIN_EVENT }}
-          client-payload: '{"event": {"head_commit": {"id": "${{ env.GITHUB_SHA }}"}}}' # mocked for testing
-          # client-payload: '{"event": ${{ toJson(github.event) }}}'
+          event-type: ${{ env.NEXTBASE_PUSH_MAIN_EVENT }}
+          client-nextbase: '{"event": {"head_commit": {"id": "${{ env.GITHUB_SHA }}"}}}' # mocked for testing
+          # client-nextbase: '{"event": ${{ toJson(github.event) }}}'
 
       - name: Dispatch event
         if: ${{ github.event_name == 'workflow_dispatch' }}
         uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
         with:
-          token: ${{ secrets.PAYLOAD_REPOSITORY_DISPATCH }}
-          repository: payloadcms/website
-          event-type: ${{ env.PAYLOAD_RELEASE_EVENT }}
-          client-payload: '{"event": {"tag": "${{ github.event.inputs.tag }}"}}'
+          token: ${{ secrets.NEXTBASE_REPOSITORY_DISPATCH }}
+          repository: nextbasecms/website
+          event-type: ${{ env.NEXTBASE_RELEASE_EVENT }}
+          client-nextbase: '{"event": {"tag": "${{ github.event.inputs.tag }}"}}'

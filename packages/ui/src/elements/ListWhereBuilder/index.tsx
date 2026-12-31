@@ -1,5 +1,5 @@
 'use client'
-import type { ClientField, ResolvedFilterOptions, SanitizedCollectionConfig } from 'payload'
+import type { ClientField, ResolvedFilterOptions, SanitizedCollectionConfig } from 'nextbase'
 
 import React, { useCallback } from 'react'
 

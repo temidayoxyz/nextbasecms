@@ -1,5 +1,5 @@
-import type { DrizzleAdapter, Operators } from '@payloadcms/drizzle'
-import type { DatabaseAdapterObj, Payload } from 'payload'
+import type { DrizzleAdapter, Operators } from '@nextbasecms/drizzle'
+import type { DatabaseAdapterObj, Nextbase } from 'nextbase'
 
 import {
   beginTransaction,
@@ -40,7 +40,7 @@ import {
   updateOne,
   updateVersion,
   upsert,
-} from '@payloadcms/drizzle'
+} from '@nextbasecms/drizzle'
 import {
   columnToCodeConverter,
   convertPathToJSONTraversal,
@@ -53,9 +53,9 @@ import {
   execute,
   init,
   insert,
-} from '@payloadcms/drizzle/sqlite'
+} from '@nextbasecms/drizzle/sqlite'
 import { like, notLike } from 'drizzle-orm'
-import { createDatabaseAdapter, defaultBeginTransaction, findMigrationDir } from 'payload'
+import { createDatabaseAdapter, defaultBeginTransaction, findMigrationDir } from 'nextbase'
 import { fileURLToPath } from 'url'
 
 import type { Args, SQLiteAdapter, WalConfig } from './types.js'
@@ -70,10 +70,10 @@ const requireDrizzleKit = createRequireDrizzleKit({
 
 export function sqliteAdapter(args: Args): DatabaseAdapterObj<SQLiteAdapter> {
   const sqliteIDType = args.idType || 'number'
-  const payloadIDType = sqliteIDType === 'uuid' || sqliteIDType === 'uuidv7' ? 'text' : 'number'
+  const nextbaseIDType = sqliteIDType === 'uuid' || sqliteIDType === 'uuidv7' ? 'text' : 'number'
   const allowIDOnCreate = args.allowIDOnCreate ?? false
 
-  function adapter({ payload }: { payload: Payload }) {
+  function adapter({ nextbase }: { nextbase: Nextbase }) {
     const migrationDir = findMigrationDir(args.migrationDir)
     let resolveInitializing: () => void = () => {}
     let rejectInitializing: () => void = () => {}
@@ -96,7 +96,7 @@ export function sqliteAdapter(args: Args): DatabaseAdapterObj<SQLiteAdapter> {
     const defaultJournalSizeLimit = 67108864 // 64MB
 
     if (args.wal && !args.client.url.startsWith('file:')) {
-      payload.logger.warn(
+      nextbase.logger.warn(
         '[db-sqlite] WAL mode is not supported for in-memory or TCP database connections. Disabling WAL.',
       )
       args.wal = false
@@ -194,7 +194,7 @@ export function sqliteAdapter(args: Args): DatabaseAdapterObj<SQLiteAdapter> {
         sanitizeStatements,
       }),
       createVersion,
-      defaultIDType: payloadIDType,
+      defaultIDType: nextbaseIDType,
       deleteMany,
       deleteOne,
       deleteVersions,
@@ -218,8 +218,8 @@ export function sqliteAdapter(args: Args): DatabaseAdapterObj<SQLiteAdapter> {
       migrateReset,
       migrateStatus,
       migrationDir,
-      packageName: '@payloadcms/db-sqlite',
-      payload,
+      packageName: '@nextbasecms/db-sqlite',
+      nextbase,
       queryDrafts,
       rejectInitializing,
       requireDrizzleKit,
@@ -244,7 +244,7 @@ export function sqliteAdapter(args: Args): DatabaseAdapterObj<SQLiteAdapter> {
   return {
     name: 'sqlite',
     allowIDOnCreate,
-    defaultIDType: payloadIDType,
+    defaultIDType: nextbaseIDType,
     init: adapter,
   }
 }

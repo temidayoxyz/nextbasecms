@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .live-preview-toggler--active {
     background-color: var(--color-bg-secondary);
 

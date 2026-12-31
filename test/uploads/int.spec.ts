@@ -1,6 +1,6 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.options", "test.for", "test.each"] }] -- Tests use the shared fixture wrapper. */
 import type { AddressInfo } from 'net'
-import type { CollectionSlug, PayloadRequest, UploadInstructions } from 'payload'
+import type { CollectionSlug, NextbaseRequest, UploadInstructions } from 'nextbase'
 
 import { randomUUID } from 'crypto'
 import fs from 'fs'
@@ -9,22 +9,22 @@ import os from 'os'
 import path from 'path'
 import {
   _internal_safeFetchGlobal,
-  createPayloadRequestFromWebRequest,
+  createNextbaseRequestFromWebRequest,
   getFileByPath,
-} from 'payload'
+} from 'nextbase'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 import { promisify } from 'util'
 import { expect, vitest } from 'vitest'
 
-import type { Enlarge, Media } from './payload-types.js'
+import type { Enlarge, Media } from './nextbase-types.js'
 
-// eslint-disable-next-line payload/no-relative-monorepo-imports
-import { checkFileRestrictions } from '../../packages/payload/src/uploads/checkFileRestrictions.js'
-// eslint-disable-next-line payload/no-relative-monorepo-imports
-import { downloadFileToBuffer } from '../../packages/payload/src/uploads/downloadFileToBuffer.js'
-// eslint-disable-next-line payload/no-relative-monorepo-imports
-import { tempFileHandler } from '../../packages/payload/src/uploads/fetchAPI-multipart/handlers.js'
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
+import { checkFileRestrictions } from '../../packages/nextbase/src/uploads/checkFileRestrictions.js'
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
+import { downloadFileToBuffer } from '../../packages/nextbase/src/uploads/downloadFileToBuffer.js'
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports
+import { tempFileHandler } from '../../packages/nextbase/src/uploads/fetchAPI-multipart/handlers.js'
 import { test } from '../__helpers/int/vitest.js'
 import { createStreamableFile } from './createStreamableFile.js'
 import {
@@ -79,7 +79,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     const fileContent = Buffer.from(
       '<svg xmlns="http://www.w3.org/2000/svg"><text>Reference</text></svg>',
     )
-    const tmpFile = path.join(os.tmpdir(), `payload-test-${randomUUID()}`)
+    const tmpFile = path.join(os.tmpdir(), `nextbase-test-${randomUUID()}`)
     await fs.promises.writeFile(tmpFile, fileContent)
     const readFileSpy = vitest.spyOn(fs.promises, 'readFile')
 
@@ -98,10 +98,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
             tempFilePath: tmpFile,
           },
           req: {
-            payload: {
+            nextbase: {
               logger: { error: () => {}, warn: () => {} },
             },
-          } as unknown as PayloadRequest,
+          } as unknown as NextbaseRequest,
         }),
       ).resolves.toEqual({ ext: 'svg', mime: 'image/svg+xml' })
 
@@ -203,10 +203,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
             size: svgContent.length,
           },
           req: {
-            payload: {
+            nextbase: {
               logger: { error: () => {}, warn: () => {} },
             },
-          } as unknown as PayloadRequest,
+          } as unknown as NextbaseRequest,
         }),
       ).rejects.toMatchObject({
         data: {
@@ -234,10 +234,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           size: svgContent.length,
         },
         req: {
-          payload: {
+          nextbase: {
             logger: { error: () => {}, warn: () => {} },
           },
-        } as unknown as PayloadRequest,
+        } as unknown as NextbaseRequest,
       }),
     ).resolves.toEqual({ ext: 'svg', mime: 'image/svg+xml' })
   })
@@ -260,10 +260,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           size: xmlContent.length,
         },
         req: {
-          payload: {
+          nextbase: {
             logger: { error: () => {}, warn: () => {} },
           },
-        } as unknown as PayloadRequest,
+        } as unknown as NextbaseRequest,
       }),
     ).resolves.toEqual({ ext: 'xml', mime: 'application/xml' })
   })
@@ -286,10 +286,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           size: xmlContent.length,
         },
         req: {
-          payload: {
+          nextbase: {
             logger: { error: () => {}, warn: () => {} },
           },
-        } as unknown as PayloadRequest,
+        } as unknown as NextbaseRequest,
       }),
     ).resolves.not.toThrow()
   })
@@ -312,10 +312,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           size: xhtmlContent.length,
         },
         req: {
-          payload: {
+          nextbase: {
             logger: { error: () => {}, warn: () => {} },
           },
-        } as unknown as PayloadRequest,
+        } as unknown as NextbaseRequest,
       }),
     ).rejects.toMatchObject({ name: 'ValidationError' })
   })
@@ -324,9 +324,9 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     const createdIDs: (number | string)[] = []
     const staticDir = path.resolve(dirname, `./${fileAccessMediaSlug}`)
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdIDs) {
-        await payload.delete({
+        await nextbase.delete({
           id,
           collection: fileAccessMediaSlug,
           overrideAccess: true,
@@ -337,7 +337,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should mark a size as stored when a new file stores it, after an earlier owner built it at request time', async ({
-      payload,
+      nextbase,
     }) => {
       const getImage = async (name: string) => {
         const file = await getFileByPath(path.resolve(dirname, './image.png'))
@@ -345,20 +345,20 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         return file
       }
       const data = { prefix: 'public', visibility: 'public' }
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: fileAccessMediaSlug as CollectionSlug,
         data,
         file: await getImage('owner-change'),
         overrideAccess: true,
       })
       createdIDs.push(doc.id)
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         id: doc.id,
         collection: fileAccessMediaSlug,
         data: { variants: { thumbnail: { _stored: false } } },
       })
 
-      await payload.update({
+      await nextbase.update({
         id: doc.id,
         collection: fileAccessMediaSlug as CollectionSlug,
         data,
@@ -366,7 +366,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         overrideAccess: true,
       })
 
-      const saved = await payload.db.findOne<{
+      const saved = await nextbase.db.findOne<{
         variants?: { thumbnail?: { _stored?: boolean | null } }
       }>({
         collection: fileAccessMediaSlug,
@@ -376,13 +376,13 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should keep generated file data bound to its upload document', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const restrictedFile = await getFileByPath(path.resolve(dirname, './test-image.png'))
 
       restrictedFile!.name = `restricted-${randomUUID()}.png`
-      const restrictedDoc = await payload.create({
+      const restrictedDoc = await nextbase.create({
         collection: fileAccessMediaSlug as CollectionSlug,
         data: { prefix: 'restricted', visibility: 'restricted' },
         file: restrictedFile,
@@ -394,7 +394,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       const readableFile = await getFileByPath(path.resolve(dirname, './image.png'))
 
       readableFile!.name = `readable-${randomUUID()}.png`
-      const readableDoc = await payload.create({
+      const readableDoc = await nextbase.create({
         collection: fileAccessMediaSlug as CollectionSlug,
         data: { prefix: 'public', visibility: 'public' },
         file: readableFile,
@@ -420,7 +420,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
       expect(updateResponse.status).toBe(200)
 
-      const updatedDoc = await payload.findByID({
+      const updatedDoc = await nextbase.findByID({
         id: readableDoc.id,
         collection: fileAccessMediaSlug,
         overrideAccess: true,
@@ -438,11 +438,11 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       expect(fileResponse.status).toBe(403)
     })
 
-    test('should reject invalid submitted filenames', async ({ payload, restClient }) => {
+    test('should reject invalid submitted filenames', async ({ nextbase, restClient }) => {
       const file = await getFileByPath(path.resolve(dirname, './image.png'))
       file!.name = `valid-${randomUUID()}.png`
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: fileAccessMediaSlug as CollectionSlug,
         data: { prefix: 'public', visibility: 'public' },
         file,
@@ -463,11 +463,11 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       expect(sizeFilenameResponse.status).toBe(400)
     })
 
-    test('should use stored file data when editing an image', async ({ payload, restClient }) => {
+    test('should use stored file data when editing an image', async ({ nextbase, restClient }) => {
       const file = await getFileByPath(path.resolve(dirname, './image.png'))
       file!.name = `editable-${randomUUID()}.png`
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: fileAccessMediaSlug as CollectionSlug,
         data: { prefix: 'public', visibility: 'public' },
         file,
@@ -480,7 +480,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
       expect(updateResponse.status).toBe(200)
 
-      const updatedDoc = await payload.findByID({
+      const updatedDoc = await nextbase.findByID({
         id: doc.id,
         collection: fileAccessMediaSlug,
         overrideAccess: true,
@@ -495,7 +495,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should preserve each document file data during a bulk metadata update', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const docs = await Promise.all(
@@ -503,7 +503,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           const file = await getFileByPath(path.resolve(dirname, './image.png'))
           file!.name = `${name}-${randomUUID()}.png`
 
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: fileAccessMediaSlug as CollectionSlug,
             data: { prefix: name, visibility: 'public' },
             file,
@@ -526,7 +526,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       expect(updateResponse.status).toBe(200)
 
       for (const doc of docs) {
-        const updatedDoc = await payload.findByID({
+        const updatedDoc = await nextbase.findByID({
           id: doc.id,
           collection: fileAccessMediaSlug,
           overrideAccess: true,
@@ -541,7 +541,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should replace and crop files independently during a bulk update', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const docs = await Promise.all(
@@ -549,7 +549,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           const file = await getFileByPath(path.resolve(dirname, './image.png'))
           file!.name = `${name}-${randomUUID()}.png`
 
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: fileAccessMediaSlug as CollectionSlug,
             data: { prefix: name, visibility: 'public' },
             file,
@@ -565,10 +565,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       const width = Math.floor(metadata.width / 2)
       const { file, handle } = await createStreamableFile(replacementPath)
       const formData = new FormData()
-      formData.append('_payload', JSON.stringify({ prefix: 'replacement' }))
+      formData.append('_nextbase', JSON.stringify({ prefix: 'replacement' }))
       formData.append('file', file)
 
-      const uploadConfig = payload.config.upload
+      const uploadConfig = nextbase.config.upload
       const originalUseTempFiles = uploadConfig.useTempFiles
       uploadConfig.useTempFiles = true
 
@@ -589,7 +589,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
         const updatedDocs = await Promise.all(
           docs.map(({ id }) =>
-            payload.findByID({
+            nextbase.findByID({
               id,
               collection: fileAccessMediaSlug,
               overrideAccess: true,
@@ -616,13 +616,13 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should replace a file while retaining its stored prefix', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const file = await getFileByPath(path.resolve(dirname, './image.png'))
       file!.name = `replace-${randomUUID()}.png`
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: fileAccessMediaSlug as CollectionSlug,
         data: { prefix: 'public', visibility: 'public' },
         file,
@@ -643,7 +643,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       await handle.close()
       expect(updateResponse.status).toBe(200)
 
-      const updatedDoc = await payload.findByID({
+      const updatedDoc = await nextbase.findByID({
         id: doc.id,
         collection: fileAccessMediaSlug,
         overrideAccess: true,
@@ -654,11 +654,11 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       expect(updatedDoc.variants.thumbnail.filename).toBeTruthy()
     })
 
-    test('should replace a file using its submitted prefix', async ({ payload, restClient }) => {
+    test('should replace a file using its submitted prefix', async ({ nextbase, restClient }) => {
       const file = await getFileByPath(path.resolve(dirname, './image.png'))
       file!.name = `replace-prefix-${randomUUID()}.png`
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: fileAccessMediaSlug as CollectionSlug,
         data: { prefix: 'current', visibility: 'public' },
         file,
@@ -670,7 +670,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         path.resolve(dirname, './test-image.png'),
       )
       const formData = new FormData()
-      formData.append('_payload', JSON.stringify({ prefix: 'replacement' }))
+      formData.append('_nextbase', JSON.stringify({ prefix: 'replacement' }))
       formData.append('file', replacement)
 
       const updateResponse = await restClient.PATCH(`/${fileAccessMediaSlug}/${doc.id}`, {
@@ -680,7 +680,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       await handle.close()
       expect(updateResponse.status).toBe(200)
 
-      const updatedDoc = await payload.findByID({
+      const updatedDoc = await nextbase.findByID({
         id: doc.id,
         collection: fileAccessMediaSlug,
         overrideAccess: true,
@@ -692,12 +692,12 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should restore the file referenced by the selected version manifest', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const currentFile = await getFileByPath(path.resolve(dirname, './image.png'))
       currentFile!.name = `current-${randomUUID()}.png`
-      let currentDoc = await payload.create({
+      let currentDoc = await nextbase.create({
         collection: fileAccessMediaSlug as CollectionSlug,
         data: { prefix: 'current', visibility: 'public' },
         file: currentFile,
@@ -707,12 +707,12 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
       const storedURLs = { en: currentDoc.url, es: '/localized-current.png' }
       const storedThumbnailURL = '/stored-thumbnail.png'
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         id: currentDoc.id,
         collection: fileAccessMediaSlug,
         data: { ...currentDoc, thumbnailURL: storedThumbnailURL, url: storedURLs },
       })
-      currentDoc = await payload.findByID({
+      currentDoc = await nextbase.findByID({
         id: currentDoc.id,
         collection: fileAccessMediaSlug,
         overrideAccess: true,
@@ -720,7 +720,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
       const otherFile = await getFileByPath(path.resolve(dirname, './test-image.png'))
       otherFile!.name = `other-${randomUUID()}.png`
-      const otherDoc = await payload.create({
+      const otherDoc = await nextbase.create({
         collection: fileAccessMediaSlug as CollectionSlug,
         data: { prefix: 'other', visibility: 'restricted' },
         file: otherFile,
@@ -728,14 +728,14 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
       createdIDs.push(otherDoc.id)
 
-      const { docs: versions } = await payload.findVersions({
+      const { docs: versions } = await nextbase.findVersions({
         collection: fileAccessMediaSlug,
         overrideAccess: true,
         where: { parent: { equals: currentDoc.id } },
       })
       const version = versions[0]!
 
-      await payload.db.updateVersion({
+      await nextbase.db.updateVersion({
         id: version.id,
         collection: fileAccessMediaSlug,
         versionData: {
@@ -759,7 +759,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       )
       expect(restoreResponse.status).toBe(200)
 
-      const restoredDoc = await payload.findByID({
+      const restoredDoc = await nextbase.findByID({
         id: currentDoc.id,
         collection: fileAccessMediaSlug,
         overrideAccess: true,
@@ -780,7 +780,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
   test.describe('REST API', () => {
     test.describe('create', () => {
-      test('creates from upload instructions', async ({ payload, restClient }) => {
+      test('creates from upload instructions', async ({ nextbase, restClient }) => {
         const file = fs.readFileSync(path.join(dirname, './image.png'))
         const instructionsResponse = await restClient.POST('/upload-instructions', {
           body: JSON.stringify({
@@ -806,7 +806,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         }
 
         const uploadPath = new URL(instructions.request.url, restClient.serverURL).pathname.replace(
-          payload.config.routes.api,
+          nextbase.config.routes.api,
           '',
         ) as `/${string}`
         const uploadResponse = await restClient.PUT(uploadPath, {
@@ -817,7 +817,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(uploadResponse.status).toBe(204)
 
         const formData = new FormData()
-        formData.append('_payload', JSON.stringify({ alt: 'Staged image' }))
+        formData.append('_nextbase', JSON.stringify({ alt: 'Staged image' }))
         formData.append('file', JSON.stringify(instructions.file))
 
         const createResponse = await restClient.POST(`/${mediaSlug}`, { body: formData })
@@ -829,15 +829,15 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(doc.width).toBeDefined()
         expect(doc.variants.tablet.filename).toBeDefined()
 
-        await payload.delete({ id: doc.id, collection: mediaSlug, overrideAccess: true })
+        await nextbase.delete({ id: doc.id, collection: mediaSlug, overrideAccess: true })
       })
 
       /**
-       * The request declares one more byte than it uploads. Payload rejects the partial file so it
+       * The request declares one more byte than it uploads. Nextbase rejects the partial file so it
        * cannot be used when creating a document later.
        */
       test('rejects staged uploads smaller than the declared size', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const file = fs.readFileSync(path.join(dirname, './image.png'))
@@ -857,7 +857,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         }
 
         const uploadPath = new URL(instructions.request.url, restClient.serverURL).pathname.replace(
-          payload.config.routes.api,
+          nextbase.config.routes.api,
           '',
         ) as `/${string}`
         const response = await restClient.PUT(uploadPath, {
@@ -884,7 +884,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
 
       test('rejects staged file bytes that do not match the collection MIME types', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const executable = Buffer.alloc(64)
@@ -906,7 +906,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         }
 
         const uploadPath = new URL(instructions.request.url, restClient.serverURL).pathname.replace(
-          payload.config.routes.api,
+          nextbase.config.routes.api,
           '',
         ) as `/${string}`
         const response = await restClient.PUT(uploadPath, {
@@ -963,11 +963,11 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(response.status).toBe(403)
       })
 
-      test('rejects a file payload missing an upload reference with a 400', async ({
+      test('rejects a file nextbase missing an upload reference with a 400', async ({
         restClient,
       }) => {
         const formData = new FormData()
-        formData.append('_payload', JSON.stringify({ alt: 'Missing reference' }))
+        formData.append('_nextbase', JSON.stringify({ alt: 'Missing reference' }))
         formData.append('file', JSON.stringify({ filename: 'no-reference.png' }))
 
         const response = await restClient.POST(`/${mediaSlug}`, { body: formData })
@@ -1017,14 +1017,14 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
 
       test('creates from a remote source without reusing submitted file identity', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const originalFile = await getFileByPath(path.resolve(dirname, './image.png'))
         originalFile!.name = `remote-source-${randomUUID()}.png`
         const originalBytes = Buffer.from(originalFile!.data)
         const createdIDs: (number | string)[] = []
-        const originalDoc = await payload.create({
+        const originalDoc = await nextbase.create({
           collection: skipSafeFetchMediaSlug as CollectionSlug,
           data: {},
           file: originalFile,
@@ -1059,7 +1059,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
           expect(doc.filename).not.toBe(originalDoc.filename)
           expect(doc.url).not.toBe(sourceURL)
-          const stored = await payload.db.findOne({
+          const stored = await nextbase.db.findOne({
             collection: skipSafeFetchMediaSlug,
             where: { id: { equals: doc.id } },
           })
@@ -1075,7 +1075,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         } finally {
           await Promise.all(
             createdIDs.map((id) =>
-              payload.delete({
+              nextbase.delete({
                 id,
                 collection: skipSafeFetchMediaSlug,
                 overrideAccess: true,
@@ -1145,7 +1145,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         })
 
         test('should fetch a remote source that is in the pasteURL allowList', async ({
-          payload,
+          nextbase,
           restClient,
         }) => {
           const response = await restClient.POST(`/${allowListMediaSlug}`, {
@@ -1159,20 +1159,20 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
           const { doc } = await response.json<{ doc: { id: number | string } }>()
 
-          await payload.delete({ id: doc.id, collection: allowListMediaSlug, overrideAccess: true })
+          await nextbase.delete({ id: doc.id, collection: allowListMediaSlug, overrideAccess: true })
 
           expect(sourceRequestCount).toBe(1)
         })
       })
 
       test('should URL encode filenames with spaces in both main url and size urls', async ({
-        payload,
+        nextbase,
       }) => {
         const filePath = path.resolve(dirname, './image.png')
         const file = await getFileByPath(filePath)
         file!.name = 'my test image.png'
 
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
@@ -1192,7 +1192,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(mediaDoc.variants?.icon?.url).toContain('%20')
         expect(mediaDoc.variants?.icon?.url).not.toContain(' ')
 
-        await payload.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
+        await nextbase.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
       })
 
       test('creates from form data given an svg', async ({ restClient }) => {
@@ -1292,7 +1292,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
 
       test('should not set url on image sizes that cannot be generated', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         // Create image too small for size generation
@@ -1320,7 +1320,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(doc.variants.tablet.url).toBeNull()
 
         // Also verify the database
-        const dbDoc = await payload.db.findOne({
+        const dbDoc = await nextbase.db.findOne({
           collection: mediaSlug,
           where: { id: { equals: doc.id } },
         })
@@ -1446,10 +1446,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
     test.describe('update', () => {
       test('should reject filenames with parent directory segments', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file: await getFileByPath(path.resolve(dirname, './image.png')),
@@ -1469,7 +1469,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
         expect(response.status).toBe(400)
 
-        const unchangedDoc = await payload.findByID({
+        const unchangedDoc = await nextbase.findByID({
           id: mediaDoc.id,
           collection: mediaSlug,
           overrideAccess: true,
@@ -1478,18 +1478,18 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(unchangedDoc.filename).toBe(mediaDoc.filename)
         expect(unchangedDoc.variants.icon.filename).toBe(mediaDoc.variants.icon.filename)
 
-        await payload.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
+        await nextbase.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
       })
 
       test('should clean up unreferenced old files after replacement - by ID', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const filePath = path.resolve(dirname, './image.png')
         const file = await getFileByPath(filePath)
         file.name = 'renamed.png'
 
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
@@ -1519,14 +1519,14 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
 
       test('should clean up unreferenced old files after replacement - where query', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const filePath = path.resolve(dirname, './image.png')
         const file = await getFileByPath(filePath)
         file.name = 'renamed.png'
 
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
@@ -1564,9 +1564,9 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
     test.describe('delete', () => {
       test('should preserve files outside the upload directory during document deletion', async ({
-        payload,
+        nextbase,
       }) => {
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file: await getFileByPath(path.resolve(dirname, './image.png')),
@@ -1577,13 +1577,13 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
         fs.writeFileSync(outsidePath, 'retained')
         try {
-          await payload.db.updateOne({
+          await nextbase.db.updateOne({
             id: mediaDoc.id,
             collection: mediaSlug,
             data: { filename: path.join('..', outsideFilename) },
           })
 
-          await payload.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
+          await nextbase.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
           expect(await fileExists(outsidePath)).toBe(true)
         } finally {
           fs.rmSync(outsidePath, { force: true })
@@ -1648,13 +1648,13 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
     test.describe('read', () => {
       test('should use the image size mime type when dynamically resizing a size with a different format', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const file = await getFileByPath(path.resolve(dirname, './image.png'))
         file.name = `size-mime-${randomUUID()}.png`
 
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
@@ -1678,19 +1678,19 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           })
           expect(response.headers.get('content-type')).toBe('image/jpeg')
         } finally {
-          await payload.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
+          await nextbase.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
         }
       })
 
       test('should serve the original file for resize parameters on a collection without dynamic resizing', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const filePath = path.resolve(dirname, './image.png')
         const file = await getFileByPath(filePath)
         file.name = `not-dynamic-${randomUUID()}.png`
 
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: reduceSlug,
           data: {},
           file,
@@ -1707,19 +1707,19 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           expect(response.status).toBe(200)
           expect(body.equals(stored)).toBe(true)
         } finally {
-          await payload.delete({ id: doc.id, collection: reduceSlug, overrideAccess: true })
+          await nextbase.delete({ id: doc.id, collection: reduceSlug, overrideAccess: true })
         }
       })
 
       test('should serve files with hash characters in filename', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const filePath = path.resolve(dirname, './image.png')
         const file = await getFileByPath(filePath)
         file!.name = 'file #hash.png'
 
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
@@ -1737,18 +1737,18 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(response.status).toBe(200)
         expect(response.headers.get('content-type')).toContain('image/png')
 
-        await payload.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
+        await nextbase.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
       })
 
       test('should return the media document with the correct file type', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const filePath = path.resolve(dirname, './image.png')
         const file = await getFileByPath(filePath)
         file.name = 'renamed.png'
 
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
@@ -1761,18 +1761,18 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
         expect(response.headers.get('content-type')).toContain('image/png')
 
-        await payload.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
+        await nextbase.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
       })
     })
   })
 
   test.describe('Local API', () => {
     test.describe('create', () => {
-      test('should create documents when passing filePath', async ({ payload }) => {
+      test('should create documents when passing filePath', async ({ nextbase }) => {
         const expectedPath = path.join(dirname, './svg-only')
 
         const svgFilePath = path.resolve(dirname, './svgWithXml.svg')
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: svgOnlySlug as CollectionSlug,
           data: {},
           filePath: svgFilePath,
@@ -1782,12 +1782,12 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(await fileExists(path.join(expectedPath, doc.filename))).toBe(true)
       })
 
-      test('should create documents when passing file', async ({ payload }) => {
+      test('should create documents when passing file', async ({ nextbase }) => {
         const expectedPath = path.join(dirname, './with-any-image-type')
 
         const svgFilePath = path.resolve(dirname, './svgWithXml.svg')
         const fileBuffer = fs.readFileSync(svgFilePath)
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: anyImagesSlug as CollectionSlug,
           data: {},
           file: {
@@ -1801,7 +1801,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
         expect(await fileExists(path.join(expectedPath, doc.filename))).toBe(true)
 
-        await payload.delete({
+        await nextbase.delete({
           id: doc.id,
           collection: anyImagesSlug,
           overrideAccess: true,
@@ -1809,7 +1809,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
 
       test('should create documents for JPEG XL files, which sharp cannot decode', async ({
-        payload,
+        nextbase,
       }) => {
         const expectedPath = path.join(dirname, './with-any-image-type')
 
@@ -1817,7 +1817,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         // sharp decode attempt, so only the header needs to be readable
         const jxlFilePath = path.resolve(dirname, './test-image.jxl')
         const fileBuffer = fs.readFileSync(jxlFilePath)
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: anyImagesSlug as CollectionSlug,
           data: {},
           file: {
@@ -1834,18 +1834,18 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(doc.width).toEqual(800)
         expect(doc.height).toEqual(800)
 
-        await payload.delete({
+        await nextbase.delete({
           id: doc.id,
           collection: anyImagesSlug,
           overrideAccess: true,
         })
       })
 
-      test('should upload svg files', async ({ payload }) => {
+      test('should upload svg files', async ({ nextbase }) => {
         const expectedPath = path.join(dirname, './with-any-image-type')
 
         const svgFilePath = path.resolve(dirname, './svgWithXml.svg')
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: anyImagesSlug as CollectionSlug,
           data: {},
           filePath: svgFilePath,
@@ -1855,12 +1855,12 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(doc.mimeType).toEqual('image/svg+xml')
       })
 
-      test('should not crash when adminThumbnail size is not generated', async ({ payload }) => {
+      test('should not crash when adminThumbnail size is not generated', async ({ nextbase }) => {
         const svgFilePath = path.resolve(dirname, './svgWithXml.svg')
         const fileBuffer = fs.readFileSync(svgFilePath)
 
         // SVGs cannot be resized, so variants.small should have null fields
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: adminThumbnailSizeSlug as CollectionSlug,
           data: {},
           file: {
@@ -1877,7 +1877,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(doc.thumbnailURL).toBeNull()
 
         // Clean up
-        await payload.delete({
+        await nextbase.delete({
           id: doc.id,
           collection: adminThumbnailSizeSlug,
           overrideAccess: true,
@@ -1887,7 +1887,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
     test.describe('update', () => {
       test('should reprocess the existing file when upload metadata changes', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const sourceFile = await getFileByPath(path.resolve(dirname, './small.png'))
@@ -1898,14 +1898,14 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         const createdDocIDs: Media['id'][] = []
 
         try {
-          const sourceDoc = await payload.create({
+          const sourceDoc = await nextbase.create({
             collection: mediaSlug,
             data: {},
             file: sourceFile,
             overrideAccess: true,
           })
           createdDocIDs.push(sourceDoc.id)
-          const targetDoc = await payload.create({
+          const targetDoc = await nextbase.create({
             collection: mediaSlug,
             data: {},
             file: targetFile,
@@ -1946,14 +1946,14 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         } finally {
           await Promise.all(
             createdDocIDs.map((id) =>
-              payload.delete({ id, collection: mediaSlug, overrideAccess: true }),
+              nextbase.delete({ id, collection: mediaSlug, overrideAccess: true }),
             ),
           )
         }
       })
 
       test('should reprocess existing files during a where-based update', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const sourceFile = await getFileByPath(path.resolve(dirname, './image.png'))
@@ -1961,7 +1961,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         const createdDocIDs: Media['id'][] = []
 
         try {
-          const sourceDoc = await payload.create({
+          const sourceDoc = await nextbase.create({
             collection: mediaSlug,
             data: {},
             file: sourceFile,
@@ -1991,7 +1991,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
               },
             },
           })
-          const updatedDoc = await payload.findByID({
+          const updatedDoc = await nextbase.findByID({
             id: sourceDoc.id,
             collection: mediaSlug,
             overrideAccess: true,
@@ -2007,17 +2007,17 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         } finally {
           await Promise.all(
             createdDocIDs.map((id) =>
-              payload.delete({ id, collection: mediaSlug, overrideAccess: true }),
+              nextbase.delete({ id, collection: mediaSlug, overrideAccess: true }),
             ),
           )
         }
       })
 
       test('should isolate upload state for each document in a where-based update', async ({
-        payload,
+        nextbase,
       }) => {
         const observationValue = `request-state-${randomUUID()}`
-        const collectionHooks = payload.collections[mediaSlug].config.hooks
+        const collectionHooks = nextbase.collections[mediaSlug].config.hooks
         const originalBeforeChange = collectionHooks.beforeChange
         const createdDocIDs: Media['id'][] = []
         const observedStates: Array<{
@@ -2032,7 +2032,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         let startedHookCount = 0
         // Adapters that wrap each document in its own transaction process bulk updates one at a
         // time, so holding the first hook until a second one starts would deadlock there.
-        const processesDocumentsInParallel = !payload.db.bulkOperationsSingleTransaction
+        const processesDocumentsInParallel = !nextbase.db.bulkOperationsSingleTransaction
 
         collectionHooks.beforeChange = [
           ...(originalBeforeChange ?? []),
@@ -2051,7 +2051,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
             observedStates.push({
               documentFilename: originalDoc.filename,
               requestFilename: req.file?.name,
-              uploadSizes: req.payloadUploadSizes,
+              uploadSizes: req.nextbaseUploadSizes,
             })
             return data
           },
@@ -2062,7 +2062,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
             ['./small.png', './image.png'].map(async (filePath) => {
               const file = await getFileByPath(path.resolve(dirname, filePath))
               file.name = `request-state-${randomUUID()}.png`
-              const doc = await payload.create({
+              const doc = await nextbase.create({
                 collection: mediaSlug,
                 data: {},
                 file,
@@ -2073,7 +2073,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
             }),
           )
 
-          const result = await payload.update({
+          const result = await nextbase.update({
             collection: mediaSlug,
             // Sharp's sizes keep their stored files for a crop alone, so the focal point also
             // changes, and each document builds its own sizes.
@@ -2117,19 +2117,19 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           collectionHooks.beforeChange = originalBeforeChange
           await Promise.all(
             createdDocIDs.map((id) =>
-              payload.delete({ id, collection: mediaSlug, overrideAccess: true }),
+              nextbase.delete({ id, collection: mediaSlug, overrideAccess: true }),
             ),
           )
         }
       })
 
-      test('should clean up unreferenced media on re-upload - by ID', async ({ payload }) => {
+      test('should clean up unreferenced media on re-upload - by ID', async ({ nextbase }) => {
         // Create temp file
         const filePath = path.resolve(dirname, './temp.png')
         const file = await getFileByPath(filePath)
         file.name = 'temp.png'
 
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
@@ -2146,7 +2146,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         const newFile = await getFileByPath(newFilePath)
         newFile.name = 'temp-renamed.png'
 
-        const updatedMediaDoc = await payload.update({
+        const updatedMediaDoc = await nextbase.update({
           id: mediaDoc.id,
           collection: mediaSlug,
           data: {},
@@ -2157,20 +2157,20 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(await fileExists(path.join(expectedPath, updatedMediaDoc.filename))).toBe(true)
         expect(await fileExists(path.join(expectedPath, mediaDoc.filename))).toBe(false)
 
-        await payload.delete({
+        await nextbase.delete({
           id: updatedMediaDoc.id,
           collection: mediaSlug,
           overrideAccess: true,
         })
       })
 
-      test('should clean up unreferenced media on re-upload - where query', async ({ payload }) => {
+      test('should clean up unreferenced media on re-upload - where query', async ({ nextbase }) => {
         // Create temp file
         const filePath = path.resolve(dirname, './temp.png')
         const file = await getFileByPath(filePath)
         file.name = 'temp.png'
 
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
@@ -2187,7 +2187,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         const newFile = await getFileByPath(newFilePath)
         newFile.name = 'temp-renamed-second.png'
 
-        const updatedMediaDoc = (await payload.update({
+        const updatedMediaDoc = (await nextbase.update({
           collection: mediaSlug,
           data: {},
           file: newFile,
@@ -2203,7 +2203,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         )
         expect(await fileExists(path.join(expectedPath, mediaDoc.filename))).toBe(false)
 
-        await payload.delete({
+        await nextbase.delete({
           id: updatedMediaDoc.docs[0].id,
           collection: mediaSlug,
           overrideAccess: true,
@@ -2211,20 +2211,20 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
 
       test('should remove sizes that do not pertain to the new image - by ID', async ({
-        payload,
+        nextbase,
       }) => {
         const filePath = path.resolve(dirname, './image.png')
         const file = await getFileByPath(filePath)
         const small = await getFileByPath(path.resolve(dirname, './small.png'))
 
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
           overrideAccess: true,
         })
 
-        const doc = await payload.update({
+        const doc = await nextbase.update({
           id,
           collection: mediaSlug,
           data: {},
@@ -2237,20 +2237,20 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
 
       test('should remove sizes that do not pertain to the new image - where query', async ({
-        payload,
+        nextbase,
       }) => {
         const filePath = path.resolve(dirname, './image.png')
         const file = await getFileByPath(filePath)
         const small = await getFileByPath(path.resolve(dirname, './small.png'))
 
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
           overrideAccess: true,
         })
 
-        const doc = (await payload.update({
+        const doc = (await nextbase.update({
           collection: mediaSlug,
           data: {},
           file: small,
@@ -2265,20 +2265,20 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
 
       test('should allow removing file from upload relationship field - by ID', async ({
-        payload,
+        nextbase,
       }) => {
         const filePath = path.resolve(dirname, './image.png')
         const file = await getFileByPath(filePath)
         file.name = 'renamed.png'
 
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
           overrideAccess: true,
         })
 
-        const related = await payload.create({
+        const related = await nextbase.create({
           collection: relationSlug,
           data: {
             image: id,
@@ -2286,7 +2286,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        const doc = await payload.update({
+        const doc = await nextbase.update({
           id: related.id,
           collection: relationSlug,
           data: {
@@ -2298,19 +2298,19 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(doc.image).toBeFalsy()
       })
 
-      test('should allow update removing a relationship - where query', async ({ payload }) => {
+      test('should allow update removing a relationship - where query', async ({ nextbase }) => {
         const filePath = path.resolve(dirname, './image.png')
         const file = await getFileByPath(filePath)
         file.name = 'renamed.png'
 
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
           overrideAccess: true,
         })
 
-        const related = await payload.create({
+        const related = await nextbase.create({
           collection: relationSlug,
           data: {
             image: id,
@@ -2318,7 +2318,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           overrideAccess: true,
         })
 
-        const doc = await payload.update({
+        const doc = await nextbase.update({
           collection: relationSlug,
           data: {
             image: null,
@@ -2332,25 +2332,25 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(doc.docs[0].image).toBeFalsy()
       })
 
-      test('should allow a localized upload relationship in a block', async ({ payload }) => {
+      test('should allow a localized upload relationship in a block', async ({ nextbase }) => {
         const filePath = path.resolve(dirname, './image.png')
         const file = await getFileByPath(filePath)
 
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
           overrideAccess: true,
         })
 
-        const { id: id_2 } = await payload.create({
+        const { id: id_2 } = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
           overrideAccess: true,
         })
 
-        const res = await payload.create({
+        const res = await nextbase.create({
           collection: 'relation',
           data: {
             blocks: [
@@ -2368,7 +2368,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(res.blocks[0]?.media).toBe(id)
         expect(res.blocks[0]?.relatedMedia).toEqual([id])
 
-        const res_2 = await payload.update({
+        const res_2 = await nextbase.update({
           id: res.id,
           collection: 'relation',
           data: {
@@ -2392,19 +2392,19 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
     test.describe('cookie filtering', () => {
       test('should not send cookies to an external URL when externalFileHeaderFilter is not defined', async ({
-        payload,
+        nextbase,
       }) => {
-        const testCookies = ['payload-token=123', 'other-cookie=456', 'payload-something=789'].join(
+        const testCookies = ['nextbase-token=123', 'other-cookie=456', 'nextbase-something=789'].join(
           '; ',
         )
 
         const fetchSpy = vitest.spyOn(global, 'fetch')
 
-        await payload.create({
+        await nextbase.create({
           collection: skipSafeFetchMediaSlug,
           data: {
             filename: 'fat-head-nate.png',
-            url: 'https://www.payload.marketing/fat-head-nate.png',
+            url: 'https://www.nextbase.marketing/fat-head-nate.png',
           },
           overrideAccess: true,
           req: {
@@ -2423,9 +2423,9 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
 
       test('should resolve relative URLs against the configured server origin', async ({
-        payload,
+        nextbase,
       }) => {
-        const testCookies = ['payload-token=123', 'other-cookie=456', 'payload-something=789'].join(
+        const testCookies = ['nextbase-token=123', 'other-cookie=456', 'nextbase-something=789'].join(
           '; ',
         )
         const configuredRequests: string[] = []
@@ -2449,8 +2449,8 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         const configuredOrigin = `http://localhost:${configuredPort}`
         const alternateOrigin = `http://localhost:${alternatePort}`
 
-        const req = await createPayloadRequestFromWebRequest({
-          config: payload.config,
+        const req = await createNextbaseRequestFromWebRequest({
+          config: nextbase.config,
           request: new Request(configuredOrigin, {
             headers: new Headers({
               cookie: testCookies,
@@ -2459,8 +2459,8 @@ test.suite('Collections - Uploads', suiteOptions, () => {
             }),
           }),
         })
-        const originalServerURL = req.payload.config.serverURL
-        req.payload.config.serverURL = configuredOrigin
+        const originalServerURL = req.nextbase.config.serverURL
+        req.nextbase.config.serverURL = configuredOrigin
 
         try {
           await downloadFileToBuffer({
@@ -2471,11 +2471,11 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
           expect(configuredRequests).toHaveLength(1)
           expect(alternateRequests).toHaveLength(0)
-          expect(configuredRequests[0]).toContain('payload-token=123')
-          expect(configuredRequests[0]).toContain('payload-something=789')
+          expect(configuredRequests[0]).toContain('nextbase-token=123')
+          expect(configuredRequests[0]).toContain('nextbase-something=789')
           expect(configuredRequests[0]).toContain('other-cookie=456')
         } finally {
-          req.payload.config.serverURL = originalServerURL
+          req.nextbase.config.serverURL = originalServerURL
           configuredServer.closeAllConnections()
           alternateServer.closeAllConnections()
           await new Promise((res) => configuredServer.close(res))
@@ -2483,7 +2483,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         }
       })
 
-      test('should apply request origin policy to relative URLs', async ({ payload }) => {
+      test('should apply request origin policy to relative URLs', async ({ nextbase }) => {
         const receivedCookies: string[] = []
         const server = createServer((req, res) => {
           receivedCookies.push(req.headers.cookie ?? '')
@@ -2494,22 +2494,22 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
         const port = (server.address() as AddressInfo).port
         const requestOrigin = `http://localhost:${port}`
-        const req = await createPayloadRequestFromWebRequest({
-          config: payload.config,
+        const req = await createNextbaseRequestFromWebRequest({
+          config: nextbase.config,
           request: new Request(requestOrigin, {
             headers: new Headers({
-              cookie: 'payload-token=123; other-cookie=456',
+              cookie: 'nextbase-token=123; other-cookie=456',
               host: `localhost:${port}`,
               origin: requestOrigin,
             }),
           }),
         })
-        const originalCORS = req.payload.config.cors
-        const originalCSRF = req.payload.config.csrf
-        const originalServerURL = req.payload.config.serverURL
-        req.payload.config.cors = []
-        req.payload.config.csrf = []
-        req.payload.config.serverURL = ''
+        const originalCORS = req.nextbase.config.cors
+        const originalCSRF = req.nextbase.config.csrf
+        const originalServerURL = req.nextbase.config.serverURL
+        req.nextbase.config.cors = []
+        req.nextbase.config.csrf = []
+        req.nextbase.config.serverURL = ''
 
         try {
           await downloadFileToBuffer({
@@ -2520,25 +2520,25 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
           expect(receivedCookies).toEqual([''])
 
-          req.payload.config.csrf = [requestOrigin]
+          req.nextbase.config.csrf = [requestOrigin]
           await downloadFileToBuffer({
             data: { url: '/api/media/image.png' },
             req,
             uploadConfig: { skipSafeFetch: true },
           })
 
-          expect(receivedCookies).toEqual(['', 'payload-token=123; other-cookie=456'])
+          expect(receivedCookies).toEqual(['', 'nextbase-token=123; other-cookie=456'])
         } finally {
-          req.payload.config.cors = originalCORS
-          req.payload.config.csrf = originalCSRF
-          req.payload.config.serverURL = originalServerURL
+          req.nextbase.config.cors = originalCORS
+          req.nextbase.config.csrf = originalCSRF
+          req.nextbase.config.serverURL = originalServerURL
           server.closeAllConnections()
           await new Promise((res) => server.close(res))
         }
       })
 
-      test('should not send cookies after a cross-origin redirect', async ({ payload }) => {
-        const testCookies = ['payload-token=123', 'other-cookie=456', 'payload-something=789'].join(
+      test('should not send cookies after a cross-origin redirect', async ({ nextbase }) => {
+        const testCookies = ['nextbase-token=123', 'other-cookie=456', 'nextbase-something=789'].join(
           '; ',
         )
         let redirectedCookie = ''
@@ -2566,14 +2566,14 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         const configuredPort = (configuredServer.address() as AddressInfo).port
         const configuredOrigin = `http://localhost:${configuredPort}`
 
-        const req = await createPayloadRequestFromWebRequest({
-          config: payload.config,
+        const req = await createNextbaseRequestFromWebRequest({
+          config: nextbase.config,
           request: new Request(configuredOrigin, {
             headers: new Headers({ cookie: testCookies, origin: configuredOrigin }),
           }),
         })
-        const originalServerURL = req.payload.config.serverURL
-        req.payload.config.serverURL = configuredOrigin
+        const originalServerURL = req.nextbase.config.serverURL
+        req.nextbase.config.serverURL = configuredOrigin
 
         try {
           await downloadFileToBuffer({
@@ -2584,10 +2584,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
           expect(redirectedCookie).toBe('')
           expect(configuredCookies).toHaveLength(2)
-          expect(configuredCookies[1]).toContain('payload-token=123')
-          expect(configuredCookies[1]).toContain('payload-something=789')
+          expect(configuredCookies[1]).toContain('nextbase-token=123')
+          expect(configuredCookies[1]).toContain('nextbase-something=789')
         } finally {
-          req.payload.config.serverURL = originalServerURL
+          req.nextbase.config.serverURL = originalServerURL
           configuredServer.closeAllConnections()
           redirectedServer.closeAllConnections()
           await new Promise((res) => configuredServer.close(res))
@@ -2618,21 +2618,21 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         },
       ])(
         'should normalize supported file URL $url',
-        async ({ expectedURL, receivesCookies, url }, { payload }) => {
+        async ({ expectedURL, receivesCookies, url }, { nextbase }) => {
           const fetchSpy = vitest.spyOn(global, 'fetch').mockResolvedValue(
             new Response(JSON.stringify({ ok: true }), {
               headers: { 'Content-Type': 'application/json' },
               status: 200,
             }),
           )
-          const req = await createPayloadRequestFromWebRequest({
-            config: payload.config,
+          const req = await createNextbaseRequestFromWebRequest({
+            config: nextbase.config,
             request: new Request('https://app.example.com', {
-              headers: new Headers({ cookie: 'payload-token=123; other-cookie=456' }),
+              headers: new Headers({ cookie: 'nextbase-token=123; other-cookie=456' }),
             }),
           })
-          const originalServerURL = req.payload.config.serverURL
-          req.payload.config.serverURL = 'https://app.example.com/base'
+          const originalServerURL = req.nextbase.config.serverURL
+          req.nextbase.config.serverURL = 'https://app.example.com/base'
 
           try {
             await downloadFileToBuffer({
@@ -2644,10 +2644,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
             const [[requestedURL, options]] = fetchSpy.mock.calls
             expect(requestedURL).toBe(expectedURL)
             expect(options.headers.cookie).toBe(
-              receivesCookies ? 'payload-token=123; other-cookie=456' : undefined,
+              receivesCookies ? 'nextbase-token=123; other-cookie=456' : undefined,
             )
           } finally {
-            req.payload.config.serverURL = originalServerURL
+            req.nextbase.config.serverURL = originalServerURL
             fetchSpy.mockRestore()
           }
         },
@@ -2655,9 +2655,9 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
       test.for(['http://[', 'ftp://files.example.com/image.png', 'data:text/plain,image'])(
         'should reject unsupported file URL %s',
-        async (url, { payload }) => {
-          const req = await createPayloadRequestFromWebRequest({
-            config: payload.config,
+        async (url, { nextbase }) => {
+          const req = await createNextbaseRequestFromWebRequest({
+            config: nextbase.config,
             request: new Request('https://app.example.com'),
           })
 
@@ -2672,19 +2672,19 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       )
 
       test('should keep all cookies when externalFileHeaderFilter is defined', async ({
-        payload,
+        nextbase,
       }) => {
-        const testCookies = ['payload-token=123', 'other-cookie=456', 'payload-something=789'].join(
+        const testCookies = ['nextbase-token=123', 'other-cookie=456', 'nextbase-something=789'].join(
           '; ',
         )
 
         const fetchSpy = vitest.spyOn(global, 'fetch')
 
-        await payload.create({
+        await nextbase.create({
           collection: skipSafeFetchHeaderFilterSlug,
           data: {
             filename: 'fat-head-nate.png',
-            url: 'https://www.payload.marketing/fat-head-nate.png',
+            url: 'https://www.nextbase.marketing/fat-head-nate.png',
           },
           overrideAccess: true,
           req: {
@@ -2698,14 +2698,14 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         const cookieHeader = options.headers.cookie
 
         expect(cookieHeader).toContain('other-cookie=456')
-        expect(cookieHeader).toContain('payload-token=123')
-        expect(cookieHeader).toContain('payload-something=789')
+        expect(cookieHeader).toContain('nextbase-token=123')
+        expect(cookieHeader).toContain('nextbase-something=789')
 
         fetchSpy.mockRestore()
       })
 
       test('should provide each request destination to the external file header filter', async ({
-        payload,
+        nextbase,
       }) => {
         const destinations: Array<{ isSameOrigin: boolean; url: string }> = []
         let redirectedCookie = ''
@@ -2723,14 +2723,14 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         })
         await new Promise((res) => configuredServer.listen(0, undefined, undefined, res))
         const configuredOrigin = `http://localhost:${(configuredServer.address() as AddressInfo).port}`
-        const req = await createPayloadRequestFromWebRequest({
-          config: payload.config,
+        const req = await createNextbaseRequestFromWebRequest({
+          config: nextbase.config,
           request: new Request(configuredOrigin, {
-            headers: new Headers({ cookie: 'payload-token=123; other-cookie=456' }),
+            headers: new Headers({ cookie: 'nextbase-token=123; other-cookie=456' }),
           }),
         })
-        const originalServerURL = req.payload.config.serverURL
-        req.payload.config.serverURL = configuredOrigin
+        const originalServerURL = req.nextbase.config.serverURL
+        req.nextbase.config.serverURL = configuredOrigin
 
         try {
           await downloadFileToBuffer({
@@ -2749,9 +2749,9 @@ test.suite('Collections - Uploads', suiteOptions, () => {
             { isSameOrigin: true, url: `${configuredOrigin}/api/media/image.png` },
             { isSameOrigin: false, url: `${redirectedOrigin}/image.png` },
           ])
-          expect(redirectedCookie).toContain('payload-token=123')
+          expect(redirectedCookie).toContain('nextbase-token=123')
         } finally {
-          req.payload.config.serverURL = originalServerURL
+          req.nextbase.config.serverURL = originalServerURL
           configuredServer.closeAllConnections()
           redirectedServer.closeAllConnections()
           await new Promise((res) => configuredServer.close(res))
@@ -2818,7 +2818,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         },
       ])(
         'should block or filter uploading from $collection with URL: $url',
-        async ({ collection, errorContains, url }, { payload }) => {
+        async ({ collection, errorContains, url }, { nextbase }) => {
           const globalCachedFn = _internal_safeFetchGlobal.lookup
 
           let hostname = new URL(url).hostname
@@ -2830,7 +2830,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
             hostname = hostname.slice(1, -1)
           }
 
-          // Here we're essentially mocking our own DNS provider, to get 'https://www.payloadcms.com/test.png' to resolve to the IP
+          // Here we're essentially mocking our own DNS provider, to get 'https://cms.example.invalid/test.png' to resolve to the IP
           // we'd like to test for
           // @ts-expect-error this does not need to be mocked 100% correctly
           _internal_safeFetchGlobal.lookup = (_hostname, _options, callback) => {
@@ -2838,13 +2838,13 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           }
 
           await expect(
-            payload.create({
+            nextbase.create({
               collection,
               data: {
                 filename: 'test.png',
                 // Need to pass a domain for lookup to be called. We monkey patch the IP lookup function above
                 // to return the IP address we want to test.
-                url: 'https://www.payloadcms.com/test.png',
+                url: 'https://cms.example.invalid/test.png',
               },
               overrideAccess: true,
             }),
@@ -2871,7 +2871,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
                 }
 
           await expect(
-            payload.create({
+            nextbase.create({
               collection,
               data: {
                 filename: 'test.png',
@@ -2882,9 +2882,9 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           ).rejects.toThrow(expect.objectContaining(directURLFailure))
         },
       )
-      test('should fetch when skipSafeFetch is set with a boolean', async ({ payload }) => {
+      test('should fetch when skipSafeFetch is set with a boolean', async ({ nextbase }) => {
         await expect(
-          payload.create({
+          nextbase.create({
             collection: skipSafeFetchMediaSlug as CollectionSlug,
             data: {
               filename: 'test.png',
@@ -2901,9 +2901,9 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         )
       })
 
-      test('should fetch when skipSafeFetch is set with an AllowList', async ({ payload }) => {
+      test('should fetch when skipSafeFetch is set with an AllowList', async ({ nextbase }) => {
         await expect(
-          payload.create({
+          nextbase.create({
             collection: skipAllowListSafeFetchMediaSlug as CollectionSlug,
             data: {
               filename: 'test.png',
@@ -2928,9 +2928,9 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         mimetype: 'text/html',
         size: 100,
       }
-      test('should not allow files with restricted file types', async ({ payload }) => {
+      test('should not allow files with restricted file types', async ({ nextbase }) => {
         await expect(async () =>
-          payload.create({
+          nextbase.create({
             collection: restrictFileTypesSlug as CollectionSlug,
             data: {},
             file,
@@ -2945,10 +2945,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
 
       test('should allow files with restricted file types when allowRestrictedFileTypes is true', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.create({
+          nextbase.create({
             collection: noRestrictFileTypesSlug as CollectionSlug,
             data: {},
             file,
@@ -2958,10 +2958,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
 
       test('should allow files with restricted file types when mimeTypes are set', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.create({
+          nextbase.create({
             collection: noRestrictFileMimeTypesSlug as CollectionSlug,
             data: {},
             file,
@@ -2974,11 +2974,11 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         const createdTmpFiles: string[] = []
 
         const mockReq = {
-          payload: {
+          nextbase: {
             config: { upload: { useTempFiles: true } },
             logger: { error: () => {}, warn: () => {} },
           },
-        } as unknown as PayloadRequest
+        } as unknown as NextbaseRequest
 
         test.afterEach(async () => {
           for (const tmpFile of createdTmpFiles) {
@@ -2993,7 +2993,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
         test('should not bypass mimeTypes restriction when useTempFiles is enabled and file is HTML', async () => {
           const htmlContent = Buffer.from('<html><script>alert("xss")</script></html>')
-          const tmpFile = path.join(os.tmpdir(), `payload-test-${randomUUID()}.html`)
+          const tmpFile = path.join(os.tmpdir(), `nextbase-test-${randomUUID()}.html`)
           createdTmpFiles.push(tmpFile)
           await fs.promises.writeFile(tmpFile, htmlContent)
 
@@ -3019,7 +3019,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           const svgContent = Buffer.from(
             '<svg xmlns="http://www.w3.org/2000/svg"><script>alert("xss")</script></svg>',
           )
-          const tmpFile = path.join(os.tmpdir(), `payload-test-${randomUUID()}.svg`)
+          const tmpFile = path.join(os.tmpdir(), `nextbase-test-${randomUUID()}.svg`)
           createdTmpFiles.push(tmpFile)
           await fs.promises.writeFile(tmpFile, svgContent)
 
@@ -3043,7 +3043,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
         test('should allow a valid image file when useTempFiles is enabled', async () => {
           const pngData = await fs.promises.readFile(path.resolve(dirname, './image.png'))
-          const tmpFile = path.join(os.tmpdir(), `payload-test-${randomUUID()}.png`)
+          const tmpFile = path.join(os.tmpdir(), `nextbase-test-${randomUUID()}.png`)
           createdTmpFiles.push(tmpFile)
           await fs.promises.writeFile(tmpFile, pngData)
 
@@ -3086,7 +3086,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
         test('should reject an invalid PDF when useTempFiles is enabled', async () => {
           const invalidPdfContent = Buffer.from('not a pdf')
-          const tmpFile = path.join(os.tmpdir(), `payload-test-${randomUUID()}.pdf`)
+          const tmpFile = path.join(os.tmpdir(), `nextbase-test-${randomUUID()}.pdf`)
           createdTmpFiles.push(tmpFile)
           await fs.promises.writeFile(tmpFile, invalidPdfContent)
 
@@ -3121,8 +3121,8 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       file.name = 'focal.png'
     })
 
-    test('should be able to set focal point through local API', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should be able to set focal point through local API', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: focalOnlySlug,
         data: {
           focalX: 5,
@@ -3135,7 +3135,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       expect(doc.focalX).toEqual(5)
       expect(doc.focalY).toEqual(5)
 
-      const updatedFocal = await payload.update({
+      const updatedFocal = await nextbase.update({
         id: doc.id,
         collection: focalOnlySlug,
         data: {
@@ -3148,7 +3148,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       expect(updatedFocal.focalX).toEqual(10)
       expect(updatedFocal.focalY).toEqual(10)
 
-      const updateWithoutFocal = await payload.update({
+      const updateWithoutFocal = await nextbase.update({
         id: doc.id,
         collection: focalOnlySlug,
         data: {},
@@ -3159,11 +3159,11 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       expect(updateWithoutFocal.focalX).toEqual(10)
       expect(updateWithoutFocal.focalY).toEqual(10)
 
-      await payload.delete({ id: doc.id, collection: focalOnlySlug, overrideAccess: true })
+      await nextbase.delete({ id: doc.id, collection: focalOnlySlug, overrideAccess: true })
     })
 
-    test('should default focal point to 50, 50', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should default focal point to 50, 50', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: focalOnlySlug,
         data: {
           // No focal point
@@ -3175,7 +3175,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       expect(doc.focalX).toEqual(50)
       expect(doc.focalY).toEqual(50)
 
-      const updateWithoutFocal = await payload.update({
+      const updateWithoutFocal = await nextbase.update({
         id: doc.id,
         collection: focalOnlySlug,
         data: {},
@@ -3185,11 +3185,11 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       expect(updateWithoutFocal.focalX).toEqual(50)
       expect(updateWithoutFocal.focalY).toEqual(50)
 
-      await payload.delete({ id: doc.id, collection: focalOnlySlug, overrideAccess: true })
+      await nextbase.delete({ id: doc.id, collection: focalOnlySlug, overrideAccess: true })
     })
 
-    test('should set focal point even if no sizes defined', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should set focal point even if no sizes defined', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: focalNoSizesSlug, // config without sizes
         data: {
           // No focal point
@@ -3201,19 +3201,19 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       expect(doc.focalX).toEqual(50)
       expect(doc.focalY).toEqual(50)
 
-      await payload.delete({ id: doc.id, collection: focalNoSizesSlug, overrideAccess: true })
+      await nextbase.delete({ id: doc.id, collection: focalNoSizesSlug, overrideAccess: true })
     })
   })
 
   test.describe('Image Manipulation', () => {
     test('should generate image sizes from the retained original after cropping', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const sourceFile = await getFileByPath(path.resolve(dirname, './image.png'))
       sourceFile.name = `crop-sizes-${randomUUID()}.png`
 
-      const sourceDoc = await payload.create({
+      const sourceDoc = await nextbase.create({
         collection: mediaSlug,
         data: {},
         file: sourceFile,
@@ -3244,16 +3244,16 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           width: 1600,
         })
       } finally {
-        await payload.delete({ id: sourceDoc.id, collection: mediaSlug, overrideAccess: true })
+        await nextbase.delete({ id: sourceDoc.id, collection: mediaSlug, overrideAccess: true })
       }
     })
 
     test('should enlarge images if resize options `withoutEnlargement` is set to false', async ({
-      payload,
+      nextbase,
     }) => {
       const small = await getFileByPath(path.resolve(dirname, './small.png'))
 
-      const result = await payload.create({
+      const result = await nextbase.create({
         collection: enlargeSlug,
         data: {},
         file: small,
@@ -3290,20 +3290,20 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       expect(variants.accidentalSameSize.mimeType).toBe('image/png')
       expect(variants.accidentalSameSize.filename).toBe(`${sourceName}-320x80.png`)
 
-      await payload.delete({
+      await nextbase.delete({
         id: result.id,
         collection: enlargeSlug,
         overrideAccess: true,
       })
     })
 
-    // This test makes sure that the image resizing is not prevented if only one dimension is larger (due to payload preventing enlargement by default)
+    // This test makes sure that the image resizing is not prevented if only one dimension is larger (due to nextbase preventing enlargement by default)
     test('should resize images if one desired dimension is smaller and the other is larger', async ({
-      payload,
+      nextbase,
     }) => {
       const small = await getFileByPath(path.resolve(dirname, './small.png'))
 
-      const result = await payload.create({
+      const result = await nextbase.create({
         collection: enlargeSlug,
         data: {},
         file: small,
@@ -3323,7 +3323,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       // Check api response
       expect(variants.widthLowerHeightLarger.mimeType).toBe('image/png')
       expect(variants.widthLowerHeightLarger.filename).toBe(`${sourceName}-300x300.png`)
-      await payload.delete({
+      await nextbase.delete({
         id: result.id,
         collection: enlargeSlug,
         overrideAccess: true,
@@ -3331,11 +3331,11 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should not reduce images if resize options `withoutReduction` is set to true', async ({
-      payload,
+      nextbase,
     }) => {
       const small = await getFileByPath(path.resolve(dirname, './small.png'))
 
-      const result = await payload.create({
+      const result = await nextbase.create({
         collection: reduceSlug,
         data: {},
         file: small,
@@ -3372,15 +3372,15 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       expect(variants.accidentalSameSize.mimeType).toBe('image/png')
       expect(variants.accidentalSameSize.filename).toBe(`${sourceName}-320x80.png`)
 
-      await payload.delete({ id: result.id, collection: reduceSlug, overrideAccess: true })
+      await nextbase.delete({ id: result.id, collection: reduceSlug, overrideAccess: true })
     })
 
     test('should not enlarge image if `withoutEnlargement` is set to undefined and width or height is undefined when imageSizes are larger than the uploaded image', async ({
-      payload,
+      nextbase,
     }) => {
       const small = await getFileByPath(path.resolve(dirname, './small.png'))
 
-      const result = await payload.create({
+      const result = await nextbase.create({
         collection: enlargeSlug,
         data: {},
         file: small,
@@ -3400,7 +3400,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         width: null,
       })
 
-      await payload.delete({
+      await nextbase.delete({
         id: result.id,
         collection: enlargeSlug,
         overrideAccess: true,
@@ -3410,9 +3410,9 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     // A wrong per-frame divisor on the 44-frame, 200x200 animated.webp would report the frame
     // stack's height or fail the resize, so exact single-frame dimensions prove both paths.
     test('should report single-frame dimensions for an animated image and its variants', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: animatedTypeMedia as CollectionSlug,
         data: { focalX: 80, focalY: 50 },
         filePath: path.resolve(dirname, './animated.webp'),
@@ -3432,9 +3432,9 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
   test.describe('Required Files', () => {
     test('should allow file to be optional if filesRequiredOnCreate is false', async ({
-      payload,
+      nextbase,
     }) => {
-      const successfulCreate = await payload.create({
+      const successfulCreate = await nextbase.create({
         collection: 'optional-file',
         data: {},
         overrideAccess: true,
@@ -3444,10 +3444,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should throw an error if no file and filesRequiredOnCreate is true', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection: 'required-file',
           data: {},
           overrideAccess: true,
@@ -3460,10 +3460,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       )
     })
     test('should throw an error if no file and filesRequiredOnCreate is not defined', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(async () =>
-        payload.create({
+        nextbase.create({
           collection: mediaSlug,
           data: {},
           overrideAccess: true,
@@ -3478,12 +3478,12 @@ test.suite('Collections - Uploads', suiteOptions, () => {
   })
 
   test.describe('Duplicate', () => {
-    test('should duplicate upload collection doc', async ({ payload }) => {
+    test('should duplicate upload collection doc', async ({ nextbase }) => {
       const filePath = path.resolve(dirname, './image.png')
       const file = await getFileByPath(filePath)
       file.name = 'file-to-duplicate.png'
 
-      const mediaDoc = await payload.create({
+      const mediaDoc = await nextbase.create({
         collection: 'media',
         data: {},
         file,
@@ -3492,7 +3492,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
       expect(mediaDoc).toBeDefined()
 
-      const duplicatedDoc = await payload.duplicate({
+      const duplicatedDoc = await nextbase.duplicate({
         id: mediaDoc.id,
         collection: 'media',
         overrideAccess: true,
@@ -3502,12 +3502,12 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
       expect(await fileExists(path.join(expectedPath, duplicatedDoc.filename))).toBe(true)
 
-      await payload.delete({ id: mediaDoc.id, collection: 'media', overrideAccess: true })
-      await payload.delete({ id: duplicatedDoc.id, collection: 'media', overrideAccess: true })
+      await nextbase.delete({ id: mediaDoc.id, collection: 'media', overrideAccess: true })
+      await nextbase.delete({ id: duplicatedDoc.id, collection: 'media', overrideAccess: true })
     })
 
     test('should not leak req.file between sequential duplicate() calls on a shared req', async ({
-      payload,
+      nextbase,
     }) => {
       const filePath1 = path.resolve(dirname, './image.png')
       const file1 = await getFileByPath(filePath1)
@@ -3517,14 +3517,14 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       const file2 = await getFileByPath(filePath2)
       file2.name = 'bravo-leak-test.png'
 
-      const doc1 = await payload.create({
+      const doc1 = await nextbase.create({
         collection: mediaSlug,
         data: {},
         file: file1,
         overrideAccess: true,
       })
 
-      const doc2 = await payload.create({
+      const doc2 = await nextbase.create({
         collection: mediaSlug,
         data: {},
         file: file2,
@@ -3532,16 +3532,16 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
 
       // Use a shared req object to simulate batch operations within a transaction
-      const req = {} as PayloadRequest
+      const req = {} as NextbaseRequest
 
-      const dup1 = await payload.duplicate({
+      const dup1 = await nextbase.duplicate({
         id: doc1.id,
         collection: mediaSlug,
         overrideAccess: true,
         req,
       })
 
-      const dup2 = await payload.duplicate({
+      const dup2 = await nextbase.duplicate({
         id: doc2.id,
         collection: mediaSlug,
         overrideAccess: true,
@@ -3554,20 +3554,20 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       expect(dup2.filename).toContain('bravo-leak-test')
 
       // Clean up created docs
-      await payload.delete({ id: doc1.id, collection: mediaSlug, overrideAccess: true })
-      await payload.delete({ id: doc2.id, collection: mediaSlug, overrideAccess: true })
-      await payload.delete({ id: dup1.id, collection: mediaSlug, overrideAccess: true })
-      await payload.delete({ id: dup2.id, collection: mediaSlug, overrideAccess: true })
+      await nextbase.delete({ id: doc1.id, collection: mediaSlug, overrideAccess: true })
+      await nextbase.delete({ id: doc2.id, collection: mediaSlug, overrideAccess: true })
+      await nextbase.delete({ id: dup1.id, collection: mediaSlug, overrideAccess: true })
+      await nextbase.delete({ id: dup2.id, collection: mediaSlug, overrideAccess: true })
     })
   })
 
   test.describe('serverURL handling', () => {
     test('should store relative URLs in database even when serverURL is set', async ({
-      payload,
+      nextbase,
     }) => {
       // Temporarily set serverURL for this test
-      const originalServerURL = payload.config.serverURL
-      payload.config.serverURL = 'http://local-images:3000'
+      const originalServerURL = nextbase.config.serverURL
+      nextbase.config.serverURL = 'http://local-images:3000'
 
       try {
         const filePath = path.resolve(dirname, './image.png')
@@ -3576,7 +3576,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         file!.name = 'serverurl-test.png'
 
         // Create an upload
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
@@ -3586,13 +3586,13 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(mediaDoc).toBeDefined()
         expect(mediaDoc.url).toBeDefined()
 
-        // payload.find should return full URLs with serverURL prefix (through afterRead hooks)
+        // nextbase.find should return full URLs with serverURL prefix (through afterRead hooks)
         expect(mediaDoc.url).toContain('http://local-images:3000')
         expect(mediaDoc.variants?.tablet?.url).toContain('http://local-images:3000')
         expect(mediaDoc.variants?.icon?.url).toContain('http://local-images:3000')
 
         // Direct database query should return relative URLs (no hooks applied)
-        const dbDoc = (await payload.db.findOne({
+        const dbDoc = (await nextbase.db.findOne({
           collection: mediaSlug,
           where: {
             id: {
@@ -3615,19 +3615,19 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(dbDoc.variants?.icon?.url).not.toContain('http://local-images:3000')
         expect(dbDoc.variants?.icon?.url).toMatch(/^\/api\/media\/file\//)
 
-        await payload.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
+        await nextbase.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
       } finally {
         // Restore original serverURL
-        payload.config.serverURL = originalServerURL
+        nextbase.config.serverURL = originalServerURL
       }
     })
 
     test('should strip serverURL when duplicating an upload with serverURL set', async ({
-      payload,
+      nextbase,
     }) => {
       // Temporarily set serverURL for this test
-      const originalServerURL = payload.config.serverURL
-      payload.config.serverURL = 'http://local-images:3000'
+      const originalServerURL = nextbase.config.serverURL
+      nextbase.config.serverURL = 'http://local-images:3000'
 
       try {
         const filePath = path.resolve(dirname, './image.png')
@@ -3636,7 +3636,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         file!.name = 'duplicate-serverurl-test.png'
 
         // Create an upload
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
@@ -3646,7 +3646,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(mediaDoc).toBeDefined()
 
         // Duplicate the upload (this will pass full URLs from afterRead hooks)
-        const duplicatedDoc = await payload.duplicate({
+        const duplicatedDoc = await nextbase.duplicate({
           id: mediaDoc.id,
           collection: mediaSlug,
           overrideAccess: true,
@@ -3661,7 +3661,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(await fileExists(path.join(expectedPath, duplicatedDoc.filename!))).toBe(true)
 
         // Direct database query on duplicated doc should return relative URLs
-        const dbDoc = (await payload.db.findOne({
+        const dbDoc = (await nextbase.db.findOne({
           collection: mediaSlug,
           where: {
             id: {
@@ -3680,20 +3680,20 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(dbDoc.variants?.tablet?.url).not.toContain('http://local-images:3000')
         expect(dbDoc.variants?.tablet?.url).toMatch(/^\/api\/media\/file\//)
 
-        await payload.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
-        await payload.delete({ id: duplicatedDoc.id, collection: mediaSlug, overrideAccess: true })
+        await nextbase.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
+        await nextbase.delete({ id: duplicatedDoc.id, collection: mediaSlug, overrideAccess: true })
       } finally {
         // Restore original serverURL
-        payload.config.serverURL = originalServerURL
+        nextbase.config.serverURL = originalServerURL
       }
     })
 
     test('should strip serverURL when updating an upload with serverURL set', async ({
-      payload,
+      nextbase,
     }) => {
       // Temporarily set serverURL for this test
-      const originalServerURL = payload.config.serverURL
-      payload.config.serverURL = 'http://local-images:3000'
+      const originalServerURL = nextbase.config.serverURL
+      nextbase.config.serverURL = 'http://local-images:3000'
 
       try {
         const filePath = path.resolve(dirname, './image.png')
@@ -3702,7 +3702,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         file!.name = 'update-serverurl-test.png'
 
         // Create an upload
-        const mediaDoc = await payload.create({
+        const mediaDoc = await nextbase.create({
           collection: mediaSlug,
           data: {},
           file,
@@ -3712,7 +3712,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(mediaDoc).toBeDefined()
 
         // Update the upload (changing focal point triggers a re-upload)
-        const updatedDoc = await payload.update({
+        const updatedDoc = await nextbase.update({
           id: mediaDoc.id,
           collection: mediaSlug,
           data: {
@@ -3727,7 +3727,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(updatedDoc.focalY).toEqual(25)
 
         // Direct database query on updated doc should return relative URLs
-        const dbDoc = (await payload.db.findOne({
+        const dbDoc = (await nextbase.db.findOne({
           collection: mediaSlug,
           where: {
             id: {
@@ -3746,10 +3746,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(dbDoc.variants?.tablet?.url).not.toContain('http://local-images:3000')
         expect(dbDoc.variants?.tablet?.url).toMatch(/^\/api\/media\/file\//)
 
-        await payload.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
+        await nextbase.delete({ id: mediaDoc.id, collection: mediaSlug, overrideAccess: true })
       } finally {
         // Restore original serverURL
-        payload.config.serverURL = originalServerURL
+        nextbase.config.serverURL = originalServerURL
       }
     })
   })
@@ -3759,12 +3759,12 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     let uploadedFilename: string
     let fileSize: number
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
       // Upload a test file for range request testing
       const filePath = path.join(dirname, './audio.mp3')
       const file = await getFileByPath(filePath)
 
-      uploadedDoc = await payload.create({
+      uploadedDoc = await nextbase.create({
         collection: mediaSlug,
         data: {},
         file,
@@ -3869,10 +3869,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     let svgDoc: Media
     const docIDs: (number | string)[] = []
 
-    test.afterAll(async ({ payloadInstance }) => {
+    test.afterAll(async ({ nextbaseInstance }) => {
       for (const id of docIDs) {
         try {
-          await payloadInstance.delete({
+          await nextbaseInstance.delete({
             id,
             collection: noRestrictFileTypesSlug,
             overrideAccess: true,
@@ -3884,13 +3884,13 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should serve SVG files with a restrictive content policy', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const filePath = path.resolve(dirname, './image.svg')
       const file = await getFileByPath(filePath)
 
-      svgDoc = (await payload.create({
+      svgDoc = (await nextbase.create({
         collection: noRestrictFileTypesSlug as CollectionSlug,
         data: {},
         file,
@@ -3908,13 +3908,13 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should serve all SVG files with CSP headers regardless of content', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const filePath = path.resolve(dirname, './image.svg')
       const file = await getFileByPath(filePath)
 
-      const safeDoc = (await payload.create({
+      const safeDoc = (await nextbase.create({
         collection: svgOnlySlug as CollectionSlug,
         data: {},
         file,
@@ -3932,13 +3932,13 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should serve XML files with a restrictive content policy', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const data = Buffer.from(
         '<?xml version="1.0"?><?xml-stylesheet type="text/xsl" href="/api/media/file/theme.xsl"?><document><title>Reference</title></document>',
       )
-      const xmlDoc = (await payload.create({
+      const xmlDoc = (await nextbase.create({
         collection: noRestrictFileTypesSlug as CollectionSlug,
         data: {},
         file: {
@@ -3978,7 +3978,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       })
     }
 
-    test('should block malicious redirect', async ({ payload }) => {
+    test('should block malicious redirect', async ({ nextbase }) => {
       const internalServer = createServer((req, res) => {
         res.writeHead(200, { 'Content-Type': 'text/plain' })
         res.end('SECRET_CREDENTIALS')
@@ -3997,7 +3997,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
       try {
         await expect(
-          payload.create({
+          nextbase.create({
             collection: mediaSlug,
             data: {
               filename: 'malicious.jpg',
@@ -4012,7 +4012,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       }
     })
 
-    test('should allow legitimate redirects within allowlist', async ({ payload }) => {
+    test('should allow legitimate redirects within allowlist', async ({ nextbase }) => {
       const edgeServer = createServer((req, res) => {
         res.writeHead(200, {
           'Content-Length': validPNG.length.toString(),
@@ -4031,7 +4031,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       const cdnServerPort = await startServer(cdnServer)
 
       try {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: allowListMediaSlug,
           data: {
             filename: 'cdn-image.png',
@@ -4048,7 +4048,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       }
     })
 
-    test('should enforce allowList on redirect targets', async ({ payload }) => {
+    test('should enforce allowList on redirect targets', async ({ nextbase }) => {
       const redirectServer = createServer((req, res) => {
         // Redirect to a host that is NOT on the allowList
         res.writeHead(302, { Location: 'http://192.168.99.99/file.png' })
@@ -4059,7 +4059,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
       try {
         await expect(
-          payload.create({
+          nextbase.create({
             collection: allowListMediaSlug,
             data: {
               filename: 'redirect-test.png',
@@ -4073,7 +4073,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       }
     })
 
-    test('should not allow infinite redirect loops', async ({ payload }) => {
+    test('should not allow infinite redirect loops', async ({ nextbase }) => {
       // eslint-disable-next-line prefer-const
       let redirectServerPort: number
 
@@ -4086,7 +4086,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
       try {
         await expect(
-          payload.create({
+          nextbase.create({
             collection: allowListMediaSlug,
             data: {
               filename: 'loop.png',
@@ -4111,7 +4111,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         const response = await restClient.GET(`/${allowListMediaSlug}/paste-url`, {
           auth: false,
           headers: {
-            Cookie: `payload-token=${token}`,
+            Cookie: `nextbase-token=${token}`,
             'Sec-Fetch-Site': 'same-origin',
           },
           query: {
@@ -4135,7 +4135,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         const response = await restClient.GET(`/${allowListMediaSlug}/paste-url`, {
           auth: false,
           headers: {
-            Cookie: `payload-token=${token}`,
+            Cookie: `nextbase-token=${token}`,
             'Sec-Fetch-Dest': destination,
             'Sec-Fetch-Mode': 'navigate',
             'Sec-Fetch-Site': 'cross-site',
@@ -4226,10 +4226,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
   test.describe('prefix query parameter', () => {
     const docIDs: (number | string)[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of docIDs) {
         try {
-          await payload.delete({ id, collection: prefixMediaSlug, overrideAccess: true })
+          await nextbase.delete({ id, collection: prefixMediaSlug, overrideAccess: true })
         } catch {
           // noop — file may already have been deleted
         }
@@ -4238,13 +4238,13 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should return 200 when the prefix query param matches the stored document prefix', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const filePath = path.resolve(dirname, './image.png')
       const file = await getFileByPath(filePath)
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: prefixMediaSlug,
         data: { prefix: 'abc123' },
         file,
@@ -4261,13 +4261,13 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should return 403 when the prefix query param does not match the stored document prefix', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const filePath = path.resolve(dirname, './image.png')
       const file = await getFileByPath(filePath)
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: prefixMediaSlug,
         data: { prefix: 'abc123' },
         file,
@@ -4284,13 +4284,13 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should return 200 without prefix param for documents that have no prefix (backward compatibility)', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const filePath = path.resolve(dirname, './image.png')
       const file = await getFileByPath(filePath)
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: prefixMediaSlug,
         data: {},
         file,
@@ -4305,13 +4305,13 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('should return 403 when prefix param is provided but no document has a matching prefix', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const filePath = path.resolve(dirname, './image.png')
       const file = await getFileByPath(filePath)
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: prefixMediaSlug,
         data: {},
         file,
@@ -4333,29 +4333,29 @@ test.suite('Collections - Uploads', suiteOptions, () => {
    * getFileContentRequirement.ts), so every request against it fetches the file through
    * `getFileFromUploadInstructions` into its own temp file, regardless of the global
    * `useTempFiles` setting (see unlinkTempFiles.ts). These temp files live under `os.tmpdir()`
-   * with a `payload-client-upload-` prefix - this is a regression test for those files leaking
+   * with a `nextbase-client-upload-` prefix - this is a regression test for those files leaking
    * on disk when something after the fetch (e.g. a `beforeChange` hook) makes the operation fail.
    */
   test.describe('client upload temp file cleanup', () => {
     const clientUploadImageSize = fs.statSync(path.resolve(dirname, './image.png')).size
     const createdIds: (number | string)[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdIds) {
-        await payload.delete({ id, collection: clientUploadTempFileSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: clientUploadTempFileSlug, overrideAccess: true })
       }
       createdIds.length = 0
     })
 
     const listClientUploadTempFiles = async (): Promise<Set<string>> => {
       const entries = await fs.promises.readdir(os.tmpdir()).catch(() => [] as string[])
-      return new Set(entries.filter((name) => name.startsWith('payload-client-upload-')))
+      return new Set(entries.filter((name) => name.startsWith('nextbase-client-upload-')))
     }
 
     const clientUploadFormData = (overrides: Record<string, unknown> = {}) => {
       const formData = new FormData()
       if (Object.keys(overrides).length > 0) {
-        formData.append('_payload', JSON.stringify(overrides))
+        formData.append('_nextbase', JSON.stringify(overrides))
       }
       formData.append(
         'file',
@@ -4371,10 +4371,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
 
     test.for([false, true])(
       'streams client-uploaded files through Sharp and removes the temp file when useTempFiles is %s',
-      async (useTempFiles, { payload, restClient }) => {
+      async (useTempFiles, { nextbase, restClient }) => {
         const before = await listClientUploadTempFiles()
-        const originalUseTempFiles = payload.config.upload.useTempFiles
-        payload.config.upload.useTempFiles = useTempFiles
+        const originalUseTempFiles = nextbase.config.upload.useTempFiles
+        nextbase.config.upload.useTempFiles = useTempFiles
         const readFileSpy = vitest.spyOn(fs.promises, 'readFile')
 
         try {
@@ -4389,14 +4389,14 @@ test.suite('Collections - Uploads', suiteOptions, () => {
           expect(
             readFileSpy.mock.calls.some(([filePath]) =>
               typeof filePath === 'string'
-                ? path.basename(filePath).startsWith('payload-client-upload-')
+                ? path.basename(filePath).startsWith('nextbase-client-upload-')
                 : false,
             ),
           ).toBe(false)
           expect(await listClientUploadTempFiles()).toEqual(before)
         } finally {
           readFileSpy.mockRestore()
-          payload.config.upload.useTempFiles = originalUseTempFiles
+          nextbase.config.upload.useTempFiles = originalUseTempFiles
         }
       },
     )
@@ -4429,9 +4429,9 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     }[] = []
     const tempFilesToClean: string[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const { id, collection } of createdDocuments) {
-        await payload.delete({ id, collection, overrideAccess: true })
+        await nextbase.delete({ id, collection, overrideAccess: true })
       }
       createdDocuments.length = 0
 
@@ -4442,10 +4442,10 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('copies the temp file to its destination instead of reading it into memory', async ({
-      payload,
+      nextbase,
     }) => {
       const fileContents = Buffer.from(`fake-audio-bytes-${randomUUID()}`)
-      const tempFilePath = path.join(os.tmpdir(), `payload-test-temp-file-${randomUUID()}.mp3`)
+      const tempFilePath = path.join(os.tmpdir(), `nextbase-test-temp-file-${randomUUID()}.mp3`)
       await fs.promises.writeFile(tempFilePath, fileContents)
       tempFilesToClean.push(tempFilePath)
 
@@ -4454,7 +4454,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
       const copyFileSpy = vitest.spyOn(fs.promises, 'copyFile')
       const readFileSpy = vitest.spyOn(fs.promises, 'readFile')
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: mediaSlug,
         data: {},
         file: {
@@ -4491,20 +4491,20 @@ test.suite('Collections - Uploads', suiteOptions, () => {
     })
 
     test('streams a temp-file upload through Sharp to create image variants', async ({
-      payload,
+      nextbase,
     }) => {
       const sourcePath = path.resolve(dirname, './image.png')
       const fileContents = await fs.promises.readFile(sourcePath)
-      const tempFilePath = path.join(os.tmpdir(), `payload-test-temp-image-${randomUUID()}.png`)
+      const tempFilePath = path.join(os.tmpdir(), `nextbase-test-temp-image-${randomUUID()}.png`)
       await fs.promises.writeFile(tempFilePath, fileContents)
       tempFilesToClean.push(tempFilePath)
 
-      const originalUseTempFiles = payload.config.upload.useTempFiles
-      payload.config.upload.useTempFiles = true
+      const originalUseTempFiles = nextbase.config.upload.useTempFiles
+      nextbase.config.upload.useTempFiles = true
       const readFileSpy = vitest.spyOn(fs.promises, 'readFile')
 
       try {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: fileAccessMediaSlug,
           data: { visibility: 'public' },
           file: {
@@ -4522,7 +4522,7 @@ test.suite('Collections - Uploads', suiteOptions, () => {
         expect(readFileSpy).not.toHaveBeenCalledWith(tempFilePath)
       } finally {
         readFileSpy.mockRestore()
-        payload.config.upload.useTempFiles = originalUseTempFiles
+        nextbase.config.upload.useTempFiles = originalUseTempFiles
       }
     })
   })

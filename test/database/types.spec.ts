@@ -1,20 +1,20 @@
-import type { PostgresAdapterArgs, PostgresOperatorHandler } from '@payloadcms/db-postgres'
-import type { VercelPostgresAdapterArgs } from '@payloadcms/db-vercel-postgres'
+import type { PostgresAdapterArgs, PostgresOperatorHandler } from '@nextbasecms/db-postgres'
+import type { VercelPostgresAdapterArgs } from '@nextbasecms/db-vercel-postgres'
 import type {
   DrizzleOperandTransformHandler,
   DrizzleOperatorHandler,
   DrizzleOperatorHandlerContext,
   DrizzleResolvedOperator,
-} from '@payloadcms/drizzle'
+} from '@nextbasecms/drizzle'
 
 import {
   postgresAdapter,
   postgresUnaccent as postgresUnaccentFromDbPostgres,
-} from '@payloadcms/db-postgres'
+} from '@nextbasecms/db-postgres'
 import {
   postgresUnaccent as postgresUnaccentFromDbVercelPostgres,
   vercelPostgresAdapter,
-} from '@payloadcms/db-vercel-postgres'
+} from '@nextbasecms/db-vercel-postgres'
 import { describe, expect, test } from 'tstyche'
 
 describe('postgres operator handlers - type tests', () => {

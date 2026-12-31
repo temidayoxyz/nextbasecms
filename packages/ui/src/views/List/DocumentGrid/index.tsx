@@ -1,6 +1,6 @@
 'use client'
 
-import type { ViewTypes } from 'payload'
+import type { ViewTypes } from 'nextbase'
 
 import React from 'react'
 
@@ -58,7 +58,7 @@ export const DocumentGrid: React.FC<DocumentGridProps> = ({
   viewType,
 }) => {
   const { selected, setSelection } = useSelection()
-  const gridID = useTableID(id ?? `payload-table-${collectionSlug}`)
+  const gridID = useTableID(id ?? `nextbase-table-${collectionSlug}`)
 
   return (
     <CardGrid

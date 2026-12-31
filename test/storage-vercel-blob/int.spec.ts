@@ -23,23 +23,23 @@ const dirname = path.dirname(filename)
 
 dotenv.config({ path: path.resolve(dirname, '../plugin-cloud-storage/.env.emulated') })
 
-test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
+test.suite('@nextbasecms/storage-vercel-blob', { config: './config.ts' }, () => {
   test.beforeEach(async () => {
     await clearTestBlobs()
   })
 
-  test.afterEach(async ({ payload }) => {
+  test.afterEach(async ({ nextbase }) => {
     await clearTestBlobs()
     await Promise.all([
-      payload.delete({ collection: mediaSlug, overrideAccess: true, where: {} }),
-      payload.delete({ collection: mediaWithPrefixSlug, overrideAccess: true, where: {} }),
-      payload.delete({
+      nextbase.delete({ collection: mediaSlug, overrideAccess: true, where: {} }),
+      nextbase.delete({ collection: mediaWithPrefixSlug, overrideAccess: true, where: {} }),
+      nextbase.delete({
         collection: mediaWithAlwaysInsertFieldsSlug,
         overrideAccess: true,
         where: {},
       }),
-      payload.delete({ collection: mediaWithDirectAccessSlug, overrideAccess: true, where: {} }),
-      payload.delete({ collection: mediaWithDynamicPrefixSlug, overrideAccess: true, where: {} }),
+      nextbase.delete({ collection: mediaWithDirectAccessSlug, overrideAccess: true, where: {} }),
+      nextbase.delete({ collection: mediaWithDynamicPrefixSlug, overrideAccess: true, where: {} }),
     ])
   })
 
@@ -73,8 +73,8 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
     ).rejects.toThrow()
   })
 
-  test('can upload', async ({ payload }) => {
-    const upload = await payload.create({
+  test('can upload', async ({ nextbase }) => {
+    const upload = await nextbase.create({
       collection: mediaSlug,
       data: {},
       filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -85,7 +85,7 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
 
     await verifyUploads({
       collectionSlug: mediaSlug,
-      payload,
+      nextbase,
       uploadId: upload.id,
     })
 
@@ -95,8 +95,8 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
   test.options(
     'should remove the original and derived blobs when a server upload fails after writing',
     { db: (adapter) => ['documentdb', 'mongodb', 'mongodb-atlas'].includes(adapter) },
-    async ({ payload }) => {
-      const hooks = payload.collections[mediaSlug].config.hooks
+    async ({ nextbase }) => {
+      const hooks = nextbase.collections[mediaSlug].config.hooks
       const afterChange = hooks.afterChange
       let uploadedKeys: string[] = []
       hooks.afterChange = [
@@ -109,7 +109,7 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
 
       try {
         await expect(
-          payload.create({
+          nextbase.create({
             collection: mediaSlug,
             data: {},
             filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -121,7 +121,7 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
         expect(uploadedKeys.some((key) => key.endsWith('/image.png'))).toBe(true)
         expect((await list()).blobs).toEqual([])
         expect(
-          (await payload.count({ collection: mediaSlug, overrideAccess: true })).totalDocs,
+          (await nextbase.count({ collection: mediaSlug, overrideAccess: true })).totalDocs,
         ).toBe(0)
       } finally {
         hooks.afterChange = afterChange
@@ -129,8 +129,8 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
     },
   )
 
-  test('can upload with prefix', async ({ payload }) => {
-    const upload = await payload.create({
+  test('can upload with prefix', async ({ nextbase }) => {
+    const upload = await nextbase.create({
       collection: mediaWithPrefixSlug,
       data: {},
       filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -141,7 +141,7 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
 
     await verifyUploads({
       collectionSlug: mediaWithPrefixSlug,
-      payload,
+      nextbase,
       prefix,
       uploadId: upload.id,
     })
@@ -151,8 +151,8 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
     )
   })
 
-  test('has prefix field by default even when plugin is disabled', async ({ payload }) => {
-    const upload = await payload.create({
+  test('has prefix field by default even when plugin is disabled', async ({ nextbase }) => {
+    const upload = await nextbase.create({
       collection: mediaWithAlwaysInsertFieldsSlug,
       data: {
         prefix: 'test',
@@ -171,10 +171,10 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
   })
 
   test('should serve file through static handler with correct headers', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    await payload.create({
+    await nextbase.create({
       collection: mediaSlug,
       data: {},
       filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -189,8 +189,8 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
     expect(response.headers.get('X-Universal-Truth')).toBe('Set')
   })
 
-  test('should return 304 when ETag matches', async ({ payload, restClient }) => {
-    await payload.create({
+  test('should return 304 when ETag matches', async ({ nextbase, restClient }) => {
+    await nextbase.create({
       collection: mediaSlug,
       data: {},
       filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -209,9 +209,9 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
     expect(second.status).toBe(304)
   })
 
-  test.describe('disablePayloadAccessControl', () => {
-    test('should return direct blob URL when uploading', async ({ payload }) => {
-      const upload = await payload.create({
+  test.describe('disableNextbaseAccessControl', () => {
+    test('should return direct blob URL when uploading', async ({ nextbase }) => {
+      const upload = await nextbase.create({
         collection: mediaWithDirectAccessSlug,
         data: {},
         filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -228,8 +228,8 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
       expect(response.headers.get('Content-Type')).toBe('image/png')
     })
 
-    test('should store full blob URLs for image sizes in database', async ({ payload }) => {
-      const upload = await payload.create({
+    test('should store full blob URLs for image sizes in database', async ({ nextbase }) => {
+      const upload = await nextbase.create({
         collection: mediaWithDirectAccessSlug,
         data: {},
         filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -239,7 +239,7 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
       expect(upload.variants?.thumbnail?.url).toContain(process.env.STORAGE_VERCEL_BLOB_BASE_URL)
       expect(upload.variants?.thumbnail?.url).not.toMatch(/^\/api\//)
 
-      const dbDoc = await payload.db.findOne({
+      const dbDoc = await nextbase.db.findOne({
         collection: mediaWithDirectAccessSlug,
         where: { id: { equals: upload.id } },
       })
@@ -249,9 +249,9 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
     })
 
     test('should return direct blob URL with encoded filename for file with spaces', async ({
-      payload,
+      nextbase,
     }) => {
-      const upload = await payload.create({
+      const upload = await nextbase.create({
         collection: mediaWithDirectAccessSlug,
         data: {},
         filePath: path.resolve(dirname, '../uploads/image with spaces.png'),
@@ -269,28 +269,28 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
   })
 
   test.describe('prefix collision detection', () => {
-    test.beforeEach(async ({ payload }) => {
+    test.beforeEach(async ({ nextbase }) => {
       await clearTestBlobs()
-      await payload.delete({ collection: mediaWithPrefixSlug, overrideAccess: true, where: {} })
-      await payload.delete({ collection: mediaSlug, overrideAccess: true, where: {} })
-      await payload.delete({
+      await nextbase.delete({ collection: mediaWithPrefixSlug, overrideAccess: true, where: {} })
+      await nextbase.delete({ collection: mediaSlug, overrideAccess: true, where: {} })
+      await nextbase.delete({
         collection: mediaWithAlwaysInsertFieldsSlug,
         overrideAccess: true,
         where: {},
       })
     })
 
-    test('detects collision within same prefix', async ({ payload }) => {
+    test('detects collision within same prefix', async ({ nextbase }) => {
       const imageFile = path.resolve(dirname, '../uploads/image.png')
 
-      const upload1 = await payload.create({
+      const upload1 = await nextbase.create({
         collection: mediaWithPrefixSlug,
         data: {},
         filePath: imageFile,
         overrideAccess: true,
       })
 
-      const upload2 = await payload.create({
+      const upload2 = await nextbase.create({
         collection: mediaWithPrefixSlug,
         data: {},
         filePath: imageFile,
@@ -303,17 +303,17 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
       expect(upload2.prefix).toBe(prefix)
     })
 
-    test('works normally for collections without prefix', async ({ payload }) => {
+    test('works normally for collections without prefix', async ({ nextbase }) => {
       const imageFile = path.resolve(dirname, '../uploads/image.png')
 
-      const upload1 = await payload.create({
+      const upload1 = await nextbase.create({
         collection: mediaSlug,
         data: {},
         filePath: imageFile,
         overrideAccess: true,
       })
 
-      const upload2 = await payload.create({
+      const upload2 = await nextbase.create({
         collection: mediaSlug,
         data: {},
         filePath: imageFile,
@@ -328,17 +328,17 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
       expect(upload2.prefix).toBe('')
     })
 
-    test('allows same filename under different prefixes', async ({ payload }) => {
+    test('allows same filename under different prefixes', async ({ nextbase }) => {
       const imageFile = path.resolve(dirname, '../uploads/image.png')
 
-      const upload1 = await payload.create({
+      const upload1 = await nextbase.create({
         collection: mediaWithPrefixSlug,
         data: {},
         filePath: imageFile,
         overrideAccess: true,
       })
 
-      const upload2 = await payload.create({
+      const upload2 = await nextbase.create({
         collection: mediaWithPrefixSlug,
         data: { prefix: 'different-prefix' },
         filePath: imageFile,
@@ -352,23 +352,23 @@ test.suite('@payloadcms/storage-vercel-blob', { config: './config.ts' }, () => {
       expect(upload2.prefix).toBe(`${prefix}/different-prefix`)
       await verifyUploads({
         collectionSlug: mediaWithPrefixSlug,
-        payload,
+        nextbase,
         prefix: `${prefix}/different-prefix`,
         uploadId: upload2.id,
       })
     })
 
-    test('supports multi-tenant scenario with dynamic prefix from hook', async ({ payload }) => {
+    test('supports multi-tenant scenario with dynamic prefix from hook', async ({ nextbase }) => {
       const imageFile = path.resolve(dirname, '../uploads/image.png')
 
-      const tenantAUpload = await payload.create({
+      const tenantAUpload = await nextbase.create({
         collection: mediaWithDynamicPrefixSlug,
         data: { tenant: 'a' },
         filePath: imageFile,
         overrideAccess: true,
       })
 
-      const tenantBUpload = await payload.create({
+      const tenantBUpload = await nextbase.create({
         collection: mediaWithDynamicPrefixSlug,
         data: { tenant: 'b' },
         filePath: imageFile,

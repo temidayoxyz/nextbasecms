@@ -1,4 +1,4 @@
-import type { WorkflowConfig } from 'payload'
+import type { WorkflowConfig } from 'nextbase'
 
 export const parallelTaskWorkflow: WorkflowConfig<'parallelTask'> = {
   slug: 'parallelTask',
@@ -18,7 +18,7 @@ export const parallelTaskWorkflow: WorkflowConfig<'parallelTask'> = {
       taskIDs.map(async (taskID) => {
         return await inlineTask(`parallel task ${taskID}`, {
           task: async ({ req }) => {
-            const newSimple = await req.payload.db.create({
+            const newSimple = await req.nextbase.db.create({
               collection: 'simple',
               data: {
                 title: 'parallel task ' + taskID,

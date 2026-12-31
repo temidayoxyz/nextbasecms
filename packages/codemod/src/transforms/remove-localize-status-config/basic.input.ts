@@ -1,4 +1,4 @@
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 // Before: explicit localizeStatus: true in drafts config and experimental block
 export default buildConfig({

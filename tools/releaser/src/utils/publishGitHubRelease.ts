@@ -13,7 +13,7 @@ type GitHubRelease = {
   tag_name: string
 }
 
-const REPO = 'payloadcms/payload'
+const REPO = 'nextbasecms/nextbase'
 const PER_PAGE = 100
 
 const getGitHubHeaders = () => ({

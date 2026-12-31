@@ -1,9 +1,9 @@
-import type { Config } from 'src/payload-types'
+import type { Config } from 'src/nextbase-types'
 
-import configPromise from '@payload-config'
-import { type DataFromGlobalSlug, getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { type DataFromGlobalSlug, getNextbase } from 'nextbase'
 import { unstable_cache } from 'next/cache'
-import { TypedLocale } from 'payload'
+import { TypedLocale } from 'nextbase'
 
 type Global = keyof Config['globals']
 
@@ -12,9 +12,9 @@ async function getGlobal<T extends Global>(
   depth = 0,
   locale: TypedLocale,
 ): Promise<DataFromGlobalSlug<T>> {
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
 
-  const global = await payload.findGlobal({
+  const global = await nextbase.findGlobal({
     slug,
     depth,
     locale,

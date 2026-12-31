@@ -1,5 +1,5 @@
 import { dequal } from 'dequal'
-import { isWorkerdRuntime } from 'payload'
+import { isWorkerdRuntime } from 'nextbase'
 import prompts from 'prompts'
 
 import type { BasePostgresAdapter } from '../postgres/types.js'
@@ -23,15 +23,15 @@ const previousSchema: {
  */
 export const pushDevSchema = async (adapter: DrizzleAdapter) => {
   // Drizzle Kit needs Node, so workerd can't push. Framework adapters push from Node instead,
-  // e.g. `@payloadcms/tanstack-start` during `vite dev` with the Cloudflare Vite plugin.
+  // e.g. `@nextbasecms/tanstack-start` during `vite dev` with the Cloudflare Vite plugin.
   if (isWorkerdRuntime()) {
-    adapter.payload.logger.debug('Running in workerd, skipping schema push.')
+    adapter.nextbase.logger.debug('Running in workerd, skipping schema push.')
     return
   }
 
-  if (process.env.PAYLOAD_FORCE_DRIZZLE_PUSH !== 'true') {
+  if (process.env.NEXTBASE_FORCE_DRIZZLE_PUSH !== 'true') {
     const localeCodes =
-      adapter.payload.config.localization && adapter.payload.config.localization.localeCodes
+      adapter.nextbase.config.localization && adapter.nextbase.config.localization.localeCodes
 
     const equal = dequal(previousSchema, {
       localeCodes,
@@ -40,7 +40,7 @@ export const pushDevSchema = async (adapter: DrizzleAdapter) => {
 
     if (equal) {
       if (adapter.logger) {
-        adapter.payload.logger.info('No changes detected in schema, skipping schema push.')
+        adapter.nextbase.logger.info('No changes detected in schema, skipping schema push.')
       }
 
       return
@@ -96,11 +96,11 @@ export const pushDevSchema = async (adapter: DrizzleAdapter) => {
 
   await apply()
   previousSchema.localeCodes =
-    adapter.payload.config.localization && adapter.payload.config.localization.localeCodes
+    adapter.nextbase.config.localization && adapter.nextbase.config.localization.localeCodes
   previousSchema.rawTables = adapter.rawTables
   const migrationsTable = adapter.schemaName
-    ? `"${adapter.schemaName}"."payload_migrations"`
-    : '"payload_migrations"'
+    ? `"${adapter.schemaName}"."nextbase_migrations"`
+    : '"nextbase_migrations"'
 
   const drizzle = adapter.drizzle as PostgresDB
 
@@ -113,7 +113,7 @@ export const pushDevSchema = async (adapter: DrizzleAdapter) => {
 
   if (!devPush.length) {
     // Use drizzle for insert so $defaultFn's are called
-    await drizzle.insert(adapter.tables.payload_migrations).values({
+    await drizzle.insert(adapter.tables.nextbase_migrations).values({
       name: 'dev',
       batch: -1,
     })

@@ -1,6 +1,6 @@
 import { customTransformer } from './customTransformer.js'
-import { buildConfig } from 'payload'
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { buildConfig } from 'nextbase'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 
 export default buildConfig({
   collections: [

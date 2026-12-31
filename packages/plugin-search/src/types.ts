@@ -4,11 +4,11 @@ import type {
   CollectionConfig,
   Field,
   Locale,
-  Payload,
-  PayloadRequest,
+  Nextbase,
+  NextbaseRequest,
   StaticLabel,
   TypedLocale,
-} from 'payload'
+} from 'nextbase'
 
 export type DocToSync = {
   [key: string]: any
@@ -24,8 +24,8 @@ export type BeforeSync = (args: {
   originalDoc: {
     [key: string]: any
   }
-  payload: Payload
-  req: PayloadRequest
+  nextbase: Nextbase
+  req: NextbaseRequest
   searchDoc: DocToSync
 }) => DocToSync | Promise<DocToSync>
 
@@ -35,7 +35,7 @@ export type SkipSyncFunction = (args: {
   collectionSlug: string
   doc: any
   locale: TypedLocale | undefined
-  req: PayloadRequest
+  req: NextbaseRequest
 }) => boolean | Promise<boolean>
 
 export type SearchPluginConfig = {
@@ -71,7 +71,7 @@ export type SearchPluginConfig = {
    *   // For non-localized collections, locale will be undefined
    *   if (!locale) return false
    *
-   *   const tenant = await req.payload.findByID({
+   *   const tenant = await req.nextbase.findByID({
    *     collection: 'tenants',
    *     id: doc.tenant.id
    *   })

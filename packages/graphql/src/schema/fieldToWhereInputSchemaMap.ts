@@ -18,7 +18,7 @@ import type {
   TextareaField,
   TextField,
   UploadField,
-} from 'payload'
+} from 'nextbase'
 
 import { GraphQLEnumType, GraphQLInputObjectType } from 'graphql'
 

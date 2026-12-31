@@ -1,6 +1,6 @@
-import { MigrateUpArgs, MigrateDownArgs, sql } from '@payloadcms/db-vercel-postgres'
+import { MigrateUpArgs, MigrateDownArgs, sql } from '@nextbasecms/db-vercel-postgres'
 
-export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
+export async function up({ db, nextbase, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "public"."enum_pages_hero_links_link_type" AS ENUM('reference', 'custom');
   CREATE TYPE "public"."enum_pages_hero_links_link_appearance" AS ENUM('default', 'outline');
@@ -30,11 +30,11 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__redirects_v_version_to_type" AS ENUM('reference', 'custom');
   CREATE TYPE "public"."enum_forms_confirmation_type" AS ENUM('message', 'redirect');
   CREATE TYPE "public"."enum__forms_v_version_confirmation_type" AS ENUM('message', 'redirect');
-  CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'schedulePublish');
-  CREATE TYPE "public"."enum_payload_jobs_log_state" AS ENUM('failed', 'succeeded');
-  CREATE TYPE "public"."enum_payload_jobs_log_parent_task_slug" AS ENUM('inline', 'schedulePublish');
-  CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'schedulePublish');
-  CREATE TYPE "public"."enum_payload_llm_instructions_entity_type" AS ENUM('collection', 'global');
+  CREATE TYPE "public"."enum_nextbase_jobs_log_task_slug" AS ENUM('inline', 'schedulePublish');
+  CREATE TYPE "public"."enum_nextbase_jobs_log_state" AS ENUM('failed', 'succeeded');
+  CREATE TYPE "public"."enum_nextbase_jobs_log_parent_task_slug" AS ENUM('inline', 'schedulePublish');
+  CREATE TYPE "public"."enum_nextbase_jobs_task_slug" AS ENUM('inline', 'schedulePublish');
+  CREATE TYPE "public"."enum_nextbase_llm_instructions_entity_type" AS ENUM('collection', 'global');
   CREATE TYPE "public"."enum_header_nav_items_link_type" AS ENUM('reference', 'custom');
   CREATE TYPE "public"."enum_footer_nav_items_link_type" AS ENUM('reference', 'custom');
   CREATE TABLE "folders" (
@@ -1138,30 +1138,30 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"posts_id" integer
   );
   
-  CREATE TABLE "payload_kv" (
+  CREATE TABLE "nextbase_kv" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"key" varchar NOT NULL,
   	"data" jsonb NOT NULL
   );
   
-  CREATE TABLE "payload_jobs_log" (
+  CREATE TABLE "nextbase_jobs_log" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
   	"id" serial PRIMARY KEY NOT NULL,
   	"executed_at" timestamp(3) with time zone NOT NULL,
   	"completed_at" timestamp(3) with time zone NOT NULL,
-  	"task_slug" "enum_payload_jobs_log_task_slug" NOT NULL,
+  	"task_slug" "enum_nextbase_jobs_log_task_slug" NOT NULL,
   	"task_i_d" varchar NOT NULL,
   	"input" jsonb NOT NULL,
   	"output" jsonb,
-  	"state" "enum_payload_jobs_log_state" NOT NULL,
+  	"state" "enum_nextbase_jobs_log_state" NOT NULL,
   	"error" jsonb,
-  	"parent_task_slug" "enum_payload_jobs_log_parent_task_slug",
+  	"parent_task_slug" "enum_nextbase_jobs_log_parent_task_slug",
   	"parent_task_i_d" varchar,
   	"_uuid" varchar
   );
   
-  CREATE TABLE "payload_jobs" (
+  CREATE TABLE "nextbase_jobs" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"input" jsonb,
   	"meta" jsonb,
@@ -1169,7 +1169,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"total_tried" numeric DEFAULT 0,
   	"has_error" boolean DEFAULT false,
   	"error" jsonb,
-  	"task_slug" "enum_payload_jobs_task_slug",
+  	"task_slug" "enum_nextbase_jobs_task_slug",
   	"queue" varchar DEFAULT 'default',
   	"wait_until" timestamp(3) with time zone,
   	"processing_until" timestamp(3) with time zone,
@@ -1179,14 +1179,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
-  CREATE TABLE "payload_locked_documents" (
+  CREATE TABLE "nextbase_locked_documents" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"global_slug" varchar,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
-  CREATE TABLE "payload_locked_documents_rels" (
+  CREATE TABLE "nextbase_locked_documents_rels" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"order" integer,
   	"parent_id" integer NOT NULL,
@@ -1203,7 +1203,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"search_id" integer
   );
   
-  CREATE TABLE "payload_preferences" (
+  CREATE TABLE "nextbase_preferences" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"key" varchar,
   	"value" jsonb,
@@ -1211,7 +1211,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
-  CREATE TABLE "payload_preferences_rels" (
+  CREATE TABLE "nextbase_preferences_rels" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"order" integer,
   	"parent_id" integer NOT NULL,
@@ -1219,7 +1219,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"users_id" integer
   );
   
-  CREATE TABLE "payload_migrations" (
+  CREATE TABLE "nextbase_migrations" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"name" varchar,
   	"batch" numeric,
@@ -1227,16 +1227,16 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
-  CREATE TABLE "payload_llm_instructions" (
+  CREATE TABLE "nextbase_llm_instructions" (
   	"id" varchar PRIMARY KEY NOT NULL,
   	"entity_slug" varchar NOT NULL,
-  	"entity_type" "enum_payload_llm_instructions_entity_type" NOT NULL,
+  	"entity_type" "enum_nextbase_llm_instructions_entity_type" NOT NULL,
   	"additional_instructions" jsonb,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
-  CREATE TABLE "payload_llm_instructions_rels" (
+  CREATE TABLE "nextbase_llm_instructions_rels" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"order" integer,
   	"parent_id" varchar NOT NULL,
@@ -1298,7 +1298,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"users_id" integer
   );
   
-  CREATE TABLE "payload_jobs_stats" (
+  CREATE TABLE "nextbase_jobs_stats" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"stats" jsonb,
   	"updated_at" timestamp(3) with time zone,
@@ -1432,22 +1432,22 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "search" ADD CONSTRAINT "search_meta_image_id_media_id_fk" FOREIGN KEY ("meta_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "search_rels" ADD CONSTRAINT "search_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."search"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "search_rels" ADD CONSTRAINT "search_rels_posts_fk" FOREIGN KEY ("posts_id") REFERENCES "public"."posts"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_jobs_log" ADD CONSTRAINT "payload_jobs_log_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."payload_jobs"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_locked_documents"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_folders_fk" FOREIGN KEY ("folders_id") REFERENCES "public"."folders"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_pages_fk" FOREIGN KEY ("pages_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_posts_fk" FOREIGN KEY ("posts_id") REFERENCES "public"."posts"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_media_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_categories_fk" FOREIGN KEY ("categories_id") REFERENCES "public"."categories"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_redirects_fk" FOREIGN KEY ("redirects_id") REFERENCES "public"."redirects"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_forms_fk" FOREIGN KEY ("forms_id") REFERENCES "public"."forms"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_form_submissions_fk" FOREIGN KEY ("form_submissions_id") REFERENCES "public"."form_submissions"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_search_fk" FOREIGN KEY ("search_id") REFERENCES "public"."search"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_preferences"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_llm_instructions_rels" ADD CONSTRAINT "payload_llm_instructions_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_llm_instructions"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_llm_instructions_rels" ADD CONSTRAINT "payload_llm_instructions_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_jobs_log" ADD CONSTRAINT "nextbase_jobs_log_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."nextbase_jobs"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."nextbase_locked_documents"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_folders_fk" FOREIGN KEY ("folders_id") REFERENCES "public"."folders"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_pages_fk" FOREIGN KEY ("pages_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_posts_fk" FOREIGN KEY ("posts_id") REFERENCES "public"."posts"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_media_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_categories_fk" FOREIGN KEY ("categories_id") REFERENCES "public"."categories"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_redirects_fk" FOREIGN KEY ("redirects_id") REFERENCES "public"."redirects"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_forms_fk" FOREIGN KEY ("forms_id") REFERENCES "public"."forms"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_form_submissions_fk" FOREIGN KEY ("form_submissions_id") REFERENCES "public"."form_submissions"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_locked_documents_rels" ADD CONSTRAINT "nextbase_locked_documents_rels_search_fk" FOREIGN KEY ("search_id") REFERENCES "public"."search"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_preferences_rels" ADD CONSTRAINT "nextbase_preferences_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."nextbase_preferences"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_preferences_rels" ADD CONSTRAINT "nextbase_preferences_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_llm_instructions_rels" ADD CONSTRAINT "nextbase_llm_instructions_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."nextbase_llm_instructions"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "nextbase_llm_instructions_rels" ADD CONSTRAINT "nextbase_llm_instructions_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "header_nav_items" ADD CONSTRAINT "header_nav_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."header"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "header_rels" ADD CONSTRAINT "header_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."header"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "header_rels" ADD CONSTRAINT "header_rels_pages_fk" FOREIGN KEY ("pages_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
@@ -1793,52 +1793,52 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "search_rels_parent_idx" ON "search_rels" USING btree ("parent_id");
   CREATE INDEX "search_rels_path_idx" ON "search_rels" USING btree ("path");
   CREATE INDEX "search_rels_posts_id_idx" ON "search_rels" USING btree ("posts_id");
-  CREATE UNIQUE INDEX "payload_kv_key_idx" ON "payload_kv" USING btree ("key");
-  CREATE INDEX "payload_jobs_log_order_idx" ON "payload_jobs_log" USING btree ("_order");
-  CREATE INDEX "payload_jobs_log_parent_id_idx" ON "payload_jobs_log" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "payload_jobs_log_parent_uuid_idx" ON "payload_jobs_log" USING btree ("_parent_id","_uuid");
-  CREATE INDEX "payload_jobs_completed_at_idx" ON "payload_jobs" USING btree ("completed_at");
-  CREATE INDEX "payload_jobs_total_tried_idx" ON "payload_jobs" USING btree ("total_tried");
-  CREATE INDEX "payload_jobs_has_error_idx" ON "payload_jobs" USING btree ("has_error");
-  CREATE INDEX "payload_jobs_task_slug_idx" ON "payload_jobs" USING btree ("task_slug");
-  CREATE INDEX "payload_jobs_queue_idx" ON "payload_jobs" USING btree ("queue");
-  CREATE INDEX "payload_jobs_wait_until_idx" ON "payload_jobs" USING btree ("wait_until");
-  CREATE INDEX "payload_jobs_processing_until_idx" ON "payload_jobs" USING btree ("processing_until");
-  CREATE INDEX "payload_jobs_concurrency_key_idx" ON "payload_jobs" USING btree ("concurrency_key");
-  CREATE INDEX "payload_jobs_updated_at_idx" ON "payload_jobs" USING btree ("updated_at");
-  CREATE INDEX "payload_jobs_created_at_idx" ON "payload_jobs" USING btree ("created_at");
-  CREATE INDEX "payload_locked_documents_global_slug_idx" ON "payload_locked_documents" USING btree ("global_slug");
-  CREATE INDEX "payload_locked_documents_updated_at_idx" ON "payload_locked_documents" USING btree ("updated_at");
-  CREATE INDEX "payload_locked_documents_created_at_idx" ON "payload_locked_documents" USING btree ("created_at");
-  CREATE INDEX "payload_locked_documents_rels_order_idx" ON "payload_locked_documents_rels" USING btree ("order");
-  CREATE INDEX "payload_locked_documents_rels_parent_idx" ON "payload_locked_documents_rels" USING btree ("parent_id");
-  CREATE INDEX "payload_locked_documents_rels_path_idx" ON "payload_locked_documents_rels" USING btree ("path");
-  CREATE INDEX "payload_locked_documents_rels_folders_id_idx" ON "payload_locked_documents_rels" USING btree ("folders_id");
-  CREATE INDEX "payload_locked_documents_rels_pages_id_idx" ON "payload_locked_documents_rels" USING btree ("pages_id");
-  CREATE INDEX "payload_locked_documents_rels_posts_id_idx" ON "payload_locked_documents_rels" USING btree ("posts_id");
-  CREATE INDEX "payload_locked_documents_rels_media_id_idx" ON "payload_locked_documents_rels" USING btree ("media_id");
-  CREATE INDEX "payload_locked_documents_rels_categories_id_idx" ON "payload_locked_documents_rels" USING btree ("categories_id");
-  CREATE INDEX "payload_locked_documents_rels_users_id_idx" ON "payload_locked_documents_rels" USING btree ("users_id");
-  CREATE INDEX "payload_locked_documents_rels_redirects_id_idx" ON "payload_locked_documents_rels" USING btree ("redirects_id");
-  CREATE INDEX "payload_locked_documents_rels_forms_id_idx" ON "payload_locked_documents_rels" USING btree ("forms_id");
-  CREATE INDEX "payload_locked_documents_rels_form_submissions_id_idx" ON "payload_locked_documents_rels" USING btree ("form_submissions_id");
-  CREATE INDEX "payload_locked_documents_rels_search_id_idx" ON "payload_locked_documents_rels" USING btree ("search_id");
-  CREATE INDEX "payload_preferences_key_idx" ON "payload_preferences" USING btree ("key");
-  CREATE INDEX "payload_preferences_updated_at_idx" ON "payload_preferences" USING btree ("updated_at");
-  CREATE INDEX "payload_preferences_created_at_idx" ON "payload_preferences" USING btree ("created_at");
-  CREATE INDEX "payload_preferences_rels_order_idx" ON "payload_preferences_rels" USING btree ("order");
-  CREATE INDEX "payload_preferences_rels_parent_idx" ON "payload_preferences_rels" USING btree ("parent_id");
-  CREATE INDEX "payload_preferences_rels_path_idx" ON "payload_preferences_rels" USING btree ("path");
-  CREATE INDEX "payload_preferences_rels_users_id_idx" ON "payload_preferences_rels" USING btree ("users_id");
-  CREATE INDEX "payload_migrations_updated_at_idx" ON "payload_migrations" USING btree ("updated_at");
-  CREATE INDEX "payload_migrations_created_at_idx" ON "payload_migrations" USING btree ("created_at");
-  CREATE INDEX "payload_llm_instructions_entity_slug_idx" ON "payload_llm_instructions" USING btree ("entity_slug");
-  CREATE INDEX "payload_llm_instructions_updated_at_idx" ON "payload_llm_instructions" USING btree ("updated_at");
-  CREATE INDEX "payload_llm_instructions_created_at_idx" ON "payload_llm_instructions" USING btree ("created_at");
-  CREATE INDEX "payload_llm_instructions_rels_order_idx" ON "payload_llm_instructions_rels" USING btree ("order");
-  CREATE INDEX "payload_llm_instructions_rels_parent_idx" ON "payload_llm_instructions_rels" USING btree ("parent_id");
-  CREATE INDEX "payload_llm_instructions_rels_path_idx" ON "payload_llm_instructions_rels" USING btree ("path");
-  CREATE INDEX "payload_llm_instructions_rels_users_id_idx" ON "payload_llm_instructions_rels" USING btree ("users_id");
+  CREATE UNIQUE INDEX "nextbase_kv_key_idx" ON "nextbase_kv" USING btree ("key");
+  CREATE INDEX "nextbase_jobs_log_order_idx" ON "nextbase_jobs_log" USING btree ("_order");
+  CREATE INDEX "nextbase_jobs_log_parent_id_idx" ON "nextbase_jobs_log" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "nextbase_jobs_log_parent_uuid_idx" ON "nextbase_jobs_log" USING btree ("_parent_id","_uuid");
+  CREATE INDEX "nextbase_jobs_completed_at_idx" ON "nextbase_jobs" USING btree ("completed_at");
+  CREATE INDEX "nextbase_jobs_total_tried_idx" ON "nextbase_jobs" USING btree ("total_tried");
+  CREATE INDEX "nextbase_jobs_has_error_idx" ON "nextbase_jobs" USING btree ("has_error");
+  CREATE INDEX "nextbase_jobs_task_slug_idx" ON "nextbase_jobs" USING btree ("task_slug");
+  CREATE INDEX "nextbase_jobs_queue_idx" ON "nextbase_jobs" USING btree ("queue");
+  CREATE INDEX "nextbase_jobs_wait_until_idx" ON "nextbase_jobs" USING btree ("wait_until");
+  CREATE INDEX "nextbase_jobs_processing_until_idx" ON "nextbase_jobs" USING btree ("processing_until");
+  CREATE INDEX "nextbase_jobs_concurrency_key_idx" ON "nextbase_jobs" USING btree ("concurrency_key");
+  CREATE INDEX "nextbase_jobs_updated_at_idx" ON "nextbase_jobs" USING btree ("updated_at");
+  CREATE INDEX "nextbase_jobs_created_at_idx" ON "nextbase_jobs" USING btree ("created_at");
+  CREATE INDEX "nextbase_locked_documents_global_slug_idx" ON "nextbase_locked_documents" USING btree ("global_slug");
+  CREATE INDEX "nextbase_locked_documents_updated_at_idx" ON "nextbase_locked_documents" USING btree ("updated_at");
+  CREATE INDEX "nextbase_locked_documents_created_at_idx" ON "nextbase_locked_documents" USING btree ("created_at");
+  CREATE INDEX "nextbase_locked_documents_rels_order_idx" ON "nextbase_locked_documents_rels" USING btree ("order");
+  CREATE INDEX "nextbase_locked_documents_rels_parent_idx" ON "nextbase_locked_documents_rels" USING btree ("parent_id");
+  CREATE INDEX "nextbase_locked_documents_rels_path_idx" ON "nextbase_locked_documents_rels" USING btree ("path");
+  CREATE INDEX "nextbase_locked_documents_rels_folders_id_idx" ON "nextbase_locked_documents_rels" USING btree ("folders_id");
+  CREATE INDEX "nextbase_locked_documents_rels_pages_id_idx" ON "nextbase_locked_documents_rels" USING btree ("pages_id");
+  CREATE INDEX "nextbase_locked_documents_rels_posts_id_idx" ON "nextbase_locked_documents_rels" USING btree ("posts_id");
+  CREATE INDEX "nextbase_locked_documents_rels_media_id_idx" ON "nextbase_locked_documents_rels" USING btree ("media_id");
+  CREATE INDEX "nextbase_locked_documents_rels_categories_id_idx" ON "nextbase_locked_documents_rels" USING btree ("categories_id");
+  CREATE INDEX "nextbase_locked_documents_rels_users_id_idx" ON "nextbase_locked_documents_rels" USING btree ("users_id");
+  CREATE INDEX "nextbase_locked_documents_rels_redirects_id_idx" ON "nextbase_locked_documents_rels" USING btree ("redirects_id");
+  CREATE INDEX "nextbase_locked_documents_rels_forms_id_idx" ON "nextbase_locked_documents_rels" USING btree ("forms_id");
+  CREATE INDEX "nextbase_locked_documents_rels_form_submissions_id_idx" ON "nextbase_locked_documents_rels" USING btree ("form_submissions_id");
+  CREATE INDEX "nextbase_locked_documents_rels_search_id_idx" ON "nextbase_locked_documents_rels" USING btree ("search_id");
+  CREATE INDEX "nextbase_preferences_key_idx" ON "nextbase_preferences" USING btree ("key");
+  CREATE INDEX "nextbase_preferences_updated_at_idx" ON "nextbase_preferences" USING btree ("updated_at");
+  CREATE INDEX "nextbase_preferences_created_at_idx" ON "nextbase_preferences" USING btree ("created_at");
+  CREATE INDEX "nextbase_preferences_rels_order_idx" ON "nextbase_preferences_rels" USING btree ("order");
+  CREATE INDEX "nextbase_preferences_rels_parent_idx" ON "nextbase_preferences_rels" USING btree ("parent_id");
+  CREATE INDEX "nextbase_preferences_rels_path_idx" ON "nextbase_preferences_rels" USING btree ("path");
+  CREATE INDEX "nextbase_preferences_rels_users_id_idx" ON "nextbase_preferences_rels" USING btree ("users_id");
+  CREATE INDEX "nextbase_migrations_updated_at_idx" ON "nextbase_migrations" USING btree ("updated_at");
+  CREATE INDEX "nextbase_migrations_created_at_idx" ON "nextbase_migrations" USING btree ("created_at");
+  CREATE INDEX "nextbase_llm_instructions_entity_slug_idx" ON "nextbase_llm_instructions" USING btree ("entity_slug");
+  CREATE INDEX "nextbase_llm_instructions_updated_at_idx" ON "nextbase_llm_instructions" USING btree ("updated_at");
+  CREATE INDEX "nextbase_llm_instructions_created_at_idx" ON "nextbase_llm_instructions" USING btree ("created_at");
+  CREATE INDEX "nextbase_llm_instructions_rels_order_idx" ON "nextbase_llm_instructions_rels" USING btree ("order");
+  CREATE INDEX "nextbase_llm_instructions_rels_parent_idx" ON "nextbase_llm_instructions_rels" USING btree ("parent_id");
+  CREATE INDEX "nextbase_llm_instructions_rels_path_idx" ON "nextbase_llm_instructions_rels" USING btree ("path");
+  CREATE INDEX "nextbase_llm_instructions_rels_users_id_idx" ON "nextbase_llm_instructions_rels" USING btree ("users_id");
   CREATE INDEX "header_nav_items_order_idx" ON "header_nav_items" USING btree ("_order");
   CREATE INDEX "header_nav_items_parent_id_idx" ON "header_nav_items" USING btree ("_parent_id");
   CREATE UNIQUE INDEX "header_nav_items_parent_uuid_idx" ON "header_nav_items" USING btree ("_parent_id","_uuid");
@@ -1859,7 +1859,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "footer_rels_users_id_idx" ON "footer_rels" USING btree ("users_id");`)
 }
 
-export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
+export async function down({ db, nextbase, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
    DROP TABLE "folders" CASCADE;
   DROP TABLE "folders_rels" CASCADE;
@@ -1943,23 +1943,23 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "search_categories" CASCADE;
   DROP TABLE "search" CASCADE;
   DROP TABLE "search_rels" CASCADE;
-  DROP TABLE "payload_kv" CASCADE;
-  DROP TABLE "payload_jobs_log" CASCADE;
-  DROP TABLE "payload_jobs" CASCADE;
-  DROP TABLE "payload_locked_documents" CASCADE;
-  DROP TABLE "payload_locked_documents_rels" CASCADE;
-  DROP TABLE "payload_preferences" CASCADE;
-  DROP TABLE "payload_preferences_rels" CASCADE;
-  DROP TABLE "payload_migrations" CASCADE;
-  DROP TABLE "payload_llm_instructions" CASCADE;
-  DROP TABLE "payload_llm_instructions_rels" CASCADE;
+  DROP TABLE "nextbase_kv" CASCADE;
+  DROP TABLE "nextbase_jobs_log" CASCADE;
+  DROP TABLE "nextbase_jobs" CASCADE;
+  DROP TABLE "nextbase_locked_documents" CASCADE;
+  DROP TABLE "nextbase_locked_documents_rels" CASCADE;
+  DROP TABLE "nextbase_preferences" CASCADE;
+  DROP TABLE "nextbase_preferences_rels" CASCADE;
+  DROP TABLE "nextbase_migrations" CASCADE;
+  DROP TABLE "nextbase_llm_instructions" CASCADE;
+  DROP TABLE "nextbase_llm_instructions_rels" CASCADE;
   DROP TABLE "header_nav_items" CASCADE;
   DROP TABLE "header" CASCADE;
   DROP TABLE "header_rels" CASCADE;
   DROP TABLE "footer_nav_items" CASCADE;
   DROP TABLE "footer" CASCADE;
   DROP TABLE "footer_rels" CASCADE;
-  DROP TABLE "payload_jobs_stats" CASCADE;
+  DROP TABLE "nextbase_jobs_stats" CASCADE;
   DROP TYPE "public"."enum_pages_hero_links_link_type";
   DROP TYPE "public"."enum_pages_hero_links_link_appearance";
   DROP TYPE "public"."enum_pages_blocks_cta_links_link_type";
@@ -1988,11 +1988,11 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum__redirects_v_version_to_type";
   DROP TYPE "public"."enum_forms_confirmation_type";
   DROP TYPE "public"."enum__forms_v_version_confirmation_type";
-  DROP TYPE "public"."enum_payload_jobs_log_task_slug";
-  DROP TYPE "public"."enum_payload_jobs_log_state";
-  DROP TYPE "public"."enum_payload_jobs_log_parent_task_slug";
-  DROP TYPE "public"."enum_payload_jobs_task_slug";
-  DROP TYPE "public"."enum_payload_llm_instructions_entity_type";
+  DROP TYPE "public"."enum_nextbase_jobs_log_task_slug";
+  DROP TYPE "public"."enum_nextbase_jobs_log_state";
+  DROP TYPE "public"."enum_nextbase_jobs_log_parent_task_slug";
+  DROP TYPE "public"."enum_nextbase_jobs_task_slug";
+  DROP TYPE "public"."enum_nextbase_llm_instructions_entity_type";
   DROP TYPE "public"."enum_header_nav_items_link_type";
   DROP TYPE "public"."enum_footer_nav_items_link_type";`)
 }

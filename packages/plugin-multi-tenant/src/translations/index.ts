@@ -2,7 +2,7 @@ import type {
   GenericTranslationsObject,
   NestedKeysStripped,
   SupportedLanguages,
-} from '@payloadcms/translations'
+} from '@nextbasecms/translations'
 
 import type { PluginDefaultTranslationsObject } from './types.js'
 

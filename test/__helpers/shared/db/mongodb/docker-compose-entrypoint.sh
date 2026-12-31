@@ -106,16 +106,16 @@ mongosh --eval '
         print("mongotUser: " + e.message);
     }
 
-    // Create payload user for application
+    // Create nextbase user for application
     try {
         db.getSiblingDB("admin").createUser({
-            user: "payload",
-            pwd: "payload",
+            user: "nextbase",
+            pwd: "nextbase",
             roles: ["root"]
         });
-        print("Created payload user");
+        print("Created nextbase user");
     } catch(e) {
-        print("payload: " + e.message);
+        print("nextbase: " + e.message);
     }
 '
 

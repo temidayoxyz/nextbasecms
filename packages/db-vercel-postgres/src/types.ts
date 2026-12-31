@@ -1,4 +1,4 @@
-import type { DrizzleAdapter } from '@payloadcms/drizzle'
+import type { DrizzleAdapter } from '@nextbasecms/drizzle'
 import type {
   BasePostgresAdapter,
   GenericEnum,
@@ -7,7 +7,7 @@ import type {
   PostgresDB,
   PostgresQueryConfig,
   PostgresSchemaHook,
-} from '@payloadcms/drizzle/postgres'
+} from '@nextbasecms/drizzle/postgres'
 import type { VercelPool, VercelPostgresPoolConfig } from '@vercel/postgres'
 import type { DrizzleConfig } from 'drizzle-orm'
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres'
@@ -16,7 +16,7 @@ import type { PgSchema, PgTableFn, PgTransactionConfig } from 'drizzle-orm/pg-co
 export type Args = {
   /**
    * Transform the schema after it's built.
-   * You can use it to customize the schema with features that aren't supported by Payload.
+   * You can use it to customize the schema with features that aren't supported by Nextbase.
    * Examples may include: composite indices, generated columns, vectors
    */
   afterSchemaInit?: PostgresSchemaHook[]
@@ -24,13 +24,13 @@ export type Args = {
    * Enable this flag if you want to thread your own ID to create operation data, for example:
    * ```ts
    * // doc created with id 1
-   * const doc = await payload.create({ collection: 'posts', data: {id: 1, title: "my title"}})
+   * const doc = await nextbase.create({ collection: 'posts', data: {id: 1, title: "my title"}})
    * ```
    */
   allowIDOnCreate?: boolean
   /**
    * Transform the schema before it's built.
-   * You can use it to preserve an existing database schema and if there are any collissions Payload will override them.
+   * You can use it to preserve an existing database schema and if there are any collissions Nextbase will override them.
    * To generate Drizzle schema from the database, see [Drizzle Kit introspection](https://orm.drizzle.team/kit-docs/commands#introspect--pull)
    */
   beforeSchemaInit?: PostgresSchemaHook[]
@@ -52,7 +52,7 @@ export type Args = {
    * and you'd to spin up the database with a special Neon's Docker Compose setup - https://vercel.com/docs/storage/vercel-postgres/local-development#option-2:-local-postgres-instance-with-docker
    */
   forceUseVercelPostgres?: boolean
-  /** Generated schema from payload generate:db-schema file path */
+  /** Generated schema from nextbase generate:db-schema file path */
   generateSchemaOutputFile?: string
   idType?: 'serial' | 'uuid' | 'uuidv7'
   localesSuffix?: string
@@ -70,7 +70,7 @@ export type Args = {
   }[]
   push?: boolean
   /**
-   * Customize how Payload's Drizzle query operators (`contains`, `like`, `not_like`, etc.) are
+   * Customize how Nextbase's Drizzle query operators (`contains`, `like`, `not_like`, etc.) are
    * built, for example to make text matching accent-insensitive with `postgresUnaccent()`.
    */
   query?: PostgresQueryConfig
@@ -111,7 +111,7 @@ export type VercelPostgresAdapter = {
   poolOptions?: Args['pool']
 } & BasePostgresAdapter
 
-declare module 'payload' {
+declare module 'nextbase' {
   export interface DatabaseAdapter
     extends
       Omit<Args, 'extensions' | 'idType' | 'logger' | 'migrationDir' | 'pool'>,

@@ -9,7 +9,7 @@ import { caseFailureMessage } from '../utils/index.js'
 type RegisterCodegenOptions = {
   /** When false, asserts result.pass === false (used by negative invalid-instruction tests). */
   expectPass?: boolean
-  /** Expose the starter config's Payload MCP tools to the runner. */
+  /** Expose the starter config's Nextbase MCP tools to the runner. */
   exposeMcpTools?: boolean
   /** Custom group name. Defaults to "Codegen". */
   groupName?: string

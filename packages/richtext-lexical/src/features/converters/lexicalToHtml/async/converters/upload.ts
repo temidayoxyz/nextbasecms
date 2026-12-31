@@ -1,7 +1,7 @@
-import type { FileData, FileSize, TypeWithID } from 'payload'
+import type { FileData, FileSize, TypeWithID } from 'nextbase'
 
 import escapeHTML from 'escape-html'
-import { sanitizeUrl } from 'payload/shared'
+import { sanitizeUrl } from 'nextbase/shared'
 
 import type { SerializedUploadNode } from '../../../../../types/nodeTypes.js'
 import type { UploadData } from '../../../../upload/server/schema.js'

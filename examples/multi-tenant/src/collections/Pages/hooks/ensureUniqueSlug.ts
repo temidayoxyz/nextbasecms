@@ -1,6 +1,6 @@
-import type { FieldHook, Where } from 'payload'
+import type { FieldHook, Where } from 'nextbase'
 
-import { ValidationError } from 'payload'
+import { ValidationError } from 'nextbase'
 
 import { getUserTenantIDs } from '../../../utilities/getUserTenantIDs'
 import { extractID } from '@/utilities/extractID'
@@ -31,7 +31,7 @@ export const ensureUniqueSlug: FieldHook = async ({ data, originalDoc, req, valu
     })
   }
 
-  const findDuplicatePages = await req.payload.find({
+  const findDuplicatePages = await req.nextbase.find({
     collection: 'pages',
     where: {
       and: constraints,
@@ -44,7 +44,7 @@ export const ensureUniqueSlug: FieldHook = async ({ data, originalDoc, req, valu
     // if the user is an admin or has access to more than 1 tenant
     // provide a more specific error message
     if (req.user.roles?.includes('super-admin') || tenantIDs.length > 1) {
-      const attemptedTenantChange = await req.payload.findByID({
+      const attemptedTenantChange = await req.nextbase.findByID({
         id: tenantIDToMatch,
         collection: 'tenants',
         overrideAccess: true,

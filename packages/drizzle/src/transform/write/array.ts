@@ -1,6 +1,6 @@
-import type { FlattenedArrayField } from 'payload'
+import type { FlattenedArrayField } from 'nextbase'
 
-import { fieldShouldBeLocalized } from 'payload/shared'
+import { fieldShouldBeLocalized } from 'nextbase/shared'
 
 import type { DrizzleAdapter } from '../../types.js'
 import type { ArrayRowToInsert, RowToInsert } from './types.js'

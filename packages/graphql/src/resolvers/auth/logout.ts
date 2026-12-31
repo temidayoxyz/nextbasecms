@@ -1,6 +1,6 @@
-import type { Collection } from 'payload'
+import type { Collection } from 'nextbase'
 
-import { generateExpiredPayloadCookie, isolateObjectProperty, logoutOperation } from 'payload'
+import { generateExpiredNextbaseCookie, isolateObjectProperty, logoutOperation } from 'nextbase'
 
 import type { Context } from '../types.js'
 
@@ -13,10 +13,10 @@ export function logout(collection: Collection): any {
     }
 
     const result = await logoutOperation(options)
-    const expiredCookie = generateExpiredPayloadCookie({
+    const expiredCookie = generateExpiredNextbaseCookie({
       collectionAuthConfig: collection.config.auth,
-      config: context.req.payload.config,
-      cookiePrefix: context.req.payload.config.cookiePrefix,
+      config: context.req.nextbase.config,
+      cookiePrefix: context.req.nextbase.config.cookiePrefix,
     })
     context.headers['Set-Cookie'] = expiredCookie
     return result

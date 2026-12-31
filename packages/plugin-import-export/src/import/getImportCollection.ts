@@ -1,7 +1,7 @@
-import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
+import type { CollectionAfterChangeHook, CollectionConfig } from 'nextbase'
 
 import { readFile } from 'fs/promises'
-import { FileRetrievalError } from 'payload'
+import { FileRetrievalError } from 'nextbase'
 
 import type { ImportConfig, ImportExportPluginConfig } from '../types.js'
 import type { ImportTaskInput } from './getCreateImportCollectionTask.js'
@@ -37,7 +37,7 @@ export const getImportCollection = ({
     admin: {
       components: {
         edit: {
-          SaveButton: '@payloadcms/plugin-import-export/rsc#ImportSaveButton',
+          SaveButton: '@nextbasecms/plugin-import-export/rsc#ImportSaveButton',
         },
       },
       custom: {
@@ -77,7 +77,7 @@ export const getImportCollection = ({
       return doc
     }
 
-    const targetCollection = req.payload.collections[doc.collectionSlug]
+    const targetCollection = req.nextbase.collections[doc.collectionSlug]
     const targetPluginConfig = targetCollection?.config.custom?.['plugin-import-export']
 
     const disableJobsQueue =
@@ -86,7 +86,7 @@ export const getImportCollection = ({
     const debug = pluginConfig.debug || false
 
     if (debug) {
-      req.payload.logger.info({
+      req.nextbase.logger.info({
         collectionSlug: doc.collectionSlug,
         disableJobsQueue,
         docId: doc.id,
@@ -200,7 +200,7 @@ export const getImportCollection = ({
 
       // Try to update the document with results
       try {
-        await req.payload.update({
+        await req.nextbase.update({
           id: doc.id,
           collection: collectionConfig.slug,
           data: {
@@ -213,7 +213,7 @@ export const getImportCollection = ({
       } catch (updateErr) {
         // Update may fail if document not yet committed
         if (debug) {
-          req.payload.logger.error({
+          req.nextbase.logger.error({
             err: updateErr,
             msg: `Failed to update import document ${doc.id} with results`,
           })
@@ -242,7 +242,7 @@ export const getImportCollection = ({
       }
 
       if (debug) {
-        req.payload.logger.error({
+        req.nextbase.logger.error({
           docId: doc.id,
           err,
           msg: '[Import Sync Hook] Import processing failed, attempting to update status',
@@ -253,13 +253,13 @@ export const getImportCollection = ({
       // Try to update document with error status
       try {
         if (debug) {
-          req.payload.logger.info({
+          req.nextbase.logger.info({
             collectionSlug: collectionConfig.slug,
             docId: doc.id,
             msg: '[Import Sync Hook] About to update document with failed status',
           })
         }
-        await req.payload.update({
+        await req.nextbase.update({
           id: doc.id,
           collection: collectionConfig.slug,
           data: {
@@ -270,7 +270,7 @@ export const getImportCollection = ({
           req,
         })
         if (debug) {
-          req.payload.logger.info({
+          req.nextbase.logger.info({
             docId: doc.id,
             msg: '[Import Sync Hook] Successfully updated document with failed status',
           })
@@ -278,7 +278,7 @@ export const getImportCollection = ({
       } catch (updateErr) {
         // Update may fail if document not yet committed, log but continue
         // ALWAYS log this error to help debug Postgres issues
-        req.payload.logger.error({
+        req.nextbase.logger.error({
           err: updateErr,
           msg: `[Import Sync Hook] Failed to update import document ${doc.id} with error status`,
           transactionID: req.transactionID,
@@ -286,7 +286,7 @@ export const getImportCollection = ({
       }
 
       if (debug) {
-        req.payload.logger.info({
+        req.nextbase.logger.info({
           docId: doc.id,
           msg: '[Import Sync Hook] Returning failed doc',
           status: 'failed',
@@ -307,14 +307,14 @@ export const getImportCollection = ({
       return
     }
 
-    const targetCollection = req.payload.collections[doc.collectionSlug]
+    const targetCollection = req.nextbase.collections[doc.collectionSlug]
     const targetPluginConfig = targetCollection?.config.custom?.['plugin-import-export']
 
     const disableJobsQueue =
       targetPluginConfig?.importDisableJobsQueue ?? importConfig?.disableJobsQueue ?? false
 
     if (pluginConfig.debug) {
-      req.payload.logger.info({
+      req.nextbase.logger.info({
         collectionSlug: doc.collectionSlug,
         disableJobsQueue,
         docId: doc.id,
@@ -326,7 +326,7 @@ export const getImportCollection = ({
 
     if (disableJobsQueue) {
       if (pluginConfig.debug) {
-        req.payload.logger.info({
+        req.nextbase.logger.info({
           docId: doc.id,
           msg: '[Import Job Hook] Skipping job queue (sync mode)',
         })
@@ -362,13 +362,13 @@ export const getImportCollection = ({
         userID: req?.user?.id,
       }
 
-      await req.payload.jobs.queue({
+      await req.nextbase.jobs.queue({
         input,
         overrideAccess: true,
         task: 'createCollectionImport',
       })
     } catch (err) {
-      req.payload.logger.error({
+      req.nextbase.logger.error({
         err,
         msg: `Failed to queue import job for document ${doc.id}`,
       })

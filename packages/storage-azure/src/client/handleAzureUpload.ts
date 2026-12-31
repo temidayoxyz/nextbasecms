@@ -1,7 +1,7 @@
 'use client'
-import type { OnUploadProgress } from 'payload'
+import type { OnUploadProgress } from 'nextbase'
 
-import { uploadRequest } from '@payloadcms/plugin-cloud-storage/client'
+import { uploadRequest } from '@nextbasecms/plugin-cloud-storage/client'
 
 // Balances upload parallelism against browser memory: `blockSize * concurrency`
 // bytes are buffered in flight. Above `MAX_SINGLE_REQUEST_SIZE` the SDK uses

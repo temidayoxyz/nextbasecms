@@ -3,11 +3,11 @@ import type { Metadata } from 'next/types'
 import { CollectionArchive } from '@/components/CollectionArchive'
 import { PageRange } from '@/components/PageRange'
 import { Pagination } from '@/components/Pagination'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import React from 'react'
 import PageClient from './page.client'
-import { TypedLocale } from 'payload'
+import { TypedLocale } from 'nextbase'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 
 export const revalidate = 600
@@ -21,9 +21,9 @@ type Args = {
 export default async function Page({ params }: Args) {
   const { locale = 'en' } = await params
   const t = await getTranslations()
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
 
-  const posts = await payload.find({
+  const posts = await nextbase.find({
     collection: 'posts',
     locale,
     depth: 1,
@@ -62,6 +62,6 @@ export default async function Page({ params }: Args) {
 
 export function generateMetadata(): Metadata {
   return {
-    title: `Payload Website Template Posts`,
+    title: `Nextbase Website Template Posts`,
   }
 }

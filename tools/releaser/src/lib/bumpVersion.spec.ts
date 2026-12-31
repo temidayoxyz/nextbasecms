@@ -34,8 +34,8 @@ describe('bumpVersion', () => {
     async ({ version, expected, preid }) => {
       vi.mocked(fse.readJSON).mockImplementation(async () => ({ version }))
       vi.mocked(getPackageDetails).mockResolvedValue([
-        { name: 'payload', packagePath: 'packages/payload', shortName: 'payload', version },
-        { name: '@payloadcms/ui', packagePath: 'packages/ui', shortName: 'ui', version },
+        { name: 'nextbase', packagePath: 'packages/nextbase', shortName: 'nextbase', version },
+        { name: '@nextbasecms/ui', packagePath: 'packages/ui', shortName: 'ui', version },
       ])
 
       const workspace = getWorkspace()
@@ -46,7 +46,7 @@ describe('bumpVersion', () => {
       expect(fse.writeJSON).toHaveBeenCalledTimes(3)
       for (const packageJsonPath of [
         ROOT_PACKAGE_JSON,
-        path.resolve(PROJECT_ROOT, 'packages/payload/package.json'),
+        path.resolve(PROJECT_ROOT, 'packages/nextbase/package.json'),
         path.resolve(PROJECT_ROOT, 'packages/ui/package.json'),
       ]) {
         expect(fse.writeJSON).toHaveBeenCalledWith(

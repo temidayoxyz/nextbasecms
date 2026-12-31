@@ -24,7 +24,7 @@
     "dev": {
       "cache": false
     },
-    "create-payload-app#build": {
+    "create-nextbase-app#build": {
       "dependsOn": ["^build"],
       "inputs": [
         "$TURBO_DEFAULT$",
@@ -34,7 +34,7 @@
       ],
       "outputs": ["dist/**", "src/upgrade-shared/**"]
     },
-    "create-payload-app#build:debug": {
+    "create-nextbase-app#build:debug": {
       "dependsOn": ["^build:debug"],
       "inputs": [
         "$TURBO_DEFAULT$",
@@ -44,7 +44,7 @@
       ],
       "outputs": ["dist/**", "src/upgrade-shared/**"]
     },
-    "@payloadcms/codemod#build": {
+    "@nextbasecms/codemod#build": {
       "dependsOn": ["^build"],
       "inputs": [
         "$TURBO_DEFAULT$",

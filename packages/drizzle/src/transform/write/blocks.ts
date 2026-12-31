@@ -1,6 +1,6 @@
-import type { FlattenedBlock, FlattenedBlocksField } from 'payload'
+import type { FlattenedBlock, FlattenedBlocksField } from 'nextbase'
 
-import { fieldShouldBeLocalized } from 'payload/shared'
+import { fieldShouldBeLocalized } from 'nextbase/shared'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter } from '../../types.js'
@@ -70,7 +70,7 @@ export const transformBlocks = ({
     const fieldBlock = field.blocks.find((block) =>
       typeof block === 'string' ? block === blockRow.blockType : block.slug === blockRow.blockType,
     )
-    const registeredBlocks: Record<string, FlattenedBlock | undefined> = adapter.payload.blocks
+    const registeredBlocks: Record<string, FlattenedBlock | undefined> = adapter.nextbase.blocks
     const matchedBlock: FlattenedBlock | undefined =
       typeof fieldBlock === 'string' ? registeredBlocks[fieldBlock] : fieldBlock
 

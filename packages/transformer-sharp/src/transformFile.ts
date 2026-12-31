@@ -1,4 +1,4 @@
-import type { Crop, PayloadRequest, TransformFileArgs, TransformFileResult } from 'payload'
+import type { Crop, NextbaseRequest, TransformFileArgs, TransformFileResult } from 'nextbase'
 import type { ResizeOptions, SharpOptions } from 'sharp'
 
 import type { SharpCollectionConfig, SharpDependency } from './types.js'
@@ -58,7 +58,7 @@ export function createTransformFile({
       sharpOptions.animated = true
     }
 
-    // pass rotate() to auto-rotate based on EXIF data. https://github.com/payloadcms/payload/pull/3081
+    // pass rotate() to auto-rotate based on EXIF data. https://example.invalid/nextbase/pull/3081
     let sharpFile = (
       await createSharpFromFile({ file, options: sharpOptions, sharpDependency })
     ).rotate()
@@ -97,7 +97,7 @@ async function transformCrop({
   file: File
   fileIsAnimatedType: boolean
   originalDimensions: { height: number; width: number }
-  req: PayloadRequest
+  req: NextbaseRequest
   resizeOptions: ResizeOptions | undefined
   sharpDependency: SharpDependency
   withMetadata: SharpCollectionConfig['withMetadata']

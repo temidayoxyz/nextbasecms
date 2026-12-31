@@ -479,7 +479,7 @@ export const idTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Tempelkan di bawah',
     pasteField: 'Tempel Isian',
     pasteRow: 'Tempel Baris',
-    payloadSettings: 'Pengaturan Nextbase',
+    nextbaseSettings: 'Pengaturan Nextbase',
     permanentlyDelete: 'Hapus Secara Permanen',
     permanentlyDeletedCountSuccessfully: 'Berhasil menghapus secara permanen {{count}} {{label}}.',
     perPage: 'Per Halaman: {{limit}}',

@@ -1,7 +1,7 @@
 import type { TransactionOptions } from 'mongodb'
-import type { BeginTransaction } from 'payload'
+import type { BeginTransaction } from 'nextbase'
 
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 import { v4 as uuid } from 'uuid'
 
 import type { MongooseAdapter } from '../index.js'
@@ -24,7 +24,7 @@ export const beginTransaction: BeginTransaction = async function beginTransactio
     this.sessions[id] = client.startSession()
   }
   if (this.sessions[id]?.inTransaction()) {
-    this.payload.logger.warn('beginTransaction called while transaction already exists')
+    this.nextbase.logger.warn('beginTransaction called while transaction already exists')
   } else {
     this.sessions[id]?.startTransaction(options || (this.transactionOptions as TransactionOptions))
   }

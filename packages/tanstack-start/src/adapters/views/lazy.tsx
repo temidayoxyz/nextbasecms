@@ -2,7 +2,7 @@
 
 import type { NotFoundRouteProps } from '@tanstack/react-router'
 
-import { NotFoundClient, useRouteTransition } from '@payloadcms/ui'
+import { NotFoundClient, useRouteTransition } from '@nextbasecms/ui'
 import { useLoaderData } from '@tanstack/react-router'
 import { Fragment, useDeferredValue, useLayoutEffect } from 'react'
 
@@ -11,34 +11,34 @@ export function AdminPage() {
   // The per-route view key is attached server-side to the view subtree instead, via `renderRoot`'s `key` in `loadAdminPage`.
   const data = useLoaderData({ strict: false })
 
-  // Route state comes from an external store, so a new RSC payload that suspends
+  // Route state comes from an external store, so a new RSC nextbase that suspends
   // on code-split client references can reveal the router's null fallback.
-  // Keep the current payload painted until the next one is renderable.
-  const rscPayload = useDeferredValue(data?.rscPayload)
+  // Keep the current nextbase painted until the next one is renderable.
+  const rscNextbase = useDeferredValue(data?.rscNextbase)
   const { holdRouteTransition } = useRouteTransition()
-  const isRscPayloadDeferred = rscPayload !== data?.rscPayload
+  const isRscNextbaseDeferred = rscNextbase !== data?.rscNextbase
 
   // Register before the router acknowledges this commit so navigation can await the deferred view.
   useLayoutEffect(() => {
-    if (!isRscPayloadDeferred) {
+    if (!isRscNextbaseDeferred) {
       return
     }
 
     const releaseRouteTransition = holdRouteTransition()
 
     return () => releaseRouteTransition()
-  }, [holdRouteTransition, isRscPayloadDeferred])
+  }, [holdRouteTransition, isRscNextbaseDeferred])
 
-  return <Fragment>{rscPayload?.page}</Fragment>
+  return <Fragment>{rscNextbase?.page}</Fragment>
 }
 
-type AdminNotFoundData = { routeKey?: string; rscPayload?: { page: React.ReactNode } }
+type AdminNotFoundData = { routeKey?: string; rscNextbase?: { page: React.ReactNode } }
 
 export function AdminNotFound({ data }: NotFoundRouteProps) {
   // TanStack exposes not-found data as unknown; this route only receives the shape thrown below.
-  const { routeKey, rscPayload } = (data ?? {}) as AdminNotFoundData
-  if (!rscPayload) {
+  const { routeKey, rscNextbase } = (data ?? {}) as AdminNotFoundData
+  if (!rscNextbase) {
     return <NotFoundClient />
   }
-  return <Fragment key={routeKey}>{rscPayload.page}</Fragment>
+  return <Fragment key={routeKey}>{rscNextbase.page}</Fragment>
 }

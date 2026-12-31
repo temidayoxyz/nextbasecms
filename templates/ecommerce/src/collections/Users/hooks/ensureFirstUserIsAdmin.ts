@@ -1,6 +1,6 @@
-import type { FieldHook } from 'payload'
+import type { FieldHook } from 'nextbase'
 
-import type { User } from '@/payload-types'
+import type { User } from '@/nextbase-types'
 
 // ensure the first user created is an admin
 // 1. lookup a single user on create as succinctly as possible
@@ -9,7 +9,7 @@ import type { User } from '@/payload-types'
 // it ensures that only admins can create and update the `roles` field
 export const ensureFirstUserIsAdmin: FieldHook<User> = async ({ operation, req, value }) => {
   if (operation === 'create') {
-    const users = await req.payload.find({
+    const users = await req.nextbase.find({
       collection: 'users',
       depth: 0,
       limit: 0,

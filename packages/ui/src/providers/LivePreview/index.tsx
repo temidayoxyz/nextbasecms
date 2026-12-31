@@ -1,5 +1,5 @@
 'use client'
-import type { CollectionPreferences, LivePreviewConfig, LivePreviewURLType } from 'payload'
+import type { CollectionPreferences, LivePreviewConfig, LivePreviewURLType } from 'nextbase'
 
 import { DndContext } from '@dnd-kit/core'
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
@@ -91,7 +91,7 @@ export const LivePreviewProvider: React.FC<LivePreviewProviderProps> = ({
   }, [previewURLFromProps, setPreviewURL])
 
   const { isPopupOpen, openPopupWindow, popupRef } = usePopupWindow({
-    eventType: 'payload-live-preview',
+    eventType: 'nextbase-live-preview',
     url,
   })
 
@@ -226,7 +226,7 @@ export const LivePreviewProvider: React.FC<LivePreviewProviderProps> = ({
         url?.startsWith(event.origin) &&
         event.data &&
         typeof event.data === 'object' &&
-        event.data.type === 'payload-live-preview'
+        event.data.type === 'nextbase-live-preview'
       ) {
         if (event.data.ready) {
           setAppIsReady(true)

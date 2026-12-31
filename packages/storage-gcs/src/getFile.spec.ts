@@ -33,7 +33,7 @@ const getTransformSource = ({
     operation: 'transform',
     req: {
       headers: new Headers(),
-      payload: { logger: { error: vi.fn() } },
+      nextbase: { logger: { error: vi.fn() } },
       signal,
     } as never,
   })

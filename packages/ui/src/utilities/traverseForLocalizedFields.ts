@@ -1,4 +1,4 @@
-import type { ClientBlock, ClientField, Field } from 'payload'
+import type { ClientBlock, ClientField, Field } from 'nextbase'
 
 type TraverseForLocalizedFieldsArgs = {
   blocksMap?: Record<string, ClientBlock>

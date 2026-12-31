@@ -1,7 +1,7 @@
-import type { R2StorageOptions } from '@payloadcms/storage-r2'
+import type { R2StorageOptions } from '@nextbasecms/storage-r2'
 import type { PlatformProxy } from 'wrangler'
 
-import { r2Storage } from '@payloadcms/storage-r2'
+import { r2Storage } from '@nextbasecms/storage-r2'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
 
@@ -43,11 +43,11 @@ export default buildConfigWithDefaults({
       }),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: { email: devUser.email, password: devUser.password },
       overrideAccess: true,

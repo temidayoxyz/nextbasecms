@@ -1,16 +1,16 @@
-import type { I18nClient } from '@payloadcms/translations'
+import type { I18nClient } from '@nextbasecms/translations'
 import type {
   ClientField,
   DefaultCellComponentProps,
   DefaultServerCellComponentProps,
   Document,
   Field,
-  Payload,
-  PayloadRequest,
+  Nextbase,
+  NextbaseRequest,
   ViewTypes,
-} from 'payload'
+} from 'nextbase'
 
-import { MissingEditorProp } from 'payload'
+import { MissingEditorProp } from 'nextbase'
 import React from 'react'
 
 import { RenderCustomComponent } from '../../../elements/RenderCustomComponent/index.js'
@@ -18,7 +18,7 @@ import { RenderServerComponent } from '../../../elements/RenderServerComponent/i
 import {
   DefaultCell,
   RenderDefaultCell,
-  // eslint-disable-next-line payload/no-imports-from-exports-dir -- MUST reference the exports dir: https://github.com/payloadcms/payload/issues/12002#issuecomment-2791493587
+  // eslint-disable-next-line nextbase/no-imports-from-exports-dir -- MUST reference the exports dir: https://example.invalid/nextbase/issues/12002#issuecomment-2791493587
 } from '../../../exports/client/index.js'
 import { hasOptionLabelJSXElement } from '../../../utilities/hasOptionLabelJSXElement.js'
 import { resolveDocumentListItemURL } from '../../../views/List/resolveDocumentListItemURL.js'
@@ -34,8 +34,8 @@ type RenderCellArgs = {
   readonly hierarchyParentFieldName?: string
   readonly i18n: I18nClient
   readonly isLinkedColumn: boolean
-  readonly payload: Payload
-  readonly req?: PayloadRequest
+  readonly nextbase: Nextbase
+  readonly req?: NextbaseRequest
   readonly rowIndex: number
   readonly serverField: Field
   readonly viewType?: ViewTypes
@@ -50,7 +50,7 @@ export function renderCell({
   hierarchyParentFieldName,
   i18n,
   isLinkedColumn,
-  payload,
+  nextbase,
   req,
   rowIndex,
   serverField,
@@ -74,7 +74,7 @@ export function renderCell({
   let customLinkURL: string | undefined
 
   if (isLinkedColumn && req) {
-    const collectionConfig = payload.collections[collectionSlug]?.config
+    const collectionConfig = nextbase.collections[collectionSlug]?.config
     const resolvedURL = resolveDocumentListItemURL({
       collectionSlug,
       doc,
@@ -129,7 +129,7 @@ export function renderCell({
   const cellServerProps: DefaultServerCellComponentProps = {
     cellData: cellClientProps.cellData,
     className: baseCellClientProps.className,
-    collectionConfig: payload.collections[collectionSlug].config,
+    collectionConfig: nextbase.collections[collectionSlug].config,
     collectionSlug,
     columnIndex,
     customCellProps: baseCellClientProps.customCellProps,
@@ -138,7 +138,7 @@ export function renderCell({
     link: shouldLink,
     linkURL: customLinkURL,
     onClick: baseCellClientProps.onClick,
-    payload,
+    nextbase,
     rowData: doc,
   }
 
@@ -166,7 +166,7 @@ export function renderCell({
     CustomCell = RenderServerComponent({
       clientProps: cellClientProps,
       Component: CustomCellComponent ?? serverField.editor.CellComponent,
-      importMap: payload.importMap,
+      importMap: nextbase.importMap,
       serverProps: cellServerProps,
     })
   } else {
@@ -176,7 +176,7 @@ export function renderCell({
       CustomCell = RenderServerComponent({
         clientProps: cellClientProps,
         Component: CustomCellComponent,
-        importMap: payload.importMap,
+        importMap: nextbase.importMap,
         serverProps: cellServerProps,
       })
     } else if (
@@ -187,7 +187,7 @@ export function renderCell({
       CustomCell = RenderServerComponent({
         clientProps: cellClientProps,
         Component: DefaultCell,
-        importMap: payload.importMap,
+        importMap: nextbase.importMap,
       })
     } else {
       const CustomCellComponent = serverField?.admin?.components?.Cell
@@ -196,7 +196,7 @@ export function renderCell({
         CustomCell = RenderServerComponent({
           clientProps: cellClientProps,
           Component: CustomCellComponent,
-          importMap: payload.importMap,
+          importMap: nextbase.importMap,
           serverProps: cellServerProps,
         })
       } else {

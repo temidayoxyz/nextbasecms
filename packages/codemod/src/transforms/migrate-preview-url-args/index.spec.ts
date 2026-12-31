@@ -19,7 +19,7 @@ const apply = async (source: string) => {
 }
 
 describe('migrate-preview-url-args', () => {
-  it('replaces locale and payload with req.locale and req.payload', async () => {
+  it('replaces locale and nextbase with req.locale and req.nextbase', async () => {
     const input = await fixture('basic.input.ts')
     const output = await fixture('basic.output.ts')
 

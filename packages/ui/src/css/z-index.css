@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   :root,
   :host {
     /* --z-popup needs to be higher than --z-modal to ensure the popup is displayed when modal is open */

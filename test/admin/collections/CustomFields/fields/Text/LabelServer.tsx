@@ -1,4 +1,4 @@
-import type { TextFieldLabelServerProps } from 'payload'
+import type { TextFieldLabelServerProps } from 'nextbase'
 
 import React from 'react'
 

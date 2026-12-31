@@ -1,4 +1,4 @@
-import type { AuthenticatedUser } from 'payload'
+import type { AuthenticatedUser } from 'nextbase'
 
 export type AuthRequestContext = {
   /** Accepts the result when its session is still active and cancels any deferred invalidation. */

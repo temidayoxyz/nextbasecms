@@ -1,10 +1,10 @@
-import type { DashboardConfig, PayloadRequest, Widget, WidgetInstance } from 'payload'
+import type { DashboardConfig, NextbaseRequest, Widget, WidgetInstance } from 'nextbase'
 
 import type { WidgetItem } from '../index.client.js'
 
 export async function getItemsFromConfig(
   defaultLayout: NonNullable<DashboardConfig['defaultLayout']>,
-  req: PayloadRequest,
+  req: NextbaseRequest,
   widgets: Pick<Widget, 'maxWidth' | 'minWidth' | 'slug'>[],
 ): Promise<WidgetItem[]> {
   let widgetInstances: WidgetInstance[]

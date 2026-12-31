@@ -1,7 +1,7 @@
 'use client'
-import type { JSONFieldLabelClientProps } from 'payload'
+import type { JSONFieldLabelClientProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomJSONFieldLabelClient: React.FC<JSONFieldLabelClientProps> = ({

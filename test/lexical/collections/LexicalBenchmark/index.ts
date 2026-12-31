@@ -1,6 +1,6 @@
-import type { Block, CollectionConfig } from 'payload'
+import type { Block, CollectionConfig } from 'nextbase'
 
-import { BlocksFeature, FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { BlocksFeature, FixedToolbarFeature, lexicalEditor } from '@nextbasecms/richtext-lexical'
 
 import { lexicalBenchmarkSlug } from '../../slugs.js'
 

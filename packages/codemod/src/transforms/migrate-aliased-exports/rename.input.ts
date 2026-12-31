@@ -2,7 +2,7 @@ import type {
   ListComponentClientProps,
   ListComponentServerProps,
   ListPreferences,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 
 export type Props = {
   client: ListComponentClientProps

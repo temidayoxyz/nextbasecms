@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .drawer-content-container {
     padding: var(--spacer-2-5);
     display: flex;

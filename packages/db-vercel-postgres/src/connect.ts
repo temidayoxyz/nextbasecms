@@ -1,8 +1,8 @@
-import type { DrizzleAdapter } from '@payloadcms/drizzle'
-import type { Connect, Migration } from 'payload'
+import type { DrizzleAdapter } from '@nextbasecms/drizzle'
+import type { Connect, Migration } from 'nextbase'
 
-import { pushDevSchema } from '@payloadcms/drizzle'
-import { assertOperatorHandlerExtensionsInstalled } from '@payloadcms/drizzle/postgres'
+import { pushDevSchema } from '@nextbasecms/drizzle'
+import { assertOperatorHandlerExtensionsInstalled } from '@nextbasecms/drizzle/postgres'
 import { sql, VercelPool } from '@vercel/postgres'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { withReplicas } from 'drizzle-orm/pg-core'
@@ -63,17 +63,17 @@ export const connect: Connect = async function connect(
     }
 
     if (!hotReload) {
-      if (process.env.PAYLOAD_DROP_DATABASE === 'true') {
-        this.payload.logger.info(`---- DROPPING TABLES SCHEMA(${this.schemaName || 'public'}) ----`)
+      if (process.env.NEXTBASE_DROP_DATABASE === 'true') {
+        this.nextbase.logger.info(`---- DROPPING TABLES SCHEMA(${this.schemaName || 'public'}) ----`)
         await this.dropDatabase({ adapter: this })
-        this.payload.logger.info('---- DROPPED TABLES ----')
+        this.nextbase.logger.info('---- DROPPED TABLES ----')
       }
     }
   } catch (error) {
     const err = error instanceof Error ? error : new Error(String(error))
     if (err.message?.match(/database .* does not exist/i) && !this.disableCreateDatabase) {
       // capitalize first char of the err msg
-      this.payload.logger.info(
+      this.nextbase.logger.info(
         `${err.message.charAt(0).toUpperCase() + err.message.slice(1)}, creating...`,
       )
       const isCreated = await this.createDatabase()
@@ -83,7 +83,7 @@ export const connect: Connect = async function connect(
         return
       }
     } else {
-      this.payload.logger.error({
+      this.nextbase.logger.error({
         err,
         msg: `Error: cannot connect to Postgres. Details: ${err.message}`,
       })
@@ -105,7 +105,7 @@ export const connect: Connect = async function connect(
   // Only push schema if not in production
   if (
     process.env.NODE_ENV !== 'production' &&
-    process.env.PAYLOAD_MIGRATING !== 'true' &&
+    process.env.NEXTBASE_MIGRATING !== 'true' &&
     this.push !== false
   ) {
     await pushDevSchema(this as unknown as DrizzleAdapter)

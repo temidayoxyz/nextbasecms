@@ -1,13 +1,13 @@
-import { withPayloadRoot } from '@payloadcms/tanstack-start/client'
+import { withNextbaseRoot } from '@nextbasecms/tanstack-start/client'
 import { createRootRoute, HeadContent, Scripts } from '@tanstack/react-router'
 
 import { HydrationMarker } from '../components/HydrationMarker/index.js'
 
 export const Route = createRootRoute({
-  // Single Payload integration touch point: `withPayloadRoot` renders the
-  // Payload admin document shell on `/admin` routes and our own shell
+  // Single Nextbase integration touch point: `withNextbaseRoot` renders the
+  // Nextbase admin document shell on `/admin` routes and our own shell
   // everywhere else. No root loader, no manual theme/html threading.
-  shellComponent: withPayloadRoot(MarketingRoot),
+  shellComponent: withNextbaseRoot(MarketingRoot),
 })
 
 function MarketingRoot({ children }: { children: React.ReactNode }) {

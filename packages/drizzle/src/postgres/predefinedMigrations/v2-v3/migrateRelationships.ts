@@ -1,5 +1,5 @@
 import type { PgSchema } from 'drizzle-orm/pg-core'
-import type { FlattenedField, Payload, PayloadRequest } from 'payload'
+import type { FlattenedField, Nextbase, NextbaseRequest } from 'nextbase'
 
 import { sql } from 'drizzle-orm'
 import { PgDialect } from 'drizzle-orm/pg-core'
@@ -18,8 +18,8 @@ type Args = {
   globalSlug?: string
   isVersions: boolean
   pathsToQuery: PathsToQuery
-  payload: Payload
-  req?: Partial<PayloadRequest>
+  nextbase: Nextbase
+  req?: Partial<NextbaseRequest>
   tableName: string
 }
 
@@ -34,7 +34,7 @@ export const migrateRelationships = async ({
   globalSlug,
   isVersions,
   pathsToQuery,
-  payload,
+  nextbase,
   req,
   tableName,
 }: Args) => {
@@ -77,8 +77,8 @@ export const migrateRelationships = async ({
     if (debug) {
       const { params, sql: statementSQL } = pgDialect.sqlToQuery(statement)
 
-      payload.logger.info('FINDING ROWS TO MIGRATE')
-      payload.logger.info({ msg: statementSQL, params })
+      nextbase.logger.info('FINDING ROWS TO MIGRATE')
+      nextbase.logger.info({ msg: statementSQL, params })
     }
 
     const result = await db.execute(statement)
@@ -105,7 +105,7 @@ export const migrateRelationships = async ({
       fields,
       globalSlug,
       isVersions,
-      payload,
+      nextbase,
       req,
       tableName,
     })
@@ -115,8 +115,8 @@ export const migrateRelationships = async ({
   if (debug) {
     const { params, sql: statementSQL } = pgDialect.sqlToQuery(deleteStatement)
 
-    payload.logger.info('DELETING ROWS')
-    payload.logger.info({ msg: statementSQL, params })
+    nextbase.logger.info('DELETING ROWS')
+    nextbase.logger.info({ msg: statementSQL, params })
   }
   await db.execute(deleteStatement)
 }

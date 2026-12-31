@@ -1,5 +1,5 @@
-import { seoPlugin } from '@payloadcms/plugin-seo'
-import { buildConfig } from 'payload'
+import { seoPlugin } from '@nextbasecms/plugin-seo'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   plugins: [

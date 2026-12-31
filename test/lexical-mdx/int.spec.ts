@@ -3,8 +3,8 @@ import type {
   LexicalRichTextAdapter,
   SanitizedServerEditorConfig,
   SerializedBlockNode,
-} from '@payloadcms/richtext-lexical'
-import type { RichTextField } from 'payload'
+} from '@nextbasecms/richtext-lexical'
+import type { RichTextField } from 'nextbase'
 import type { MarkOptional } from 'ts-essentials'
 
 import { writeFileSync } from 'fs'

@@ -17,9 +17,9 @@ export function SkipToContent() {
   return (
     <a
       className="skip-to-content"
-      href="#payload-main-content"
+      href="#nextbase-main-content"
       onClick={(event) => {
-        const content = document.getElementById('payload-main-content')
+        const content = document.getElementById('nextbase-main-content')
         const target = content?.parentElement?.querySelector('main') || content
 
         if (target) {

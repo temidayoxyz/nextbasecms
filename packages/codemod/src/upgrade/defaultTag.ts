@@ -7,9 +7,9 @@ import semver from 'semver'
 const FALLBACK_TAG = 'latest'
 
 /**
- * Default Payload dist-tag when the caller did not pass --tag. Every package in
+ * Default Nextbase dist-tag when the caller did not pass --tag. Every package in
  * the monorepo (this one included) is versioned and published in lockstep, so
- * the dist-tag the codemod was invoked under (`npx @payloadcms/codemod@beta`)
+ * the dist-tag the codemod was invoked under (`npx @nextbasecms/codemod@beta`)
  * surfaces as its own version's prerelease id. Follow that train; fall back to
  * latest for stable or local dev builds that carry no prerelease id.
  */

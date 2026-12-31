@@ -1,6 +1,6 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-import { ValidationError } from 'payload'
+import { ValidationError } from 'nextbase'
 
 import type { DrizzleAdapter } from '../types.js'
 
@@ -13,13 +13,13 @@ type HandleUpsertErrorArgs = {
   error: unknown
   globalSlug?: string
   id?: number | string
-  req?: Partial<PayloadRequest>
+  req?: Partial<NextbaseRequest>
   tableName: string
 }
 
 /**
  * Handles unique constraint violation errors from PostgreSQL and SQLite,
- * converting them to Payload ValidationErrors.
+ * converting them to Nextbase ValidationErrors.
  * Re-throws non-constraint errors unchanged.
  */
 export const handleUpsertError = ({

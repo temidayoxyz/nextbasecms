@@ -28,7 +28,7 @@ import {
   TableCellNode,
 } from '@lexical/table'
 import { mergeRegister } from '@lexical/utils'
-import { MoreButton, useScrollInfo, useTranslation } from '@payloadcms/ui'
+import { MoreButton, useScrollInfo, useTranslation } from '@nextbasecms/ui'
 import {
   $getSelection,
   $isElementNode,

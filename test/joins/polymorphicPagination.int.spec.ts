@@ -1,5 +1,5 @@
-import type { MongooseAdapter } from '@payloadcms/db-mongodb'
-import type { Payload } from 'payload'
+import type { MongooseAdapter } from '@nextbasecms/db-mongodb'
+import type { Nextbase } from 'nextbase'
 
 import { expect } from 'vitest'
 
@@ -8,28 +8,28 @@ import { accessJoinArticlesSlug, accessJoinNotesSlug, accessJoinParentsSlug } fr
 
 test.suite('Polymorphic join pagination', { config: './config.ts', db: 'mongo' }, () => {
   test('should return each document once when multiple pages share a sort value', async ({
-    payload,
+    nextbase,
   }) => {
-    const { parentID } = await createJoinedDocuments({ payload })
+    const { parentID } = await createJoinedDocuments({ nextbase })
 
     const notes = await createChildren({
       collection: accessJoinNotesSlug,
       parentID,
-      payload,
+      nextbase,
       titles: Array<string>(24).fill('Accessibility'),
     })
 
     const articles = await createChildren({
       collection: accessJoinArticlesSlug,
       parentID,
-      payload,
+      nextbase,
       titles: Array<string>(24).fill('Accessibility'),
     })
 
     const documents = []
 
     for (let page = 1; page <= 5; page++) {
-      const children = await findJoinedPage({ count: true, limit: 10, page, parentID, payload })
+      const children = await findJoinedPage({ count: true, limit: 10, page, parentID, nextbase })
 
       documents.push(
         ...(children?.docs ?? []).map(({ relationTo, value }) => ({ relationTo, value })),
@@ -41,7 +41,7 @@ test.suite('Polymorphic join pagination', { config: './config.ts', db: 'mongo' }
 
     expect(documents.map(identity).sort()).toEqual([...articles, ...notes].map(identity).sort())
 
-    if ((payload.db as unknown as MongooseAdapter).useJoinAggregations) {
+    if ((nextbase.db as unknown as MongooseAdapter).useJoinAggregations) {
       expect(String(notes.at(-1)?.value) < String(articles[0]?.value)).toBe(true)
       expect(documents).toEqual([...articles, ...notes])
     }
@@ -52,25 +52,25 @@ test.suite('Polymorphic join pagination', { config: './config.ts', db: 'mongo' }
       test.describe(`aggregations=${useJoinAggregations}, count=${count}`, () => {
         let originalUseJoinAggregations: boolean
 
-        test.beforeEach(({ payload }) => {
-          const adapter = payload.db as unknown as MongooseAdapter
+        test.beforeEach(({ nextbase }) => {
+          const adapter = nextbase.db as unknown as MongooseAdapter
 
           originalUseJoinAggregations = adapter.useJoinAggregations
           adapter.useJoinAggregations = useJoinAggregations
         })
 
-        test.afterEach(({ payload }) => {
-          const adapter = payload.db as unknown as MongooseAdapter
+        test.afterEach(({ nextbase }) => {
+          const adapter = nextbase.db as unknown as MongooseAdapter
 
           adapter.useJoinAggregations = originalUseJoinAggregations
         })
 
-        test('should detect another page when only one target has results', async ({ payload }) => {
+        test('should detect another page when only one target has results', async ({ nextbase }) => {
           const { parentID, articles } = await createJoinedDocuments({
-            payload,
+            nextbase,
             articles: ['Accessibility', 'Community', 'Events'],
           })
-          const children = await findJoinedPage({ payload, parentID, page: 1, limit: 2, count })
+          const children = await findJoinedPage({ nextbase, parentID, page: 1, limit: 2, count })
 
           expect(children).toMatchObject({
             docs: [articles[0], articles[1]],
@@ -79,13 +79,13 @@ test.suite('Polymorphic join pagination', { config: './config.ts', db: 'mongo' }
           expect(children?.totalDocs).toBe(count ? 3 : undefined)
         })
 
-        test('should stop on an exactly full final mixed page', async ({ payload }) => {
+        test('should stop on an exactly full final mixed page', async ({ nextbase }) => {
           const { parentID, articles, notes } = await createJoinedDocuments({
-            payload,
+            nextbase,
             articles: ['Accessibility', 'Events'],
             notes: ['Community', 'Governance'],
           })
-          const children = await findJoinedPage({ payload, parentID, page: 2, limit: 2, count })
+          const children = await findJoinedPage({ nextbase, parentID, page: 2, limit: 2, count })
 
           expect(children).toMatchObject({
             docs: [articles[1], notes[1]],
@@ -94,13 +94,13 @@ test.suite('Polymorphic join pagination', { config: './config.ts', db: 'mongo' }
           expect(children?.totalDocs).toBe(count ? 4 : undefined)
         })
 
-        test('should detect another page after a mixed second page', async ({ payload }) => {
+        test('should detect another page after a mixed second page', async ({ nextbase }) => {
           const { parentID, articles, notes } = await createJoinedDocuments({
-            payload,
+            nextbase,
             articles: ['Accessibility', 'Events', 'Membership'],
             notes: ['Community', 'Governance'],
           })
-          const children = await findJoinedPage({ payload, parentID, page: 2, limit: 2, count })
+          const children = await findJoinedPage({ nextbase, parentID, page: 2, limit: 2, count })
 
           expect(children).toMatchObject({
             docs: [articles[1], notes[1]],
@@ -110,17 +110,17 @@ test.suite('Polymorphic join pagination', { config: './config.ts', db: 'mongo' }
         })
 
         test('should report counts and next pages separately for each parent', async ({
-          payload,
+          nextbase,
         }) => {
-          const smaller = await createJoinedDocuments({ payload, notes: ['Membership'] })
+          const smaller = await createJoinedDocuments({ nextbase, notes: ['Membership'] })
           const larger = await createJoinedDocuments({
-            payload,
+            nextbase,
             articles: ['Accessibility', 'Events'],
             notes: ['Community'],
           })
-          const empty = await createJoinedDocuments({ payload })
+          const empty = await createJoinedDocuments({ nextbase })
 
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: accessJoinParentsSlug,
             depth: 0,
             joins: { children: { count, limit: 2, sort: 'title' } },
@@ -146,13 +146,13 @@ test.suite('Polymorphic join pagination', { config: './config.ts', db: 'mongo' }
           expect(emptyChildren?.totalDocs).toBe(count ? 0 : undefined)
         })
 
-        test('should return an empty page past the mixed results', async ({ payload }) => {
+        test('should return an empty page past the mixed results', async ({ nextbase }) => {
           const { parentID } = await createJoinedDocuments({
-            payload,
+            nextbase,
             articles: ['Accessibility', 'Events'],
             notes: ['Community'],
           })
-          const children = await findJoinedPage({ payload, parentID, page: 3, limit: 2, count })
+          const children = await findJoinedPage({ nextbase, parentID, page: 3, limit: 2, count })
 
           expect(children).toMatchObject({
             docs: [],
@@ -161,11 +161,11 @@ test.suite('Polymorphic join pagination', { config: './config.ts', db: 'mongo' }
           expect(children?.totalDocs).toBe(count ? 3 : undefined)
         })
 
-        test('should return empty results without another page', async ({ payload }) => {
+        test('should return empty results without another page', async ({ nextbase }) => {
           const { parentID } = await createJoinedDocuments({
-            payload,
+            nextbase,
           })
-          const children = await findJoinedPage({ payload, parentID, page: 1, limit: 2, count })
+          const children = await findJoinedPage({ nextbase, parentID, page: 1, limit: 2, count })
 
           expect(children).toMatchObject({
             docs: [],
@@ -174,13 +174,13 @@ test.suite('Polymorphic join pagination', { config: './config.ts', db: 'mongo' }
           expect(children?.totalDocs).toBe(count ? 0 : undefined)
         })
 
-        test('should return all mixed results with an unlimited join', async ({ payload }) => {
+        test('should return all mixed results with an unlimited join', async ({ nextbase }) => {
           const { parentID, articles, notes } = await createJoinedDocuments({
-            payload,
+            nextbase,
             articles: ['Accessibility', 'Events'],
             notes: ['Community'],
           })
-          const children = await findJoinedPage({ payload, parentID, page: 2, limit: 0, count })
+          const children = await findJoinedPage({ nextbase, parentID, page: 2, limit: 0, count })
 
           expect(children).toMatchObject({
             docs: [articles[0], notes[0], articles[1]],
@@ -194,28 +194,28 @@ test.suite('Polymorphic join pagination', { config: './config.ts', db: 'mongo' }
 })
 
 async function createJoinedDocuments({
-  payload,
+  nextbase,
   articles = [],
   notes = [],
 }: {
   articles?: string[]
   notes?: string[]
-  payload: Payload
+  nextbase: Nextbase
 }) {
-  const parent = await payload.create({
+  const parent = await nextbase.create({
     collection: accessJoinParentsSlug,
     data: {},
     depth: 0,
     overrideAccess: true,
   })
   const createdArticles = await createChildren({
-    payload,
+    nextbase,
     parentID: parent.id,
     collection: accessJoinArticlesSlug,
     titles: articles,
   })
   const createdNotes = await createChildren({
-    payload,
+    nextbase,
     parentID: parent.id,
     collection: accessJoinNotesSlug,
     titles: notes,
@@ -225,20 +225,20 @@ async function createJoinedDocuments({
 }
 
 async function createChildren({
-  payload,
+  nextbase,
   parentID,
   collection,
   titles,
 }: {
   collection: typeof accessJoinArticlesSlug | typeof accessJoinNotesSlug
   parentID: number | string
-  payload: Payload
+  nextbase: Nextbase
   titles: string[]
 }) {
   const references = []
 
   for (const title of titles) {
-    const child = await payload.create({
+    const child = await nextbase.create({
       collection,
       data: { parent: parentID, title },
       depth: 0,
@@ -252,7 +252,7 @@ async function createChildren({
 }
 
 async function findJoinedPage({
-  payload,
+  nextbase,
   parentID,
   page,
   limit,
@@ -262,9 +262,9 @@ async function findJoinedPage({
   limit: number
   page: number
   parentID: number | string
-  payload: Payload
+  nextbase: Nextbase
 }) {
-  const result = await payload.findByID({
+  const result = await nextbase.findByID({
     collection: accessJoinParentsSlug,
     id: parentID,
     depth: 0,

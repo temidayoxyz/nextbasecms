@@ -4,7 +4,7 @@ Start with the [workspace quick start](../README.md). The generated site is a pr
 
 ## Follow a request
 
-A site declares its database, collections, globals, plugins and editor in `src/payload.config.ts`. The Next.js route handlers in `src/app/(payload)` expose the admin and HTTP APIs. The public site lives under `src/app/(frontend)`. Each transport invokes the core operations and their access checks. The site's generated `src/payload-types.ts` describes the resulting model.
+A site declares its database, collections, globals, plugins and editor in `src/nextbase.config.ts`. The Next.js route handlers in `src/app/(nextbase)` expose the admin and HTTP APIs. The public site lives under `src/app/(frontend)`. Each transport invokes the core operations and their access checks. The site's generated `src/nextbase-types.ts` describes the resulting model.
 
 | Change | Starting point in the website template |
 | --- | --- |
@@ -20,7 +20,7 @@ A site declares its database, collections, globals, plugins and editor in `src/p
 Create `sites/press/src/collections/Resources.ts`. This example gives signed-in editors a private directory of reference links.
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import { authenticated } from '../access/authenticated'
 
@@ -40,7 +40,7 @@ export const Resources: CollectionConfig = {
 }
 ```
 
-Import `Resources` in `src/payload.config.ts` and add it to the existing `collections` array. If the site uses SQL, review the generated schema migration before applying it to any persistent database. The example stores the URL as text. Validate permitted protocols and destinations before using it as a link or fetching it.
+Import `Resources` in `src/nextbase.config.ts` and add it to the existing `collections` array. If the site uses SQL, review the generated schema migration before applying it to any persistent database. The example stores the URL as text. Validate permitted protocols and destinations before using it as a link or fetching it.
 
 ```sh
 pnpm --filter @sites/press exec nextbase generate:types
@@ -55,10 +55,10 @@ Sign in, open **Resources**, create a record and refresh the list. Check that a 
 For the default starter, `GET /api/posts?limit=5&depth=0` lists published posts for a visitor. Use the [REST](rest-api/overview.mdx) and [GraphQL](graphql/overview.mdx) references for filters and response shapes. Keep request context and user permissions when calling the [Local API](local-api/overview.mdx) from a server function.
 
 ```ts
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-export function listPosts({ req }: { req: PayloadRequest }) {
-  return req.payload.find({
+export function listPosts({ req }: { req: NextbaseRequest }) {
+  return req.nextbase.find({
     collection: 'posts',
     depth: 0,
     limit: 5,

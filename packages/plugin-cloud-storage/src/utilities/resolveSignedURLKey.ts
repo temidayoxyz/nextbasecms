@@ -1,8 +1,8 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import { randomUUID } from 'node:crypto'
-import { createClientUploadReceipt, getSafeFileName } from 'payload/internal'
-import { getSanitizedUploadFilename } from 'payload/shared'
+import { createClientUploadReceipt, getSafeFileName } from 'nextbase/internal'
+import { getSanitizedUploadFilename } from 'nextbase/shared'
 
 import type { UploadReference } from '../types.js'
 
@@ -15,7 +15,7 @@ type Args = {
   collectionSlug: string
   docPrefix?: string
   filename: string
-  req: PayloadRequest
+  req: NextbaseRequest
   useCompositePrefixes?: boolean
 }
 

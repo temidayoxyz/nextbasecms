@@ -1,6 +1,6 @@
 'use client'
-import { type Column } from 'payload'
-import { transformColumnsToSearchParams } from 'payload/shared'
+import { type Column } from 'nextbase'
+import { transformColumnsToSearchParams } from 'nextbase/shared'
 import React, { useCallback, useRef } from 'react'
 
 import type { ITableColumns, TableColumnsProviderProps } from './types.js'

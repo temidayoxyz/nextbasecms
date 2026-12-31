@@ -1,12 +1,12 @@
 import type { SerializedEditorState } from 'lexical'
-import type { RichTextFieldDiffServerProps } from 'payload'
+import type { RichTextFieldDiffServerProps } from 'nextbase'
 
-import { FieldDiffContainer, getHTMLDiffComponents } from '@payloadcms/ui/rsc'
+import { FieldDiffContainer, getHTMLDiffComponents } from '@nextbasecms/ui/rsc'
 
 import './index.css'
 import '../bundled.css'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import type {
@@ -16,7 +16,7 @@ import type {
 import type { SerializedLinkNode } from '../../types/nodeTypes.js'
 
 import { convertLexicalToHTMLAsync } from '../../features/converters/lexicalToHtml/async/index.js'
-import { getPayloadPopulateFn } from '../../features/converters/utilities/payloadPopulateFn.js'
+import { getNextbasePopulateFn } from '../../features/converters/utilities/nextbasePopulateFn.js'
 import { LinkDiffHTMLConverterAsync } from './converters/link.js'
 import { ListItemDiffHTMLConverterAsync } from './converters/listitem/index.js'
 import { RelationshipDiffHTMLConverterAsync } from './converters/relationship/index.js'
@@ -61,9 +61,9 @@ export const LexicalDiffComponent: React.FC<RichTextFieldDiffServerProps> = asyn
     }
 
     return formatAdminURL({
-      adminRoute: req.payload.config.routes.admin,
+      adminRoute: req.nextbase.config.routes.admin,
       path: `/collections/${relationTo}/${docId}`,
-      serverURL: req.payload.config.serverURL,
+      serverURL: req.nextbase.config.serverURL,
     })
   }
 
@@ -76,7 +76,7 @@ export const LexicalDiffComponent: React.FC<RichTextFieldDiffServerProps> = asyn
     ...UnknownDiffHTMLConverterAsync({ i18n, req }),
   })
 
-  const payloadPopulateFn = await getPayloadPopulateFn({
+  const nextbasePopulateFn = await getNextbasePopulateFn({
     currentDepth: 0,
     depth: 1,
     overrideAccess: false,
@@ -86,14 +86,14 @@ export const LexicalDiffComponent: React.FC<RichTextFieldDiffServerProps> = asyn
     converters,
     data: valueFrom as SerializedEditorState,
     disableContainer: true,
-    populate: payloadPopulateFn,
+    populate: nextbasePopulateFn,
   })
 
   const toHTML = await convertLexicalToHTMLAsync({
     converters,
     data: valueTo as SerializedEditorState,
     disableContainer: true,
-    populate: payloadPopulateFn,
+    populate: nextbasePopulateFn,
   })
 
   const { From, To } = getHTMLDiffComponents({

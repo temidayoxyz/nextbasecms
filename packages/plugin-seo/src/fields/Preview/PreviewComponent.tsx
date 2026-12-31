@@ -2,9 +2,9 @@
 
 import '../colors.css'
 
-import type { UIField } from 'payload'
+import type { UIField } from 'nextbase'
 
-import { useAllFormFields, useConfig, useDocumentInfo, useTranslation } from '@payloadcms/ui'
+import { useAllFormFields, useConfig, useDocumentInfo, useTranslation } from '@nextbasecms/ui'
 import React, { useEffect, useState } from 'react'
 
 import type { PluginSEOTranslationKeys, PluginSEOTranslations } from '../../translations/index.js'

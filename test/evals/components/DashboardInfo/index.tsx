@@ -14,7 +14,7 @@ export function DashboardInfo() {
       <div>
         <h1 style={{ fontSize: '1.6rem', fontWeight: 700, margin: '0 0 6px' }}>Eval Dashboard</h1>
         <p style={{ color: 'var(--theme-elevation-500)', fontSize: '0.875rem', margin: 0 }}>
-          A local workspace for measuring and comparing LLM quality using Payload.
+          A local workspace for measuring and comparing LLM quality using Nextbase.
         </p>
       </div>
 
@@ -28,7 +28,7 @@ export function DashboardInfo() {
       >
         {/* What are evals */}
         <Card
-          body="Evals are automated tests that ask an LLM to modify a real Payload config file and score how well the change matches the requested outcome."
+          body="Evals are automated tests that ask an LLM to modify a real Nextbase config file and score how well the change matches the requested outcome."
           title="What are evals?"
         />
 

@@ -1,19 +1,19 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
-export const seed = async (payload: Payload): Promise<boolean> => {
-  payload.logger.info('Seeding data...')
+export const seed = async (nextbase: Nextbase): Promise<boolean> => {
+  nextbase.logger.info('Seeding data...')
 
   try {
-    await payload.create({
+    await nextbase.create({
       collection: 'users',
       data: {
-        email: 'demo@payloadcms.com',
+        email: 'demo@nextbasecms.com',
         password: 'demo',
       },
       overrideAccess: true,
     })
 
-    const { id: parentID } = await payload.create({
+    const { id: parentID } = await nextbase.create({
       collection: 'pages',
       data: {
         slug: 'parent-page',
@@ -23,7 +23,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
       overrideAccess: true,
     })
 
-    const { id: childID } = await payload.create({
+    const { id: childID } = await nextbase.create({
       collection: 'pages',
       data: {
         parent: parentID,
@@ -34,7 +34,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'pages',
       data: {
         parent: childID,
@@ -45,7 +45,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'pages',
       data: {
         slug: 'sister-page',

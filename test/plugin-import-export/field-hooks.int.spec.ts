@@ -1,4 +1,4 @@
-import type { AuthenticatedUser } from 'payload'
+import type { AuthenticatedUser } from 'nextbase'
 
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -15,9 +15,9 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const configPath = './config.ts'
 
-test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: configPath }, () => {
-  test.beforeEach(async ({ payload }) => {
-    const loginResult = await payload.login({
+test.suite('@nextbasecms/plugin-import-export — field-level hooks', { config: configPath }, () => {
+  test.beforeEach(async ({ nextbase }) => {
+    const loginResult = await nextbase.login({
       collection: 'users',
       data: { email: devUser.email, password: devUser.password },
       overrideAccess: true,
@@ -26,15 +26,15 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
     user = loginResult.user!
   })
 
-  test.afterEach(async ({ payload }) => {
-    const existing = await payload.find({
+  test.afterEach(async ({ nextbase }) => {
+    const existing = await nextbase.find({
       collection: postsWithFieldHooksSlug,
       limit: 1000,
       pagination: false,
       overrideAccess: true,
     })
     for (const doc of existing.docs) {
-      await payload.delete({
+      await nextbase.delete({
         collection: postsWithFieldHooksSlug,
         id: doc.id,
         overrideAccess: true,
@@ -47,14 +47,14 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
   // ─────────────────────────────────────────────
 
   test.describe('field-level export hooks', () => {
-    test('should transform CSV output using field-level export hook', async ({ payload }) => {
-      const post = await payload.create({
+    test('should transform CSV output using field-level export hook', async ({ nextbase }) => {
+      const post = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: { customExport: 'raw value', title: 'Field Export Test' },
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -65,7 +65,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -78,14 +78,14 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
       expect(rows[0]!.customExport).toBe('raw value exported')
     })
 
-    test('should receive format: csv during CSV export', async ({ payload }) => {
-      const post = await payload.create({
+    test('should receive format: csv during CSV export', async ({ nextbase }) => {
+      const post = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: { customExport: 'test', title: 'Format CSV Test' },
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -96,7 +96,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -109,14 +109,14 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
       expect(rows[0]!.customExport_format).toBe('csv')
     })
 
-    test('should receive format: json during JSON export', async ({ payload }) => {
-      const post = await payload.create({
+    test('should receive format: json during JSON export', async ({ nextbase }) => {
+      const post = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: { customExport: 'test', title: 'Format JSON Test' },
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -127,7 +127,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -141,9 +141,9 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
     })
 
     test('should transform deeply nested fields (group > named tab > field)', async ({
-      payload,
+      nextbase,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: {
           group: { namedTab: { deepField: 'deep value' } },
@@ -152,7 +152,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -163,7 +163,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -177,10 +177,10 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
     })
 
     test('should transform deeply nested fields in CSV preview (group > named tab > field)', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: {
           group: { namedTab: { deepField: 'preview deep value' } },
@@ -215,7 +215,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
   test.describe('field-level import hooks', () => {
     test('should transform value during CSV import using field-level import hook', async ({
-      payload,
+      nextbase,
     }) => {
       const csvContent = `title,customImport\n"Import Hook Test","original_value"`
       const file = {
@@ -225,7 +225,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         size: Buffer.from(csvContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-import',
         data: { collectionSlug: postsWithFieldHooksSlug, importMode: 'create' },
         file,
@@ -233,7 +233,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-field-hooks-import',
         overrideAccess: true,
@@ -242,7 +242,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
       expect(importDoc.status).toBe('completed')
 
       // Import hook appends '_imported_csv' to the value
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithFieldHooksSlug,
         where: { customImport: { equals: 'original_value_imported_csv' } },
         overrideAccess: true,
@@ -251,7 +251,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
     })
 
     test('should transform value during JSON import using field-level import hook', async ({
-      payload,
+      nextbase,
     }) => {
       const jsonContent = JSON.stringify([
         { customImport: 'json_value', title: 'JSON Import Hook Test' },
@@ -263,7 +263,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         size: Buffer.from(jsonContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-import',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -275,7 +275,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-field-hooks-import',
         overrideAccess: true,
@@ -284,7 +284,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
       expect(importDoc.status).toBe('completed')
 
       // Import hook appends '_imported_json' to the value
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithFieldHooksSlug,
         where: { customImport: { equals: 'json_value_imported_json' } },
         overrideAccess: true,
@@ -299,9 +299,9 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
   test.describe('synthetic import hooks should not clobber existing data with empty cells', () => {
     test('should preserve existing number value when CSV update row has a blank count cell', async ({
-      payload,
+      nextbase,
     }) => {
-      const existing = await payload.create({
+      const existing = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: { count: 5, title: 'Empty Cell Update Number Test' },
         overrideAccess: true,
@@ -315,7 +315,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         size: Buffer.from(csvContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-import',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -327,7 +327,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-field-hooks-import',
         overrideAccess: true,
@@ -335,7 +335,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
       expect(importDoc.status).toBe('completed')
 
-      const after = await payload.findByID({
+      const after = await nextbase.findByID({
         id: existing.id,
         collection: postsWithFieldHooksSlug,
         overrideAccess: true,
@@ -351,19 +351,19 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
   test.describe('execution order', () => {
     test('should run field-level export hooks before collection-level hooks', async ({
-      payload,
+      nextbase,
     }) => {
       // This test uses the postsWithFieldHooksSlug collection which has
       // field-level hooks on customExport AND collection-level hooks configured.
       // The field-level hook transforms the value first, then collection-level
       // hook can see the already-transformed data.
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: { customExport: 'raw', title: 'Order Test' },
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -374,7 +374,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -394,14 +394,14 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
   // ─────────────────────────────────────────────
 
   test.describe('reusable field configs', () => {
-    test('should apply field-level hooks from a shared field definition', async ({ payload }) => {
-      const post = await payload.create({
+    test('should apply field-level hooks from a shared field definition', async ({ nextbase }) => {
+      const post = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: { email: 'USER@EXAMPLE.COM', title: 'Reusable Field Test' },
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -412,7 +412,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -432,16 +432,16 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
   test.describe('edge cases', () => {
     test('should use default flattening when export hook returns undefined', async ({
-      payload,
+      nextbase,
     }) => {
       // A field without any hooks should flatten normally (default behavior)
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: { secret: 'plain-text', title: 'Default Behavior Test' },
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -452,7 +452,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -472,9 +472,9 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
   test.describe('field-level hooks inside arrays', () => {
     test('should run field-level export hook on array item sub-fields (CSV)', async ({
-      payload,
+      nextbase,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: {
           items: [{ note: 'first' }, { note: 'second' }],
@@ -483,7 +483,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -494,7 +494,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -508,9 +508,9 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
     })
 
     test('should run field-level export hook on array item sub-fields (JSON)', async ({
-      payload,
+      nextbase,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: {
           items: [{ note: 'alpha' }, { note: 'beta' }],
@@ -519,7 +519,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -530,7 +530,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -544,7 +544,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
     })
 
     test('should run field-level import hook on array item sub-fields (CSV)', async ({
-      payload,
+      nextbase,
     }) => {
       const csvContent = `title,items_0_note,items_1_note\n"Array Import CSV","one","two"`
       const file = {
@@ -554,7 +554,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         size: Buffer.from(csvContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-import',
         data: { collectionSlug: postsWithFieldHooksSlug, importMode: 'create' },
         file,
@@ -562,7 +562,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-field-hooks-import',
         overrideAccess: true,
@@ -570,7 +570,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
       expect(importDoc.status).toBe('completed')
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithFieldHooksSlug,
         where: { title: { equals: 'Array Import CSV' } },
         overrideAccess: true,
@@ -581,7 +581,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
     })
 
     test('should run field-level import hook on array item sub-fields (JSON)', async ({
-      payload,
+      nextbase,
     }) => {
       const jsonContent = JSON.stringify([
         { items: [{ note: 'uno' }, { note: 'dos' }], title: 'Array Import JSON' },
@@ -593,7 +593,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         size: Buffer.from(jsonContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-import',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -605,7 +605,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-field-hooks-import',
         overrideAccess: true,
@@ -613,7 +613,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
       expect(importDoc.status).toBe('completed')
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithFieldHooksSlug,
         where: { title: { equals: 'Array Import JSON' } },
         overrideAccess: true,
@@ -625,8 +625,8 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
   })
 
   test.describe('field-level hooks inside blocks', () => {
-    test('should run field-level export hook on block sub-fields (CSV)', async ({ payload }) => {
-      const post = await payload.create({
+    test('should run field-level export hook on block sub-fields (CSV)', async ({ nextbase }) => {
+      const post = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: {
           content: [
@@ -638,7 +638,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -649,7 +649,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -662,8 +662,8 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
       expect(rows[0]!.content_1_textBlock_body).toBe('world block_exported')
     })
 
-    test('should run field-level export hook on block sub-fields (JSON)', async ({ payload }) => {
-      const post = await payload.create({
+    test('should run field-level export hook on block sub-fields (JSON)', async ({ nextbase }) => {
+      const post = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: {
           content: [{ blockType: 'textBlock', body: 'foo' }],
@@ -672,7 +672,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -683,7 +683,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -695,7 +695,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
       expect(docs[0]!.content[0].body).toBe('foo block_exported')
     })
 
-    test('should run field-level import hook on block sub-fields (CSV)', async ({ payload }) => {
+    test('should run field-level import hook on block sub-fields (CSV)', async ({ nextbase }) => {
       const csvContent = `title,content_0_textBlock_body\n"Blocks Import CSV","csv-body"`
       const file = {
         name: 'block-body-import.csv',
@@ -704,7 +704,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         size: Buffer.from(csvContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-import',
         data: { collectionSlug: postsWithFieldHooksSlug, importMode: 'create' },
         file,
@@ -712,7 +712,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-field-hooks-import',
         overrideAccess: true,
@@ -720,7 +720,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
       expect(importDoc.status).toBe('completed')
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithFieldHooksSlug,
         where: { title: { equals: 'Blocks Import CSV' } },
         overrideAccess: true,
@@ -729,7 +729,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
       expect((imported.docs[0] as any).content[0].body).toBe('csv-body_block_imported')
     })
 
-    test('should run field-level import hook on block sub-fields (JSON)', async ({ payload }) => {
+    test('should run field-level import hook on block sub-fields (JSON)', async ({ nextbase }) => {
       const jsonContent = JSON.stringify([
         {
           content: [{ blockType: 'textBlock', body: 'json-body' }],
@@ -743,7 +743,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         size: Buffer.from(jsonContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-import',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -755,7 +755,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-field-hooks-import',
         overrideAccess: true,
@@ -763,7 +763,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
       expect(importDoc.status).toBe('completed')
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithFieldHooksSlug,
         where: { title: { equals: 'Blocks Import JSON' } },
         overrideAccess: true,
@@ -779,7 +779,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
   test.describe('field-level import hook receives sibling-level data', () => {
     test('should pass the nested parent object as siblingData to hooks inside a group (JSON)', async ({
-      payload,
+      nextbase,
     }) => {
       // The metadata.siblingEcho hook reads siblingData.slugFromTitle — that key
       // only exists on the parent-level `metadata` object, not on the top-level
@@ -798,7 +798,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         size: Buffer.from(jsonContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-import',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -810,7 +810,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-field-hooks-import',
         overrideAccess: true,
@@ -818,7 +818,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
       expect(importDoc.status).toBe('completed')
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithFieldHooksSlug,
         where: { title: { equals: 'Sibling Echo Test' } },
         overrideAccess: true,
@@ -835,7 +835,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
   test.describe('field-level hook error isolation', () => {
     test('should isolate a thrown beforeImport hook to its row during CSV import', async ({
-      payload,
+      nextbase,
     }) => {
       const csvContent = [
         'title,mayCrash',
@@ -850,7 +850,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         size: Buffer.from(csvContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-import',
         data: { collectionSlug: postsWithFieldHooksSlug, importMode: 'create' },
         file,
@@ -858,7 +858,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-field-hooks-import',
         overrideAccess: true,
@@ -866,7 +866,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
       expect(importDoc.status).toBe('completed')
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithFieldHooksSlug,
         sort: 'title',
         where: { title: { in: ['Crash Row 1', 'Crash Row 2', 'Crash Row 3'] } },
@@ -881,7 +881,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
     })
 
     test('should isolate a thrown beforeImport hook to its row during JSON import', async ({
-      payload,
+      nextbase,
     }) => {
       const jsonContent = JSON.stringify([
         { mayCrash: 'json-ok-1', title: 'JSON Crash 1' },
@@ -895,7 +895,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         size: Buffer.from(jsonContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-import',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -907,7 +907,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-field-hooks-import',
         overrideAccess: true,
@@ -915,7 +915,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
       expect(importDoc.status).toBe('completed')
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithFieldHooksSlug,
         sort: 'title',
         where: { title: { in: ['JSON Crash 1', 'JSON Crash 2', 'JSON Crash 3'] } },
@@ -930,27 +930,27 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
     })
 
     test('should isolate a thrown beforeExport hook to its doc during CSV export', async ({
-      payload,
+      nextbase,
     }) => {
       const docs = await Promise.all([
-        payload.create({
+        nextbase.create({
           collection: postsWithFieldHooksSlug,
           data: { mayCrash: 'safe-a', title: 'Export Crash A' },
           overrideAccess: true,
         }),
-        payload.create({
+        nextbase.create({
           collection: postsWithFieldHooksSlug,
           data: { mayCrash: 'CRASH', title: 'Export Crash B' },
           overrideAccess: true,
         }),
-        payload.create({
+        nextbase.create({
           collection: postsWithFieldHooksSlug,
           data: { mayCrash: 'safe-c', title: 'Export Crash C' },
           overrideAccess: true,
         }),
       ])
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -961,7 +961,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -978,27 +978,27 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
     })
 
     test('should isolate a thrown beforeExport hook to its doc during JSON export', async ({
-      payload,
+      nextbase,
     }) => {
       const docs = await Promise.all([
-        payload.create({
+        nextbase.create({
           collection: postsWithFieldHooksSlug,
           data: { mayCrash: 'json-safe-a', title: 'JSON Export Crash A' },
           overrideAccess: true,
         }),
-        payload.create({
+        nextbase.create({
           collection: postsWithFieldHooksSlug,
           data: { mayCrash: 'CRASH', title: 'JSON Export Crash B' },
           overrideAccess: true,
         }),
-        payload.create({
+        nextbase.create({
           collection: postsWithFieldHooksSlug,
           data: { mayCrash: 'json-safe-c', title: 'JSON Export Crash C' },
           overrideAccess: true,
         }),
       ])
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -1009,7 +1009,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -1037,15 +1037,15 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
   test.describe('field-level hooks under unnamed presentational wrappers', () => {
     test('should fire export hook on a field nested in a row wrapper (CSV)', async ({
-      payload,
+      nextbase,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: { rowField: 'inside-row', title: 'Row Wrapper Export' },
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -1056,7 +1056,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -1069,7 +1069,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
     })
 
     test('should fire import hook on a field nested in a row wrapper (CSV)', async ({
-      payload,
+      nextbase,
     }) => {
       const csvContent = `title,rowField\n"Row Wrapper Import","incoming"`
       const file = {
@@ -1079,7 +1079,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         size: Buffer.from(csvContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-import',
         data: { collectionSlug: postsWithFieldHooksSlug, importMode: 'create' },
         file,
@@ -1087,7 +1087,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-field-hooks-import',
         overrideAccess: true,
@@ -1095,7 +1095,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
       expect(importDoc.status).toBe('completed')
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithFieldHooksSlug,
         where: { title: { equals: 'Row Wrapper Import' } },
         overrideAccess: true,
@@ -1105,15 +1105,15 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
     })
 
     test('should fire export hook on a field nested in a collapsible wrapper (CSV)', async ({
-      payload,
+      nextbase,
     }) => {
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsWithFieldHooksSlug,
         data: { collapsibleField: 'inside-collapsible', title: 'Collapsible Wrapper Export' },
         overrideAccess: true,
       })
 
-      let exportDoc = await payload.create({
+      let exportDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-export',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -1124,7 +1124,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      exportDoc = await payload.findByID({
+      exportDoc = await nextbase.findByID({
         id: exportDoc.id,
         collection: 'posts-with-field-hooks-export',
         overrideAccess: true,
@@ -1137,7 +1137,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
     })
 
     test('should fire import hook on a field nested in a collapsible wrapper (CSV)', async ({
-      payload,
+      nextbase,
     }) => {
       const csvContent = `title,collapsibleField\n"Collapsible Wrapper Import","incoming"`
       const file = {
@@ -1147,7 +1147,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         size: Buffer.from(csvContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-import',
         data: { collectionSlug: postsWithFieldHooksSlug, importMode: 'create' },
         file,
@@ -1155,7 +1155,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-field-hooks-import',
         overrideAccess: true,
@@ -1163,7 +1163,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
       expect(importDoc.status).toBe('completed')
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithFieldHooksSlug,
         where: { title: { equals: 'Collapsible Wrapper Import' } },
         overrideAccess: true,
@@ -1175,7 +1175,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
   test.describe('field-level import hook receives top-level data', () => {
     test('should pass the full top-level doc to hooks on nested fields (JSON)', async ({
-      payload,
+      nextbase,
     }) => {
       // The metadata.slugFromTitle hook reads data.title (top-level field)
       // and uses it to generate a slug when slugFromTitle is empty.
@@ -1189,7 +1189,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         size: Buffer.from(jsonContent).length,
       }
 
-      let importDoc = await payload.create({
+      let importDoc = await nextbase.create({
         collection: 'posts-with-field-hooks-import',
         data: {
           collectionSlug: postsWithFieldHooksSlug,
@@ -1201,7 +1201,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
         overrideAccess: true,
       })
 
-      importDoc = await payload.findByID({
+      importDoc = await nextbase.findByID({
         id: importDoc.id,
         collection: 'posts-with-field-hooks-import',
         overrideAccess: true,
@@ -1209,7 +1209,7 @@ test.suite('@payloadcms/plugin-import-export — field-level hooks', { config: c
 
       expect(importDoc.status).toBe('completed')
 
-      const imported = await payload.find({
+      const imported = await nextbase.find({
         collection: postsWithFieldHooksSlug,
         where: { title: { equals: 'Top Doc Access' } },
         overrideAccess: true,

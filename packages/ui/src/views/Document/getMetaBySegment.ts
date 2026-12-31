@@ -1,4 +1,4 @@
-import type { I18nClient } from '@payloadcms/translations'
+import type { I18nClient } from '@nextbasecms/translations'
 import type {
   AdminViewAdapter,
   EditConfig,
@@ -6,7 +6,7 @@ import type {
   SanitizedCollectionConfig,
   SanitizedConfig,
   SanitizedGlobalConfig,
-} from 'payload'
+} from 'nextbase'
 
 import type { GenerateEditViewMetadata } from '../API/generateAPIViewMetadata.js'
 

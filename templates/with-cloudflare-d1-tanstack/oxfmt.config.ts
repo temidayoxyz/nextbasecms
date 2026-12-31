@@ -2,8 +2,8 @@ import type { OxfmtConfig } from 'oxfmt'
 
 export default {
   ignorePatterns: [
-    'src/app/_payload/importMap.js',
-    'src/payload-types.ts',
+    'src/app/_nextbase/importMap.js',
+    'src/nextbase-types.ts',
     'src/routeTree.gen.ts',
     'tsconfig.json',
   ],

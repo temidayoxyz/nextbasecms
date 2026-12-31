@@ -14,9 +14,9 @@ import type {
   CollectionSlug,
   GlobalSlug,
   MaybePromise,
-  PayloadRequest,
+  NextbaseRequest,
   SanitizedPermissions,
-} from 'payload'
+} from 'nextbase'
 
 import type { GetAuthorizedMCPArgs } from './endpoint/access.js'
 import type {
@@ -50,12 +50,12 @@ export type MCPToolResponse = {
 export type MCPResponseOverride = (
   response: MCPToolResponse,
   doc: Record<string, unknown>,
-  req: PayloadRequest,
+  req: NextbaseRequest,
 ) => MCPToolResponse
 
 export type MCPAfterToolCallHook = (args: {
   input: unknown
-  req: PayloadRequest
+  req: NextbaseRequest
   response: MCPToolResponse
   toolName: string
 }) => MaybePromise<MCPToolResponse>
@@ -72,7 +72,7 @@ export type TypedInput<TSchema> = TSchema extends StandardSchemaWithJSON
 
 export type MCPAccessArgs = {
   permissions?: SanitizedPermissions
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 
 export type CollectionMCPAccessArgs = {
@@ -86,7 +86,7 @@ export type GlobalMCPAccessArgs = {
 export type ToolHandlerArgs<TSchema = undefined> = {
   authorizedMCP: AuthorizedMCP
   input: TypedInput<TSchema>
-  req: PayloadRequest
+  req: NextbaseRequest
   serverContext: ServerContext
 }
 
@@ -209,7 +209,7 @@ export type MCPTopLevelToolsMap = Record<string, Tool>
 
 export type PromptHandlerArgs<TSchema = undefined> = {
   input: TypedInput<TSchema>
-  req: PayloadRequest
+  req: NextbaseRequest
   serverContext: ServerContext
 }
 
@@ -231,7 +231,7 @@ export type Prompt<TSchema extends ToolInputSchema = ToolInputSchema> = {
 export type ResourceHandlerArgs = {
   /** Variables extracted from a `ResourceTemplate` URI. Empty for static-URI resources. */
   params: Record<string, string>
-  req: PayloadRequest
+  req: NextbaseRequest
   serverContext: ServerContext
   uri: URL
 }
@@ -280,7 +280,7 @@ export type MCPPluginConfig = {
    * `403` and to refuse to sign the client in. This is skipped when `overrideAccess` is enabled.
    * `overrideGetAuthorizedMCP` replaces it on MCP requests.
    *
-   * It only applies to MCP, not to Payload's REST or GraphQL APIs, so it doesn't replace access
+   * It only applies to MCP, not to Nextbase's REST or GraphQL APIs, so it doesn't replace access
    * control on collections and globals.
    *
    * @default no check, so tools, prompts, and resources decide on their own
@@ -321,7 +321,7 @@ export type MCPPluginConfig = {
    * Replace the default MCP authorization resolver.
    *
    * This hook replaces the default authentication flow, including the plugin's `access`. It must
-   * set `req.user` to the authenticated Payload user, or to `null` for an anonymous caller, before
+   * set `req.user` to the authenticated Nextbase user, or to `null` for an anonymous caller, before
    * returning.
    */
   overrideGetAuthorizedMCP?: (
@@ -338,7 +338,7 @@ export type MCPPluginConfig = {
 export type MCPOAuthConfig = MCPBuiltinOAuthConfig | MCPExternalOAuthConfig
 
 /**
- * This Payload app is the authorization server. Users sign in to the admin panel and allow the
+ * This Nextbase app is the authorization server. Users sign in to the admin panel and allow the
  * MCP client, which then gets an access token for them.
  *
  * How a client signs in, and where each hook runs, with the default `/api` route:
@@ -355,7 +355,7 @@ export type MCPOAuthConfig = MCPBuiltinOAuthConfig | MCPExternalOAuthConfig
  *    for the tokens. If they include a refresh token and `refreshToken` is set, it runs on that
  *    refresh token, so the code only works once. Otherwise the code works until it expires, a
  *    minute after the user clicked Allow.
- * 6. `POST /api/mcp` with the access token: Payload's auth strategies check it, and `authenticate`
+ * 6. `POST /api/mcp` with the access token: Nextbase's auth strategies check it, and `authenticate`
  *    runs if none of them accepted it.
  * 7. `POST /api/mcp/oauth/token` with `grant_type=refresh_token`: once the access token expires,
  *    `refreshToken` trades the refresh token for new tokens.
@@ -375,7 +375,7 @@ export type MCPBuiltinOAuthConfig = {
    * `requested_token_type` other than an access token, or a `scope` are refused before this
    * runs.
    *
-   * Return `null` to refuse the token. Payload doesn't check it, so anyone holding a token you
+   * Return `null` to refuse the token. Nextbase doesn't check it, so anyone holding a token you
    * accept can sign in as its user without being asked. Verify JWTs with your identity provider's
    * keys, issuer, and audience, e.g. with `jwtVerify` from `jose`, and ask the service that issued
    * other tokens. Only decoding a JWT isn't enough, since anyone can create one.
@@ -383,7 +383,7 @@ export type MCPBuiltinOAuthConfig = {
   exchangeToken?: (args: {
     /** The MCP client that sent the token, as it registered. */
     client: { name: string }
-    req: PayloadRequest
+    req: NextbaseRequest
     /** The token, from the request's `subject_token`. */
     subjectToken: string
     /**
@@ -395,15 +395,15 @@ export type MCPBuiltinOAuthConfig = {
   /**
    * Creates the tokens the MCP client gets when the user clicks Allow. `req` is the user's own
    * browser request, so `req.user` is the user who allowed it. Pass `authenticate` too if
-   * Payload's auth strategies don't accept the access token.
+   * Nextbase's auth strategies don't accept the access token.
    *
-   * @default a Payload login token for that user that only works for MCP, with a refresh token when
+   * @default a Nextbase login token for that user that only works for MCP, with a refresh token when
    * the collection uses sessions. Its session is labelled with the client's name.
    */
   issueToken?: (args: {
     /** The MCP client the user allowed, with the address it returns to. */
     client: { name: string; redirectURI: string }
-    req: PayloadRequest
+    req: NextbaseRequest
   }) => MaybePromise<MCPOAuthTokens>
   /**
    * Trades a refresh token from `issueToken`, `exchangeToken`, or an earlier refresh, for new
@@ -420,7 +420,7 @@ export type MCPBuiltinOAuthConfig = {
    */
   refreshToken?: (args: {
     refreshToken: string
-    req: PayloadRequest
+    req: NextbaseRequest
     /**
      * How long a refresh token that was just used may still be accepted, in milliseconds, e.g. for
      * clients that refresh twice at once. `0` means not at all. When it's missing, use your usual
@@ -446,7 +446,7 @@ export type MCPExternalOAuthConfig = {
    * to exactly match the `issuer` in that server's metadata, so pass a function when the exact
    * value is only known at runtime, e.g. from the server's OpenID configuration or per host.
    */
-  authorizationServers: ((args: { req: PayloadRequest }) => MaybePromise<string[]>) | string[]
+  authorizationServers: ((args: { req: NextbaseRequest }) => MaybePromise<string[]>) | string[]
   /**
    * Scopes MCP clients should request, e.g. `['openid', 'email', 'profile']`. Without them,
    * clients request none, which some authorization servers reject or answer with a token that
@@ -458,20 +458,20 @@ export type MCPExternalOAuthConfig = {
 
 type MCPOAuthSharedConfig = {
   /**
-   * Called on MCP requests with a bearer token that Payload's auth strategies didn't accept.
-   * Return the Payload user, including its `collection`, or `null` to answer with the OAuth challenge.
+   * Called on MCP requests with a bearer token that Nextbase's auth strategies didn't accept.
+   * Return the Nextbase user, including its `collection`, or `null` to answer with the OAuth challenge.
    */
   authenticate?: (args: {
-    req: PayloadRequest
+    req: NextbaseRequest
     token: string
-  }) => MaybePromise<PayloadRequest['user']>
+  }) => MaybePromise<NextbaseRequest['user']>
   /**
    * The URL clients call to reach the MCP endpoint. The metadata link and the built-in
    * authorization server's issuer are based on it.
    *
    * @default the absolute URL of `/api/mcp`, based on `serverURL` or the request URL
    */
-  resource?: ((args: { req: PayloadRequest }) => string) | string
+  resource?: ((args: { req: NextbaseRequest }) => string) | string
 }
 
 export type SanitizedMCPPluginConfig = {

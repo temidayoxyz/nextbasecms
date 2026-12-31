@@ -1,5 +1,5 @@
 'use client'
-import type { NumberFieldClientProps } from 'payload'
+import type { NumberFieldClientProps } from 'nextbase'
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 

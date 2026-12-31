@@ -1,4 +1,4 @@
-import type { CollectionConfig, ImageSize, SanitizedUploadConfig } from 'payload'
+import type { CollectionConfig, ImageSize, SanitizedUploadConfig } from 'nextbase'
 
 import { describe, expect, test } from 'tstyche'
 

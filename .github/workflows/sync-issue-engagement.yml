@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   run:
-    if: github.repository == 'payloadcms/payload'
+    if: github.repository == 'nextbasecms/nextbase'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:

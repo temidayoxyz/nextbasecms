@@ -1,5 +1,5 @@
 'use client'
-import type { DateFieldDiffClientProps } from 'payload'
+import type { DateFieldDiffClientProps } from 'nextbase'
 
 import React from 'react'
 

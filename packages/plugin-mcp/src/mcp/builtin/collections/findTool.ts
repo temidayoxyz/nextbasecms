@@ -1,4 +1,4 @@
-import { findDocumentsInputSchema, parseDocumentID } from 'payload'
+import { findDocumentsInputSchema, parseDocumentID } from 'nextbase'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineCollectionTool } from '../../../defineTool.js'
@@ -20,8 +20,8 @@ export const findDocumentsTool = defineCollectionTool({
   description: DEFAULT_DESCRIPTION,
   input: findDocumentsInputSchema,
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const payload = req.payload
-  const logger = getLogger({ payload })
+  const nextbase = req.nextbase
+  const logger = getLogger({ nextbase })
 
   const {
     id,
@@ -47,8 +47,8 @@ export const findDocumentsTool = defineCollectionTool({
   try {
     if (id !== undefined) {
       try {
-        const doc = await payload.findByID({
-          id: parseDocumentID({ id, collectionSlug: slug, payload }),
+        const doc = await nextbase.findByID({
+          id: parseDocumentID({ id, collectionSlug: slug, nextbase }),
           collection: slug,
           depth,
           overrideAccess: authorizedMCP.overrideAccess,
@@ -84,7 +84,7 @@ export const findDocumentsTool = defineCollectionTool({
       }
     }
 
-    const findOptions: Parameters<typeof payload.find>[0] = {
+    const findOptions: Parameters<typeof nextbase.find>[0] = {
       collection: slug,
       depth,
       limit,
@@ -108,7 +108,7 @@ export const findDocumentsTool = defineCollectionTool({
       findOptions.where = where
     }
 
-    const result = await payload.find(findOptions)
+    const result = await nextbase.find(findOptions)
 
     let responseText = `Collection: "${slug}"\nTotal: ${result.totalDocs} documents\nPage: ${result.page} of ${result.totalPages}\n`
     for (const doc of result.docs) {

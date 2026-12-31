@@ -1,5 +1,5 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.options", "test.for", "test.each"] }] -- Tests use the shared fixture wrapper. */
-import type { UploadInstructions } from 'payload'
+import type { UploadInstructions } from 'nextbase'
 
 import { readFileSync } from 'fs'
 import path from 'path'
@@ -36,7 +36,7 @@ const signedURLBody = (
     mimeType,
   })
 
-test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, () => {
+test.suite('@nextbasecms/storage-s3 clientUploads', { config: './config.ts' }, () => {
   test.beforeEach(async () => {
     await createTestBucket()
     await clearTestBucket()
@@ -108,7 +108,7 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
   })
 
   test('should return the current image URL immediately after cropping a client upload', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     await restClient.login({ slug: 'users' })
@@ -149,7 +149,7 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
     })
     expect(cropResponse.status).toBe(200)
     const { doc: cropped } = await cropResponse.json<{ doc: { id: string; url: string } }>()
-    const reloaded = await payload.findByID({
+    const reloaded = await nextbase.findByID({
       id: created.id,
       collection: mediaSlug,
       overrideAccess: true,
@@ -201,7 +201,7 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
   })
 
   test('should reject a provider object shorter than its declared upload size', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const instructions = await restClient
@@ -229,7 +229,7 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
     const response = await restClient.POST(`/${mediaSlug}`, { body: formData })
 
     expect(response.status).toBe(400)
-    const docs = await payload.find({ collection: mediaSlug, overrideAccess: true })
+    const docs = await nextbase.find({ collection: mediaSlug, overrideAccess: true })
     expect(docs.totalDocs).toBe(0)
   })
 
@@ -247,18 +247,18 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
 
       expect(response.status).toBe(400)
       const { errors } = await response.json()
-      expect(errors[0].message).toContain('uploaded with the document through Payload')
+      expect(errors[0].message).toContain('uploaded with the document through Nextbase')
     })
   }
 
   test('should persist adapter-backed SVG only after document validation', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const safeSVG =
       '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>'
     const safeForm = new FormData()
-    safeForm.append('_payload', JSON.stringify({ alt: 'Reference graphic' }))
+    safeForm.append('_nextbase', JSON.stringify({ alt: 'Reference graphic' }))
     safeForm.append('file', new Blob([safeSVG], { type: 'image/svg+xml' }), 'reference.svg')
 
     const safeResponse = await restClient.POST('/media', { body: safeForm })
@@ -266,11 +266,11 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
 
     expect(safeResponse.status).toBe(201)
     expect(doc.filename).toBe('reference.svg')
-    const stored = await payload.db.findOne({
+    const stored = await nextbase.db.findOne({
       collection: 'media',
       where: { id: { equals: doc.id } },
     })
-    const currentKey = getStoredUploadKeys({ collectionSlug: 'media', doc: stored, payload }).find(
+    const currentKey = getStoredUploadKeys({ collectionSlug: 'media', doc: stored, nextbase }).find(
       (key) => key.endsWith(`/${doc.filename}`),
     )
 
@@ -296,7 +296,7 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
       ),
     ]) {
       const formData = new FormData()
-      formData.append('_payload', JSON.stringify({ alt: 'Reference graphic' }))
+      formData.append('_nextbase', JSON.stringify({ alt: 'Reference graphic' }))
       formData.append('file', file)
 
       const response = await restClient.POST('/media', { body: formData })
@@ -535,15 +535,15 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
   test.describe('header-only content requirement (real S3 handler)', () => {
     const createdIds: (number | string)[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdIds) {
-        await payload.delete({ id, collection: mediaHeaderOnlySlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: mediaHeaderOnlySlug, overrideAccess: true })
       }
       createdIds.length = 0
     })
 
     test('creates a versioned document with a retained provider original', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const file = readFileSync(path.resolve(dirname, '../../uploads/image.png'))
@@ -583,14 +583,14 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
       expect(doc.original.filename).toBe('header-only.png')
       expect(doc.filename).toBe(doc.original.filename)
 
-      const stored = await payload.findByID({
+      const stored = await nextbase.findByID({
         id: doc.id,
         collection: mediaHeaderOnlySlug,
         overrideAccess: true,
         showHiddenFields: true,
       })
       expect(
-        getStoredUploadKeys({ collectionSlug: mediaHeaderOnlySlug, doc: stored, payload }),
+        getStoredUploadKeys({ collectionSlug: mediaHeaderOnlySlug, doc: stored, nextbase }),
       ).toEqual([
         decodeURIComponent(
           new URL(instructions.request.url).pathname.split('/').slice(2).join('/'),
@@ -604,7 +604,7 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
     })
 
     test('does not create a document when the provider upload never completes', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const instructions = await restClient
@@ -618,7 +618,7 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
       const response = await restClient.POST(`/${mediaHeaderOnlySlug}`, { body: formData })
 
       expect(response.status).toBeGreaterThanOrEqual(400)
-      const docs = await payload.find({ collection: mediaHeaderOnlySlug, overrideAccess: true })
+      const docs = await nextbase.find({ collection: mediaHeaderOnlySlug, overrideAccess: true })
       expect(docs.totalDocs).toBe(0)
     })
   })
@@ -633,15 +633,15 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
   test.describe('variants with a large upload (real S3 handler)', () => {
     const createdIds: (number | string)[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdIds) {
-        await payload.delete({ id, collection: mediaHeaderOnlyWithSizesSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: mediaHeaderOnlyWithSizesSlug, overrideAccess: true })
       }
       createdIds.length = 0
     })
 
     test('retains the direct original while generating a stored image size', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const file = readFileSync(path.resolve(dirname, '../../uploads/2mb.jpg'))
@@ -685,14 +685,14 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
       expect(doc.variants.thumbnail.width).toBe(400)
       expect(doc.variants.thumbnail.height).toBe(300)
       expect(doc.variants.thumbnail.filename).toBeTruthy()
-      const stored = await payload.findByID({
+      const stored = await nextbase.findByID({
         id: doc.id,
         collection: mediaHeaderOnlyWithSizesSlug,
         overrideAccess: true,
         showHiddenFields: true,
       })
       expect(
-        getStoredUploadKeys({ collectionSlug: mediaHeaderOnlyWithSizesSlug, doc: stored, payload }),
+        getStoredUploadKeys({ collectionSlug: mediaHeaderOnlyWithSizesSlug, doc: stored, nextbase }),
       ).toHaveLength(2)
     }, 60000)
   })
@@ -701,7 +701,7 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
     await clearTestBucket()
   })
   test('should keep a legacy original readable through repeated image edits', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     await restClient.login({ slug: 'users' })
@@ -713,7 +713,7 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
       ContentType: 'image/png',
       Key: filename,
     })
-    const created = await payload.db.create({
+    const created = await nextbase.db.create({
       collection: mediaSlug,
       data: {
         filename,
@@ -749,7 +749,7 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
     }
   })
   test('should clean a legacy variant from its inherited folder after its last version is pruned', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     await restClient.login({ slug: 'users' })
@@ -771,7 +771,7 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
       ContentType: 'image/png',
       Key: `${prefix}/${variantFilename}`,
     })
-    const created = await payload.db.create({
+    const created = await nextbase.db.create({
       collection: mediaHeaderOnlyWithSizesSlug,
       data: {
         filename,
@@ -794,7 +794,7 @@ test.suite('@payloadcms/storage-s3 clientUploads', { config: './config.ts' }, ()
       },
     })
 
-    const collection = payload.collections[mediaHeaderOnlyWithSizesSlug].config
+    const collection = nextbase.collections[mediaHeaderOnlyWithSizesSlug].config
     const previousVersions = collection.versions
     collection.versions = { ...previousVersions, maxPerDoc: 1 }
 

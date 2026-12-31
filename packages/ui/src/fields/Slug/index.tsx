@@ -1,8 +1,8 @@
 'use client'
 
-import type { SlugFieldClient } from 'payload'
+import type { SlugFieldClient } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { useCallback, useState } from 'react'
 import { toast } from 'sonner'
 

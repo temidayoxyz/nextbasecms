@@ -1,4 +1,4 @@
-import type { FlattenedField } from 'payload'
+import type { FlattenedField } from 'nextbase'
 
 import type { FieldBeforeImportHook, ImportFieldHookEntry } from '../types.js'
 

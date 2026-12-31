@@ -1,16 +1,16 @@
 import type {
   DocumentTabConfig,
   DocumentTabServerPropsOnly,
-  PayloadRequest,
+  NextbaseRequest,
   SanitizedCollectionConfig,
   SanitizedGlobalConfig,
   SanitizedPermissions,
-} from 'payload'
+} from 'nextbase'
 import type React from 'react'
 
 import { Fragment } from 'react'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
 import { DocumentTabLink } from '../../../../exports/client/index.js'
 import { RenderServerComponent } from '../../../RenderServerComponent/index.js'
 import './index.css'
@@ -23,9 +23,9 @@ export const DefaultDocumentTab: React.FC<{
   globalConfig?: SanitizedGlobalConfig
   path?: string
   permissions?: SanitizedPermissions
-  req: PayloadRequest
+  req: NextbaseRequest
   tabConfig: { readonly Pill_Component?: React.FC } & DocumentTabConfig
-  user?: PayloadRequest['user']
+  user?: NextbaseRequest['user']
 }> = (props) => {
   const {
     apiURL,
@@ -45,7 +45,7 @@ export const DefaultDocumentTab: React.FC<{
       apiURL,
       collection: collectionConfig,
       global: globalConfig,
-      routes: req.payload.config.routes,
+      routes: req.nextbase.config.routes,
     })
   }
 
@@ -64,7 +64,7 @@ export const DefaultDocumentTab: React.FC<{
 
   return (
     <DocumentTabLink
-      adminRoute={req.payload.config.routes.admin}
+      adminRoute={req.nextbase.config.routes.admin}
       ariaLabel={
         !Pill && Pill_Component && href === '/versions' && typeof labelToRender === 'string'
           ? labelToRender
@@ -83,10 +83,10 @@ export const DefaultDocumentTab: React.FC<{
             {RenderServerComponent({
               Component: Pill,
               Fallback: Pill_Component,
-              importMap: req.payload.importMap,
+              importMap: req.nextbase.importMap,
               serverProps: {
                 i18n: req.i18n,
-                payload: req.payload,
+                nextbase: req.nextbase,
                 permissions,
                 req,
                 server: req.server,

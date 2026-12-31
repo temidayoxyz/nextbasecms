@@ -23,14 +23,14 @@ test('parseArgs makes candidate creation the one-command default', () => {
 
   assert.deepEqual(options, {
     baseURL: 'http://localhost:3000',
-    contactSheet: '/tmp/payload-pr-demo-hierarchy-move-contact-sheet.png',
+    contactSheet: '/tmp/nextbase-pr-demo-hierarchy-move-contact-sheet.png',
     interactionPauseMs: 300,
     label: 'hierarchy-move',
-    manifest: '/tmp/payload-pr-demo-hierarchy-move.json',
+    manifest: '/tmp/nextbase-pr-demo-hierarchy-move.json',
     mode: 'candidate',
     mouseMoveMs: 450,
-    output: '/tmp/payload-pr-demo-hierarchy-move.mp4',
-    rawOutput: '/tmp/payload-pr-demo-hierarchy-move.mkv',
+    output: '/tmp/nextbase-pr-demo-hierarchy-move.mp4',
+    rawOutput: '/tmp/nextbase-pr-demo-hierarchy-move.mkv',
     scenario: '/tmp/demo.mjs',
     viewport: { height: 900, width: 1440 },
   })

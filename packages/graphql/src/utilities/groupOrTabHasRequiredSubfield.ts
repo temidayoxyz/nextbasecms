@@ -1,6 +1,6 @@
-import type { Field, Tab } from 'payload'
+import type { Field, Tab } from 'nextbase'
 
-import { fieldAffectsData } from 'payload/shared'
+import { fieldAffectsData } from 'nextbase/shared'
 
 export const groupOrTabHasRequiredSubfield = (entity: Field | Tab): boolean => {
   if ('hidden' in entity && entity.hidden) {

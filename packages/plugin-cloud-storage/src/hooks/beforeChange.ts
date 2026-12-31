@@ -1,6 +1,6 @@
-import type { CollectionConfig, FieldHook, ImageSize } from 'payload'
+import type { CollectionConfig, FieldHook, ImageSize } from 'nextbase'
 
-import { isRequestTimeFile } from 'payload/internal'
+import { isRequestTimeFile } from 'nextbase/internal'
 
 import type { GeneratedAdapter, GenerateFileURL } from '../types.js'
 
@@ -9,7 +9,7 @@ import { sanitizePrefix } from '../utilities/sanitizePrefix.js'
 interface Args {
   adapter: GeneratedAdapter
   collection: CollectionConfig
-  disablePayloadAccessControl?: boolean
+  disableNextbaseAccessControl?: boolean
   generateFileURL?: GenerateFileURL
   isOriginal?: boolean
   size?: ImageSize
@@ -34,7 +34,7 @@ export const getBeforeChangeHook =
   ({
     adapter,
     collection,
-    disablePayloadAccessControl,
+    disableNextbaseAccessControl,
     generateFileURL,
     isOriginal,
     size,
@@ -57,7 +57,7 @@ export const getBeforeChangeHook =
     const prefix = getObjectFolder(representation, data ?? originalDoc)
     let url = value
 
-    // An entry with no stored object is built when it is requested, so it keeps the Payload route.
+    // An entry with no stored object is built when it is requested, so it keeps the Nextbase route.
     if (isRequestTimeFile({ entry: representation })) {
       return url
     }
@@ -69,7 +69,7 @@ export const getBeforeChangeHook =
         prefix,
         size,
       })
-    } else if (disablePayloadAccessControl && filename && adapter.generateURL) {
+    } else if (disableNextbaseAccessControl && filename && adapter.generateURL) {
       url = await adapter.generateURL({
         collection,
         data: data || originalDoc,

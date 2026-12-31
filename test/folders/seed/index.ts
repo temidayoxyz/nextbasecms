@@ -1,15 +1,15 @@
-import type { Config, Payload } from 'payload'
+import type { Config, Nextbase } from 'nextbase'
 
-import type { Post } from '../payload-types.js'
+import type { Post } from '../nextbase-types.js'
 
 import { devUser } from '../../credentials.js'
 import { folderSlug } from '../shared.js'
 
 async function createPost(
-  payload: Payload,
+  nextbase: Nextbase,
   { title, folder }: { folder?: string; title: string },
 ): Promise<Post> {
-  return payload.create({
+  return nextbase.create({
     collection: 'posts',
     data: {
       title,
@@ -20,10 +20,10 @@ async function createPost(
 }
 
 async function createFolder(
-  payload: Payload,
+  nextbase: Nextbase,
   { name, folder }: { folder?: string; name: string },
 ): Promise<{ folder?: string; id: string; name: string }> {
-  return payload.create({
+  return nextbase.create({
     collection: folderSlug,
     data: {
       name,
@@ -33,8 +33,8 @@ async function createFolder(
   })
 }
 
-export const seed: NonNullable<Config['onInit']> = async (payload) => {
-  await payload.create({
+export const seed: NonNullable<Config['onInit']> = async (nextbase) => {
+  await nextbase.create({
     collection: 'users',
     data: {
       email: devUser.email,
@@ -44,14 +44,14 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   })
 
   for (let i = 0; i < 12; i++) {
-    await createPost(payload, {
+    await createPost(nextbase, {
       title: `Post ${i}`,
       folder: undefined,
     })
   }
 
   for (let i = 0; i < 12; i++) {
-    await createFolder(payload, {
+    await createFolder(nextbase, {
       name: `Folder ${i}`,
       folder: undefined,
     })

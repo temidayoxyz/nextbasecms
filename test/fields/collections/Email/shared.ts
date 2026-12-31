@@ -1,6 +1,6 @@
-import type { RequiredDataFromCollection } from 'payload/types'
+import type { RequiredDataFromCollection } from 'nextbase/types'
 
-import type { EmailField } from '../../payload-types.js'
+import type { EmailField } from '../../nextbase-types.js'
 
 export const defaultEmail = 'dev@example.com'
 

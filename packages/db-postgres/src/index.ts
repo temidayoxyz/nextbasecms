@@ -1,5 +1,5 @@
-import type { DrizzleAdapter } from '@payloadcms/drizzle'
-import type { DatabaseAdapterObj, Payload } from 'payload'
+import type { DrizzleAdapter } from '@nextbasecms/drizzle'
+import type { DatabaseAdapterObj, Nextbase } from 'nextbase'
 
 import {
   beginTransaction,
@@ -41,7 +41,7 @@ import {
   updateVersion,
   upsert,
   validateOperatorHandlers,
-} from '@payloadcms/drizzle'
+} from '@nextbasecms/drizzle'
 import {
   columnToCodeConverter,
   countDistinct,
@@ -56,9 +56,9 @@ import {
   findDocumentLocks,
   init,
   insert,
-} from '@payloadcms/drizzle/postgres'
+} from '@nextbasecms/drizzle/postgres'
 import { pgEnum, pgSchema, pgTable } from 'drizzle-orm/pg-core'
-import { createDatabaseAdapter, defaultBeginTransaction, findMigrationDir } from 'payload'
+import { createDatabaseAdapter, defaultBeginTransaction, findMigrationDir } from 'nextbase'
 import pgDependency from 'pg'
 import { fileURLToPath } from 'url'
 
@@ -72,10 +72,10 @@ const requireDrizzleKit = createRequireDrizzleKit({ from: import.meta.url })
 
 export function postgresAdapter(args: Args): DatabaseAdapterObj<PostgresAdapter> {
   const postgresIDType = args.idType || 'serial'
-  const payloadIDType = postgresIDType === 'serial' ? 'number' : 'text'
+  const nextbaseIDType = postgresIDType === 'serial' ? 'number' : 'text'
   const allowIDOnCreate = args.allowIDOnCreate ?? false
 
-  function adapter({ payload }: { payload: Payload }) {
+  function adapter({ nextbase }: { nextbase: Nextbase }) {
     const migrationDir = findMigrationDir(args.migrationDir)
     let resolveInitializing
     let rejectInitializing
@@ -191,7 +191,7 @@ export function postgresAdapter(args: Args): DatabaseAdapterObj<PostgresAdapter>
       createGlobalVersion,
       createJSONQuery,
       createVersion,
-      defaultIDType: payloadIDType,
+      defaultIDType: nextbaseIDType,
       deleteMany,
       deleteOne,
       deleteVersions,
@@ -215,8 +215,8 @@ export function postgresAdapter(args: Args): DatabaseAdapterObj<PostgresAdapter>
       migrateReset,
       migrateStatus,
       migrationDir,
-      packageName: '@payloadcms/db-postgres',
-      payload,
+      packageName: '@nextbasecms/db-postgres',
+      nextbase,
       queryDrafts,
       rawRelations: {},
       rawTables: {},
@@ -247,7 +247,7 @@ export function postgresAdapter(args: Args): DatabaseAdapterObj<PostgresAdapter>
   return {
     name: 'postgres',
     allowIDOnCreate,
-    defaultIDType: payloadIDType,
+    defaultIDType: nextbaseIDType,
     init: adapter,
   }
 }
@@ -262,6 +262,6 @@ export type {
   MigrateUpArgs,
   PostgresOperatorHandler,
   PostgresQueryConfig,
-} from '@payloadcms/drizzle/postgres'
-export { geometryColumn, postgresUnaccent } from '@payloadcms/drizzle/postgres'
+} from '@nextbasecms/drizzle/postgres'
+export { geometryColumn, postgresUnaccent } from '@nextbasecms/drizzle/postgres'
 export { sql } from 'drizzle-orm'

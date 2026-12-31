@@ -6,8 +6,8 @@ import {
   type Field,
   type Operator,
   type TabAsField,
-} from 'payload'
-import { fieldAffectsData, isDateOnlyFilter, isDateOnlyFilterValue } from 'payload/shared'
+} from 'nextbase'
+import { fieldAffectsData, isDateOnlyFilter, isDateOnlyFilterValue } from 'nextbase/shared'
 import { validate as uuidValidate } from 'uuid'
 
 import type { DrizzleAdapter } from '../types.js'
@@ -160,7 +160,7 @@ export const sanitizeQueryValue = ({
       if (typeof field.relationTo === 'string') {
         idType = getCollectionIdType({
           adapter,
-          collection: adapter.payload.collections[field.relationTo],
+          collection: adapter.nextbase.collections[field.relationTo],
         })
       } else {
         if (isPolymorphicRelationship(val)) {
@@ -171,7 +171,7 @@ export const sanitizeQueryValue = ({
           }
           idType = getCollectionIdType({
             adapter,
-            collection: adapter.payload.collections[val.relationTo],
+            collection: adapter.nextbase.collections[val.relationTo],
           })
 
           if (isRawConstraint(val.value)) {

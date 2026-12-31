@@ -1,4 +1,4 @@
-import type { WorkflowConfig } from 'payload'
+import type { WorkflowConfig } from 'nextbase'
 
 /**
  * Should finish after 2 seconds
@@ -27,7 +27,7 @@ export const longRunningWorkflow: WorkflowConfig<'longRunning'> = {
     }
 
     if (job.input.postTitle) {
-      await req.payload.create({
+      await req.nextbase.create({
         collection: 'posts',
         data: {
           title: job.input.postTitle,

@@ -18,6 +18,6 @@ export async function openQueryPresetDrawer({ page }: { page: Page }): Promise<L
 
   const drawer = page.locator('dialog[id^="list-drawer_0_"]')
   await expect(drawer).toBeVisible()
-  await expect(drawer.locator('.collection-list--payload-query-presets')).toBeVisible()
+  await expect(drawer.locator('.collection-list--nextbase-query-presets')).toBeVisible()
   return drawer
 }

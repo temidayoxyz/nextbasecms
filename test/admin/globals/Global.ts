@@ -1,4 +1,4 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 import { globalSlug } from '../slugs.js'
 
@@ -25,7 +25,7 @@ export const Global: GlobalConfig = {
       },
     },
     group: 'Group',
-    preview: () => 'https://payloadcms.com',
+    preview: () => 'https://cms.example.invalid',
   },
   fields: [
     {

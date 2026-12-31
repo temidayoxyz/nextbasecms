@@ -1,8 +1,8 @@
-import type { OptionObject, Payload, User } from 'payload'
+import type { OptionObject, Nextbase, User } from 'nextbase'
 
 export const getTenantOptions = async ({
   hasAccessToAllTenants,
-  payload,
+  nextbase,
   tenantsArrayFieldName,
   tenantsArrayTenantFieldName,
   tenantsCollectionSlug,
@@ -10,7 +10,7 @@ export const getTenantOptions = async ({
   user,
 }: {
   hasAccessToAllTenants: boolean
-  payload: Payload
+  nextbase: Nextbase
   tenantsArrayFieldName: string
   tenantsArrayTenantFieldName: string
   tenantsCollectionSlug: string
@@ -23,7 +23,7 @@ export const getTenantOptions = async ({
     return tenantOptions
   }
 
-  const isOrderable = payload.collections[tenantsCollectionSlug]?.config?.orderable || false
+  const isOrderable = nextbase.collections[tenantsCollectionSlug]?.config?.orderable || false
 
   const userTenantIds = !hasAccessToAllTenants
     ? (
@@ -45,7 +45,7 @@ export const getTenantOptions = async ({
     return tenantOptions
   }
 
-  const tenants = await payload.find({
+  const tenants = await nextbase.find({
     collection: tenantsCollectionSlug,
     depth: 0,
     limit: 0,

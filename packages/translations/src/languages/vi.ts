@@ -478,7 +478,7 @@ export const viTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Dán bên dưới',
     pasteField: 'Dán trường',
     pasteRow: 'Dán dòng',
-    payloadSettings: 'Cài đặt',
+    nextbaseSettings: 'Cài đặt',
     permanentlyDelete: 'Xóa vĩnh viễn',
     permanentlyDeletedCountSuccessfully: 'Đã xóa vĩnh viễn {{count}} {{label}} thành công.',
     perPage: 'Hiển thị mỗi trang: {{limit}}',

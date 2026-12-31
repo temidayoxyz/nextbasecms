@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const UsersCollection: CollectionConfig = {
   slug: 'users',
@@ -10,7 +10,7 @@ export const UsersCollection: CollectionConfig = {
     {
       name: 'name',
       type: 'text',
-      defaultValue: 'Payload dev',
+      defaultValue: 'Nextbase dev',
     },
     {
       name: 'number',

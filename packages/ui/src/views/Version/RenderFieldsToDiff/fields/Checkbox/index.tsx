@@ -1,5 +1,5 @@
 'use client'
-import type { CheckboxFieldDiffClientProps } from 'payload'
+import type { CheckboxFieldDiffClientProps } from 'nextbase'
 
 import React from 'react'
 

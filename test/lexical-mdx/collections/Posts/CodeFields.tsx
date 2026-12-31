@@ -1,8 +1,8 @@
 'use client'
 
-import type { CodeFieldClient, CodeFieldClientProps } from 'payload'
+import type { CodeFieldClient, CodeFieldClientProps } from 'nextbase'
 
-import { CodeField, useFormFields } from '@payloadcms/ui'
+import { CodeField, useFormFields } from '@nextbasecms/ui'
 import React, { useMemo } from 'react'
 
 import { languages } from './shared.js'
@@ -54,10 +54,10 @@ export const Code: React.FC<CodeFieldClientProps> = ({
               noSyntaxValidation: false,
             })
 
-            const libUri = 'node_modules/@types/payload/index.d.ts'
+            const libUri = 'node_modules/@types/nextbase/index.d.ts'
 
             const run = async () => {
-              const types = await fetch('https://unpkg.com/payload@latest/dist/index.d.ts')
+              const types = await fetch('https://unpkg.com/nextbase@latest/dist/index.d.ts')
               const libSource = await types.text()
               monaco.languages.typescript.typescriptDefaults.addExtraLib(libSource, libUri)
             }
@@ -87,17 +87,17 @@ export const Code: React.FC<CodeFieldClientProps> = ({
             allowNonTsExtensions: true,
             moduleResolution: monaco.languages.typescript.ModuleResolutionKind.NodeJs,
             paths: {
-              payload: ['file:///node_modules/payload/index.d.ts'],
+              nextbase: ['file:///node_modules/nextbase/index.d.ts'],
             },
             target: monaco.languages.typescript.ScriptTarget.ESNext,
-            typeRoots: ['node_modules/@types', 'node_modules/payload'],
+            typeRoots: ['node_modules/@types', 'node_modules/nextbase'],
           })
           const run = async () => {
-            const types = await fetch('https://unpkg.com/payload@latest/dist/index.d.ts')
+            const types = await fetch('https://unpkg.com/nextbase@latest/dist/index.d.ts')
             const typesText = await types.text()
             monaco.languages.typescript.typescriptDefaults.addExtraLib(
               typesText,
-              'file:///node_modules/payload/index.d.ts',
+              'file:///node_modules/nextbase/index.d.ts',
             )
           }
           void run()

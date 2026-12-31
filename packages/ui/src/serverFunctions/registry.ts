@@ -1,4 +1,4 @@
-import type { ServerFunction } from 'payload'
+import type { ServerFunction } from 'nextbase'
 
 import { renderTabHandler } from '../elements/Nav/SidebarTabs/renderTabServerFn.js'
 import { _internal_renderFieldHandler } from '../forms/fieldSchemasToFormState/serverFunctions/renderFieldServerFn.js'
@@ -18,9 +18,9 @@ import { renderListHandler } from '../views/List/handleServerFunction.js'
 import { getActivityWidgetDocsHandler } from '../widgets/Activity/utils/getActivityWidgetDocs.js'
 
 /**
- * The complete, framework-agnostic set of Payload server functions.
+ * The complete, framework-agnostic set of Nextbase server functions.
  *
- * Every adapter (`@payloadcms/next`, `@payloadcms/tanstack-start`) dispatches
+ * Every adapter (`@nextbasecms/next`, `@nextbasecms/tanstack-start`) dispatches
  * from this single registry via `createServerFunctionHandler`, so a handler
  * added here reaches every framework and the adapter lists can't drift.
  *

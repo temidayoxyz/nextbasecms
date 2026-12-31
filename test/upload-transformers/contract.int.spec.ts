@@ -1,9 +1,9 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.for"] }] -- Tests use the shared fixture wrapper. */
-import type { Payload, TransformFileArgs } from 'payload'
+import type { Nextbase, TransformFileArgs } from 'nextbase'
 
 import { readFile, rm } from 'fs/promises'
 import path from 'path'
-import { TransformerContractError } from 'payload'
+import { TransformerContractError } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -26,13 +26,13 @@ const textFile = (text: string) => ({
 const createNote = ({
   _transforms,
   contractStages,
-  payload,
+  nextbase,
 }: {
   _transforms?: Record<string, unknown>
   contractStages?: ContractStages
-  payload: Payload
+  nextbase: Nextbase
 }) =>
-  payload.create({
+  nextbase.create({
     collection: contractMediaSlug,
     context: contractStages ? { contractStages } : undefined,
     data: { _transforms, alt: 'note', details: { caption: 'A note' } },
@@ -68,18 +68,18 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     {
       name: 'a create',
       expected: { alt: 'note', filename: 'note.md', filesize: 5 },
-      run: async ({ payload }: { payload: Payload }) => {
-        await createNote({ contractStages: {}, payload })
+      run: async ({ nextbase }: { nextbase: Nextbase }) => {
+        await createNote({ contractStages: {}, nextbase })
       },
     },
     {
       name: 'an update, with the stored fields merged in and the new file',
       expected: { alt: 'changed', filename: 'note.md', filesize: 11 },
-      run: async ({ payload }: { payload: Payload }) => {
-        const created = await createNote({ payload })
+      run: async ({ nextbase }: { nextbase: Nextbase }) => {
+        const created = await createNote({ nextbase })
 
         resetContractCalls()
-        await payload.update({
+        await nextbase.update({
           id: created.id,
           collection: contractMediaSlug,
           context: { contractStages: {} },
@@ -90,8 +90,8 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     },
   ])(
     'should give canTransform and transformFile the working doc, and a frozen copy as originalDoc, on $name',
-    async ({ expected, run }, { payload }) => {
-      await run({ payload })
+    async ({ expected, run }, { nextbase }) => {
+      await run({ nextbase })
 
       const call = contractCalls.transformFile[0]
       const canTransformCall = contractCalls.canTransform.find(
@@ -115,11 +115,11 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
       { isStored: true, purposes: ['request-override'] },
     ])(
       'should run the $purposes phases in order, each with its own options, when isStored is $isStored, keeping _transforms',
-      async ({ isStored, purposes }, { payload, restClient }) => {
-        const created = await createNote({ _transforms: { contractSuffix: '!' }, payload })
+      async ({ isStored, purposes }, { nextbase, restClient }) => {
+        const created = await createNote({ _transforms: { contractSuffix: '!' }, nextbase })
 
         if (!isStored) {
-          await payload.db.updateOne({
+          await nextbase.db.updateOne({
             id: created.id,
             collection: contractMediaSlug,
             data: { _stored: false },
@@ -129,7 +129,7 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
         resetContractCalls()
 
         await restClient.GET(`/${contractMediaSlug}/file/${created.filename}?contract=1`)
-        const stored = await payload.findByID({ id: created.id, collection: contractMediaSlug })
+        const stored = await nextbase.findByID({ id: created.id, collection: contractMediaSlug })
 
         // The fixture's request options echo the `purpose` that its `canTransform` received.
         expect(contractCalls.handleRequest.map(({ options, slug }) => [slug, options])).toEqual(
@@ -141,14 +141,14 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
   })
 
   test('should save a _transforms change after running beforeValidate and beforeChange hooks on it', async ({
-    payload,
+    nextbase,
   }) => {
     const created = await createNote({
       contractStages: { first: setTransforms({ contractScore: 1 }) },
-      payload,
+      nextbase,
     })
 
-    const stored = await payload.findByID({ id: created.id, collection: contractMediaSlug })
+    const stored = await nextbase.findByID({ id: created.id, collection: contractMediaSlug })
 
     expect(contractHookCalls).toEqual([
       { _transforms: { contractScore: 1 }, hook: 'beforeValidate' },
@@ -158,11 +158,11 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
   })
 
   test('should save focalX and focalY from a focal point that a stage sets', async ({
-    payload,
+    nextbase,
   }) => {
     const created = await createNote({
       contractStages: { first: setTransforms({ focalPoint: { x: 20.4, y: 80 } }) },
-      payload,
+      nextbase,
     })
 
     expect(created).toMatchObject({
@@ -182,11 +182,11 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     },
   ])(
     'should reject a _transforms change with $name and keep the stored document and file',
-    async ({ draft, transforms }, { payload }) => {
-      const created = await createNote({ payload })
+    async ({ draft, transforms }, { nextbase }) => {
+      const created = await createNote({ nextbase })
 
       await expect(
-        payload.update({
+        nextbase.update({
           id: created.id,
           collection: contractMediaSlug,
           context: { contractStages: { first: setTransforms(transforms) } },
@@ -196,7 +196,7 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
         }),
       ).rejects.toThrow(TransformerContractError)
 
-      const stored = await payload.findByID({ id: created.id, collection: contractMediaSlug })
+      const stored = await nextbase.findByID({ id: created.id, collection: contractMediaSlug })
 
       expect(stored.filename).toBe(created.filename)
       expect(stored._transforms).toBeNull()
@@ -206,14 +206,14 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
 
   // Regression for a bug in #18601, where bulk updates and updates by ID resolved transformer
   // changes differently.
-  test('should give a bulk update the same result as an update by ID', async ({ payload }) => {
-    const first = await createNote({ payload })
-    const second = await createNote({ payload })
+  test('should give a bulk update the same result as an update by ID', async ({ nextbase }) => {
+    const first = await createNote({ nextbase })
+    const second = await createNote({ nextbase })
     const context = { contractStages: { first: setTransforms({ contractScore: 1 }) } }
     const update = { collection: contractMediaSlug, context, data: {}, file: textFile('new') }
 
-    const updatedByID = await payload.update({ ...update, id: first.id })
-    const bulkUpdated = await payload.update({ ...update, where: { id: { equals: second.id } } })
+    const updatedByID = await nextbase.update({ ...update, id: first.id })
+    const bulkUpdated = await nextbase.update({ ...update, where: { id: { equals: second.id } } })
 
     expect(bulkUpdated.errors).toEqual([])
     expect(bulkUpdated.docs[0]?._transforms).toEqual(updatedByID._transforms)
@@ -223,23 +223,23 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
   // Regression for a bug in #18601, where removing a group skipped its required fields. The unit
   // tests of transformUploadFile cover the other field changes.
   test('should reject the removal of a group with required fields with a TransformerContractError and save nothing', async ({
-    payload,
+    nextbase,
   }) => {
     const result = createNote({
       contractStages: { first: ({ doc }) => void delete doc.details },
-      payload,
+      nextbase,
     })
 
     await expect(result).rejects.toThrow(TransformerContractError)
     await expect(result).rejects.toThrow('"contract-first" transformer changed a document field')
 
-    const { totalDocs } = await payload.count({ collection: contractMediaSlug })
+    const { totalDocs } = await nextbase.count({ collection: contractMediaSlug })
 
     expect(totalDocs).toBe(0)
   })
 
   // Characterization: this already worked before `source` and `doc` were added.
-  test('should keep the output of a transformer that uses only file', async ({ payload }) => {
+  test('should keep the output of a transformer that uses only file', async ({ nextbase }) => {
     const created = await createNote({
       contractStages: {
         first: async ({ file }) => ({
@@ -247,14 +247,14 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
           status: 'complete',
         }),
       },
-      payload,
+      nextbase,
     })
 
     expect(await readFile(path.join(contractMediaDir, created.filename!), 'utf8')).toBe('HELLO')
   })
 
   test('should rebuild from the original when a claimed key changes, with the stored MIME type', async ({
-    payload,
+    nextbase,
   }) => {
     const contractStages = {
       first: appendSuffixToOriginal,
@@ -263,13 +263,13 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     const created = await createNote({
       _transforms: { contractSuffix: '!' },
       contractStages,
-      payload,
+      nextbase,
     })
 
     resetContractCalls()
 
     // Markdown has no file signature, so a rebuild cannot read the type from the stored bytes.
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: contractMediaSlug,
       context: { contractStages },
@@ -282,15 +282,15 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
   })
 
   test('should reject a built-in key that a stage adds and no transformer claims, and save nothing', async ({
-    payload,
+    nextbase,
   }) => {
     const crop = { height: 1, width: 1, x: 0, y: 0 }
 
     await expect(
-      createNote({ contractStages: { first: setTransforms({ crop }) }, payload }),
+      createNote({ contractStages: { first: setTransforms({ crop }) }, nextbase }),
     ).rejects.toMatchObject({ data: { errors: [{ path: '_transforms.crop' }] } })
 
-    const { totalDocs } = await payload.count({ collection: contractMediaSlug })
+    const { totalDocs } = await nextbase.count({ collection: contractMediaSlug })
 
     expect(totalDocs).toBe(0)
   })
@@ -300,22 +300,22 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     { name: 'a value its validate rejects', watermark: { text: 'forbidden' } },
   ])(
     'should reject a declared key with $name, on the key path, and save nothing',
-    async ({ watermark }, { payload }) => {
-      await expect(createNote({ _transforms: { watermark }, payload })).rejects.toMatchObject({
+    async ({ watermark }, { nextbase }) => {
+      await expect(createNote({ _transforms: { watermark }, nextbase })).rejects.toMatchObject({
         data: { errors: [{ path: '_transforms.watermark' }] },
       })
 
-      const { totalDocs } = await payload.count({ collection: contractMediaSlug })
+      const { totalDocs } = await nextbase.count({ collection: contractMediaSlug })
 
       expect(totalDocs).toBe(0)
     },
   )
 
   test('should validate a declared key on every supplied value, but not when an update leaves _transforms out', async ({
-    payload,
+    nextbase,
   }) => {
     const watermark = { text: 'draft' }
-    const created = await createNote({ _transforms: { watermark }, payload })
+    const created = await createNote({ _transforms: { watermark }, nextbase })
 
     expect(contractCalls.validate).toHaveLength(1)
     expect(contractCalls.validate[0]).toMatchObject({
@@ -329,7 +329,7 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
       value: watermark,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: created.id,
       collection: contractMediaSlug,
       data: { alt: 'changed' },
@@ -337,7 +337,7 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
 
     expect(contractCalls.validate).toHaveLength(1)
 
-    await payload.update({
+    await nextbase.update({
       id: created.id,
       collection: contractMediaSlug,
       data: { _transforms: { watermark } },
@@ -347,9 +347,9 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
   })
 
   test('should give validate the incoming file, on a create with a supplied declared key', async ({
-    payload,
+    nextbase,
   }) => {
-    await createNote({ _transforms: { watermark: { text: 'draft' } }, payload })
+    await createNote({ _transforms: { watermark: { text: 'draft' } }, nextbase })
 
     expect(contractCalls.validate[0]?.context.doc).toMatchObject({
       filename: 'note.md',
@@ -359,11 +359,11 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
   })
 
   test('should give validate the new file, not the replaced one, on an update with a supplied declared key', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await createNote({ payload })
+    const created = await createNote({ nextbase })
 
-    await payload.update({
+    await nextbase.update({
       id: created.id,
       collection: contractMediaSlug,
       data: { _transforms: { watermark: { text: 'draft' } } },
@@ -374,11 +374,11 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
   })
 
   test('should keep a saved declared value that its schema no longer accepts, on an update that leaves _transforms out', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await createNote({ payload })
+    const created = await createNote({ nextbase })
     const [version] = (
-      await payload.db.findVersions({
+      await nextbase.db.findVersions({
         collection: contractMediaSlug,
         where: { parent: { equals: created.id } },
       })
@@ -387,18 +387,18 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     const saved = { watermark: { opacity: 2, text: 'draft' } }
 
     // The collection has drafts, so an update reads the latest version.
-    await payload.db.updateOne({
+    await nextbase.db.updateOne({
       id: created.id,
       collection: contractMediaSlug,
       data: { _transforms: saved },
     })
-    await payload.db.updateVersion({
+    await nextbase.db.updateVersion({
       id: version!.id,
       collection: contractMediaSlug,
       versionData: { version: { ...version!.version, _transforms: saved } },
     })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: contractMediaSlug,
       data: { alt: 'changed' },
@@ -408,12 +408,12 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
   })
 
   test('should validate a declared key on a draft save, which skips field validation', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await createNote({ payload })
+    const created = await createNote({ nextbase })
 
     await expect(
-      payload.update({
+      nextbase.update({
         id: created.id,
         collection: contractMediaSlug,
         data: { _transforms: { watermark: { text: 'forbidden' } } },
@@ -421,7 +421,7 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
       }),
     ).rejects.toMatchObject({ data: { errors: [{ path: '_transforms.watermark' }] } })
 
-    const { totalDocs } = await payload.countVersions({
+    const { totalDocs } = await nextbase.countVersions({
       collection: contractMediaSlug,
       where: { parent: { equals: created.id } },
     })
@@ -429,44 +429,44 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     expect(totalDocs).toBe(1)
   })
 
-  test('should validate a declared key on restore, before any change', async ({ payload }) => {
-    const created = await createNote({ _transforms: { watermark: { text: 'draft' } }, payload })
+  test('should validate a declared key on restore, before any change', async ({ nextbase }) => {
+    const created = await createNote({ _transforms: { watermark: { text: 'draft' } }, nextbase })
     const [version] = (
-      await payload.db.findVersions({
+      await nextbase.db.findVersions({
         collection: contractMediaSlug,
         where: { parent: { equals: created.id } },
       })
     ).docs
 
     // The rule changed after the version was saved: its value is no longer allowed.
-    await payload.db.updateVersion({
+    await nextbase.db.updateVersion({
       id: version!.id,
       collection: contractMediaSlug,
       versionData: {
         version: { ...version!.version, _transforms: { watermark: { text: 'forbidden' } } },
       },
     })
-    await payload.update({
+    await nextbase.update({
       id: created.id,
       collection: contractMediaSlug,
       data: { _transforms: { watermark: { text: 'current' } } },
     })
 
     await expect(
-      payload.restoreVersion({
+      nextbase.restoreVersion({
         id: String(version!.id),
         collection: contractMediaSlug,
         overrideAccess: true,
       }),
     ).rejects.toMatchObject({ data: { errors: [{ path: '_transforms.watermark' }] }, status: 400 })
 
-    const current = await payload.findByID({ id: created.id, collection: contractMediaSlug })
+    const current = await nextbase.findByID({ id: created.id, collection: contractMediaSlug })
 
     expect(current._transforms).toEqual({ watermark: { text: 'current' } })
   })
 
   test('should validate a declared key that a stage changes, and save nothing when it fails', async ({
-    payload,
+    nextbase,
   }) => {
     await expect(
       createNote({
@@ -474,11 +474,11 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
           first: setTransforms({ watermark: { text: 'forbidden' } }),
           handledTransformKeys: ['watermark'],
         },
-        payload,
+        nextbase,
       }),
     ).rejects.toMatchObject({ data: { errors: [{ path: '_transforms.watermark' }] } })
 
-    const { totalDocs } = await payload.count({ collection: contractMediaSlug })
+    const { totalDocs } = await nextbase.count({ collection: contractMediaSlug })
 
     expect(totalDocs).toBe(0)
   })
@@ -491,15 +491,15 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     const createImage = async ({
       _transforms,
       contractStages,
-      payload,
+      nextbase,
     }: {
       _transforms?: Record<string, unknown>
       contractStages?: ContractStages
-      payload: Payload
+      nextbase: Nextbase
     }) => {
       const data = await readFile(path.resolve(dirname, 'image.png'))
 
-      return payload.create({
+      return nextbase.create({
         collection: variantMediaSlug,
         context: { contractStages },
         data: { _transforms },
@@ -509,19 +509,19 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     }
 
     test('should reject a key that only a request-time stage claims on create, because the stored size cannot apply it', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
         createImage({
           _transforms: { rotate: { angle: 90 } },
           contractStages: { requestClaims: ['rotate'] },
-          payload,
+          nextbase,
         }),
       ).rejects.toMatchObject({
         data: { errors: [expect.objectContaining({ path: '_transforms.rotate' })] },
       })
 
-      const { totalDocs } = await payload.count({
+      const { totalDocs } = await nextbase.count({
         collection: variantMediaSlug,
         overrideAccess: true,
       })
@@ -530,12 +530,12 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     })
 
     test('should reject the same key on update, and keep the document and its stored size', async ({
-      payload,
+      nextbase,
     }) => {
-      const created = await createImage({ payload })
+      const created = await createImage({ nextbase })
 
       await expect(
-        payload.update({
+        nextbase.update({
           id: created.id,
           collection: variantMediaSlug,
           context: { contractStages: { requestClaims: ['rotate'] } },
@@ -547,7 +547,7 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
       })
 
       expect(
-        await payload.findByID({
+        await nextbase.findByID({
           id: created.id,
           collection: variantMediaSlug,
           overrideAccess: true,
@@ -560,9 +560,9 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     })
 
     test('should pass a stage its own canTransform options in the main-file run and in each variant run', async ({
-      payload,
+      nextbase,
     }) => {
-      await createImage({ contractStages: {}, payload })
+      await createImage({ contractStages: {}, nextbase })
 
       // One stage in the main-file run and in the thumbnail run.
       expect(contractCalls.transformFile.map(({ options }) => options)).toEqual([
@@ -578,18 +578,18 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     })
 
     test('should make the sharp size again when only a key that a stage running on the size claims changes', async ({
-      payload,
+      nextbase,
     }) => {
       const contractStages: ContractStages = { handledTransformKeys: ['watermark'] }
       const created = await createImage({
         _transforms: { watermark: { text: 'draft' } },
         contractStages,
-        payload,
+        nextbase,
       })
 
       resetContractCalls()
 
-      const updated = await payload.update({
+      const updated = await nextbase.update({
         id: created.id,
         collection: variantMediaSlug,
         context: { contractStages },
@@ -611,19 +611,19 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     })
 
     test('should make the sharp size again when only a key that a stage claims only on the size changes', async ({
-      payload,
+      nextbase,
     }) => {
       // The stage runs on the main file and on the size, but claims `watermark` only on the size.
       const contractStages: ContractStages = { variantClaims: ['watermark'] }
       const created = await createImage({
         _transforms: { watermark: { text: 'draft' } },
         contractStages,
-        payload,
+        nextbase,
       })
 
       resetContractCalls()
 
-      const updated = await payload.update({
+      const updated = await nextbase.update({
         id: created.id,
         collection: variantMediaSlug,
         context: { contractStages },
@@ -644,7 +644,7 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     })
 
     test('should keep the main-file run doc changes and give variant runs a frozen copy', async ({
-      payload,
+      nextbase,
     }) => {
       const created = await createImage({
         contractStages: {
@@ -654,7 +654,7 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
             }
           },
         },
-        payload,
+        nextbase,
       })
 
       const calls = contractCalls.transformFile
@@ -665,11 +665,11 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     })
 
     test('should give validate the read file, on a create from a URL where a stage changes a declared key', async ({
-      payload,
+      nextbase,
     }) => {
-      const source = await createImage({ payload })
+      const source = await createImage({ nextbase })
 
-      await payload.create({
+      await nextbase.create({
         collection: variantMediaSlug,
         context: {
           contractStages: {
@@ -685,7 +685,7 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
         data: {
           _transforms: { crop: { height: 10, width: 10, x: 0, y: 0 } },
           filename: source.filename,
-          url: new URL(source.url!, 'http://payload.local').pathname,
+          url: new URL(source.url!, 'http://nextbase.local').pathname,
         },
         overrideAccess: true,
       })
@@ -697,11 +697,11 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
     })
 
     test('should give validate the read file, on a create from a URL with a supplied declared key', async ({
-      payload,
+      nextbase,
     }) => {
-      const source = await createImage({ payload })
+      const source = await createImage({ nextbase })
 
-      await payload.create({
+      await nextbase.create({
         collection: variantMediaSlug,
         context: { contractStages: { handledTransformKeys: ['watermark'] } },
         // A crop makes the create wait for the file, which is read from the collection's folder.
@@ -711,7 +711,7 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
             watermark: { text: 'draft' },
           },
           filename: source.filename,
-          url: new URL(source.url!, 'http://payload.local').pathname,
+          url: new URL(source.url!, 'http://nextbase.local').pathname,
         },
         overrideAccess: true,
       })
@@ -723,12 +723,12 @@ test.suite('File transformer contract', { config: './config.ts' }, () => {
       })
     })
 
-    test('should reject a doc change from a variant run', async ({ payload }) => {
+    test('should reject a doc change from a variant run', async ({ nextbase }) => {
       await expect(
-        createImage({ contractStages: { first: setTransforms({ contractScore: 1 }) }, payload }),
+        createImage({ contractStages: { first: setTransforms({ contractScore: 1 }) }, nextbase }),
       ).rejects.toThrow()
 
-      const { totalDocs } = await payload.count({
+      const { totalDocs } = await nextbase.count({
         collection: variantMediaSlug,
         overrideAccess: true,
       })

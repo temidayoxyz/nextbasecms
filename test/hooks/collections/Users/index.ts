@@ -1,6 +1,6 @@
-import type { BeforeLoginHook, CollectionConfig, Payload } from 'payload'
+import type { BeforeLoginHook, CollectionConfig, Nextbase } from 'nextbase'
 
-import { AuthenticationError } from 'payload'
+import { AuthenticationError } from 'nextbase'
 
 import { devUser, regularUser } from '../../../credentials.js'
 import { afterLoginHook } from './afterLoginHook.js'
@@ -15,13 +15,13 @@ const beforeLoginHook: BeforeLoginHook = ({ req, user }) => {
   return user
 }
 
-export const seedHooksUsers = async (payload: Payload) => {
-  await payload.create({
+export const seedHooksUsers = async (nextbase: Nextbase) => {
+  await nextbase.create({
     collection: hooksUsersSlug,
     data: devUser,
     overrideAccess: true,
   })
-  await payload.create({
+  await nextbase.create({
     collection: hooksUsersSlug,
     data: regularUser,
     overrideAccess: true,

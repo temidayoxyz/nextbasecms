@@ -1,9 +1,9 @@
 import type { DrizzleSnapshotJSON } from 'drizzle-kit/api'
-import type { CreateMigration } from 'payload'
+import type { CreateMigration } from 'nextbase'
 
 import fs from 'fs'
 import path from 'path'
-import { getPredefinedMigration, writeMigrationIndex } from 'payload'
+import { getPredefinedMigration, writeMigrationIndex } from 'nextbase'
 import prompts from 'prompts'
 
 import type { DrizzleAdapter } from '../types.js'
@@ -22,9 +22,9 @@ export const buildCreateMigration = ({
   const dirname = path.dirname(filename)
   return async function createMigration(
     this: DrizzleAdapter,
-    { file, forceAcceptWarning, migrationName, payload, shouldPrompt = true, skipEmpty },
+    { file, forceAcceptWarning, migrationName, nextbase, shouldPrompt = true, skipEmpty },
   ) {
-    const dir = payload.db.migrationDir
+    const dir = nextbase.db.migrationDir
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir)
     }
@@ -44,7 +44,7 @@ export const buildCreateMigration = ({
       dirname,
       file,
       migrationName,
-      payload,
+      nextbase,
     })
 
     imports = predefinedMigration.imports
@@ -59,7 +59,7 @@ export const buildCreateMigration = ({
     const filePath = `${dir}/${fileName}`
 
     if (typeof predefinedMigration.dynamic === 'function') {
-      const dynamicResult = await predefinedMigration.dynamic({ filePath, payload })
+      const dynamicResult = await predefinedMigration.dynamic({ filePath, nextbase })
 
       if (dynamicResult.upSQL) {
         upSQL = dynamicResult.upSQL
@@ -98,13 +98,13 @@ export const buildCreateMigration = ({
         }
       }
 
-      payload.logger.info('Starting migration: generating UP statements...')
+      nextbase.logger.info('Starting migration: generating UP statements...')
       const sqlStatementsUp = await generateMigration(drizzleJsonBefore, drizzleJsonAfter)
 
-      payload.logger.info('Migration UP complete. Generating DOWN statements...')
+      nextbase.logger.info('Migration UP complete. Generating DOWN statements...')
       const sqlStatementsDown = await generateMigration(drizzleJsonAfter, drizzleJsonBefore)
 
-      payload.logger.info('Migration DOWN statements generation complete.')
+      nextbase.logger.info('Migration DOWN statements generation complete.')
 
       const sqlExecute = `await db.${executeMethod}(` + 'sql`'
 
@@ -139,7 +139,7 @@ export const buildCreateMigration = ({
     const data = getMigrationTemplate({
       downSQL: downSQL || `  // Migration code`,
       imports,
-      packageName: payload.db.packageName,
+      packageName: nextbase.db.packageName,
       upSQL: upSQL || `  // Migration code`,
     })
 
@@ -148,9 +148,9 @@ export const buildCreateMigration = ({
     // write migration
     fs.writeFileSync(fullPath, data)
 
-    writeMigrationIndex({ migrationsDir: payload.db.migrationDir })
+    writeMigrationIndex({ migrationsDir: nextbase.db.migrationDir })
 
-    payload.logger.info({ msg: `Migration created at ${fullPath}` })
+    nextbase.logger.info({ msg: `Migration created at ${fullPath}` })
 
     return { created: true, path: fullPath }
   }

@@ -1,4 +1,4 @@
-import type { TFunction } from '@payloadcms/translations'
+import type { TFunction } from '@nextbasecms/translations'
 
 import type { Pill } from '../../../elements/Pill/index.js'
 

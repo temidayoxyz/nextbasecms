@@ -1,5 +1,5 @@
 'use client'
-import type { RelationshipFieldClientProps, ValueWithRelation } from 'payload'
+import type { RelationshipFieldClientProps, ValueWithRelation } from 'nextbase'
 
 import React, { useCallback, useMemo } from 'react'
 

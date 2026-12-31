@@ -1,13 +1,13 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-import { APIError, createAuthToken, executeAuthStrategies, redeemRefreshToken } from 'payload'
+import { APIError, createAuthToken, executeAuthStrategies, redeemRefreshToken } from 'nextbase'
 
 import type { MCPOAuthTokens } from '../types.js'
 
 import { seal, unseal } from '../utils/seal.js'
 
 /**
- * The default `issueToken`: a Payload login token, sealed so it only works for MCP, where
+ * The default `issueToken`: a Nextbase login token, sealed so it only works for MCP, where
  * `authenticateLoginToken` unseals it. Otherwise an MCP client could use it as the user's admin
  * panel login. When the collection uses sessions, the client also gets a refresh token.
  */
@@ -16,18 +16,18 @@ export const issueLoginToken = async ({
   req,
 }: {
   client: { name: string; redirectURI: string }
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<MCPOAuthTokens> => {
-  const collectionConfig = req.payload.collections[req.user!.collection]!.config
+  const collectionConfig = req.nextbase.collections[req.user!.collection]!.config
 
   if (collectionConfig.auth.disableLocalStrategy) {
     throw new APIError(
-      `MCP clients can't get Payload login tokens for the "${collectionConfig.slug}" collection because its local strategy is disabled. Pass oauth.issueToken to the MCP plugin.`,
+      `MCP clients can't get Nextbase login tokens for the "${collectionConfig.slug}" collection because its local strategy is disabled. Pass oauth.issueToken to the MCP plugin.`,
     )
   }
 
   // The full document, like the one a password login starts its session on
-  const user = (await req.payload.db.findOne<NonNullable<PayloadRequest['user']>>({
+  const user = (await req.nextbase.db.findOne<NonNullable<NextbaseRequest['user']>>({
     collection: collectionConfig.slug,
     req,
     where: { id: { equals: req.user!.id } },
@@ -52,14 +52,14 @@ export const issueLoginToken = async ({
   }
 }
 
-/** The default `refreshToken`. Payload logs out the session when a refresh token is reused. */
+/** The default `refreshToken`. Nextbase logs out the session when a refresh token is reused. */
 export const refreshLoginToken = async ({
   refreshToken,
   req,
   reuseInterval,
 }: {
   refreshToken: string
-  req: PayloadRequest
+  req: NextbaseRequest
   /** See `redeemRefreshToken`. */
   reuseInterval?: number
 }): Promise<MCPOAuthTokens | null> => {
@@ -79,9 +79,9 @@ export const authenticateLoginToken = async ({
   req,
   token,
 }: {
-  req: PayloadRequest
+  req: NextbaseRequest
   token: string
-}): Promise<PayloadRequest['user']> => {
+}): Promise<NextbaseRequest['user']> => {
   const loginToken = unseal<{ token: string }>({ type: 'access', req, value: token })
 
   if (!loginToken) {
@@ -93,8 +93,8 @@ export const authenticateLoginToken = async ({
     DisableAutologin: 'true',
   })
 
-  return (await executeAuthStrategies({ headers, payload: req.payload, req })).user
+  return (await executeAuthStrategies({ headers, nextbase: req.nextbase, req })).user
 }
 
-const sealLoginToken = ({ req, token }: { req: PayloadRequest; token: string }): string =>
+const sealLoginToken = ({ req, token }: { req: NextbaseRequest; token: string }): string =>
   seal({ type: 'access', data: { token }, req })

@@ -15,8 +15,8 @@ Arrays are useful for many different types of content from simple to complex, su
 - Event agenda "timeslots" where you need to specify start & end time ([date field](/docs/fields/date)), label ([text field](/docs/fields/text)), and Learn More page [relationship](/docs/fields/relationship)
 
 <LightDarkImage
-  srcLight="https://payloadcms.com/images/docs/fields/array.png"
-  srcDark="https://payloadcms.com/images/docs/fields/array-dark.png"
+  srcLight="https://cms.example.invalid/images/docs/fields/array.png"
+  srcDark="https://cms.example.invalid/images/docs/fields/array-dark.png"
   alt="Array field with two Rows in Nextbase CMS Admin Panel"
   caption="Admin Panel screenshot of an Array field with two Rows"
 />
@@ -24,7 +24,7 @@ Arrays are useful for many different types of content from simple to complex, su
 To create an Array Field, set the `type` to `array` in your [Field Config](./overview):
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyArrayField: Field = {
   // ...
@@ -60,7 +60,7 @@ export const MyArrayField: Field = {
 | **`interfaceName`** | Create a top level, reusable [Typescript interface](/docs/typescript/generating-types#custom-field-interfaces) & [GraphQL type](/docs/graphql/graphql-schema#custom-field-schemas).                                                                                                  |
 | **`dbName`**        | Custom table name for the field when using SQL Database Adapter ([Postgres](/docs/database/postgres)). Auto-generated from name if not defined.                                                                                                                                      |
 | **`jsonSchema`**    | Override field JSON Schema used for type generation and MCP validation                                                                                                                                                                                                               |
-| **`virtual`**       | Provide `true` to disable field in the database, or provide a string path to [link the field with a relationship](/docs/fields/overview#string-path-virtual-fields). See [Virtual Fields](https://payloadcms.com/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges) |
+| **`virtual`**       | Provide `true` to disable field in the database, or provide a string path to [link the field with a relationship](/docs/fields/overview#string-path-virtual-fields). See [Virtual Fields](https://cms.example.invalid/blog/learn-how-virtual-fields-can-help-solve-common-cms-challenges) |
 
 _\* An asterisk denotes that a property is required._
 
@@ -79,7 +79,7 @@ _\* An asterisk denotes that a property is required._
 To customize the appearance and behavior of the Array Field in the [Admin Panel](../admin/overview), you can use the `admin` option:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyArrayField: Field = {
   // ...
@@ -103,7 +103,7 @@ The Array Field inherits all of the default admin options from the base [Field A
 In this example, we have an Array Field called `slider` that contains a set of fields for a simple image slider. Each row in the array has a `title`, `image`, and `caption`. We also customize the row label to display the title if it exists, or a default label if it doesn't.
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const ExampleCollection: CollectionConfig = {
   slug: 'example-collection',
@@ -149,8 +149,8 @@ export const ExampleCollection: CollectionConfig = {
 
 ```tsx
 import type React from 'react'
-import { ArrayField } from '@payloadcms/ui'
-import type { ArrayFieldServerProps } from 'payload'
+import { ArrayField } from '@nextbasecms/ui'
+import type { ArrayFieldServerProps } from 'nextbase'
 
 export const CustomArrayFieldServer: React.FC<ArrayFieldServerProps> = ({
   clientField,
@@ -174,8 +174,8 @@ export const CustomArrayFieldServer: React.FC<ArrayFieldServerProps> = ({
 ```tsx
 'use client'
 import React from 'react'
-import { ArrayField } from '@payloadcms/ui'
-import type { ArrayFieldClientProps } from 'payload'
+import { ArrayField } from '@nextbasecms/ui'
+import type { ArrayFieldClientProps } from 'nextbase'
 
 export const CustomArrayFieldClient: React.FC<ArrayFieldClientProps> = (
   props,
@@ -190,8 +190,8 @@ export const CustomArrayFieldClient: React.FC<ArrayFieldClientProps> = (
 
 ```tsx
 import React from 'react'
-import { FieldLabel } from '@payloadcms/ui'
-import type { ArrayFieldLabelServerProps } from 'payload'
+import { FieldLabel } from '@nextbasecms/ui'
+import type { ArrayFieldLabelServerProps } from 'nextbase'
 
 export const CustomArrayFieldLabelServer: React.FC<
   ArrayFieldLabelServerProps
@@ -210,9 +210,9 @@ export const CustomArrayFieldLabelServer: React.FC<
 
 ```tsx
 'use client'
-import type { ArrayFieldLabelClientProps } from 'payload'
+import type { ArrayFieldLabelClientProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomArrayFieldLabelClient: React.FC<
@@ -233,7 +233,7 @@ export const CustomArrayFieldLabelClient: React.FC<
 ```tsx
 'use client'
 
-import { useRowLabel } from '@payloadcms/ui'
+import { useRowLabel } from '@nextbasecms/ui'
 
 export const ArrayRowLabel = () => {
   const { data, rowNumber } = useRowLabel<{ title?: string }>()

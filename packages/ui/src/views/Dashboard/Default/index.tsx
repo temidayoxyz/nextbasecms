@@ -1,11 +1,11 @@
-import type { AdminViewServerPropsOnly, Locale, ServerProps, User } from 'payload'
+import type { AdminViewServerPropsOnly, Locale, ServerProps, User } from 'nextbase'
 
 import React from 'react'
 
 import type { groupNavItems } from '../../../utilities/groupNavItems.js'
 
 import { RenderServerComponent } from '../../../elements/RenderServerComponent/index.js'
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
 import { Gutter } from '../../../exports/client/index.js'
 import { ModularDashboard } from './ModularDashboard/index.js'
 
@@ -36,20 +36,20 @@ export type DashboardViewServerPropsOnly = {
 export type DashboardViewServerProps = DashboardViewClientProps & DashboardViewServerPropsOnly
 
 export function DefaultDashboard(props: DashboardViewServerProps) {
-  const { i18n, locale, params, payload, permissions, searchParams, server, user } = props
-  const { afterDashboard, beforeDashboard } = payload.config.admin.components
+  const { i18n, locale, params, nextbase, permissions, searchParams, server, user } = props
+  const { afterDashboard, beforeDashboard } = nextbase.config.admin.components
 
   return (
     <Gutter className={baseClass}>
       {beforeDashboard &&
         RenderServerComponent({
           Component: beforeDashboard,
-          importMap: payload.importMap,
+          importMap: nextbase.importMap,
           serverProps: {
             i18n,
             locale,
             params,
-            payload,
+            nextbase,
             permissions,
             searchParams,
             server,
@@ -60,12 +60,12 @@ export function DefaultDashboard(props: DashboardViewServerProps) {
       {afterDashboard &&
         RenderServerComponent({
           Component: afterDashboard,
-          importMap: payload.importMap,
+          importMap: nextbase.importMap,
           serverProps: {
             i18n,
             locale,
             params,
-            payload,
+            nextbase,
             permissions,
             searchParams,
             server,

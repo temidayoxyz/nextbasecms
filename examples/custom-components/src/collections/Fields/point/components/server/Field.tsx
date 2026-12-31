@@ -1,7 +1,7 @@
-import type { PointFieldServerProps } from 'payload'
+import type { PointFieldServerProps } from 'nextbase'
 import type React from 'react'
 
-import { PointField } from '@payloadcms/ui'
+import { PointField } from '@nextbasecms/ui'
 
 export const CustomPointFieldServer: React.FC<PointFieldServerProps> = ({
   clientField,

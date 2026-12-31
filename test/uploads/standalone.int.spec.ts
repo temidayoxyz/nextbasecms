@@ -14,9 +14,9 @@ const next = fileURLToPath(import.meta.resolve('next/dist/bin/next'))
 const image = path.join(import.meta.dirname, 'small.png')
 
 async function buildStandalone({
-  withPayload,
+  withNextbase,
 }: {
-  withPayload: boolean
+  withNextbase: boolean
 }): Promise<typeof FileType> {
   const app = await mkdtemp(path.join(import.meta.dirname, 'standalone-'))
   onTestFinished(() => rm(app, { force: true, recursive: true }))
@@ -27,12 +27,12 @@ async function buildStandalone({
     env: {
       NEXT_TELEMETRY_DISABLED: '1',
       NODE_ENV: 'production',
-      USE_WITH_PAYLOAD: String(withPayload),
+      USE_WITH_NEXTBASE: String(withNextbase),
     },
   })
 
   // Isolate the build so Node cannot fall back to the workspace's node_modules.
-  const output = await mkdtemp(path.join(tmpdir(), 'payload-standalone-'))
+  const output = await mkdtemp(path.join(tmpdir(), 'nextbase-standalone-'))
   onTestFinished(() => rm(output, { force: true, recursive: true }))
   await cp(path.join(app, '.next/standalone'), output, { recursive: true, verbatimSymlinks: true })
 
@@ -42,17 +42,17 @@ async function buildStandalone({
 }
 
 test.suite('Standalone upload type detection', {}, () => {
-  test('only detects files on disk when withPayload includes the Node tokenizer', async () => {
-    const plain = await buildStandalone({ withPayload: false })
+  test('only detects files on disk when withNextbase includes the Node tokenizer', async () => {
+    const plain = await buildStandalone({ withNextbase: false })
     await expect(
       plain.fileTypeFromFile(image),
-      'If Next.js can now detect the PNG without withPayload, remove the strtok3 tracing workaround.',
+      'If Next.js can now detect the PNG without withNextbase, remove the strtok3 tracing workaround.',
     ).rejects.toMatchObject({
       code: 'ERR_MODULE_NOT_FOUND',
       message: expect.stringMatching(/strtok3[/\\]lib[/\\]index\.js/),
     })
 
-    const wrapped = await buildStandalone({ withPayload: true })
+    const wrapped = await buildStandalone({ withNextbase: true })
     expect(await wrapped.fileTypeFromFile(image)).toMatchObject({ mime: 'image/png' })
   }, 180_000)
 })

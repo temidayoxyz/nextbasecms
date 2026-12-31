@@ -1,10 +1,10 @@
 import type {
   SerializedEditorState,
   SerializedLexicalNode,
-} from '@payloadcms/richtext-lexical/lexical'
-import type { CollectionConfig, FieldAccess } from 'payload'
+} from '@nextbasecms/richtext-lexical/lexical'
+import type { CollectionConfig, FieldAccess } from 'nextbase'
 
-import { BlocksFeature, createServerFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { BlocksFeature, createServerFeature, lexicalEditor } from '@nextbasecms/richtext-lexical'
 
 import { ownedDocumentsSlug, ownerOnlyTextPrefix } from '../../shared.js'
 

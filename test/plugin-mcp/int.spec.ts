@@ -1,9 +1,9 @@
 import type { JsonSchemaType, OAuthClientProvider } from '@modelcontextprotocol/client'
-import type { MCPOAuthConfig, SanitizedMCPPluginConfig } from '@payloadcms/plugin-mcp'
-import type { Payload, PayloadRequest, UploadInstructions } from 'payload'
+import type { MCPOAuthConfig, SanitizedMCPPluginConfig } from '@nextbasecms/plugin-mcp'
+import type { Nextbase, NextbaseRequest, UploadInstructions } from 'nextbase'
 
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
-import { oauthProtectedResourceHandler } from '@payloadcms/plugin-mcp'
+import { oauthProtectedResourceHandler } from '@nextbasecms/plugin-mcp'
 import { createHash, randomUUID } from 'crypto'
 import { readFile } from 'fs/promises'
 import path from 'path'
@@ -107,11 +107,11 @@ function draft2020Violations(schema: unknown, rootPath: string): string[] {
   return errors
 }
 const enableOAuth = (
-  payload: Payload,
+  nextbase: Nextbase,
   oauth: MCPOAuthConfig = { type: 'external', authorizationServers: ['https://auth.example.com'] },
 ) => {
-  const plugin = payload.config.plugins?.find(
-    (plugin) => plugin.slug === '@payloadcms/plugin-mcp',
+  const plugin = nextbase.config.plugins?.find(
+    (plugin) => plugin.slug === '@nextbasecms/plugin-mcp',
   ) as any
   plugin.sanitizedOptions.oauth = oauth
   onTestFinished(() => {
@@ -121,15 +121,15 @@ const enableOAuth = (
 /** Sets a plugin option that the test config leaves unset, for the current test only. */
 const setPluginOption = <TKey extends 'access' | 'overrideGetAuthorizedMCP'>({
   key,
-  payload,
+  nextbase,
   value,
 }: {
   key: TKey
-  payload: Payload
+  nextbase: Nextbase
   value: SanitizedMCPPluginConfig[TKey]
 }) => {
-  const plugin = payload.config.plugins?.find(
-    (plugin) => plugin.slug === '@payloadcms/plugin-mcp',
+  const plugin = nextbase.config.plugins?.find(
+    (plugin) => plugin.slug === '@nextbasecms/plugin-mcp',
   ) as any
   plugin.sanitizedOptions[key] = value
   onTestFinished(() => {
@@ -168,7 +168,7 @@ const postInitialize = ({
       ...(authorization ? { Authorization: authorization } : {}),
     },
   })
-test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests: false }, () => {
+test.suite('@nextbasecms/plugin-mcp', { config: './config.ts', resetBetweenTests: false }, () => {
   describe.for(protocolEras)('$label', ({ protocolEra }) => {
     const { it, testModern } = createMcpTests({ protocolEra })
 
@@ -305,7 +305,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         id: null,
         error: {
           code: -32000,
-          message: 'Payload Too Large: Request body must not exceed 5242880 bytes',
+          message: 'Nextbase Too Large: Request body must not exceed 5242880 bytes',
         },
         jsonrpc: '2.0',
       })
@@ -389,9 +389,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should run the auth strategies once per MCP request', async ({
         getApiKey,
         mcp,
-        payload,
+        nextbase,
       }) => {
-        const apiKeyStrategy = payload.authStrategies.find(({ name }) => name === 'users-api-key')!
+        const apiKeyStrategy = nextbase.authStrategies.find(({ name }) => name === 'users-api-key')!
         const authenticate = vi.spyOn(apiKeyStrategy, 'authenticate')
         onTestFinished(() => authenticate.mockRestore())
 
@@ -449,11 +449,11 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         getApiKey,
         getLimitedApiKey,
         mcp,
-        payload,
+        nextbase,
       }) => {
         setPluginOption({
           key: 'access',
-          payload,
+          nextbase,
           value: ({ req }) => req.user?.email === devUser.email,
         })
 
@@ -469,10 +469,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should give the plugin access the user and their permissions', async ({
         getApiKey,
         mcp,
-        payload,
+        nextbase,
       }) => {
         const access = vi.fn(() => true)
-        setPluginOption({ key: 'access', payload, value: access })
+        setPluginOption({ key: 'access', nextbase, value: access })
 
         await mcp.rawPost({ apiKey: await getApiKey(), body: initializeBody })
 
@@ -486,10 +486,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should skip the plugin access when overrideAccess is enabled', async ({
         getApiKey,
         mcp,
-        payload,
+        nextbase,
       }) => {
         const access = vi.fn(() => false)
-        setPluginOption({ key: 'access', payload, value: access })
+        setPluginOption({ key: 'access', nextbase, value: access })
         vi.stubEnv('NODE_ENV', 'development')
 
         const client = await mcp.connect(await getApiKey(), { overrideAccess: true })
@@ -501,13 +501,13 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should let overrideGetAuthorizedMCP replace the plugin access', async ({
         getApiKey,
         mcp,
-        payload,
+        nextbase,
       }) => {
         const access = vi.fn(() => false)
-        setPluginOption({ key: 'access', payload, value: access })
+        setPluginOption({ key: 'access', nextbase, value: access })
         setPluginOption({
           key: 'overrideGetAuthorizedMCP',
-          payload,
+          nextbase,
           value: ({ overrideAccess, pluginConfig, req }) => {
             req.user = null
             return { items: pluginConfig.items, overrideAccess }
@@ -522,10 +522,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
     })
     test.describe('OAuth', () => {
       it('should challenge requests without an authenticated user', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        enableOAuth(payload)
+        enableOAuth(nextbase)
         const challenge = `Bearer error="invalid_token", error_description="Unauthorized, you must be logged in to make this request.", resource_metadata="${restClient.serverURL}/api/mcp/oauth-protected-resource"`
 
         for (const authorization of [undefined, 'Bearer invalid-token']) {
@@ -548,15 +548,15 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           (await postInitialize({ authorization: `Bearer ${token}`, restClient })).status,
         ).toBe(200)
       })
-      it('should include the base path in the MCP address', async ({ payload, restClient }) => {
-        enableOAuth(payload)
+      it('should include the base path in the MCP address', async ({ nextbase, restClient }) => {
+        enableOAuth(nextbase)
         // An app served under a Next.js base path
         vi.stubEnv('NEXT_BASE_PATH', '/cms')
         onTestFinished(() => {
           vi.unstubAllEnvs()
         })
 
-        const response = await oauthProtectedResourceHandler({ config: payload.config })(
+        const response = await oauthProtectedResourceHandler({ config: nextbase.config })(
           new Request(`${restClient.serverURL}/.well-known/oauth-protected-resource/cms/api/mcp`),
         )
 
@@ -565,10 +565,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         })
       })
       it('should challenge signed-out GET requests, which some clients use to find the sign-in', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        enableOAuth(payload)
+        enableOAuth(nextbase)
 
         const response = await restClient.GET('/mcp')
 
@@ -578,12 +578,12 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         )
       })
       it('should serve authorization servers returned by a function of the request', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        enableOAuth(payload, {
+        enableOAuth(nextbase, {
           type: 'external',
-          authorizationServers: ({ req }: { req: PayloadRequest }) => [
+          authorizationServers: ({ req }: { req: NextbaseRequest }) => [
             `${new URL(req.url!).origin}/issuer/`,
           ],
         })
@@ -595,12 +595,12 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(metadata.authorization_servers).toEqual([`${restClient.serverURL}/issuer/`])
       })
       it('should challenge signed-out requests when access callbacks expect a user', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        enableOAuth(payload)
-        const plugin = payload.config.plugins?.find(
-          (plugin) => plugin.slug === '@payloadcms/plugin-mcp',
+        enableOAuth(nextbase)
+        const plugin = nextbase.config.plugins?.find(
+          (plugin) => plugin.slug === '@nextbasecms/plugin-mcp',
         ) as any
         const tool = plugin.sanitizedOptions.items.find(
           (item: any) => item.configKey === 'hiddenTool',
@@ -608,7 +608,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         // With OAuth, only signed-in users can use MCP, so this callback expects a user
         const access = vi
           .spyOn(tool.tool, 'access')
-          .mockImplementation(({ req }: any) => req.user.email.endsWith('@payloadcms.com'))
+          .mockImplementation(({ req }: any) => req.user.email.endsWith('@nextbasecms.com'))
         onTestFinished(() => access.mockRestore())
 
         const response = await restClient.POST('/mcp', {
@@ -619,20 +619,20 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(response.status).toBe(401)
       })
       it('should challenge signed-out requests before running the plugin access', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        enableOAuth(payload)
+        enableOAuth(nextbase)
         const access = vi.fn(() => false)
-        setPluginOption({ key: 'access', payload, value: access })
+        setPluginOption({ key: 'access', nextbase, value: access })
 
         const response = await postInitialize({ restClient })
 
         expect(response.status).toBe(401)
         expect(access).not.toHaveBeenCalled()
       })
-      it('should tell clients which scopes to request', async ({ payload, restClient }) => {
-        enableOAuth(payload, {
+      it('should tell clients which scopes to request', async ({ nextbase, restClient }) => {
+        enableOAuth(nextbase, {
           type: 'external',
           authorizationServers: ['https://auth.example.com'],
           scopes: ['openid', 'email'],
@@ -650,10 +650,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(metadata.scopes_supported).toEqual(['openid', 'email'])
       })
       it('should base the metadata on oauth.resource when it is a function', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        enableOAuth(payload, {
+        enableOAuth(nextbase, {
           type: 'external',
           authorizationServers: ['https://auth.example.com'],
           resource: ({ req }) => `https://${req.headers.get('x-forwarded-host')}/api/mcp`,
@@ -677,14 +677,14 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should tell auth strategies which address MCP access tokens are for', async ({
         getApiKey,
         mcp,
-        payload,
+        nextbase,
       }) => {
-        enableOAuth(payload, {
+        enableOAuth(nextbase, {
           type: 'external',
           authorizationServers: ['https://auth.example.com'],
           resource: 'https://mcp.example.com/api/mcp',
         })
-        const apiKeyStrategy = payload.authStrategies.find(({ name }) => name === 'users-api-key')!
+        const apiKeyStrategy = nextbase.authStrategies.find(({ name }) => name === 'users-api-key')!
         const { authenticate } = apiKeyStrategy
         const resources: Array<string | undefined> = []
         const spy = vi.spyOn(apiKeyStrategy, 'authenticate').mockImplementation((args) => {
@@ -704,9 +704,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should run requests as the authenticated user', async ({
         getLimitedApiKey,
         mcp,
-        payload,
+        nextbase,
       }) => {
-        enableOAuth(payload)
+        enableOAuth(nextbase)
         const client = await mcp.connect(await getLimitedApiKey())
         const { tools } = await client.listTools()
 
@@ -714,15 +714,15 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(tools.some((tool) => tool.name === 'updateGlobal')).toBe(false)
       })
       it('should run requests as the user oauth.authenticate returns', async ({
-        payload,
+        nextbase,
         restClient,
         userId,
       }) => {
         const authenticate = vi.fn(
-          async ({ req, token }: { req: PayloadRequest; token: string }) =>
+          async ({ req, token }: { req: NextbaseRequest; token: string }) =>
             token === 'opaque-token'
               ? {
-                  ...(await req.payload.findByID({
+                  ...(await req.nextbase.findByID({
                     id: userId,
                     collection: 'users',
                     overrideAccess: true,
@@ -731,7 +731,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
                 }
               : null,
         )
-        enableOAuth(payload, { type: 'builtin', authenticate })
+        enableOAuth(nextbase, { type: 'builtin', authenticate })
 
         const authenticated = await postInitialize({
           authorization: 'Bearer opaque-token',
@@ -748,10 +748,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should not call oauth.authenticate for API key requests', async ({
         getApiKey,
         mcp,
-        payload,
+        nextbase,
       }) => {
         const authenticate = vi.fn(() => null)
-        enableOAuth(payload, { type: 'builtin', authenticate })
+        enableOAuth(nextbase, { type: 'builtin', authenticate })
 
         const client = await mcp.connect(await getApiKey())
         await client.listTools()
@@ -763,12 +763,12 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(invalidKey.status).toBe(401)
         expect(authenticate).not.toHaveBeenCalled()
       })
-      it('should not call oauth.authenticate for tokens Payload auth accepts', async ({
-        payload,
+      it('should not call oauth.authenticate for tokens Nextbase auth accepts', async ({
+        nextbase,
         restClient,
       }) => {
         const authenticate = vi.fn(() => null)
-        enableOAuth(payload, { type: 'builtin', authenticate })
+        enableOAuth(nextbase, { type: 'builtin', authenticate })
         const token = await getLoginToken(restClient)
 
         const response = await postInitialize({ authorization: `Bearer ${token}`, restClient })
@@ -778,7 +778,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       })
     })
     test.describe('List', () => {
-      it('should list tools', async ({ mcp, getApiKey, payload }) => {
+      it('should list tools', async ({ mcp, getApiKey, nextbase }) => {
         const apiKey = await getApiKey()
         const client = await mcp.connect(apiKey)
         const toolsResponse = await client.listTools()
@@ -789,8 +789,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         const toolsByName: Record<string, any> = Object.fromEntries(
           toolsResponse.tools.map((t: { name: string }) => [t.name, t]),
         )
-        const plugin = payload.config.plugins.find(
-          (plugin) => plugin.slug === '@payloadcms/plugin-mcp',
+        const plugin = nextbase.config.plugins.find(
+          (plugin) => plugin.slug === '@nextbasecms/plugin-mcp',
         ) as any
         const pluginItems = plugin.sanitizedOptions.items
         const rollToolKeys = pluginItems
@@ -799,7 +799,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(rollToolKeys).not.toContain('create')
         const getConfigInfo = toolsByName['getConfigInfo']
         expect(getConfigInfo).toBeDefined()
-        expect(getConfigInfo.description).toContain('List the Payload collection and global slugs')
+        expect(getConfigInfo.description).toContain('List the Nextbase collection and global slugs')
         expect(getConfigInfo.annotations).toMatchObject({
           title: 'Config Info',
           destructiveHint: false,
@@ -1168,7 +1168,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(toolsResponse.tools).toBeDefined()
         const findGlobalTool = toolsResponse.tools.find((t: any) => t.name === 'findGlobal')
         expect(findGlobalTool).toBeDefined()
-        expect(findGlobalTool.description).toContain('Find any Payload global')
+        expect(findGlobalTool.description).toContain('Find any Nextbase global')
         expect(findGlobalTool.annotations).toMatchObject({
           title: 'Find Site Settings',
           destructiveHint: false,
@@ -1193,7 +1193,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
 
         const updateGlobalTool = toolsResponse.tools.find((t: any) => t.name === 'updateGlobal')
         expect(updateGlobalTool).toBeDefined()
-        expect(updateGlobalTool.description).toContain('Update any Payload global')
+        expect(updateGlobalTool.description).toContain('Update any Nextbase global')
         expect(updateGlobalTool.annotations).toMatchObject({
           title: 'Update Global',
           destructiveHint: true,
@@ -1257,7 +1257,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       })
     })
     test.describe('Prompts', () => {
-      it('should get echo prompt', async ({ mcp, getApiKey, payload, userId }) => {
+      it('should get echo prompt', async ({ mcp, getApiKey, nextbase, userId }) => {
         const apiKey = await getApiKey()
         const client = await mcp.connect(apiKey)
         const promptResponse = await client.getPrompt({
@@ -1276,7 +1276,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(promptResponse.messages[1].content.text).toContain(
           `This prompt was sent by userId: ${userId}`,
         )
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: 'modified-prompts',
           where: {
             user: {
@@ -1293,7 +1293,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       })
     })
     test.describe('Resources', () => {
-      it('should read the data resource', async ({ mcp, getApiKey, payload, userId }) => {
+      it('should read the data resource', async ({ mcp, getApiKey, nextbase, userId }) => {
         const apiKey = await getApiKey()
         const client = await mcp.connect(apiKey)
         const resourceResponse = await client.readResource({
@@ -1304,7 +1304,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(resourceResponse.contents[0].uri).toBe('data://app')
         expect(resourceResponse.contents[0].text).toContain('My special data.')
         expect(resourceResponse.contents[1].text).toContain(`This was requested by user: ${userId}`)
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: 'returned-resources',
           where: {
             user: {
@@ -1319,7 +1319,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         // @ts-expect-error - doc.user is a string | User
         expect(returnedResource?.user?.id).toBe(userId)
       })
-      it('should read the dataByID resource', async ({ mcp, getApiKey, payload, userId }) => {
+      it('should read the dataByID resource', async ({ mcp, getApiKey, nextbase, userId }) => {
         const apiKey = await getApiKey()
         const client = await mcp.connect(apiKey)
         const resourceResponse = await client.readResource({
@@ -1330,7 +1330,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(resourceResponse.contents[0].uri).toBe('data://app/1')
         expect(resourceResponse.contents[0].text).toContain('My special data for ID: 1')
         expect(resourceResponse.contents[1].text).toContain(`This was requested by user: ${userId}`)
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: 'returned-resources',
           where: {
             user: {
@@ -1347,7 +1347,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       })
     })
     test.describe('Custom MCP Tools', () => {
-      it('should call diceRoll', async ({ mcp, getApiKey, payload, userId }) => {
+      it('should call diceRoll', async ({ mcp, getApiKey, nextbase, userId }) => {
         const apiKey = await getApiKey()
         const client = await mcp.connect(apiKey)
         const callResponse = await client.callTool({
@@ -1363,7 +1363,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(callResponse.content[0].text).toContain('**Result:**')
         expect(callResponse.content[0].text).toContain('🎲 You rolled a **')
         expect(callResponse.content[0].text).toContain('** on a 6-sided die!')
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: 'rolls',
           where: {
             user: {
@@ -1418,17 +1418,17 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       const createdPostIDs: Array<number | string> = []
       const uploadServers: TestFileServer[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         await Promise.all(uploadServers.map(({ close }) => close()))
         uploadServers.length = 0
 
         for (const id of createdMediaIDs) {
-          await payload.delete({ collection: 'media', id, overrideAccess: true })
+          await nextbase.delete({ collection: 'media', id, overrideAccess: true })
         }
         createdMediaIDs.length = 0
 
         for (const id of createdPostIDs) {
-          await payload.delete({ collection: 'posts', id, overrideAccess: true })
+          await nextbase.delete({ collection: 'posts', id, overrideAccess: true })
         }
         createdPostIDs.length = 0
       })
@@ -1575,7 +1575,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should create multiple upload documents with different files', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
         const [png, jpeg] = await Promise.all([
           readFile(path.resolve(dirname, '../uploads/image.png')),
@@ -1618,7 +1618,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
 
         const [storedPNG, storedJPEG] = await Promise.all(
           result.docs.map(({ id }) =>
-            payload.findByID({ collection: 'media', id, overrideAccess: true }),
+            nextbase.findByID({ collection: 'media', id, overrideAccess: true }),
           ),
         )
         expect(result.errors).toEqual([])
@@ -1635,7 +1635,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           mimeType: 'image/jpeg',
         })
       })
-      it('should create an upload document from a URL', async ({ mcp, getApiKey, payload }) => {
+      it('should create an upload document from a URL', async ({ mcp, getApiKey, nextbase }) => {
         const image = await readFile(path.resolve(dirname, '../uploads/image.png'))
         const server = await startTestFileServer({
           contentType: 'image/png',
@@ -1662,7 +1662,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         }>(callResponse)
         createdMediaIDs.push(createdMedia.id)
 
-        const storedMedia = await payload.findByID({
+        const storedMedia = await nextbase.findByID({
           id: createdMedia.id,
           collection: 'media',
           overrideAccess: true,
@@ -1672,8 +1672,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(storedMedia.mimeType).toBe('image/png')
         expect(storedMedia.filesize).toBe(image.length)
       })
-      it('should replace an upload document from base64', async ({ mcp, getApiKey, payload }) => {
-        const media = await payload.create({
+      it('should replace an upload document from base64', async ({ mcp, getApiKey, nextbase }) => {
+        const media = await nextbase.create({
           collection: 'media',
           data: {
             alt: 'Original asset',
@@ -1702,7 +1702,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           },
           name: 'updateDocument',
         })
-        const storedMedia = await payload.findByID({
+        const storedMedia = await nextbase.findByID({
           id: media.id,
           collection: 'media',
           overrideAccess: true,
@@ -1715,7 +1715,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should create and update uploads without sending file bytes through MCP', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
         restClient,
       }) => {
         const apiKey = await getApiKey()
@@ -1739,7 +1739,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           const uploadPath = new URL(
             instructions.request.url,
             restClient.serverURL,
-          ).pathname.replace(payload.config.routes.api, '') as `/${string}`
+          ).pathname.replace(nextbase.config.routes.api, '') as `/${string}`
           const uploadResponse = await restClient.PUT(uploadPath, {
             body: file,
             headers: instructions.request.headers,
@@ -1784,7 +1784,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           expect(updated.filename).toBe('mcp-updated.png')
         } finally {
           if (id !== undefined) {
-            await payload.delete({ id, collection: 'media', overrideAccess: true })
+            await nextbase.delete({ id, collection: 'media', overrideAccess: true })
           }
         }
       })
@@ -1820,7 +1820,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should create a published document from data._status', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
         const apiKey = await getApiKey()
         const client = await mcp.connect(apiKey)
@@ -1840,7 +1840,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         }>(callResponse)
         createdPostIDs.push(createdPost.id)
 
-        const storedPost = await payload.findByID({
+        const storedPost = await nextbase.findByID({
           id: createdPost.id,
           collection: 'posts',
           draft: false,
@@ -1902,7 +1902,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           sources: ['externalURL', 'base64', 'uploadReference'],
         })
       })
-      it('should create an upload document from base64', async ({ mcp, getApiKey, payload }) => {
+      it('should create an upload document from base64', async ({ mcp, getApiKey, nextbase }) => {
         const image = await readFile(path.resolve(dirname, '../uploads/image.png'))
         const apiKey = await getApiKey()
         const client = await mcp.connect(apiKey)
@@ -1925,7 +1925,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         }>(callResponse)
         createdMediaIDs.push(createdMedia.id)
 
-        const storedMedia = await payload.findByID({
+        const storedMedia = await nextbase.findByID({
           id: createdMedia.id,
           collection: 'media',
           overrideAccess: true,
@@ -1935,8 +1935,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(storedMedia.mimeType).toBe('image/png')
         expect(storedMedia.filesize).toBe(image.length)
       })
-      it('should call findDocuments', async ({ mcp, getApiKey, payload }) => {
-        const post = await payload.create({
+      it('should call findDocuments', async ({ mcp, getApiKey, nextbase }) => {
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             content: 'Content for test post.',
@@ -1971,9 +1971,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should call findDocuments with select and return only requested fields', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
-        await payload.create({
+        await nextbase.create({
           collection: 'posts',
           data: {
             content: 'Content that should be omitted',
@@ -2000,8 +2000,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(responseText).toContain('"title":"Select Test Post (MCP Hook Override)"')
         expect(responseText).not.toContain('"content": "Content that should be omitted"')
       })
-      it('should call countDocuments', async ({ mcp, getApiKey, payload }) => {
-        const product = await payload.create({
+      it('should call countDocuments', async ({ mcp, getApiKey, nextbase }) => {
+        const product = await nextbase.create({
           collection: 'products',
           data: {
             price: 25,
@@ -2027,10 +2027,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           totalDocs: number
         }>(callResponse)
         expect(result.totalDocs).toBeGreaterThanOrEqual(1)
-        await payload.delete({ id: product.id, collection: 'products', overrideAccess: true })
+        await nextbase.delete({ id: product.id, collection: 'products', overrideAccess: true })
       })
-      it('should call duplicateDocument', async ({ mcp, getApiKey, payload }) => {
-        const product = await payload.create({
+      it('should call duplicateDocument', async ({ mcp, getApiKey, nextbase }) => {
+        const product = await nextbase.create({
           collection: 'products',
           data: {
             price: 35,
@@ -2057,17 +2057,17 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(duplicated.id).toBeDefined()
         expect(duplicated.id).not.toBe(product.id)
         expect(duplicated.title).toBe('Duplicated Product')
-        await payload.delete({ id: duplicated.id, collection: 'products', overrideAccess: true })
-        await payload.delete({ id: product.id, collection: 'products', overrideAccess: true })
+        await nextbase.delete({ id: duplicated.id, collection: 'products', overrideAccess: true })
+        await nextbase.delete({ id: product.id, collection: 'products', overrideAccess: true })
       })
       it('should not enable duplicateDocument for auth collections by default', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
         userId,
       }) => {
-        const plugin = payload.config.plugins.find(
-          (plugin) => plugin.slug === '@payloadcms/plugin-mcp',
+        const plugin = nextbase.config.plugins.find(
+          (plugin) => plugin.slug === '@nextbasecms/plugin-mcp',
         ) as any
         const userDuplicateItem = plugin.sanitizedOptions.items.find(
           (item: any) =>
@@ -2093,8 +2093,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           'MCP access to "duplicateDocument" is not enabled for collection "users"',
         )
       })
-      it('should call findDistinct', async ({ mcp, getApiKey, payload }) => {
-        const product = await payload.create({
+      it('should call findDistinct', async ({ mcp, getApiKey, nextbase }) => {
+        const product = await nextbase.create({
           collection: 'products',
           data: {
             price: 45,
@@ -2117,10 +2117,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           }>
         }>(callResponse)
         expect(result.values.some((value) => value.title === 'Distinct Product')).toBe(true)
-        await payload.delete({ id: product.id, collection: 'products', overrideAccess: true })
+        await nextbase.delete({ id: product.id, collection: 'products', overrideAccess: true })
       })
-      it('should call collection version tools', async ({ mcp, getApiKey, payload }) => {
-        const post = await payload.create({
+      it('should call collection version tools', async ({ mcp, getApiKey, nextbase }) => {
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             content: 'Initial version content',
@@ -2128,7 +2128,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           },
           overrideAccess: true,
         })
-        await payload.update({
+        await nextbase.update({
           id: post.id,
           collection: 'posts',
           data: {
@@ -2136,7 +2136,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           },
           overrideAccess: true,
         })
-        const versions = await payload.findVersions({
+        const versions = await nextbase.findVersions({
           collection: 'posts',
           limit: 1,
           sort: '-updatedAt',
@@ -2209,15 +2209,15 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           id: number | string
         }>(restoreResponse)
         expect(restored.id).toBe(post.id)
-        await payload.delete({ id: post.id, collection: 'posts', overrideAccess: true })
+        await nextbase.delete({ id: post.id, collection: 'posts', overrideAccess: true })
       })
       it('should pass populate, joins, trash, and pagination to findDocuments list queries', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
         userId,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             author: userId,
@@ -2228,7 +2228,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         })
         const apiKey = await getApiKey()
         const client = await mcp.connect(apiKey)
-        const findSpy = vi.spyOn(payload, 'find')
+        const findSpy = vi.spyOn(nextbase, 'find')
         try {
           const callResponse = await client.callTool({
             arguments: {
@@ -2255,16 +2255,16 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           )
         } finally {
           findSpy.mockRestore()
-          await payload.delete({ id: post.id, collection: 'posts', overrideAccess: true })
+          await nextbase.delete({ id: post.id, collection: 'posts', overrideAccess: true })
         }
       })
       it('should pass populate, joins, and trash to findDocuments ID queries', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
         userId,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             author: userId,
@@ -2275,7 +2275,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         })
         const apiKey = await getApiKey()
         const client = await mcp.connect(apiKey)
-        const findByIDSpy = vi.spyOn(payload, 'findByID')
+        const findByIDSpy = vi.spyOn(nextbase, 'findByID')
         try {
           const callResponse = await client.callTool({
             arguments: {
@@ -2299,11 +2299,11 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           )
         } finally {
           findByIDSpy.mockRestore()
-          await payload.delete({ id: post.id, collection: 'posts', overrideAccess: true })
+          await nextbase.delete({ id: post.id, collection: 'posts', overrideAccess: true })
         }
       })
-      it('should call updateDocument', async ({ mcp, getApiKey, payload }) => {
-        const post = await payload.create({
+      it('should call updateDocument', async ({ mcp, getApiKey, nextbase }) => {
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             content: 'Content for test post to update.',
@@ -2340,9 +2340,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should normalize string document IDs to the configured ID type', async ({
         getApiKey,
         mcp,
-        payload,
+        nextbase,
       }) => {
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: { title: 'Numeric ID' },
           overrideAccess: true,
@@ -2359,7 +2359,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
             },
             name: 'updateDocument',
           })
-          const updatedPage = await payload.findByID({
+          const updatedPage = await nextbase.findByID({
             id: page.id,
             collection: 'pages',
             overrideAccess: true,
@@ -2368,15 +2368,15 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           expect(callResponse.isError).not.toBe(true)
           expect(updatedPage.title).toBe('Updated')
         } finally {
-          await payload.delete({ id: page.id, collection: 'pages', overrideAccess: true })
+          await nextbase.delete({ id: page.id, collection: 'pages', overrideAccess: true })
         }
       })
       it('should forward publishAllLocales when updating a document', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             title: 'English draft title',
@@ -2386,7 +2386,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           overrideAccess: true,
         })
         try {
-          await payload.update({
+          await nextbase.update({
             id: post.id,
             collection: 'posts',
             data: { title: 'Spanish draft title' },
@@ -2410,14 +2410,14 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
             },
             name: 'updateDocument',
           })
-          const publishedPost = await payload.findByID({
+          const publishedPost = await nextbase.findByID({
             id: post.id,
             collection: 'posts',
             draft: false,
             locale: 'all',
             overrideAccess: true,
           })
-          const spanishDraft = await payload.findByID({
+          const spanishDraft = await nextbase.findByID({
             id: post.id,
             collection: 'posts',
             draft: true,
@@ -2431,15 +2431,15 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           expect(spanishDraft.title).toBe('Spanish draft title')
           expect(spanishDraft._status).toBe('draft')
         } finally {
-          await payload.delete({ collection: 'posts', id: post.id, overrideAccess: true })
+          await nextbase.delete({ collection: 'posts', id: post.id, overrideAccess: true })
         }
       })
       it('should call updateDocument with nullable union type field set to null', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             content: 'Content to be cleared',
@@ -2466,15 +2466,15 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           'Document updated successfully in collection "posts"!',
         )
         expect(callResponse.content[0].text).toContain('"content":null')
-        await payload.delete({ id: post.id, collection: 'posts', overrideAccess: true })
+        await nextbase.delete({ id: post.id, collection: 'posts', overrideAccess: true })
       })
       it('should call updateDocument with relationship union type field', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
         userId,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             title: 'Union Type Relationship Test',
@@ -2501,14 +2501,14 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         )
         const updatedDoc = getToolDoc(callResponse)
         expect(updatedDoc.author).toBe(userId)
-        await payload.delete({ id: post.id, collection: 'posts', overrideAccess: true })
+        await nextbase.delete({ id: post.id, collection: 'posts', overrideAccess: true })
       })
       it('should call updateDocument with select to limit returned fields', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             content: 'Original content',
@@ -2555,19 +2555,19 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         getApiKey,
         limitedUserId,
         mcp,
-        payload,
+        nextbase,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: { title: 'Locked Post for Updating' },
           overrideAccess: true,
         })
         onTestFinished(() =>
-          payload.delete({ id: post.id, collection: 'posts', overrideAccess: true }),
+          nextbase.delete({ id: post.id, collection: 'posts', overrideAccess: true }),
         )
         // Another user has the post open in the Admin Panel
-        await payload.create({
-          collection: 'payload-locked-documents',
+        await nextbase.create({
+          collection: 'nextbase-locked-documents',
           data: {
             document: { relationTo: 'posts', value: post.id },
             user: { relationTo: 'users', value: limitedUserId },
@@ -2583,7 +2583,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         })
         expect(lockedResponse.isError).toBe(true)
         expect(getToolText(lockedResponse)).toContain('currently locked')
-        const unchangedPost = await payload.findByID({
+        const unchangedPost = await nextbase.findByID({
           id: post.id,
           collection: 'posts',
           overrideAccess: true,
@@ -2600,7 +2600,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           name: 'updateDocument',
         })
         expect(overrideResponse.isError).not.toBe(true)
-        const updatedPost = await payload.findByID({
+        const updatedPost = await nextbase.findByID({
           id: post.id,
           collection: 'posts',
           overrideAccess: true,
@@ -2611,16 +2611,16 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         getApiKey,
         limitedUserId,
         mcp,
-        payload,
+        nextbase,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: { title: 'Locked Post for Deleting' },
           overrideAccess: true,
         })
         // Another user has the post open in the Admin Panel
-        await payload.create({
-          collection: 'payload-locked-documents',
+        await nextbase.create({
+          collection: 'nextbase-locked-documents',
           data: {
             document: { relationTo: 'posts', value: post.id },
             user: { relationTo: 'users', value: limitedUserId },
@@ -2635,7 +2635,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           name: 'deleteDocuments',
         })
         expect(getToolText(lockedResponse)).toContain('currently locked')
-        const { totalDocs: remainingPosts } = await payload.count({
+        const { totalDocs: remainingPosts } = await nextbase.count({
           collection: 'posts',
           overrideAccess: true,
           where: { id: { equals: post.id } },
@@ -2647,15 +2647,15 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           name: 'deleteDocuments',
         })
         expect(getToolText(overrideResponse)).toContain('Document deleted successfully')
-        const { totalDocs: postsAfterDelete } = await payload.count({
+        const { totalDocs: postsAfterDelete } = await nextbase.count({
           collection: 'posts',
           overrideAccess: true,
           where: { id: { equals: post.id } },
         })
         expect(postsAfterDelete).toBe(0)
       })
-      it('should call deleteDocuments', async ({ mcp, getApiKey, payload }) => {
-        const post = await payload.create({
+      it('should call deleteDocuments', async ({ mcp, getApiKey, nextbase }) => {
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             content: 'Content for test post to delete.',
@@ -2684,8 +2684,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           '"content":"Content for test post to delete."',
         )
       })
-      it('should pass trash to deleteDocuments', async ({ mcp, getApiKey, payload }) => {
-        const post = await payload.create({
+      it('should pass trash to deleteDocuments', async ({ mcp, getApiKey, nextbase }) => {
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             content: 'Content for trash delete.',
@@ -2695,7 +2695,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         })
         const apiKey = await getApiKey()
         const client = await mcp.connect(apiKey)
-        const deleteSpy = vi.spyOn(payload, 'delete')
+        const deleteSpy = vi.spyOn(nextbase, 'delete')
         try {
           const callResponse = await client.callTool({
             arguments: {
@@ -2722,16 +2722,16 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should set isError when a bulk deleteDocuments result has errors', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: { content: 'Bulk delete partial', title: 'Bulk Delete Partial' },
           overrideAccess: true,
         })
         const client = await mcp.connect(await getApiKey())
         // One document deleted, one refused (as a beforeDelete hook or an access rule would refuse it)
-        const deleteSpy = vi.spyOn(payload, 'delete').mockResolvedValueOnce({
+        const deleteSpy = vi.spyOn(nextbase, 'delete').mockResolvedValueOnce({
           docs: [{ id: post.id }],
           errors: [{ id: 'refused-id', message: 'Refused by a beforeDelete hook' }],
         } as never)
@@ -2744,18 +2744,18 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           expect(callResponse.isError).toBe(true)
         } finally {
           deleteSpy.mockRestore()
-          await payload.delete({ id: post.id, collection: 'posts', overrideAccess: true })
+          await nextbase.delete({ id: post.id, collection: 'posts', overrideAccess: true })
         }
       })
-      it('should set isError when deleteDocuments throws', async ({ mcp, getApiKey, payload }) => {
-        const post = await payload.create({
+      it('should set isError when deleteDocuments throws', async ({ mcp, getApiKey, nextbase }) => {
+        const post = await nextbase.create({
           collection: 'posts',
           data: { content: 'Delete throws', title: 'Delete Throws' },
           overrideAccess: true,
         })
         const client = await mcp.connect(await getApiKey())
         const deleteSpy = vi
-          .spyOn(payload, 'delete')
+          .spyOn(nextbase, 'delete')
           .mockRejectedValueOnce(new Error('Refused by a beforeDelete hook'))
         try {
           const callResponse = await client.callTool({
@@ -2766,15 +2766,15 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           expect(callResponse.isError).toBe(true)
         } finally {
           deleteSpy.mockRestore()
-          await payload.delete({ id: post.id, collection: 'posts', overrideAccess: true })
+          await nextbase.delete({ id: post.id, collection: 'posts', overrideAccess: true })
         }
       })
       it('should call updateDocument with object where clause', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
-        const matching = await payload.create({
+        const matching = await nextbase.create({
           collection: 'posts',
           data: {
             content: 'Original content',
@@ -2782,7 +2782,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           },
           overrideAccess: true,
         })
-        const excluded = await payload.create({
+        const excluded = await nextbase.create({
           collection: 'posts',
           data: {
             content: 'Original content',
@@ -2814,21 +2814,21 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           { id: matching.id },
         ])
 
-        const untouched = await payload.findByID({
+        const untouched = await nextbase.findByID({
           id: excluded.id,
           collection: 'posts',
           overrideAccess: true,
         })
         expect(untouched.content).toBe('Original content')
-        await payload.delete({ id: matching.id, collection: 'posts', overrideAccess: true })
-        await payload.delete({ id: excluded.id, collection: 'posts', overrideAccess: true })
+        await nextbase.delete({ id: matching.id, collection: 'posts', overrideAccess: true })
+        await nextbase.delete({ id: excluded.id, collection: 'posts', overrideAccess: true })
       })
       it('should call deleteDocuments with object where clause', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
-        await payload.create({
+        await nextbase.create({
           collection: 'posts',
           data: {
             content: 'Content for object where delete.',
@@ -2836,7 +2836,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           },
           overrideAccess: true,
         })
-        await payload.create({
+        await nextbase.create({
           collection: 'posts',
           data: {
             content: 'Content for object where delete.',
@@ -2881,7 +2881,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should handle point fields with object format in createDocuments', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
         const apiKey = await getApiKey()
         const client = await mcp.connect(apiKey)
@@ -2906,16 +2906,16 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(createdDoc.location).toEqual([-74.006, 40.7128])
         expect(callResponse.content[1].type).toBe('text')
         expect(callResponse.content[1].text).toContain('Override MCP response for Posts!')
-        await payload.delete({ id: createdDoc.id, collection: 'posts', overrideAccess: true })
+        await nextbase.delete({ id: createdDoc.id, collection: 'posts', overrideAccess: true })
       })
       it('should handle point fields with object format in updateDocument', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
         const apiKey = await getApiKey()
         const client = await mcp.connect(apiKey)
-        const createdPost = await payload.create({
+        const createdPost = await nextbase.create({
           collection: 'posts',
           data: {
             location: [-118.2437, 34.0522],
@@ -2945,7 +2945,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(updatedDoc.location).toEqual([-0.1278, 51.5074])
         expect(callResponse.content[1].type).toBe('text')
         expect(callResponse.content[1].text).toContain('Override MCP response for Posts!')
-        await payload.delete({ id: createdPost.id, collection: 'posts', overrideAccess: true })
+        await nextbase.delete({ id: createdPost.id, collection: 'posts', overrideAccess: true })
       })
     })
     test.describe('Blocks fields', () => {
@@ -3009,9 +3009,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should update a page layout that contains blocks', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             title: 'Page to Update',
@@ -3048,7 +3048,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(callResponse.content[0].text).toContain('"heading":"Updated Hero Heading"')
         expect(callResponse.content[0].text).toContain('"blockType":"textContent"')
         expect(callResponse.content[0].text).toContain('"body":"Updated body text."')
-        const updatedPage = await payload.findByID({
+        const updatedPage = await nextbase.findByID({
           collection: 'pages',
           id: page.id,
           overrideAccess: true,
@@ -3061,9 +3061,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should return a concise validation error for invalid block data', async ({
         getApiKey,
         mcp,
-        payload,
+        nextbase,
       }) => {
-        const page = await payload.create({
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             title: 'Page with invalid update',
@@ -3123,7 +3123,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should ignore virtual fields when creating a post via MCP', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
         const apiKey = await getApiKey()
         const client = await mcp.connect(apiKey)
@@ -3144,15 +3144,15 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           id: string
         }>(callResponse)
         if (createdId) {
-          await payload.delete({ id: createdId, collection: 'posts', overrideAccess: true })
+          await nextbase.delete({ id: createdId, collection: 'posts', overrideAccess: true })
         }
       })
       it('should ignore virtual fields when updating a post via MCP', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: { title: 'Virtual Field Update Test' },
           overrideAccess: true,
@@ -3172,16 +3172,16 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(text).toContain('Document updated successfully')
         expect(text).toContain('"title":"Virtual Field Updated Title"')
         expect(text).not.toContain('"computedTitle"')
-        await payload.delete({ id: post.id, collection: 'posts', overrideAccess: true })
+        await nextbase.delete({ id: post.id, collection: 'posts', overrideAccess: true })
       })
     })
-    test.describe('payloadAPI context', () => {
-      it('should call operations with the payloadAPI context as MCP', async ({
+    test.describe('nextbaseAPI context', () => {
+      it('should call operations with the nextbaseAPI context as MCP', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             content: 'Content for test post.',
@@ -3191,7 +3191,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         })
 
         onTestFinished(async () => {
-          await payload.delete({ collection: 'posts', id: post.id, overrideAccess: true })
+          await nextbase.delete({ collection: 'posts', id: post.id, overrideAccess: true })
         })
 
         const apiKey = await getApiKey()
@@ -3253,8 +3253,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         const overrideSchema = getToolDoc<JsonSchemaType>(overrideResponse)
         expect(overrideSchema.properties?.contactEmail).toBeDefined()
       })
-      it('should find site-settings global with select', async ({ mcp, getApiKey, payload }) => {
-        await payload.updateGlobal({
+      it('should find site-settings global with select', async ({ mcp, getApiKey, nextbase }) => {
+        await nextbase.updateGlobal({
           slug: 'site-settings',
           data: {
             contactEmail: 'test@example.com',
@@ -3282,10 +3282,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(responseText).not.toContain('contactEmail')
         expect(responseText).not.toContain('maintenanceMode')
       })
-      it('should pass populate to findGlobal', async ({ mcp, getApiKey, payload }) => {
+      it('should pass populate to findGlobal', async ({ mcp, getApiKey, nextbase }) => {
         const apiKey = await getApiKey()
         const client = await mcp.connect(apiKey)
-        const findGlobalSpy = vi.spyOn(payload, 'findGlobal')
+        const findGlobalSpy = vi.spyOn(nextbase, 'findGlobal')
         try {
           const callResponse = await client.callTool({
             arguments: {
@@ -3314,7 +3314,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
             data: {
               maintenanceMode: false,
               siteDescription: 'A test site for MCP global operations',
-              siteName: 'MCP payloadAPI probe',
+              siteName: 'MCP nextbaseAPI probe',
             },
           },
           name: 'updateGlobal',
@@ -3330,18 +3330,18 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         getApiKey,
         limitedUserId,
         mcp,
-        payload,
+        nextbase,
       }) => {
-        const { siteName } = await payload.findGlobal({
+        const { siteName } = await nextbase.findGlobal({
           slug: 'site-settings',
           overrideAccess: true,
         })
         onTestFinished(() =>
-          payload.updateGlobal({ slug: 'site-settings', data: { siteName }, overrideAccess: true }),
+          nextbase.updateGlobal({ slug: 'site-settings', data: { siteName }, overrideAccess: true }),
         )
         // Another user has the global open in the Admin Panel
-        const lock = await payload.create({
-          collection: 'payload-locked-documents',
+        const lock = await nextbase.create({
+          collection: 'nextbase-locked-documents',
           data: {
             globalSlug: 'site-settings',
             user: { relationTo: 'users', value: limitedUserId },
@@ -3349,8 +3349,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           overrideAccess: true,
         })
         onTestFinished(() =>
-          payload.delete({
-            collection: 'payload-locked-documents',
+          nextbase.delete({
+            collection: 'nextbase-locked-documents',
             overrideAccess: true,
             where: { id: { equals: lock.id } },
           }),
@@ -3374,7 +3374,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           name: 'updateGlobal',
         })
         expect(overrideResponse.isError).not.toBe(true)
-        const settings = await payload.findGlobal({ slug: 'site-settings', overrideAccess: true })
+        const settings = await nextbase.findGlobal({ slug: 'site-settings', overrideAccess: true })
         expect(settings.siteName).toBe('Updated through lock')
       })
       it('should update site-settings global with select', async ({ mcp, getApiKey }) => {
@@ -3401,8 +3401,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(responseText).not.toContain('maintenanceMode')
         expect(responseText).not.toContain('contactEmail')
       })
-      it('should call global version tools', async ({ mcp, getApiKey, payload }) => {
-        await payload.updateGlobal({
+      it('should call global version tools', async ({ mcp, getApiKey, nextbase }) => {
+        await nextbase.updateGlobal({
           slug: 'site-settings',
           data: {
             maintenanceMode: false,
@@ -3411,7 +3411,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           },
           overrideAccess: true,
         })
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: 'site-settings',
           data: {
             maintenanceMode: true,
@@ -3420,7 +3420,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           },
           overrideAccess: true,
         })
-        const versions = await payload.findGlobalVersions({
+        const versions = await nextbase.findGlobalVersions({
           slug: 'site-settings',
           limit: 1,
           sort: '-updatedAt',
@@ -3480,8 +3480,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(restored.siteName).toContain('Versioned Global')
       })
     })
-    test.describe('Payload access control', () => {
-      it('getConfigInfo: should omit entities when Payload access denies read', async ({
+    test.describe('Nextbase access control', () => {
+      it('getConfigInfo: should omit entities when Nextbase access denies read', async ({
         mcp,
         getApiKey,
       }) => {
@@ -3528,7 +3528,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(text).toContain('pages')
         expect(text).toContain('Globals: site-settings')
       })
-      it('getGlobalSchema: should not advertise global write tools when Payload access denies update', async ({
+      it('getGlobalSchema: should not advertise global write tools when Nextbase access denies update', async ({
         mcp,
         getApiKey,
       }) => {
@@ -3670,9 +3670,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('getCollectionSchema: should list writable fields when update access returns a query', async ({
         getApiKey,
         mcp,
-        payload,
+        nextbase,
       }) => {
-        const pagesConfig = payload.collections.pages.config
+        const pagesConfig = nextbase.collections.pages.config
         const originalUpdateAccess = pagesConfig.access.update
         // Row-level access, such as a multi-tenant rule: update is allowed on some documents only.
         pagesConfig.access.update = () => ({ title: { exists: true } })
@@ -3698,7 +3698,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(schema.properties?.title).toBeDefined()
         expect(schema).toHaveProperty('properties.layout.items.oneOf.0.properties.heading')
       })
-      it('getCollectionSchema: should reject when Payload access denies all write operations', async ({
+      it('getCollectionSchema: should reject when Nextbase access denies all write operations', async ({
         mcp,
         getApiKey,
       }) => {
@@ -3769,7 +3769,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         })
         expect(responseCreateFalse.isError).not.toBe(true)
       })
-      it('updateDocument: should reject when Payload access denies that operation', async ({
+      it('updateDocument: should reject when Nextbase access denies that operation', async ({
         mcp,
         getApiKey,
       }) => {
@@ -3807,9 +3807,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
     test.describe('Minified JSON responses', () => {
       const createdIDs: string[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of createdIDs) {
-          await payload.delete({ collection: 'posts', id, overrideAccess: true })
+          await nextbase.delete({ collection: 'posts', id, overrideAccess: true })
         }
         createdIDs.length = 0
       })
@@ -3817,9 +3817,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should return minified JSON without newlines or indentation in resource responses', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'posts',
           data: {
             title: 'Minified JSON Test',
@@ -3870,9 +3870,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should return minified JSON in findByID resource responses', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'posts',
           data: {
             title: 'Minified JSON FindByID Test',
@@ -3950,9 +3950,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           '"content":"This is my first post in English"',
         )
       })
-      it('should update post to add translation', async ({ mcp, getApiKey, payload }) => {
+      it('should update post to add translation', async ({ mcp, getApiKey, nextbase }) => {
         // First create a post in English
-        const englishPost = await payload.create({
+        const englishPost = await nextbase.create({
           collection: 'posts',
           data: {
             content: 'English Content',
@@ -3981,9 +3981,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         expect(callResponse.content[0].text).toContain('"title":"Título Español"')
         expect(callResponse.content[0].text).toContain('"content":"Contenido Español"')
       })
-      it('should find post in specific locale', async ({ mcp, getApiKey, payload }) => {
+      it('should find post in specific locale', async ({ mcp, getApiKey, nextbase }) => {
         // Create a post with English and Spanish translations
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             content: 'English Content',
@@ -3991,7 +3991,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           },
           overrideAccess: true,
         })
-        await payload.update({
+        await nextbase.update({
           id: post.id,
           collection: 'posts',
           data: {
@@ -4018,9 +4018,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         )
         expect(callResponse.content[0].text).toContain('"content":"Contenido Español"')
       })
-      it('should find post with all locales', async ({ mcp, getApiKey, payload }) => {
+      it('should find post with all locales', async ({ mcp, getApiKey, nextbase }) => {
         // Create a post with multiple translations
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             content: 'English Content',
@@ -4028,7 +4028,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           },
           overrideAccess: true,
         })
-        await payload.update({
+        await nextbase.update({
           id: post.id,
           collection: 'posts',
           data: {
@@ -4038,7 +4038,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           locale: 'es',
           overrideAccess: true,
         })
-        await payload.update({
+        await nextbase.update({
           id: post.id,
           collection: 'posts',
           data: {
@@ -4072,10 +4072,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       it('should use fallback locale when translation does not exist', async ({
         mcp,
         getApiKey,
-        payload,
+        nextbase,
       }) => {
         // Create a post only in English with explicit content
-        const post = await payload.create({
+        const post = await nextbase.create({
           collection: 'posts',
           data: {
             title: 'English Only Title',
@@ -4448,9 +4448,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         it('should find documents in field-types collection', async ({
           mcp,
           getApiKey,
-          payload,
+          nextbase,
         }) => {
-          const created = await (payload as any).create({
+          const created = await (nextbase as any).create({
             collection: 'field-types',
             data: { textField: 'Findable doc', numberField: 7 },
             overrideAccess: true,
@@ -4472,8 +4472,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         })
       })
       test.describe('Update', () => {
-        it('should update document with group field', async ({ mcp, getApiKey, payload }) => {
-          const created = await (payload as any).create({
+        it('should update document with group field', async ({ mcp, getApiKey, nextbase }) => {
+          const created = await (nextbase as any).create({
             collection: 'field-types',
             data: {
               textField: 'Group update test',
@@ -4509,9 +4509,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         it('should update one required field in a group without requiring its siblings', async ({
           getApiKey,
           mcp,
-          payload,
+          nextbase,
         }) => {
-          const created = await (payload as any).create({
+          const created = await (nextbase as any).create({
             collection: 'field-types',
             data: {
               groupField: { groupText: 'Original', groupNumber: 1 },
@@ -4549,9 +4549,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         it('should return the collection schema when updateDocument fails validation', async ({
           mcp,
           getApiKey,
-          payload,
+          nextbase,
         }) => {
-          const created = await (payload as any).create({
+          const created = await (nextbase as any).create({
             collection: 'field-types',
             data: {
               numberField: 1,
@@ -4591,9 +4591,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         it('should update document with collapsible field (children at top level)', async ({
           mcp,
           getApiKey,
-          payload,
+          nextbase,
         }) => {
-          const created = await (payload as any).create({
+          const created = await (nextbase as any).create({
             collection: 'field-types',
             data: {
               textField: 'Collapsible update test',
@@ -4619,8 +4619,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           const doc = getToolDoc(callResponse)
           expect(doc.collapsibleText).toBe('Updated collapsible text')
         })
-        it('should update document with array field', async ({ mcp, getApiKey, payload }) => {
-          const created = await (payload as any).create({
+        it('should update document with array field', async ({ mcp, getApiKey, nextbase }) => {
+          const created = await (nextbase as any).create({
             collection: 'field-types',
             data: {
               textField: 'Array update test',
@@ -4655,9 +4655,9 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
         it('should keep table rows as arrays when an agent adds a row to a json field', async ({
           getApiKey,
           mcp,
-          payload,
+          nextbase,
         }) => {
-          const created = await payload.create({
+          const created = await nextbase.create({
             collection: 'field-types',
             data: {
               jsonField: {
@@ -4673,7 +4673,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
           })
 
           onTestFinished(async () => {
-            await payload.delete({
+            await nextbase.delete({
               id: created.id,
               collection: 'field-types',
               overrideAccess: true,
@@ -4701,7 +4701,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
 
           expect(callResponse.isError).toBeFalsy()
 
-          const stored = await payload.findByID({
+          const stored = await nextbase.findByID({
             id: created.id,
             collection: 'field-types',
             overrideAccess: true,
@@ -4785,7 +4785,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
 
     // The browser of a logged-in user sends its login cookie
     const getBrowserHeaders = async (restClient: RESTClient) => ({
-      Cookie: `payload-token=${await getLoginToken(restClient)}`,
+      Cookie: `nextbase-token=${await getLoginToken(restClient)}`,
       'Sec-Fetch-Site': 'same-origin',
     })
 
@@ -4884,8 +4884,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       return { client_id, tokens }
     }
 
-    test('should sign MCP clients in through the admin login', async ({ payload, restClient }) => {
-      enableOAuth(payload, { type: 'builtin' })
+    test('should sign MCP clients in through the admin login', async ({ nextbase, restClient }) => {
+      enableOAuth(nextbase, { type: 'builtin' })
       let authorizationURL: undefined | URL
       let clientInformation: Awaited<ReturnType<OAuthClientProvider['clientInformation']>>
       let codeVerifier = ''
@@ -4942,7 +4942,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
 
       const {
         docs: [user],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: 'users',
         overrideAccess: true,
         where: { email: { equals: devUser.email } },
@@ -4957,10 +4957,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
     })
 
     test('should only issue tokens to the client that started the sign-in', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      enableOAuth(payload, { type: 'builtin' })
+      enableOAuth(nextbase, { type: 'builtin' })
       const { client_id, code, codeVerifier } = await startSignIn(restClient)
       const redeem = (verifier: string) =>
         requestToken({
@@ -4979,10 +4979,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
     })
 
     test('should give clients new tokens for their refresh token', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      enableOAuth(payload, { type: 'builtin' })
+      enableOAuth(nextbase, { type: 'builtin' })
       const { client_id, tokens } = await signIn(restClient)
       const refresh = (clientID: string) =>
         requestToken({
@@ -5007,10 +5007,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
     })
 
     test('should sign clients out when a used refresh token comes back later', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      enableOAuth(payload, { type: 'builtin' })
+      enableOAuth(nextbase, { type: 'builtin' })
       const { client_id, tokens } = await signIn(restClient)
       const refresh = (refreshToken: string) =>
         requestToken({
@@ -5036,8 +5036,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       ).toBe(401)
     })
 
-    test('should only accept access tokens for MCP', async ({ payload, restClient }) => {
-      enableOAuth(payload, { type: 'builtin' })
+    test('should only accept access tokens for MCP', async ({ nextbase, restClient }) => {
+      enableOAuth(nextbase, { type: 'builtin' })
       const { tokens } = await signIn(restClient)
 
       expect(
@@ -5048,7 +5048,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
     })
 
     test('should trade tokens from another service for MCP tokens', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       // This app's tokens, which it gives for a token another service issued for the user
@@ -5056,12 +5056,12 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       const exchangeToken = vi.fn(({ subjectToken }: { subjectToken: string }) =>
         subjectToken === 'token-from-another-service' ? tokens : null,
       )
-      enableOAuth(payload, {
+      enableOAuth(nextbase, {
         type: 'builtin',
         authenticate: async ({ req, token }) => {
           const {
             docs: [user],
-          } = await req.payload.find({
+          } = await req.nextbase.find({
             collection: 'users',
             overrideAccess: true,
             where: { email: { equals: devUser.email } },
@@ -5155,10 +5155,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
     })
 
     test('should only offer token exchange when exchangeToken is set', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      enableOAuth(payload, { type: 'builtin' })
+      enableOAuth(nextbase, { type: 'builtin' })
       const { client_id } = await register(restClient)
       const discovery = await restClient
         .GET('/mcp/oauth/.well-known/openid-configuration', { auth: false })
@@ -5181,10 +5181,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
     })
 
     test("should only let the browser's login allow MCP clients", async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      enableOAuth(payload, { type: 'builtin' })
+      enableOAuth(nextbase, { type: 'builtin' })
       const { tokens } = await signIn(restClient)
       const { client_id } = await register(restClient)
       const query = `?${new URLSearchParams({
@@ -5203,7 +5203,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       // An MCP client's own access token, in the header or as the login cookie
       for (const headers of [
         { Authorization: `Bearer ${tokens.access_token}` },
-        { Cookie: `payload-token=${tokens.access_token}`, 'Sec-Fetch-Site': 'same-origin' },
+        { Cookie: `nextbase-token=${tokens.access_token}`, 'Sec-Fetch-Site': 'same-origin' },
       ]) {
         const signInPage = await restClient.GET(`/mcp/oauth/authorize${query}`, {
           auth: false,
@@ -5218,10 +5218,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
     })
 
     test('should only register redirect URIs that keep the code private', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      enableOAuth(payload, { type: 'builtin' })
+      enableOAuth(nextbase, { type: 'builtin' })
       const registerRedirectURI = (redirectURI: string) =>
         restClient.POST('/mcp/oauth/register', {
           body: JSON.stringify({ client_name: 'Test client', redirect_uris: [redirectURI] }),
@@ -5248,10 +5248,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       }
     })
     test('should not send users to the client for invalid sign-in requests', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      enableOAuth(payload, { type: 'builtin' })
+      enableOAuth(nextbase, { type: 'builtin' })
       // Anyone can register a client with their own site and link to a broken sign-in request
       const { client_id } = await register(restClient)
       const query = `?${new URLSearchParams({
@@ -5264,8 +5264,8 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
 
       expect(response.headers.get('Location')).toBe('/admin/mcp/authorize?error=invalid-link')
     })
-    test('should refuse Allow clicks made inside a frame', async ({ payload, restClient }) => {
-      enableOAuth(payload, { type: 'builtin' })
+    test('should refuse Allow clicks made inside a frame', async ({ nextbase, restClient }) => {
+      enableOAuth(nextbase, { type: 'builtin' })
       const { client_id } = await register(restClient)
       const query = `?${new URLSearchParams({
         client_id,
@@ -5300,10 +5300,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
     })
 
     test("should base the login server's issuer on oauth.resource", async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      enableOAuth(payload, {
+      enableOAuth(nextbase, {
         type: 'builtin',
         resource: ({ req }) => `https://${req.headers.get('x-forwarded-host')}/api/mcp`,
       })
@@ -5321,11 +5321,11 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
     })
 
     test('should not ask users the plugin access denies to allow MCP clients', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      enableOAuth(payload, { type: 'builtin' })
-      setPluginOption({ key: 'access', payload, value: () => false })
+      enableOAuth(nextbase, { type: 'builtin' })
+      setPluginOption({ key: 'access', nextbase, value: () => false })
       const { client_id } = await register(restClient)
       const query = `?${new URLSearchParams({
         client_id,
@@ -5344,10 +5344,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
     })
 
     test('should not issue tokens to users who lost access after the Allow page was shown', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      enableOAuth(payload, { type: 'builtin' })
+      enableOAuth(nextbase, { type: 'builtin' })
       const { client_id } = await register(restClient)
       const query = `?${new URLSearchParams({
         client_id,
@@ -5358,7 +5358,7 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
       })}`
       const headers = await getBrowserHeaders(restClient)
       const consent = await getConsent({ headers, query, restClient })
-      setPluginOption({ key: 'access', payload, value: () => false })
+      setPluginOption({ key: 'access', nextbase, value: () => false })
 
       const response = await allow({ consent, headers, restClient })
 
@@ -5366,10 +5366,10 @@ test.suite('@payloadcms/plugin-mcp', { config: './config.ts', resetBetweenTests:
     })
 
     test('should send users who are not logged in to the admin login', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      enableOAuth(payload, { type: 'builtin' })
+      enableOAuth(nextbase, { type: 'builtin' })
       const { client_id } = await register(restClient)
       const query = `?${new URLSearchParams({
         client_id,

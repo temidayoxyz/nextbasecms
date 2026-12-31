@@ -1,4 +1,4 @@
-import { APIError, type CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig } from 'nextbase'
 
 import { draftWithChangeHookCollectionSlug } from '../slugs.js'
 

@@ -4,19 +4,19 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
-const configPath = path.resolve(dirname, '../../src/payload.config.ts')
-const typesPath = path.resolve(dirname, '../../src/payload-types.ts')
+const configPath = path.resolve(dirname, '../../src/nextbase.config.ts')
+const typesPath = path.resolve(dirname, '../../src/nextbase-types.ts')
 
 const slug = 'schema-push-e2e'
 const serverURL = 'http://localhost:3000'
 
 /**
  * `pnpm dev` runs the server in workerd, which can't run Drizzle Kit, so
- * `@payloadcms/tanstack-start` pushes the schema from a Node process when the
+ * `@nextbasecms/tanstack-start` pushes the schema from a Node process when the
  * config changes. This adds a collection to the config and waits for its table.
  */
 test.describe('Schema push in dev', () => {
-  // A config change reloads Payload and re-runs the push, which takes a while on a cold dev server
+  // A config change reloads Nextbase and re-runs the push, which takes a while on a cold dev server
   test.describe.configure({ timeout: 240_000 })
 
   let originalConfig: string
@@ -48,7 +48,7 @@ test.describe('Schema push in dev', () => {
       ),
     )
 
-    // 404 until Payload reloads the config, 500 if the table wasn't pushed (reads are public, so
+    // 404 until Nextbase reloads the config, 500 if the table wasn't pushed (reads are public, so
     // the request reaches the database)
     await expect
       .poll(async () => (await request.get(`${serverURL}/api/${slug}`)).status(), {

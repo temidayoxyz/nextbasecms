@@ -1,15 +1,15 @@
-import { RootLayout as UIRootLayout } from '@payloadcms/ui/layouts'
+import { RootLayout as UIRootLayout } from '@nextbasecms/ui/layouts'
 // @ts-expect-error - TS6 NodeNext rejects deep imports into `next` (no `exports` field), but Next.js compiler requires this exact specifier
 import { Inter, Roboto_Mono } from 'next/font/google'
 import React from 'react'
 
 import { initAdminContext } from '../utilities/initAdminContext.js'
 import { NextRouterAdapter } from './router.js'
-// CSS import lives here (not in `@payloadcms/ui`) so the esbuild bundle that produces
-// `@payloadcms/next/css` (`dist/prod/styles.css`) can follow the CSS chain. esbuild
-// treats `@payloadcms/ui` as external; any CSS import inside that package is invisible
+// CSS import lives here (not in `@nextbasecms/ui`) so the esbuild bundle that produces
+// `@nextbasecms/next/css` (`dist/prod/styles.css`) can follow the CSS chain. esbuild
+// treats `@nextbasecms/ui` as external; any CSS import inside that package is invisible
 // to it, so the import must be reachable from within `packages/next/src/`.
-import '@payloadcms/ui/css/app.css'
+import '@nextbasecms/ui/css/app.css'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -30,7 +30,7 @@ const nextDependencyChecks = {
   },
 }
 
-export { metadata } from '@payloadcms/ui/layouts'
+export { metadata } from '@nextbasecms/ui/layouts'
 
 type Props = Omit<
   React.ComponentProps<typeof UIRootLayout>,

@@ -7,7 +7,7 @@ import {
 } from 'graphql'
 
 const validationFieldErrorType = new GraphQLObjectType({
-  name: 'PayloadValidationFieldError',
+  name: 'NextbaseValidationFieldError',
   fields: {
     locale: { type: GraphQLString },
     message: { type: new GraphQLNonNull(GraphQLString) },
@@ -17,7 +17,7 @@ const validationFieldErrorType = new GraphQLObjectType({
 
 export const buildValidationResultType = (): GraphQLObjectType => {
   return new GraphQLObjectType({
-    name: 'PayloadValidationResult',
+    name: 'NextbaseValidationResult',
     fields: {
       errors: {
         type: new GraphQLNonNull(new GraphQLList(new GraphQLNonNull(validationFieldErrorType))),

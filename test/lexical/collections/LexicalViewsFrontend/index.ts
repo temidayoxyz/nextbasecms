@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import {
   BlocksFeature,
@@ -6,9 +6,9 @@ import {
   FixedToolbarFeature,
   lexicalEditor,
   type SerializedBlockNode,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
-import type { BannerBlock } from '../../payload-types.js'
+import type { BannerBlock } from '../../nextbase-types.js'
 
 import { lexicalViewsFrontendSlug } from '../../slugs.js'
 import { DebugViewsJSXConverterFeature } from '../LexicalViews/viewsJSXConverter/server/index.js'

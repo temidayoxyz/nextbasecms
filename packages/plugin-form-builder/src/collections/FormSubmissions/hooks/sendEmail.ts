@@ -1,6 +1,6 @@
-import type { CollectionAfterChangeHook } from 'payload'
+import type { CollectionAfterChangeHook } from 'nextbase'
 
-import { getRequestOrigin } from 'payload'
+import { getRequestOrigin } from 'nextbase'
 
 import type { Email, FormattedEmail, FormBuilderPluginConfig } from '../../../types.js'
 
@@ -17,7 +17,7 @@ export const sendEmail = async (
     const {
       data,
       doc: { id: formSubmissionID },
-      req: { locale, payload },
+      req: { locale, nextbase },
       req,
     } = afterChangeParameters
 
@@ -25,11 +25,11 @@ export const sendEmail = async (
     const { beforeEmail, defaultToEmail, formOverrides } = formConfig || {}
 
     try {
-      const form = await payload.findByID({
+      const form = await nextbase.findByID({
         id: formID,
         collection: formOverrides?.slug || 'forms',
         // Internal links in email messages need their documents populated to get a frontend URL.
-        depth: Math.max(payload.config.defaultDepth, 1),
+        depth: Math.max(nextbase.config.defaultDepth, 1),
         locale,
         overrideAccess: true,
         req,
@@ -58,7 +58,7 @@ export const sendEmail = async (
               subject,
             } = email
 
-            const emailTo = emailToFromConfig || defaultToEmail || payload.email.defaultFromAddress
+            const emailTo = emailToFromConfig || defaultToEmail || nextbase.email.defaultFromAddress
 
             const to = replaceDoubleCurlys(emailTo, submissionData)
             const cc = emailCC ? replaceDoubleCurlys(emailCC, submissionData) : ''
@@ -69,7 +69,7 @@ export const sendEmail = async (
             const serializedMessage = await serializeLexical(
               message,
               submissionData,
-              getRequestOrigin({ config: payload.config, req }),
+              getRequestOrigin({ config: nextbase.config, req }),
             )
 
             return {
@@ -94,10 +94,10 @@ export const sendEmail = async (
           emailsToSend.map(async (email) => {
             const { to } = email
             try {
-              const emailPromise = await payload.sendEmail(email)
+              const emailPromise = await nextbase.sendEmail(email)
               return emailPromise
             } catch (err: unknown) {
-              payload.logger.error({
+              nextbase.logger.error({
                 err,
                 msg: `Error while sending email to address: ${to}. Email not sent.`,
               })
@@ -105,11 +105,11 @@ export const sendEmail = async (
           }),
         )
       } else {
-        payload.logger.info({ msg: 'No emails to send.' })
+        nextbase.logger.info({ msg: 'No emails to send.' })
       }
     } catch (err: unknown) {
       const msg = `Error while sending one or more emails in form submission id: ${formSubmissionID}.`
-      payload.logger.error({ err, msg })
+      nextbase.logger.error({ err, msg })
     }
   }
 }

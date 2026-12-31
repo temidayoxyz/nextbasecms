@@ -1,8 +1,8 @@
 'use client'
-import type { RouterAdapterContextValue } from '@payloadcms/ui'
-import type { LinkAdapterProps } from 'payload'
+import type { RouterAdapterContextValue } from '@nextbasecms/ui'
+import type { LinkAdapterProps } from 'nextbase'
 
-import { RouterAdapterContext } from '@payloadcms/ui'
+import { RouterAdapterContext } from '@nextbasecms/ui'
 import NextLinkImport from 'next/link.js'
 import {
   useParams as useNextParams,

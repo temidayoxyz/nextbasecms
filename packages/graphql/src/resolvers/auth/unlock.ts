@@ -1,6 +1,6 @@
-import type { Collection } from 'payload'
+import type { Collection } from 'nextbase'
 
-import { isolateObjectProperty, unlockOperation } from 'payload'
+import { isolateObjectProperty, unlockOperation } from 'nextbase'
 
 import type { Context } from '../types.js'
 

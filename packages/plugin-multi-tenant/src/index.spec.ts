@@ -1,4 +1,4 @@
-import type { ArrayField, Config } from 'payload'
+import type { ArrayField, Config } from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 
@@ -27,7 +27,7 @@ describe('multiTenantPlugin', () => {
       expect(posts?.admin?.components?.edit?.editMenuItems).toEqual([
         false,
         customMenuItem,
-        { path: '@payloadcms/plugin-multi-tenant/client#AssignTenantFieldTrigger' },
+        { path: '@nextbasecms/plugin-multi-tenant/client#AssignTenantFieldTrigger' },
       ])
     }
   })

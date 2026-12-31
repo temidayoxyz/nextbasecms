@@ -1,14 +1,14 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { importExportPlugin } from '@payloadcms/plugin-import-export'
-import { s3Storage } from '@payloadcms/storage-s3'
-import { en } from '@payloadcms/translations/languages/en'
-import { es } from '@payloadcms/translations/languages/es'
-import { he } from '@payloadcms/translations/languages/he'
+import { importExportPlugin } from '@nextbasecms/plugin-import-export'
+import { s3Storage } from '@nextbasecms/storage-s3'
+import { en } from '@nextbasecms/translations/languages/en'
+import { es } from '@nextbasecms/translations/languages/es'
+import { he } from '@nextbasecms/translations/languages/he'
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
-import { defaultTimezones } from 'payload/shared'
+import { defaultTimezones } from 'nextbase/shared'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { createTestBucket } from '../plugin-cloud-storage/utils.js'
@@ -246,7 +246,7 @@ export default buildConfigWithDefaults({
                 if (collection.admin) {
                   collection.admin.group = 'S3 Tests'
                 }
-                // The import task fetches the uploaded CSV back through Payload's
+                // The import task fetches the uploaded CSV back through Nextbase's
                 // file endpoint, which resolves to `localhost` under prod-server
                 // e2e and gets rejected by `safeFetch`'s SSRF guard.
                 collection.upload = typeof collection.upload === 'object' ? collection.upload : {}
@@ -386,9 +386,9 @@ export default buildConfigWithDefaults({
                   return data.map((doc) => {
                     const renamed: Record<string, unknown> = {}
                     for (const [key, value] of Object.entries(doc)) {
-                      const payloadKey = importRenameMap[key]
-                      if (payloadKey) {
-                        renamed[payloadKey] = value
+                      const nextbaseKey = importRenameMap[key]
+                      if (nextbaseKey) {
+                        renamed[nextbaseKey] = value
                       }
                     }
                     return renamed
@@ -426,12 +426,12 @@ export default buildConfigWithDefaults({
       }),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
-  seed: async (payload) => {
+  seed: async (nextbase) => {
     await createTestBucket()
-    await seed(payload)
+    await seed(nextbase)
   },
   suite: 'plugin-import-export',
 })

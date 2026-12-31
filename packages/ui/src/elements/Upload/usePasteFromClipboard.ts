@@ -1,5 +1,5 @@
 'use client'
-import type { SanitizedCollectionConfig } from 'payload'
+import type { SanitizedCollectionConfig } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
 import { useCallback } from 'react'

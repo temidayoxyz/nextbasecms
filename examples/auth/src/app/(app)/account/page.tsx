@@ -1,10 +1,10 @@
 import { headers as getHeaders } from 'next/headers.js'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { getPayload } from 'payload'
+import { getNextbase } from 'nextbase'
 import React, { Fragment } from 'react'
 
-import config from '../../../payload.config'
+import config from '../../../nextbase.config'
 import { Button } from '../_components/Button'
 import { Gutter } from '../_components/Gutter'
 import { HydrateClientUser } from '../_components/HydrateClientUser'
@@ -14,8 +14,8 @@ import classes from './index.module.scss'
 
 export default async function Account() {
   const headers = await getHeaders()
-  const payload = await getPayload({ config })
-  const { permissions, user } = await payload.auth({ headers })
+  const nextbase = await getNextbase({ config })
+  const { permissions, user } = await nextbase.auth({ headers })
 
   if (!user) {
     redirect(

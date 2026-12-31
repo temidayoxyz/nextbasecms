@@ -1,10 +1,10 @@
-import type { FieldHook, Where } from 'payload'
+import type { FieldHook, Where } from 'nextbase'
 
-import { ValidationError } from 'payload'
+import { ValidationError } from 'nextbase'
 
 import { getUserTenantIDs } from '../../../utilities/getUserTenantIDs'
 import { extractID } from '@/utilities/extractID'
-import { getTenantFromCookie } from '@payloadcms/plugin-multi-tenant/utilities'
+import { getTenantFromCookie } from '@nextbasecms/plugin-multi-tenant/utilities'
 import { getCollectionIDType } from '@/utilities/getCollectionIDType'
 
 export const ensureUniqueUsername: FieldHook = async ({ data, originalDoc, req, value }) => {
@@ -23,7 +23,7 @@ export const ensureUniqueUsername: FieldHook = async ({ data, originalDoc, req, 
 
   const selectedTenant = getTenantFromCookie(
     req.headers,
-    getCollectionIDType({ payload: req.payload, collectionSlug: 'tenants' }),
+    getCollectionIDType({ nextbase: req.nextbase, collectionSlug: 'tenants' }),
   )
 
   if (selectedTenant) {
@@ -34,7 +34,7 @@ export const ensureUniqueUsername: FieldHook = async ({ data, originalDoc, req, 
     })
   }
 
-  const findDuplicateUsers = await req.payload.find({
+  const findDuplicateUsers = await req.nextbase.find({
     collection: 'users',
     where: {
       and: constraints,
@@ -47,7 +47,7 @@ export const ensureUniqueUsername: FieldHook = async ({ data, originalDoc, req, 
     // if the user is an admin or has access to more than 1 tenant
     // provide a more specific error message
     if (req.user.roles?.includes('super-admin') || tenantIDs.length > 1) {
-      const attemptedTenantChange = await req.payload.findByID({
+      const attemptedTenantChange = await req.nextbase.findByID({
         // @ts-ignore - selectedTenant will match DB ID type
         id: selectedTenant,
         overrideAccess: true,

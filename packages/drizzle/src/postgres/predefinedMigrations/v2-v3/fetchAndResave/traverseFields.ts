@@ -1,4 +1,4 @@
-import type { FlattenedBlock, FlattenedField } from 'payload'
+import type { FlattenedBlock, FlattenedField } from 'nextbase'
 
 type Args = {
   doc: Record<string, unknown>

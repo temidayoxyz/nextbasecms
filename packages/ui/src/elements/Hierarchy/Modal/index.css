@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .dialog.hierarchy-modal {
     width: min(900px, calc(100vw - var(--spacer-6)));
     height: min(700px, calc(100vh - var(--spacer-6)));

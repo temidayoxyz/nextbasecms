@@ -1,4 +1,4 @@
-import type { Create } from 'payload'
+import type { Create } from 'nextbase'
 
 import toSnakeCase from 'to-snake-case'
 
@@ -12,7 +12,7 @@ export const create: Create = async function create(
   this: DrizzleAdapter,
   { collection: collectionSlug, customID, data, req, returning, select },
 ) {
-  const collection = this.payload.collections[collectionSlug].config
+  const collection = this.nextbase.collections[collectionSlug].config
 
   const tableName = this.tableNameMap.get(toSnakeCase(collection.slug))
 

@@ -1,1 +1,1 @@
-declare module '@payloadcms/ui/css/tokens'
+declare module '@nextbasecms/ui/css/tokens'

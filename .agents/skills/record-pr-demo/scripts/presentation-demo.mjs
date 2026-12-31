@@ -9,7 +9,7 @@ export async function createPresentation({
   pauseScale,
   startedAt = performance.now(),
 }) {
-  const wrapperURL = new URL('/__payload_pr_demo_chrome__', baseURL).href
+  const wrapperURL = new URL('/__nextbase_pr_demo_chrome__', baseURL).href
   const wrapper = (route) =>
     route.fulfill({
       contentType: 'text/html',
@@ -23,7 +23,7 @@ export async function createPresentation({
     await stage.context().addInitScript({
       content: `${observerSource.replace('export function', 'function')}
       if (window.name === 'pr-demo-app' && window.parent !== window) {
-        window.__stopDemoAccessibility = observeAccessibility({ report: state => window.parent.postMessage({ type: 'payload-demo-accessibility', state }, '*') })
+        window.__stopDemoAccessibility = observeAccessibility({ report: state => window.parent.postMessage({ type: 'nextbase-demo-accessibility', state }, '*') })
       }`,
     })
   }
@@ -51,13 +51,13 @@ export async function createPresentation({
         })
         app.setAttribute('data-pr-demo-app', '')
         app.name = 'pr-demo-app'
-        app.title = 'Payload application'
+        app.title = 'Nextbase application'
         app.slot = 'content'
         if (options.accessibility) {
           window.demoAccessibilityListener = (event) => {
             if (
               event.source === app.contentWindow &&
-              event.data?.type === 'payload-demo-accessibility'
+              event.data?.type === 'nextbase-demo-accessibility'
             ) {
               window.demoChrome.setAccessibilityState(event.data.state)
             }

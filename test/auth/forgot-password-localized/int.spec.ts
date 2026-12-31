@@ -5,7 +5,7 @@ import { devUser } from '../../credentials.js'
 import { collectionSlug } from './shared.js'
 
 test.suite('Forgot password operation with localized fields', { config: './config.ts' }, () => {
-  test.beforeEach(async ({ payload, restClient }) => {
+  test.beforeEach(async ({ nextbase, restClient }) => {
     // Register a user with additional localized field
     const res = await restClient?.POST(`/${collectionSlug}/first-register?locale=en`, {
       body: JSON.stringify({
@@ -21,8 +21,8 @@ test.suite('Forgot password operation with localized fields', { config: './confi
 
     const { user } = await res.json()
 
-    // @ts-expect-error - Localized field is not in the general Payload type, but it is in mocked collection in this case.
-    await payload?.update({
+    // @ts-expect-error - Localized field is not in the general Nextbase type, but it is in mocked collection in this case.
+    await nextbase?.update({
       collection: collectionSlug,
       id: user.id as string,
       locale: 'pl',
@@ -34,10 +34,10 @@ test.suite('Forgot password operation with localized fields', { config: './confi
   })
 
   test('should successfully process forgotPassword operation with localized fields', async ({
-    payload,
+    nextbase,
   }) => {
     // Attempt to trigger forgotPassword operation
-    const token = await payload?.forgotPassword({
+    const token = await nextbase?.forgotPassword({
       collection: collectionSlug,
       data: { email: devUser.email },
       disableEmail: true,
@@ -50,10 +50,10 @@ test.suite('Forgot password operation with localized fields', { config: './confi
     expect(token?.length).toBeGreaterThan(0)
   })
 
-  test('should not throw validation errors for localized fields', async ({ payload }) => {
+  test('should not throw validation errors for localized fields', async ({ nextbase }) => {
     // We expect this not to throw an error
     await expect(
-      payload?.forgotPassword({
+      nextbase?.forgotPassword({
         collection: collectionSlug,
         data: { email: devUser.email },
         disableEmail: true,

@@ -1,9 +1,9 @@
 'use client'
-import type { CollapsibleProps } from '@payloadcms/ui/elements/Collapsible'
-import type { ClientField, FormState } from 'payload'
+import type { CollapsibleProps } from '@nextbasecms/ui/elements/Collapsible'
+import type { ClientField, FormState } from 'nextbase'
 
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
-import { RenderFields, useFormSubmitted } from '@payloadcms/ui'
+import { RenderFields, useFormSubmitted } from '@nextbasecms/ui'
 import React, { createContext, useMemo } from 'react'
 
 export type BlockCollapsibleProps = {

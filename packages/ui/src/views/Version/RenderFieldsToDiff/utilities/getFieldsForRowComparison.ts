@@ -5,7 +5,7 @@ import type {
   ClientConfig,
   ClientField,
   VersionField,
-} from 'payload'
+} from 'nextbase'
 
 /**
  * Get the fields for a row in an iterable field for comparison.

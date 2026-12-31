@@ -1,20 +1,20 @@
 import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
-import { getPayload } from 'payload'
+import { getNextbase } from 'nextbase'
 import React, { cache, Fragment } from 'react'
 
-import type { Page as PageType } from '@payload-types'
+import type { Page as PageType } from '@nextbase-types'
 
 import { Gutter } from '../../../components/Gutter'
 import RichText from '../../../components/RichText'
-import config from '../../../payload.config'
+import config from '../../../nextbase.config'
 import { home as homeStatic } from '../../../seed/home'
 import classes from './index.module.scss'
 
 export async function generateStaticParams() {
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
-  const pages = await payload.find({
+  const pages = await nextbase.find({
     collection: 'pages',
     draft: false,
     limit: 1000,
@@ -72,9 +72,9 @@ export default async function Page({ params: paramsPromise }: Args) {
 const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {
   const { isEnabled: draft } = await draftMode()
 
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
-  const result = await payload.find({
+  const result = await nextbase.find({
     collection: 'pages',
     draft,
     limit: 1,

@@ -58,7 +58,7 @@ export function generateLexicalRichText() {
               type: 'link',
               version: 2,
               fields: {
-                url: 'https://payloadcms.com',
+                url: 'https://cms.example.invalid',
                 newTab: true,
                 linkType: 'custom',
               },

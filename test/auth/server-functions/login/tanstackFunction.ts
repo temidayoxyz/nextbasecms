@@ -9,7 +9,7 @@ const loginServerFunction = createServerFn({ method: 'POST' })
   .validator((data: LoginArgs) => data)
   .handler(async ({ data }) => {
     const [{ login }, { default: config }] = await Promise.all([
-      import('@payloadcms/tanstack-start/server'),
+      import('@nextbasecms/tanstack-start/server'),
       import('../../config.js'),
     ])
 

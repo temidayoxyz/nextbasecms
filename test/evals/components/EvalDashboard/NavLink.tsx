@@ -1,8 +1,8 @@
 'use client'
 
-import type { PayloadClientReactComponent, SanitizedConfig } from 'payload'
+import type { NextbaseClientReactComponent, SanitizedConfig } from 'nextbase'
 
-import { useConfig } from '@payloadcms/ui'
+import { useConfig } from '@nextbasecms/ui'
 import LinkImport from 'next/link.js'
 import React, { useState } from 'react'
 
@@ -74,7 +74,7 @@ function ExternalNavItem({
   )
 }
 
-export const EvalDashboardNavLink: PayloadClientReactComponent<
+export const EvalDashboardNavLink: NextbaseClientReactComponent<
   SanitizedConfig['admin']['components']['afterNavLinks'][0]
 > = () => {
   const {

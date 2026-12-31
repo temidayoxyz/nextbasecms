@@ -61,40 +61,40 @@ describe('rename-diff-value-props', () => {
   it.each([
     ['v3', 'comparisonValue: unknown; versionValue: unknown'],
     ['v4', 'valueFrom: unknown; valueTo: unknown'],
-  ])('renames only local code when %s payload types resolve', async (_version, valueProperties) => {
-    const payloadTypes = `export type TextFieldDiffClientProps = { field: { name: string }; ${valueProperties} }\n`
+  ])('renames only local code when %s nextbase types resolve', async (_version, valueProperties) => {
+    const nextbaseTypes = `export type TextFieldDiffClientProps = { field: { name: string }; ${valueProperties} }\n`
 
     const { result, textOf } = await applyToProject({
       files: {
-        '/input.ts': `import type { TextFieldDiffClientProps } from 'payload'
+        '/input.ts': `import type { TextFieldDiffClientProps } from 'nextbase'
 
 export const Diff = ({ comparisonValue, versionValue }: TextFieldDiffClientProps) =>
   comparisonValue === versionValue
 `,
-        '/node_modules/payload/index.d.ts': payloadTypes,
+        '/node_modules/nextbase/index.d.ts': nextbaseTypes,
       },
     })
 
-    expect(textOf('/input.ts')).toBe(`import type { TextFieldDiffClientProps } from 'payload'
+    expect(textOf('/input.ts')).toBe(`import type { TextFieldDiffClientProps } from 'nextbase'
 
 export const Diff = ({ valueFrom, valueTo }: TextFieldDiffClientProps) =>
   valueFrom === valueTo
 `)
-    expect(textOf('/node_modules/payload/index.d.ts')).toBe(payloadTypes)
+    expect(textOf('/node_modules/nextbase/index.d.ts')).toBe(nextbaseTypes)
     expect(result.filesChanged).toEqual(['/input.ts'])
   })
 
   it('keeps the key of a shorthand object literal built from a renamed variable', async () => {
     const { result, textOf } = await applyToProject({
       files: {
-        '/input.ts': `import type { TextFieldDiffClientProps } from 'payload'
+        '/input.ts': `import type { TextFieldDiffClientProps } from 'nextbase'
 
 export const Diff = ({ comparisonValue }: TextFieldDiffClientProps) => ({ comparisonValue })
 `,
       },
     })
 
-    expect(textOf('/input.ts')).toBe(`import type { TextFieldDiffClientProps } from 'payload'
+    expect(textOf('/input.ts')).toBe(`import type { TextFieldDiffClientProps } from 'nextbase'
 
 export const Diff = ({ valueFrom }: TextFieldDiffClientProps) => ({ comparisonValue: valueFrom })
 `)
@@ -104,7 +104,7 @@ export const Diff = ({ valueFrom }: TextFieldDiffClientProps) => ({ comparisonVa
   it('notes old prop names passed on to other components', async () => {
     const { result, textOf } = await applyToProject({
       files: {
-        '/input.tsx': `import type { TextFieldDiffClientProps } from 'payload'
+        '/input.tsx': `import type { TextFieldDiffClientProps } from 'nextbase'
 import { OtherDiff } from './OtherDiff'
 
 export const Diff = (props: TextFieldDiffClientProps) => (
@@ -121,7 +121,7 @@ export const Diff = (props: TextFieldDiffClientProps) => (
   })
 
   it('does not rename reads from a variable that shadows the props parameter', async () => {
-    const input = `import type { TextFieldDiffClientProps } from 'payload'
+    const input = `import type { TextFieldDiffClientProps } from 'nextbase'
 
 export const Diff = (props: TextFieldDiffClientProps) =>
   [{ versionValue: 1 }].map((props) => props.versionValue).concat(props.versionValue)
@@ -129,7 +129,7 @@ export const Diff = (props: TextFieldDiffClientProps) =>
 
     const { result, textOf } = await applyToProject({ files: { '/input.ts': input } })
 
-    expect(textOf('/input.ts')).toBe(`import type { TextFieldDiffClientProps } from 'payload'
+    expect(textOf('/input.ts')).toBe(`import type { TextFieldDiffClientProps } from 'nextbase'
 
 export const Diff = (props: TextFieldDiffClientProps) =>
   [{ versionValue: 1 }].map((props) => props.versionValue).concat(props.valueTo)
@@ -140,7 +140,7 @@ export const Diff = (props: TextFieldDiffClientProps) =>
   it('follows aliased imports and interfaces extending Diff types', async () => {
     const { textOf } = await applyToProject({
       files: {
-        '/input.ts': `import type { TextFieldDiffClientProps as DiffProps } from 'payload'
+        '/input.ts': `import type { TextFieldDiffClientProps as DiffProps } from 'nextbase'
 
 interface Props extends DiffProps {
   label: string
@@ -157,7 +157,7 @@ export const Diff = ({ comparisonValue, label }: Props) => [comparisonValue, lab
   })
 
   it('leaves functions that only receive Diff props nested in another object untouched', async () => {
-    const input = `import type { TextFieldDiffClientProps } from 'payload'
+    const input = `import type { TextFieldDiffClientProps } from 'nextbase'
 
 export const render = ({ diff }: { diff: TextFieldDiffClientProps }) => diff
 

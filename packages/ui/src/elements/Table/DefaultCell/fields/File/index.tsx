@@ -4,9 +4,9 @@ import type {
   DefaultCellComponentProps,
   TextFieldClient,
   UploadFieldClient,
-} from 'payload'
+} from 'nextbase'
 
-import { getBestFitFromSizes, isImage } from 'payload/shared'
+import { getBestFitFromSizes, isImage } from 'nextbase/shared'
 import React from 'react'
 
 import './index.css'

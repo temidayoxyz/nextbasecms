@@ -1,13 +1,13 @@
-import type { MigrationResult } from 'payload'
+import type { MigrationResult } from 'nextbase'
 
 import {
   commitTransaction,
-  createPayloadRequest,
+  createNextbaseRequest,
   getMigrations,
   initTransaction,
   killTransaction,
   readMigrationFiles,
-} from 'payload'
+} from 'nextbase'
 
 import type { DrizzleAdapter } from './types.js'
 
@@ -16,19 +16,19 @@ import { migrationTableExists } from './utilities/migrationTableExists.js'
 import { parseError } from './utilities/parseError.js'
 
 export async function migrateDown(this: DrizzleAdapter): Promise<MigrationResult> {
-  const { payload } = this
-  const migrationFiles = await readMigrationFiles({ payload })
+  const { nextbase } = this
+  const migrationFiles = await readMigrationFiles({ nextbase })
 
   const { existingMigrations, latestBatch } = await getMigrations({
-    payload,
+    nextbase,
   })
 
   if (!existingMigrations?.length) {
-    payload.logger.info({ msg: 'No migrations to rollback.' })
+    nextbase.logger.info({ msg: 'No migrations to rollback.' })
     return { migrated: [], rolledBack: [] }
   }
 
-  payload.logger.info({
+  nextbase.logger.info({
     msg: `Rolling back batch ${latestBatch} consisting of ${existingMigrations.length} migration(s).`,
   })
 
@@ -42,23 +42,23 @@ export async function migrateDown(this: DrizzleAdapter): Promise<MigrationResult
     }
 
     const start = Date.now()
-    const req = await createPayloadRequest({ payload })
+    const req = await createNextbaseRequest({ nextbase })
 
     try {
-      payload.logger.info({ msg: `Migrating down: ${migrationFile.name}` })
+      nextbase.logger.info({ msg: `Migrating down: ${migrationFile.name}` })
       await initTransaction(req)
       const db = await getTransaction(this, req)
-      await migrationFile.down({ db, payload, req })
-      payload.logger.info({
+      await migrationFile.down({ db, nextbase, req })
+      nextbase.logger.info({
         msg: `Migrated down:  ${migrationFile.name} (${Date.now() - start}ms)`,
       })
 
       const tableExists = await migrationTableExists(this, db)
 
       if (tableExists) {
-        await payload.delete({
+        await nextbase.delete({
           id: migration.id,
-          collection: 'payload-migrations',
+          collection: 'nextbase-migrations',
           overrideAccess: true,
           req,
         })
@@ -69,7 +69,7 @@ export async function migrateDown(this: DrizzleAdapter): Promise<MigrationResult
     } catch (err: unknown) {
       await killTransaction(req)
 
-      payload.logger.error({
+      nextbase.logger.error({
         err,
         msg: parseError(err, `Error migrating down ${migrationFile.name}. Rolling back.`),
       })

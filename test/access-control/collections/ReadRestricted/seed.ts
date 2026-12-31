@@ -1,9 +1,9 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { readRestrictedSlug } from './index.js'
 
-export const seedReadRestricted = async (payload: Payload): Promise<void> => {
-  await payload.create({
+export const seedReadRestricted = async (nextbase: Nextbase): Promise<void> => {
+  await nextbase.create({
     collection: readRestrictedSlug,
     data: {
       // Top-level fields
@@ -76,7 +76,7 @@ export const seedReadRestricted = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: readRestrictedSlug,
     data: {
       restrictedTopLevel: 'Another hidden top level',
@@ -122,7 +122,7 @@ export const seedReadRestricted = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: readRestrictedSlug,
     data: {
       restrictedTopLevel: 'Third hidden value',

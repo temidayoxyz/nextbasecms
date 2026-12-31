@@ -85,19 +85,19 @@ A typical directory with `test/` will be structured like this:
 ├── config.ts
 ├── int.spec.ts
 ├── e2e.spec.ts
-└── payload-types.ts
+└── nextbase-types.ts
 ```
 
-- `config.ts` - This is the _granular_ Payload config for testing. It should be as lightweight as possible. Reference existing configs for an example
+- `config.ts` - This is the _granular_ Nextbase config for testing. It should be as lightweight as possible. Reference existing configs for an example
 - `int.spec.ts` - This is the test file run by vitest. Any test file must have a `*int.spec.ts` suffix.
 - `e2e.spec.ts` - This is the end-to-end test file that will load up the admin UI using the above config and run Playwright tests. These tests are typically only needed if a large change is being made to the Admin UI.
-- `payload-types.ts` - Generated types from `config.ts`. Generate this file by running `pnpm dev:generate-types my-test-dir`. Replace `my-test-dir` with the name of your testing directory.
+- `nextbase-types.ts` - Generated types from `config.ts`. Generate this file by running `pnpm dev:generate-types my-test-dir`. Replace `my-test-dir` with the name of your testing directory.
 
-Each test directory is split up in this way specifically to reduce friction when creating tests and to add the ability to boot up Payload with that specific config.
+Each test directory is split up in this way specifically to reduce friction when creating tests and to add the ability to boot up Nextbase with that specific config.
 
-The following command will start Payload with your config: `pnpm dev my-test-dir`. Example: `pnpm dev fields` for the test/`fields` test suite. This command will start up Payload using your config and refresh a test database on every restart. If you're using VS Code, the most common run configs are automatically added to your editor - you should be able to find them in your VS Code launch tab.
+The following command will start Nextbase with your config: `pnpm dev my-test-dir`. Example: `pnpm dev fields` for the test/`fields` test suite. This command will start up Nextbase using your config and refresh a test database on every restart. If you're using VS Code, the most common run configs are automatically added to your editor - you should be able to find them in your VS Code launch tab.
 
-By default, payload will [automatically log you in](https://payloadcms.com/docs/authentication/overview#auto-login) with the default credentials. To disable that, you can either pass in the --no-auto-login flag (example: `pnpm dev my-test-dir --no-auto-login`) or set the `PAYLOAD_PUBLIC_DISABLE_AUTO_LOGIN` environment variable to `false`.
+By default, nextbase will [automatically log you in](/docs/authentication/overview#auto-login) with the default credentials. To disable that, you can either pass in the --no-auto-login flag (example: `pnpm dev my-test-dir --no-auto-login`) or set the `NEXTBASE_PUBLIC_DISABLE_AUTO_LOGIN` environment variable to `false`.
 
 The default credentials are `dev@nextbase.test` as E-Mail and `test` as password. These are used in the auto-login.
 
@@ -105,7 +105,7 @@ The default credentials are `dev@nextbase.test` as E-Mail and `test` as password
 
 First, copy the `.env.example` file to your `.env`.
 
-Set `PAYLOAD_DATABASE` in your `.env` file to choose the database adapter:
+Set `NEXTBASE_DATABASE` in your `.env` file to choose the database adapter:
 
 - `mongodb` - MongoDB Community with vector search (mongot)
 - `mongodb-atlas` - MongoDB Atlas Local (all-in-one container)
@@ -141,9 +141,9 @@ All services are defined in a single `test/docker-compose.yml` using Docker Comp
 
 | Database            | URL                                                                                                       |
 | ------------------- | --------------------------------------------------------------------------------------------------------- |
-| PostgreSQL          | `postgres://payload:payload@127.0.0.1:5433/payload`                                                       |
-| MongoDB             | `mongodb://payload:payload@localhost:27018/payload?authSource=admin&directConnection=true&replicaSet=rs0` |
-| MongoDB Atlas Local | `mongodb://localhost:27019/payload?directConnection=true&replicaSet=mongodb-atlas-local` (no auth)        |
+| PostgreSQL          | `postgres://nextbase:nextbase@127.0.0.1:5433/nextbase`                                                       |
+| MongoDB             | `mongodb://nextbase:nextbase@localhost:27018/nextbase?authSource=admin&directConnection=true&replicaSet=rs0` |
+| MongoDB Atlas Local | `mongodb://localhost:27019/nextbase?directConnection=true&replicaSet=mongodb-atlas-local` (no auth)        |
 
 SQLite databases don't require Docker — they're stored as files in the project.
 
@@ -168,15 +168,15 @@ You can run the entire development environment inside a devcontainer.
 1. Run `pnpm docker:start` if you're not using sqlite
 2. Run `pnpm dev <test suite name>`
 
-The default `PAYLOAD_DATABASE` inside the devcontainer is `sqlite`, so the `pnpm docker:start` step is only needed when you switch to mongodb/postgres.
+The default `NEXTBASE_DATABASE` inside the devcontainer is `sqlite`, so the `pnpm docker:start` step is only needed when you switch to mongodb/postgres.
 
 ### Testing with your own database
 
 If you wish to use your own MongoDB database for the `test` directory instead of using the docker database, add the following to your `.env` file:
 
 ```env
-MONGODB_URL=mongodb://127.0.0.1/payloadtests # Point this to your locally installed MongoDB database
-POSTGRES_URL=postgres://127.0.0.1:5432/payloadtests # Point this to your locally installed PostgreSQL database
+MONGODB_URL=mongodb://127.0.0.1/nextbasetests # Point this to your locally installed MongoDB database
+POSTGRES_URL=postgres://127.0.0.1:5432/nextbasetests # Point this to your locally installed PostgreSQL database
 ```
 
 ### Running the e2e and int tests
@@ -234,7 +234,7 @@ Here are some examples:
 - `refactor: refactor code`
 - `chore: anything that does not fit into the above categories`
 
-If applicable, you must indicate the affected packages in parentheses to "scope" the changes. Changes to the payload chore package do not require scoping.
+If applicable, you must indicate the affected packages in parentheses to "scope" the changes. Changes to the nextbase chore package do not require scoping.
 
 Here are some examples:
 
@@ -248,9 +248,9 @@ If you are committing to [templates](./templates) or [examples](./examples), use
 
 ### Allow edits from maintainers
 
-When opening a PR from a fork, please leave **"Allow edits and access to secrets by maintainers"** enabled on the pull request (it is on by default in the GitHub UI). This lets the Payload team push small fixes — rebases, lint/format cleanup, minor adjustments — directly to your branch so the PR can land without an extra round trip.
+When opening a PR from a fork, please leave **"Allow edits and access to secrets by maintainers"** enabled on the pull request (it is on by default in the GitHub UI). This lets the Nextbase team push small fixes — rebases, lint/format cleanup, minor adjustments — directly to your branch so the PR can land without an extra round trip.
 
-If that permission is disabled and we need to push changes to move the PR forward, we may close your PR and re-open an equivalent branch directly in the Payload repository so the team can iterate on it.
+If that permission is disabled and we need to push changes to move the PR forward, we may close your PR and re-open an equivalent branch directly in the Nextbase repository so the team can iterate on it.
 
 ## Previewing docs
 
@@ -258,11 +258,11 @@ Preview Markdown files in your editor. Check relative links from the file's own 
 
 ## Internationalization (i18n)
 
-If your PR adds a string to the UI, we need to make sure to translate it into all the languages ​​that Payload supports. To do that:
+If your PR adds a string to the UI, we need to make sure to translate it into all the languages ​​that Nextbase supports. To do that:
 
 - Find the appropriate internationalization file for your package. These are typically located in `packages/translations/src/languages`, although some packages (e.g., richtext-lexical) have separate i18n files for each feature.
 - Add the string to the English locale "en".
-- Translate it to other languages. You can use the `translateNewKeys` script if you have an OpenAI API key in your `.env` (under `OPENAI_KEY`), or you can use ChatGPT or Google translate - whatever is easier for you. For payload core translations (in packages/translations) you can run the `translateNewKeys` script using `cd packages/translations && pnpm translateNewKeys`. For lexical translations, you can run it using `cd packages/richtext-lexical && pnpm translateNewKeys`. External contributors can skip this step and leave it to us.
+- Translate it to other languages. You can use the `translateNewKeys` script if you have an OpenAI API key in your `.env` (under `OPENAI_KEY`), or you can use ChatGPT or Google translate - whatever is easier for you. For nextbase core translations (in packages/translations) you can run the `translateNewKeys` script using `cd packages/translations && pnpm translateNewKeys`. For lexical translations, you can run it using `cd packages/richtext-lexical && pnpm translateNewKeys`. External contributors can skip this step and leave it to us.
 
 To display translation strings in the UI, make sure to use the `t` utility of the `useTranslation` hook:
 

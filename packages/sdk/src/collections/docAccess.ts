@@ -1,12 +1,12 @@
-import type { CollectionSlug, PayloadTypesShape, SanitizedCollectionPermission } from 'payload'
+import type { CollectionSlug, NextbaseTypesShape, SanitizedCollectionPermission } from 'nextbase'
 import type { DeepPartial } from 'ts-essentials'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 import type { DataFromCollectionSlug } from '../types.js'
 
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
-export type DocAccessOptions<T extends PayloadTypesShape, TSlug extends CollectionSlug<T>> = {
+export type DocAccessOptions<T extends NextbaseTypesShape, TSlug extends CollectionSlug<T>> = {
   /**
    * the Collection slug to operate against.
    */
@@ -21,8 +21,8 @@ export type DocAccessOptions<T extends PayloadTypesShape, TSlug extends Collecti
   id?: number | string
 }
 
-export async function docAccess<T extends PayloadTypesShape, TSlug extends CollectionSlug<T>>(
-  sdk: PayloadSDK<T>,
+export async function docAccess<T extends NextbaseTypesShape, TSlug extends CollectionSlug<T>>(
+  sdk: NextbaseSDK<T>,
   options: DocAccessOptions<T, TSlug>,
   init?: RequestInit,
 ): Promise<SanitizedCollectionPermission> {

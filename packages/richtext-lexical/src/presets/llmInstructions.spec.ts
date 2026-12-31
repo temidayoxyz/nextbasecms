@@ -1,4 +1,4 @@
-import { sanitizeConfig } from 'payload'
+import { sanitizeConfig } from 'nextbase'
 import { describe, expect, it } from 'vitest'
 
 import type { LexicalRichTextAdapter } from '../types/index.js'

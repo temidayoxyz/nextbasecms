@@ -1,5 +1,5 @@
-import type { Block, CollectionConfig, Config, SanitizedConfig } from 'payload'
-import { sanitizeConfig } from 'payload'
+import type { Block, CollectionConfig, Config, SanitizedConfig } from 'nextbase'
+import { sanitizeConfig } from 'nextbase'
 import { describe, expect, it, vi } from 'vitest'
 
 import { setColumnID } from '../postgres/schema/setColumnID.js'
@@ -42,7 +42,7 @@ const createAdapter = (
     fieldConstraints: {},
     idType: 'serial',
     localesSuffix: '_locales',
-    payload: {
+    nextbase: {
       blocks: Object.fromEntries(config.blocks.map((block) => [block.slug, block])),
       collections: Object.fromEntries(
         config.collections.map((collection) => [
@@ -834,7 +834,7 @@ describe('buildRawSchema', () => {
       ])
       const warn = vi.fn()
 
-      warnRenamedSubTables({ adapter: { ...adapter, payload: { logger: { warn } } } as any })
+      warnRenamedSubTables({ adapter: { ...adapter, nextbase: { logger: { warn } } } as any })
 
       expect(warn).toHaveBeenCalledTimes(1)
       expect(warn.mock.calls[0][0]).toContain('p_numbers -> p_numbers_field')
@@ -866,7 +866,7 @@ describe('buildRawSchema', () => {
       const warn = vi.fn()
 
       buildRawSchema({ adapter, setColumnID })
-      warnRenamedSubTables({ adapter: { ...adapter, payload: { logger: { warn } } } as any })
+      warnRenamedSubTables({ adapter: { ...adapter, nextbase: { logger: { warn } } } as any })
 
       expect(warn.mock.calls[0][0]).toContain('p_numbers_locales -> p_numbers_field_locales_field')
       expect(warn.mock.calls[0][0]).not.toContain('p_numbers_field_locales ->')
@@ -878,7 +878,7 @@ describe('buildRawSchema', () => {
       ])
       const warn = vi.fn()
 
-      warnRenamedSubTables({ adapter: { ...adapter, payload: { logger: { warn } } } as any })
+      warnRenamedSubTables({ adapter: { ...adapter, nextbase: { logger: { warn } } } as any })
 
       expect(warn).not.toHaveBeenCalled()
     })
@@ -1018,7 +1018,7 @@ describe('buildRawSchema', () => {
       const warn = vi.fn()
 
       buildRawSchema({ adapter, setColumnID })
-      warnSharedTableNames({ adapter: { ...adapter, payload: { logger: { warn } } } as any })
+      warnSharedTableNames({ adapter: { ...adapter, nextbase: { logger: { warn } } } as any })
 
       expect(warn).toHaveBeenCalledTimes(1)
       expect(warn.mock.calls[0][0]).toContain('p_foo_bar')
@@ -1032,7 +1032,7 @@ describe('buildRawSchema', () => {
       const warn = vi.fn()
 
       buildRawSchema({ adapter, setColumnID })
-      warnSharedTableNames({ adapter: { ...adapter, payload: { logger: { warn } } } as any })
+      warnSharedTableNames({ adapter: { ...adapter, nextbase: { logger: { warn } } } as any })
 
       expect(warn).not.toHaveBeenCalled()
     })

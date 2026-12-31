@@ -1,11 +1,11 @@
 name: Functionality Bug (v3)
-description: '[REPRODUCTION REQUIRED] - Report a bug in Payload v3'
+description: '[REPRODUCTION REQUIRED] - Report a bug in Nextbase v3'
 labels: ['status: needs-triage', 'validate-reproduction', 'v3']
 body:
   - type: markdown
     attributes:
       value: |
-        > **Payload v3 is in maintenance mode.** Only bug fixes are being accepted against v3 — new features are not. If you want to propose a new feature, please open a discussion targeting Payload v4 instead: https://github.com/payloadcms/payload/discussions
+        > **Nextbase v3 is in maintenance mode.** Only bug fixes are being accepted against v3 — new features are not. If you want to propose a new feature, please open a discussion targeting Nextbase v4 instead: https://example.invalid/nextbase/discussions
 
   - type: textarea
     attributes:
@@ -19,7 +19,7 @@ body:
       label: Link to the code that reproduces this issue
       description: >-
         _REQUIRED_: Please provide a link to your reproduction. Note, if the URL is invalid (404 or a private repository), we may close the issue.
-        Either use `pnpx create-payload-app@latest -t blank` then push to a repo or follow the [reproduction-guide](https://github.com/payloadcms/payload/blob/main/.github/reproduction-guide.md) for more information.
+        Either use `pnpx create-nextbase-app@latest -t blank` then push to a repo or follow the [reproduction-guide](/.github/reproduction-guide.md) for more information.
     validations:
       required: true
 
@@ -68,9 +68,9 @@ body:
   - type: textarea
     attributes:
       label: Environment Info
-      description: Paste output from `pnpm payload info` _or_ Payload, Node.js, and Next.js versions. Please avoid using "latest"—specific version numbers help us accurately diagnose and resolve issues.
+      description: Paste output from `pnpm nextbase info` _or_ Nextbase, Node.js, and Next.js versions. Please avoid using "latest"—specific version numbers help us accurately diagnose and resolve issues.
       render: text
-      placeholder: Run `pnpm payload info` in your terminal and paste the output here.
+      placeholder: Run `pnpm nextbase info` in your terminal and paste the output here.
     validations:
       required: true
 

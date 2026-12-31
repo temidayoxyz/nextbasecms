@@ -1,11 +1,11 @@
-import type { PostgresAdapter } from '@payloadcms/db-postgres'
-import type { SQLiteAdapter } from '@payloadcms/db-sqlite'
-import type { PostgresDB } from '@payloadcms/drizzle'
+import type { PostgresAdapter } from '@nextbasecms/db-postgres'
+import type { SQLiteAdapter } from '@nextbasecms/db-sqlite'
+import type { PostgresDB } from '@nextbasecms/drizzle'
 
-import { eq, sql } from '@payloadcms/db-postgres/drizzle'
+import { eq, sql } from '@nextbasecms/db-postgres/drizzle'
 import { expect, vi } from 'vitest'
 
-import type { Post } from './payload-types.js'
+import type { Post } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { postsSlug } from './shared.js'
@@ -14,8 +14,8 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
   test.options(
     'should return null when no document matches the atomic predicate',
     { db: 'drizzle' },
-    async ({ payload }) => {
-      const result = await payload.db.updateOne({
+    async ({ nextbase }) => {
+      const result = await nextbase.db.updateOne({
         collection: postsSlug,
         data: { title: 'processing' },
         options: { atomic: true },
@@ -29,15 +29,15 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
   test.options(
     'should allow exactly one concurrent atomic update to claim a matching document',
     { db: 'drizzle' },
-    async ({ payload }) => {
-      const post = await payload.create({
+    async ({ nextbase }) => {
+      const post = await nextbase.create({
         collection: postsSlug,
         data: { title: 'pending' },
         overrideAccess: true,
       })
       const results = await Promise.all(
         Array.from({ length: 20 }, () =>
-          payload.db.updateOne({
+          nextbase.db.updateOne({
             collection: postsSlug,
             data: { title: 'processing' },
             options: { atomic: true },
@@ -55,10 +55,10 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
   test.options(
     'should update different matching documents when atomic updates run concurrently',
     { db: 'drizzle' },
-    async ({ payload }) => {
+    async ({ nextbase }) => {
       const matchingPosts = await Promise.all(
         Array.from({ length: 2 }, () =>
-          payload.create({
+          nextbase.create({
             collection: postsSlug,
             data: { title: 'pending' },
             overrideAccess: true,
@@ -68,7 +68,7 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
 
       const results = (await Promise.all(
         matchingPosts.map(() =>
-          payload.db.updateOne({
+          nextbase.db.updateOne({
             collection: postsSlug,
             data: { title: 'processing' },
             options: { atomic: true },
@@ -87,27 +87,27 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
   test.options(
     'should update at most one document when the predicate matches multiple documents',
     { db: 'drizzle' },
-    async ({ payload }) => {
+    async ({ nextbase }) => {
       const matchingPosts = await Promise.all([
-        payload.create({
+        nextbase.create({
           collection: postsSlug,
           data: { title: 'pending' },
           overrideAccess: true,
         }),
-        payload.create({
+        nextbase.create({
           collection: postsSlug,
           data: { title: 'pending' },
           overrideAccess: true,
         }),
       ])
 
-      const result = await payload.db.updateOne({
+      const result = await nextbase.db.updateOne({
         collection: postsSlug,
         data: { title: 'processing' },
         options: { atomic: true },
         where: { title: { equals: 'pending' } },
       })
-      const updatedPosts = await payload.find({
+      const updatedPosts = await nextbase.find({
         collection: postsSlug,
         limit: 0,
         overrideAccess: true,
@@ -127,20 +127,20 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
   test.options(
     'should reject atomic predicates requiring joins before changing documents',
     { db: 'drizzle' },
-    async ({ payload }) => {
-      const category = await payload.create({
+    async ({ nextbase }) => {
+      const category = await nextbase.create({
         collection: 'categories',
         data: { title: 'pending' },
         overrideAccess: true,
       })
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsSlug,
         data: { category: category.id, title: 'pending' },
         overrideAccess: true,
       })
 
       await expect(
-        payload.db.updateOne({
+        nextbase.db.updateOne({
           collection: postsSlug,
           data: { title: 'processing' },
           options: { atomic: true },
@@ -149,7 +149,7 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
       ).rejects.toThrow('Atomic where updates do not support predicates that require joins')
 
       expect(
-        (await payload.findByID({ collection: postsSlug, id: post.id, overrideAccess: true }))
+        (await nextbase.findByID({ collection: postsSlug, id: post.id, overrideAccess: true }))
           .title,
       ).toBe('pending')
     },
@@ -158,15 +158,15 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
   test.options(
     'should reject atomic writes to complex fields before changing documents',
     { db: 'drizzle' },
-    async ({ payload }) => {
-      const post = await payload.create({
+    async ({ nextbase }) => {
+      const post = await nextbase.create({
         collection: postsSlug,
         data: { title: 'pending' },
         overrideAccess: true,
       })
 
       await expect(
-        payload.db.updateOne({
+        nextbase.db.updateOne({
           collection: postsSlug,
           data: { localized: 'changed', title: 'processing' },
           options: { atomic: true },
@@ -175,7 +175,7 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
       ).rejects.toThrow('Atomic where updates only support fields stored on the main table')
 
       expect(
-        (await payload.findByID({ collection: postsSlug, id: post.id, overrideAccess: true }))
+        (await nextbase.findByID({ collection: postsSlug, id: post.id, overrideAccess: true }))
           .title,
       ).toBe('pending')
     },
@@ -184,17 +184,17 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
   test.options(
     'should keep an atomic non-ID predicate within the D1 bound-parameter limit',
     { db: (adapter) => adapter.startsWith('sqlite') },
-    async ({ payload }) => {
-      const post = await payload.create({
+    async ({ nextbase }) => {
+      const post = await nextbase.create({
         collection: postsSlug,
         data: { title: 'pending' },
         overrideAccess: true,
       })
-      const db = payload.db as unknown as SQLiteAdapter
+      const db = nextbase.db as unknown as SQLiteAdapter
       const executeSpy = vi.spyOn(db.client, 'execute')
 
       try {
-        const result = await payload.db.updateOne({
+        const result = await nextbase.db.updateOne({
           collection: postsSlug,
           data: { title: 'processing' },
           options: { atomic: true },
@@ -222,13 +222,13 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
   test.options(
     'should allow an atomic update while another transaction inserts a referencing document',
     { db: (adapter) => adapter.startsWith('postgres') },
-    async ({ payload }) => {
-      const category = await payload.create({
+    async ({ nextbase }) => {
+      const category = await nextbase.create({
         collection: 'categories',
         data: { title: 'pending' },
         overrideAccess: true,
       })
-      const db = payload.db as unknown as PostgresAdapter
+      const db = nextbase.db as unknown as PostgresAdapter
       const referencingTransactionID = await db.beginTransaction()
 
       if (referencingTransactionID === null) {
@@ -236,7 +236,7 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
       }
 
       try {
-        await payload.create({
+        await nextbase.create({
           collection: postsSlug,
           data: { category: category.id, title: 'referencing' },
           overrideAccess: true,
@@ -254,7 +254,7 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
 
           await transaction.execute(sql`SET LOCAL statement_timeout = '2s'`)
 
-          const result = await payload.db.updateOne({
+          const result = await nextbase.db.updateOne({
             collection: 'categories',
             data: { title: 'processing' },
             options: { atomic: true },
@@ -278,18 +278,18 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
         ? 'should claim another matching document after a competing PostgreSQL update commits'
         : 'should claim the original document after a competing PostgreSQL update rolls back',
       { db: (adapter) => adapter.startsWith('postgres') },
-      async ({ payload }) => {
-        const firstPost = await payload.create({
+      async ({ nextbase }) => {
+        const firstPost = await nextbase.create({
           collection: postsSlug,
           data: { title: 'pending' },
           overrideAccess: true,
         })
-        const secondPost = await payload.create({
+        const secondPost = await nextbase.create({
           collection: postsSlug,
           data: { title: 'pending' },
           overrideAccess: true,
         })
-        const db = payload.db as unknown as PostgresAdapter
+        const db = nextbase.db as unknown as PostgresAdapter
         const table = db.tables[db.tableNameMap.get(postsSlug)!]!
         const candidate = await db.drizzle.execute<{ id: number | string }>(sql`
           SELECT id FROM ${table} WHERE title = 'pending' LIMIT 1
@@ -312,7 +312,7 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
           )
 
           const competingWriter = await db.pool.connect()
-          let pendingUpdate: ReturnType<typeof payload.db.updateOne> | undefined
+          let pendingUpdate: ReturnType<typeof nextbase.db.updateOne> | undefined
 
           try {
             await competingWriter.query('BEGIN')
@@ -324,7 +324,7 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
 
             await competingWriter.query(competingUpdate.sql, competingUpdate.params)
 
-            pendingUpdate = payload.db.updateOne({
+            pendingUpdate = nextbase.db.updateOne({
               collection: postsSlug,
               data: { title: 'claimed' },
               options: { atomic: true },
@@ -361,7 +361,7 @@ test.suite('Conditional database updates', { config: './config.ts' }, () => {
 
             expect(
               (
-                await payload.findByID({
+                await nextbase.findByID({
                   collection: postsSlug,
                   id: shouldCommit ? remainingID : candidateID,
                   overrideAccess: true,

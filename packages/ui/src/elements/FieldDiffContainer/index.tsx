@@ -1,8 +1,8 @@
-import type { LabelFunction, StaticLabel } from 'payload'
+import type { LabelFunction, StaticLabel } from 'nextbase'
 
 import './index.css'
 
-import { getTranslation, type I18nClient } from '@payloadcms/translations'
+import { getTranslation, type I18nClient } from '@nextbasecms/translations'
 import React from 'react'
 
 import { FieldDiffLabel } from '../FieldDiffLabel/index.js'

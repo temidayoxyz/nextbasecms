@@ -1,9 +1,9 @@
 'use client'
 
-import type { TextFieldClientProps } from 'payload'
+import type { TextFieldClientProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { TextInput, useField, useTranslation } from '@payloadcms/ui'
+import { getTranslation } from '@nextbasecms/translations'
+import { TextInput, useField, useTranslation } from '@nextbasecms/ui'
 import React from 'react'
 
 export const PathBoundTextField: React.FC<TextFieldClientProps> = ({ field, path, readOnly }) => {

@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .thumbnail:not(.thumbnail--size-none) {
     min-height: 100%;
     flex-shrink: 0;

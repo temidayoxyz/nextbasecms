@@ -1,4 +1,4 @@
-import { findDistinctInputSchema } from 'payload'
+import { findDistinctInputSchema } from 'nextbase'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineCollectionTool } from '../../../defineTool.js'
@@ -20,14 +20,14 @@ export const findDistinctTool = defineCollectionTool({
   description: DEFAULT_DESCRIPTION,
   input: findDistinctInputSchema,
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const payload = req.payload
-  const logger = getLogger({ payload })
+  const nextbase = req.nextbase
+  const logger = getLogger({ nextbase })
   const { depth, field, limit, locale, page, populate, sort, trash, where } = input
 
   logger.info(`Finding distinct values in collection: ${slug}, field: ${field}`)
 
   try {
-    const result = await payload.findDistinct({
+    const result = await nextbase.findDistinct({
       collection: slug,
       depth,
       field,

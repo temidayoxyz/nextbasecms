@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * stdio MCP server for Payload.
+ * stdio MCP server for Nextbase.
  *
- * Loads the project's `payload.config.{ts,js}` (via `findConfig`), boots Payload,
+ * Loads the project's `nextbase.config.{ts,js}` (via `findConfig`), boots Nextbase,
  * and serves MCP over stdin/stdout. Intended for local-dev MCP clients (Claude
  * Desktop, IDEs) that spawn stdio MCP servers - no running Next.js dev server required.
  *
- * Mirrors `payload/bin.js`: by default, transpiles TS on the fly via `tsx`. Pass
+ * Mirrors `nextbase/bin.js`: by default, transpiles TS on the fly via `tsx`. Pass
  * `--disable-transpile` if your config is already JS (or you've registered your
  * own loader).
  */
@@ -34,6 +34,6 @@ const start = async () => {
 
 start().catch((err) => {
   // eslint-disable-next-line no-console
-  console.error('[payload-mcp] error:', err)
+  console.error('[nextbase-mcp] error:', err)
   process.exit(1)
 })

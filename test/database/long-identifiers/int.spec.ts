@@ -1,9 +1,9 @@
-import type { DrizzleAdapter } from '@payloadcms/drizzle'
-import type { Payload } from 'payload'
+import type { DrizzleAdapter } from '@nextbasecms/drizzle'
+import type { Nextbase } from 'nextbase'
 
 import { sql } from 'drizzle-orm'
 import path from 'path'
-import { buildConfig, getPayload } from 'payload'
+import { buildConfig, getNextbase } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -26,7 +26,7 @@ test.suite(
   'Long identifiers',
   { db: (adapter) => ['postgres', 'postgres-custom-schema', 'postgres-uuid'].includes(adapter) },
   () => {
-    let payload: Payload
+    let nextbase: Nextbase
 
     test.beforeAll(async () => {
       const { databaseAdapter } = await import(path.resolve(dirname, '../../databaseAdapter.js'))
@@ -74,20 +74,20 @@ test.suite(
         ],
       })
 
-      payload = await getPayload({ config })
+      nextbase = await getNextbase({ config })
     })
 
     test.afterAll(async () => {
-      if (!payload) {
+      if (!nextbase) {
         return
       }
 
-      await payload.db.dropDatabase({ adapter: payload.db as never })
-      await payload.destroy()
+      await nextbase.db.dropDatabase({ adapter: nextbase.db as never })
+      await nextbase.destroy()
     })
 
     test('should store every generated index and foreign key name in full', async () => {
-      const adapter = payload.db as unknown as DrizzleAdapter
+      const adapter = nextbase.db as unknown as DrizzleAdapter
 
       const expected = Object.values(adapter.rawTables).flatMap((table) => [
         ...Object.values(table.indexes ?? {}).map(({ name }) => name),
@@ -118,7 +118,7 @@ test.suite(
     })
 
     test('should not change anything when the same schema is pushed again', async () => {
-      const adapter = payload.db as unknown as DrizzleAdapter & { schemaName?: string }
+      const adapter = nextbase.db as unknown as DrizzleAdapter & { schemaName?: string }
 
       const { pushSchema } = await adapter.requireDrizzleKit()
 

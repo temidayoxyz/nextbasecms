@@ -1,4 +1,4 @@
-import type { BlockJSX } from 'payload'
+import type { BlockJSX } from 'nextbase'
 
 export const codeConverter: BlockJSX = {
   customStartRegex: /^[ \t]*```(\w+)?/,

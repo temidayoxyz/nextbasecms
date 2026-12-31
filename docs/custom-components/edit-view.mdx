@@ -21,7 +21,7 @@ The Edit View can be swapped out in its entirety for a Custom View, or it can be
 To swap out the entire Edit View with a [Custom View](./custom-views), use the `views.edit.default` property in your [Collection Config](../configuration/collections) or [Global Config](../configuration/globals):
 
 ```tsx
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 const config = buildConfig({
   // ...
@@ -47,7 +47,7 @@ Here is an example of a custom Edit View:
 
 ```tsx
 import React from 'react'
-import type { DocumentViewServerProps } from 'payload'
+import type { DocumentViewServerProps } from 'nextbase'
 
 export function MyCustomServerEditView(props: DocumentViewServerProps) {
   return <div>This is a custom Edit View (Server)</div>
@@ -59,7 +59,7 @@ export function MyCustomServerEditView(props: DocumentViewServerProps) {
 ```tsx
 'use client'
 import React from 'react'
-import type { DocumentViewClientProps } from 'payload'
+import type { DocumentViewClientProps } from 'nextbase'
 
 export function MyCustomClientEditView(props: DocumentViewClientProps) {
   return <div>This is a custom Edit View (Client)</div>
@@ -83,7 +83,7 @@ In addition to swapping out the entire Edit View with a [Custom View](./custom-v
 To override Edit View components for a Collection, use the `admin.components.edit` property in your [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MyCollection: CollectionConfig = {
   // ...
@@ -118,7 +118,7 @@ The following options are available:
 To override Edit View components for Globals, use the `admin.components.edit` property in your [Global Config](../configuration/globals):
 
 ```ts
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 export const MyGlobal: GlobalConfig = {
   // ...
@@ -159,7 +159,7 @@ The `SaveButton` component allows you to render a custom Save Button in the Edit
 #### Example for Collections
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -178,7 +178,7 @@ export const Posts: CollectionConfig = {
 #### Example for Globals
 
 ```ts
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 export const Header: GlobalConfig = {
   slug: 'header',
@@ -200,8 +200,8 @@ Here's an example of a custom `SaveButton` component:
 
 ```tsx
 import React from 'react'
-import { SaveButton } from '@payloadcms/ui'
-import type { SaveButtonServerProps } from 'payload'
+import { SaveButton } from '@nextbasecms/ui'
+import type { SaveButtonServerProps } from 'nextbase'
 
 export function MySaveButton(props: SaveButtonServerProps) {
   return <SaveButton label="Save" />
@@ -213,8 +213,8 @@ export function MySaveButton(props: SaveButtonServerProps) {
 ```tsx
 'use client'
 import React from 'react'
-import { SaveButton } from '@payloadcms/ui'
-import type { SaveButtonClientProps } from 'payload'
+import { SaveButton } from '@nextbasecms/ui'
+import type { SaveButtonClientProps } from 'nextbase'
 
 export function MySaveButton(props: SaveButtonClientProps) {
   return <SaveButton label="Save" />
@@ -265,7 +265,7 @@ Here's an example of a custom `beforeDocumentControls` component:
 
 ```tsx
 import React from 'react'
-import type { BeforeDocumentControlsServerProps } from 'payload'
+import type { BeforeDocumentControlsServerProps } from 'nextbase'
 
 export function MyCustomDocumentControlButton(
   props: BeforeDocumentControlsServerProps,
@@ -279,7 +279,7 @@ export function MyCustomDocumentControlButton(
 ```tsx
 'use client'
 import React from 'react'
-import type { BeforeDocumentControlsClientProps } from 'payload'
+import type { BeforeDocumentControlsClientProps } from 'nextbase'
 
 export function MyCustomDocumentControlButton(
   props: BeforeDocumentControlsClientProps,
@@ -297,7 +297,7 @@ To add `editMenuItems`, use the `components.edit.editMenuItems` property in your
 #### Config Example
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -320,7 +320,7 @@ Here's an example of a custom `editMenuItems` component:
 ```tsx
 import React from 'react'
 
-import type { EditMenuItemsServerProps } from 'payload'
+import type { EditMenuItemsServerProps } from 'nextbase'
 
 export const EditMenuItems = async (props: EditMenuItemsServerProps) => {
   const href = `/custom-action?id=${props.id}`
@@ -342,9 +342,9 @@ export const EditMenuItems = async (props: EditMenuItemsServerProps) => {
 'use client'
 
 import React from 'react'
-import { PopupList } from '@payloadcms/ui'
+import { PopupList } from '@nextbasecms/ui'
 
-import type { EditMenuItemsClientProps } from 'payload'
+import type { EditMenuItemsClientProps } from 'nextbase'
 
 export const EditMenuItems = (props: EditMenuItemsClientProps) => {
   const handleClick = () => {
@@ -385,7 +385,7 @@ The `SaveDraftButton` component allows you to render a custom Save Draft Button 
 #### Example for Collections
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -407,7 +407,7 @@ export const Posts: CollectionConfig = {
 #### Example for Globals
 
 ```ts
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 export const Header: GlobalConfig = {
   slug: 'header',
@@ -432,8 +432,8 @@ Here's an example of a custom `SaveDraftButton` component:
 
 ```tsx
 import React from 'react'
-import { SaveDraftButton } from '@payloadcms/ui'
-import type { SaveDraftButtonServerProps } from 'payload'
+import { SaveDraftButton } from '@nextbasecms/ui'
+import type { SaveDraftButtonServerProps } from 'nextbase'
 
 export function MySaveDraftButton(props: SaveDraftButtonServerProps) {
   return <SaveDraftButton />
@@ -445,8 +445,8 @@ export function MySaveDraftButton(props: SaveDraftButtonServerProps) {
 ```tsx
 'use client'
 import React from 'react'
-import { SaveDraftButton } from '@payloadcms/ui'
-import type { SaveDraftButtonClientProps } from 'payload'
+import { SaveDraftButton } from '@nextbasecms/ui'
+import type { SaveDraftButtonClientProps } from 'nextbase'
 
 export function MySaveDraftButton(props: SaveDraftButtonClientProps) {
   return <SaveDraftButton />
@@ -465,7 +465,7 @@ The `PublishButton` component allows you to render a custom Publish Button in th
 #### Example for Collections
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -487,7 +487,7 @@ export const Posts: CollectionConfig = {
 #### Example for Globals
 
 ```ts
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 export const Header: GlobalConfig = {
   slug: 'header',
@@ -512,8 +512,8 @@ Here's an example of a custom `PublishButton` component:
 
 ```tsx
 import React from 'react'
-import { PublishButton } from '@payloadcms/ui'
-import type { PublishButtonServerProps } from 'payload'
+import { PublishButton } from '@nextbasecms/ui'
+import type { PublishButtonServerProps } from 'nextbase'
 
 export function MyPublishButton(props: PublishButtonServerProps) {
   return <PublishButton label="Publish" />
@@ -525,7 +525,7 @@ export function MyPublishButton(props: PublishButtonServerProps) {
 ```tsx
 'use client'
 import React from 'react'
-import { PublishButton } from '@payloadcms/ui'
+import { PublishButton } from '@nextbasecms/ui'
 
 export function MyPublishButton() {
   return <PublishButton label="Publish" />
@@ -539,7 +539,7 @@ The `UnpublishButton` property allows you to render a custom Unpublish Button in
 To add an `UnpublishButton` component, use the `components.edit.UnpublishButton` property in your [Collection Config](../configuration/collections) or [Global Config](../configuration/globals):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MyCollection: CollectionConfig = {
   // ...
@@ -561,8 +561,8 @@ Here's an example of a custom `UnpublishButton` component:
 
 ```tsx
 import React from 'react'
-import { UnpublishButton } from '@payloadcms/ui'
-import type { UnpublishButtonServerProps } from 'payload'
+import { UnpublishButton } from '@nextbasecms/ui'
+import type { UnpublishButtonServerProps } from 'nextbase'
 
 export function MyUnpublishButton(props: UnpublishButtonServerProps) {
   return <UnpublishButton label="Unpublish" />
@@ -574,7 +574,7 @@ export function MyUnpublishButton(props: UnpublishButtonServerProps) {
 ```tsx
 'use client'
 import React from 'react'
-import { UnpublishButton } from '@payloadcms/ui'
+import { UnpublishButton } from '@nextbasecms/ui'
 
 export function MyUnpublishButton() {
   return <UnpublishButton label="Unpublish" />
@@ -593,7 +593,7 @@ The `PreviewButton` component allows you to render a custom Preview Button in th
 #### Example for Collections
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -613,7 +613,7 @@ export const Posts: CollectionConfig = {
 #### Example for Globals
 
 ```ts
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 export const Header: GlobalConfig = {
   slug: 'header',
@@ -636,8 +636,8 @@ Here's an example of a custom `PreviewButton` component:
 
 ```tsx
 import React from 'react'
-import { PreviewButton } from '@payloadcms/ui'
-import type { PreviewButtonServerProps } from 'payload'
+import { PreviewButton } from '@nextbasecms/ui'
+import type { PreviewButtonServerProps } from 'nextbase'
 
 export function MyPreviewButton(props: PreviewButtonServerProps) {
   return <PreviewButton />
@@ -649,8 +649,8 @@ export function MyPreviewButton(props: PreviewButtonServerProps) {
 ```tsx
 'use client'
 import React from 'react'
-import { PreviewButton } from '@payloadcms/ui'
-import type { PreviewButtonClientProps } from 'payload'
+import { PreviewButton } from '@nextbasecms/ui'
+import type { PreviewButtonClientProps } from 'nextbase'
 
 export function MyPreviewButton(props: PreviewButtonClientProps) {
   return <PreviewButton />
@@ -664,7 +664,7 @@ The `Description` property allows you to render a custom description of the Coll
 To add a `Description` component, use the `components.Description` property in your [Collection Config](../configuration/collections) or [Global Config](../configuration/globals):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MyCollection: CollectionConfig = {
   // ...
@@ -689,7 +689,7 @@ Here's an example of a custom `Description` component:
 
 ```tsx
 import React from 'react'
-import type { ViewDescriptionServerProps } from 'payload'
+import type { ViewDescriptionServerProps } from 'nextbase'
 
 export function MyDescriptionComponent(props: ViewDescriptionServerProps) {
   return <div>This is a custom description component (Server)</div>
@@ -701,7 +701,7 @@ export function MyDescriptionComponent(props: ViewDescriptionServerProps) {
 ```tsx
 'use client'
 import React from 'react'
-import type { ViewDescriptionClientProps } from 'payload'
+import type { ViewDescriptionClientProps } from 'nextbase'
 
 export function MyDescriptionComponent(props: ViewDescriptionClientProps) {
   return <div>This is a custom description component (Client)</div>
@@ -720,7 +720,7 @@ The `Status` component displays the document's draft/published state when versio
 #### Example for Collections
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -742,7 +742,7 @@ export const Posts: CollectionConfig = {
 #### Example for Globals
 
 ```ts
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 export const Header: GlobalConfig = {
   slug: 'header',
@@ -768,7 +768,7 @@ The `Upload` property allows you to render a custom file upload component in the
 To add an `Upload` component, use the `components.edit.Upload` property in your [Collection Config](../configuration/collections):
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -789,7 +789,7 @@ export const Media: CollectionConfig = {
   **Important:** Custom upload components must integrate with Nextbase CMS's form
   system to work correctly. You cannot use a simple `<input type="file" />` as
   it won't connect to Nextbase CMS's upload API. Instead, use Nextbase CMS's built-in
-  `<Upload>` component from `@payloadcms/ui` or properly integrate with form
+  `<Upload>` component from `@nextbasecms/ui` or properly integrate with form
   hooks like `useDocumentInfo()`.
 </Banner>
 
@@ -800,12 +800,12 @@ Here's an example of a custom `Upload` component:
 ```tsx
 import React from 'react'
 import type {
-  PayloadServerReactComponent,
+  NextbaseServerReactComponent,
   SanitizedCollectionConfig,
-} from 'payload'
+} from 'nextbase'
 import { CustomUploadClient } from './MyUploadComponent.client'
 
-export const MyUploadServer: PayloadServerReactComponent<
+export const MyUploadServer: NextbaseServerReactComponent<
   SanitizedCollectionConfig['admin']['components']['edit']['Upload']
 > = (props) => {
   return (
@@ -822,7 +822,7 @@ export const MyUploadServer: PayloadServerReactComponent<
 ```tsx
 'use client'
 import React from 'react'
-import { Upload, useDocumentInfo } from '@payloadcms/ui'
+import { Upload, useDocumentInfo } from '@nextbasecms/ui'
 
 export const CustomUploadClient = () => {
   const { collectionSlug, docConfig, initialState } = useDocumentInfo()

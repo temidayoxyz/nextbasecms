@@ -1,7 +1,7 @@
-import type { AcceptedLanguages } from '@payloadcms/translations'
-import type { Endpoint } from 'payload'
+import type { AcceptedLanguages } from '@nextbasecms/translations'
+import type { Endpoint } from 'nextbase'
 
-import { definePlugin } from 'payload'
+import { definePlugin } from 'nextbase'
 
 import type { PluginDefaultTranslationsObject } from './translations/types.js'
 import type { EcommercePluginConfig, SanitizedEcommercePluginConfig } from './types/index.js'
@@ -22,7 +22,7 @@ import { pushTypeScriptProperties } from './utilities/pushTypeScriptProperties.j
 import { sanitizePluginConfig } from './utilities/sanitizePluginConfig.js'
 
 export const ecommercePlugin = definePlugin<EcommercePluginConfig | undefined>({
-  slug: '@payloadcms/plugin-ecommerce',
+  slug: '@nextbasecms/plugin-ecommerce',
   plugin: async ({ config: incomingConfig, options: pluginConfig }) => {
     if (!pluginConfig) {
       return incomingConfig

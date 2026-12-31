@@ -1,9 +1,9 @@
 'use client'
 
-import type { Column, SanitizedCollectionConfig, StaticLabel } from 'payload'
+import type { Column, SanitizedCollectionConfig, StaticLabel } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { fieldIsHiddenOrDisabled, fieldIsID, isFieldDisabled } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { fieldIsHiddenOrDisabled, fieldIsID, isFieldDisabled } from 'nextbase/shared'
 import React, { useCallback, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import { AlignJustifiedIcon } from '../../icons/AlignJustified/index.js'

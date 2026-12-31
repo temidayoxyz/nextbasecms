@@ -1,4 +1,4 @@
-import type { JsonField } from '../../payload-types.js'
+import type { JsonField } from '../../nextbase-types.js'
 
 export const jsonDoc: Partial<JsonField> = {
   json: {

@@ -2,11 +2,11 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
-import type { Config, RelationshipField, TextField } from '../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { Config, RelationshipField, TextField } from '../../nextbase-types.js'
 
 import { checkFocusIndicators } from '../../../__helpers/e2e/checkFocusIndicators.js'
 import { openCreateDocDrawer } from '../../../__helpers/e2e/fields/relationship/openCreateDocDrawer.js'
@@ -28,7 +28,7 @@ import { openDocDrawer } from '../../../__helpers/e2e/toggleDocDrawer.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
 import { assertToastErrors } from '../../../__helpers/shared/assertToastErrors.js'
 import { reInitializeDB } from '../../../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../../../__setup/e2e/initPage.js'
 import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
@@ -40,7 +40,7 @@ const dirname = path.resolve(currentFolder, '../../')
 
 const { beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let page: Page
 let serverURL: string
 // If we want to make this run in parallel: test.describe.configure({ mode: 'parallel' })
@@ -48,7 +48,7 @@ let serverURL: string
 describe('relationship', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({
       dirname,
     }))
 
@@ -89,13 +89,13 @@ describe('relationship', () => {
     const textValue = 'hello'
     await textField.fill(textValue)
     await page.locator('[id^=doc-drawer_text-fields_1_] #action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await page.locator('[id^=close-drawer__doc-drawer_text-fields_1_]').click()
     await expect(
       page.locator('#field-relationship .relationship--single-value__text'),
     ).toContainText(textValue)
     await page.locator('#action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
   })
 
   test('should save correct relationTo when creating doc in second collection (bug #14728)', async () => {
@@ -109,7 +109,7 @@ describe('relationship', () => {
       .click()
 
     await page.locator('[id^=doc-drawer_array-fields_1_] #action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await page.locator('[id^=close-drawer__doc-drawer_array-fields_1_]').click()
 
     const relationshipValue = page.locator('#field-relationship .relationship--single-value__text')
@@ -121,7 +121,7 @@ describe('relationship', () => {
     }).toPass()
 
     await page.locator('#action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
   })
 
   test('should create nested inline relationships', async () => {
@@ -172,7 +172,7 @@ describe('relationship', () => {
     await expect.poll(() => page.url(), { timeout: POLL_TOPASS_TIMEOUT }).toContain('create')
     await page.locator('#action-save').click()
 
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
   })
 
   test('should hide relationship add new button', async () => {
@@ -213,14 +213,14 @@ describe('relationship', () => {
   })
 
   test('should hide edit button in main doc when relationship deleted', async () => {
-    const createdRelatedDoc = await payload.create({
+    const createdRelatedDoc = await nextbase.create({
       collection: textFieldsSlug,
       data: {
         text: 'doc to be deleted',
       },
       overrideAccess: true,
     })
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: relationshipFieldsSlug,
       data: {
         relationship: {
@@ -230,7 +230,7 @@ describe('relationship', () => {
       },
       overrideAccess: true,
     })
-    await payload.delete({
+    await nextbase.delete({
       id: createdRelatedDoc.id,
       collection: textFieldsSlug,
       overrideAccess: true,
@@ -244,7 +244,7 @@ describe('relationship', () => {
     await expect(editBtn).toHaveCount(0)
   })
 
-  // TODO: Flaky test in CI - fix this. https://github.com/payloadcms/payload/actions/runs/8910825395/job/24470963991
+  // TODO: Flaky test in CI - fix this. https://example.invalid/nextbase/actions/runs/8910825395/job/24470963991
   test.skip('should clear relationship values', async () => {
     await loadCreatePage()
 
@@ -319,7 +319,7 @@ describe('relationship', () => {
     await saveDocAndAssert(page)
   })
 
-  // Related issue: https://github.com/payloadcms/payload/issues/2815
+  // Related issue: https://example.invalid/nextbase/issues/2815
   test('should edit document in relationship drawer', async () => {
     await loadCreatePage()
 
@@ -332,10 +332,10 @@ describe('relationship', () => {
     await page.locator('.drawer__content input[name="text"]').fill('something')
 
     await page.locator('[id^=doc-drawer_text-fields_1_] #action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await page.locator('[id^=close-drawer__doc-drawer_text-fields_1_]').click()
     await page.locator('#action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
 
     // Create a new doc for the `relationshipHasMany` field
     await expect.poll(() => page.url(), { timeout: POLL_TOPASS_TIMEOUT }).not.toContain('create')
@@ -345,7 +345,7 @@ describe('relationship', () => {
 
     // Save and close the drawer
     await page.locator('[id^=doc-drawer_text-fields_1_] #action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await page.locator('[id^=close-drawer__doc-drawer_text-fields_1_]').click()
 
     // Now open the drawer again to edit the `text` field _using the keyboard_
@@ -371,12 +371,12 @@ describe('relationship', () => {
 
     // save drawer
     await page.locator('[id^=doc-drawer_text-fields_1_] #action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     // close drawer
     await page.locator('[id^=close-drawer__doc-drawer_text-fields_1_]').click()
     // save document and reload
     await page.locator('#action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await page.reload()
 
     // check if the value is saved
@@ -451,7 +451,7 @@ describe('relationship', () => {
     // Save drawer (not parent page) with hotkey
     await saveDocHotkeyAndAssert(page)
 
-    const seededTextDocument = await payload.find({
+    const seededTextDocument = await nextbase.find({
       collection: textFieldsSlug,
       where: {
         text: {
@@ -461,7 +461,7 @@ describe('relationship', () => {
       overrideAccess: true,
     })
 
-    const relationshipDocuments = await payload.find({
+    const relationshipDocuments = await nextbase.find({
       collection: relationshipFieldsSlug,
       overrideAccess: true,
     })
@@ -553,7 +553,7 @@ describe('relationship', () => {
       await page.locator('.popup__content #action-duplicate').click()
       await expect(drawer1Title).not.toHaveAttribute('data-doc-id', originalID)
       await page.locator('[id^=doc-drawer_text-fields_1_] .drawer__close').click()
-      await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+      await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
       await page.locator('#field-relationship').scrollIntoViewIfNeeded()
 
       const newValue = `${originalText} - duplicate` // this is added via a `beforeDuplicate` hook
@@ -610,7 +610,7 @@ describe('relationship', () => {
       await openDocControls(drawer1Content, page)
       await page.locator('.popup__content #action-delete').click()
 
-      await page.locator('[id^=delete-].payload__modal-item[open] button[id$="-confirm"]').click()
+      await page.locator('[id^=delete-].nextbase__modal-item[open] button[id$="-confirm"]').click()
 
       await expect(drawer1Content).toBeHidden()
 
@@ -648,7 +648,7 @@ describe('relationship', () => {
     await page.getByText('Seeded text document', { exact: true }).click()
 
     await saveDocAndAssert(page)
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
   })
 
   test('should fail min rows validation when rows are present', async () => {
@@ -1061,7 +1061,7 @@ describe('relationship', () => {
 
   test('should update label for *all* relationship fields pointing to the same document, if the useAsTitle is updated from drawer', async () => {
     const textDoc = await createTextFieldDoc()
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: 'relationship-fields',
       data: {
         relationship: {
@@ -1094,7 +1094,7 @@ describe('relationship', () => {
 
     // save drawer
     await page.locator('[id^=doc-drawer_text-fields_1_] #action-save').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     // close drawer
     await page.locator('[id^=close-drawer__doc-drawer_text-fields_1_]').click()
 
@@ -1114,7 +1114,7 @@ describe('relationship', () => {
       await page.locator('#field-select').waitFor()
 
       const scanResults = await runAxeScan({
-        exclude: ['.field-description'], // known issue - reported elsewhere @todo: remove this once fixed - see report https://github.com/payloadcms/payload/discussions/14489
+        exclude: ['.field-description'], // known issue - reported elsewhere @todo: remove this once fixed - see report https://example.invalid/nextbase/discussions/14489
         include: ['.collection-edit__main'],
         page,
         testInfo,
@@ -1131,7 +1131,7 @@ describe('relationship', () => {
       await page.locator('#field-select').waitFor()
 
       const scanResults = await runAxeScan({
-        exclude: ['.field-description'], // known issue - reported elsewhere @todo: remove this once fixed - see report https://github.com/payloadcms/payload/discussions/14489
+        exclude: ['.field-description'], // known issue - reported elsewhere @todo: remove this once fixed - see report https://example.invalid/nextbase/discussions/14489
         include: ['.collection-edit__main'],
         page,
         testInfo,
@@ -1157,7 +1157,7 @@ describe('relationship', () => {
 })
 
 async function createTextFieldDoc(overrides?: Partial<TextField>): Promise<TextField> {
-  return payload.create({
+  return nextbase.create({
     collection: 'text-fields',
     data: {
       localizedText: 'some localized text',
@@ -1172,7 +1172,7 @@ async function createRelationshipFieldDoc(
   relationship: RelationshipField['relationship'],
   overrides?: Partial<RelationshipField>,
 ): Promise<RelationshipField> {
-  return payload.create({
+  return nextbase.create({
     collection: 'relationship-fields',
     data: {
       relationship,

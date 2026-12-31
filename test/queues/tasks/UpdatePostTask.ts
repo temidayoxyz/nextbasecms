@@ -1,4 +1,4 @@
-import type { TaskConfig } from 'payload'
+import type { TaskConfig } from 'nextbase'
 
 import { updatePostStep1 } from '../runners/updatePost.js'
 

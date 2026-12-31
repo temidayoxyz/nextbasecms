@@ -301,7 +301,7 @@ grep -rn "QueryPreset\|ListControl" test/**/*.ts | cut -d: -f1 | sort -u
 - `Search` → i18n, admin, most collection tests
 - `Button` → nearly everything
 
-## Quick Reference: Common Payload Test Selectors
+## Quick Reference: Common Nextbase Test Selectors
 
 | Component     | Common Selectors                                    |
 | ------------- | --------------------------------------------------- |
@@ -359,10 +359,10 @@ For Postgres tests, use a unique database per worktree/repo:
 
 ```bash
 # Create a unique database for this worktree
-PGPASSWORD=payload psql -h localhost -p 5433 -U payload -c "CREATE DATABASE payload_worktree1;"
+PGPASSWORD=nextbase psql -h localhost -p 5433 -U nextbase -c "CREATE DATABASE nextbase_worktree1;"
 
 # Run tests against that database
-POSTGRES_URL="postgres://payload:payload@localhost:5433/payload_worktree1" \
+POSTGRES_URL="postgres://nextbase:nextbase@localhost:5433/nextbase_worktree1" \
   PORT=3150 pnpm test:e2e query-presets --max-failures=1
 ```
 
@@ -370,7 +370,7 @@ Or use the custom schema approach (no separate DB needed):
 
 ```bash
 # Tests will use a separate schema within the same database
-PAYLOAD_DATABASE=postgres-custom-schema PORT=3150 pnpm test:e2e query-presets
+NEXTBASE_DATABASE=postgres-custom-schema PORT=3150 pnpm test:e2e query-presets
 ```
 
 ### Why Isolation Matters
@@ -406,7 +406,7 @@ pnpm test:e2e test/query-presets/e2e.spec.ts
 ```
 
 **Wrong test suite running:**
-Each test suite (fields, query-presets, localization, etc.) has its own Payload config. Tests will fail or behave unexpectedly if the wrong dev server is running.
+Each test suite (fields, query-presets, localization, etc.) has its own Nextbase config. Tests will fail or behave unexpectedly if the wrong dev server is running.
 
 **Not running tests before fixing:**
 Always verify tests actually fail before making changes. If a test passes, don't change it.

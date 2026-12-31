@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .clickable-arrow {
     cursor: pointer;
     display: flex;

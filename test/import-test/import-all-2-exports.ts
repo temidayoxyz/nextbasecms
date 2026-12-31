@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
 /**
- * This is a list of all possible imports from Payload 2.x
+ * This is a list of all possible imports from Nextbase 2.x
  *
  * All of these should either resolve here
  *
@@ -10,7 +10,7 @@
  * Be documented in the migration guide and breaking changes doc
  */
 
-import payload from 'payload'
+import nextbase from 'nextbase'
 import {
   CollectionPermission,
   FieldPermissions,
@@ -20,7 +20,7 @@ import {
   Permissions,
   User,
   VerifyConfig,
-} from 'payload/auth'
+} from 'nextbase/auth'
 import {
   Banner,
   Button,
@@ -35,7 +35,7 @@ import {
   ShimmerEffect,
   Tooltip,
   X,
-} from 'payload/components'
+} from 'nextbase/components'
 import {
   Access,
   AccessArgs,
@@ -68,13 +68,13 @@ import {
   LocalizationConfig,
   LocalizationConfigWithLabels,
   LocalizationConfigWithNoLabels,
-  PayloadHandler,
+  NextbaseHandler,
   Plugin,
   sanitizeConfig,
   SanitizedConfig,
   SanitizedLocalizationConfig,
   sanitizeFields,
-} from 'payload/config'
+} from 'nextbase/config'
 import {
   BaseDatabaseAdapter,
   BeginTransaction,
@@ -144,7 +144,7 @@ import {
   UpdateVersionArgs,
   validateQueryPaths,
   validateSearchParam,
-} from 'payload/database'
+} from 'nextbase/database'
 import {
   APIError,
   AuthenticationError,
@@ -164,8 +164,8 @@ import {
   NotFound,
   QueryError,
   ValidationError,
-} from 'payload/errors'
-import { buildPaginatedListType, GraphQL } from 'payload/graphql'
+} from 'nextbase/errors'
+import { buildPaginatedListType, GraphQL } from 'nextbase/graphql'
 import {
   AccessArgs as AccessArgsType,
   Access as AccessType,
@@ -253,7 +253,7 @@ import {
   optionIsValue,
   OptionObject,
   optionsAreObjects,
-  PayloadRequest,
+  NextbaseRequest,
   PointField,
   PolymorphicRelationshipField,
   RadioField,
@@ -289,7 +289,7 @@ import {
   VersionOperations,
   Where,
   WhereField,
-} from 'payload/types'
+} from 'nextbase/types'
 import {
   afterReadPromise,
   afterReadTraverseFields,
@@ -313,14 +313,14 @@ import {
   toWords,
   withMergedProps,
   withNullableJSONSchemaType,
-} from 'payload/utilities'
+} from 'nextbase/utilities'
 import {
   buildVersionCollectionFields,
   buildVersionGlobalFields,
   deleteCollectionVersions,
   enforceMaxVersions,
   saveVersion,
-} from 'payload/versions'
+} from 'nextbase/versions'
 
 /**
  * Plugins
@@ -332,17 +332,17 @@ import {
   MigrateUpArgs,
   MongooseAdapter,
   mongooseAdapter,
-} from '@payloadcms/db-mongodb'
+} from '@nextbasecms/db-mongodb'
 import {
   MigrateDownArgs as MigrateDownArgsPg,
   MigrateUpArgs as MigrateUpArgsPg,
   postgresAdapter,
-} from '@payloadcms/db-postgres'
-import { handleMessage, mergeData, ready, subscribe, unsubscribe } from '@payloadcms/live-preview'
-import { useLivePreview } from '@payloadcms/live-preview-react'
-import { createKey, getStorageClient, payloadCloud } from '@payloadcms/payload-cloud'
-import { cloudStorage } from '@payloadcms/plugin-cloud-storage'
-import { fields, getPaymentTotal } from '@payloadcms/plugin-form-builder'
+} from '@nextbasecms/db-postgres'
+import { handleMessage, mergeData, ready, subscribe, unsubscribe } from '@nextbasecms/live-preview'
+import { useLivePreview } from '@nextbasecms/live-preview-react'
+import { createKey, getStorageClient, nextbaseCloud } from '@nextbasecms/nextbase-cloud'
+import { cloudStorage } from '@nextbasecms/plugin-cloud-storage'
+import { fields, getPaymentTotal } from '@nextbasecms/plugin-form-builder'
 import {
   BeforeEmail,
   BlockConfig,
@@ -371,28 +371,28 @@ import {
   StateField,
   SubmissionValue,
   TextAreaField,
-} from '@payloadcms/plugin-form-builder/types'
-import nestedDocs from '@payloadcms/plugin-nested-docs'
-import { createBreadcrumbsField, createParentField } from '@payloadcms/plugin-nested-docs/fields'
+} from '@nextbasecms/plugin-form-builder/types'
+import nestedDocs from '@nextbasecms/plugin-nested-docs'
+import { createBreadcrumbsField, createParentField } from '@nextbasecms/plugin-nested-docs/fields'
 import {
   Breadcrumb,
   GenerateLabel,
   GenerateURL,
   PluginConfig as NestedDocsPluginConfig,
-} from '@payloadcms/plugin-nested-docs/types'
-import redirects from '@payloadcms/plugin-redirects'
-import { PluginConfig as RedirectsPluginConfig } from '@payloadcms/plugin-redirects/types'
+} from '@nextbasecms/plugin-nested-docs/types'
+import redirects from '@nextbasecms/plugin-redirects'
+import { PluginConfig as RedirectsPluginConfig } from '@nextbasecms/plugin-redirects/types'
 
 // Skip plugin-sentry
 
-import search from '@payloadcms/plugin-search'
+import search from '@nextbasecms/plugin-search'
 import {
   BeforeSync,
   DocToSync,
   SearchConfig,
   SyncWithSearch,
-} from '@payloadcms/plugin-search/types'
-import seo from '@payloadcms/plugin-seo'
+} from '@nextbasecms/plugin-search/types'
+import seo from '@nextbasecms/plugin-seo'
 import {
   GenerateDescription,
   GenerateImage,
@@ -400,8 +400,8 @@ import {
   Meta,
   GenerateURL as seoGenerateURL,
   PluginConfig as SeoPluginConfig,
-} from '@payloadcms/plugin-seo/types'
-import stripePlugin from '@payloadcms/plugin-stripe'
+} from '@nextbasecms/plugin-seo/types'
+import stripePlugin from '@nextbasecms/plugin-stripe'
 import {
   FieldSyncConfig,
   SanitizedStripeConfig,
@@ -410,7 +410,7 @@ import {
   StripeWebhookHandler,
   StripeWebhookHandlers,
   SyncConfig,
-} from '@payloadcms/plugin-stripe/types'
+} from '@nextbasecms/plugin-stripe/types'
 import {
   $createAutoLinkNode,
   $createBlockNode,
@@ -499,7 +499,7 @@ import {
   ParagraphHTMLConverter,
   Point,
   PopulationPromise,
-  RawUploadPayload,
+  RawUploadNextbase,
   Rect,
   RelationshipData,
   RelationshipFeature,
@@ -554,14 +554,14 @@ import {
   UploadNode,
   useEditorConfigContext,
   validateUrl,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 import {
   defaultEditorLexicalConfig,
   RichTextCell,
   RichTextField,
   ToolbarButton,
   ToolbarDropdown,
-} from '@payloadcms/richtext-lexical/components'
+} from '@nextbasecms/richtext-lexical/components'
 import {
   AdapterArguments,
   ElementButton,
@@ -576,4 +576,4 @@ import {
   slateEditor,
   TextNode,
   toggleElement,
-} from '@payloadcms/richtext-slate'
+} from '@nextbasecms/richtext-slate'

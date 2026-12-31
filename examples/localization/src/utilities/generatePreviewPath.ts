@@ -1,4 +1,4 @@
-import { CollectionSlug, TypedLocale } from 'payload'
+import { CollectionSlug, TypedLocale } from 'nextbase'
 
 const collectionPrefixMap: Partial<Record<CollectionSlug, string>> = {
   posts: '/posts',

@@ -4,10 +4,10 @@ import { test } from '../__helpers/int/vitest.js'
 import { uploadsPoly, uploadsSlug } from './slugs.js'
 
 test.suite('GraphQL select projection', { config: './config.ts' }, () => {
-  test('should project fields from a polymorphic upload value', async ({ payload, restClient }) => {
+  test('should project fields from a polymorphic upload value', async ({ nextbase, restClient }) => {
     const {
       docs: [document],
-    } = await payload.find({
+    } = await nextbase.find({
       collection: uploadsPoly,
       limit: 1,
       overrideAccess: true,

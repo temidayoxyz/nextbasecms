@@ -1,10 +1,10 @@
-import type { Block } from 'payload'
+import type { Block } from 'nextbase'
 
 import {
   FixedToolbarFeature,
   InlineToolbarFeature,
   lexicalEditor,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
 export const Banner: Block = {
   slug: 'banner',

@@ -3,9 +3,9 @@ import type {
   SanitizedCollectionConfig,
   TypeWithVersion,
   UpdateVersionArgs,
-} from 'payload'
+} from 'nextbase'
 
-import { buildVersionCollectionFields } from 'payload'
+import { buildVersionCollectionFields } from 'nextbase'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter } from './types.js'
@@ -28,13 +28,13 @@ export async function updateVersion<T extends JsonObject = JsonObject>(
     where: whereArg,
   }: UpdateVersionArgs<T>,
 ): Promise<TypeWithVersion<T>> {
-  const collectionConfig: SanitizedCollectionConfig = this.payload.collections[collection].config
+  const collectionConfig: SanitizedCollectionConfig = this.nextbase.collections[collection].config
   const whereToUse = whereArg || { id: { equals: id } }
   const tableName = this.tableNameMap.get(
     `_${toSnakeCase(collectionConfig.slug)}${this.versionsSuffix}`,
   )
 
-  const fields = buildVersionCollectionFields(this.payload.config, collectionConfig, true)
+  const fields = buildVersionCollectionFields(this.nextbase.config, collectionConfig, true)
 
   const { where } = buildQuery({
     adapter: this,

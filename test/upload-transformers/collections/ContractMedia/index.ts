@@ -1,4 +1,4 @@
-import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionConfig } from 'nextbase'
 
 import { contractHookCalls } from '../../contractFixtures.js'
 import { contractMediaDir, contractMediaSlug } from '../../shared.js'

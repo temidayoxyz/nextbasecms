@@ -1,6 +1,6 @@
-import type { Data, Document, PayloadRequest, SanitizedCollectionConfig } from 'payload'
+import type { Data, Document, NextbaseRequest, SanitizedCollectionConfig } from 'nextbase'
 
-import { ValidationError } from 'payload'
+import { ValidationError } from 'nextbase'
 
 import type { Breadcrumb, GenerateLabel, GenerateURL } from '../types.js'
 
@@ -17,7 +17,7 @@ type Args = {
   originalDoc?: Document
   overrideAccess?: boolean
   parentFieldName?: string
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 export const populateBreadcrumbs = async ({
   breadcrumbsFieldName = 'breadcrumbs',
@@ -53,7 +53,7 @@ export const populateBreadcrumbs = async ({
   const isSavingDraft = Boolean(collection.versions?.drafts) && data?._status === 'draft'
 
   if (isCircularToSelf && isSavingDraft) {
-    req.payload.logger.warn(
+    req.nextbase.logger.warn(
       `Nested Docs plugin found that the parent of the draft with ID ${String(currentDocument.id)} in the "${collection.slug}" collection leads back to it. The loop must be resolved before it can be published.`,
     )
   }

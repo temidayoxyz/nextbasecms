@@ -1,4 +1,4 @@
-import type { ClientCollectionConfig, ClientConfig } from 'payload'
+import type { ClientCollectionConfig, ClientConfig } from 'nextbase'
 
 // Helper function to extract display value from relationship
 export const extractRelationshipDisplayValue = (

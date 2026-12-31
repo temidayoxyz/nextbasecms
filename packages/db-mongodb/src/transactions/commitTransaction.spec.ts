@@ -101,7 +101,7 @@ describe('commitTransaction', () => {
       inTransaction: vi.fn().mockReturnValue(false),
     }
     const adapter = {
-      payload: { logger: { warn: vi.fn() } },
+      nextbase: { logger: { warn: vi.fn() } },
       sessions: { transaction: session },
     } as unknown as MongooseAdapter
 
@@ -225,7 +225,7 @@ describe('commitTransaction', () => {
       inTransaction: vi.fn().mockReturnValue(true),
     }
     const adapter = {
-      payload: { logger: { warn: vi.fn() } },
+      nextbase: { logger: { warn: vi.fn() } },
       sessions: { transaction: session },
     } as unknown as MongooseAdapter
 
@@ -256,7 +256,7 @@ describe('commitTransaction', () => {
       inTransaction: vi.fn().mockImplementation(() => isTransactionActive),
     }
     const adapter = {
-      payload: { logger: { warn: vi.fn() } },
+      nextbase: { logger: { warn: vi.fn() } },
       sessions: { transaction: session },
     } as unknown as MongooseAdapter
 

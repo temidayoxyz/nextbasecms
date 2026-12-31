@@ -1,4 +1,4 @@
-import type { Block, Field, UploadCollectionSlug } from 'payload'
+import type { Block, Field, UploadCollectionSlug } from 'nextbase'
 
 import type { PaymentFieldConfig } from '../../types.js'
 
@@ -685,7 +685,7 @@ const Payment = (fieldConfig: PaymentFieldConfig): Block => {
             type: 'text',
             admin: {
               components: {
-                Field: '@payloadcms/plugin-form-builder/client#DynamicFieldSelector',
+                Field: '@nextbasecms/plugin-form-builder/client#DynamicFieldSelector',
               },
             },
           },
@@ -789,7 +789,7 @@ const Payment = (fieldConfig: PaymentFieldConfig): Block => {
             type: 'text',
             admin: {
               components: {
-                Field: '@payloadcms/plugin-form-builder/client#DynamicPriceSelector',
+                Field: '@nextbasecms/plugin-form-builder/client#DynamicPriceSelector',
               },
             },
             label: ({ t }) =>

@@ -1,6 +1,6 @@
 'use client'
 
-import type { ClientCollectionConfig } from 'payload'
+import type { ClientCollectionConfig } from 'nextbase'
 
 import {
   useConfig,
@@ -10,7 +10,7 @@ import {
   useFormFields,
   useFormSubmitted,
   useOperation,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 import React from 'react'
 
 import { useTenantSelection } from '../../providers/TenantSelectionProvider/index.client.js'

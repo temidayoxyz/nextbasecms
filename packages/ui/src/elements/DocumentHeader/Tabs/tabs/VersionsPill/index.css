@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .pill-version-count {
     line-height: var(--spacer-2-5);
     min-width: var(--spacer-2-5);

@@ -1,10 +1,10 @@
 'use client'
 
-import type { NavPreferences } from 'payload'
+import type { NavPreferences } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
-import { EntityType, formatAdminURL, stripTrailingSlash } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { EntityType, formatAdminURL, stripTrailingSlash } from 'nextbase/shared'
 import React, { Fragment } from 'react'
 
 import type { groupNavItems } from '../../utilities/groupNavItems.js'

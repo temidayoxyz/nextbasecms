@@ -1,6 +1,6 @@
-import type { CountGlobalVersions, SanitizedGlobalConfig } from 'payload'
+import type { CountGlobalVersions, SanitizedGlobalConfig } from 'nextbase'
 
-import { buildVersionGlobalFields } from 'payload'
+import { buildVersionGlobalFields } from 'nextbase'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter } from './types.js'
@@ -12,7 +12,7 @@ export const countGlobalVersions: CountGlobalVersions = async function countGlob
   this: DrizzleAdapter,
   { global, locale, req, where: whereArg },
 ) {
-  const globalConfig: SanitizedGlobalConfig = this.payload.globals.config.find(
+  const globalConfig: SanitizedGlobalConfig = this.nextbase.globals.config.find(
     ({ slug }) => slug === global,
   )
 
@@ -20,7 +20,7 @@ export const countGlobalVersions: CountGlobalVersions = async function countGlob
     `_${toSnakeCase(globalConfig.slug)}${this.versionsSuffix}`,
   )
 
-  const fields = buildVersionGlobalFields(this.payload.config, globalConfig, true)
+  const fields = buildVersionGlobalFields(this.nextbase.config, globalConfig, true)
 
   const { joins, where } = buildQuery({
     adapter: this,

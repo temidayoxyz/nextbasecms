@@ -1,6 +1,6 @@
-import type { PayloadHandler } from 'payload'
+import type { NextbaseHandler } from 'nextbase'
 
-import { PayloadIcon } from '@payloadcms/ui/shared'
+import { NextbaseIcon } from '@nextbasecms/ui/shared'
 import fs from 'fs/promises'
 import { ImageResponse } from 'next/og.js'
 import path from 'path'
@@ -16,8 +16,8 @@ export const runtime = 'nodejs'
 
 export const contentType = 'image/png'
 
-export const generateOGImage: PayloadHandler = async (req) => {
-  const config = req.payload.config
+export const generateOGImage: NextbaseHandler = async (req) => {
+  const config = req.nextbase.config
 
   if (config.admin.meta.defaultOGImageType === 'off') {
     return Response.json({ error: `Open Graph images are disabled` }, { status: 400 })
@@ -42,7 +42,7 @@ export const generateOGImage: PayloadHandler = async (req) => {
       // Or better yet, use a CDN like Google Fonts if ever supported
       fontData = fs.readFile(path.join(dirname, 'roboto-regular.woff'))
     } catch (e) {
-      req.payload.logger.error(`Error reading font file or not readable: ${e.message}`)
+      req.nextbase.logger.error(`Error reading font file or not readable: ${e.message}`)
     }
 
     const fontFamily = 'Roboto, sans-serif'
@@ -50,10 +50,10 @@ export const generateOGImage: PayloadHandler = async (req) => {
     return new ImageResponse(
       <OGImage
         description={description}
-        Fallback={PayloadIcon}
+        Fallback={NextbaseIcon}
         fontFamily={fontFamily}
         Icon={config.admin?.components?.graphics?.Icon}
-        importMap={req.payload.importMap}
+        importMap={req.nextbase.importMap}
         leader={leader}
         title={title}
       />,
@@ -75,7 +75,7 @@ export const generateOGImage: PayloadHandler = async (req) => {
       },
     )
   } catch (e: any) {
-    req.payload.logger.error(`Error generating Open Graph image: ${e.message}`)
+    req.nextbase.logger.error(`Error generating Open Graph image: ${e.message}`)
     return Response.json({ error: `Internal Server Error: ${e.message}` }, { status: 500 })
   }
 }

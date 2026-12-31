@@ -25,10 +25,10 @@ export const storageR2Tests = () => {
   })
 
   test('should serve an upload with its stored content type and response headers', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const upload = await payload.create({
+    const upload = await nextbase.create({
       collection: mediaSlug,
       data: {},
       filePath: imagePath,
@@ -43,8 +43,8 @@ export const storageR2Tests = () => {
     expect((await response.arrayBuffer()).byteLength).toBe(upload.filesize)
   })
 
-  test('should serve only the requested byte range', async ({ payload, restClient }) => {
-    const upload = await payload.create({
+  test('should serve only the requested byte range', async ({ nextbase, restClient }) => {
+    const upload = await nextbase.create({
       collection: mediaSlug,
       data: {},
       filePath: imagePath,
@@ -61,8 +61,8 @@ export const storageR2Tests = () => {
     expect(Buffer.from(await response.arrayBuffer())).toEqual(fullBody.subarray(0, 100))
   })
 
-  test('should reject a range past the end of the file', async ({ payload, restClient }) => {
-    const upload = await payload.create({
+  test('should reject a range past the end of the file', async ({ nextbase, restClient }) => {
+    const upload = await nextbase.create({
       collection: mediaSlug,
       data: {},
       filePath: imagePath,
@@ -82,8 +82,8 @@ export const storageR2Tests = () => {
     expect(response.status).toBe(404)
   })
 
-  test('should serve image variants stored next to the upload', async ({ payload, restClient }) => {
-    const upload = await payload.create({
+  test('should serve image variants stored next to the upload', async ({ nextbase, restClient }) => {
+    const upload = await nextbase.create({
       collection: mediaSlug,
       data: {},
       filePath: imagePath,
@@ -97,10 +97,10 @@ export const storageR2Tests = () => {
   })
 
   test('should store and serve uploads under the collection prefix', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const upload = await payload.create({
+    const upload = await nextbase.create({
       collection: mediaWithPrefixSlug,
       data: {},
       filePath: imagePath,
@@ -114,8 +114,8 @@ export const storageR2Tests = () => {
     expect(Buffer.from(await response.arrayBuffer())).toEqual(readFileSync(imagePath))
   })
 
-  test('should delete the stored file with its document', async ({ payload }) => {
-    const upload = await payload.create({
+  test('should delete the stored file with its document', async ({ nextbase }) => {
+    const upload = await nextbase.create({
       collection: mediaWithPrefixSlug,
       data: {},
       filePath: imagePath,
@@ -125,7 +125,7 @@ export const storageR2Tests = () => {
 
     expect(await r2Bucket.head(storageFilePath)).not.toBeNull()
 
-    await payload.delete({ id: upload.id, collection: mediaWithPrefixSlug, overrideAccess: true })
+    await nextbase.delete({ id: upload.id, collection: mediaWithPrefixSlug, overrideAccess: true })
 
     expect(await r2Bucket.head(storageFilePath)).toBeNull()
   })

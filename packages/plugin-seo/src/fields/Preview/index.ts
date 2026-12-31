@@ -1,4 +1,4 @@
-import type { UIField } from 'payload'
+import type { UIField } from 'nextbase'
 
 interface FieldFunctionProps {
   /**
@@ -29,7 +29,7 @@ export const PreviewField: FieldFunction = ({ descriptionPath, overrides, titleP
             descriptionPath,
             titlePath,
           },
-          path: '@payloadcms/plugin-seo/client#PreviewComponent',
+          path: '@nextbasecms/plugin-seo/client#PreviewComponent',
         },
       },
     },

@@ -1,8 +1,8 @@
 'use client'
-import type { ClientBlock, ClientField, Labels } from 'payload'
+import type { ClientBlock, ClientField, Labels } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React from 'react'
 
 import type { ClipboardPasteEligibilityArgs } from '../../elements/ClipboardAction/types.js'

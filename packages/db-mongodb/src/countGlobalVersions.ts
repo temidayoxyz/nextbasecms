@@ -1,7 +1,7 @@
 import type { CountOptions } from 'mongodb'
-import type { CountGlobalVersions } from 'payload'
+import type { CountGlobalVersions } from 'nextbase'
 
-import { buildVersionGlobalFields, flattenWhereToOperators } from 'payload'
+import { buildVersionGlobalFields, flattenWhereToOperators } from 'nextbase'
 
 import type { MongooseAdapter } from './index.js'
 
@@ -24,7 +24,7 @@ export const countGlobalVersions: CountGlobalVersions = async function countGlob
 
   const query = await buildQuery({
     adapter: this,
-    fields: buildVersionGlobalFields(this.payload.config, globalConfig, true),
+    fields: buildVersionGlobalFields(this.nextbase.config, globalConfig, true),
     locale,
     where,
   })
@@ -37,7 +37,7 @@ export const countGlobalVersions: CountGlobalVersions = async function countGlob
   }
 
   if (this.collation) {
-    const localizationConfig = this.payload.config.localization
+    const localizationConfig = this.nextbase.config.localization
     const defaultLocale =
       (typeof localizationConfig === 'object' && localizationConfig?.defaultLocale) || 'en'
 

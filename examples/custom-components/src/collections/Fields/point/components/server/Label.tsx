@@ -1,6 +1,6 @@
-import type { PointFieldLabelServerProps } from 'payload'
+import type { PointFieldLabelServerProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomPointFieldLabelServer: React.FC<PointFieldLabelServerProps> = ({

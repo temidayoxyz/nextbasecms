@@ -22,8 +22,8 @@ export default buildConfigWithDefaults({
       disablePlaygroundInProduction: false,
     },
   },
-  seed: async (payload) => {
-    const { totalDocs } = await payload.count({
+  seed: async (nextbase) => {
+    const { totalDocs } = await nextbase.count({
       collection: 'users',
       overrideAccess: true,
     })
@@ -32,7 +32,7 @@ export default buildConfigWithDefaults({
       return
     }
 
-    await payload.create({
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,

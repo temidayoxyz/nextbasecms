@@ -1,7 +1,7 @@
-import type { DynamicMigrationTemplate } from 'payload'
+import type { DynamicMigrationTemplate } from 'nextbase'
 
-import { buildDynamicPredefinedRowIDMigration } from '@payloadcms/drizzle'
+import { buildDynamicPredefinedRowIDMigration } from '@nextbasecms/drizzle'
 
 export const dynamic: DynamicMigrationTemplate = buildDynamicPredefinedRowIDMigration({
-  packageName: '@payloadcms/db-d1-sqlite',
+  packageName: '@nextbasecms/db-d1-sqlite',
 })

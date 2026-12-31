@@ -13,7 +13,7 @@ import { expect, test } from '@playwright/test'
  * since font rendering differs enough between operating systems to fail the
  * comparison on CI even when nothing visually changed.
  *
- * Refuses to run outside a real production build (`PAYLOAD_TEST_PROD !== 'true'`, set by
+ * Refuses to run outside a real production build (`NEXTBASE_TEST_PROD !== 'true'`, set by
  * `--prod-server`, see `test/runE2E.ts`). A dev-server render isn't representative of what CI
  * compares against — Next.js dev mode injects extra overlays/markup and skips minification — so
  * a baseline captured against it would drift from the committed one for reasons that have
@@ -50,7 +50,7 @@ export async function expectScreenshot({
   /** Locator to screenshot instead of the full page. */
   target?: Locator
 }): Promise<void> {
-  if (process.env.PAYLOAD_TEST_PROD !== 'true') {
+  if (process.env.NEXTBASE_TEST_PROD !== 'true') {
     throw new Error(
       `expectScreenshot('${name}') must run against a production build. Use ` +
         `'pnpm test:visual' locally, or '--prod-server' directly, instead of the ` +

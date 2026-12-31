@@ -1,5 +1,5 @@
 'use client'
-import type { LinkAdapterProps } from 'payload'
+import type { LinkAdapterProps } from 'nextbase'
 
 import * as React from 'react'
 

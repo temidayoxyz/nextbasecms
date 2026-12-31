@@ -1,8 +1,8 @@
 'use server'
 
-import type { LogoutArgs } from 'payload/auth'
+import type { LogoutArgs } from 'nextbase/auth'
 
-import { logout as logoutFn } from 'payload/auth'
+import { logout as logoutFn } from 'nextbase/auth'
 
 import { nextServerAdapter } from '../adapters/server.js'
 

@@ -1,10 +1,10 @@
-import type { FileData, PayloadRequest, TypeWithID, Where } from 'payload'
+import type { FileData, NextbaseRequest, TypeWithID, Where } from 'nextbase'
 
 import {
   buildStoragePathData,
   isStoragePathWithinCollectionPrefix,
-} from '@payloadcms/plugin-cloud-storage/utilities'
-import { combineQueries, executeAccess, Forbidden } from 'payload'
+} from '@nextbasecms/plugin-cloud-storage/utilities'
+import { combineQueries, executeAccess, Forbidden } from 'nextbase'
 
 type OwnerDocument = { prefix?: string } & FileData & TypeWithID
 
@@ -51,12 +51,12 @@ async function findMatchingDocs({
 }: {
   collectionPrefix: string
   collectionSlug: string
-  req: PayloadRequest
+  req: NextbaseRequest
   requestedFilename: string
   requestedStorageFilePath: string
   useCompositePrefixes: boolean
 }): Promise<OwnerDocument[]> {
-  const collection = req.payload.collections[collectionSlug]
+  const collection = req.nextbase.collections[collectionSlug]
 
   if (!collection) {
     return []
@@ -72,7 +72,7 @@ async function findMatchingDocs({
       [`variants.${name}.filename`]: { equals: requestedFilename },
     })),
   ]
-  const result = await req.payload.find({
+  const result = await req.nextbase.find({
     collection: collectionSlug,
     depth: 0,
     draft: true,
@@ -96,9 +96,9 @@ async function canUpdateDoc({
 }: {
   collectionSlug: string
   doc: OwnerDocument
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<boolean> {
-  const collection = req.payload.collections[collectionSlug]
+  const collection = req.nextbase.collections[collectionSlug]
 
   if (!collection) {
     return false
@@ -113,7 +113,7 @@ async function canUpdateDoc({
     return accessResult
   }
 
-  const accessibleDoc = await req.payload.findOne({
+  const accessibleDoc = await req.nextbase.findOne({
     collection: collectionSlug,
     depth: 0,
     draft: true,
@@ -137,7 +137,7 @@ export async function authorizeClientOverwrite({
   collectionPrefix: string
   collectionSources: VercelBlobCollectionSource[]
   overrideAccess?: boolean
-  req: PayloadRequest
+  req: NextbaseRequest
   requestedCollectionSlug: string
   requestedFilename: string
   requestedStorageFilePath: string

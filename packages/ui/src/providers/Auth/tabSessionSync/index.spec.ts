@@ -197,7 +197,7 @@ describe('createTabSessionSync', () => {
 
     window.dispatchEvent(
       new StorageEvent('storage', {
-        key: 'payload:auth-session:tab-sync',
+        key: 'nextbase:auth-session:tab-sync',
         newValue: JSON.stringify({
           affectedExpirationMs: 30_000,
           refreshStartedAt: 100,
@@ -225,7 +225,7 @@ describe('createTabSessionSync', () => {
 
     window.dispatchEvent(
       new StorageEvent('storage', {
-        key: 'payload:auth-session:tab-sync',
+        key: 'nextbase:auth-session:tab-sync',
         newValue: JSON.stringify({
           affectedExpirationMs: 0,
           settlesSentAt: 200,
@@ -237,7 +237,7 @@ describe('createTabSessionSync', () => {
     )
     window.dispatchEvent(
       new StorageEvent('storage', {
-        key: 'payload:auth-session:tab-sync',
+        key: 'nextbase:auth-session:tab-sync',
         newValue: JSON.stringify({
           affectedExpirationMs: 30_000,
           refreshStartedAt: 100,
@@ -376,7 +376,7 @@ describe('createTabSessionSync', () => {
 
     window.dispatchEvent(
       new StorageEvent('storage', {
-        key: 'payload:auth-session:tab-sync',
+        key: 'nextbase:auth-session:tab-sync',
         newValue: JSON.stringify({
           affectedExpirationMs: 40_000,
           refreshStartedAt: 400,

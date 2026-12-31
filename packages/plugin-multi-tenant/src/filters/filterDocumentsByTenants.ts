@@ -1,4 +1,4 @@
-import type { PayloadRequest, User, Where } from 'payload'
+import type { NextbaseRequest, User, Where } from 'nextbase'
 
 import type { MultiTenantPluginConfig } from '../types.js'
 
@@ -15,7 +15,7 @@ type Args = {
    */
   docTenantID?: number | number[] | string | string[]
   filterFieldName: string
-  req: PayloadRequest
+  req: NextbaseRequest
   tenantsArrayFieldName?: string
   tenantsArrayTenantFieldName?: string
   tenantsCollectionSlug: string
@@ -32,7 +32,7 @@ export const filterDocumentsByTenants = ({
 }: Args): null | Where => {
   const idType = getCollectionIDType({
     collectionSlug: tenantsCollectionSlug,
-    payload: req.payload,
+    nextbase: req.nextbase,
   })
 
   // scope results to selected tenant

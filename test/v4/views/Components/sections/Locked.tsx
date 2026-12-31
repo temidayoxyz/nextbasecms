@@ -1,6 +1,6 @@
 'use client'
 
-import { Locked } from '@payloadcms/ui'
+import { Locked } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../shared.js'

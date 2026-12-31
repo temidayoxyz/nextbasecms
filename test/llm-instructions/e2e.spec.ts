@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { formatAdminURL, instructionsCollectionSlug } from 'payload/shared'
+import { formatAdminURL, instructionsCollectionSlug } from 'nextbase/shared'
 
 import { initPage } from '../__setup/e2e/initPage.js'
 

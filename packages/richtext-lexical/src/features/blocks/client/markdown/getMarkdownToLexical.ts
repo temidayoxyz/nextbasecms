@@ -16,7 +16,7 @@ export function getMarkdownToLexical(
 
     headlessEditor.update(
       () => {
-        // shouldMergeAdjacentLines is true to preserve how Payload parses block
+        // shouldMergeAdjacentLines is true to preserve how Nextbase parses block
         // content (multi-line tags, soft-wrapped lines). The exported
         // $convertFromMarkdownString now defaults to false to match upstream.
         $convertFromMarkdownString(markdown, allTransformers, undefined, false, true)

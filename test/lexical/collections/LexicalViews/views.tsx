@@ -1,5 +1,5 @@
 'use client'
-import type { LexicalEditorViewMap } from '@payloadcms/richtext-lexical'
+import type { LexicalEditorViewMap } from '@nextbasecms/richtext-lexical'
 
 import type { LexicalViewsNodes } from './index.js'
 
@@ -30,7 +30,7 @@ export const lexicalViews: LexicalEditorViewMap<LexicalViewsNodes> = {
       },
       link: {
         html() {
-          return '<a href="https://www.payloadcms.com">This custom link always links to payloadcms.com</a>'
+          return '<a href="https://cms.example.invalid">This custom link always links to nextbasecms.com</a>'
         },
       },
     },

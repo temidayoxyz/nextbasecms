@@ -14,38 +14,38 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
       useJoinAggregations ? 'Default joins' : 'MongoDB fallback joins',
       { db: useJoinAggregations ? 'all' : 'mongo' },
       () => {
-        test.beforeEach(({ payload }) => {
-          if ('useJoinAggregations' in payload.db) {
-            payload.db.useJoinAggregations = useJoinAggregations
+        test.beforeEach(({ nextbase }) => {
+          if ('useJoinAggregations' in nextbase.db) {
+            nextbase.db.useJoinAggregations = useJoinAggregations
           }
         })
 
-        test.afterEach(({ payload }) => {
-          if ('useJoinAggregations' in payload.db) {
-            payload.db.useJoinAggregations = true
+        test.afterEach(({ nextbase }) => {
+          if ('useJoinAggregations' in nextbase.db) {
+            nextbase.db.useJoinAggregations = true
           }
         })
 
         test('should use the latest draft relationship when selecting joined documents', async ({
-          payload,
+          nextbase,
         }) => {
-          const originalProject = await payload.create({
+          const originalProject = await nextbase.create({
             collection: draftJoinProjectsSlug,
             overrideAccess: true,
             data: { title: 'Original project', _status: 'published' },
           })
-          const destinationProject = await payload.create({
+          const destinationProject = await nextbase.create({
             collection: draftJoinProjectsSlug,
             overrideAccess: true,
             data: { title: 'Destination project', _status: 'published' },
           })
-          const article = await payload.create({
+          const article = await nextbase.create({
             collection: draftJoinArticlesSlug,
             overrideAccess: true,
             data: { title: 'Announcement', project: originalProject.id, _status: 'published' },
           })
 
-          await payload.update({
+          await nextbase.update({
             collection: draftJoinArticlesSlug,
             id: article.id,
             draft: true,
@@ -53,7 +53,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
             data: { project: destinationProject.id },
           })
 
-          const result = await payload.findByID({
+          const result = await nextbase.findByID({
             collection: draftJoinProjectsSlug,
             id: destinationProject.id,
             depth: 0,
@@ -69,19 +69,19 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
           })
         })
 
-        test('should keep published membership after a draft move', async ({ payload }) => {
-          const project = await payload.create({
+        test('should keep published membership after a draft move', async ({ nextbase }) => {
+          const project = await nextbase.create({
             collection: draftJoinProjectsSlug,
             overrideAccess: true,
             data: { title: 'Project', _status: 'published' },
           })
-          const article = await payload.create({
+          const article = await nextbase.create({
             collection: draftJoinArticlesSlug,
             overrideAccess: true,
             data: { title: 'Published', project: project.id, _status: 'published' },
           })
 
-          await payload.update({
+          await nextbase.update({
             collection: draftJoinArticlesSlug,
             id: article.id,
             draft: true,
@@ -89,14 +89,14 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
             data: { project: null, title: 'Unassigned draft' },
           })
 
-          const published = await payload.findByID({
+          const published = await nextbase.findByID({
             collection: draftJoinProjectsSlug,
             id: project.id,
             depth: 0,
             draft: false,
             joins: { documents: { count: true, limit: 0 } },
           })
-          const draft = await payload.findByID({
+          const draft = await nextbase.findByID({
             collection: draftJoinProjectsSlug,
             id: project.id,
             depth: 0,
@@ -114,21 +114,21 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
         })
 
         test('should combine latest drafts with unversioned documents before filtering and paging', async ({
-          payload,
+          nextbase,
         }) => {
-          const project = await payload.create({
+          const project = await nextbase.create({
             collection: draftJoinProjectsSlug,
             overrideAccess: true,
             data: { title: 'Project', _status: 'published' },
           })
-          const article = await payload.create({
+          const article = await nextbase.create({
             collection: draftJoinArticlesSlug,
             overrideAccess: true,
             data: { title: 'Old title', _status: 'published' },
           })
 
           for (const title of ['Included A', 'Included B']) {
-            await payload.update({
+            await nextbase.update({
               collection: draftJoinArticlesSlug,
               id: article.id,
               draft: true,
@@ -137,13 +137,13 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
             })
           }
 
-          const note = await payload.create({
+          const note = await nextbase.create({
             collection: draftJoinNotesSlug,
             overrideAccess: true,
             data: { title: 'Included C', project: project.id },
           })
 
-          await payload.create({
+          await nextbase.create({
             collection: draftJoinArticlesSlug,
             draft: true,
             overrideAccess: true,
@@ -154,7 +154,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
             { relationTo: draftJoinArticlesSlug, value: article.id },
             { relationTo: draftJoinNotesSlug, value: note.id },
           ].entries()) {
-            const result = await payload.find({
+            const result = await nextbase.find({
               collection: draftJoinProjectsSlug,
               where: { id: { equals: project.id } },
               depth: 0,
@@ -177,21 +177,21 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
         })
 
         test('should populate newly created drafts with canonical document IDs', async ({
-          payload,
+          nextbase,
         }) => {
-          const project = await payload.create({
+          const project = await nextbase.create({
             collection: draftJoinProjectsSlug,
             overrideAccess: true,
             data: { title: 'Draft project' },
             draft: true,
           })
-          const article = await payload.create({
+          const article = await nextbase.create({
             collection: draftJoinArticlesSlug,
             overrideAccess: true,
             data: { title: 'Draft article', project: project.id },
             draft: true,
           })
-          const result = await payload.findByID({
+          const result = await nextbase.findByID({
             collection: draftJoinProjectsSlug,
             id: project.id,
             depth: 1,
@@ -215,27 +215,27 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
         test.options(
           'should sort draft and unversioned join results by document ID',
           { db: 'mongo' },
-          async ({ payload }) => {
-            const project = await payload.create({
+          async ({ nextbase }) => {
+            const project = await nextbase.create({
               collection: draftJoinProjectsSlug,
               overrideAccess: true,
               data: { title: 'Project', _status: 'published' },
             })
 
-            const note = await payload.create({
+            const note = await nextbase.create({
               collection: draftJoinNotesSlug,
               overrideAccess: true,
               data: { title: 'Note', project: project.id },
             })
 
-            await payload.create({
+            await nextbase.create({
               collection: draftJoinArticlesSlug,
               overrideAccess: true,
               data: { title: 'Article', project: project.id },
               draft: true,
             })
 
-            const result = await payload.findByID({
+            const result = await nextbase.findByID({
               collection: draftJoinProjectsSlug,
               id: project.id,
               depth: 0,
@@ -253,13 +253,13 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
         test.options(
           'should preserve ascending draft timestamps before pagination',
           { db: 'mongo' },
-          async ({ payload }) => {
-            const project = await payload.create({
+          async ({ nextbase }) => {
+            const project = await nextbase.create({
               overrideAccess: true,
               collection: draftJoinProjectsSlug,
               data: { title: 'Project', _status: 'published' },
             })
-            const oldest = await payload.create({
+            const oldest = await nextbase.create({
               overrideAccess: true,
               collection: draftJoinArticlesSlug,
               draft: true,
@@ -269,7 +269,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
                 createdAt: '2020-01-01T00:00:00.000Z',
               },
             })
-            const newest = await payload.create({
+            const newest = await nextbase.create({
               overrideAccess: true,
               collection: draftJoinArticlesSlug,
               draft: true,
@@ -281,7 +281,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
             })
 
             for (const [index, article] of [oldest, newest].entries()) {
-              const result = await payload.findByID({
+              const result = await nextbase.findByID({
                 collection: draftJoinProjectsSlug,
                 id: project.id,
                 depth: 0,
@@ -301,13 +301,13 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
         test.options(
           'should use document timestamps to break ties across draft and unversioned targets',
           { db: useJoinAggregations ? () => false : 'mongo' },
-          async ({ payload }) => {
-            const project = await payload.create({
+          async ({ nextbase }) => {
+            const project = await nextbase.create({
               collection: draftJoinProjectsSlug,
               overrideAccess: true,
               data: { title: 'Project', _status: 'published' },
             })
-            const article = await payload.create({
+            const article = await nextbase.create({
               collection: draftJoinArticlesSlug,
               draft: true,
               overrideAccess: true,
@@ -317,7 +317,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
                 createdAt: '2020-01-01T00:00:00.000Z',
               },
             })
-            const note = await payload.create({
+            const note = await nextbase.create({
               collection: draftJoinNotesSlug,
               overrideAccess: true,
               data: {
@@ -328,7 +328,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
             })
 
             // A new article version must not move the older document ahead of the newer note.
-            await payload.update({
+            await nextbase.update({
               collection: draftJoinArticlesSlug,
               id: article.id,
               draft: true,
@@ -340,7 +340,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
               { relationTo: draftJoinNotesSlug, value: note.id },
               { relationTo: draftJoinArticlesSlug, value: article.id },
             ].entries()) {
-              const result = await payload.findByID({
+              const result = await nextbase.findByID({
                 collection: draftJoinProjectsSlug,
                 id: project.id,
                 depth: 0,
@@ -364,13 +364,13 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
           test.options(
             `should preserve MongoDB array ordering for draft joins sorted by ${sort}`,
             { db: useJoinAggregations ? () => false : 'mongo' },
-            async ({ payload }) => {
-              const project = await payload.create({
+            async ({ nextbase }) => {
+              const project = await nextbase.create({
                 collection: draftJoinProjectsSlug,
                 overrideAccess: true,
                 data: { title: 'Project', _status: 'published' },
               })
-              const first = await payload.create({
+              const first = await nextbase.create({
                 collection: draftJoinArticlesSlug,
                 draft: true,
                 overrideAccess: true,
@@ -381,7 +381,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
                   createdAt: '2020-01-01T00:00:00.000Z',
                 },
               })
-              const second = await payload.create({
+              const second = await nextbase.create({
                 collection: draftJoinArticlesSlug,
                 draft: true,
                 overrideAccess: true,
@@ -394,7 +394,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
               })
 
               for (const [index, article] of [first, second].entries()) {
-                const result = await payload.findByID({
+                const result = await nextbase.findByID({
                   collection: draftJoinProjectsSlug,
                   id: project.id,
                   depth: 0,
@@ -415,19 +415,19 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
         test.options(
           'should sort multiple draft rows by canonical document ID in both directions',
           { db: 'mongo' },
-          async ({ payload }) => {
-            const project = await payload.create({
+          async ({ nextbase }) => {
+            const project = await nextbase.create({
               overrideAccess: true,
               collection: draftJoinProjectsSlug,
               data: { title: 'Project', _status: 'published' },
             })
-            const first = await payload.create({
+            const first = await nextbase.create({
               overrideAccess: true,
               collection: draftJoinArticlesSlug,
               draft: true,
               data: { title: 'First article', project: project.id },
             })
-            const second = await payload.create({
+            const second = await nextbase.create({
               overrideAccess: true,
               collection: draftJoinArticlesSlug,
               draft: true,
@@ -435,7 +435,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
             })
 
             // Reverse version creation order so a version timestamp cannot stand in for the ID.
-            await payload.update({
+            await nextbase.update({
               overrideAccess: true,
               collection: draftJoinArticlesSlug,
               id: first.id,
@@ -450,7 +450,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
               ['-_id', [second, first]],
             ] as const) {
               for (const [index, article] of articles.entries()) {
-                const result = await payload.findByID({
+                const result = await nextbase.findByID({
                   collection: draftJoinProjectsSlug,
                   id: project.id,
                   depth: 0,
@@ -471,31 +471,31 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
         test.options(
           'should resolve localized draft memberships without changing published memberships',
           { db: useJoinAggregations ? () => false : 'mongo' },
-          async ({ payload }) => {
-            const original = await payload.create({
+          async ({ nextbase }) => {
+            const original = await nextbase.create({
               overrideAccess: true,
               collection: draftJoinWorkspacesSlug,
               data: { title: 'Original workspace' },
             })
-            const destination = await payload.create({
+            const destination = await nextbase.create({
               overrideAccess: true,
               collection: draftJoinWorkspacesSlug,
               data: { title: 'Destination workspace' },
             })
-            const article = await payload.create({
+            const article = await nextbase.create({
               overrideAccess: true,
               collection: draftJoinArticlesSlug,
               locale: 'fr',
               data: { title: 'Article', localizedWorkspace: original.id, _status: 'published' },
             })
-            const note = await payload.create({
+            const note = await nextbase.create({
               overrideAccess: true,
               collection: draftJoinNotesSlug,
               locale: 'fr',
               data: { title: 'Note', localizedWorkspace: destination.id },
             })
 
-            await payload.update({
+            await nextbase.update({
               overrideAccess: true,
               collection: draftJoinArticlesSlug,
               id: article.id,
@@ -505,7 +505,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
             })
 
             for (const draft of [false, true]) {
-              const result = await payload.findByID({
+              const result = await nextbase.findByID({
                 collection: draftJoinWorkspacesSlug,
                 id: destination.id,
                 depth: 0,
@@ -524,7 +524,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
               })
             }
 
-            const english = await payload.findByID({
+            const english = await nextbase.findByID({
               collection: draftJoinWorkspacesSlug,
               id: destination.id,
               depth: 0,
@@ -540,21 +540,21 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
         test.options(
           'should count each joined draft once when sorting across locales',
           { db: 'drizzle' },
-          async ({ payload }) => {
-            const project = await payload.create({
+          async ({ nextbase }) => {
+            const project = await nextbase.create({
               collection: draftJoinProjectsSlug,
               overrideAccess: true,
               data: { title: 'Project', _status: 'published' },
             })
 
-            const article = await payload.create({
+            const article = await nextbase.create({
               collection: draftJoinArticlesSlug,
               overrideAccess: true,
               data: { title: 'Welcome', project: project.id, _status: 'published' },
               locale: 'en',
             })
 
-            await payload.update({
+            await nextbase.update({
               collection: draftJoinArticlesSlug,
               overrideAccess: true,
               id: article.id,
@@ -563,7 +563,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
               locale: 'fr',
             })
 
-            const result = await payload.findByID({
+            const result = await nextbase.findByID({
               collection: draftJoinProjectsSlug,
               id: project.id,
               depth: 0,
@@ -581,21 +581,21 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
         )
 
         test('should apply localized and has-many filters to the latest draft', async ({
-          payload,
+          nextbase,
         }) => {
-          const project = await payload.create({
+          const project = await nextbase.create({
             collection: draftJoinProjectsSlug,
             overrideAccess: true,
             data: { title: 'Project', _status: 'published' },
           })
-          const article = await payload.create({
+          const article = await nextbase.create({
             collection: draftJoinArticlesSlug,
             overrideAccess: true,
             locale: 'fr',
             data: { title: 'Published title', tags: ['excluded'], _status: 'published' },
           })
 
-          await payload.update({
+          await nextbase.update({
             collection: draftJoinArticlesSlug,
             id: article.id,
             overrideAccess: true,
@@ -604,7 +604,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
             data: { title: 'Draft title', tags: ['included'], project: project.id },
           })
 
-          const result = await payload.findByID({
+          const result = await nextbase.findByID({
             collection: draftJoinProjectsSlug,
             id: project.id,
             draft: true,
@@ -630,30 +630,30 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
         })
 
         test('should keep private draft memberships out of another workspace’s counts', async ({
-          payload,
+          nextbase,
         }) => {
-          const visibleWorkspace = await payload.create({
+          const visibleWorkspace = await nextbase.create({
             collection: draftJoinWorkspacesSlug,
             data: { title: 'Visible workspace' },
             overrideAccess: true,
           })
-          const privateWorkspace = await payload.create({
+          const privateWorkspace = await nextbase.create({
             collection: draftJoinWorkspacesSlug,
             data: { title: 'Private workspace' },
             overrideAccess: true,
           })
-          const note = await payload.create({
+          const note = await nextbase.create({
             collection: draftJoinNotesSlug,
             data: { title: 'Visible note', workspace: visibleWorkspace.id },
             overrideAccess: true,
           })
-          const article = await payload.create({
+          const article = await nextbase.create({
             collection: draftJoinArticlesSlug,
             data: { title: 'Announcement', _status: 'published' },
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             collection: draftJoinArticlesSlug,
             id: article.id,
             data: { workspace: privateWorkspace.id },
@@ -662,7 +662,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
           })
 
           const context = { hideWorkspaceMembership: true }
-          const draftArticle = await payload.findByID({
+          const draftArticle = await nextbase.findByID({
             collection: draftJoinArticlesSlug,
             context,
             depth: 0,
@@ -672,7 +672,7 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
           })
           expect(draftArticle).not.toHaveProperty('workspace')
 
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: draftJoinWorkspacesSlug,
             context,
             depth: 0,
@@ -694,20 +694,20 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
         })
 
         test('should read draft memberships when the parent collection has no drafts', async ({
-          payload,
+          nextbase,
         }) => {
-          const workspace = await payload.create({
+          const workspace = await nextbase.create({
             collection: draftJoinWorkspacesSlug,
             overrideAccess: true,
             data: { title: 'Workspace' },
           })
-          const article = await payload.create({
+          const article = await nextbase.create({
             collection: draftJoinArticlesSlug,
             overrideAccess: true,
             data: { title: 'Published', _status: 'published' },
           })
 
-          await payload.update({
+          await nextbase.update({
             collection: draftJoinArticlesSlug,
             id: article.id,
             overrideAccess: true,
@@ -724,9 +724,9 @@ test.suite('Polymorphic join drafts', { config: './drafts.config.ts' }, () => {
             }
             const result =
               method === 'find'
-                ? (await payload.find({ ...options, where: { id: { equals: workspace.id } } }))
+                ? (await nextbase.find({ ...options, where: { id: { equals: workspace.id } } }))
                     .docs[0]
-                : await payload.findByID({ ...options, id: workspace.id })
+                : await nextbase.findByID({ ...options, id: workspace.id })
 
             expect(result).toMatchObject({
               documents: {

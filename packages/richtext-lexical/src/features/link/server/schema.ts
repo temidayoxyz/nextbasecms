@@ -1,9 +1,9 @@
 import type { JSONSchema4 } from 'json-schema'
 import type { SerializedLexicalNode } from 'lexical'
-import type { DefaultDocumentIDType, Field } from 'payload'
+import type { DefaultDocumentIDType, Field } from 'nextbase'
 
 import { createHash } from 'crypto'
-import { fieldsToJSONSchema, flattenAllFields } from 'payload'
+import { fieldsToJSONSchema, flattenAllFields } from 'nextbase'
 
 import type { SerializedLexicalElementBase } from '../../../types/nodeTypes.js'
 import type { JSONSchemaArgs, JSONSchemaFn } from '../../typesServer.js'

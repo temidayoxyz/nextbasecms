@@ -4,7 +4,7 @@ import { fileURLToPath } from 'url'
 
 import type { SessionScenario } from './sessionScenario.js'
 
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { createSessionScenario } from './sessionScenario.js'
 import {
@@ -68,7 +68,7 @@ async function expectTerminalLogoutToRevokeOAuthCredentials({
 
 test.describe('Auth session', () => {
   test.beforeAll(async ({ browser }) => {
-    ;({ serverURL } = await initPayloadE2ENoConfig({ dirname }))
+    ;({ serverURL } = await initNextbaseE2ENoConfig({ dirname }))
 
     const context = await browser.newContext()
     const page = await context.newPage()

@@ -35,7 +35,7 @@ export default buildConfigWithDefaults({
     endpoints: [
       {
         handler: async (req) => {
-          await seedSortable(req.payload)
+          await seedSortable(req.nextbase)
 
           return new Response(JSON.stringify({ success: true }), {
             headers: { 'Content-Type': 'application/json' },
@@ -51,7 +51,7 @@ export default buildConfigWithDefaults({
       locales: ['en', 'nb'],
     },
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
   seed,

@@ -1,11 +1,11 @@
 'use client'
 
-import type { FormProps } from '@payloadcms/ui'
-import type { BlocksFieldClient, ClientBlock, FormState } from 'payload'
+import type { FormProps } from '@nextbasecms/ui'
+import type { BlocksFieldClient, ClientBlock, FormState } from 'nextbase'
 
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext'
 import { useLexicalEditable } from '@lexical/react/useLexicalEditable'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   Button,
   Drawer,
@@ -21,14 +21,14 @@ import {
   useOperation,
   useServerFunctions,
   useTranslation,
-} from '@payloadcms/ui'
-import { abortAndIgnore } from '@payloadcms/ui/shared'
+} from '@nextbasecms/ui'
+import { abortAndIgnore } from '@nextbasecms/ui/shared'
 import { $getNodeByKey, SKIP_DOM_SELECTION_TAG } from 'lexical'
 
 import './index.css'
 import '../../../../utilities/fieldsDrawer/index.css'
 
-import { getDataFromFormState } from 'payload/shared'
+import { getDataFromFormState } from 'nextbase/shared'
 import React, { createContext, useCallback, useEffect, useMemo, useRef } from 'react'
 import { v4 as uuid } from 'uuid'
 

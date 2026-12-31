@@ -2,11 +2,11 @@ import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
-import type { Config } from '../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { Config } from '../../nextbase-types.js'
 
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
 import { lexicalSlugFieldNameCollisionSlug } from '../../slugs.js'
@@ -16,7 +16,7 @@ const filename = fileURLToPath(import.meta.url)
 const currentFolder = path.dirname(filename)
 const dirname = path.resolve(currentFolder, '../../')
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 
 const { beforeAll, beforeEach, describe } = test
@@ -28,7 +28,7 @@ describe('Lexical: collection slug equals top-level field name', () => {
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     const page = await browser.newPage()
     await ensureCompilationIsDone({ page, serverURL })
@@ -46,7 +46,7 @@ describe('Lexical: collection slug equals top-level field name', () => {
   test('drag/drop image opens exactly one bulk upload drawer when a field name matches the collection slug', async ({
     page,
   }) => {
-    const filePath = path.resolve(dirname, './collections/Upload/payload.jpg')
+    const filePath = path.resolve(dirname, './collections/Upload/nextbase.jpg')
 
     await lexical.dropFile({ filePath })
 

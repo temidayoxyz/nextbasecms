@@ -3,20 +3,20 @@ title: Multi-Tenant Plugin
 label: Multi-Tenant
 order: 50
 desc: Scaffolds multi-tenancy for your Nextbase CMS application
-keywords: plugins, multi-tenant, multi-tenancy, plugin, payload, cms, seo, indexing, search, search engine
+keywords: plugins, multi-tenant, multi-tenancy, plugin, nextbase, cms, seo, indexing, search, search engine
 ---
 
-![https://www.npmjs.com/package/@payloadcms/plugin-multi-tenant](https://img.shields.io/npm/v/@payloadcms/plugin-multi-tenant)
+![https://www.npmjs.com/package/@nextbasecms/plugin-multi-tenant](https://img.shields.io/npm/v/@nextbasecms/plugin-multi-tenant)
 
 This plugin sets up multi-tenancy for your application from within your [Admin Panel](../admin/overview). It does so by adding a `tenant` field to all specified collections. Your front-end application can then query data by tenant. You must add the Tenants collection so you control what fields are available for each tenant.
 
 <Banner type="info">
   This plugin is completely open-source and the [source code can be found
-  here](https://github.com/payloadcms/payload/tree/main/packages/plugin-multi-tenant).
+  here](/packages/plugin-multi-tenant).
   If you need help, check out our [Community
-  Help](https://payloadcms.com/community-help). If you think you've found a bug,
+  Help](https://cms.example.invalid/community-help). If you think you've found a bug,
   please [open a new
-  issue](https://github.com/payloadcms/payload/issues/new/choose) with as much
+  issue](https://example.invalid/nextbase/issues/new/choose) with as much
   detail as possible.
 </Banner>
 <YouTube
@@ -49,7 +49,7 @@ You can disable this behavior by setting `cleanupAfterTenantDelete` to `false` i
 Install the plugin using any JavaScript package manager like [pnpm](https://pnpm.io), [npm](https://npmjs.com), or [Yarn](https://yarnpkg.com):
 
 ```bash
-  pnpm add @payloadcms/plugin-multi-tenant
+  pnpm add @nextbasecms/plugin-multi-tenant
 ```
 
 ### Options
@@ -286,9 +286,9 @@ type MultiTenantPluginConfig<ConfigTypes = unknown> = {
 In the `plugins` array of your [Nextbase CMS Config](/docs/configuration/overview), call the plugin with [options](#options):
 
 ```ts
-import { buildConfig } from 'payload'
-import { multiTenantPlugin } from '@payloadcms/plugin-multi-tenant'
-import type { Config } from './payload-types'
+import { buildConfig } from 'nextbase'
+import { multiTenantPlugin } from '@nextbasecms/plugin-multi-tenant'
+import type { Config } from './nextbase-types'
 
 const config = buildConfig({
   collections: [
@@ -384,7 +384,7 @@ The plugin scaffolds out everything you will need to separate data by tenant. Yo
 In your frontend you can query and constrain data by tenant with the following:
 
 ```tsx
-const pagesBySlug = await payload.find({
+const pagesBySlug = await nextbase.find({
   collection: 'pages',
   depth: 1,
   draft: false,
@@ -432,7 +432,7 @@ Below are the hooks exported from the plugin that you can import into your own c
 You can import this like so:
 
 ```tsx
-import { useTenantSelection } from '@payloadcms/plugin-multi-tenant/client'
+import { useTenantSelection } from '@nextbasecms/plugin-multi-tenant/client'
 
 ...
 
@@ -474,4 +474,4 @@ type ContextType = {
 
 ## Examples
 
-The [Examples Directory](https://github.com/payloadcms/payload/tree/main/examples) also contains an official [Multi-Tenant](https://github.com/payloadcms/payload/tree/main/examples/multi-tenant) example.
+The [Examples Directory](/examples) also contains an official [Multi-Tenant](/examples/multi-tenant) example.

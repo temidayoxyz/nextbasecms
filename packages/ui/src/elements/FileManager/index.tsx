@@ -1,8 +1,8 @@
 'use client'
-import type { SanitizedCollectionConfig, UploadEdits } from 'payload'
+import type { SanitizedCollectionConfig, UploadEdits } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { formatFilesize, isImage } from 'payload/shared'
+import { formatFilesize, isImage } from 'nextbase/shared'
 import React, { Fragment, useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -43,7 +43,7 @@ const baseClass = 'file-manager'
 
 export type FileManagerProps = {
   readonly collectionSlug: string
-  readonly initialState?: import('payload').FormState
+  readonly initialState?: import('nextbase').FormState
   /**
    * Whether large files start a resumable upload as soon as they are picked. Bulk upload turns
    * this off because it uploads its queue sequentially on save.

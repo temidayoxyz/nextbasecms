@@ -1,6 +1,6 @@
 import fs from 'fs'
 import path from 'path'
-import { getFileByPath, TransformerContractError } from 'payload'
+import { getFileByPath, TransformerContractError } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect, vi } from 'vitest'
 
@@ -53,8 +53,8 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     resetHookVariantRecords()
   })
 
-  test('should store the video thumbnail that the hook owner makes', async ({ payload }) => {
-    const doc = await payload.create({
+  test('should store the video thumbnail that the hook owner makes', async ({ nextbase }) => {
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
@@ -69,8 +69,8 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     expect(doc.variants?.thumbnail?.filename).toEqual(expect.any(String))
   })
 
-  test('should name a variant with the extension of its own type', async ({ payload }) => {
-    const doc = await payload.create({
+  test('should name a variant with the extension of its own type', async ({ nextbase }) => {
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
@@ -82,8 +82,8 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     expect(doc.variants?.thumbnail?.filename).toMatch(/\.png$/)
   })
 
-  test('should measure a variant image that the hook gives no size for', async ({ payload }) => {
-    const doc = await payload.create({
+  test('should measure a variant image that the hook gives no size for', async ({ nextbase }) => {
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: { posterBehaviour: 'no-size' },
       file: await getFileByPath(videoPath),
@@ -95,9 +95,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should save no size and a name without one for a variant that core cannot measure', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: { posterBehaviour: 'pdf' },
       file: await getFileByPath(videoPath),
@@ -112,15 +112,15 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     })
   })
 
-  test('should give a duplicated video its own thumbnail file', async ({ payload }) => {
-    const source = await payload.create({
+  test('should give a duplicated video its own thumbnail file', async ({ nextbase }) => {
+    const source = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
       overrideAccess: true,
     })
 
-    const copy = await payload.duplicate({
+    const copy = await nextbase.duplicate({
       id: source.id,
       collection: hookVariantMediaSlug,
       overrideAccess: true,
@@ -135,8 +135,8 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     )
   })
 
-  test('should combine the variants of two hook owners for one MIME type', async ({ payload }) => {
-    const doc = await payload.create({
+  test('should combine the variants of two hook owners for one MIME type', async ({ nextbase }) => {
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
@@ -148,9 +148,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should give variants with the same size and different bytes different names when local storage is off', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: noLocalStorageHookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
@@ -175,8 +175,8 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     expect(noLocalStorageStoredFiles.get(backFilename as string)?.equals(backBytes)).toBe(true)
   })
 
-  test('should save a variant with no owner for the MIME type as null', async ({ payload }) => {
-    const doc = await payload.create({
+  test('should save a variant with no owner for the MIME type as null', async ({ nextbase }) => {
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
@@ -189,8 +189,8 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   test.options(
     'should not keep an old variant when an image is replaced by a video',
     replaceTestOptions,
-    async ({ payload }) => {
-      const image = await payload.create({
+    async ({ nextbase }) => {
+      const image = await nextbase.create({
         collection: hookVariantMediaSlug,
         data: {},
         file: await getFileByPath(imagePath),
@@ -199,7 +199,7 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
 
       expect(image.variants?.card?.filename).toEqual(expect.any(String))
 
-      const video = await payload.update({
+      const video = await nextbase.update({
         id: image.id,
         collection: hookVariantMediaSlug,
         data: {},
@@ -214,8 +214,8 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   test.options(
     'should not keep an old hook variant when a video is replaced by an image',
     replaceTestOptions,
-    async ({ payload }) => {
-      const video = await payload.create({
+    async ({ nextbase }) => {
+      const video = await nextbase.create({
         collection: hookVariantMediaSlug,
         data: {},
         file: await getFileByPath(videoPath),
@@ -224,7 +224,7 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
 
       expect(video.variants?.blurhash?.filename).toEqual(expect.any(String))
 
-      const image = await payload.update({
+      const image = await nextbase.update({
         id: video.id,
         collection: hookVariantMediaSlug,
         data: {},
@@ -243,8 +243,8 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   test.options(
     'should not keep old variants when no hook owner can transform the new video',
     replaceTestOptions,
-    async ({ payload }) => {
-      const image = await payload.create({
+    async ({ nextbase }) => {
+      const image = await nextbase.create({
         collection: hookVariantMediaSlug,
         data: {},
         file: await getFileByPath(imagePath),
@@ -253,7 +253,7 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
 
       expect(image.variants?.thumbnail?.filename).toEqual(expect.any(String))
 
-      const video = await payload.update({
+      const video = await nextbase.update({
         id: image.id,
         collection: hookVariantMediaSlug,
         data: { blurBehaviour: 'ineligible', posterBehaviour: 'ineligible' },
@@ -272,8 +272,8 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   test.options(
     'should not keep old variants when an image is replaced by a WebM that no owner can transform',
     replaceTestOptions,
-    async ({ payload }) => {
-      const image = await payload.create({
+    async ({ nextbase }) => {
+      const image = await nextbase.create({
         collection: hookVariantMediaSlug,
         data: {},
         file: await getFileByPath(imagePath),
@@ -282,7 +282,7 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
 
       expect(image.variants?.thumbnail?.filename).toEqual(expect.any(String))
 
-      const webm = await payload.update({
+      const webm = await nextbase.update({
         id: image.id,
         collection: hookVariantMediaSlug,
         data: { blurBehaviour: 'ineligible', posterBehaviour: 'ineligible' },
@@ -299,8 +299,8 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     },
   )
 
-  test('should keep Sharp as the owner for images on the same collection', async ({ payload }) => {
-    const doc = await payload.create({
+  test('should keep Sharp as the owner for images on the same collection', async ({ nextbase }) => {
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: {},
       file: await getFileByPath(imagePath),
@@ -311,8 +311,8 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     expect(doc.variants?.card).toMatchObject({ height: 300, width: 300 })
   })
 
-  test('should save a skipped variant as null and keep the upload', async ({ payload }) => {
-    const doc = await payload.create({
+  test('should save a skipped variant as null and keep the upload', async ({ nextbase }) => {
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: { posterBehaviour: 'skip' },
       file: await getFileByPath(videoPath),
@@ -323,9 +323,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     expect(doc.variants?.thumbnail).toMatchObject({ filename: null, url: null })
   })
 
-  test('should fail the upload when the hook throws', async ({ payload }) => {
+  test('should fail the upload when the hook throws', async ({ nextbase }) => {
     await expect(
-      payload.create({
+      nextbase.create({
         collection: hookVariantMediaSlug,
         data: { posterBehaviour: 'throw' },
         file: await getFileByPath(videoPath),
@@ -335,9 +335,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should store the hook variant when no upload stage matches the MIME type', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: {},
       file: await getFileByPath(webmPath),
@@ -350,9 +350,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should save the variant as null when the hook owner cannot transform the file', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: { posterBehaviour: 'ineligible' },
       file: await getFileByPath(videoPath),
@@ -364,9 +364,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test("should pass the options from the hook owner's canTransform to transformVariant", async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       collection: hookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
@@ -376,8 +376,8 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     expect(recordedPosterOptions).toEqual([{ frame: 1 }])
   })
 
-  test('should run an image-only stage on each PNG variant of a video', async ({ payload }) => {
-    await payload.create({
+  test('should run an image-only stage on each PNG variant of a video', async ({ nextbase }) => {
+    await nextbase.create({
       collection: hookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
@@ -388,9 +388,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test("should not run an image-only stage on a variant when the stage's canTransform returns false", async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: { imageStageBehaviour: 'ineligible' },
       file: await getFileByPath(videoPath),
@@ -402,9 +402,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test("should pass the options from a later stage's canTransform for the variant's type", async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       collection: hookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
@@ -418,9 +418,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should store the variant that a hook owner makes for an image type that Sharp does not claim', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: {},
       file: await getFileByPath(svgPath),
@@ -439,9 +439,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should give the hook the staged main file as source, and run the stage once on a variant made from originalSource', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: { stampSvg: true },
       file: await getFileByPath(svgPath),
@@ -457,9 +457,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should name a variant of a type the bytes do not show with the extension of its file name', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: { posterBehaviour: 'svg' },
       file: await getFileByPath(videoPath),
@@ -471,9 +471,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should save a variant SVG that starts with an XML declaration as an SVG', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: { posterBehaviour: 'svg-with-xml-declaration' },
       file: await getFileByPath(videoPath),
@@ -485,9 +485,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should name a variant of a type the bytes do not show with the extension of its MIME type', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: { posterBehaviour: 'svg-without-extension' },
       file: await getFileByPath(videoPath),
@@ -499,9 +499,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should fail the upload with a contract error that names the transformer when the hook returns no file', async ({
-    payload,
+    nextbase,
   }) => {
-    const result = payload.create({
+    const result = nextbase.create({
       collection: hookVariantMediaSlug,
       data: { posterBehaviour: 'no-file' },
       file: await getFileByPath(videoPath),
@@ -512,10 +512,10 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     await expect(result).rejects.toThrow(/"poster".*"thumbnail"/)
   })
 
-  test("should pass the request's signal to the hook", async ({ payload }) => {
+  test("should pass the request's signal to the hook", async ({ nextbase }) => {
     const controller = new AbortController()
 
-    await payload.create({
+    await nextbase.create({
       collection: hookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
@@ -527,8 +527,8 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     expect(recordedPosterSignals[0]).toBe(controller.signal)
   })
 
-  test('should restore the hook variant file of an earlier version', async ({ payload }) => {
-    const created = await payload.create({
+  test('should restore the hook variant file of an earlier version', async ({ nextbase }) => {
+    const created = await nextbase.create({
       collection: versionedHookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
@@ -537,7 +537,7 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
 
     expect(created.variants?.thumbnail?.filename).toEqual(expect.any(String))
 
-    const replaced = await payload.update({
+    const replaced = await nextbase.update({
       id: created.id,
       collection: versionedHookVariantMediaSlug,
       data: { posterBehaviour: 'skip' },
@@ -547,7 +547,7 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
 
     expect(replaced.variants?.thumbnail).toMatchObject({ filename: null })
 
-    const { docs: versions } = await payload.findVersions({
+    const { docs: versions } = await nextbase.findVersions({
       collection: versionedHookVariantMediaSlug,
       overrideAccess: true,
       pagination: false,
@@ -557,7 +557,7 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
 
     expect(firstVersion).toBeDefined()
 
-    const restored = await payload.restoreVersion({
+    const restored = await nextbase.restoreVersion({
       id: String(firstVersion.id),
       collection: versionedHookVariantMediaSlug,
       overrideAccess: true,
@@ -574,10 +574,10 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should store what the hook makes when a crop reset keeps the retained original', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: versionedHookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
@@ -593,7 +593,7 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
 
     expect(reset.status).toBe(200)
 
-    const current = await payload.findByID({
+    const current = await nextbase.findByID({
       id: created.id,
       collection: versionedHookVariantMediaSlug,
       overrideAccess: true,
@@ -606,9 +606,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should make a variant again when a focal point that it uses changes', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: versionedHookVariantMediaSlug,
       data: { posterBehaviour: 'focal-point' },
       file: await getFileByPath(videoPath),
@@ -619,7 +619,7 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
       toFocalPointMarker({ x: 50, y: 50 }),
     )
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: versionedHookVariantMediaSlug,
       data: { _transforms: { focalPoint: { x: 20, y: 30 } } },
@@ -637,10 +637,10 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should keep the stored variant when only a key that it does not use changes', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: versionedHookVariantMediaSlug,
       data: { posterBehaviour: 'focal-point' },
       file: await getFileByPath(videoPath),
@@ -654,7 +654,7 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
 
     expect(cropped.status).toBe(200)
 
-    const current = await payload.findByID({
+    const current = await nextbase.findByID({
       id: created.id,
       collection: versionedHookVariantMediaSlug,
       overrideAccess: true,
@@ -670,9 +670,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should keep a variant that uses only the focal point when a saved crop changes', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: versionedHookVariantMediaSlug,
       data: { posterBehaviour: 'focal-point' },
       file: await getFileByPath(svgPath),
@@ -682,7 +682,7 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     expect(created.variants?.square?.filename).toEqual(expect.any(String))
 
     // A video has no size to crop, so the crop is sent for an SVG.
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: versionedHookVariantMediaSlug,
       data: { _transforms: { crop: { height: 10, width: 10, x: 0, y: 0 } } },
@@ -695,16 +695,16 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should keep a variant that declares no keys when a focal point changes', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: versionedHookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
       overrideAccess: true,
     })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: versionedHookVariantMediaSlug,
       data: { _transforms: { focalPoint: { x: 20, y: 30 } } },
@@ -715,8 +715,8 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     expect(updated.variants?.thumbnail?.filename).toBe(created.variants?.thumbnail?.filename)
   })
 
-  test('should not run a stage for videos on a PNG variant', async ({ payload }) => {
-    await payload.create({
+  test('should not run a stage for videos on a PNG variant', async ({ nextbase }) => {
+    await nextbase.create({
       collection: hookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
@@ -727,9 +727,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should call canTransform once for a main-file stage that also makes variants with the hook', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: hookVariantMediaSlug,
       data: { hasStageOwner: true },
       file: await getFileByPath(videoPath),
@@ -740,12 +740,12 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
     expect(stageOwnerCanTransformCalls.count).toBe(1)
   })
 
-  test('should log the error when the hook throws', async ({ payload }) => {
-    const loggedError = vi.spyOn(payload.logger, 'error')
+  test('should log the error when the hook throws', async ({ nextbase }) => {
+    const loggedError = vi.spyOn(nextbase.logger, 'error')
 
     try {
       await expect(
-        payload.create({
+        nextbase.create({
           collection: hookVariantMediaSlug,
           data: { posterBehaviour: 'throw' },
           file: await getFileByPath(videoPath),
@@ -762,9 +762,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should give a later stage no variant name for the main file and the name in each variant run', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       collection: hookVariantMediaSlug,
       data: {},
       file: await getFileByPath(videoPath),
@@ -776,9 +776,9 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should run a stage listed before Sharp on each variant after Sharp makes it', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.create({
+    await nextbase.create({
       collection: variantMediaSlug,
       context: { isWatermarkStageEnabled: true },
       data: {},
@@ -795,10 +795,10 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test('should fail the upload when a stage returns complete before the Sharp stage that applies the saved crop', async ({
-    payload,
+    nextbase,
   }) => {
     await expect(
-      payload.create({
+      nextbase.create({
         collection: variantMediaSlug,
         context: { isWatermarkStageComplete: true, isWatermarkStageEnabled: true },
         data: { _transforms: { crop: { height: 20, width: 30, x: 0, y: 0 } } },
@@ -820,11 +820,11 @@ test.suite('Upload variants hook', { config: './config.ts' }, () => {
   })
 
   test("should run an image hook owner next to the first Sharp instance, and not crop the owner's variant with Sharp", async ({
-    payload,
+    nextbase,
   }) => {
     // No Sharp instance lists the collection, so the first one runs on it. The saved crop gives it
     // work.
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: imageHookMediaSlug,
       data: { _transforms: { crop: { height: 20, width: 30, x: 0, y: 0 } } },
       file: await getFileByPath(imagePath),

@@ -1,6 +1,6 @@
-import type { DeleteVersions, FlattenedField, SanitizedCollectionConfig } from 'payload'
+import type { DeleteVersions, FlattenedField, SanitizedCollectionConfig } from 'nextbase'
 
-import { APIError, buildVersionCollectionFields, buildVersionGlobalFields } from 'payload'
+import { APIError, buildVersionCollectionFields, buildVersionGlobalFields } from 'nextbase'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter } from './types.js'
@@ -17,16 +17,16 @@ export const deleteVersions: DeleteVersions = async function deleteVersion(
   let fields: FlattenedField[]
 
   if (globalSlug) {
-    const globalConfig = this.payload.globals.config.find(({ slug }) => slug === globalSlug)
+    const globalConfig = this.nextbase.globals.config.find(({ slug }) => slug === globalSlug)
     tableName = this.tableNameMap.get(`_${toSnakeCase(globalSlug)}${this.versionsSuffix}`)
-    fields = buildVersionGlobalFields(this.payload.config, globalConfig, true)
+    fields = buildVersionGlobalFields(this.nextbase.config, globalConfig, true)
   } else if (collectionSlug) {
     const collectionConfig: SanitizedCollectionConfig =
-      this.payload.collections[collectionSlug].config
+      this.nextbase.collections[collectionSlug].config
     tableName = this.tableNameMap.get(
       `_${toSnakeCase(collectionConfig.slug)}${this.versionsSuffix}`,
     )
-    fields = buildVersionCollectionFields(this.payload.config, collectionConfig, true)
+    fields = buildVersionCollectionFields(this.nextbase.config, collectionConfig, true)
   } else {
     throw new APIError('Either collection or globalSlug must be passed.')
   }

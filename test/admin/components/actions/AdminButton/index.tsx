@@ -1,10 +1,10 @@
-import type { PayloadServerReactComponent, SanitizedConfig } from 'payload'
+import type { NextbaseServerReactComponent, SanitizedConfig } from 'nextbase'
 
 import React from 'react'
 
 const baseClass = 'admin-button'
 
-export const AdminButton: PayloadServerReactComponent<
+export const AdminButton: NextbaseServerReactComponent<
   SanitizedConfig['admin']['components']['actions'][0]
 > = () => {
   return (

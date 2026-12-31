@@ -1,6 +1,6 @@
 'use client'
 const baseClass = 'render-field-diffs'
-import type { VersionField } from 'payload'
+import type { VersionField } from 'nextbase'
 
 import './index.css'
 

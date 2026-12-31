@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .ContentEditable__keyboard-hint {
     /* Reserve space so blur cannot move a pointer target between mouse-down and mouse-up. */
     visibility: hidden;

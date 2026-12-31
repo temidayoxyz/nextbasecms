@@ -1,6 +1,6 @@
-import { currenciesConfig } from '@payload-config'
-import { EcommerceProvider } from '@payloadcms/plugin-ecommerce/react'
-import { stripeAdapterClient } from '@payloadcms/plugin-ecommerce/payments/stripe'
+import { currenciesConfig } from '@nextbase-config'
+import { EcommerceProvider } from '@nextbasecms/plugin-ecommerce/react'
+import { stripeAdapterClient } from '@nextbasecms/plugin-ecommerce/payments/stripe'
 
 export const metadata = {
   title: 'Next.js',

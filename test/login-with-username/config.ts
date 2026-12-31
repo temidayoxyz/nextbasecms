@@ -10,7 +10,7 @@ export const LoginWithUsernameConfig = buildConfigWithDefaults({
   suite: 'login-with-username',
   config: {
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
     collections: [
       {

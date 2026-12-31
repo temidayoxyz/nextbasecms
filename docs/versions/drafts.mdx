@@ -58,7 +58,7 @@ When drafts are enabled, the `create`, `update`, `find`, and `findByID` operatio
 POST /api/your-collection?draft=true
 
 // Local API
-await payload.create({
+await nextbase.create({
   collection: 'your-collection',
   overrideAccess: true,
   data: {
@@ -174,7 +174,7 @@ You can use the `read` [Access Control](../access-control/collections#read) meth
 Here is an example that utilizes the `_status` field to require a user to be logged in to retrieve drafts:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -211,7 +211,7 @@ If you already have a collection with documents, and you _opt in_ to draft funct
 Here is an example for how to write an [Access Control](../access-control/overview) function that grants access to both documents where `_status` is equal to "published" and where `_status` does not exist:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
@@ -255,7 +255,7 @@ You can use `update` [Access Control](../access-control/collections#update) to r
 Here is an example where admins can publish, but editors can only save drafts:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',

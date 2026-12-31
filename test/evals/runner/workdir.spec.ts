@@ -35,7 +35,7 @@ describe('workdir helpers', () => {
     const workdir = await materialize({ starterConfig: 'export default {} as any' })
     created.push(workdir)
     expect(workdir.startsWith(os.tmpdir())).toBe(true)
-    expect(readFileSync(path.join(workdir, 'payload.config.ts'), 'utf-8')).toBe(
+    expect(readFileSync(path.join(workdir, 'nextbase.config.ts'), 'utf-8')).toBe(
       'export default {} as any',
     )
   })
@@ -68,30 +68,30 @@ describe('workdir helpers', () => {
   })
 
   it('configures one audit.json for the agent and MCP server', async () => {
-    const mcpDatabaseURL = 'file:///tmp/payload-mcp-eval-case-123/database.sqlite'
+    const mcpDatabaseURL = 'file:///tmp/nextbase-mcp-eval-case-123/database.sqlite'
     const workdir = await materialize({
       configPath: 'mcp/shared',
       exposeMcpTools: true,
-      mcpConfigPath: '/tmp/frozen-payload.config.ts',
+      mcpConfigPath: '/tmp/frozen-nextbase.config.ts',
       mcpDatabaseURL,
       starterConfig: 'x',
     })
     created.push(workdir)
     const mcpConfig = JSON.parse(readFileSync(path.join(workdir, '.mcp.json'), 'utf8')) as {
-      mcpServers: { payload: { env: Record<string, string> } }
+      mcpServers: { nextbase: { env: Record<string, string> } }
     }
 
     const auditPath = getAuditPath(workdir)
 
     expect(path.basename(auditPath)).toBe('audit.json')
-    expect(mcpConfig.mcpServers.payload.env[AUDIT_LOG_PATH_ENV]).toBe(auditPath)
-    expect(mcpConfig.mcpServers.payload.env[MCP_EVAL_DATABASE_URL_ENV]).toBe(mcpDatabaseURL)
-    expect(mcpConfig.mcpServers.payload.env.PAYLOAD_CONFIG_PATH).toBe(
-      '/tmp/frozen-payload.config.ts',
+    expect(mcpConfig.mcpServers.nextbase.env[AUDIT_LOG_PATH_ENV]).toBe(auditPath)
+    expect(mcpConfig.mcpServers.nextbase.env[MCP_EVAL_DATABASE_URL_ENV]).toBe(mcpDatabaseURL)
+    expect(mcpConfig.mcpServers.nextbase.env.NEXTBASE_CONFIG_PATH).toBe(
+      '/tmp/frozen-nextbase.config.ts',
     )
-    expect(mcpConfig.mcpServers.payload.env.PAYLOAD_FORCE_DRIZZLE_PUSH).toBe('true')
-    expect(mcpConfig.mcpServers.payload.env.PAYLOAD_MCP_EVAL_LOG_PATH).toBeUndefined()
-    expect(mcpConfig.mcpServers.payload.env.PAYLOAD_MCP_EVAL_OPERATION_LOG_PATH).toBeUndefined()
+    expect(mcpConfig.mcpServers.nextbase.env.NEXTBASE_FORCE_DRIZZLE_PUSH).toBe('true')
+    expect(mcpConfig.mcpServers.nextbase.env.NEXTBASE_MCP_EVAL_LOG_PATH).toBeUndefined()
+    expect(mcpConfig.mcpServers.nextbase.env.NEXTBASE_MCP_EVAL_OPERATION_LOG_PATH).toBeUndefined()
     expect(readFileSync(path.join(workdir, '.codex', 'config.toml'), 'utf8')).toContain(
       `${AUDIT_LOG_PATH_ENV} = ${JSON.stringify(auditPath)}`,
     )
@@ -145,7 +145,7 @@ describe('workdir helpers', () => {
     expect(existsSync(path.join(workdir, '.claude'))).toBe(false)
   })
 
-  it('readEntry returns the current payload.config.ts content', async () => {
+  it('readEntry returns the current nextbase.config.ts content', async () => {
     const workdir = await materialize({ starterConfig: 'export const a = 1' })
     created.push(workdir)
     expect(await readEntry(workdir)).toBe('export const a = 1')
@@ -159,11 +159,11 @@ describe('workdir helpers', () => {
     appendAuditEvent({
       event: {
         slug: 'articles',
-        type: 'payload-operation',
+        type: 'nextbase-operation',
         blocked: false,
         entityType: 'collection',
         operation: 'read',
-        payloadAPI: 'MCP',
+        nextbaseAPI: 'MCP',
       },
       path: auditPath,
     })
@@ -180,11 +180,11 @@ describe('workdir helpers', () => {
     expect(readAudit({ path: auditPath })).toEqual([
       {
         slug: 'articles',
-        type: 'payload-operation',
+        type: 'nextbase-operation',
         blocked: false,
         entityType: 'collection',
         operation: 'read',
-        payloadAPI: 'MCP',
+        nextbaseAPI: 'MCP',
       },
       {
         name: 'findDocuments',

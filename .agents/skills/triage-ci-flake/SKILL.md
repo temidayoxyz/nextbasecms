@@ -23,7 +23,7 @@ Systematic workflow designed specifically for triaging and fixing end-to-end (e2
 
 ## PR-Based Workflow (When PR URL/Number Provided)
 
-When the user provides a PR URL (e.g., `https://github.com/payloadcms/payload/pull/16701`) or PR number:
+When the user provides a PR URL (e.g., `https://example.invalid/nextbase/pull/16701`) or PR number:
 
 ### Step 1: Fetch PR Status Checks
 
@@ -35,7 +35,7 @@ Then use the `github-pull-request_pullRequestStatusChecks` tool to get all faili
 Tool: github-pull-request_pullRequestStatusChecks
 Parameters:
   pullRequestNumber: <extracted from URL or provided>
-  repo: { owner: "payloadcms", name: "payload" }
+  repo: { owner: "nextbasecms", name: "nextbase" }
 ```
 
 ### Step 2: Aggregate Failing Tests
@@ -290,8 +290,8 @@ If you cannot reproduce locally after both attempts:
 When fixing e2e tests, be aware of these eslint rules:
 
 - `playwright/no-networkidle` - Avoid `waitForLoadState('networkidle')` (use condition-based waiting instead)
-- `payload/no-wait-function` - Avoid custom `wait()` functions (use Playwright's built-in waits)
-- `payload/no-flaky-assertions` - Avoid non-retryable assertions
+- `nextbase/no-wait-function` - Avoid custom `wait()` functions (use Playwright's built-in waits)
+- `nextbase/no-flaky-assertions` - Avoid non-retryable assertions
 - `playwright/prefer-web-first-assertions` - Use built-in Playwright assertions
 
 **Existing code may violate these rules** - when adding new code, follow the rules even if existing code doesn't.

@@ -1,4 +1,4 @@
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
 import sharp from 'sharp'
@@ -114,7 +114,7 @@ export default buildConfigWithDefaults({
                     },
                     path: '/components/CustomTab.js#CustomTab',
                   },
-                  Icon: '@payloadcms/ui#FolderIcon',
+                  Icon: '@nextbasecms/ui#FolderIcon',
                 },
                 label: 'Folders',
               },
@@ -132,7 +132,7 @@ export default buildConfigWithDefaults({
                     clientProps: {
                       size: 24,
                     },
-                    path: '@payloadcms/ui#GearIcon',
+                    path: '@nextbasecms/ui#GearIcon',
                   },
                 },
                 label: 'Settings',
@@ -315,7 +315,7 @@ export default buildConfigWithDefaults({
       ],
     },
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
     upload: {
       transformers: [

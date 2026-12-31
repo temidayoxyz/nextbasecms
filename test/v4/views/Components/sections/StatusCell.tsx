@@ -1,8 +1,8 @@
 'use client'
 
-import type { CollectionSlug } from 'payload'
+import type { CollectionSlug } from 'nextbase'
 
-import { StatusCell } from '@payloadcms/ui'
+import { StatusCell } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../shared.js'

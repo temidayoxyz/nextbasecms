@@ -8,15 +8,15 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 test.suite('GraphQL select projection', { config: './config.ts' }, () => {
   test('should keep a block relationship selection from an inline fragment', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const relation = await payload.create({
+    const relation = await nextbase.create({
       collection: 'rels',
       data: { text: 'inline fragment' },
       overrideAccess: true,
     })
-    const document = await payload.create({
+    const document = await nextbase.create({
       collection: 'select-documents',
       data: {
         blocks: [{ blockType: 'select-relationship-block', link: relation.id }],
@@ -44,15 +44,15 @@ test.suite('GraphQL select projection', { config: './config.ts' }, () => {
   })
 
   test('should merge block relationship selections from named and inline fragments', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const relation = await payload.create({
+    const relation = await nextbase.create({
       collection: 'rels',
       data: { text: 'merged fragments' },
       overrideAccess: true,
     })
-    const document = await payload.create({
+    const document = await nextbase.create({
       collection: 'select-documents',
       data: {
         blocks: [{ blockType: 'select-relationship-block', link: relation.id }],
@@ -85,15 +85,15 @@ test.suite('GraphQL select projection', { config: './config.ts' }, () => {
   })
 
   test('should keep a block relationship selection from a named fragment', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const relation = await payload.create({
+    const relation = await nextbase.create({
       collection: 'rels',
       data: { text: 'named fragment' },
       overrideAccess: true,
     })
-    const document = await payload.create({
+    const document = await nextbase.create({
       collection: 'select-documents',
       data: {
         blocks: [{ blockType: 'select-relationship-block', link: relation.id }],
@@ -122,19 +122,19 @@ test.suite('GraphQL select projection', { config: './config.ts' }, () => {
     })
   })
 
-  test('should keep a relationship selection inside an upload', async ({ payload, restClient }) => {
-    const relation = await payload.create({
+  test('should keep a relationship selection inside an upload', async ({ nextbase, restClient }) => {
+    const relation = await nextbase.create({
       collection: 'rels',
       data: { text: 'inside upload' },
       overrideAccess: true,
     })
-    const upload = await payload.create({
+    const upload = await nextbase.create({
       collection: 'upload',
       data: { link: relation.id },
       filePath: path.resolve(dirname, 'image.jpg'),
       overrideAccess: true,
     })
-    const document = await payload.create({
+    const document = await nextbase.create({
       collection: 'select-documents',
       data: { upload: upload.id },
       overrideAccess: true,
@@ -157,12 +157,12 @@ test.suite('GraphQL select projection', { config: './config.ts' }, () => {
         text: 'inside upload',
       })
     } finally {
-      await payload.delete({
+      await nextbase.delete({
         id: document.id,
         collection: 'select-documents',
         overrideAccess: true,
       })
-      await payload.delete({ id: upload.id, collection: 'upload', overrideAccess: true })
+      await nextbase.delete({ id: upload.id, collection: 'upload', overrideAccess: true })
     }
   })
 })

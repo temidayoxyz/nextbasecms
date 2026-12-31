@@ -1,4 +1,4 @@
-import type { FlattenedField, Payload } from 'payload'
+import type { FlattenedField, Nextbase } from 'nextbase'
 
 import toSnakeCase from 'to-snake-case'
 
@@ -18,7 +18,7 @@ type Args = {
   parentTableName: string
   path: string
   pathsToQuery: PathsToQuery
-  payload: Payload
+  nextbase: Nextbase
   rootTableName: string
 }
 
@@ -66,7 +66,7 @@ export const traverseFields = (args: Args) => {
       case 'tab': {
         let newTableName = `${args.newTableName}_${toSnakeCase(field.name)}`
 
-        if (field.localized && args.payload.config.localization) {
+        if (field.localized && args.nextbase.config.localization) {
           newTableName += args.adapter.localesSuffix
         }
 

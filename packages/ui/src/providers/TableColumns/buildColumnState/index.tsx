@@ -1,4 +1,4 @@
-import type { I18nClient } from '@payloadcms/translations'
+import type { I18nClient } from '@nextbasecms/translations'
 import type {
   ClientComponentProps,
   ClientField,
@@ -9,21 +9,21 @@ import type {
   Document,
   Field,
   PaginatedDocs,
-  Payload,
-  PayloadRequest,
+  Nextbase,
+  NextbaseRequest,
   SanitizedCollectionConfig,
   SanitizedFieldsPermissions,
   ServerComponentProps,
   StaticLabel,
   ViewTypes,
-} from 'payload'
+} from 'nextbase'
 
 import {
   fieldIsHiddenOrDisabled,
   fieldIsID,
   fieldIsPresentationalOnly,
   flattenTopLevelFields,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import React from 'react'
 
 import type { SortColumnProps } from '../../../elements/SortColumn/index.js'
@@ -31,7 +31,7 @@ import type { SortColumnProps } from '../../../elements/SortColumn/index.js'
 import { RenderServerComponent } from '../../../elements/RenderServerComponent/index.js'
 import {
   SortColumn,
-  // eslint-disable-next-line payload/no-imports-from-exports-dir -- MUST reference the exports dir: https://github.com/payloadcms/payload/issues/12002#issuecomment-2791493587
+  // eslint-disable-next-line nextbase/no-imports-from-exports-dir -- MUST reference the exports dir: https://example.invalid/nextbase/issues/12002#issuecomment-2791493587
 } from '../../../exports/client/index.js'
 import { filterFieldsWithPermissions } from './filterFieldsWithPermissions.js'
 import { isColumnActive } from './isColumnActive.js'
@@ -49,8 +49,8 @@ export type BuildColumnStateArgs = {
   fieldPermissions?: SanitizedFieldsPermissions
   hierarchyParentFieldName?: string
   i18n: I18nClient
-  payload: Payload
-  req?: PayloadRequest
+  nextbase: Nextbase
+  req?: NextbaseRequest
   serverFields: Field[]
   sortColumnProps?: Partial<SortColumnProps>
   useAsTitle: SanitizedCollectionConfig['admin']['useAsTitle']
@@ -85,7 +85,7 @@ export const buildColumnState = (args: BuildColumnStateArgs): Column[] => {
     fieldPermissions,
     hierarchyParentFieldName,
     i18n,
-    payload,
+    nextbase,
     req,
     serverFields,
     sortColumnProps,
@@ -202,20 +202,20 @@ export const buildColumnState = (args: BuildColumnStateArgs): Column[] => {
 
       const customLabelServerProps: Pick<
         ServerComponentProps,
-        'clientField' | 'collectionSlug' | 'field' | 'i18n' | 'payload'
+        'clientField' | 'collectionSlug' | 'field' | 'i18n' | 'nextbase'
       > = {
         clientField,
         collectionSlug,
         field: serverField,
         i18n,
-        payload,
+        nextbase,
       }
 
       CustomLabel = CustomLabelToRender
         ? RenderServerComponent({
             clientProps,
             Component: CustomLabelToRender,
-            importMap: payload.importMap,
+            importMap: nextbase.importMap,
             serverProps: customLabelServerProps,
           })
         : undefined
@@ -276,7 +276,7 @@ export const buildColumnState = (args: BuildColumnStateArgs): Column[] => {
               hierarchyParentFieldName,
               i18n,
               isLinkedColumn,
-              payload,
+              nextbase,
               req,
               rowIndex,
               serverField,

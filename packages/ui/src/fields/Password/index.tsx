@@ -1,7 +1,7 @@
 'use client'
-import type { PasswordFieldValidation, PayloadRequest } from 'payload'
+import type { PasswordFieldValidation, NextbaseRequest } from 'nextbase'
 
-import { isFieldDisabled, password } from 'payload/shared'
+import { isFieldDisabled, password } from 'nextbase/shared'
 import React, { useCallback, useMemo } from 'react'
 
 import type { PasswordFieldProps } from './types.js'
@@ -55,11 +55,11 @@ const PasswordFieldComponent: React.FC<PasswordFieldProps> = (props) => {
         path: pathSegments,
         preferences: { fields: {} },
         req: {
-          payload: {
+          nextbase: {
             config,
           },
           t,
-        } as unknown as PayloadRequest,
+        } as unknown as NextbaseRequest,
         required: true,
         siblingData: {},
       })

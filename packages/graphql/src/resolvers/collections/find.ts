@@ -1,7 +1,7 @@
 import type { GraphQLResolveInfo } from 'graphql'
-import type { Collection, PaginatedDocs, Where } from 'payload'
+import type { Collection, PaginatedDocs, Where } from 'nextbase'
 
-import { findOperation, isolateObjectProperty } from 'payload'
+import { findOperation, isolateObjectProperty } from 'nextbase'
 
 import type { Context } from '../types.js'
 

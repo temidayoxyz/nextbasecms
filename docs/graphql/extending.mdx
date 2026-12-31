@@ -21,7 +21,7 @@ The above properties each receive a function that is defined with the following 
 
 This is Nextbase CMS's GraphQL dependency. You should not install your own copy of GraphQL as a dependency due to underlying restrictions based on how GraphQL works. Instead, you can use the Nextbase CMS-provided copy via this argument.
 
-**`payload`**
+**`nextbase`**
 
 This is a copy of the currently running Nextbase CMS instance, which provides you with existing GraphQL types for all of your Collections and Globals - among other things.
 
@@ -31,16 +31,16 @@ Both `graphQL.queries` and `graphQL.mutations` functions should return an object
 
 ## Example
 
-`payload.config.js`:
+`nextbase.config.js`:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 import myCustomQueryResolver from './graphQL/resolvers/myCustomQueryResolver'
 
 export default buildConfig({
   graphQL: {
     // highlight-start
-    queries: (GraphQL, payload) => {
+    queries: (GraphQL, nextbase) => {
       return {
         MyCustomQuery: {
           type: new GraphQL.GraphQLObjectType({
@@ -90,7 +90,7 @@ The available arguments from your query or mutation will be available to you her
 
 **`context`**
 
-An object containing the `req` and `res` objects that will provide you with the `payload`, `user` instances and more, like any other Nextbase CMS API handler.
+An object containing the `req` and `res` objects that will provide you with the `nextbase`, `user` instances and more, like any other Nextbase CMS API handler.
 
 **`info`**
 
@@ -103,7 +103,7 @@ We've exposed a few types and utilities to help you extend the API further. Next
 **`GraphQLJSON`** & **`GraphQLJSONObject`**
 
 ```ts
-import { GraphQLJSON, GraphQLJSONObject } from '@payloadcms/graphql/types'
+import { GraphQLJSON, GraphQLJSONObject } from '@nextbasecms/graphql/types'
 ```
 
 **`GraphQL`**
@@ -111,12 +111,12 @@ import { GraphQLJSON, GraphQLJSONObject } from '@payloadcms/graphql/types'
 You can directly import the GraphQL package used by Nextbase CMS, most useful for typing.
 
 ```ts
-import { GraphQL } from '@payloadcms/graphql/types'
+import { GraphQL } from '@nextbasecms/graphql/types'
 ```
 
 <Banner type="warning">
   For queries, mutations and handlers make sure you use the `GraphQL` and
-  `payload` instances provided via arguments.
+  `nextbase` instances provided via arguments.
 </Banner>
 
 **`buildPaginatedListType`**
@@ -127,22 +127,22 @@ It takes in two arguments, the first for the name of this new schema type and th
 Example
 
 ```ts
-import { buildPaginatedListType } from '@payloadcms/graphql/types'
+import { buildPaginatedListType } from '@nextbasecms/graphql/types'
 
-export const getMyPosts = (GraphQL, payload) => {
+export const getMyPosts = (GraphQL, nextbase) => {
   return {
     args: {},
     resolve: Resolver,
     // The name of your new type has to be unique
     type: buildPaginatedListType(
       'AuthorPosts',
-      payload.collections['posts'].graphQL?.type,
+      nextbase.collections['posts'].graphQL?.type,
     ),
   }
 }
 ```
 
-**`payload.collections.slug.graphQL`**
+**`nextbase.collections.slug.graphQL`**
 
 If you want to extend more of the provided API then the `graphQL` object on your collection slug will contain additional types to help you re-use code for types, mutations and queries.
 

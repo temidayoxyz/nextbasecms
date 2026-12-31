@@ -1,6 +1,6 @@
-import type { Payload, ServerAdapter, User, ViewTypes } from 'payload'
+import type { Nextbase, ServerAdapter, User, ViewTypes } from 'nextbase'
 
-import { formatAdminURL, hasAutosaveEnabled } from 'payload/shared'
+import { formatAdminURL, hasAutosaveEnabled } from 'nextbase/shared'
 
 import type { MultiTenantPluginConfig } from '../types.js'
 
@@ -17,7 +17,7 @@ type Args = {
   basePath?: string
   docID?: number | string
   headers: Headers
-  payload: Payload
+  nextbase: Nextbase
   server: ServerAdapter
   slug: string
   tenantFieldName: string
@@ -33,7 +33,7 @@ export async function getGlobalViewRedirect({
   slug: collectionSlug,
   docID,
   headers,
-  payload,
+  nextbase,
   server,
   tenantFieldName,
   tenantsArrayFieldName,
@@ -46,7 +46,7 @@ export async function getGlobalViewRedirect({
 }: Args): Promise<string | void> {
   const idType = getCollectionIDType({
     collectionSlug: tenantsCollectionSlug,
-    payload,
+    nextbase,
   })
   const selectedTenant = getTenantFromCookie(headers, idType)
   let redirectRoute: `/${string}` | void = undefined
@@ -58,7 +58,7 @@ export async function getGlobalViewRedirect({
   const hasAccessToAllTenants = userHasAccessToAllTenants(user)
   const tenantOptions = await getTenantOptions({
     hasAccessToAllTenants,
-    payload,
+    nextbase,
     tenantsArrayFieldName,
     tenantsArrayTenantFieldName,
     tenantsCollectionSlug,
@@ -72,7 +72,7 @@ export async function getGlobalViewRedirect({
 
   if (tenant) {
     try {
-      const globalTenantDoc = await payload.findOne({
+      const globalTenantDoc = await nextbase.findOne({
         collection: collectionSlug,
         depth: 0,
         overrideAccess: false,
@@ -100,7 +100,7 @@ export async function getGlobalViewRedirect({
           // so we need to generate a redirect to the create route
           redirectRoute = await generateCreateRedirect({
             collectionSlug,
-            payload,
+            nextbase,
             tenantFieldName,
             tenantID: tenant,
             user,
@@ -116,7 +116,7 @@ export async function getGlobalViewRedirect({
           // so we need to generate a redirect to the create route
           redirectRoute = await generateCreateRedirect({
             collectionSlug,
-            payload,
+            nextbase,
             tenantFieldName,
             tenantID: tenant,
             user,
@@ -125,22 +125,22 @@ export async function getGlobalViewRedirect({
       }
     } catch (e: unknown) {
       const prefix = `${e && typeof e === 'object' && 'message' in e && typeof e.message === 'string' ? `${e.message} - ` : ''}`
-      payload.logger.error(e, `${prefix}Multi Tenant Redirect Error`)
+      nextbase.logger.error(e, `${prefix}Multi Tenant Redirect Error`)
     }
   } else {
     // no tenants were found, redirect to the admin view
     return formatAdminURL({
-      adminRoute: payload.config.routes.admin,
+      adminRoute: nextbase.config.routes.admin,
       path: '',
-      serverURL: payload.config.serverURL,
+      serverURL: nextbase.config.serverURL,
     })
   }
 
   if (redirectRoute) {
     return formatAdminURL({
-      adminRoute: payload.config.routes.admin,
+      adminRoute: nextbase.config.routes.admin,
       path: redirectRoute,
-      serverURL: payload.config.serverURL,
+      serverURL: nextbase.config.serverURL,
     })
   }
 
@@ -151,7 +151,7 @@ export async function getGlobalViewRedirect({
 
 type GenerateCreateArgs = {
   collectionSlug: string
-  payload: Payload
+  nextbase: Nextbase
   tenantFieldName: string
   tenantID: number | string
   user: User
@@ -164,16 +164,16 @@ type GenerateCreateArgs = {
  */
 async function generateCreateRedirect({
   collectionSlug,
-  payload,
+  nextbase,
   tenantFieldName,
   tenantID,
   user,
 }: GenerateCreateArgs): Promise<`/${string}` | undefined> {
-  const collectionConfig = payload.collections[collectionSlug]?.config
+  const collectionConfig = nextbase.collections[collectionSlug]?.config
   if (hasAutosaveEnabled(collectionConfig!)) {
     // Autosave is enabled, create a document first
     try {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: collectionSlug,
         data: {
           [tenantFieldName]: tenantID,
@@ -188,7 +188,7 @@ async function generateCreateRedirect({
       })
       return `/collections/${collectionSlug}/${doc.id}`
     } catch (error) {
-      payload.logger.error(
+      nextbase.logger.error(
         error,
         `Error creating autosave global multi tenant document for ${collectionSlug}`,
       )

@@ -6,26 +6,26 @@ import type {
   AdminViewClientProps,
   AdminViewServerPropsOnly,
   CollectionPreferences,
-  createPayloadRequest,
+  createNextbaseRequest,
   ImportMap,
   SanitizedCollectionConfig,
   SanitizedConfig,
   SanitizedGlobalConfig,
-} from 'payload'
+} from 'nextbase'
 
-import { applyLocaleFiltering, formatAdminURL, stripTrailingSlash } from 'payload/shared'
+import { applyLocaleFiltering, formatAdminURL, stripTrailingSlash } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React from 'react'
 
 import { getCollectionIcons } from '../../elements/CollectionIcon/index.server.js'
 import { RenderServerComponent } from '../../elements/RenderServerComponent/index.js'
-/* eslint-disable payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
+/* eslint-disable nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds */
 import {
   CollectionIconProvider,
   PageConfigProvider,
   PageLocaleProvider,
 } from '../../exports/client/index.js'
-/* eslint-enable payload/no-imports-from-exports-dir */
+/* eslint-enable nextbase/no-imports-from-exports-dir */
 import { DefaultTemplate } from '../../templates/Default/index.js'
 import { MinimalTemplate } from '../../templates/Minimal/index.js'
 import { getClientConfig } from '../../utilities/getClientConfig.js'
@@ -42,7 +42,7 @@ export type InitAdminContextFn = (args: {
   configPromise: Promise<SanitizedConfig> | SanitizedConfig
   importMap: ImportMap
   key: string
-  overrides?: Omit<Parameters<typeof createPayloadRequest>[0], 'payload'>
+  overrides?: Omit<Parameters<typeof createNextbaseRequest>[0], 'nextbase'>
 }) => Promise<AdminContext>
 
 export type RenderRootArgs = {
@@ -52,7 +52,7 @@ export type RenderRootArgs = {
   initAdminContext: InitAdminContextFn
   /**
    * Optional React `key` applied to the rendered view (not the surrounding admin
-   * template/nav). Adapters whose router reconciles a single RSC payload in place
+   * template/nav). Adapters whose router reconciles a single RSC nextbase in place
    * across navigations (e.g. TanStack Start) pass a per-route key here so the
    * *view* remounts on route change — resetting view-scoped client providers like
    * `DocumentInfoProvider` that hold uncontrolled `useState` from the prior
@@ -158,7 +158,7 @@ export const renderRoot = async ({
     locale,
     permissions,
     req,
-    req: { payload },
+    req: { nextbase },
     user,
   } = await initAdminContext({
     configPromise: config,
@@ -179,12 +179,12 @@ export const renderRoot = async ({
 
   if (
     !permissions.canAccessAdmin &&
-    !isPublicAdminRoute({ adminRoute, config: payload.config, route: currentRouteToCompare }) &&
-    !isCustomAdminView({ adminRoute, config: payload.config, route: currentRouteToCompare })
+    !isPublicAdminRoute({ adminRoute, config: nextbase.config, route: currentRouteToCompare }) &&
+    !isCustomAdminView({ adminRoute, config: nextbase.config, route: currentRouteToCompare })
   ) {
     req.server.redirect(
       handleAuthRedirect({
-        config: payload.config,
+        config: nextbase.config,
         route: currentRouteToCompare,
         searchParams,
         user: req.user,
@@ -197,7 +197,7 @@ export const renderRoot = async ({
   if (collectionConfig && segments.length === 2) {
     await getPreferences<CollectionPreferences>(
       `collection-${collectionConfig.slug}`,
-      req.payload,
+      req.nextbase,
       req.user.id,
       config.admin.user,
     ).then((res) => {
@@ -222,7 +222,7 @@ export const renderRoot = async ({
     collectionPreferences,
     currentRoute: currentRouteToCompare,
     globalConfig,
-    payload,
+    nextbase,
     searchParams,
     segments,
   })
@@ -231,7 +231,7 @@ export const renderRoot = async ({
 
   const dbHasUser =
     req.user ||
-    (await req.payload.db
+    (await req.nextbase.db
       .findOne({
         collection: userSlug,
         req,
@@ -242,7 +242,7 @@ export const renderRoot = async ({
    * This function is responsible for handling the case where the view is not found.
    * The current route did not match any default views or custom route views.
    */
-  if (!DefaultView?.Component && !DefaultView?.payloadComponent) {
+  if (!DefaultView?.Component && !DefaultView?.nextbaseComponent) {
     if (req?.user) {
       req.server.notFound()
     }
@@ -277,7 +277,7 @@ export const renderRoot = async ({
     req.server.redirect(adminRouteURL)
   }
 
-  if (!DefaultView?.Component && !DefaultView?.payloadComponent && !dbHasUser) {
+  if (!DefaultView?.Component && !DefaultView?.nextbaseComponent && !dbHasUser) {
     req.server.redirect(adminRouteURL)
   }
 
@@ -327,7 +327,7 @@ export const renderRoot = async ({
       globalSlug: globalConfig?.slug,
       viewType,
     } satisfies AdminViewClientProps,
-    Component: DefaultView.payloadComponent,
+    Component: DefaultView.nextbaseComponent,
     Fallback: DefaultView.Component,
     importMap,
     serverProps: {
@@ -342,9 +342,9 @@ export const renderRoot = async ({
         cookies,
         docID: routeParams.id,
         globalConfig,
-        languageOptions: Object.entries(req.payload.config.i18n.supportedLanguages || {}).reduce(
+        languageOptions: Object.entries(req.nextbase.config.i18n.supportedLanguages || {}).reduce(
           (acc, [language, languageConfig]) => {
-            if (Object.keys(req.payload.config.i18n.supportedLanguages).includes(language)) {
+            if (Object.keys(req.nextbase.config.i18n.supportedLanguages).includes(language)) {
               acc.push({
                 label: languageConfig.translations.general.thisLanguage,
                 value: language,
@@ -362,7 +362,7 @@ export const renderRoot = async ({
         visibleEntities,
       },
       params,
-      payload: req.payload,
+      nextbase: req.nextbase,
       searchParams,
       server: req.server,
       user,
@@ -391,7 +391,7 @@ export const renderRoot = async ({
             i18n={req.i18n}
             locale={locale}
             params={params}
-            payload={req.payload}
+            nextbase={req.nextbase}
             permissions={permissions}
             req={req}
             searchParams={searchParams}

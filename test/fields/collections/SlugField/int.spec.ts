@@ -1,7 +1,7 @@
-import type { CollectionSlug } from 'payload'
+import type { CollectionSlug } from 'nextbase'
 
-import { slugifyHandler } from '@payloadcms/ui/utilities/slugify'
-import { createPayloadRequest } from 'payload'
+import { slugifyHandler } from '@nextbasecms/ui/utilities/slugify'
+import { createNextbaseRequest } from 'nextbase'
 import { expect } from 'vitest'
 
 import { test } from '../../../__helpers/int/vitest.js'
@@ -16,12 +16,12 @@ import {
 let user: any
 
 test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false }, () => {
-  test.beforeAll(async ({ payloadInstance: payload, restClientInstance: restClient }) => {
+  test.beforeAll(async ({ nextbaseInstance: nextbase, restClientInstance: restClient }) => {
     await restClient.login({
       slug: 'users',
       credentials: devUser,
     })
-    user = await payload.login({
+    user = await nextbase.login({
       collection: 'users',
       data: {
         email: devUser.email,
@@ -34,15 +34,15 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
   test.describe('slug field', () => {
     const created: (number | string)[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of created) {
-        await payload.delete({ collection: 'slug-fields', id, overrideAccess: true })
+        await nextbase.delete({ collection: 'slug-fields', id, overrideAccess: true })
       }
       created.length = 0
     })
 
-    test('should generate a slug from the source field on create', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should generate a slug from the source field on create', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'My First Post' },
         overrideAccess: true,
@@ -51,8 +51,8 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       expect(doc.slug).toBe('my-first-post')
     })
 
-    test('should keep a user-provided slug on create', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should keep a user-provided slug on create', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'My First Post', slug: 'custom-slug' },
         overrideAccess: true,
@@ -61,8 +61,8 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       expect(doc.slug).toBe('custom-slug')
     })
 
-    test('should slugify an unnormalized explicit value', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should slugify an unnormalized explicit value', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'My First Post', slug: 'Hello World' },
         overrideAccess: true,
@@ -71,15 +71,15 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       expect(doc.slug).toBe('hello-world')
     })
 
-    test('should freeze a diverged slug on update', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should freeze a diverged slug on update', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Original Title' },
         overrideAccess: true,
       })
       created.push(doc.id)
 
-      const updated = await payload.update({
+      const updated = await nextbase.update({
         collection: 'slug-fields',
         id: doc.id,
         data: { title: 'Changed Title', slug: 'manual-value' },
@@ -87,7 +87,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       })
       expect(updated.slug).toBe('manual-value')
 
-      const again = await payload.update({
+      const again = await nextbase.update({
         collection: 'slug-fields',
         id: doc.id,
         data: { title: 'Changed Title Again' },
@@ -96,8 +96,8 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       expect(again.slug).toBe('manual-value')
     })
 
-    test('should fill every locale of a localized slug on create', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should fill every locale of a localized slug on create', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Title', localizedTitle: 'English Title' },
         locale: 'en',
@@ -108,7 +108,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
 
       // The other locale is seeded on create so switching locales never lands on an empty slug —
       // with no source of its own it takes a `<singular>-N` fallback.
-      const allLocales = await payload.findByID({
+      const allLocales = await nextbase.findByID({
         collection: 'slug-fields',
         id: doc.id,
         locale: 'all',
@@ -120,9 +120,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should derive every locale of a localized slug from a shared non-localized source', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Hello World' },
         locale: 'en',
@@ -132,7 +132,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
 
       // `title` is not localized, so its value applies to every locale — each derives `hello-world`
       // rather than falling back to the counter.
-      const allLocales = await payload.findByID({
+      const allLocales = await nextbase.findByID({
         collection: 'slug-fields',
         id: doc.id,
         locale: 'all',
@@ -144,9 +144,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should keep localized slugs independent when one locale is changed', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Title', localizedTitle: 'English Title' },
         locale: 'en',
@@ -155,7 +155,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       created.push(doc.id)
 
       // Changing one locale's slug leaves the others untouched (a slug is static once set).
-      await payload.update({
+      await nextbase.update({
         collection: 'slug-fields',
         id: doc.id,
         data: { localizedSlug: 'titulo-espanol' },
@@ -163,7 +163,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         overrideAccess: true,
       })
 
-      const allLocales = await payload.findByID({
+      const allLocales = await nextbase.findByID({
         collection: 'slug-fields',
         id: doc.id,
         locale: 'all',
@@ -175,9 +175,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should fall back to <singular>-N for a slug field with no useAsSlug source', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'No Source' },
         overrideAccess: true,
@@ -187,9 +187,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should keep an explicit value on a slug field with no useAsSlug source', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'No Source', sourcelessSlug: 'Manual Value' },
         overrideAccess: true,
@@ -198,8 +198,8 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       expect(doc.sourcelessSlug).toBe('manual-value')
     })
 
-    test('should allow the same localized slug value in different locales', async ({ payload }) => {
-      const en = await payload.create({
+    test('should allow the same localized slug value in different locales', async ({ nextbase }) => {
+      const en = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Title', localizedSlug: 'shared' },
         locale: 'en',
@@ -208,7 +208,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       created.push(en.id)
       expect(en.localizedSlug).toBe('shared')
 
-      const es = await payload.create({
+      const es = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Titulo', localizedSlug: 'shared' },
         locale: 'es',
@@ -219,9 +219,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should allow one document to reuse the same slug across its own locales', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Title', localizedSlug: 'shared-across-self' },
         locale: 'en',
@@ -230,7 +230,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       created.push(doc.id)
       expect(doc.localizedSlug).toBe('shared-across-self')
 
-      const es = await payload.update({
+      const es = await nextbase.update({
         collection: 'slug-fields',
         id: doc.id,
         data: { localizedSlug: 'shared-across-self' },
@@ -239,7 +239,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       })
       expect(es.localizedSlug).toBe('shared-across-self')
 
-      const allLocales = await payload.findByID({
+      const allLocales = await nextbase.findByID({
         collection: 'slug-fields',
         id: doc.id,
         locale: 'all',
@@ -251,9 +251,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should reject a localized slug that collides within the same locale', async ({
-      payload,
+      nextbase,
     }) => {
-      const first = await payload.create({
+      const first = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'First', localizedSlug: 'shared-localized' },
         locale: 'es',
@@ -263,7 +263,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       expect(first.localizedSlug).toBe('shared-localized')
 
       await expect(
-        payload.create({
+        nextbase.create({
           collection: 'slug-fields',
           data: { title: 'Second', localizedSlug: 'shared-localized' },
           locale: 'es',
@@ -272,16 +272,16 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       ).rejects.toThrow()
     })
 
-    test('should scope localized uniqueness per locale across documents', async ({ payload }) => {
+    test('should scope localized uniqueness per locale across documents', async ({ nextbase }) => {
       // Doc A: en `my-slug`, es `my-slugo`.
-      const a = await payload.create({
+      const a = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'A', localizedSlug: 'my-slug' },
         locale: 'en',
         overrideAccess: true,
       })
       created.push(a.id)
-      await payload.update({
+      await nextbase.update({
         collection: 'slug-fields',
         id: a.id,
         data: { localizedSlug: 'my-slugo' },
@@ -290,7 +290,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       })
 
       // Doc B may take `my-slug` in es — it matches A's en value, but the es namespace is free.
-      const b = await payload.create({
+      const b = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'B', localizedSlug: 'my-slug' },
         locale: 'es',
@@ -299,7 +299,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       created.push(b.id)
 
       const aLocales = (
-        await payload.findByID({
+        await nextbase.findByID({
           collection: 'slug-fields',
           id: a.id,
           locale: 'all',
@@ -307,7 +307,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         })
       ).localizedSlug as unknown as Record<string, string>
       const bLocales = (
-        await payload.findByID({
+        await nextbase.findByID({
           collection: 'slug-fields',
           id: b.id,
           locale: 'all',
@@ -320,7 +320,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
 
       // But B cannot take `my-slugo` in es — that collides with A within the es namespace.
       await expect(
-        payload.create({
+        nextbase.create({
           collection: 'slug-fields',
           data: { title: 'C', localizedSlug: 'my-slugo' },
           locale: 'es',
@@ -330,9 +330,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should auto-increment a derived localized slug that collides within the same locale', async ({
-      payload,
+      nextbase,
     }) => {
-      const first = await payload.create({
+      const first = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'First', localizedTitle: 'Shared Derived' },
         locale: 'es',
@@ -341,7 +341,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       created.push(first.id)
       expect(first.localizedSlug).toBe('shared-derived')
 
-      const second = await payload.create({
+      const second = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Second', localizedTitle: 'Shared Derived' },
         locale: 'es',
@@ -352,9 +352,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should not increment a derived localized slug shared across different locales', async ({
-      payload,
+      nextbase,
     }) => {
-      const en = await payload.create({
+      const en = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'English', localizedTitle: 'Cross Locale' },
         locale: 'en',
@@ -363,7 +363,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       created.push(en.id)
       expect(en.localizedSlug).toBe('cross-locale')
 
-      const es = await payload.create({
+      const es = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Spanish', localizedTitle: 'Cross Locale' },
         locale: 'es',
@@ -374,9 +374,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should give a duplicate a fresh fallback slug instead of drifting from the original', async ({
-      payload,
+      nextbase,
     }) => {
-      const original = await payload.create({
+      const original = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'My First Post' },
         overrideAccess: true,
@@ -384,7 +384,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       created.push(original.id)
       expect(original.slug).toBe('my-first-post')
 
-      const duplicate = await payload.duplicate({
+      const duplicate = await nextbase.duplicate({
         collection: 'slug-fields',
         id: original.id,
         overrideAccess: true,
@@ -394,7 +394,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       // The copy takes a fresh `<singular>-N` fallback, not `my-first-post-1`.
       expect(duplicate.slug).toBe('slug-field-1')
 
-      const secondDuplicate = await payload.duplicate({
+      const secondDuplicate = await nextbase.duplicate({
         collection: 'slug-fields',
         id: original.id,
         overrideAccess: true,
@@ -404,9 +404,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should derive from the source when an explicit value slugifies to nothing', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Fallthrough Title', slug: '!!!' },
         overrideAccess: true,
@@ -415,8 +415,8 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       expect(doc.slug).toBe('fallthrough-title')
     })
 
-    test('should reject a slug that collides with another document', async ({ payload }) => {
-      const first = await payload.create({
+    test('should reject a slug that collides with another document', async ({ nextbase }) => {
+      const first = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'First', slug: 'shared-slug' },
         overrideAccess: true,
@@ -425,7 +425,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       expect(first.slug).toBe('shared-slug')
 
       await expect(
-        payload.create({
+        nextbase.create({
           collection: 'slug-fields',
           data: { title: 'Second', slug: 'shared-slug' },
           overrideAccess: true,
@@ -433,14 +433,14 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       ).rejects.toThrow()
     })
 
-    test('should reject updating a slug to collide with another document', async ({ payload }) => {
-      const a = await payload.create({
+    test('should reject updating a slug to collide with another document', async ({ nextbase }) => {
+      const a = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Doc A', slug: 'doc-a' },
         overrideAccess: true,
       })
       created.push(a.id)
-      const b = await payload.create({
+      const b = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Doc B', slug: 'doc-b' },
         overrideAccess: true,
@@ -448,7 +448,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       created.push(b.id)
 
       await expect(
-        payload.update({
+        nextbase.update({
           collection: 'slug-fields',
           id: b.id,
           data: { slug: 'doc-a' },
@@ -457,8 +457,8 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       ).rejects.toThrow()
     })
 
-    test('should allow re-saving a document with its own unchanged slug', async ({ payload }) => {
-      const doc = await payload.create({
+    test('should allow re-saving a document with its own unchanged slug', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Stable', slug: 'stable-slug' },
         overrideAccess: true,
@@ -467,7 +467,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
 
       // Autosave resends the current slug on every tick — re-saving the same value must not trip the
       // collision check against the document itself.
-      const updated = await payload.update({
+      const updated = await nextbase.update({
         collection: 'slug-fields',
         id: doc.id,
         data: { slug: 'stable-slug' },
@@ -480,9 +480,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     // separate from the beforeChange hook. It must scope the source-less `<singular>-N` fallback to
     // the active locale, or it hands back a slug already taken in that locale.
     test('should regenerate a source-less localized slug to a locale-unique fallback', async ({
-      payload,
+      nextbase,
     }) => {
-      const taken = await payload.create({
+      const taken = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Taken' },
         locale: 'es',
@@ -492,7 +492,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       const takenSlug = taken.localizedSlug as string
       expect(takenSlug).toMatch(/^slug-field-\d+$/)
 
-      const req = await createPayloadRequest({ payload, user: user.user })
+      const req = await createNextbaseRequest({ nextbase, user: user.user })
 
       const regenerated = await slugifyHandler({
         collectionSlug: 'slug-fields',
@@ -508,9 +508,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should dedupe a source-derived slug on regenerate, matching the next save', async ({
-      payload,
+      nextbase,
     }) => {
-      const first = await payload.create({
+      const first = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Shared Regen' },
         overrideAccess: true,
@@ -518,7 +518,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       created.push(first.id)
       expect(first.slug).toBe('shared-regen')
 
-      const req = await createPayloadRequest({ payload, user: user.user })
+      const req = await createNextbaseRequest({ nextbase, user: user.user })
 
       // Regenerating from a source that slugifies to a taken slug must bump it, not hand back the
       // duplicate — otherwise the next save throws a uniqueness error.
@@ -534,9 +534,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should let a document reuse its own slug on regenerate via the excluded id', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'slug-fields',
         data: { title: 'Own Slug' },
         overrideAccess: true,
@@ -544,7 +544,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       created.push(doc.id)
       expect(doc.slug).toBe('own-slug')
 
-      const req = await createPayloadRequest({ payload, user: user.user })
+      const req = await createNextbaseRequest({ nextbase, user: user.user })
 
       // Excluding the current doc means regenerating its own unchanged source reuses the value rather
       // than bumping past test.
@@ -563,15 +563,15 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     test.describe('autosave drafts', () => {
       const created: (number | string)[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of created) {
-          await payload.delete({ collection: 'slug-autosave', id, overrideAccess: true })
+          await nextbase.delete({ collection: 'slug-autosave', id, overrideAccess: true })
         }
         created.length = 0
       })
 
-      test('should generate the slug from the source on a draft create', async ({ payload }) => {
-        const draft = await payload.create({
+      test('should generate the slug from the source on a draft create', async ({ nextbase }) => {
+        const draft = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: { title: 'Draft One' },
@@ -582,9 +582,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       })
 
       test('should fall back to <singular>-N when a draft is created with no source', async ({
-        payload,
+        nextbase,
       }) => {
-        const draft = await payload.create({
+        const draft = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: {},
@@ -595,7 +595,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
 
         // The admin reads the latest draft version, not the create response, so the fallback must
         // be persisted there too.
-        const latestDraft = await payload.findByID({
+        const latestDraft = await nextbase.findByID({
           collection: 'slug-autosave',
           id: draft.id,
           draft: true,
@@ -605,9 +605,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       })
 
       test('should fall back when the explicit value slugifies to nothing and there is no source', async ({
-        payload,
+        nextbase,
       }) => {
-        const draft = await payload.create({
+        const draft = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: { slug: '!!!' },
@@ -618,9 +618,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       })
 
       test('should give each source-less draft the next fallback without colliding', async ({
-        payload,
+        nextbase,
       }) => {
-        const first = await payload.create({
+        const first = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: {},
@@ -628,7 +628,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         })
         created.push(first.id)
 
-        const second = await payload.create({
+        const second = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: {},
@@ -640,8 +640,8 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         expect(second.slug).toBe('slug-autosave-2')
       })
 
-      test('should reject a draft slug that collides with another draft', async ({ payload }) => {
-        const first = await payload.create({
+      test('should reject a draft slug that collides with another draft', async ({ nextbase }) => {
+        const first = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: { title: 'First', slug: 'shared-draft-slug' },
@@ -651,7 +651,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         expect(first.slug).toBe('shared-draft-slug')
 
         await expect(
-          payload.create({
+          nextbase.create({
             collection: 'slug-autosave',
             draft: true,
             data: { title: 'Second', slug: 'shared-draft-slug' },
@@ -661,16 +661,16 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       })
 
       test('should reject updating a draft slug to collide with another draft', async ({
-        payload,
+        nextbase,
       }) => {
-        const a = await payload.create({
+        const a = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: { title: 'A', slug: 'draft-a' },
           overrideAccess: true,
         })
         created.push(a.id)
-        const b = await payload.create({
+        const b = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: { title: 'B', slug: 'draft-b' },
@@ -679,7 +679,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         created.push(b.id)
 
         await expect(
-          payload.update({
+          nextbase.update({
             collection: 'slug-autosave',
             id: b.id,
             draft: true,
@@ -690,9 +690,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       })
 
       test('should allow the same localized draft slug across locales but reject within a locale', async ({
-        payload,
+        nextbase,
       }) => {
-        const en = await payload.create({
+        const en = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: { localizedTitle: 'One', localizedSlug: 'shared-draft-localized' },
@@ -703,7 +703,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         expect(en.localizedSlug).toBe('shared-draft-localized')
 
         // Same value in a different locale is fine — uniqueness is per-locale.
-        const es = await payload.create({
+        const es = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: { localizedTitle: 'Uno', localizedSlug: 'shared-draft-localized' },
@@ -715,7 +715,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
 
         // Same value in the same locale collides.
         await expect(
-          payload.create({
+          nextbase.create({
             collection: 'slug-autosave',
             draft: true,
             data: { localizedTitle: 'Two', localizedSlug: 'shared-draft-localized' },
@@ -726,9 +726,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       })
 
       test('should fall back to <singular>-N for a source-less localized slug on a draft', async ({
-        payload,
+        nextbase,
       }) => {
-        const draft = await payload.create({
+        const draft = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: {},
@@ -739,7 +739,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         expect(draft.localizedSlug).toBe('slug-autosave-1')
 
         // The fallback must persist to the draft version the admin reads back, and survive publish.
-        const latestDraft = await payload.findByID({
+        const latestDraft = await nextbase.findByID({
           collection: 'slug-autosave',
           id: draft.id,
           draft: true,
@@ -748,7 +748,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         })
         expect(latestDraft.localizedSlug).toBe('slug-autosave-1')
 
-        const published = await payload.update({
+        const published = await nextbase.update({
           collection: 'slug-autosave',
           id: draft.id,
           data: { _status: 'published' },
@@ -759,9 +759,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       })
 
       test('should fill every locale of a localized slug on a draft create', async ({
-        payload,
+        nextbase,
       }) => {
-        const draft = await payload.create({
+        const draft = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: {},
@@ -770,7 +770,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         })
         created.push(draft.id)
 
-        const allLocales = await payload.findByID({
+        const allLocales = await nextbase.findByID({
           collection: 'slug-autosave',
           id: draft.id,
           draft: true,
@@ -783,9 +783,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       })
 
       test('should fall back to a per-locale <singular>-N for localized slugs on a draft', async ({
-        payload,
+        nextbase,
       }) => {
-        const en = await payload.create({
+        const en = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: {},
@@ -796,7 +796,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         expect(en.localizedSlug).toBe('slug-autosave-1')
 
         // A different locale falls back independently — the counter is scoped per-locale.
-        const es = await payload.update({
+        const es = await nextbase.update({
           collection: 'slug-autosave',
           id: en.id,
           draft: true,
@@ -807,8 +807,8 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         expect(es.localizedSlug).toBe('slug-autosave-1')
       })
 
-      test('should give a duplicated draft its own unique slug', async ({ payload }) => {
-        const original = await payload.create({
+      test('should give a duplicated draft its own unique slug', async ({ nextbase }) => {
+        const original = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: { title: 'Dup Me', slug: 'dup-me' },
@@ -817,7 +817,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         created.push(original.id)
         expect(original.slug).toBe('dup-me')
 
-        const duplicate = await payload.duplicate({
+        const duplicate = await nextbase.duplicate({
           collection: 'slug-autosave',
           id: original.id,
           overrideAccess: true,
@@ -829,9 +829,9 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       })
 
       test('should keep an explicit slug the user typed on the initial draft', async ({
-        payload,
+        nextbase,
       }) => {
-        const draft = await payload.create({
+        const draft = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: { title: 'Draft One', slug: 'user-typed' },
@@ -841,8 +841,8 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         expect(draft.slug).toBe('user-typed')
       })
 
-      test('should freeze the slug across subsequent autosaves once set', async ({ payload }) => {
-        const draft = await payload.create({
+      test('should freeze the slug across subsequent autosaves once set', async ({ nextbase }) => {
+        const draft = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: { title: 'Draft One' },
@@ -851,7 +851,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         created.push(draft.id)
         expect(draft.slug).toBe('draft-one')
 
-        const updated = await payload.update({
+        const updated = await nextbase.update({
           collection: 'slug-autosave',
           id: draft.id,
           draft: true,
@@ -861,8 +861,8 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         expect(updated.slug).toBe('draft-one')
       })
 
-      test('should keep an admin overwrite across subsequent autosaves', async ({ payload }) => {
-        const draft = await payload.create({
+      test('should keep an admin overwrite across subsequent autosaves', async ({ nextbase }) => {
+        const draft = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: { title: 'Draft One' },
@@ -870,7 +870,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         })
         created.push(draft.id)
 
-        await payload.update({
+        await nextbase.update({
           collection: 'slug-autosave',
           id: draft.id,
           draft: true,
@@ -878,7 +878,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
           overrideAccess: true,
         })
 
-        const overwritten = await payload.update({
+        const overwritten = await nextbase.update({
           collection: 'slug-autosave',
           id: draft.id,
           draft: true,
@@ -887,7 +887,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         })
         expect(overwritten.slug).toBe('human-chosen-slug')
 
-        const afterMoreEdits = await payload.update({
+        const afterMoreEdits = await nextbase.update({
           collection: 'slug-autosave',
           id: draft.id,
           draft: true,
@@ -897,8 +897,8 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         expect(afterMoreEdits.slug).toBe('human-chosen-slug')
       })
 
-      test('should not change an already-set slug on publish or after', async ({ payload }) => {
-        const draft = await payload.create({
+      test('should not change an already-set slug on publish or after', async ({ nextbase }) => {
+        const draft = await nextbase.create({
           collection: 'slug-autosave',
           draft: true,
           data: { title: 'Draft One' },
@@ -907,7 +907,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         created.push(draft.id)
         expect(draft.slug).toBe('draft-one')
 
-        await payload.update({
+        await nextbase.update({
           collection: 'slug-autosave',
           id: draft.id,
           draft: true,
@@ -915,7 +915,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
           overrideAccess: true,
         })
 
-        const published = await payload.update({
+        const published = await nextbase.update({
           collection: 'slug-autosave',
           id: draft.id,
           data: { _status: 'published', title: 'Publishable Title' },
@@ -923,7 +923,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         })
         expect(published.slug).toBe('draft-one')
 
-        const afterPublish = await payload.update({
+        const afterPublish = await nextbase.update({
           collection: 'slug-autosave',
           id: draft.id,
           data: { _status: 'published', title: 'Title Changed After Publish' },
@@ -938,18 +938,18 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     const collection = 'slug-field-access'
     const created: (number | string)[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of created) {
-        await payload.delete({ collection, id, overrideAccess: true })
+        await nextbase.delete({ collection, id, overrideAccess: true })
       }
       created.length = 0
     })
 
     test('should apply read access when a REST create omits overrideAccess', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const hidden = await payload.create({
+      const hidden = await nextbase.create({
         collection,
         data: { title: 'REST shared title' },
         overrideAccess: true,
@@ -967,17 +967,17 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should apply read access when checking a generated slug during create', async ({
-      payload,
+      nextbase,
     }) => {
-      const hidden = await payload.create({
+      const hidden = await nextbase.create({
         collection,
         data: { title: 'Shared title' },
         overrideAccess: true,
       })
       created.push(hidden.id)
 
-      const req = await createPayloadRequest({ payload, user: user.user })
-      const createdWithAccess = await payload.create({
+      const req = await createNextbaseRequest({ nextbase, user: user.user })
+      const createdWithAccess = await nextbase.create({
         collection,
         data: { title: 'Shared title' },
         overrideAccess: false,
@@ -989,22 +989,22 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should apply read access when checking an explicit slug during update', async ({
-      payload,
+      nextbase,
     }) => {
-      const hidden = await payload.create({
+      const hidden = await nextbase.create({
         collection,
         data: { slug: 'shared-slug', title: 'Hidden' },
         overrideAccess: true,
       })
-      const editable = await payload.create({
+      const editable = await nextbase.create({
         collection,
         data: { slug: 'editable-slug', title: 'Editable' },
         overrideAccess: true,
       })
       created.push(hidden.id, editable.id)
 
-      const req = await createPayloadRequest({ payload, user: user.user })
-      const updated = await payload.update({
+      const req = await createNextbaseRequest({ nextbase, user: user.user })
+      const updated = await nextbase.update({
         collection,
         id: editable.id,
         data: { slug: 'shared-slug' },
@@ -1015,8 +1015,8 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       expect(updated.slug).toBe('shared-slug')
     })
 
-    test('should apply read access while filling localized slugs', async ({ payload }) => {
-      const hidden = await payload.create({
+    test('should apply read access while filling localized slugs', async ({ nextbase }) => {
+      const hidden = await nextbase.create({
         collection,
         data: { localizedTitle: 'Localized title', title: 'Hidden' },
         locale: 'en',
@@ -1024,8 +1024,8 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       })
       created.push(hidden.id)
 
-      const req = await createPayloadRequest({ payload, user: user.user })
-      const createdWithAccess = await payload.create({
+      const req = await createNextbaseRequest({ nextbase, user: user.user })
+      const createdWithAccess = await nextbase.create({
         collection,
         data: { localizedTitle: 'Localized title', title: 'Visible' },
         locale: 'en',
@@ -1034,13 +1034,13 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       })
       created.push(createdWithAccess.id)
 
-      const allLocales = await payload.findByID({
+      const allLocales = await nextbase.findByID({
         collection,
         id: createdWithAccess.id,
         locale: 'all',
         overrideAccess: true,
       })
-      const hiddenLocales = await payload.findByID({
+      const hiddenLocales = await nextbase.findByID({
         collection,
         id: hidden.id,
         locale: 'all',
@@ -1053,16 +1053,16 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       expect(localizedSlug.es).toBe(hiddenLocalizedSlug.es)
     })
 
-    test('should apply read access when choosing a source-less fallback', async ({ payload }) => {
-      const hidden = await payload.create({
+    test('should apply read access when choosing a source-less fallback', async ({ nextbase }) => {
+      const hidden = await nextbase.create({
         collection,
         data: { title: 'Hidden' },
         overrideAccess: true,
       })
       created.push(hidden.id)
 
-      const req = await createPayloadRequest({ payload, user: user.user })
-      const createdWithAccess = await payload.create({
+      const req = await createNextbaseRequest({ nextbase, user: user.user })
+      const createdWithAccess = await nextbase.create({
         collection,
         data: { title: 'Visible' },
         overrideAccess: false,
@@ -1074,16 +1074,16 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     })
 
     test('should retain elevated slug probes for explicitly elevated Local API creates', async ({
-      payload,
+      nextbase,
     }) => {
-      const hidden = await payload.create({
+      const hidden = await nextbase.create({
         collection,
         data: { title: 'Shared title' },
         overrideAccess: true,
       })
       created.push(hidden.id)
 
-      const elevated = await payload.create({
+      const elevated = await nextbase.create({
         collection,
         data: { title: 'Shared title' },
         overrideAccess: true,
@@ -1097,19 +1097,19 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
   test.describe('localized slugs with required localized fields', () => {
     const createdDocuments: { collection: CollectionSlug; id: number | string }[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const { collection, id } of createdDocuments) {
-        await payload.delete({ collection, id, overrideAccess: true })
+        await nextbase.delete({ collection, id, overrideAccess: true })
       }
       createdDocuments.length = 0
     })
 
     for (const locale of ['en', 'es'] as const) {
       test(`should create in ${locale} before translating the required title`, async ({
-        payload,
+        nextbase,
       }) => {
         const otherLocale = locale === 'en' ? 'es' : 'en'
-        const created = await payload.create({
+        const created = await nextbase.create({
           collection: slugLocalizedRequiredSlug,
           data: { slug: '', title: 'First translation' },
           locale,
@@ -1119,7 +1119,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
 
         expect(created).toMatchObject({ slug: 'first-translation', title: 'First translation' })
 
-        const untranslated = await payload.findByID({
+        const untranslated = await nextbase.findByID({
           id: created.id,
           collection: slugLocalizedRequiredSlug,
           fallbackLocale: false,
@@ -1130,7 +1130,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         expect(untranslated.title ?? null).toBeNull()
         expect(untranslated.slug ?? null).toBeNull()
 
-        const translated = await payload.update({
+        const translated = await nextbase.update({
           id: created.id,
           collection: slugLocalizedRequiredSlug,
           data: { title: 'Second translation' },
@@ -1144,7 +1144,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
           title: 'Second translation',
         })
 
-        const originalLocale = await payload.findByID({
+        const originalLocale = await nextbase.findByID({
           id: created.id,
           collection: slugLocalizedRequiredSlug,
           fallbackLocale: false,
@@ -1160,11 +1160,11 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
     }
 
     test('should defer shared, optional, and sourceless slugs until a required sibling is translated', async ({
-      payload,
+      nextbase,
     }) => {
       const locale = 'en'
       const otherLocale = 'es'
-      const created = await payload.create({
+      const created = await nextbase.create({
         collection: slugLocalizedRequiredSiblingSlug,
         data: { title: 'Shared title', optionalTitle: 'First title', body: 'First body' },
         locale,
@@ -1175,7 +1175,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       expect(created).toMatchObject({ sharedSlug: 'shared-title', optionalSlug: 'first-title' })
       expect(created.fallbackSlug).toBeTruthy()
 
-      const untranslated = await payload.findByID({
+      const untranslated = await nextbase.findByID({
         collection: slugLocalizedRequiredSiblingSlug,
         id: created.id,
         locale: otherLocale,
@@ -1187,7 +1187,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         expect(untranslated[field] ?? null).toBeNull()
       }
 
-      const translated = await payload.update({
+      const translated = await nextbase.update({
         collection: slugLocalizedRequiredSiblingSlug,
         id: created.id,
         data: { body: 'Second body', optionalTitle: 'Second title' },
@@ -1199,7 +1199,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       expect(translated).toMatchObject({ sharedSlug: 'shared-title', optionalSlug: 'second-title' })
       expect(translated.fallbackSlug).toBeTruthy()
 
-      const originalLocale = await payload.findByID({
+      const originalLocale = await nextbase.findByID({
         collection: slugLocalizedRequiredSiblingSlug,
         id: created.id,
         locale,
@@ -1220,11 +1220,11 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
       slugLocalizedRequiredNestedTabSlug,
     ] as const) {
       test(`should defer top-level slugs until a required nested slug in ${collection} is translated`, async ({
-        payload,
+        nextbase,
       }) => {
         const locale = 'en'
         const otherLocale = 'es'
-        const created = await payload.create({
+        const created = await nextbase.create({
           collection,
           data: { title: 'Shared title', content: { slug: 'First nested slug' } },
           locale,
@@ -1237,7 +1237,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
           content: { slug: 'first-nested-slug' },
         })
 
-        const untranslated = await payload.findByID({
+        const untranslated = await nextbase.findByID({
           collection,
           id: created.id,
           locale: otherLocale,
@@ -1248,7 +1248,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
         expect(untranslated.slug ?? null).toBeNull()
         expect(untranslated.content?.slug ?? null).toBeNull()
 
-        const translated = await payload.update({
+        const translated = await nextbase.update({
           collection,
           id: created.id,
           data: { content: { slug: 'Second nested slug' } },
@@ -1262,7 +1262,7 @@ test.suite('Slug fields', { config: '../../config.ts', resetBetweenTests: false 
           content: { slug: 'second-nested-slug' },
         })
 
-        const originalLocale = await payload.findByID({
+        const originalLocale = await nextbase.findByID({
           collection,
           id: created.id,
           locale,

@@ -1,12 +1,12 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { FormHeader, Logo, MinimalTemplate } from '@payloadcms/ui/rsc'
-import { formatAdminURL } from 'payload/shared'
+import { FormHeader, Logo, MinimalTemplate } from '@nextbasecms/ui/rsc'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import type { AuthorizeViewError, Client, Consent } from '../../endpoint/oauthServer.js'
 
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports dir for proper client boundary
 import { AllowButtons } from '../../exports/client.js'
 import { unseal } from '../../utils/seal.js'
 import './index.css'
@@ -36,7 +36,7 @@ export function MCPAuthorizeView({
   user,
 }: AdminViewServerProps) {
   const { locale, permissions, req } = initPageResult
-  const { i18n, payload } = req
+  const { i18n, nextbase } = req
   const sealedConsent = getSearchParam(searchParams?.consent)
   const consent = unseal<Consent>({ type: 'consent', req, value: sealedConsent })
   const client = consent && unseal<Client>({ type: 'client', req, value: consent.clientID })
@@ -59,7 +59,7 @@ export function MCPAuthorizeView({
           i18n={i18n}
           locale={locale}
           params={params}
-          payload={payload}
+          nextbase={nextbase}
           permissions={permissions}
           searchParams={searchParams}
           server={server}
@@ -76,7 +76,7 @@ export function MCPAuthorizeView({
             />
             <form
               action={formatAdminURL({
-                apiRoute: payload.config.routes.api,
+                apiRoute: nextbase.config.routes.api,
                 path: '/mcp/oauth/authorize',
               })}
               method="post"

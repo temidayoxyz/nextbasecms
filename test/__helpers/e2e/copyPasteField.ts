@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 
 import { expect } from '@playwright/test'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 
 import { closeAllToasts } from './helpers.js'
 
@@ -44,7 +44,7 @@ export async function copyPasteField({
   await actionBtn.click()
 
   if (isCopy) {
-    const copySuccessToast = page.locator('.payload-toast-item.toast-success')
+    const copySuccessToast = page.locator('.nextbase-toast-item.toast-success')
     await expect(copySuccessToast).toBeVisible()
     await closeAllToasts(page)
   }

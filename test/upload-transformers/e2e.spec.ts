@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url'
 
 import { saveDocAndAssert } from '../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { resizePreviewMediaSlug } from './shared.js'
@@ -27,7 +27,7 @@ test.describe('Resize preview component', () => {
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    const { serverURL } = await initPayloadE2ENoConfig({ dirname })
+    const { serverURL } = await initNextbaseE2ENoConfig({ dirname })
     resizePreviewMediaURL = new AdminUrlUtil(serverURL, resizePreviewMediaSlug)
 
     const context = await browser.newContext()

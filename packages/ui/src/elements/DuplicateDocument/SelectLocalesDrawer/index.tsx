@@ -1,11 +1,11 @@
 'use client'
 
-import type { I18nClient } from '@payloadcms/translations'
-import type { ClientConfig } from 'payload'
+import type { I18nClient } from '@nextbasecms/translations'
+import type { ClientConfig } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
-import { setsAreEqual } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { setsAreEqual } from 'nextbase/shared'
 import React, { useCallback, useMemo, useState } from 'react'
 
 import { CheckboxInput } from '../../../fields/Checkbox/index.js'

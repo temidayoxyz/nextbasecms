@@ -1,10 +1,10 @@
-import type { I18nClient } from '@payloadcms/translations'
+import type { I18nClient } from '@nextbasecms/translations'
 import type {
   ClientCollectionConfig,
   ClientGlobalConfig,
   SanitizedPermissions,
   VisibleEntities,
-} from 'payload'
+} from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 

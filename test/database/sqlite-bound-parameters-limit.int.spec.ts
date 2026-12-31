@@ -7,12 +7,12 @@ test.suite(
   { config: './config.ts', db: (adapter) => adapter.startsWith('sqlite') },
   () => {
     test('should not use bound parameters for where querying on ID with IN if limitedBoundParameters: true', async ({
-      payload,
+      nextbase,
     }) => {
-      const defaultExecute = payload.db.drizzle.$client.execute.bind(payload.db.drizzle.$client)
+      const defaultExecute = nextbase.db.drizzle.$client.execute.bind(nextbase.db.drizzle.$client)
 
       // Limit bounds parameters length
-      payload.db.drizzle.$client.execute = async function execute(...args) {
+      nextbase.db.drizzle.$client.execute = async function execute(...args) {
         const res = await defaultExecute(...args)
         const [{ args: boundParameters }] = args as [{ args: any[] }]
 
@@ -22,13 +22,13 @@ test.suite(
         return res
       }
 
-      payload.db.limitedBoundParameters = false
+      nextbase.db.limitedBoundParameters = false
 
       const IN = Array.from({ length: 300 }, (_, i) => i)
 
       // Should fail here because too the length exceeds the limit
       await expect(
-        payload.find({
+        nextbase.find({
           collection: 'simple',
           pagination: false,
           where: { id: { in: IN } },
@@ -38,7 +38,7 @@ test.suite(
 
       // Should fail here because too the length exceeds the limit
       await expect(
-        payload.find({
+        nextbase.find({
           collection: 'simple',
           pagination: false,
           where: { id: { not_in: IN } },
@@ -46,11 +46,11 @@ test.suite(
         }),
       ).rejects.toBeTruthy()
 
-      payload.db.limitedBoundParameters = true
+      nextbase.db.limitedBoundParameters = true
 
       // Should not fail because limitedBoundParameters: true
       await expect(
-        payload.find({
+        nextbase.find({
           collection: 'simple',
           pagination: false,
           where: { id: { in: IN } },
@@ -60,7 +60,7 @@ test.suite(
 
       // Should not fail because limitedBoundParameters: true
       await expect(
-        payload.find({
+        nextbase.find({
           collection: 'simple',
           pagination: false,
           where: { id: { not_in: IN } },
@@ -72,11 +72,11 @@ test.suite(
 
       const docs = await Promise.all(
         Array.from({ length: 300 }, () =>
-          payload.create({ collection: 'simple', data: {}, overrideAccess: true }),
+          nextbase.create({ collection: 'simple', data: {}, overrideAccess: true }),
         ),
       )
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'simple',
         pagination: false,
         where: { id: { in: docs.map((e) => e.id) } },
@@ -90,12 +90,12 @@ test.suite(
     })
 
     test('should size batch inserts by the widest row when limitedBoundParameters: true', async ({
-      payload,
+      nextbase,
     }) => {
-      // Repro for https://github.com/payloadcms/payload/issues/16964
-      const originalExecute = payload.db.drizzle.$client.execute.bind(payload.db.drizzle.$client)
+      // Repro for https://example.invalid/nextbase/issues/16964
+      const originalExecute = nextbase.db.drizzle.$client.execute.bind(nextbase.db.drizzle.$client)
 
-      payload.db.drizzle.$client.execute = async function execute(...args) {
+      nextbase.db.drizzle.$client.execute = async function execute(...args) {
         const [{ args: boundParameters }] = args as [{ args: any[] }]
 
         if (Array.isArray(boundParameters) && boundParameters.length > 100) {
@@ -105,7 +105,7 @@ test.suite(
         return await originalExecute(...args)
       }
 
-      payload.db.limitedBoundParameters = true
+      nextbase.db.limitedBoundParameters = true
 
       const items = Array.from({ length: 20 }, (_, i) =>
         i === 0
@@ -113,11 +113,11 @@ test.suite(
           : Object.fromEntries(Array.from({ length: 8 }, (_, j) => [`text${j + 1}`, `r${i}-${j}`])),
       )
 
-      let created: Awaited<ReturnType<typeof payload.create>> | undefined
+      let created: Awaited<ReturnType<typeof nextbase.create>> | undefined
 
       await expect(
         (async () => {
-          created = await payload.create({
+          created = await nextbase.create({
             collection: 'draft-with-array',
             data: { items },
             overrideAccess: true,
@@ -125,13 +125,13 @@ test.suite(
         })(),
       ).resolves.toBeUndefined()
 
-      payload.db.drizzle.$client.execute = originalExecute
+      nextbase.db.drizzle.$client.execute = originalExecute
 
       expect(created!.items).toHaveLength(20)
       expect(created!.items[0].text1).toBe('only-first')
       expect(created!.items[19].text8).toBe('r19-7')
 
-      await payload.delete({
+      await nextbase.delete({
         id: created!.id,
         collection: 'draft-with-array',
         overrideAccess: true,
@@ -139,18 +139,18 @@ test.suite(
     })
 
     test('should count omitted columns with defaults toward the bound parameters limit when batch inserting', async ({
-      payload,
+      nextbase,
     }) => {
       // Drizzle binds a default for every omitted column that has one, so sizing batches by row keys undercounts
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'draft-with-array',
         data: {},
         overrideAccess: true,
       })
 
-      const originalExecute = payload.db.drizzle.$client.execute.bind(payload.db.drizzle.$client)
+      const originalExecute = nextbase.db.drizzle.$client.execute.bind(nextbase.db.drizzle.$client)
 
-      payload.db.drizzle.$client.execute = async function execute(...args) {
+      nextbase.db.drizzle.$client.execute = async function execute(...args) {
         const [{ args: boundParameters }] = args as [{ args: any[] }]
 
         if (Array.isArray(boundParameters) && boundParameters.length > 100) {
@@ -160,7 +160,7 @@ test.suite(
         return await originalExecute(...args)
       }
 
-      payload.db.limitedBoundParameters = true
+      nextbase.db.limitedBoundParameters = true
 
       const values = Array.from({ length: 30 }, (_, i) => ({
         _uuid: `row-${i}`,
@@ -171,27 +171,27 @@ test.suite(
       let inserted: Record<string, unknown>[] | undefined
 
       try {
-        inserted = await payload.db.insert({
-          db: payload.db.drizzle,
+        inserted = await nextbase.db.insert({
+          db: nextbase.db.drizzle,
           tableName: 'draft_with_array_items_with_defaults',
           values,
         })
       } finally {
-        payload.db.drizzle.$client.execute = originalExecute
+        nextbase.db.drizzle.$client.execute = originalExecute
       }
 
       expect(inserted).toHaveLength(30)
       expect(inserted?.[29]?.text8).toBe('default8')
 
-      await payload.delete({ id: parent.id, collection: 'draft-with-array', overrideAccess: true })
+      await nextbase.delete({ id: parent.id, collection: 'draft-with-array', overrideAccess: true })
     })
 
     test('should avoid ambiguous column name errors when limitedBoundParameters: true and multiple joins are present', async ({
-      payload,
+      nextbase,
     }) => {
-      payload.db.limitedBoundParameters = true
+      nextbase.db.limitedBoundParameters = true
 
-      const simpleLocalizedDoc = await payload.create({
+      const simpleLocalizedDoc = await nextbase.create({
         collection: 'simple-localized',
         data: {
           text: 'Test',
@@ -200,7 +200,7 @@ test.suite(
         overrideAccess: true,
       })
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'simple-localized',
         pagination: false,
         where: {

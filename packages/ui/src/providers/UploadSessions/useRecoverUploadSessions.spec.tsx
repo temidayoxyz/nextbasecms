@@ -1,4 +1,4 @@
-import type { ClientUploadSession } from 'payload'
+import type { ClientUploadSession } from 'nextbase'
 
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, test, vi } from 'vitest'

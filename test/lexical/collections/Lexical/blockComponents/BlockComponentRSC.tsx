@@ -1,6 +1,6 @@
-import type { LexicalBlockServerProps } from '@payloadcms/richtext-lexical'
+import type { LexicalBlockServerProps } from '@nextbasecms/richtext-lexical'
 
-import { BlockCollapsible } from '@payloadcms/richtext-lexical/client'
+import { BlockCollapsible } from '@nextbasecms/richtext-lexical/client'
 import React from 'react'
 
 export const BlockComponentRSC: React.FC<LexicalBlockServerProps> = (props) => {

@@ -1,10 +1,10 @@
 import type { S3 } from '@aws-sdk/client-s3'
-import type { GenerateUploadInstructions, UploadInstructionsAccess } from 'payload'
+import type { GenerateUploadInstructions, UploadInstructionsAccess } from 'nextbase'
 
 import { PutObjectCommand } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
-import { resolveSignedURLKey } from '@payloadcms/plugin-cloud-storage/utilities'
-import { assertClientUploadAllowed, assertUploadInstructionsAccess } from 'payload/internal'
+import { resolveSignedURLKey } from '@nextbasecms/plugin-cloud-storage/utilities'
+import { assertClientUploadAllowed, assertUploadInstructionsAccess } from 'nextbase/internal'
 
 interface Args {
   access?: UploadInstructionsAccess
@@ -37,11 +37,11 @@ export const generateUploadInstructions = ({
     }
 
     assertClientUploadAllowed({
-      collection: req.payload.collections[collectionSlug]?.config,
+      collection: req.nextbase.collections[collectionSlug]?.config,
       filename,
       mimeType,
     })
-    let filesizeLimit = req.payload.config.upload.limits?.fileSize
+    let filesizeLimit = req.nextbase.config.upload.limits?.fileSize
 
     if (filesizeLimit === Infinity) {
       filesizeLimit = undefined

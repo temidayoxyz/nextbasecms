@@ -1,4 +1,4 @@
-import type { Option, OptionObject } from 'payload'
+import type { Option, OptionObject } from 'nextbase'
 
 /**
  * Formats an array of options for use in a select input.

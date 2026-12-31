@@ -1,6 +1,6 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-import { ValidationError } from 'payload'
+import { ValidationError } from 'nextbase'
 
 function extractFieldFromMessage(message: string) {
   // eslint-disable-next-line regexp/no-super-linear-backtracking
@@ -11,12 +11,12 @@ function extractFieldFromMessage(message: string) {
   return null
 }
 
-function stripLocaleFromPath(path: string, req?: Partial<PayloadRequest>): string {
+function stripLocaleFromPath(path: string, req?: Partial<NextbaseRequest>): string {
   if (!path) {
     return path
   }
 
-  const localization = req?.payload?.config?.localization
+  const localization = req?.nextbase?.config?.localization
   if (!localization) {
     return path
   }
@@ -43,7 +43,7 @@ export const handleError = ({
   collection?: string
   error: unknown
   global?: string
-  req?: Partial<PayloadRequest>
+  req?: Partial<NextbaseRequest>
 }) => {
   if (!error || typeof error !== 'object') {
     throw error

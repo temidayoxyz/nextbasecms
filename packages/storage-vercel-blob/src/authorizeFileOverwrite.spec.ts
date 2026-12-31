@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import { describe, expect, it, vi } from 'vitest'
 
@@ -18,7 +18,7 @@ const createRequest = ({
   protectedOwner?: boolean
 } = {}) =>
   ({
-    payload: {
+    nextbase: {
       collections: {
         media: {
           config: { access: { update: async () => true }, upload: true },
@@ -39,7 +39,7 @@ const createRequest = ({
       })),
     },
     t: vi.fn(),
-  }) as unknown as PayloadRequest
+  }) as unknown as NextbaseRequest
 
 describe('authorizeClientOverwrite', () => {
   it('allows an update when the requested collection is the only owner', async () => {

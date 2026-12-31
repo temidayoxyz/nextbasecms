@@ -1,4 +1,4 @@
-import '@payloadcms/ui/css/tokens'
+import '@nextbasecms/ui/css/tokens'
 
 import { createFileRoute } from '@tanstack/react-router'
 

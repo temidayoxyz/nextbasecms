@@ -45,8 +45,8 @@ test.suite('Stripe Plugin', { config: './config.ts' }, () => {
     stripeMocks.productsUpdate.mockResolvedValue({ id: 'product_existing' })
   })
 
-  test('should create products', async ({ payload }) => {
-    const product = await payload.create({
+  test('should create products', async ({ nextbase }) => {
+    const product = await nextbase.create({
       collection: 'products',
       data: {
         name: 'Test Product',
@@ -70,10 +70,10 @@ test.suite('Stripe Plugin', { config: './config.ts' }, () => {
     })
 
     test('should deny regular authenticated users before invoking Stripe', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      await payload.create({
+      await nextbase.create({
         collection: 'users',
         data: {
           ...regularUser,
@@ -81,7 +81,7 @@ test.suite('Stripe Plugin', { config: './config.ts' }, () => {
         },
         overrideAccess: true,
       })
-      const loginResult = await payload.login({
+      const loginResult = await nextbase.login({
         collection: 'users',
         data: {
           email: regularUser.email,
@@ -117,8 +117,8 @@ test.suite('Stripe Plugin', { config: './config.ts' }, () => {
       expect(stripeMocks.Stripe).toHaveBeenCalledExactlyOnceWith('sk_test_123', {
         apiVersion: '2022-08-01',
         appInfo: {
-          name: 'Stripe Payload Plugin',
-          url: 'https://payloadcms.com',
+          name: 'Stripe Nextbase Plugin',
+          url: 'https://cms.example.invalid',
         },
       })
       expect(stripeMocks.customersList).toHaveBeenCalledExactlyOnceWith({ limit: 2 })
@@ -143,7 +143,7 @@ test.suite('Stripe Plugin', { config: './config.ts' }, () => {
   })
 
   test('should preserve Stripe-managed fields during API updates', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     await restClient.login({
@@ -151,7 +151,7 @@ test.suite('Stripe Plugin', { config: './config.ts' }, () => {
       credentials: devUser,
     })
 
-    const product = await payload.create({
+    const product = await nextbase.create({
       collection: 'products',
       data: {
         name: 'Managed Product',
@@ -205,7 +205,7 @@ test.suite('Stripe Plugin', { config: './config.ts' }, () => {
   })
 
   // Test various common API calls like `products.create`, etc.
-  // Send the requests through the Payload->Stripe proxy
+  // Send the requests through the Nextbase->Stripe proxy
   // Query Stripe directly to ensure the data is as expected
   test.todo('should open REST API proxy')
 

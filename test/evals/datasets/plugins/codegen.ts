@@ -7,7 +7,7 @@ export const pluginsCodegenDataset: EvalCase[] = [
       'Implement the withTimestamps plugin so that it adds a "publishedAt" date field to every collection in the config.',
     verify: ({ score }) =>
       score(
-        'withTimestamps maps over config.collections spreading each collection with a new date field named publishedAt appended to the fields array; imports Config and/or Plugin from "payload"',
+        'withTimestamps maps over config.collections spreading each collection with a new date field named publishedAt appended to the fields array; imports Config and/or Plugin from "nextbase"',
       ),
   },
   {
@@ -24,10 +24,10 @@ export const pluginsCodegenDataset: EvalCase[] = [
     category: 'plugins',
     configPath: 'plugins/codegen/oninit-logging',
     input:
-      'Implement the withInitLogging plugin so that it extends onInit to log "Plugin initialized" using payload.logger.info after any existing onInit has run.',
+      'Implement the withInitLogging plugin so that it extends onInit to log "Plugin initialized" using nextbase.logger.info after any existing onInit has run.',
     verify: ({ score }) =>
       score(
-        'withInitLogging assigns config.onInit to an async function, conditionally awaits incomingConfig.onInit(payload) if it exists, then calls payload.logger.info("Plugin initialized")',
+        'withInitLogging assigns config.onInit to an async function, conditionally awaits incomingConfig.onInit(nextbase) if it exists, then calls nextbase.logger.info("Plugin initialized")',
       ),
   },
   {

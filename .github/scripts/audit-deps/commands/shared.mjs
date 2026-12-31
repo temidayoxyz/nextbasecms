@@ -3,7 +3,7 @@ import { appendFile, writeFile } from 'node:fs/promises'
 import { sanitizeOutsideText } from '../sanitize.mjs'
 
 const DEFAULT_SERVER_URL = 'https://github.com'
-const DEFAULT_REPOSITORY = 'payloadcms/payload'
+const DEFAULT_REPOSITORY = 'nextbasecms/nextbase'
 
 export function requireOption({ name, options }) {
   const value = options[name]

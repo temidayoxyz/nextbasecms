@@ -10,19 +10,19 @@ Nextbase CMS offers additional storage adapters to handle file uploads. These ad
 
 | Service              | Package                                                                                                           |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Vercel Blob          | [`@payloadcms/storage-vercel-blob`](https://github.com/payloadcms/payload/tree/main/packages/storage-vercel-blob) |
-| AWS S3               | [`@payloadcms/storage-s3`](https://github.com/payloadcms/payload/tree/main/packages/storage-s3)                   |
-| Azure                | [`@payloadcms/storage-azure`](https://github.com/payloadcms/payload/tree/main/packages/storage-azure)             |
-| Google Cloud Storage | [`@payloadcms/storage-gcs`](https://github.com/payloadcms/payload/tree/main/packages/storage-gcs)                 |
-| R2                   | [`@payloadcms/storage-r2`](https://github.com/payloadcms/payload/tree/main/packages/storage-r2)                   |
+| Vercel Blob          | [`@nextbasecms/storage-vercel-blob`](/packages/storage-vercel-blob) |
+| AWS S3               | [`@nextbasecms/storage-s3`](/packages/storage-s3)                   |
+| Azure                | [`@nextbasecms/storage-azure`](/packages/storage-azure)             |
+| Google Cloud Storage | [`@nextbasecms/storage-gcs`](/packages/storage-gcs)                 |
+| R2                   | [`@nextbasecms/storage-r2`](/packages/storage-r2)                   |
 
 ## Configuration
 
 Register storage adapters under the top-level `storage` key. The configuration builder runs plugins first, initializes upload transformers, then initializes storage adapters before sanitizing the configuration.
 
 ```ts
-import { s3Storage } from '@payloadcms/storage-s3'
-import { buildConfig } from 'payload'
+import { s3Storage } from '@nextbasecms/storage-s3'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   storage: [
@@ -41,7 +41,7 @@ export default buildConfig({
   `plugins`, run the codemod to migrate automatically:
 
 ```sh
-npx @payloadcms/codemod --transform migrate-storage-adapters-to-config
+npx @nextbasecms/codemod --transform migrate-storage-adapters-to-config
 ```
 
 </Banner>
@@ -54,7 +54,7 @@ By default, the Admin includes the file in the normal document create or update 
 Admin
   -> asks POST /api/upload-instructions how to upload this file
 
-Payload
+Nextbase
   -> checks access and file limits
   -> returns the storage adapter's instructions
 
@@ -69,12 +69,12 @@ The upload-instructions endpoint is also available for every upload collection. 
 
 ## Vercel Blob Storage
 
-[`@payloadcms/storage-vercel-blob`](https://www.npmjs.com/package/@payloadcms/storage-vercel-blob)
+[`@nextbasecms/storage-vercel-blob`](https://www.npmjs.com/package/@nextbasecms/storage-vercel-blob)
 
 ### Installation#vercel-blob-installation
 
 ```sh
-pnpm add @payloadcms/storage-vercel-blob
+pnpm add @nextbasecms/storage-vercel-blob
 ```
 
 ### Usage#vercel-blob-usage
@@ -83,10 +83,10 @@ pnpm add @payloadcms/storage-vercel-blob
 - Ensure you have `BLOB_READ_WRITE_TOKEN` set in your Vercel environment variables. This is usually set by Vercel automatically after adding blob storage to your project.
 - When enabled, this package will automatically set `disableLocalStorage` to `true` for each collection.
 - When deploying to Vercel, server uploads are limited to 4.5MB. Set `clientUploads` to `true` to use upload instructions and send files directly to Vercel Blob.
-- With `clientUploads` enabled, files of 64MiB or more upload in resumable segments, stored as temporary blobs under `payload-upload-sessions/` until the upload completes. Completing the upload copies the segments into the final file about 10 seconds at a time, over as many requests as it takes, so it fits any function time limit.
+- With `clientUploads` enabled, files of 64MiB or more upload in resumable segments, stored as temporary blobs under `nextbase-upload-sessions/` until the upload completes. Completing the upload copies the segments into the final file about 10 seconds at a time, over as many requests as it takes, so it fits any function time limit.
 
 ```ts
-import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
+import { vercelBlobStorage } from '@nextbasecms/storage-vercel-blob'
 import { Media } from './collections/Media'
 import { MediaWithPrefix } from './collections/MediaWithPrefix'
 
@@ -129,12 +129,12 @@ An enabled Vercel Blob adapter with configured collections rejects this option d
 
 ## S3 Storage
 
-[`@payloadcms/storage-s3`](https://www.npmjs.com/package/@payloadcms/storage-s3)
+[`@nextbasecms/storage-s3`](https://www.npmjs.com/package/@nextbasecms/storage-s3)
 
 ### Installation#s3-installation
 
 ```sh
-pnpm add @payloadcms/storage-s3
+pnpm add @nextbasecms/storage-s3
 ```
 
 ### Usage#s3-usage
@@ -149,7 +149,7 @@ pnpm add @payloadcms/storage-s3
 - You can conditionally enable the plugin using the `enabled` option. For example, `enabled: Boolean(process.env.S3_BUCKET)` skips the plugin in local development when credentials are not set.
 
 ```ts
-import { s3Storage } from '@payloadcms/storage-s3'
+import { s3Storage } from '@nextbasecms/storage-s3'
 import { Media } from './collections/Media'
 import { MediaWithPrefix } from './collections/MediaWithPrefix'
 
@@ -202,7 +202,7 @@ For full `S3ClientConfig` options, see the [AWS SDK Package](https://github.com/
 
 ### Using with Cloudflare R2 (via S3 API)#s3-r2
 
-Cloudflare R2 exposes an S3-compatible API, so you can use `@payloadcms/storage-s3` to connect to it. This is the recommended approach when deploying to Vercel, Netlify, or any Node.js environment. (The `@payloadcms/storage-r2` adapter is for Cloudflare Workers only, where R2 is available as a native bucket binding.)
+Cloudflare R2 exposes an S3-compatible API, so you can use `@nextbasecms/storage-s3` to connect to it. This is the recommended approach when deploying to Vercel, Netlify, or any Node.js environment. (The `@nextbasecms/storage-r2` adapter is for Cloudflare Workers only, where R2 is available as a native bucket binding.)
 
 <Banner type="warning">
   R2 buckets are **private by default**. The S3 API endpoint (e.g.
@@ -213,7 +213,7 @@ Cloudflare R2 exposes an S3-compatible API, so you can use `@payloadcms/storage-
 </Banner>
 
 ```ts
-import { s3Storage } from '@payloadcms/storage-s3'
+import { s3Storage } from '@nextbasecms/storage-s3'
 
 export default buildConfig({
   collections: [Media],
@@ -222,7 +222,7 @@ export default buildConfig({
       enabled: Boolean(process.env.R2_BUCKET),
       collections: {
         media: {
-          disablePayloadAccessControl: true,
+          disableNextbaseAccessControl: true,
           generateFileURL: ({ filename, prefix }) => {
             const key = prefix ? `${prefix}/${filename}` : filename
             return `${process.env.R2_PUBLIC_URL}/${key}`
@@ -259,16 +259,16 @@ R2_PUBLIC_URL=https://media.yourdomain.com
 - `endpoint` — your R2 **S3 API endpoint** from the Cloudflare dashboard. This is for uploads only — not for serving files
 - `forcePathStyle: true` — required for R2's path-style bucket addressing
 - `R2_PUBLIC_URL` — your bucket's public URL (either the `*.r2.dev` subdomain or a custom domain you've connected in Cloudflare). This is separate from the S3 API endpoint
-- `disablePayloadAccessControl: true` — bypasses Nextbase CMS's file proxy so URLs point directly to your public R2 domain
+- `disableNextbaseAccessControl: true` — bypasses Nextbase CMS's file proxy so URLs point directly to your public R2 domain
 
 ## Azure Blob Storage
 
-[`@payloadcms/storage-azure`](https://www.npmjs.com/package/@payloadcms/storage-azure)
+[`@nextbasecms/storage-azure`](https://www.npmjs.com/package/@nextbasecms/storage-azure)
 
 ### Installation#azure-installation
 
 ```sh
-pnpm add @payloadcms/storage-azure
+pnpm add @nextbasecms/storage-azure
 ```
 
 ### Usage#azure-usage
@@ -276,7 +276,7 @@ pnpm add @payloadcms/storage-azure
 - Configure the `collections` object to specify which collections should use the Azure Blob adapter. The slug _must_ match one of your existing collection slugs.
 - When enabled, this package will automatically set `disableLocalStorage` to `true` for each collection.
 - When deploying to Vercel, server uploads are limited to 4.5MB. Set `clientUploads` to `true` to use upload instructions and send files directly to Azure.
-- With `clientUploads` enabled, files of 64MB or more use resumable upload sessions: Nextbase CMS signs each block, and an interrupted upload continues from the blocks Azure already has. After a page reload, it continues once the same file is selected again. The same CORS rule covers these uploads. Blocks are uploaded to a temporary blob under `payload-upload-sessions/` and copied to the final path when the upload completes. Nextbase CMS removes these temporary blobs itself; add a lifecycle management rule that deletes blobs under that prefix after 8 days as a safety net.
+- With `clientUploads` enabled, files of 64MB or more use resumable upload sessions: Nextbase CMS signs each block, and an interrupted upload continues from the blocks Azure already has. After a page reload, it continues once the same file is selected again. The same CORS rule covers these uploads. Blocks are uploaded to a temporary blob under `nextbase-upload-sessions/` and copied to the final path when the upload completes. Nextbase CMS removes these temporary blobs itself; add a lifecycle management rule that deletes blobs under that prefix after 8 days as a safety net.
 
 <Banner type="warning">
   **`clientUploads` and CORS:** Client uploads use the Azure Blob SDK, which
@@ -303,7 +303,7 @@ Create-only client uploads require Azure Blob Storage service API version
 </Banner>
 
 ```ts
-import { azureStorage } from '@payloadcms/storage-azure'
+import { azureStorage } from '@nextbasecms/storage-azure'
 import { Media } from './collections/Media'
 import { MediaWithPrefix } from './collections/MediaWithPrefix'
 
@@ -346,7 +346,7 @@ export default buildConfig({
   the plugin now creates containers with **private** access, where it previously
   used public `blob` access. If you relied on files being served directly from
   the anonymous Azure blob URL (typically alongside
-  `disablePayloadAccessControl: true`), set `containerAccess: 'blob'` to restore
+  `disableNextbaseAccessControl: true`), set `containerAccess: 'blob'` to restore
   the old behaviour. Only **newly created** containers are affected — existing
   containers keep their current access level and must be updated manually if
   needed.
@@ -354,12 +354,12 @@ export default buildConfig({
 
 ## Google Cloud Storage
 
-[`@payloadcms/storage-gcs`](https://www.npmjs.com/package/@payloadcms/storage-gcs)
+[`@nextbasecms/storage-gcs`](https://www.npmjs.com/package/@nextbasecms/storage-gcs)
 
 ### Installation#gcs-installation
 
 ```sh
-pnpm add @payloadcms/storage-gcs
+pnpm add @nextbasecms/storage-gcs
 ```
 
 ### Usage#gcs-usage
@@ -368,10 +368,10 @@ pnpm add @payloadcms/storage-gcs
 - When enabled, this package will automatically set `disableLocalStorage` to `true` for each collection.
 - When deploying to Vercel, server uploads are limited to 4.5MB. Set `clientUploads` to `true` to use upload instructions and send files directly to GCS.
 - When using `clientUploads`, configure GCS CORS to allow `PUT` requests and include `x-goog-if-generation-match` in `responseHeader`. Existing client-upload CORS configurations must add this header when upgrading.
-- With `clientUploads` enabled, files of 64 MiB or more (configurable with `upload.transfer.multipartThreshold`) use resumable upload sessions: each segment is uploaded as a temporary object under `payload-upload-sessions/`, and an interrupted upload continues from the segments GCS already has. Completing the upload composes the segments into the final file inside GCS. The same CORS rule covers these uploads. Nextbase CMS removes the temporary objects itself; add a lifecycle rule that deletes objects with the `payload-upload-sessions/` prefix after 8 days as a safety net.
+- With `clientUploads` enabled, files of 64 MiB or more (configurable with `upload.transfer.multipartThreshold`) use resumable upload sessions: each segment is uploaded as a temporary object under `nextbase-upload-sessions/`, and an interrupted upload continues from the segments GCS already has. Completing the upload composes the segments into the final file inside GCS. The same CORS rule covers these uploads. Nextbase CMS removes the temporary objects itself; add a lifecycle rule that deletes objects with the `nextbase-upload-sessions/` prefix after 8 days as a safety net.
 
 ```ts
-import { gcsStorage } from '@payloadcms/storage-gcs'
+import { gcsStorage } from '@nextbasecms/storage-gcs'
 import { Media } from './collections/Media'
 import { MediaWithPrefix } from './collections/MediaWithPrefix'
 
@@ -414,14 +414,14 @@ export default buildConfig({
   change on any minor releases.
 </Banner>
 
-[`@payloadcms/storage-r2`](https://www.npmjs.com/package/@payloadcms/storage-r2)
+[`@nextbasecms/storage-r2`](https://www.npmjs.com/package/@nextbasecms/storage-r2)
 
 Use this adapter to store uploads in a Cloudflare R2 bucket via the Cloudflare Workers environment. If you're connecting to R2 from a Node.js environment (Vercel, Netlify, etc.) using the S3-compatible API, see [Using with Cloudflare R2 (via S3 API)](#s3-r2) instead.
 
 ### Installation#r2-installation
 
 ```sh
-pnpm add @payloadcms/storage-r2
+pnpm add @nextbasecms/storage-r2
 ```
 
 ### Usage#r2-usage
@@ -429,7 +429,7 @@ pnpm add @payloadcms/storage-r2
 - Configure the `collections` object to specify which collections should use r2. The slug _must_ match one of your existing collection slugs and be an `upload` type.
 - Pass in the R2 bucket binding to the `bucket` option, this should be done in the environment where Nextbase CMS is running (e.g. Cloudflare Worker).
 - You can conditionally determine whether or not to enable the plugin with the `enabled` option.
-- With `clientUploads` enabled, files of 64 MiB or more (configurable with `upload.transfer.multipartThreshold`) use resumable upload sessions: each part goes through Nextbase CMS into an R2 multipart upload, and an interrupted upload continues from the parts R2 already has. Nextbase CMS records each part on an empty object under `payload-upload-sessions/` and removes it when the upload completes or is cancelled; add a lifecycle rule that deletes objects with that prefix after 8 days as a safety net. Parts are at most 16 MiB, and each Worker isolate holds at most 64 MiB of parts at once; when more arrive, the browser waits and sends them again.
+- With `clientUploads` enabled, files of 64 MiB or more (configurable with `upload.transfer.multipartThreshold`) use resumable upload sessions: each part goes through Nextbase CMS into an R2 multipart upload, and an interrupted upload continues from the parts R2 already has. Nextbase CMS records each part on an empty object under `nextbase-upload-sessions/` and removes it when the upload completes or is cancelled; add a lifecycle rule that deletes objects with that prefix after 8 days as a safety net. Parts are at most 16 MiB, and each Worker isolate holds at most 64 MiB of parts at once; when more arrive, the browser waits and sends them again.
 
 ```ts
 export default buildConfig({
@@ -447,11 +447,11 @@ export default buildConfig({
 
 ## Custom Storage Adapters
 
-If you need to create a custom storage adapter, you can use the [`@payloadcms/plugin-cloud-storage`](https://www.npmjs.com/package/@payloadcms/plugin-cloud-storage) package. This package is used internally by the storage adapters mentioned above.
+If you need to create a custom storage adapter, you can use the [`@nextbasecms/plugin-cloud-storage`](https://www.npmjs.com/package/@nextbasecms/plugin-cloud-storage) package. This package is used internally by the storage adapters mentioned above.
 
 ### Installation#custom-installation
 
-`pnpm add @payloadcms/plugin-cloud-storage`
+`pnpm add @nextbasecms/plugin-cloud-storage`
 
 ### Usage#custom-usage
 
@@ -463,14 +463,14 @@ type FileOperationArgs = {
   from: string
   to: string
   mimeType?: string
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 
 export interface GeneratedAdapter {
   copyFile: (args: FileOperationArgs) => Promise<void>
   deleteFile: (args: {
     collection: CollectionConfig
-    req: PayloadRequest
+    req: NextbaseRequest
     storageFilePath: string
   }) => Promise<void> | void
   /**
@@ -524,7 +524,7 @@ Pass an SDK's progress callback through, or send your own requests with `uploadR
 import {
   createClientUploadHandler,
   uploadRequest,
-} from '@payloadcms/plugin-cloud-storage/client'
+} from '@nextbasecms/plugin-cloud-storage/client'
 
 export const MyClientUploadHandler = createClientUploadHandler({
   name: 'uploadToMyStorage',
@@ -553,8 +553,8 @@ A handler that ignores `onProgress` keeps working. Until it finishes, a save's t
 `staticHandler` also receives `params.isOriginal`. It is `true` when the request URL includes `?original=true`. A cropped or otherwise processed upload stores its original under its own `_objectKey` with the same filename as the main file, so the filename alone does not identify which file to serve. The flag only chooses between the main file and the original when both have the requested filename. Other filenames, such as image sizes, ignore it. Pass `isOriginal` to `getFilePrefix`, and it returns the folder of the requested file. An adapter that ignores `isOriginal` always serves the main file, so the original of a processed upload cannot be reached by URL.
 
 ```ts
-import { buildConfig } from 'payload'
-import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
+import { buildConfig } from 'nextbase'
+import { cloudStoragePlugin } from '@nextbasecms/plugin-cloud-storage'
 
 export default buildConfig({
   plugins: [
@@ -575,10 +575,10 @@ export default buildConfig({
 
 ### Upload receipts#custom-upload-receipts
 
-When the browser uploads directly to your storage provider, the document request only carries an `uploadReference` that says where the file went. Set `uploadInstructions.requiresUploadReceipt` to `true` so that Nextbase CMS only accepts references it signed. Sign them with `resolveSignedURLKey` from `@payloadcms/plugin-cloud-storage/utilities` and return its `uploadReference` from `generate`:
+When the browser uploads directly to your storage provider, the document request only carries an `uploadReference` that says where the file went. Set `uploadInstructions.requiresUploadReceipt` to `true` so that Nextbase CMS only accepts references it signed. Sign them with `resolveSignedURLKey` from `@nextbasecms/plugin-cloud-storage/utilities` and return its `uploadReference` from `generate`:
 
 ```ts
-import { resolveSignedURLKey } from '@payloadcms/plugin-cloud-storage/utilities'
+import { resolveSignedURLKey } from '@nextbasecms/plugin-cloud-storage/utilities'
 
 const adapter: GeneratedAdapter = {
   // ...
@@ -631,7 +631,7 @@ Nextbase CMS rebuilds `uploadReference` from the verified receipt before calling
 - `clientData` holds any other fields the browser added to `uploadReference`, such as an object ID the provider returned after the upload. Nextbase CMS does not verify or read them, so check them before use, for example against `adapterData`. `clientData` is also set when receipts are off.
 
 ```ts
-import type { UploadReference } from '@payloadcms/plugin-cloud-storage/types'
+import type { UploadReference } from '@nextbasecms/plugin-cloud-storage/types'
 
 staticHandler: async (req, { params }) => {
   // Set only when Nextbase CMS fetches a client upload; ordinary file reads have no reference.
@@ -652,7 +652,7 @@ staticHandler: async (req, { params }) => {
 Instead of checking `clientData` with the provider in the handler, you can sign a value that exists only after the upload. To do this, call `resignClientUploadReceipt` from an endpoint your adapter's client handler calls after the upload, and send the new receipt with the document. It adds to `adapterData` and keeps every other field, including the user and expiry, so it only works before the receipt expires and, for a logged-in user, only in a request from that user. If your access check allows uploads without a login, anyone who has the receipt can re-sign it, so check ownership in your endpoint if you need it. The first receipt is still valid, so the browser can send it instead. If the field you add is required, reject the upload in your handler when it is missing.
 
 ```ts
-import { resignClientUploadReceipt } from '@payloadcms/plugin-cloud-storage/utilities'
+import { resignClientUploadReceipt } from '@nextbasecms/plugin-cloud-storage/utilities'
 
 // In your upload-complete endpoint, after confirming the object with the provider:
 const signedReceipt = resignClientUploadReceipt({
@@ -678,10 +678,10 @@ This plugin is configurable to work across many different Nextbase CMS collectio
 
 | Option                        | Type                                                                                                              | Description                                                                                                                                                                                                   |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `adapter` \*                  | [Adapter](https://github.com/payloadcms/payload/blob/main/packages/plugin-cloud-storage/src/types.ts#L49)         | Pass in the adapter that you'd like to use for this collection. You can also set this field to `null` for local development if you'd like to bypass cloud storage in certain scenarios and use local storage. |
+| `adapter` \*                  | [Adapter](/packages/plugin-cloud-storage/src/types.ts#L49)         | Pass in the adapter that you'd like to use for this collection. You can also set this field to `null` for local development if you'd like to bypass cloud storage in certain scenarios and use local storage. |
 | `disableLocalStorage`         | `boolean`                                                                                                         | Choose to disable local storage on this collection. Defaults to `true`.                                                                                                                                       |
-| `disablePayloadAccessControl` | `true`                                                                                                            | Set to `true` to disable Nextbase CMS's Access Control. [More](#nextbase-cms-access-control)                                                                                                                            |
-| `generateFileURL`             | [GenerateFileURL](https://github.com/payloadcms/payload/blob/main/packages/plugin-cloud-storage/src/types.ts#L67) | Override the generated file URL with one that you create.                                                                                                                                                     |
+| `disableNextbaseAccessControl` | `true`                                                                                                            | Set to `true` to disable Nextbase CMS's Access Control. [More](#nextbase-cms-access-control)                                                                                                                            |
+| `generateFileURL`             | [GenerateFileURL](/packages/plugin-cloud-storage/src/types.ts#L67) | Override the generated file URL with one that you create.                                                                                                                                                     |
 | `prefix`                      | `string`                                                                                                          | Set to `media/images` to upload files inside `media/images` folder in the bucket.                                                                                                                             |
 
 ## Prefix Composition
@@ -711,7 +711,7 @@ Persisted paths remain backward compatible. Existing files keep their stored pre
 
 Upgrading does not move existing objects. If another system relies on historical object paths, plan a separate migration before changing or replacing those files. New uploads and replacements may persist a normalized prefix that differs from legacy metadata.
 
-Custom adapters using `getFilePrefix` from `@payloadcms/plugin-cloud-storage/utilities` should forward the static handler's access-checked `doc` to the helper. Its `prefixQueryParam` option is deprecated and ignored, but remains accepted for TypeScript compatibility. Without a document, the helper uses the upload reference or looks up the stored prefix by filename. Direct callers must perform their own access checks before supplying a document.
+Custom adapters using `getFilePrefix` from `@nextbasecms/plugin-cloud-storage/utilities` should forward the static handler's access-checked `doc` to the helper. Its `prefixQueryParam` option is deprecated and ignored, but remains accepted for TypeScript compatibility. Without a document, the helper uses the upload reference or looks up the stored prefix by filename. Direct callers must perform their own access checks before supplying a document.
 
 ```ts
 storage: [
@@ -736,7 +736,7 @@ To preserve this feature, by default, this plugin _keeps all file URLs exactly t
 
 Instead, all uploads will still be reached from the default `/collectionSlug/staticURL/filename` path. This plugin will "pass through" all files that are hosted on your third-party cloud service—with the added benefit of keeping your existing Access Control in place.
 
-If this does not apply to you (your upload collection has `read: () => true` or similar) you can disable this functionality by setting `disablePayloadAccessControl` to `true`. When this setting is in place, this plugin will update your file URLs to point directly to your cloud host. For a concrete example, see [Using with Cloudflare R2 (via S3 API)](#s3-r2).
+If this does not apply to you (your upload collection has `read: () => true` or similar) you can disable this functionality by setting `disableNextbaseAccessControl` to `true`. When this setting is in place, this plugin will update your file URLs to point directly to your cloud host. For a concrete example, see [Using with Cloudflare R2 (via S3 API)](#s3-r2).
 
 ## Conditionally Enabling/Disabling
 

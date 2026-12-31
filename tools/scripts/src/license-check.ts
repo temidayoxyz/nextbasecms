@@ -82,7 +82,7 @@ async function runLicenseCheck(
     distributed: 'No' | 'Yes'
   }[] = []
   Object.entries(a).forEach(([key, value]) => {
-    if (key.startsWith('@payloadcms/')) {
+    if (key.startsWith('@nextbasecms/')) {
       return
     }
     results.push({

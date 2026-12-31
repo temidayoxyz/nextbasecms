@@ -1,6 +1,6 @@
-import type { RequiredDataFromCollection } from 'payload'
+import type { RequiredDataFromCollection } from 'nextbase'
 
-import type { TextareaField } from '../../payload-types.js'
+import type { TextareaField } from '../../nextbase-types.js'
 
 export const defaultText = 'default-text'
 export const textareaFieldsSlug = 'textarea-fields'

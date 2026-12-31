@@ -1,7 +1,7 @@
 'use client'
 
-import { getTranslation } from '@payloadcms/translations'
-import { useConfig, useDocumentDrawer, useTranslation } from '@payloadcms/ui'
+import { getTranslation } from '@nextbasecms/translations'
+import { useConfig, useDocumentDrawer, useTranslation } from '@nextbasecms/ui'
 import React, { useEffect } from 'react'
 
 import type {

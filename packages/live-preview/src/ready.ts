@@ -9,7 +9,7 @@ export const ready = (args: { serverURL: string }): void => {
 
     windowToPostTo?.postMessage(
       {
-        type: 'payload-live-preview',
+        type: 'nextbase-live-preview',
         ready: true,
       },
       serverURL,

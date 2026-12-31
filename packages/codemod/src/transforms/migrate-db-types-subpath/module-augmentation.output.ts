@@ -1,4 +1,4 @@
-declare module '@payloadcms/db-postgres' {
+declare module '@nextbasecms/db-postgres' {
   export interface GeneratedDatabaseSchema {
     schema: unknown
   }

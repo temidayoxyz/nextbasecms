@@ -25,19 +25,19 @@ Here are some common examples of how you can use the Local API:
 
 ## Accessing Nextbase CMS
 
-You can gain access to the currently running `payload` object via two ways:
+You can gain access to the currently running `nextbase` object via two ways:
 
 #### Accessing from args or `req`
 
-In most places within Nextbase CMS itself, you can access `payload` directly from the arguments of [Hooks](../hooks/overview), [Access Control](../access-control/overview), [Validation](../fields/overview#validation) functions, and similar. This is the simplest way to access Nextbase CMS in most cases. Most config functions take the `req` (Request) object, which has Nextbase CMS bound to it (`req.payload`).
+In most places within Nextbase CMS itself, you can access `nextbase` directly from the arguments of [Hooks](../hooks/overview), [Access Control](../access-control/overview), [Validation](../fields/overview#validation) functions, and similar. This is the simplest way to access Nextbase CMS in most cases. Most config functions take the `req` (Request) object, which has Nextbase CMS bound to it (`req.nextbase`).
 
 Example:
 
 ```ts
 const afterChangeHook: CollectionAfterChangeHook = async ({
-  req: { payload },
+  req: { nextbase },
 }) => {
-  const posts = await payload.find({
+  const posts = await nextbase.find({
     collection: 'posts',
     overrideAccess: true,
   })
@@ -49,27 +49,27 @@ const afterChangeHook: CollectionAfterChangeHook = async ({
 If you want to import Nextbase CMS in places where you don't have the option to access it from function arguments or `req`, you can import it and initialize it.
 
 ```ts
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getNextbase } from 'nextbase'
+import config from '@nextbase-config'
 
-const payload = await getPayload({ config })
+const nextbase = await getNextbase({ config })
 ```
 
-If you're working in your framework's development mode, Nextbase CMS will work with Hot Module Replacement (HMR), and as you make changes to your Nextbase CMS Config, your usage of Nextbase CMS will always be in sync with your changes. In production, `getPayload` simply disables all HMR functionality so you don't need to write your code any differently. We handle optimization for you in production mode.
+If you're working in your framework's development mode, Nextbase CMS will work with Hot Module Replacement (HMR), and as you make changes to your Nextbase CMS Config, your usage of Nextbase CMS will always be in sync with your changes. In production, `getNextbase` simply disables all HMR functionality so you don't need to write your code any differently. We handle optimization for you in production mode.
 
-If you are accessing Nextbase CMS via function arguments or `req.payload`, HMR is automatically supported.
+If you are accessing Nextbase CMS via function arguments or `req.nextbase`, HMR is automatically supported.
 
 For more information about using Nextbase CMS outside of your host framework, [click here](./outside-frameworks).
 
 ## Custom methods
 
-Use `localAPI` in your [Nextbase CMS Config](../configuration/overview) to add methods you can call directly on `payload` or `req.payload`. For example, an app can register a method that lists its collection slugs:
+Use `localAPI` in your [Nextbase CMS Config](../configuration/overview) to add methods you can call directly on `nextbase` or `req.nextbase`. For example, an app can register a method that lists its collection slugs:
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
-declare module 'payload' {
-  interface BasePayload {
+declare module 'nextbase' {
+  interface BaseNextbase {
     collectionSlugs: () => string[]
   }
 }
@@ -77,12 +77,12 @@ declare module 'payload' {
 export default buildConfig({
   // ...your config
   localAPI: [
-    ({ payload }) => {
-      payload.collectionSlugs = () => Object.keys(payload.collections)
+    ({ nextbase }) => {
+      nextbase.collectionSlugs = () => Object.keys(nextbase.collections)
     },
   ],
-  onInit: (payload) => {
-    payload.logger.info({ collections: payload.collectionSlugs() })
+  onInit: (nextbase) => {
+    nextbase.logger.info({ collections: nextbase.collectionSlugs() })
   },
 })
 ```
@@ -122,7 +122,7 @@ Pass `req` to nested Local API operations so they share the active transaction, 
 SQLite transactions are disabled by default and should remain disabled because enabling them can cause locking issues. Passing `req` is still recommended to preserve request context, but it does not enable transactions or provide atomicity or rollback across operations when transactions are disabled. See [Transactions](../database/transactions) for details.
 
 ```js
-const post = await payload.find({
+const post = await nextbase.find({
   collection: 'posts',
   overrideAccess: true,
   req, // passing req is recommended
@@ -146,7 +146,7 @@ The following Collection operations are available through the Local API:
 
 ```js
 // The created Post document is returned
-const post = await payload.create({
+const post = await nextbase.create({
   collection: 'posts', // required
   data: {
     // required
@@ -182,7 +182,7 @@ const post = await payload.create({
 ```js
 // Result will be a paginated set of Posts.
 // See /docs/queries/pagination for more.
-const result = await payload.find({
+const result = await nextbase.find({
   collection: 'posts', // required
   depth: 2,
   page: 1,
@@ -207,7 +207,7 @@ const result = await payload.find({
 
 ```js
 // Result will be a Post document.
-const result = await payload.findByID({
+const result = await nextbase.findByID({
   collection: 'posts', // required
   id: '507f1f77bcf86cd799439011', // required
   depth: 2,
@@ -223,7 +223,7 @@ const result = await payload.findByID({
 
 ```js
 // Result will be the first Post matching the query, or `null` if none matches.
-const result = await payload.findOne({
+const result = await nextbase.findOne({
   collection: 'posts', // required
   where: { slug: { equals: 'hello-world' } }, // pass a `where` query here
   sort: '-createdAt', // determines which document is "first"
@@ -250,7 +250,7 @@ Pass `unique: true` when the query should only ever match one document, such as 
 // {
 //   totalDocs: 10, // count of the documents satisfies query
 // }
-const result = await payload.count({
+const result = await nextbase.count({
   collection: 'posts', // required
   locale: 'en',
   where: {}, // pass a `where` query here
@@ -269,7 +269,7 @@ const result = await payload.count({
 //   totalDocs: 10, // count of the distinct values satisfies query,
 //   perPage: 10, // count of distinct values per page (based on provided limit)
 // }
-const result = await payload.findDistinct({
+const result = await nextbase.findDistinct({
   collection: 'posts', // required
   locale: 'en',
   where: {}, // pass a `where` query here
@@ -284,7 +284,7 @@ const result = await payload.findDistinct({
 
 ```js
 // Result will be the updated Post document.
-const result = await payload.update({
+const result = await nextbase.update({
   collection: 'posts', // required
   id: '507f1f77bcf86cd799439011', // required
   data: {
@@ -320,7 +320,7 @@ const result = await payload.update({
 //   docs: [], // each document that was updated
 //   errors: [], // each error also includes the id of the document
 // }
-const result = await payload.update({
+const result = await nextbase.update({
   collection: 'posts', // required
   where: {
     // required
@@ -355,7 +355,7 @@ const result = await payload.update({
 
 ```js
 // Result will be the now-deleted Post document.
-const result = await payload.delete({
+const result = await nextbase.delete({
   collection: 'posts', // required
   id: '507f1f77bcf86cd799439011', // required
   depth: 2,
@@ -376,7 +376,7 @@ const result = await payload.delete({
 //   docs: [], // each document that is now deleted
 //   errors: [], // any errors that occurred, including the id of the errored on document
 // }
-const result = await payload.delete({
+const result = await nextbase.delete({
   collection: 'posts', // required
   where: {
     // required
@@ -419,7 +419,7 @@ available:
 //    responseHeaders: { ... } // returned headers from the response
 // }
 
-const result = await payload.auth({ headers, canSetHeaders: false })
+const result = await nextbase.auth({ headers, canSetHeaders: false })
 ```
 
 ### Login
@@ -432,11 +432,11 @@ const result = await payload.auth({ headers, canSetHeaders: false })
 //   exp: 1609619861 // the UNIX timestamp when the JWT will expire
 // }
 
-const result = await payload.login({
+const result = await nextbase.login({
   collection: 'users', // required
   data: {
     // required
-    email: 'dev@payloadcms.com',
+    email: 'dev@nextbasecms.com',
     password: 'rip',
   },
   req: req, // optional, pass a Request object to be provided to all hooks
@@ -452,12 +452,12 @@ const result = await payload.login({
 
 ```js
 // Returned token will allow for a password reset
-const token = await payload.forgotPassword({
+const token = await nextbase.forgotPassword({
   collection: 'users', // required
   overrideAccess: true,
   data: {
     // required
-    email: 'dev@payloadcms.com',
+    email: 'dev@nextbasecms.com',
   },
   req: req, // pass a Request object to be provided to all hooks
 })
@@ -471,7 +471,7 @@ const token = await payload.forgotPassword({
 //   token: 'o38jf0q34jfij43f3f...', // JWT used for auth
 //   user: { ... } // the user document that just logged in
 // }
-const result = await payload.resetPassword({
+const result = await nextbase.resetPassword({
   collection: 'users', // required
   overrideAccess: false, // required
   data: {
@@ -487,11 +487,11 @@ const result = await payload.resetPassword({
 
 ```js
 // Returned result will be a boolean representing success or failure
-const result = await payload.unlock({
+const result = await nextbase.unlock({
   collection: 'users', // required
   data: {
     // required
-    email: 'dev@payloadcms.com',
+    email: 'dev@nextbasecms.com',
   },
   req: req, // optional, pass a Request object to be provided to all hooks
   overrideAccess: true,
@@ -502,7 +502,7 @@ const result = await payload.unlock({
 
 ```js
 // Returned result will be a boolean representing success or failure
-const result = await payload.verifyEmail({
+const result = await nextbase.verifyEmail({
   collection: 'users', // required
   token: 'afh3o2jf2p3f...', // the token saved on the user as `_verificationToken`
 })
@@ -516,7 +516,7 @@ The following Global operations are available through the Local API:
 
 ```js
 // Result will be the Header Global.
-const result = await payload.findGlobal({
+const result = await nextbase.findGlobal({
   slug: 'header', // required
   depth: 2,
   locale: 'en',
@@ -531,7 +531,7 @@ const result = await payload.findGlobal({
 
 ```js
 // Result will be the updated Header Global.
-const result = await payload.updateGlobal({
+const result = await nextbase.updateGlobal({
   slug: 'header', // required
   data: {
     // required
@@ -540,7 +540,7 @@ const result = await payload.updateGlobal({
         url: 'https://google.com',
       },
       {
-        url: 'https://payloadcms.com',
+        url: 'https://cms.example.invalid',
       },
     ],
   },
@@ -562,7 +562,7 @@ Here is an example of usage:
 
 ```ts
 // Properly inferred as `Post` type
-const post = await payload.create({
+const post = await nextbase.create({
   collection: 'posts',
   overrideAccess: true,
 

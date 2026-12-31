@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import type { Limit } from '../types.js'
 
@@ -12,7 +12,7 @@ import type { Limit } from '../types.js'
  */
 export async function resolveLimit(args: {
   limit?: Limit
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<number | undefined> {
   const { limit, req } = args
 

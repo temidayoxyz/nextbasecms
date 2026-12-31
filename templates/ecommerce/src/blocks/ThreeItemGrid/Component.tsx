@@ -1,9 +1,9 @@
-import type { Product, ThreeItemGridBlock as ThreeItemGridBlockProps } from '@/payload-types'
+import type { Product, ThreeItemGridBlock as ThreeItemGridBlockProps } from '@/nextbase-types'
 
 import { GridTileImage } from '@/components/Grid/tile'
 import Link from 'next/link'
 import React from 'react'
-import type { DefaultDocumentIDType } from 'payload'
+import type { DefaultDocumentIDType } from 'nextbase'
 
 type Props = { item: Product; priority?: boolean; size: 'full' | 'half' }
 

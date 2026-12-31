@@ -1,7 +1,7 @@
 'use client'
-import type { ServerFunctionClient } from 'payload'
+import type { ServerFunctionClient } from 'nextbase'
 
-import { RootProviders } from '@payloadcms/ui'
+import { RootProviders } from '@nextbasecms/ui'
 import { Outlet } from '@tanstack/react-router'
 import React, { createContext, use } from 'react'
 
@@ -12,11 +12,11 @@ import { TanStackRouterAdapter } from '../../router.js'
 export const ServerFunctionContext = createContext<ServerFunctionClient | undefined>(undefined)
 
 /** Binds the decoded layout model to the app's client-local dispatcher. */
-export function PayloadRootProviders({ data }: { data: RootLayoutData }) {
+export function NextbaseRootProviders({ data }: { data: RootLayoutData }) {
   const serverFunction = use(ServerFunctionContext)
 
   if (!serverFunction) {
-    throw new Error('PayloadRootProviders must be rendered within PayloadLayout')
+    throw new Error('NextbaseRootProviders must be rendered within NextbaseLayout')
   }
 
   return (

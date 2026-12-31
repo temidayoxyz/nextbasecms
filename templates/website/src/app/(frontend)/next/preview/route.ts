@@ -1,8 +1,8 @@
-import configPromise from '@payload-config'
+import configPromise from '@nextbase-config'
 import { draftMode } from 'next/headers'
 import { redirect } from 'next/navigation'
 import type { NextRequest } from 'next/server'
-import { getPayload } from 'payload'
+import { getNextbase } from 'nextbase'
 
 export type PreviewSearchParams = {
   path: string
@@ -28,17 +28,17 @@ export async function GET(req: NextRequest): Promise<Response> {
     return new Response(null, { status: 400 })
   }
 
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
   const draft = await draftMode()
   try {
-    const { user } = await payload.auth({ headers: req.headers })
+    const { user } = await nextbase.auth({ headers: req.headers })
     if (!user) {
       draft.disable()
       return new Response(null, { status: 403 })
     }
   } catch (error) {
     draft.disable()
-    payload.logger.error({ err: error }, 'Error verifying token for live preview')
+    nextbase.logger.error({ err: error }, 'Error verifying token for live preview')
     return new Response(null, { status: 403 })
   }
 

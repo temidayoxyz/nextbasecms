@@ -1,7 +1,7 @@
 import type { SerializedEditorState, SerializedLexicalNode } from 'lexical'
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-import { generateFrontendURL } from 'payload'
+import { generateFrontendURL } from 'nextbase'
 
 import type { SerializedLinkNode } from './schema.js'
 
@@ -12,7 +12,7 @@ import { recurseNodeTree } from '../../../utilities/recurseNodeTree.js'
  * to it, so after a `locale: 'all'` read `req.locale` can belong to another locale. Uses a Proxy
  * so the native `Request` accessors and methods keep working and writes never reach the shared `req`.
  */
-const withLocale = (req: PayloadRequest, locale: string): PayloadRequest => {
+const withLocale = (req: NextbaseRequest, locale: string): NextbaseRequest => {
   const overrides: Record<PropertyKey, unknown> = { locale }
 
   return new Proxy(req, {
@@ -39,7 +39,7 @@ export const attachFrontendURL = async ({
 }: {
   locale?: string
   node: SerializedLinkNode
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<void> => {
   const doc = node.fields?.doc
 
@@ -47,7 +47,7 @@ export const attachFrontendURL = async ({
     node.fields?.linkType !== 'internal' ||
     !doc?.value ||
     typeof doc.value !== 'object' ||
-    !req.payload.collections[doc.relationTo]?.config.generateFrontendURL
+    !req.nextbase.collections[doc.relationTo]?.config.generateFrontendURL
   ) {
     return
   }

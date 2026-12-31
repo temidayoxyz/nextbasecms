@@ -1,6 +1,6 @@
-import type { GenerateViewMetadata, MetaConfig, SanitizedCollectionConfig } from 'payload'
+import type { GenerateViewMetadata, MetaConfig, SanitizedCollectionConfig } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 
 import { formatMetadata } from '../../utilities/formatMetadata.js'
 

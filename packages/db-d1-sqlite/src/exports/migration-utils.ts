@@ -1,4 +1,4 @@
-export { getBlocksToJsonMigrator } from '@payloadcms/drizzle'
-export { migrateSQLRowIDs } from '@payloadcms/drizzle'
+export { getBlocksToJsonMigrator } from '@nextbasecms/drizzle'
+export { migrateSQLRowIDs } from '@nextbasecms/drizzle'
 
-export { migrateSqliteSizesToVariants as migrateSizesToVariants } from '@payloadcms/drizzle/sqlite'
+export { migrateSqliteSizesToVariants as migrateSizesToVariants } from '@nextbasecms/drizzle/sqlite'

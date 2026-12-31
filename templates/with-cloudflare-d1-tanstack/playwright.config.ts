@@ -15,7 +15,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
   retries: process.env.CI ? 2 : 0,
-  /* The tests share one local D1, and the schema push test edits the Payload config, so run them one at a time. */
+  /* The tests share one local D1, and the schema push test edits the Nextbase config, so run them one at a time. */
   workers: 1,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',

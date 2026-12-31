@@ -1,6 +1,6 @@
-import type { WorkflowConfig } from 'payload'
+import type { WorkflowConfig } from 'nextbase'
 
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 
 /**
  * A workflow that uses exclusive concurrency to prevent parallel execution
@@ -28,7 +28,7 @@ export const exclusiveConcurrencyWorkflow: WorkflowConfig<'exclusiveConcurrency'
     await inlineTask('step1', {
       task: async ({ req }) => {
         // Create a simple doc to track execution order
-        await req.payload.create({
+        await req.nextbase.create({
           collection: 'simple',
           data: {
             title: `started:${job.input.resourceId}:${job.id}`,
@@ -46,7 +46,7 @@ export const exclusiveConcurrencyWorkflow: WorkflowConfig<'exclusiveConcurrency'
     await inlineTask('step2', {
       task: async ({ req }) => {
         // Create another doc to mark completion
-        await req.payload.create({
+        await req.nextbase.create({
           collection: 'simple',
           data: {
             title: `completed:${job.input.resourceId}:${job.id}`,

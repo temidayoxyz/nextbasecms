@@ -1,6 +1,6 @@
-import type { Crop, Document, FocalPoint } from 'payload'
+import type { Crop, Document, FocalPoint } from 'nextbase'
 
-import { isNumber } from 'payload/shared'
+import { isNumber } from 'nextbase/shared'
 
 /** The crop saved in `doc._transforms`, or `undefined` when there is none. */
 export function getSavedCrop({ doc }: { doc?: Document }): Omit<Crop, 'unit'> | undefined {
@@ -19,7 +19,7 @@ export function getSavedCrop({ doc }: { doc?: Document }): Omit<Crop, 'unit'> | 
 
 /**
  * The focal point saved in `doc._transforms`, rounded to whole percent as `focalX`/`focalY` are.
- * A document saved before `_transforms` existed has only `focalX`/`focalY`. Payload does not save
+ * A document saved before `_transforms` existed has only `focalX`/`focalY`. Nextbase does not save
  * a focal point at the center, so `focalX`/`focalY` at the center also mean "no focal point".
  */
 export function getSavedFocalPoint({ doc }: { doc?: Document }): FocalPoint | undefined {

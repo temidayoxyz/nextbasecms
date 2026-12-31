@@ -82,14 +82,14 @@ export const Pages = {
     const result = await runTransform({ source: input, transform: migrateForceSelect })
 
     expect(result).not.toContain('forceSelect')
-    expect(result).toContain(`import { deepMergeSimple } from 'payload/shared'`)
+    expect(result).toContain(`import { deepMergeSimple } from 'nextbase/shared'`)
     expect(result).toMatch(
       /select:\s*\(\{\s*select\s*\}\)\s*=>\s*\(select\s*\?\s*deepMergeSimple\(select,\s*\{[\s\S]*group:[\s\S]*sub:\s*true[\s\S]*\}\)\s*:\s*undefined\)/,
     )
   })
 
   it('does not duplicate the deepMergeSimple import on rerun', async () => {
-    const input = `import { deepMergeSimple } from 'payload/shared'
+    const input = `import { deepMergeSimple } from 'nextbase/shared'
 
 export const Pages = {
   slug: 'pages',
@@ -104,6 +104,6 @@ export const Pages = {
 
     const result = await runTransform({ source: input, transform: migrateForceSelect })
 
-    expect(result.match(/from 'payload\/shared'/g)?.length).toBe(1)
+    expect(result.match(/from 'nextbase\/shared'/g)?.length).toBe(1)
   })
 })

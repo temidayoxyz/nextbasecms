@@ -1,4 +1,4 @@
-import type { MigrateUpArgs } from '@payloadcms/db-mongodb'
+import type { MigrateUpArgs } from '@nextbasecms/db-mongodb'
 
 import { home } from '../seed/home'
 
@@ -10,11 +10,11 @@ import { contactForm } from '../seed/contactForm'
 import { signUp } from '../seed/signUp'
 import { signUpForm } from '../seed/signUpForm'
 
-export async function up({ payload }: MigrateUpArgs): Promise<void> {
-  await payload.create({
+export async function up({ nextbase }: MigrateUpArgs): Promise<void> {
+  await nextbase.create({
     collection: 'users',
     data: {
-      email: 'demo@payloadcms.com',
+      email: 'demo@nextbasecms.com',
       password: 'demo',
     },
     overrideAccess: true,
@@ -22,7 +22,7 @@ export async function up({ payload }: MigrateUpArgs): Promise<void> {
 
   const basicFormJSON = JSON.parse(JSON.stringify(basicForm))
 
-  const { id: basicFormID } = await payload.create({
+  const { id: basicFormID } = await nextbase.create({
     collection: 'forms',
     data: basicFormJSON,
     overrideAccess: true,
@@ -30,7 +30,7 @@ export async function up({ payload }: MigrateUpArgs): Promise<void> {
 
   const contactFormJSON = JSON.parse(JSON.stringify(contactForm))
 
-  const { id: contactFormID } = await payload.create({
+  const { id: contactFormID } = await nextbase.create({
     collection: 'forms',
     data: contactFormJSON,
     overrideAccess: true,
@@ -38,7 +38,7 @@ export async function up({ payload }: MigrateUpArgs): Promise<void> {
 
   const advancedFormJSON = JSON.parse(JSON.stringify(advancedForm))
 
-  const { id: advancedFormID } = await payload.create({
+  const { id: advancedFormID } = await nextbase.create({
     collection: 'forms',
     data: advancedFormJSON,
     overrideAccess: true,
@@ -46,7 +46,7 @@ export async function up({ payload }: MigrateUpArgs): Promise<void> {
 
   const signUpFormJSON = JSON.parse(JSON.stringify(signUpForm))
 
-  const { id: signUpFormID } = await payload.create({
+  const { id: signUpFormID } = await nextbase.create({
     collection: 'forms',
     data: signUpFormJSON,
     overrideAccess: true,
@@ -68,31 +68,31 @@ export async function up({ payload }: MigrateUpArgs): Promise<void> {
     JSON.stringify(signUp).replace(/\{\{SIGNUP_FORM_ID\}\}/g, signUpFormID.toString()),
   )
 
-  await payload.create({
+  await nextbase.create({
     collection: 'pages',
     data: homePageJSON,
     overrideAccess: true,
   })
 
-  const { id: contactPageID } = await payload.create({
+  const { id: contactPageID } = await nextbase.create({
     collection: 'pages',
     data: contactPageJSON,
     overrideAccess: true,
   })
 
-  const { id: advancedPageID } = await payload.create({
+  const { id: advancedPageID } = await nextbase.create({
     collection: 'pages',
     data: advancedPageJSON,
     overrideAccess: true,
   })
 
-  const { id: signupPageID } = await payload.create({
+  const { id: signupPageID } = await nextbase.create({
     collection: 'pages',
     data: signupPageJSON,
     overrideAccess: true,
   })
 
-  await payload.updateGlobal({
+  await nextbase.updateGlobal({
     slug: 'main-menu',
     data: {
       navItems: [

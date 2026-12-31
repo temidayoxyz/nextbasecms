@@ -1,4 +1,4 @@
-import type { FileData, Payload } from 'payload'
+import type { FileData, Nextbase } from 'nextbase'
 
 import { readdir, readFile, rm } from 'fs/promises'
 import path from 'path'
@@ -6,8 +6,8 @@ import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
-// eslint-disable-next-line payload/no-relative-monorepo-imports -- Exercise the same inherited policy wrapper used during config sanitization.
-import { createInheritedReadVersionsAccess } from '../../packages/payload/src/collections/config/defaults.js'
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports -- Exercise the same inherited policy wrapper used during config sanitization.
+import { createInheritedReadVersionsAccess } from '../../packages/nextbase/src/collections/config/defaults.js'
 import { test } from '../__helpers/int/vitest.js'
 import { versionedCloudFiles } from '../plugin-cloud-storage/versionedCloudStorage.js'
 import { sourceReadCalls } from './collections/DynamicMedia.js'
@@ -35,12 +35,12 @@ test.suite('Historical request-time files', { config: './config.ts' }, () => {
   })
 
   test('should render the historical main file without changing its saved state or files', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { bytes, selected } = await replaceImage({ payload })
+    const { bytes, selected } = await replaceImage({ nextbase })
     const filesBefore = (await readdir(versionedDynamicMediaDir)).sort()
-    const collection = payload.collections[versionedDynamicMediaSlug].config
+    const collection = nextbase.collections[versionedDynamicMediaSlug].config
     const originalRead = collection.access.read
     const checkedModes: boolean[] = []
     let response: Response
@@ -76,20 +76,20 @@ test.suite('Historical request-time files', { config: './config.ts' }, () => {
       { crop: savedCrop, purpose: 'persisted-default', variantName: undefined },
     ])
     expect((await readdir(versionedDynamicMediaDir)).sort()).toEqual(filesBefore)
-    expect(await readVersion({ id: selected.id, payload })).toEqual(selected)
+    expect(await readVersion({ id: selected.id, nextbase })).toEqual(selected)
   })
 
   test('should serve version API URLs when the main file and original share a filename', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: versionedDynamicMediaSlug,
       data: { _status: 'published', _transforms: { crop: savedCrop } },
       file: { name: 'shared.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
-    const { docs } = await payload.findVersions({
+    const { docs } = await nextbase.findVersions({
       collection: versionedDynamicMediaSlug,
       where: { parent: { equals: created.id } },
     })
@@ -120,10 +120,10 @@ test.suite('Historical request-time files', { config: './config.ts' }, () => {
   })
 
   test('should apply request params to an old request-time version', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { selected } = await replaceImage({ payload })
+    const { selected } = await replaceImage({ nextbase })
     const response = await restClient.GET(
       `/${versionedDynamicMediaSlug}/file/${selected.version.filename}?version=${selected.id}&w=200`,
     )
@@ -140,10 +140,10 @@ test.suite('Historical request-time files', { config: './config.ts' }, () => {
   })
 
   test('should deny request params on an old version without transform access', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { selected } = await replaceImage({ payload })
+    const { selected } = await replaceImage({ nextbase })
     const response = await restClient.GET(
       `/${versionedDynamicMediaSlug}/file/${selected.version.variants!.card!.filename}?version=${selected.id}&w=200&q=70`,
       { auth: false, headers: { 'x-test-sign-image': 'true' }, redirect: 'manual' },
@@ -156,28 +156,28 @@ test.suite('Historical request-time files', { config: './config.ts' }, () => {
 
   for (const policy of ['read', 'readVersions'] as const) {
     test(`should apply ${policy} constraints in the requested locale before transforming a historical file`, async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const { selected } = await replaceImage({ payload })
-      const collection = payload.collections[versionedDynamicMediaSlug].config
+      const { selected } = await replaceImage({ nextbase })
+      const collection = nextbase.collections[versionedDynamicMediaSlug].config
       const originalAccess = collection.access[policy]
 
       if (policy === 'read') {
-        await payload.update({
+        await nextbase.update({
           id: selected.parent,
           collection: versionedDynamicMediaSlug,
           data: { alt: 'visible' },
           locale: 'en',
         })
-        await payload.update({
+        await nextbase.update({
           id: selected.parent,
           collection: versionedDynamicMediaSlug,
           data: { alt: 'hidden' },
           locale: 'es',
         })
       } else {
-        await payload.db.updateVersion({
+        await nextbase.db.updateVersion({
           id: selected.id,
           collection: versionedDynamicMediaSlug,
           versionData: { version: { ...selected.version, alt: { en: 'visible', es: 'hidden' } } },
@@ -208,11 +208,11 @@ test.suite('Historical request-time files', { config: './config.ts' }, () => {
   }
 
   test('should pass the parent ID to inherited version access and enforce its saved-field constraint', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { selected } = await replaceImage({ payload })
-    const collection = payload.collections[versionedDynamicMediaSlug].config
+    const { selected } = await replaceImage({ nextbase })
+    const collection = nextbase.collections[versionedDynamicMediaSlug].config
     const originalReadVersions = collection.access.readVersions
     const seenIDs: (number | string | undefined)[] = []
 
@@ -236,12 +236,12 @@ test.suite('Historical request-time files', { config: './config.ts' }, () => {
   })
 
   test('should deny a trashed version before executing its request transformer', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { selected } = await replaceImage({ payload })
+    const { selected } = await replaceImage({ nextbase })
 
-    await payload.db.updateVersion({
+    await nextbase.db.updateVersion({
       id: selected.id,
       collection: versionedDynamicMediaSlug,
       versionData: { version: { ...selected.version, deletedAt: new Date().toISOString() } },
@@ -257,11 +257,11 @@ test.suite('Historical request-time files', { config: './config.ts' }, () => {
   })
 
   test('should not let transform-only access read a historical file, with or without request parameters', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { selected } = await replaceImage({ payload })
-    const collection = payload.collections[versionedDynamicMediaSlug].config
+    const { selected } = await replaceImage({ nextbase })
+    const collection = nextbase.collections[versionedDynamicMediaSlug].config
     const originalRead = collection.access.read
     const url =
       `/${versionedDynamicMediaSlug}/file/${selected.version.variants!.card!.filename}?version=${selected.id}` as const
@@ -279,10 +279,10 @@ test.suite('Historical request-time files', { config: './config.ts' }, () => {
   })
 
   test('should use historical cloud storage identity and reject another prefix', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { bytes, selected } = await replaceImage({ collection: versionedCloudMediaSlug, payload })
+    const { bytes, selected } = await replaceImage({ collection: versionedCloudMediaSlug, nextbase })
     const filename = selected.version.variants!.card!.filename
     const url = `/${versionedCloudMediaSlug}/file/${filename}?version=${selected.id}` as const
 
@@ -306,11 +306,11 @@ test.suite('Historical request-time files', { config: './config.ts' }, () => {
   })
 
   test('should reject a historical size removed from the current configuration before reading its original', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { selected } = await replaceImage({ payload })
-    const upload = payload.collections[versionedDynamicMediaSlug].config.upload
+    const { selected } = await replaceImage({ nextbase })
+    const upload = nextbase.collections[versionedDynamicMediaSlug].config.upload
     const variants = upload.variants
 
     try {
@@ -331,13 +331,13 @@ test.suite('Historical request-time files', { config: './config.ts' }, () => {
 
 async function replaceImage({
   collection = versionedDynamicMediaSlug,
-  payload,
+  nextbase,
 }: {
   collection?: typeof versionedCloudMediaSlug | typeof versionedDynamicMediaSlug
-  payload: Payload
+  nextbase: Nextbase
 }) {
   const bytes = await readFile(imageFixture)
-  const created = await payload.create({
+  const created = await nextbase.create({
     collection,
     data: {
       _status: 'published',
@@ -347,7 +347,7 @@ async function replaceImage({
     },
     file: { name: 'historical.png', data: bytes, mimetype: 'image/png', size: bytes.length },
   })
-  const { docs } = await payload.db.findVersions({
+  const { docs } = await nextbase.db.findVersions({
     collection,
     limit: 1,
     where: { parent: { equals: created.id } },
@@ -355,7 +355,7 @@ async function replaceImage({
   const selectedID = docs[0]!.id
   const nextBytes = await sharp(bytes).flop().png().toBuffer()
 
-  await payload.update({
+  await nextbase.update({
     id: created.id,
     collection,
     data: {
@@ -369,19 +369,19 @@ async function replaceImage({
   requestCropCalls.length = 0
   sourceReadCalls.length = 0
 
-  return { bytes, created, selected: await readVersion({ collection, id: selectedID, payload }) }
+  return { bytes, created, selected: await readVersion({ collection, id: selectedID, nextbase }) }
 }
 
 async function readVersion({
   collection = versionedDynamicMediaSlug,
   id,
-  payload,
+  nextbase,
 }: {
   collection?: typeof versionedCloudMediaSlug | typeof versionedDynamicMediaSlug
   id: number | string
-  payload: Payload
+  nextbase: Nextbase
 }) {
-  const { docs } = await payload.db.findVersions<
+  const { docs } = await nextbase.db.findVersions<
     { alt?: Record<string, string> | string } & FileData
   >({
     collection,

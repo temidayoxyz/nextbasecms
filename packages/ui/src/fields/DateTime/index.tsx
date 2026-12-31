@@ -1,8 +1,8 @@
 'use client'
-import type { DateFieldClientProps, DateFieldValidation } from 'payload'
+import type { DateFieldClientProps, DateFieldValidation } from 'nextbase'
 
 import { TZDateMini as TZDate } from '@date-fns/tz/date/mini'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import { transpose } from 'date-fns'
 import React, { useCallback, useMemo } from 'react'
 

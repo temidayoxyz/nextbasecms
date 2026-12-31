@@ -2,7 +2,7 @@ import type { TestDetails } from '@playwright/test'
 
 import { test as playwrightTest } from '@playwright/test'
 
-type PayloadFramework = 'next' | 'tanstack-start'
+type NextbaseFramework = 'next' | 'tanstack-start'
 
 type TestBody = Parameters<typeof playwrightTest>[2]
 
@@ -14,11 +14,11 @@ type TestOptions = {
    * - 'tanstack-start': Run only on TanStack Start
    * - 'rsc': Alias for 'all'. RSC is always enabled; retained to mark tests that assert server component rendering.
    */
-  framework?: 'all' | 'rsc' | PayloadFramework
+  framework?: 'all' | 'rsc' | NextbaseFramework
 } & TestDetails
 
-const currentFramework: PayloadFramework =
-  (process.env.PAYLOAD_FRAMEWORK as PayloadFramework) || 'next'
+const currentFramework: NextbaseFramework =
+  (process.env.NEXTBASE_FRAMEWORK as NextbaseFramework) || 'next'
 
 /**
  * Custom `test` wrapper that supports framework-specific test execution.

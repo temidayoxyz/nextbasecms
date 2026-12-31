@@ -29,11 +29,11 @@ test.describe('Frontend', () => {
   test('can go on homepage', async ({ page }) => {
     await page.goto(baseURL)
 
-    await expect(page).toHaveTitle(/Payload Ecommerce Template/)
+    await expect(page).toHaveTitle(/Nextbase Ecommerce Template/)
 
     const heading = page.locator('h1').first()
 
-    await expect(heading).toHaveText('Payload Ecommerce Template')
+    await expect(heading).toHaveText('Nextbase Ecommerce Template')
   })
 
   test('can sign up and subsequently login', async ({ page }) => {
@@ -71,7 +71,7 @@ test.describe('Frontend', () => {
     await addToCartAndConfirm(page, {
       productName: 'Test Product With Variants',
       productSlug: 'test-product-variants',
-      variant: 'Payload',
+      variant: 'Nextbase',
     })
   })
 
@@ -88,7 +88,7 @@ test.describe('Frontend', () => {
     await addToCartAndConfirm(page, {
       productName: 'Test Product With Variants',
       productSlug: 'test-product-variants',
-      variant: 'Payload',
+      variant: 'Nextbase',
     })
 
     await removeFromCartAndConfirm(page)
@@ -241,7 +241,7 @@ test.describe('Frontend', () => {
 
     await page.goto(`${baseURL}/admin/collections/variants`)
     const testProductWithVariantsLink = page.getByRole('link', {
-      name: 'Test Product With Variants — Payload',
+      name: 'Test Product With Variants — Nextbase',
       exact: true,
     })
     await testProductWithVariantsLink.click()
@@ -421,11 +421,11 @@ test.describe('Frontend', () => {
     const variantTypeID = (await variantType.json()).doc.id
 
     const brands = [
-      { label: 'Payload', value: 'payload' },
+      { label: 'Nextbase', value: 'nextbase' },
       { label: 'Figma', value: 'figma' },
     ]
 
-    const [payload, figma] = await Promise.all(
+    const [nextbase, figma] = await Promise.all(
       brands.map((option) =>
         request.post(`${baseURL}/api/variantOptions`, {
           data: {
@@ -436,7 +436,7 @@ test.describe('Frontend', () => {
       ),
     )
 
-    const payloadVariantID = (await payload.json()).doc.id
+    const nextbaseVariantID = (await nextbase.json()).doc.id
     const figmaVariantID = (await figma.json()).doc.id
 
     await loginFromUI(page, adminEmail, adminPassword)
@@ -470,11 +470,11 @@ test.describe('Frontend', () => {
 
     const productID = (await productWithVariants.json()).doc.id
 
-    const variantPayload = await request.post(`${baseURL}/api/variants`, {
+    const variantNextbase = await request.post(`${baseURL}/api/variants`, {
       data: {
         product: productID,
         variantType: variantTypeID,
-        options: [payloadVariantID],
+        options: [nextbaseVariantID],
         priceInUSDEnabled: true,
         priceInUSD: 1000,
         inventory: 50,

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { FormHeader, MinimalTemplate } from '@payloadcms/ui/rsc'
+import { FormHeader, MinimalTemplate } from '@nextbasecms/ui/rsc'
 
 type Props = {
   isAuthenticated: boolean

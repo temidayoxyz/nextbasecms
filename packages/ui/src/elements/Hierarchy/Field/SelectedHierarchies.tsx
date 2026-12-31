@@ -1,5 +1,5 @@
 'use client'
-import { formatAdminURL, HIERARCHY_CONTENTS_FIELD } from 'payload/shared'
+import { formatAdminURL, HIERARCHY_CONTENTS_FIELD } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 

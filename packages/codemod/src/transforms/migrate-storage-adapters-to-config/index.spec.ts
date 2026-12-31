@@ -46,9 +46,9 @@ describe('migrate-storage-adapters-to-config', () => {
   })
 
   it('moves multiple storage adapters from plugins in one pass', async () => {
-    const input = `import { s3Storage } from '@payloadcms/storage-s3'
-import { gcsStorage } from '@payloadcms/storage-gcs'
-import { buildConfig } from 'payload'
+    const input = `import { s3Storage } from '@nextbasecms/storage-s3'
+import { gcsStorage } from '@nextbasecms/storage-gcs'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   plugins: [
@@ -66,8 +66,8 @@ export default buildConfig({
   })
 
   it('no-ops when storage already contains the adapter (idempotency on partial migration)', async () => {
-    const alreadyMigrated = `import { s3Storage } from '@payloadcms/storage-s3'
-import { buildConfig } from 'payload'
+    const alreadyMigrated = `import { s3Storage } from '@nextbasecms/storage-s3'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   collections: [],

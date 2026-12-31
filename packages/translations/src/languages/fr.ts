@@ -489,7 +489,7 @@ export const frTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Coller ci-dessous',
     pasteField: 'Coller le champ',
     pasteRow: 'Coller la ligne',
-    payloadSettings: 'Paramètres de Nextbase',
+    nextbaseSettings: 'Paramètres de Nextbase',
     permanentlyDelete: 'Supprimer définitivement',
     permanentlyDeletedCountSuccessfully: 'Supprimé définitivement {{count}} {{label}} avec succès.',
     perPage: 'Par Page: {{limit}}',

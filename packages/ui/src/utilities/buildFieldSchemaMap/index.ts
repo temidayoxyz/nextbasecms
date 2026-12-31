@@ -1,7 +1,7 @@
-import type { I18n } from '@payloadcms/translations'
-import type { Field, FieldSchemaMap, SanitizedConfig, TextField } from 'payload'
+import type { I18n } from '@nextbasecms/translations'
+import type { Field, FieldSchemaMap, SanitizedConfig, TextField } from 'nextbase'
 
-import { confirmPassword, password } from 'payload/shared'
+import { confirmPassword, password } from 'nextbase/shared'
 
 import { traverseFields } from './traverseFields.js'
 

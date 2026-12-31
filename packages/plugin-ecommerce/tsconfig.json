@@ -3,5 +3,5 @@
   "compilerOptions": {
     "strict": true,
   },
-  "references": [{ "path": "../payload" }, { "path": "../ui" }, { "path": "../translations" }]
+  "references": [{ "path": "../nextbase" }, { "path": "../ui" }, { "path": "../translations" }]
 }

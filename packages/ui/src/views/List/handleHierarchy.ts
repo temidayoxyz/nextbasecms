@@ -1,20 +1,20 @@
 import type {
   HierarchyViewData,
-  PayloadRequest,
+  NextbaseRequest,
   RelatedDocumentsGrouped,
   SanitizedCollectionConfig,
   SanitizedPermissions,
   TypeWithID,
   Where,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { getAncestors } from 'payload'
+import { getTranslation } from '@nextbasecms/translations'
+import { getAncestors } from 'nextbase'
 import {
   combineWhereConstraints,
   DEFAULT_HIERARCHY_LIST_LIMIT,
   HIERARCHY_CONTENTS_FIELD,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 /**
  * Fetches hierarchy data for a collection with a selected parent.
@@ -36,11 +36,11 @@ export const handleHierarchy = async ({
   collectionSlug: string
   parentId: null | number | string
   permissions?: SanitizedPermissions
-  req: PayloadRequest
+  req: NextbaseRequest
   search?: string
   /** Filter hierarchy items by their collectionSpecific type field */
   typeFilter?: string[]
-  user: PayloadRequest['user']
+  user: NextbaseRequest['user']
 }): Promise<HierarchyViewData> => {
   const hierarchyConfig =
     collectionConfig.hierarchy && typeof collectionConfig.hierarchy === 'object'
@@ -62,7 +62,7 @@ export const handleHierarchy = async ({
   if (parentId !== null) {
     try {
       const [item, ancestors] = await Promise.all([
-        req.payload.findByID({
+        req.nextbase.findByID({
           id: parentId,
           collection: collectionSlug,
           depth: 0,
@@ -81,7 +81,7 @@ export const handleHierarchy = async ({
       parent = item
       breadcrumbs = ancestors
     } catch (_error) {
-      req.payload.logger.warn({
+      req.nextbase.logger.warn({
         msg: `Hierarchy item not found: ${parentId}`,
       })
     }
@@ -135,7 +135,7 @@ export const handleHierarchy = async ({
   const childrenWhere = conditions.length > 1 ? { and: conditions } : parentCondition
 
   // Fetch children (hierarchy items with this parent, or root items if parentId is null)
-  const childrenData = await req.payload.find({
+  const childrenData = await req.nextbase.find({
     collection: collectionSlug,
     depth: 0,
     draft: true,
@@ -165,7 +165,7 @@ export const handleHierarchy = async ({
       continue
     }
 
-    const relatedCollectionConfig = req.payload.collections[relatedSlug]?.config
+    const relatedCollectionConfig = req.nextbase.collections[relatedSlug]?.config
     if (!relatedCollectionConfig) {
       continue
     }
@@ -223,7 +223,7 @@ export const handleHierarchy = async ({
     const where = combineWhereConstraints([whereWithSearch, relatedBaseFilter])
 
     try {
-      const data = await req.payload.find({
+      const data = await req.nextbase.find({
         collection: relatedSlug,
         depth: 0,
         draft: true,
@@ -248,7 +248,7 @@ export const handleHierarchy = async ({
         }
       }
     } catch (error) {
-      req.payload.logger.warn({
+      req.nextbase.logger.warn({
         err: error,
         msg: `Failed to query related collection ${relatedSlug}`,
       })
@@ -267,7 +267,7 @@ export const handleHierarchy = async ({
 
     if (typeValues && typeValues.length > 0) {
       allowedCollections = typeValues.map((slug) => {
-        const config = req.payload.collections[slug]?.config
+        const config = req.nextbase.collections[slug]?.config
         const label = config ? getTranslation(config.labels?.plural, req.i18n) : slug
         return { slug, label }
       })

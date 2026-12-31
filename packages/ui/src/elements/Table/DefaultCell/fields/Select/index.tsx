@@ -1,8 +1,8 @@
 'use client'
-import type { DefaultCellComponentProps, OptionObject, SelectFieldClient } from 'payload'
+import type { DefaultCellComponentProps, OptionObject, SelectFieldClient } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { optionsAreObjects } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { optionsAreObjects } from 'nextbase/shared'
 import React from 'react'
 
 import { useTranslation } from '../../../../../providers/Translation/index.js'

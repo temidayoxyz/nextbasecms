@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import { dynamicMediaDir, dynamicMediaSlug } from '../shared.js'
 

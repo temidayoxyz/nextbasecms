@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, Popup, PopupList } from '@payloadcms/ui'
+import { Button, Popup, PopupList } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../shared.js'

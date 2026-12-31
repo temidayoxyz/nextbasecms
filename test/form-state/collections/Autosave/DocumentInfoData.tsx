@@ -1,6 +1,6 @@
 'use client'
 
-import { useDocumentInfo, useFormFields } from '@payloadcms/ui'
+import { useDocumentInfo, useFormFields } from '@nextbasecms/ui'
 
 export const DocumentInfoData = () => {
   const { data } = useDocumentInfo()

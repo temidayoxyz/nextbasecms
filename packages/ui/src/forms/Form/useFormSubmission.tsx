@@ -1,6 +1,6 @@
 'use client'
 
-import type { FormState, ValidationFieldError } from 'payload'
+import type { FormState, ValidationFieldError } from 'nextbase'
 import type { Dispatch, RefObject } from 'react'
 
 import { dequal } from 'dequal/lite'
@@ -10,7 +10,7 @@ import {
   hasDraftValidationEnabled,
   parseErrorResponse,
   wait,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { v4 as uuidv4 } from 'uuid'

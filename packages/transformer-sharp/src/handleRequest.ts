@@ -1,4 +1,4 @@
-import type { HandleTransformRequestArgs, HandleTransformRequestResult } from 'payload'
+import type { HandleTransformRequestArgs, HandleTransformRequestResult } from 'nextbase'
 import type { SharpOptions } from 'sharp'
 
 import type { SharpDependency, SharpDynamicDefaults } from './types.js'
@@ -13,7 +13,7 @@ const ANIMATED_MIME_TYPES = ['image/avif', 'image/gif', 'image/webp']
  * dynamic parameters (`width`, `height`, `withoutEnlargement`), retrieves the
  * source exactly once — only after validation passes — and resizes it while
  * preserving the source format. Unexpected Sharp errors are left to propagate
- * uncaught; Payload's orchestrator logs and aborts the pipeline.
+ * uncaught; Nextbase's orchestrator logs and aborts the pipeline.
  */
 export function createHandleRequest({
   dynamicDefaults,

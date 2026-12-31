@@ -8,21 +8,21 @@ importers:
 
   .:
     dependencies:
-      '@payloadcms/db-mongodb':
+      '@nextbasecms/db-mongodb':
         specifier: latest
-        version: 3.0.2(payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))
-      '@payloadcms/email-nodemailer':
+        version: 3.0.2(nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))
+      '@nextbasecms/email-nodemailer':
         specifier: latest
-        version: 3.0.2(payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))
-      '@payloadcms/next':
+        version: 3.0.2(nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))
+      '@nextbasecms/next':
         specifier: latest
-        version: 3.0.2(@types/react@19.2.1)(graphql@16.9.0)(monaco-editor@0.52.0)(next@15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4))(payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
-      '@payloadcms/richtext-lexical':
+        version: 3.0.2(@types/react@19.2.1)(graphql@16.9.0)(monaco-editor@0.52.0)(next@15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4))(nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
+      '@nextbasecms/richtext-lexical':
         specifier: latest
         version: 3.0.2(f1b6c08870f637092ed827a5beba5850)
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: latest
-        version: 3.0.2(@types/react@19.2.1)(monaco-editor@0.52.0)(next@15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4))(payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
+        version: 3.0.2(@types/react@19.2.1)(monaco-editor@0.52.0)(next@15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4))(nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
       cross-env:
         specifier: ^7.0.3
         version: 7.0.3
@@ -41,7 +41,7 @@ importers:
       next:
         specifier: ^15.4.10
         version: 15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4)
-      payload:
+      nextbase:
         specifier: latest
         version: 3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
       react:
@@ -51,9 +51,9 @@ importers:
         specifier: ^19.2.1
         version: 19.2.2(react@19.2.2)
     devDependencies:
-      '@payloadcms/graphql':
+      '@nextbasecms/graphql':
         specifier: latest
-        version: 3.0.2(graphql@16.9.0)(payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(typescript@5.5.2)
+        version: 3.0.2(graphql@16.9.0)(nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(typescript@5.5.2)
       '@swc/core':
         specifier: ^1.6.13
         version: 1.9.2(@swc/helpers@0.5.15)
@@ -729,33 +729,33 @@ packages:
     resolution: {integrity: sha512-nn5ozdjYQpUCZlWGuxcJY/KpxkWQs4DcbMCmKojjyrYDEAGy4Ce19NN4v5MduafTwJlbKc99UA8YhSVqq9yPZA==}
     engines: {node: '>=12.4.0'}
 
-  '@payloadcms/db-mongodb@3.0.2':
+  '@nextbasecms/db-mongodb@3.0.2':
     resolution: {integrity: sha512-BgwB0wSDUzsJeJyIOIVsr93JyHxoutRiPBYi4gRAQIFpQJ5fJOMoHR4u8ikpItnAsJ01laOPSnlhadLxvRiIXw==}
     peerDependencies:
-      payload: 3.0.2
+      nextbase: 3.0.2
 
-  '@payloadcms/email-nodemailer@3.0.2':
+  '@nextbasecms/email-nodemailer@3.0.2':
     resolution: {integrity: sha512-OipMQ6j8ABTBS01wtUVoYtQcPOGYjmtDlQWmSuZBhPx5FS2fVgiEDtYGEO7OtVq48Bxk0LtvxjlVE0QOhkPNIA==}
     engines: {node: ^18.20.2 || >=20.9.0}
     peerDependencies:
-      payload: 3.0.2
+      nextbase: 3.0.2
 
-  '@payloadcms/graphql@3.0.2':
+  '@nextbasecms/graphql@3.0.2':
     resolution: {integrity: sha512-7xNTt+8aDddgyU09fKUUtt1VoqxrrRzM40gU8X7oyQbJO1FMti141/7GEUeukFo1w8gXDaMu4xBgFwa+7dQcaw==}
     hasBin: true
     peerDependencies:
       graphql: ^16.8.1
-      payload: 3.0.2
+      nextbase: 3.0.2
 
-  '@payloadcms/next@3.0.2':
+  '@nextbasecms/next@3.0.2':
     resolution: {integrity: sha512-ju/bLNmR2oEunhLa3qfkVy8No/p9bGt7T1ee0/QbuCQMw3HAJ3KrIOhJUIv6X1fZmG63aNQGbefdnDtgMok5JQ==}
     engines: {node: ^18.20.2 || >=20.9.0}
     peerDependencies:
       graphql: ^16.8.1
       next: ^15.0.0
-      payload: 3.0.2
+      nextbase: 3.0.2
 
-  '@payloadcms/richtext-lexical@3.0.2':
+  '@nextbasecms/richtext-lexical@3.0.2':
     resolution: {integrity: sha512-NHxnIi8qIa5ug3JQ/oX4je+94FLGhofmP02RL7BoyknNIw8Jv0zZY4NJCgrUBpmRw4CVxCc+dikMY+5243B9vA==}
     engines: {node: ^18.20.2 || >=20.9.0}
     peerDependencies:
@@ -770,21 +770,21 @@ packages:
       '@lexical/selection': 0.20.0
       '@lexical/table': 0.20.0
       '@lexical/utils': 0.20.0
-      '@payloadcms/next': 3.0.2
+      '@nextbasecms/next': 3.0.2
       lexical: 0.20.0
-      payload: 3.0.2
+      nextbase: 3.0.2
       react: ^19.0.0 || ^19.0.0-rc-65a56d0e-20241020
       react-dom: ^19.0.0 || ^19.0.0-rc-65a56d0e-20241020
 
-  '@payloadcms/translations@3.0.2':
+  '@nextbasecms/translations@3.0.2':
     resolution: {integrity: sha512-qwixoVF5ECL4/O/I2y9qIymjrXSOF5eE0wo2bGm3g+XEg+vI/lqeQ2CEOduhETmy5r+aZtd6eE90ZsX5/N840w==}
 
-  '@payloadcms/ui@3.0.2':
+  '@nextbasecms/ui@3.0.2':
     resolution: {integrity: sha512-oztpIVZnbGs0IWqinzogEHf+zTBa7rRv/HK5o7ixjSE43DZ7tLiCYYmEJjiKt7XA3U2S5aI3YdMgHyGlx7KQTA==}
     engines: {node: ^18.20.2 || >=20.9.0}
     peerDependencies:
       next: ^15.0.0
-      payload: 3.0.2
+      nextbase: 3.0.2
       react: ^19.0.0 || ^19.0.0-rc-65a56d0e-20241020
       react-dom: ^19.0.0 || ^19.0.0-rc-65a56d0e-20241020
 
@@ -2375,7 +2375,7 @@ packages:
     resolution: {integrity: sha512-gDKb8aZMDeD/tZWs9P6+q0J9Mwkdl6xMV8TjnGP3qJVJ06bdMgkbBlLU8IdfOsIsFz2BW1rNVT3XuNEl8zPAvw==}
     engines: {node: '>=8'}
 
-  payload@3.0.2:
+  nextbase@3.0.2:
     resolution: {integrity: sha512-w7E+WI+tRlmiQVxHxLmTXIGrQTiNbmsCBohhJjXY5nMuKMt2AnV1SllX1z63gccXzyVvs+L+hSjdi0vuvegKzw==}
     engines: {node: ^18.20.2 || >=20.9.0}
     hasBin: true
@@ -3636,13 +3636,13 @@ snapshots:
 
   '@nolyfill/is-core-module@1.0.39': {}
 
-  '@payloadcms/db-mongodb@3.0.2(payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))':
+  '@nextbasecms/db-mongodb@3.0.2(nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))':
     dependencies:
       http-status: 1.6.2
       mongoose: 8.8.1
       mongoose-aggregate-paginate-v2: 1.1.2
       mongoose-paginate-v2: 1.8.5
-      payload: 3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
+      nextbase: 3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
       prompts: 2.4.2
       uuid: 10.0.0
     transitivePeerDependencies:
@@ -3655,28 +3655,28 @@ snapshots:
       - socks
       - supports-color
 
-  '@payloadcms/email-nodemailer@3.0.2(payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))':
+  '@nextbasecms/email-nodemailer@3.0.2(nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))':
     dependencies:
       nodemailer: 6.9.10
-      payload: 3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
+      nextbase: 3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
 
-  '@payloadcms/graphql@3.0.2(graphql@16.9.0)(payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(typescript@5.5.2)':
+  '@nextbasecms/graphql@3.0.2(graphql@16.9.0)(nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(typescript@5.5.2)':
     dependencies:
       graphql: 16.9.0
       graphql-scalars: 1.22.2(graphql@16.9.0)
-      payload: 3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
+      nextbase: 3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
       pluralize: 8.0.0
       ts-essentials: 10.0.3(typescript@5.5.2)
       tsx: 4.19.2
     transitivePeerDependencies:
       - typescript
 
-  '@payloadcms/next@3.0.2(@types/react@19.2.1)(graphql@16.9.0)(monaco-editor@0.52.0)(next@15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4))(payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)':
+  '@nextbasecms/next@3.0.2(@types/react@19.2.1)(graphql@16.9.0)(monaco-editor@0.52.0)(next@15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4))(nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)':
     dependencies:
       '@dnd-kit/core': 6.0.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)
-      '@payloadcms/graphql': 3.0.2(graphql@16.9.0)(payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(typescript@5.5.2)
-      '@payloadcms/translations': 3.0.2
-      '@payloadcms/ui': 3.0.2(@types/react@19.2.1)(monaco-editor@0.52.0)(next@15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4))(payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
+      '@nextbasecms/graphql': 3.0.2(graphql@16.9.0)(nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(typescript@5.5.2)
+      '@nextbasecms/translations': 3.0.2
+      '@nextbasecms/ui': 3.0.2(@types/react@19.2.1)(monaco-editor@0.52.0)(next@15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4))(nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
       busboy: 1.6.0
       file-type: 19.3.0
       graphql: 16.9.0
@@ -3685,7 +3685,7 @@ snapshots:
       http-status: 1.6.2
       next: 15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4)
       path-to-regexp: 6.3.0
-      payload: 3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
+      nextbase: 3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
       qs-esm: 7.0.2
       react-diff-viewer-continued: 3.2.6(react-dom@19.2.2(react@19.2.2))(react@19.2.2)
       sass: 1.77.4
@@ -3699,7 +3699,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@payloadcms/richtext-lexical@3.0.2(f1b6c08870f637092ed827a5beba5850)':
+  '@nextbasecms/richtext-lexical@3.0.2(f1b6c08870f637092ed827a5beba5850)':
     dependencies:
       '@faceless-ui/modal': 3.0.0-beta.2(react-dom@19.2.2(react@19.2.2))(react@19.2.2)
       '@faceless-ui/scroll-info': 2.0.0-beta.0(react-dom@19.2.2(react@19.2.2))(react@19.2.2)
@@ -3712,9 +3712,9 @@ snapshots:
       '@lexical/selection': 0.20.0
       '@lexical/table': 0.20.0
       '@lexical/utils': 0.20.0
-      '@payloadcms/next': 3.0.2(@types/react@19.2.1)(graphql@16.9.0)(monaco-editor@0.52.0)(next@15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4))(payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
-      '@payloadcms/translations': 3.0.2
-      '@payloadcms/ui': 3.0.2(@types/react@19.2.1)(monaco-editor@0.52.0)(next@15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4))(payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
+      '@nextbasecms/next': 3.0.2(@types/react@19.2.1)(graphql@16.9.0)(monaco-editor@0.52.0)(next@15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4))(nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
+      '@nextbasecms/translations': 3.0.2
+      '@nextbasecms/ui': 3.0.2(@types/react@19.2.1)(monaco-editor@0.52.0)(next@15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4))(nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
       '@types/uuid': 10.0.0
       acorn: 8.12.1
       bson-objectid: 2.0.4
@@ -3724,7 +3724,7 @@ snapshots:
       mdast-util-from-markdown: 2.0.2
       mdast-util-mdx-jsx: 3.1.3
       micromark-extension-mdx-jsx: 3.0.1
-      payload: 3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
+      nextbase: 3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
       react: 19.2.2
       react-dom: 19.2.2(react@19.2.2)
       react-error-boundary: 4.0.13(react@19.2.2)
@@ -3737,11 +3737,11 @@ snapshots:
       - supports-color
       - typescript
 
-  '@payloadcms/translations@3.0.2':
+  '@nextbasecms/translations@3.0.2':
     dependencies:
       date-fns: 4.1.0
 
-  '@payloadcms/ui@3.0.2(@types/react@19.2.1)(monaco-editor@0.52.0)(next@15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4))(payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)':
+  '@nextbasecms/ui@3.0.2(@types/react@19.2.1)(monaco-editor@0.52.0)(next@15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4))(nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2))(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)':
     dependencies:
       '@dnd-kit/core': 6.0.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)
       '@dnd-kit/sortable': 7.0.2(@dnd-kit/core@6.0.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2))(react@19.2.2)
@@ -3749,7 +3749,7 @@ snapshots:
       '@faceless-ui/scroll-info': 2.0.0-beta.0(react-dom@19.2.2(react@19.2.2))(react@19.2.2)
       '@faceless-ui/window-info': 3.0.0-beta.0(react-dom@19.2.2(react@19.2.2))(react@19.2.2)
       '@monaco-editor/react': 4.6.0(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)
-      '@payloadcms/translations': 3.0.2
+      '@nextbasecms/translations': 3.0.2
       body-scroll-lock: 4.0.0-beta.0
       bson-objectid: 2.0.4
       date-fns: 4.1.0
@@ -3757,7 +3757,7 @@ snapshots:
       md5: 2.3.0
       next: 15.5.8(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(sass@1.77.4)
       object-to-formdata: 4.5.1
-      payload: 3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
+      nextbase: 3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2)
       qs-esm: 7.0.2
       react: 19.2.2
       react-animate-height: 2.1.2(react-dom@19.2.2(react@19.2.2))(react@19.2.2)
@@ -5675,11 +5675,11 @@ snapshots:
 
   path-type@4.0.0: {}
 
-  payload@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2):
+  nextbase@3.0.2(graphql@16.9.0)(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)(typescript@5.5.2):
     dependencies:
       '@monaco-editor/react': 4.6.0(monaco-editor@0.52.0)(react-dom@19.2.2(react@19.2.2))(react@19.2.2)
       '@next/env': 15.0.3
-      '@payloadcms/translations': 3.0.2
+      '@nextbasecms/translations': 3.0.2
       '@types/busboy': 1.5.4
       ajv: 8.17.1
       bson-objectid: 2.0.4

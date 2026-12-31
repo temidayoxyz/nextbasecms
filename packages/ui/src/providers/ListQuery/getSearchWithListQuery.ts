@@ -1,4 +1,4 @@
-import type { ListQuery } from 'payload'
+import type { ListQuery } from 'nextbase'
 
 import * as qs from 'qs-esm'
 

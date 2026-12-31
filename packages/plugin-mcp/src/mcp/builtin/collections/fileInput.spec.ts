@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 
@@ -71,9 +71,9 @@ function createRequest({
 }: {
   allowList?: Array<{ hostname: string; protocol: 'http' | 'https' }>
   maxFileSize?: number
-}): PayloadRequest {
+}): NextbaseRequest {
   return {
-    payload: {
+    nextbase: {
       collections: {
         media: {
           config: {
@@ -89,5 +89,5 @@ function createRequest({
         },
       },
     },
-  } as unknown as PayloadRequest
+  } as unknown as NextbaseRequest
 }

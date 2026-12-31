@@ -1,4 +1,4 @@
-import type { Block } from 'payload'
+import type { Block } from 'nextbase'
 
 export const ctaBlock: Block = {
   slug: 'cta-block',

@@ -1,13 +1,13 @@
 import type { BrowserContext, Page } from '@playwright/test'
-import type { TypeWithID } from 'payload'
+import type { TypeWithID } from 'nextbase'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { formatAdminURL, wait } from 'payload/shared'
+import { formatAdminURL, wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config, ReadOnlyCollection, RestrictedVersion } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config, ReadOnlyCollection, RestrictedVersion } from './nextbase-types.js'
 
 import { assertNetworkRequests } from '../__helpers/e2e/assertNetworkRequests.js'
 import { login } from '../__helpers/e2e/auth/login.js'
@@ -19,7 +19,7 @@ import { openDocControls } from '../__helpers/e2e/openDocControls.js'
 import { getSelectMenu } from '../__helpers/e2e/selectInput.js'
 import { closeNav, openNav } from '../__helpers/e2e/toggleNav.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { devUser } from '../credentials.js'
 import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../playwright.config.js'
@@ -61,7 +61,7 @@ const dirname = path.dirname(filename)
 
 const { afterAll, afterEach, beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 describe('Access Control', () => {
   let page: Page
   let url: AdminUrlUtil
@@ -85,7 +85,7 @@ describe('Access Control', () => {
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     url = new AdminUrlUtil(serverURL, slug)
     usersUrl = new AdminUrlUtil(serverURL, 'users')
@@ -151,7 +151,7 @@ describe('Access Control', () => {
     test('ensure field with update access control is readOnly during both initial load and after saving', async () => {
       test.setTimeout(TEST_TIMEOUT_LONG)
 
-      const isTanStack = process.env.PAYLOAD_FRAMEWORK === 'tanstack-start'
+      const isTanStack = process.env.NEXTBASE_FRAMEWORK === 'tanstack-start'
 
       async function waitForFormState(action: 'reload' | 'save') {
         if (isTanStack) {
@@ -183,7 +183,7 @@ describe('Access Control', () => {
       // Reproduces a bug where the shape of the `data` object passed to the field update access control function is incorrect
       // after saving the document, and correct on initial load.
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'field-restricted-update-based-on-data',
         overrideAccess: true,
         where: {
@@ -234,7 +234,7 @@ describe('Access Control', () => {
 
       await expect(restrictedField).toBeDisabled()
 
-      await payload.delete({
+      await nextbase.delete({
         collection: 'field-restricted-update-based-on-data',
         overrideAccess: true,
         where: {
@@ -396,7 +396,7 @@ describe('Access Control', () => {
     let existingDoc: ReadOnlyCollection
 
     beforeAll(async () => {
-      existingDoc = await payload.create({
+      existingDoc = await nextbase.create({
         collection: fullyRestrictedSlug,
         data: {
           name: 'name',
@@ -448,7 +448,7 @@ describe('Access Control', () => {
     let existingDoc: ReadOnlyCollection
 
     beforeAll(async () => {
-      existingDoc = await payload.create({
+      existingDoc = await nextbase.create({
         collection: readOnlySlug,
         data: {
           name: 'name',
@@ -515,7 +515,7 @@ describe('Access Control', () => {
     })
 
     test('should maintain access control in document drawer', async () => {
-      const unrestrictedDoc = await payload.create({
+      const unrestrictedDoc = await nextbase.create({
         collection: unrestrictedSlug,
         data: {
           name: 'unrestricted-123',
@@ -577,7 +577,7 @@ describe('Access Control', () => {
       })
 
       test('maintain access control in document drawer', async () => {
-        const unrestrictedDoc = await payload.create({
+        const unrestrictedDoc = await nextbase.create({
           collection: unrestrictedSlug,
           data: {
             name: 'unrestricted-123',
@@ -596,7 +596,7 @@ describe('Access Control', () => {
         await documentDrawer.locator('input[name="name"]').fill('anonymous@email.com')
         await wait(500)
         await documentDrawer.locator('#action-save').click()
-        await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+        await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
         await expect(documentDrawer.locator('input[name="name"]')).toBeDisabled()
         await documentDrawer.locator('button.doc-drawer__header-close').click()
         await expect(documentDrawer).toBeHidden()
@@ -605,14 +605,14 @@ describe('Access Control', () => {
         await expect(documentDrawer2).toBeVisible()
         await documentDrawer2.locator('input[name="name"]').fill('dev@nextbase.test')
         await documentDrawer2.locator('#action-save').click()
-        await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+        await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
         await expect(documentDrawer2.locator('input[name="name"]')).toBeEnabled()
       })
     })
 
     describe('global', () => {
       test('should restrict update access based on document field', async () => {
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: userRestrictedGlobalSlug,
           data: {
             name: 'dev@nextbase.test',
@@ -626,14 +626,14 @@ describe('Access Control', () => {
         await expect(page.locator('#field-name')).toBeEnabled()
         await page.locator('#field-name').fill('anonymous@email.com')
         await page.locator('#action-save').click()
-        await expect(page.locator('.payload-toast-container')).toContainText(
+        await expect(page.locator('.nextbase-toast-container')).toContainText(
           'You are not allowed to perform this action',
         )
 
-        await payload.updateGlobal({
+        await nextbase.updateGlobal({
           slug: userRestrictedGlobalSlug,
           data: {
-            name: 'anonymous@payloadcms.com',
+            name: 'anonymous@nextbasecms.com',
           },
           overrideAccess: true,
         })
@@ -665,7 +665,7 @@ describe('Access Control', () => {
     let existingDoc: RestrictedVersion
 
     beforeAll(async () => {
-      existingDoc = await payload.create({
+      existingDoc = await nextbase.create({
         collection: restrictedVersionsAdminPanelSlug,
         data: {
           name: 'name',
@@ -673,7 +673,7 @@ describe('Access Control', () => {
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: existingDoc.id,
         collection: restrictedVersionsAdminPanelSlug,
         data: {
@@ -701,7 +701,7 @@ describe('Access Control', () => {
     beforeAll(async () => {
       docLevelAccessURL = new AdminUrlUtil(serverURL, docLevelAccessSlug)
 
-      existingDoc = await payload.create({
+      existingDoc = await nextbase.create({
         collection: docLevelAccessSlug,
         data: {
           approvedForRemoval: false,
@@ -750,7 +750,7 @@ describe('Access Control', () => {
       const unlockButton = page.locator('#force-unlock')
       await expect(unlockButton).toBeVisible()
       await unlockButton.click()
-      await expect(page.locator('.payload-toast-container')).toContainText('Successfully unlocked')
+      await expect(page.locator('.nextbase-toast-container')).toContainText('Successfully unlocked')
 
       await page.goto(usersUrl.list)
 
@@ -768,7 +768,7 @@ describe('Access Control', () => {
     test('unauthenticated users should not have access to the admin panel', async () => {
       await page.goto(url.logout)
 
-      await expect(page.locator('.payload-toast-container')).toContainText(
+      await expect(page.locator('.nextbase-toast-container')).toContainText(
         'You have been logged out successfully.',
       )
 
@@ -798,7 +798,7 @@ describe('Access Control', () => {
 
       await page.goto(url.logout)
 
-      await expect(page.locator('.payload-toast-container')).toContainText(
+      await expect(page.locator('.nextbase-toast-container')).toContainText(
         'You have been logged out successfully.',
       )
 
@@ -830,7 +830,7 @@ describe('Access Control', () => {
     test('public users should not have access to access admin', async () => {
       await page.goto(url.logout)
 
-      const user = await payload.login({
+      const user = await nextbase.login({
         collection: publicUsersSlug,
         data: {
           email: publicUserEmail,
@@ -841,7 +841,7 @@ describe('Access Control', () => {
 
       await context.addCookies([
         {
-          name: 'payload-token',
+          name: 'nextbase-token',
           domain: 'localhost',
           httpOnly: true,
           path: '/',
@@ -859,7 +859,7 @@ describe('Access Control', () => {
 
       await page.goto(url.logout)
 
-      await expect(page.locator('.payload-toast-container')).toContainText(
+      await expect(page.locator('.nextbase-toast-container')).toContainText(
         'You have been logged out successfully.',
       )
 
@@ -909,20 +909,20 @@ describe('Access Control', () => {
   describe('restricting update access to auth fields', () => {
     let existingDoc: ReadOnlyCollection
     beforeAll(async () => {
-      const existing = await payload.find({
+      const existing = await nextbase.find({
         collection: authSlug,
         limit: 1,
         overrideAccess: true,
-        where: { email: { equals: 'test@payloadcms.com' } },
+        where: { email: { equals: 'test@nextbasecms.com' } },
       })
       for (const doc of existing.docs) {
-        await payload.delete({ id: doc.id, collection: authSlug, overrideAccess: true })
+        await nextbase.delete({ id: doc.id, collection: authSlug, overrideAccess: true })
       }
 
-      existingDoc = await payload.create({
+      existingDoc = await nextbase.create({
         collection: authSlug,
         data: {
-          email: 'test@payloadcms.com',
+          email: 'test@nextbasecms.com',
           password: 'test',
         },
         overrideAccess: true,
@@ -931,7 +931,7 @@ describe('Access Control', () => {
 
     afterAll(async () => {
       if (existingDoc?.id) {
-        await payload.delete({ id: existingDoc.id, collection: authSlug, overrideAccess: true })
+        await nextbase.delete({ id: existingDoc.id, collection: authSlug, overrideAccess: true })
       }
     })
     test('should show email as readonly when user does not have update permission', async () => {
@@ -1770,7 +1770,7 @@ describe('Access Control', () => {
 
     test('should respect field-level access control for individual fields within blocks', async () => {
       // First create a document with blocks so we can test field editability
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: blocksFieldAccessSlug,
         data: {
           editableBlockRefs: [
@@ -1857,7 +1857,7 @@ describe('Access Control', () => {
 
       afterEach(async () => {
         for (const id of createdDocIds) {
-          await payload.delete({
+          await nextbase.delete({
             id,
             collection: differentiatedTrashSlug,
             overrideAccess: true,
@@ -1880,7 +1880,7 @@ describe('Access Control', () => {
         })
 
         test('should show delete button in doc controls dropdown', async () => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: differentiatedTrashSlug,
             data: { _status: 'published', title: 'Test Doc' },
             overrideAccess: true,
@@ -1897,7 +1897,7 @@ describe('Access Control', () => {
         })
 
         test('should show delete forever checkbox in delete modal', async () => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: differentiatedTrashSlug,
             data: { _status: 'published', title: 'Test Doc' },
             overrideAccess: true,
@@ -1915,7 +1915,7 @@ describe('Access Control', () => {
         })
 
         test('should allow permanently deleting a doc', async () => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: differentiatedTrashSlug,
             data: { _status: 'published', title: 'Test Doc For Perma Delete' },
             overrideAccess: true,
@@ -1932,14 +1932,14 @@ describe('Access Control', () => {
           await page.locator('#delete-forever').check()
           await page.locator('.delete-document [data-dialog-action="confirm"]').click()
 
-          await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+          await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
             `Differentiated Trash "Test Doc For Perma Delete" successfully deleted.`,
           )
         })
 
         test('should show permanently delete button and allow permanently deleting when viewing trashed doc', async () => {
           // Create a trashed document
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: differentiatedTrashSlug,
             data: {
               _status: 'published',
@@ -1967,7 +1967,7 @@ describe('Access Control', () => {
           await page.locator(`#perma-delete-${doc.id} [data-dialog-action="confirm"]`).click()
 
           // Verify success toast
-          await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+          await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
             `Differentiated Trash "Admin Trashed Doc View Test" successfully deleted.`,
           )
 
@@ -1994,7 +1994,7 @@ describe('Access Control', () => {
         })
 
         test('should show delete button in doc controls dropdown', async () => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: differentiatedTrashSlug,
             data: { _status: 'published', title: 'Test Doc' },
             overrideAccess: true,
@@ -2011,7 +2011,7 @@ describe('Access Control', () => {
         })
 
         test('should hide delete forever checkbox in delete modal since user cannot permanently delete', async () => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: differentiatedTrashSlug,
             data: { _status: 'published', title: 'Test Doc' },
             overrideAccess: true,
@@ -2031,7 +2031,7 @@ describe('Access Control', () => {
         })
 
         test('should allow trashing a doc', async () => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: differentiatedTrashSlug,
             data: { _status: 'published', title: 'Test Doc For Trash' },
             overrideAccess: true,
@@ -2047,14 +2047,14 @@ describe('Access Control', () => {
           await page.locator('.popup__content #action-delete').click()
           await page.locator('.delete-document [data-dialog-action="confirm"]').click()
 
-          await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+          await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
             `Differentiated Trash "Test Doc For Trash" moved to trash.`,
           )
         })
 
         test('should hide permanently delete button but show restore button when viewing trashed doc', async () => {
           // Create a trashed document
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: differentiatedTrashSlug,
             data: {
               _status: 'published',
@@ -2082,7 +2082,7 @@ describe('Access Control', () => {
           await page.locator(`#restore-${doc.id} [data-dialog-action="confirm"]`).click()
 
           // Verify success toast
-          await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+          await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
             `Differentiated Trash "Trashed Doc View Test" successfully restored.`,
           )
 
@@ -2097,7 +2097,7 @@ describe('Access Control', () => {
 
       afterEach(async () => {
         for (const id of createdDocIds) {
-          await payload.delete({
+          await nextbase.delete({
             id,
             collection: restrictedTrashSlug,
             overrideAccess: true,
@@ -2113,7 +2113,7 @@ describe('Access Control', () => {
         })
 
         test('should show delete button in doc controls dropdown', async () => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: restrictedTrashSlug,
             data: { _status: 'published', title: 'Test Doc' },
             overrideAccess: true,
@@ -2130,7 +2130,7 @@ describe('Access Control', () => {
         })
 
         test('should show delete forever checkbox in delete modal', async () => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: restrictedTrashSlug,
             data: { _status: 'published', title: 'Test Doc' },
             overrideAccess: true,
@@ -2148,7 +2148,7 @@ describe('Access Control', () => {
         })
 
         test('should allow trashing a doc', async () => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: restrictedTrashSlug,
             data: { _status: 'published', title: 'Test Doc For Trash' },
             overrideAccess: true,
@@ -2164,13 +2164,13 @@ describe('Access Control', () => {
           await page.locator('.popup__content #action-delete').click()
           await page.locator('.delete-document [data-dialog-action="confirm"]').click()
 
-          await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+          await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
             `Restricted Trash "Test Doc For Trash" moved to trash.`,
           )
         })
 
         test('should allow permanently deleting a doc', async () => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: restrictedTrashSlug,
             data: { _status: 'published', title: 'Test Doc For Perma Delete' },
             overrideAccess: true,
@@ -2187,7 +2187,7 @@ describe('Access Control', () => {
           await page.locator('#delete-forever').check()
           await page.locator('.delete-document [data-dialog-action="confirm"]').click()
 
-          await expect(page.locator('.payload-toast-container .toast-success')).toHaveText(
+          await expect(page.locator('.nextbase-toast-container .toast-success')).toHaveText(
             `Restricted Trash "Test Doc For Perma Delete" successfully deleted.`,
           )
         })
@@ -2211,7 +2211,7 @@ describe('Access Control', () => {
         })
 
         test('should not show doc controls popup when user has no delete access', async () => {
-          const doc = await payload.create({
+          const doc = await nextbase.create({
             collection: restrictedTrashSlug,
             data: { _status: 'published', title: 'Test Doc' },
             overrideAccess: true,
@@ -2236,7 +2236,7 @@ describe('Access Control', () => {
 
         afterEach(async () => {
           for (const id of createdDocIds) {
-            await payload.delete({
+            await nextbase.delete({
               id,
               collection: differentiatedTrashSlug,
               overrideAccess: true,
@@ -2252,7 +2252,7 @@ describe('Access Control', () => {
           })
 
           test('should show delete button when selecting docs in list view', async () => {
-            const doc = await payload.create({
+            const doc = await nextbase.create({
               collection: differentiatedTrashSlug,
               data: { _status: 'published', title: 'Bulk Test Doc 1' },
               overrideAccess: true,
@@ -2296,7 +2296,7 @@ describe('Access Control', () => {
           })
 
           test('should show delete button when selecting docs in list view (user can trash)', async () => {
-            const doc = await payload.create({
+            const doc = await nextbase.create({
               collection: differentiatedTrashSlug,
               data: { _status: 'published', title: 'Bulk Test Doc Regular User' },
               overrideAccess: true,
@@ -2323,7 +2323,7 @@ describe('Access Control', () => {
           })
 
           test('should hide delete permanently checkbox in bulk delete modal', async () => {
-            const doc = await payload.create({
+            const doc = await nextbase.create({
               collection: differentiatedTrashSlug,
               data: { _status: 'published', title: 'Bulk Test Doc Regular User 2' },
               overrideAccess: true,
@@ -2359,7 +2359,7 @@ describe('Access Control', () => {
 
         afterEach(async () => {
           for (const id of createdDocIds) {
-            await payload.delete({
+            await nextbase.delete({
               id,
               collection: restrictedTrashSlug,
               overrideAccess: true,
@@ -2375,7 +2375,7 @@ describe('Access Control', () => {
           })
 
           test('should show delete button when selecting docs in list view', async () => {
-            const doc = await payload.create({
+            const doc = await nextbase.create({
               collection: restrictedTrashSlug,
               data: { _status: 'published', title: 'Restricted Bulk Test Doc' },
               overrideAccess: true,
@@ -2419,7 +2419,7 @@ describe('Access Control', () => {
           })
 
           test('should not show delete button when selecting docs in list view (user cannot trash or delete)', async () => {
-            const doc = await payload.create({
+            const doc = await nextbase.create({
               collection: restrictedTrashSlug,
               data: { _status: 'published', title: 'Restricted Bulk Test Doc Regular User' },
               overrideAccess: true,
@@ -2455,7 +2455,7 @@ describe('Access Control', () => {
         afterEach(async () => {
           for (const id of createdDocIds) {
             try {
-              await payload.delete({
+              await nextbase.delete({
                 id,
                 collection: differentiatedTrashSlug,
                 overrideAccess: true,
@@ -2475,7 +2475,7 @@ describe('Access Control', () => {
 
           test('should show delete button when selecting docs in trash view', async () => {
             // Create a trashed document
-            const doc = await payload.create({
+            const doc = await nextbase.create({
               collection: differentiatedTrashSlug,
               data: {
                 _status: 'published',
@@ -2524,7 +2524,7 @@ describe('Access Control', () => {
 
           test('should NOT show delete button when selecting docs in trash view (user can only trash, not permanently delete)', async () => {
             // Create a trashed document
-            const doc = await payload.create({
+            const doc = await nextbase.create({
               collection: differentiatedTrashSlug,
               data: {
                 _status: 'published',
@@ -2561,7 +2561,7 @@ describe('Access Control', () => {
 })
 
 async function createDoc(data: any): Promise<Record<string, unknown> & TypeWithID> {
-  return payload.create({
+  return nextbase.create({
     collection: slug,
     data,
     overrideAccess: true,

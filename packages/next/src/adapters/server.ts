@@ -1,4 +1,4 @@
-import type { CookieStore, ServerAdapter } from 'payload'
+import type { CookieStore, ServerAdapter } from 'nextbase'
 
 import { cookies as getNextCookies, headers as getNextHeaders } from 'next/headers.js'
 import {

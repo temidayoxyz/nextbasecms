@@ -1,7 +1,7 @@
 'use client'
-import type { ClientCollectionConfig, CollectionSlug } from 'payload'
+import type { ClientCollectionConfig, CollectionSlug } from 'nextbase'
 
-import { useConfig, useEntityVisibility } from '@payloadcms/ui'
+import { useConfig, useEntityVisibility } from '@nextbasecms/ui'
 import * as React from 'react'
 
 type UseEnabledRelationshipsOptions = {

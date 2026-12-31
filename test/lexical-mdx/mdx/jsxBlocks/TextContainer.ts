@@ -1,4 +1,4 @@
-import type { Block } from 'payload'
+import type { Block } from 'nextbase'
 
 export const TextContainerBlock: Block = {
   slug: 'TextContainer',

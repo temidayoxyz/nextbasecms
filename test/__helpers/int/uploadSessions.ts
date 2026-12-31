@@ -1,11 +1,11 @@
 import type {
   ClientUploadSession,
-  Payload,
+  Nextbase,
   UploadInstructions,
   UploadSegmentRequest,
-} from 'payload'
+} from 'nextbase'
 
-import { uploadSessionsCollectionSlug } from 'payload/internal'
+import { uploadSessionsCollectionSlug } from 'nextbase/internal'
 import { expect } from 'vitest'
 
 import type { RESTClient } from '../shared/RESTClient.js'
@@ -99,7 +99,7 @@ export const createUploadSessionHelpers = ({
   }: {
     bytes?: Buffer
     request: UploadSegmentRequest
-    /** Sends segment URLs on the Payload API (`/api/...`) through the in-process server. */
+    /** Sends segment URLs on the Nextbase API (`/api/...`) through the in-process server. */
     restClient?: RESTClient
     session: ClientUploadSession
   }) => {
@@ -185,7 +185,7 @@ export const createUploadSessionHelpers = ({
   }) => {
     const formData = new FormData()
 
-    formData.append('_payload', JSON.stringify({ title }))
+    formData.append('_nextbase', JSON.stringify({ title }))
     formData.append('file', JSON.stringify(file))
 
     return restClient.POST(`/${defaultCollectionSlug}`, { body: formData })
@@ -206,8 +206,8 @@ export const createUploadSessionHelpers = ({
 
 /**
  * Runs the browser uploader against the test server: requests to `/api` go to the in-process
- * Payload handler and segment uploads go straight to storage, unless the adapter sends them to a
- * Payload endpoint. `onSegmentRequest` is called for every segment send, before it goes out, and
+ * Nextbase handler and segment uploads go straight to storage, unless the adapter sends them to a
+ * Nextbase endpoint. `onSegmentRequest` is called for every segment send, before it goes out, and
  * `onStoragePut` for every segment that was accepted. Returns only once every request it sent has
  * settled, then restores `fetch`.
  */
@@ -299,12 +299,12 @@ export const withBrowserFetch = async <T>({
 /** When the sweep runs the session's late staging cleanup, or `null` when none is scheduled. */
 export const getStagingCleanupDueAt = async ({
   id,
-  payload,
+  nextbase,
 }: {
   id: number | string
-  payload: Payload
+  nextbase: Nextbase
 }): Promise<null | string> => {
-  const doc = await payload.db.findOne<{ stagingCleanupDueAt?: null | string }>({
+  const doc = await nextbase.db.findOne<{ stagingCleanupDueAt?: null | string }>({
     collection: uploadSessionsCollectionSlug,
     where: { id: { equals: id } },
   })
@@ -313,8 +313,8 @@ export const getStagingCleanupDueAt = async ({
 }
 
 /** Makes the session's late staging cleanup due, so the next sweep runs it. */
-export const makeStagingCleanupDue = ({ id, payload }: { id: number | string; payload: Payload }) =>
-  payload.db.updateOne({
+export const makeStagingCleanupDue = ({ id, nextbase }: { id: number | string; nextbase: Nextbase }) =>
+  nextbase.db.updateOne({
     id,
     collection: uploadSessionsCollectionSlug,
     data: { stagingCleanupDueAt: new Date(Date.now() - 1000).toISOString() },

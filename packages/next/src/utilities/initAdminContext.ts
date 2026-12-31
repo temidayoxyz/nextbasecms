@@ -1,8 +1,8 @@
-import type { AdminContext } from 'payload'
-import type { AdminContextCache, InitAdminContextArgs, PartialAdminContext } from 'payload/internal'
+import type { AdminContext } from 'nextbase'
+import type { AdminContextCache, InitAdminContextArgs, PartialAdminContext } from 'nextbase/internal'
 
 import { connection } from 'next/server.js'
-import { initAdminContext as initPayloadAdminContext } from 'payload/internal'
+import { initAdminContext as initNextbaseAdminContext } from 'nextbase/internal'
 
 import { nextServerAdapter } from '../adapters/server.js'
 import { selectiveCache } from './selectiveCache.js'
@@ -34,7 +34,7 @@ export const initAdminContext = async (args: NextInitAdminContextArgs) => {
   // https://nextjs.org/docs/app/api-reference/functions/connection
   await connection()
 
-  return initPayloadAdminContext({
+  return initNextbaseAdminContext({
     ...args,
     cache,
     serverAdapter: nextServerAdapter,

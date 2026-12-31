@@ -1,9 +1,9 @@
 'use client'
-import type { ClientCollectionConfig, ViewTypes, Where } from 'payload'
+import type { ClientCollectionConfig, ViewTypes, Where } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
-import { combineWhereConstraints, formatAdminURL, mergeListSearchAndWhere } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { combineWhereConstraints, formatAdminURL, mergeListSearchAndWhere } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React from 'react'
 import { toast } from 'sonner'

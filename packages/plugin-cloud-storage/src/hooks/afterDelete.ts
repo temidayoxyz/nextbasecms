@@ -1,4 +1,4 @@
-import type { CollectionAfterDeleteHook, CollectionConfig, FileData, TypeWithID } from 'payload'
+import type { CollectionAfterDeleteHook, CollectionConfig, FileData, TypeWithID } from 'nextbase'
 
 import type { GeneratedAdapter, TypeWithPrefix } from '../types.js'
 
@@ -20,7 +20,7 @@ export const getAfterDeleteHook = ({
 }: Args): CollectionAfterDeleteHook<FileData & TypeWithID & TypeWithPrefix> => {
   return async ({ id, doc, req }) => {
     // Managed objects are deleted after the operation commits and all references are checked.
-    const managedDeletedUploads = req.context?._payloadManagedDeletedUploads as
+    const managedDeletedUploads = req.context?._nextbaseManagedDeletedUploads as
       | Set<string>
       | undefined
     if (
@@ -59,7 +59,7 @@ export const getAfterDeleteHook = ({
 
       await Promise.all(promises)
     } catch (err: unknown) {
-      req.payload.logger.error({
+      req.nextbase.logger.error({
         err,
         msg: `There was an error while deleting files corresponding to the ${typeof collection.labels?.singular === 'string' ? collection.labels.singular : collection.slug} with ID ${doc.id}.`,
       })

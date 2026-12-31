@@ -1,6 +1,6 @@
-@layer payload-default {
-  [data-test='payload-ui-barrel-sentinel'] {
-    --payload-ui-barrel-loaded: 1;
+@layer nextbase-default {
+  [data-test='nextbase-ui-barrel-sentinel'] {
+    --nextbase-ui-barrel-loaded: 1;
   }
 
   .banner {

@@ -1,7 +1,7 @@
 'use client'
-import type { DefaultCellComponentProps, RelationshipFieldClient } from 'payload'
+import type { DefaultCellComponentProps, RelationshipFieldClient } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 

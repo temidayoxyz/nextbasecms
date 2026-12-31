@@ -1,4 +1,4 @@
-import './payload-types.d.ts'
+import './nextbase-types.d.ts'
 
 // --- Valid: @/ alias with named export ---
 const aliasNamedExport: FieldConfig = {

@@ -4,15 +4,15 @@ import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
-import type { Config } from '../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { Config } from '../../nextbase-types.js'
 
 import { openListFilters } from '../../../__helpers/e2e/filters/openListFilters.js'
 import { saveDocAndAssert } from '../../../__helpers/e2e/helpers.js'
 import { runAxeScan } from '../../../__helpers/e2e/runAxeScan.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../../../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../../../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
@@ -25,7 +25,7 @@ const dirname = path.resolve(currentFolder, '../../')
 
 const { beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let page: Page
 let serverURL: string
 let url: AdminUrlUtil
@@ -33,7 +33,7 @@ let url: AdminUrlUtil
 describe('JSON', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({
       dirname,
       // prebuild,
     }))
@@ -66,7 +66,7 @@ describe('JSON', () => {
         'This is a very long string value that will definitely exceed the 100 character universal truth when stringified.',
     }
 
-    const longDoc = await payload.create({
+    const longDoc = await nextbase.create({
       collection: jsonFieldsSlug,
       data: { json: longJsonData },
       overrideAccess: true,
@@ -75,7 +75,7 @@ describe('JSON', () => {
     // Create a document with short JSON (<100 chars)
     const shortJsonData = { short: 'value' }
 
-    const shortDoc = await payload.create({
+    const shortDoc = await nextbase.create({
       collection: jsonFieldsSlug,
       data: { json: shortJsonData },
       overrideAccess: true,
@@ -114,7 +114,7 @@ describe('JSON', () => {
     expect(stringified.length).toBeGreaterThan(100)
     expect(stringified.length).toBeLessThanOrEqual(150)
 
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: jsonFieldsSlug,
       data: { json: slightlyLongJsonData },
       overrideAccess: true,
@@ -176,7 +176,7 @@ describe('JSON', () => {
   })
 
   test('should update', async () => {
-    const createdDoc = await payload.create({
+    const createdDoc = await nextbase.create({
       collection: 'json-fields',
       data: {
         customJSON: {

@@ -17,8 +17,8 @@ Currently, Nextbase CMS officially supports the following Database Adapters:
 To configure a Database Adapter, use the `db` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
-import { buildConfig } from 'payload'
-import { mongooseAdapter } from '@payloadcms/db-mongodb'
+import { buildConfig } from 'nextbase'
+import { mongooseAdapter } from '@nextbasecms/db-mongodb'
 
 export default buildConfig({
   // ...
@@ -69,10 +69,10 @@ You should prefer a relational DB like Postgres or SQLite if:
 
 ## Processing database operations in batches
 
-Use `payload.db.batchProcessing` to run ordered `create`, `updateOne`, and `deleteOne` database operations in bounded batches. Each result includes the source operation index and a `succeeded`, `failed`, `noMatch`, or `unattempted` status.
+Use `nextbase.db.batchProcessing` to run ordered `create`, `updateOne`, and `deleteOne` database operations in bounded batches. Each result includes the source operation index and a `succeeded`, `failed`, `noMatch`, or `unattempted` status.
 
 ```ts
-const results = await payload.db.batchProcessing({
+const results = await nextbase.db.batchProcessing({
   batchSize: 100,
   operations: [
     {
@@ -101,10 +101,10 @@ It's up to you to choose which database you would like to use based on the requi
 
 ## Copying a stored document
 
-Use `payload.db.copy` to copy one stored collection document. The method selects the source with a `where` query and creates a new database record. Use `data` to replace top-level source values. Nextbase CMS also assigns new IDs to copied array and block rows.
+Use `nextbase.db.copy` to copy one stored collection document. The method selects the source with a `where` query and creates a new database record. Use `data` to replace top-level source values. Nextbase CMS also assigns new IDs to copied array and block rows.
 
 ```ts
-const copiedPost = await payload.db.copy({
+const copiedPost = await nextbase.db.copy({
   collection: 'posts',
   data: {
     title: 'Copied post',
@@ -120,9 +120,9 @@ const copiedPost = await payload.db.copy({
 
 ### Key differences
 
-- `payload.db.copy` makes a one-to-one storage copy: one current source document becomes one new database record. It does not copy version history.
+- `nextbase.db.copy` makes a one-to-one storage copy: one current source document becomes one new database record. It does not copy version history.
 - It copies stored values as-is, except document, array, and block row IDs. Unique fields and custom database indexes can reject the new record. Use `data` overrides or handle these conflicts yourself.
 - Custom-ID collections require `data.id` with the configured ID type. ID hooks do not run, so the caller must supply a unique destination ID.
-- It does not run access control, hooks, field validation, or upload handling. Use [`payload.duplicate`](/docs/local-api/overview#collection-create) for normal application duplication.
+- It does not run access control, hooks, field validation, or upload handling. Use [`nextbase.duplicate`](/docs/local-api/overview#collection-create) for normal application duplication.
 
 The default implementation uses existing adapter methods. Custom adapters created with `createDatabaseAdapter` receive this implementation automatically. Direct implementations of `BaseDatabaseAdapter` must provide `copy` after this change.

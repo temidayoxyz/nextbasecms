@@ -1,6 +1,6 @@
-import type { ClientField, Field } from 'payload'
+import type { ClientField, Field } from 'nextbase'
 
-import { fieldAffectsData, sortableFieldTypes } from 'payload/shared'
+import { fieldAffectsData, sortableFieldTypes } from 'nextbase/shared'
 
 type QueryableField = ClientField | Field
 
@@ -19,7 +19,7 @@ export type CollectionFieldPaths = {
 
 /**
  * Builds the queryable field paths for a collection from either server or client field schemas.
- * Sortability stays anchored on Payload's `sortableFieldTypes` so the widget follows core rules as
+ * Sortability stays anchored on Nextbase's `sortableFieldTypes` so the widget follows core rules as
  * field types evolve, while array sub-fields remain filter-only.
  */
 export function getCollectionFieldPaths(fields: QueryableField[]): CollectionFieldPaths {

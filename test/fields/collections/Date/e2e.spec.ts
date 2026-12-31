@@ -2,11 +2,11 @@ import type { BrowserContext, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
-import type { Config } from '../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { Config } from '../../nextbase-types.js'
 
 import { getColumnSelectorItem } from '../../../__helpers/e2e/columns/index.js'
 import { addListFilter } from '../../../__helpers/e2e/filters/addListFilter.js'
@@ -15,7 +15,7 @@ import { runAxeScan } from '../../../__helpers/e2e/runAxeScan.js'
 import { selectInput } from '../../../__helpers/e2e/selectInput.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
 import { reInitializeDB } from '../../../__helpers/shared/clearAndSeed/reInitializeDB.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../../../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
@@ -31,7 +31,7 @@ const londonTimezone = 'Europe/London'
 const aucklandTimezone = 'Pacific/Auckland'
 const detroitTimezone = 'America/Detroit'
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 const browserContexts: BrowserContext[] = []
 let page: Page
 let serverURL: string
@@ -62,7 +62,7 @@ describe('Date', () => {
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({
       dirname,
       // prebuild,
     }))
@@ -302,7 +302,7 @@ describe('Date', () => {
 
     const id = page.url().split('/').pop()
 
-    const doc = await payload.findByID({ collection: 'date-fields', id: id!, overrideAccess: true })
+    const doc = await nextbase.findByID({ collection: 'date-fields', id: id!, overrideAccess: true })
 
     await expect(() => {
       // Ensure that the time field does not contain milliseconds
@@ -334,7 +334,7 @@ describe('Date', () => {
 
     const id = page.url().split('/').pop()
 
-    const doc = await payload.findByID({ collection: 'date-fields', id: id!, overrideAccess: true })
+    const doc = await nextbase.findByID({ collection: 'date-fields', id: id!, overrideAccess: true })
 
     await expect(() => {
       // Ensure that the time with miliseconds field contains the exact miliseconds specified
@@ -378,7 +378,7 @@ describe('Date', () => {
         const id = routeSegments.pop()
 
         // fetch the doc (need the date string from the DB)
-        const doc = await payload.findByID({
+        const doc = await nextbase.findByID({
           collection: 'date-fields',
           id: id!,
           overrideAccess: true,
@@ -426,7 +426,7 @@ describe('Date', () => {
         const id = routeSegments.pop()
 
         // fetch the doc (need the date string from the DB)
-        const doc = await payload.findByID({
+        const doc = await nextbase.findByID({
           collection: 'date-fields',
           id: id!,
           overrideAccess: true,
@@ -474,7 +474,7 @@ describe('Date', () => {
         const id = routeSegments.pop()
 
         // fetch the doc (need the date string from the DB)
-        const doc = await payload.findByID({
+        const doc = await nextbase.findByID({
           collection: 'date-fields',
           id: id!,
           overrideAccess: true,
@@ -498,7 +498,7 @@ describe('Date', () => {
     test('should display the value in the selected time', async () => {
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         overrideAccess: true,
       })
@@ -526,7 +526,7 @@ describe('Date', () => {
       // it should change to the equivalent time in the new timezone as the UTC value remains the same
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         overrideAccess: true,
       })
@@ -556,7 +556,7 @@ describe('Date', () => {
       // it should change to the equivalent time in the new timezone as the UTC value remains the same
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         overrideAccess: true,
       })
@@ -583,7 +583,7 @@ describe('Date', () => {
       // it should change to the equivalent time in the new timezone as the UTC value remains the same
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         overrideAccess: true,
       })
@@ -612,7 +612,7 @@ describe('Date', () => {
       // it should change to the equivalent time in the new timezone as the UTC value remains the same
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         overrideAccess: true,
       })
@@ -665,7 +665,7 @@ describe('Date', () => {
     test('can clear a selected timezone', async () => {
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         overrideAccess: true,
       })
@@ -689,7 +689,7 @@ describe('Date', () => {
     test.skip('can not clear a timezone that is required', async () => {
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         overrideAccess: true,
       })
@@ -751,7 +751,7 @@ describe('Date', () => {
 
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         where: {
           id: {
@@ -846,7 +846,7 @@ describe('Date', () => {
     test('changing offset timezone updates displayed date value', async () => {
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         overrideAccess: true,
       })
@@ -876,7 +876,7 @@ describe('Date', () => {
       await page.locator('#field-default').waitFor()
 
       const scanResults = await runAxeScan({
-        exclude: ['.field-description'], // known issue - reported elsewhere @todo: remove this once fixed - see report https://github.com/payloadcms/payload/discussions/14489
+        exclude: ['.field-description'], // known issue - reported elsewhere @todo: remove this once fixed - see report https://example.invalid/nextbase/discussions/14489
         include: ['.document-fields__main'],
         page,
         testInfo,
@@ -895,7 +895,7 @@ const createTimezoneContextTests = (contextName: string, timezoneId: string) => 
   describe(`Date with TZ - Context: ${contextName}`, () => {
     beforeAll(async ({ browser }, testInfo) => {
       testInfo.setTimeout(TEST_TIMEOUT_LONG)
-      ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({
+      ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({
         dirname,
       }))
       url = new AdminUrlUtil(serverURL, dateFieldsSlug)
@@ -915,7 +915,7 @@ const createTimezoneContextTests = (contextName: string, timezoneId: string) => 
     test('displayed value should remain unchanged', async () => {
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         overrideAccess: true,
       })
@@ -1022,7 +1022,7 @@ const createTimezoneContextTests = (contextName: string, timezoneId: string) => 
 
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         where: {
           id: {
@@ -1063,7 +1063,7 @@ const createTimezoneContextTests = (contextName: string, timezoneId: string) => 
 
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         where: {
           id: {
@@ -1104,7 +1104,7 @@ const createTimezoneContextTests = (contextName: string, timezoneId: string) => 
 
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         where: {
           id: {
@@ -1156,7 +1156,7 @@ const createTimezoneContextTests = (contextName: string, timezoneId: string) => 
 
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         where: {
           id: {
@@ -1209,7 +1209,7 @@ const createTimezoneContextTests = (contextName: string, timezoneId: string) => 
 
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         where: {
           id: {
@@ -1232,7 +1232,7 @@ const createTimezoneContextTests = (contextName: string, timezoneId: string) => 
 
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         overrideAccess: true,
       })
@@ -1262,7 +1262,7 @@ const createTimezoneContextTests = (contextName: string, timezoneId: string) => 
 
       const {
         docs: [updatedDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         overrideAccess: true,
       })
@@ -1277,7 +1277,7 @@ const createTimezoneContextTests = (contextName: string, timezoneId: string) => 
 
       const {
         docs: [existingDoc],
-      } = await payload.find({
+      } = await nextbase.find({
         collection: dateFieldsSlug,
         overrideAccess: true,
       })
@@ -1346,7 +1346,7 @@ const createTimezoneContextTests = (contextName: string, timezoneId: string) => 
 
         const {
           docs: [existingDoc],
-        } = await payload.find({
+        } = await nextbase.find({
           collection: dateFieldsSlug,
           where: {
             id: {
@@ -1405,7 +1405,7 @@ const createTimezoneContextTests = (contextName: string, timezoneId: string) => 
 
         const {
           docs: [existingDoc],
-        } = await payload.find({
+        } = await nextbase.find({
           collection: dateFieldsSlug,
           where: {
             id: {
@@ -1467,7 +1467,7 @@ const createTimezoneContextTests = (contextName: string, timezoneId: string) => 
 
         const {
           docs: [existingDoc],
-        } = await payload.find({
+        } = await nextbase.find({
           collection: dateFieldsSlug,
           where: {
             id: {
@@ -1483,7 +1483,7 @@ const createTimezoneContextTests = (contextName: string, timezoneId: string) => 
 
       test('offset timezone display is independent of browser timezone', async () => {
         // Create a doc with a known offset timezone value
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: dateFieldsSlug,
           data: {
             dayAndTimeWithTimezone: '2025-01-01T01:00:00.000Z',

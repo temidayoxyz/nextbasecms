@@ -1,4 +1,4 @@
-import { useDocumentInfo } from '@payloadcms/ui'
+import { useDocumentInfo } from '@nextbasecms/ui'
 
 export const Untouched = () => {
   const { id, collectionSlug } = useDocumentInfo()

@@ -1,7 +1,7 @@
 'use client'
-import type { OptionObject, RadioFieldClientProps } from 'payload'
+import type { OptionObject, RadioFieldClientProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React from 'react'
 
 import { useEditDepth } from '../../../providers/EditDepth/index.js'

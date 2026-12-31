@@ -1,5 +1,5 @@
 import type { ProtocolEra } from '@modelcontextprotocol/client'
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { randomUUID } from 'crypto'
 import { onTestFinished } from 'vitest'
@@ -21,17 +21,17 @@ type McpSetup = {
 
 type McpTestContext = {
   mcp: McpClient
-  payload: Payload
+  nextbase: Nextbase
   protocolEra: ProtocolEra
   restClient: RESTClient
 } & McpSetup
 
 type McpTestFunction = (context: McpTestContext) => Promise<void> | void
 
-const payloadTest = base.extend<'mcpSetup', McpSetup>(
+const nextbaseTest = base.extend<'mcpSetup', McpSetup>(
   'mcpSetup',
   { auto: true, scope: 'file' },
-  async ({ payloadInstance: payload, restClientInstance: restClient }, { onCleanup }) => {
+  async ({ nextbaseInstance: nextbase, restClientInstance: restClient }, { onCleanup }) => {
     const loginResponse: { user: { id: number | string } } = await restClient
       .POST('/users/login', {
         body: JSON.stringify({ email: devUser.email, password: devUser.password }),
@@ -39,7 +39,7 @@ const payloadTest = base.extend<'mcpSetup', McpSetup>(
       .then((res) => res.json())
     const userId = loginResponse.user.id
 
-    const limitedUser = await payload.create({
+    const limitedUser = await nextbase.create({
       collection: 'users',
       data: {
         email: 'limited-mcp-user@nextbase.test',
@@ -59,7 +59,7 @@ const payloadTest = base.extend<'mcpSetup', McpSetup>(
     const getApiKey = async (rbac: TestRBAC = {}): Promise<string> => {
       const apiKey = randomUUID()
 
-      await payload.update({
+      await nextbase.update({
         id: userId,
         collection: 'users',
         data: {
@@ -76,7 +76,7 @@ const payloadTest = base.extend<'mcpSetup', McpSetup>(
     const getLimitedApiKey = async (): Promise<string> => {
       const apiKey = randomUUID()
 
-      await payload.update({
+      await nextbase.update({
         id: limitedUserId,
         collection: 'users',
         data: {
@@ -90,7 +90,7 @@ const payloadTest = base.extend<'mcpSetup', McpSetup>(
     }
 
     onCleanup(() =>
-      payload.delete({
+      nextbase.delete({
         id: limitedUserId,
         collection: 'users',
         overrideAccess: true,
@@ -106,7 +106,7 @@ export const protocolEras: Array<{ label: string; protocolEra: ProtocolEra }> = 
   { label: '2026 modern', protocolEra: 'modern' },
 ]
 
-export const test = Object.assign(payloadTest, {
+export const test = Object.assign(nextbaseTest, {
   suite: base.suite,
 })
 
@@ -123,14 +123,14 @@ export const createMcpTests = ({ protocolEra }: { protocolEra: ProtocolEra }) =>
     testFunction: McpTestFunction
     timeout?: number
   }): void => {
-    payloadTest.runIf(shouldRun)(
+    nextbaseTest.runIf(shouldRun)(
       name,
-      async ({ mcpSetup, payload, restClient }) => {
+      async ({ mcpSetup, nextbase, restClient }) => {
         const mcp = createMcpClient({ protocolEra, restClient })
 
         onTestFinished(() => mcp.close())
 
-        await testFunction({ mcp, payload, protocolEra, restClient, ...mcpSetup })
+        await testFunction({ mcp, nextbase, protocolEra, restClient, ...mcpSetup })
       },
       timeout,
     )

@@ -4,7 +4,7 @@ import type {
   ClientUploadsConfig,
   DeleteFile,
   GeneratedAdapter,
-} from '@payloadcms/plugin-cloud-storage/types'
+} from '@nextbasecms/plugin-cloud-storage/types'
 
 import { copyAzureFile } from './copyFile.js'
 import { deleteFile } from './deleteFile.js'
@@ -58,7 +58,7 @@ export function createAzureAdapter({
 
     uploadInstructions: {
       adminHandler: {
-        path: '@payloadcms/storage-azure/client#AzureClientUploadHandler',
+        path: '@nextbasecms/storage-azure/client#AzureClientUploadHandler',
       },
       enabled: Boolean(clientUploads) && isClientUploadAllowed(collection),
       generate: generateUploadInstructions({

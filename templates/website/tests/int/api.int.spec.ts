@@ -1,23 +1,23 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { randomUUID } from 'node:crypto'
-import { getPayload } from 'payload'
-import config from '@/payload.config'
+import { getNextbase } from 'nextbase'
+import config from '@/nextbase.config'
 
 import { describe, it, beforeAll, expect } from 'vitest'
 
-let payload: Payload
+let nextbase: Nextbase
 
 describe('API', () => {
   beforeAll(async () => {
-    const payloadConfig = await config
-    payload = await getPayload({ config: payloadConfig })
+    const nextbaseConfig = await config
+    nextbase = await getNextbase({ config: nextbaseConfig })
   })
 
   it('dates the first publication and preserves it on later edits', async () => {
     const context = { disableRevalidate: true }
     const title = `Publication ${randomUUID()}`
-    const draft = await payload.create({
+    const draft = await nextbase.create({
       collection: 'pages',
       context,
       data: {
@@ -33,7 +33,7 @@ describe('API', () => {
 
     try {
       expect(draft.publishedAt).toBeFalsy()
-      const published = await payload.update({
+      const published = await nextbase.update({
         id: draft.id,
         collection: 'pages',
         context,
@@ -41,7 +41,7 @@ describe('API', () => {
         overrideAccess: true,
       })
       expect(published.publishedAt).toBeTruthy()
-      const edited = await payload.update({
+      const edited = await nextbase.update({
         id: draft.id,
         collection: 'pages',
         context,
@@ -50,12 +50,12 @@ describe('API', () => {
       })
       expect(edited.publishedAt).toBe(published.publishedAt)
     } finally {
-      await payload.delete({ id: draft.id, collection: 'pages', context, overrideAccess: true })
+      await nextbase.delete({ id: draft.id, collection: 'pages', context, overrideAccess: true })
     }
   })
 
   it('fetches users', async () => {
-    const users = await payload.find({
+    const users = await nextbase.find({
       collection: 'users',
       overrideAccess: true,
     })

@@ -1,6 +1,6 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { createTagField } from 'payload'
+import { createTagField } from 'nextbase'
 
 import { relationshipFieldsSlug, tagsSlug, textFieldsSlug } from '../../slugs.js'
 

@@ -1,8 +1,8 @@
 import type { Connection, Schema } from 'mongoose'
-import type { SchemaBuildContext } from 'payload/internal'
+import type { SchemaBuildContext } from 'nextbase/internal'
 
 import mongoose from 'mongoose'
-import { createSchemaBuildContext } from 'payload/internal'
+import { createSchemaBuildContext } from 'nextbase/internal'
 
 import type { BuildSchemaOptions } from './buildSchema.js'
 

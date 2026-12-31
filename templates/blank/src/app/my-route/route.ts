@@ -1,8 +1,8 @@
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 
 export const GET = async (request: Request) => {
-  const payload = await getPayload({
+  const nextbase = await getNextbase({
     config: configPromise,
   })
 

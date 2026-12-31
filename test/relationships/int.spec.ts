@@ -1,4 +1,4 @@
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
 import { randomBytes, randomUUID } from 'crypto'
 import { Types } from 'mongoose'
@@ -13,7 +13,7 @@ import type {
   Post,
   PostsLocalized,
   Relation,
-} from './payload-types.js'
+} from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { databaseAdapterSupportsGeospatialQueries } from '../__helpers/shared/databaseAdapterCapabilities.js'
@@ -53,8 +53,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       let generatedCustomIdNumber: number
       const nameToQuery = 'name'
 
-      test.beforeEach(async ({ payload }) => {
-        relation = await payload.create({
+      test.beforeEach(async ({ nextbase }) => {
+        relation = await nextbase.create({
           collection: relationSlug,
           data: {
             name: nameToQuery,
@@ -62,7 +62,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        filteredRelation = await payload.create({
+        filteredRelation = await nextbase.create({
           collection: relationSlug,
           data: {
             name: nameToQuery,
@@ -71,7 +71,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        defaultAccessRelation = await payload.create({
+        defaultAccessRelation = await nextbase.create({
           collection: defaultAccessRelSlug,
           data: {
             name: 'default access',
@@ -79,7 +79,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        chained3 = await payload.create({
+        chained3 = await nextbase.create({
           collection: chainedRelSlug,
           data: {
             name: 'chain3',
@@ -87,7 +87,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        chained2 = await payload.create({
+        chained2 = await nextbase.create({
           collection: chainedRelSlug,
           data: {
             name: 'chain2',
@@ -96,7 +96,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        chained = await payload.create({
+        chained = await nextbase.create({
           collection: chainedRelSlug,
           data: {
             name: 'chain1',
@@ -105,7 +105,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        chained3 = await payload.update({
+        chained3 = await nextbase.update({
           id: chained3.id,
           collection: chainedRelSlug,
           data: {
@@ -116,7 +116,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         })
 
         generatedCustomId = `custom-${randomBytes(32).toString('hex').slice(0, 12)}`
-        customIdRelation = await payload.create({
+        customIdRelation = await nextbase.create({
           collection: customIdSlug,
           data: {
             id: generatedCustomId,
@@ -126,7 +126,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         })
 
         generatedCustomIdNumber = Math.floor(Math.random() * 1_000_000) + 1
-        customIdNumberRelation = await payload.create({
+        customIdNumberRelation = await nextbase.create({
           collection: customIdNumberSlug,
           data: {
             id: generatedCustomIdNumber,
@@ -136,7 +136,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         })
 
         post = await createPost(
-          { payload },
+          { nextbase },
           {
             chainedRelation: chained.id,
             customIdNumberRelation: customIdNumberRelation.id,
@@ -148,7 +148,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           },
         )
 
-        await createPost({ payload }) // Extra post to allow asserting totalDoc count
+        await createPost({ nextbase }) // Extra post to allow asserting totalDoc count
       })
 
       test('should prevent an unauthorized population of strict access', async ({ restClient }) => {
@@ -196,16 +196,16 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       })
 
       test('should count totalDocs correctly when using or in where query and relation contains hasMany relationship fields', async ({
-        payload,
+        nextbase,
       }) => {
         const user = (
-          await payload.find({
+          await nextbase.find({
             collection: 'users',
             overrideAccess: true,
           })
         ).docs[0]
 
-        const user2 = await payload.create({
+        const user2 = await nextbase.create({
           collection: 'users',
           data: {
             email: '1@test.com',
@@ -213,7 +213,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           },
           overrideAccess: true,
         })
-        const user3 = await payload.create({
+        const user3 = await nextbase.create({
           collection: 'users',
           data: {
             email: '2@test.com',
@@ -221,7 +221,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           },
           overrideAccess: true,
         })
-        const user4 = await payload.create({
+        const user4 = await nextbase.create({
           collection: 'users',
           data: {
             email: '3@test.com',
@@ -229,7 +229,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           },
           overrideAccess: true,
         })
-        await payload.create({
+        await nextbase.create({
           collection: 'movieReviews',
           data: {
             likes: [user3.id, user2.id, user.id, user4.id],
@@ -238,7 +238,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           },
           overrideAccess: true,
         })
-        await payload.create({
+        await nextbase.create({
           collection: 'movieReviews',
           data: {
             movieReviewer: user2.id,
@@ -247,7 +247,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        const query = await payload.find({
+        const query = await nextbase.find({
           collection: 'movieReviews',
           depth: 1,
           where: {
@@ -269,12 +269,12 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(query.totalDocs).toEqual(2)
       })
 
-      // https://github.com/payloadcms/payload/issues/4240
-      test('should allow querying by relationship id field', async ({ payload }) => {
+      // https://example.invalid/nextbase/issues/4240
+      test('should allow querying by relationship id field', async ({ nextbase }) => {
         /**
          * This test shows something which breaks on postgres but not on mongodb.
          */
-        const someDirector = await payload.create({
+        const someDirector = await nextbase.create({
           collection: 'directors',
           data: {
             name: 'Quentin Tarantino',
@@ -282,7 +282,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: 'movies',
           data: {
             name: 'Pulp Fiction',
@@ -290,7 +290,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: 'movies',
           data: {
             name: 'Pulp Fiction',
@@ -298,7 +298,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: 'movies',
           data: {
             name: 'Harry Potter',
@@ -306,7 +306,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: 'movies',
           data: {
             name: 'Lord of the Rings is boring',
@@ -318,7 +318,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         // This causes the following error:
         // "Your "id" field references a column "directors"."id", but the table "directors" is not part of the query! Did you forget to join it?"
         // This only happens on postgres, not on mongodb
-        const query = await payload.find({
+        const query = await nextbase.find({
           collection: 'movies',
           depth: 5,
           limit: 1,
@@ -344,22 +344,22 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       })
 
       test('should allow querying by relationships with an object where as AND', async ({
-        payload,
+        nextbase,
       }) => {
-        const director = await payload.create({
+        const director = await nextbase.create({
           collection: 'directors',
           data: { name: 'Director1', localized: 'Director1_Localized' },
           overrideAccess: true,
         })
 
-        const movie = await payload.create({
+        const movie = await nextbase.create({
           collection: 'movies',
           data: { director: director.id },
           depth: 0,
           overrideAccess: true,
         })
 
-        const { docs: trueRes } = await payload.find({
+        const { docs: trueRes } = await nextbase.find({
           collection: 'movies',
           depth: 0,
           where: {
@@ -371,7 +371,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
         expect(trueRes).toStrictEqual([movie])
 
-        const { docs: falseRes } = await payload.find({
+        const { docs: falseRes } = await nextbase.find({
           collection: 'movies',
           depth: 0,
           where: {
@@ -384,8 +384,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(falseRes).toStrictEqual([])
       })
 
-      test('should allow querying within blocks', async ({ payload }) => {
-        const rel = await payload.create({
+      test('should allow querying within blocks', async ({ nextbase }) => {
+        const rel = await nextbase.create({
           collection: relationSlug,
           data: {
             name: 'test',
@@ -394,7 +394,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: slug,
           data: {
             blocks: [
@@ -407,7 +407,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: slug,
           where: { 'blocks.relationField': { equals: rel.id } },
           overrideAccess: true,
@@ -416,14 +416,14 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(docs[0].id).toBe(doc.id)
       })
 
-      test('should allow querying within tabs-blocks-tabs', async ({ payload }) => {
-        const movie = await payload.create({
+      test('should allow querying within tabs-blocks-tabs', async ({ nextbase }) => {
+        const movie = await nextbase.create({
           collection: 'movies',
           data: { name: 'Pulp Fiction' },
           overrideAccess: true,
         })
 
-        const { id } = await payload.create({
+        const { id } = await nextbase.create({
           collection: 'deep-nested',
           data: {
             content: {
@@ -440,7 +440,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        const result = await payload.find({
+        const result = await nextbase.find({
           collection: 'deep-nested',
           where: {
             'content.blocks.meta.movie': {
@@ -454,19 +454,19 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(result.docs[0].id).toBe(id)
       })
 
-      test('should allow query hasMany select in relationship', async ({ payload }) => {
-        const movie = await payload.create({
+      test('should allow query hasMany select in relationship', async ({ nextbase }) => {
+        const movie = await nextbase.create({
           collection: 'movies',
           data: { select: ['a', 'b'] },
           overrideAccess: true,
         })
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'directors',
           data: { name: 'Mega Director', movie },
           overrideAccess: true,
         })
 
-        const res = await payload.find({
+        const res = await nextbase.find({
           collection: 'directors',
           where: { 'movie.select': { equals: 'a' } },
           overrideAccess: true,
@@ -476,25 +476,25 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       })
 
       test('should query through a transitive has-many join using the related table alias', async ({
-        payload,
+        nextbase,
       }) => {
-        const artist = await payload.create({
+        const artist = await nextbase.create({
           collection: 'transitive-join-artists',
           data: {},
           overrideAccess: true,
         })
-        const album = await payload.create({
+        const album = await nextbase.create({
           collection: 'transitive-join-albums',
           data: { artist: artist.id },
           overrideAccess: true,
         })
-        const song = await payload.create({
+        const song = await nextbase.create({
           collection: 'transitive-join-songs',
           data: { albums: [album.id], name: 'Aliased song' },
           overrideAccess: true,
         })
 
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: 'transitive-join-artists',
           where: {
             'album.song.name': { equals: song.name },
@@ -506,29 +506,29 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(docs[0]?.id).toBe(artist.id)
       })
 
-      test('should allow 4x deep querying', async ({ payload }) => {
-        const movie_1 = await payload.create({
+      test('should allow 4x deep querying', async ({ nextbase }) => {
+        const movie_1 = await nextbase.create({
           collection: 'movies',
           data: { name: 'random_movie_1' },
           overrideAccess: true,
         })
-        const director_1 = await payload.create({
+        const director_1 = await nextbase.create({
           collection: 'directors',
           data: { name: 'random_director_1', movie: movie_1.id },
           overrideAccess: true,
         })
-        const movie_2 = await payload.create({
+        const movie_2 = await nextbase.create({
           collection: 'movies',
           data: { name: 'random_movie_2', director: director_1.id },
           overrideAccess: true,
         })
-        const director_2 = await payload.create({
+        const director_2 = await nextbase.create({
           collection: 'directors',
           data: { name: 'random_director_2', movie: movie_2.id },
           overrideAccess: true,
         })
 
-        const res = await payload.find({
+        const res = await nextbase.find({
           collection: 'directors',
           where: { 'movie.director.movie.name': { equals: 'random_movie_1' } },
           overrideAccess: true,
@@ -539,18 +539,18 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       })
 
       // MongoDB dedupes $in at execution, so the bug is only visible in the
-      // filter Payload hands to Mongoose — not in the returned docs.
+      // filter Nextbase hands to Mongoose — not in the returned docs.
       test.options(
         'should not duplicate IDs in $in when querying through a relationship',
         { db: 'mongo' },
-        async ({ payload }) => {
-          const movie = await payload.create({
+        async ({ nextbase }) => {
+          const movie = await nextbase.create({
             collection: 'movies',
             data: { name: 'dup_test_movie' },
             overrideAccess: true,
           })
 
-          const Model = (payload.db as any).collections.directors
+          const Model = (nextbase.db as any).collections.directors
           const originalPaginate = Model.paginate.bind(Model)
           let capturedQuery: any
           Model.paginate = (query: any, ...rest: any[]) => {
@@ -559,7 +559,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           }
 
           try {
-            await payload.find({
+            await nextbase.find({
               collection: 'directors',
               where: { 'movie.name': { equals: 'dup_test_movie' } },
               overrideAccess: true,
@@ -570,7 +570,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
           expect(capturedQuery.$and[0].movie.$in).toHaveLength(1)
 
-          await payload.delete({ collection: 'movies', id: movie.id, overrideAccess: true })
+          await nextbase.delete({ collection: 'movies', id: movie.id, overrideAccess: true })
         },
       )
 
@@ -583,14 +583,14 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           let recallsDirector: Director
           let recallsMovieID: number | string
 
-          test.beforeEach(async ({ payload }) => {
-            const recallsMovie = await payload.create({
+          test.beforeEach(async ({ nextbase }) => {
+            const recallsMovie = await nextbase.create({
               collection: 'movies',
               data: { name: 'recalls', select: ['a'] },
               overrideAccess: true,
             })
 
-            const electricCarsMovie = await payload.create({
+            const electricCarsMovie = await nextbase.create({
               collection: 'movies',
               data: { name: 'electric-cars', select: ['a', 'b'] },
               overrideAccess: true,
@@ -599,33 +599,33 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             recallsMovieID = recallsMovie.id
             electricCarsMovieID = electricCarsMovie.id
 
-            mixedDirector = await payload.create({
+            mixedDirector = await nextbase.create({
               collection: 'directors',
               data: { name: 'mixed', movies: [recallsMovie.id, electricCarsMovie.id] },
               overrideAccess: true,
             })
 
-            recallsDirector = await payload.create({
+            recallsDirector = await nextbase.create({
               collection: 'directors',
               data: { name: 'recalls', movies: [recallsMovie.id] },
               overrideAccess: true,
             })
 
-            electricCarsDirector = await payload.create({
+            electricCarsDirector = await nextbase.create({
               collection: 'directors',
               data: { name: 'electric-cars', movies: [electricCarsMovie.id] },
               overrideAccess: true,
             })
 
-            directorWithoutMovies = await payload.create({
+            directorWithoutMovies = await nextbase.create({
               collection: 'directors',
               data: { name: 'empty', movies: [] },
               overrideAccess: true,
             })
           })
 
-          test('should find documents where some related documents match', async ({ payload }) => {
-            const { docs } = await payload.find({
+          test('should find documents where some related documents match', async ({ nextbase }) => {
+            const { docs } = await nextbase.find({
               collection: 'directors',
               depth: 0,
               where: {
@@ -642,8 +642,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             expect(foundDirectorIDs).toContain(recallsDirector.id)
           })
 
-          test('should find documents where no related documents match', async ({ payload }) => {
-            const { docs } = await payload.find({
+          test('should find documents where no related documents match', async ({ nextbase }) => {
+            const { docs } = await nextbase.find({
               collection: 'directors',
               depth: 0,
               where: {
@@ -661,9 +661,9 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           })
 
           test('should find documents where every related document matches', async ({
-            payload,
+            nextbase,
           }) => {
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: 'directors',
               depth: 0,
               where: {
@@ -700,8 +700,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             expect(foundDirectorIDs).toContain(directorWithoutMovies.id)
           })
 
-          test('should support direct relationship ID conditions', async ({ payload }) => {
-            const { docs } = await payload.find({
+          test('should support direct relationship ID conditions', async ({ nextbase }) => {
+            const { docs } = await nextbase.find({
               collection: 'directors',
               depth: 0,
               where: {
@@ -717,9 +717,9 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           })
 
           test('should apply a compound query to the same related document', async ({
-            payload,
+            nextbase,
           }) => {
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: 'directors',
               depth: 0,
               where: {
@@ -736,9 +736,9 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           })
 
           test('should evaluate nested equals against related documents instead of joined rows', async ({
-            payload,
+            nextbase,
           }) => {
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: 'directors',
               depth: 0,
               where: {
@@ -753,9 +753,9 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           })
 
           test('should support nested has-many operators on a localized relationship inside a block', async ({
-            payload,
+            nextbase,
           }) => {
-            const mixedBlock = await payload.create({
+            const mixedBlock = await nextbase.create({
               collection: 'blocks',
               data: {
                 blocks: [
@@ -768,7 +768,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
               overrideAccess: true,
             })
 
-            const electricCarsBlock = await payload.create({
+            const electricCarsBlock = await nextbase.create({
               collection: 'blocks',
               data: {
                 blocks: [{ blockType: 'some', directors: [electricCarsDirector.id] }],
@@ -776,13 +776,13 @@ test.suite('Relationships', { config: './config.ts' }, () => {
               overrideAccess: true,
             })
 
-            const blockWithoutDirectors = await payload.create({
+            const blockWithoutDirectors = await nextbase.create({
               collection: 'blocks',
               data: { blocks: [{ blockType: 'some', directors: [] }] },
               overrideAccess: true,
             })
 
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: 'blocks',
               depth: 0,
               locale: 'en',
@@ -814,20 +814,20 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           test.options(
             'should support equals with a geospatial nested query',
             { db: (adapter) => databaseAdapterSupportsGeospatialQueries({ adapter }) },
-            async ({ payload }) => {
-              const nearbyMovie = await payload.create({
+            async ({ nextbase }) => {
+              const nearbyMovie = await nextbase.create({
                 collection: 'movies',
                 data: { name: 'nearby', location: [10, 20] },
                 overrideAccess: true,
               })
 
-              const nearbyDirector = await payload.create({
+              const nearbyDirector = await nextbase.create({
                 collection: 'directors',
                 data: { name: 'nearby', movies: [nearbyMovie.id] },
                 overrideAccess: true,
               })
 
-              const { docs } = await payload.find({
+              const { docs } = await nextbase.find({
                 collection: 'directors',
                 depth: 0,
                 where: {
@@ -842,33 +842,33 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         })
 
         test('should query two hasMany levels deep when the middle document has multiple relations', async ({
-          payload,
+          nextbase,
         }) => {
-          const alpha = await payload.create({
+          const alpha = await nextbase.create({
             collection: 'movies',
             data: { name: 'Alpha' },
             overrideAccess: true,
           })
 
-          const beta = await payload.create({
+          const beta = await nextbase.create({
             collection: 'movies',
             data: { name: 'Beta' },
             overrideAccess: true,
           })
 
-          const child = await payload.create({
+          const child = await nextbase.create({
             collection: 'directors',
             data: { name: 'child', movies: [alpha.id, beta.id] },
             overrideAccess: true,
           })
 
-          const parent = await payload.create({
+          const parent = await nextbase.create({
             collection: 'directors',
             data: { name: 'parent', directors: [child.id] },
             overrideAccess: true,
           })
 
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: 'directors',
             depth: 0,
             where: {
@@ -880,31 +880,31 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           expect(docs.map(({ id }) => id)).toStrictEqual([parent.id])
         })
 
-        test('should retrieve totalDocs correctly with hasMany,', async ({ payload }) => {
-          const movie1 = await payload.create({
+        test('should retrieve totalDocs correctly with hasMany,', async ({ nextbase }) => {
+          const movie1 = await nextbase.create({
             collection: 'movies',
             data: {},
             overrideAccess: true,
           })
-          const movie2 = await payload.create({
+          const movie2 = await nextbase.create({
             collection: 'movies',
             data: {},
             overrideAccess: true,
           })
 
-          const movie3 = await payload.create({
+          const movie3 = await nextbase.create({
             collection: 'movies',
             data: { name: 'some-name' },
             overrideAccess: true,
           })
 
-          const movie4 = await payload.create({
+          const movie4 = await nextbase.create({
             collection: 'movies',
             data: { name: 'some-name' },
             overrideAccess: true,
           })
 
-          await payload.create({
+          await nextbase.create({
             collection: 'directors',
             data: {
               name: 'Quentin Tarantino',
@@ -913,7 +913,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          const res = await payload.find({
+          const res = await nextbase.find({
             collection: 'directors',
             limit: 10,
             where: {
@@ -940,7 +940,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
           expect(res.totalDocs).toBe(1)
 
-          const res_2 = await payload.find({
+          const res_2 = await nextbase.find({
             collection: 'directors',
             limit: 10,
             where: {
@@ -957,24 +957,24 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
           expect(res_2.totalDocs).toBe(1)
 
-          const dir_1 = await payload.create({
+          const dir_1 = await nextbase.create({
             collection: 'directors',
             data: { name: 'dir' },
             overrideAccess: true,
           })
-          const dir_2 = await payload.create({
+          const dir_2 = await nextbase.create({
             collection: 'directors',
             data: { name: 'dir' },
             overrideAccess: true,
           })
 
-          const dir_3 = await payload.create({
+          const dir_3 = await nextbase.create({
             collection: 'directors',
             data: { directors: [dir_1.id, dir_2.id] },
             overrideAccess: true,
           })
 
-          const result = await payload.find({
+          const result = await nextbase.find({
             collection: 'directors',
             where: {
               'directors.name': { equals: 'dir' },
@@ -987,19 +987,19 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           expect(result.docs[0]?.id).toBe(dir_3.id)
         })
 
-        test('should query using "contains" by hasMany relationship field', async ({ payload }) => {
-          const movie1 = await payload.create({
+        test('should query using "contains" by hasMany relationship field', async ({ nextbase }) => {
+          const movie1 = await nextbase.create({
             collection: 'movies',
             data: {},
             overrideAccess: true,
           })
-          const movie2 = await payload.create({
+          const movie2 = await nextbase.create({
             collection: 'movies',
             data: {},
             overrideAccess: true,
           })
 
-          await payload.create({
+          await nextbase.create({
             collection: 'directors',
             data: {
               name: 'Quentin Tarantino',
@@ -1008,7 +1008,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          await payload.create({
+          await nextbase.create({
             collection: 'directors',
             data: {
               name: 'Quentin Tarantino',
@@ -1017,7 +1017,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          const query1 = await payload.find({
+          const query1 = await nextbase.find({
             collection: 'directors',
             depth: 0,
             where: {
@@ -1027,7 +1027,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             },
             overrideAccess: true,
           })
-          const query2 = await payload.find({
+          const query2 = await nextbase.find({
             collection: 'directors',
             depth: 0,
             where: {
@@ -1045,14 +1045,14 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         test.options(
           'should treat an ObjectId as a relationship ID',
           { db: 'mongo' },
-          async ({ payload }) => {
-            const movie = await payload.create({
+          async ({ nextbase }) => {
+            const movie = await nextbase.create({
               collection: 'movies',
               data: {},
               overrideAccess: true,
             })
 
-            const director = await payload.create({
+            const director = await nextbase.create({
               collection: 'directors',
               data: {
                 movies: [movie.id],
@@ -1060,7 +1060,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
               overrideAccess: true,
             })
 
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: 'directors',
               depth: 0,
               where: {
@@ -1079,19 +1079,19 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         test.options(
           'should query using "all" by hasMany relationship field',
           { db: 'all' },
-          async ({ payload }) => {
-            const movie1 = await payload.create({
+          async ({ nextbase }) => {
+            const movie1 = await nextbase.create({
               collection: 'movies',
               data: {},
               overrideAccess: true,
             })
-            const movie2 = await payload.create({
+            const movie2 = await nextbase.create({
               collection: 'movies',
               data: {},
               overrideAccess: true,
             })
 
-            await payload.create({
+            await nextbase.create({
               collection: 'directors',
               data: {
                 name: 'Quentin Tarantino',
@@ -1100,7 +1100,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
               overrideAccess: true,
             })
 
-            await payload.create({
+            await nextbase.create({
               collection: 'directors',
               data: {
                 name: 'Quentin Tarantino',
@@ -1109,7 +1109,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
               overrideAccess: true,
             })
 
-            const query1 = await payload.find({
+            const query1 = await nextbase.find({
               collection: 'directors',
               depth: 0,
               where: {
@@ -1125,14 +1125,14 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         )
 
         test('should query using "all" on and through a hasMany relationship like MongoDB', async ({
-          payload,
+          nextbase,
         }) => {
-          const movie1 = await payload.create({
+          const movie1 = await nextbase.create({
             collection: 'movies',
             data: {},
             overrideAccess: true,
           })
-          const movie2 = await payload.create({
+          const movie2 = await nextbase.create({
             collection: 'movies',
             data: {},
             overrideAccess: true,
@@ -1140,7 +1140,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
           const [directorWithFirst, directorWithSecond, directorWithBoth] = await Promise.all(
             [[movie1.id], [movie2.id], [movie1.id, movie2.id]].map((movies) =>
-              payload.create({
+              nextbase.create({
                 collection: 'directors',
                 data: { movies },
                 overrideAccess: true,
@@ -1149,19 +1149,19 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           )
 
           // Holds both movies only across two related directors
-          await payload.create({
+          await nextbase.create({
             collection: 'directors',
             data: { directors: [directorWithFirst.id, directorWithSecond.id] },
             overrideAccess: true,
           })
-          const heldByOneDirector = await payload.create({
+          const heldByOneDirector = await nextbase.create({
             collection: 'directors',
             data: { directors: [directorWithBoth.id] },
             overrideAccess: true,
           })
 
           const findIDs = async (path: string) => {
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: 'directors',
               depth: 0,
               overrideAccess: true,
@@ -1177,30 +1177,30 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           expect(await findIDs('directors.movies')).toEqual([heldByOneDirector.id])
         })
 
-        test('should query using "all" through a hasOne relationship', async ({ payload }) => {
-          const movieA = await payload.create({
+        test('should query using "all" through a hasOne relationship', async ({ nextbase }) => {
+          const movieA = await nextbase.create({
             collection: 'movies',
             data: { name: 'All A' },
             overrideAccess: true,
           })
-          const movieB = await payload.create({
+          const movieB = await nextbase.create({
             collection: 'movies',
             data: { name: 'All B' },
             overrideAccess: true,
           })
 
-          const directorOfA = await payload.create({
+          const directorOfA = await nextbase.create({
             collection: 'directors',
             data: { movie: movieA.id },
             overrideAccess: true,
           })
-          await payload.create({
+          await nextbase.create({
             collection: 'directors',
             data: { movie: movieB.id },
             overrideAccess: true,
           })
 
-          const single = await payload.find({
+          const single = await nextbase.find({
             collection: 'directors',
             depth: 0,
             overrideAccess: true,
@@ -1211,7 +1211,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             },
           })
 
-          const multiple = await payload.find({
+          const multiple = await nextbase.find({
             collection: 'directors',
             depth: 0,
             overrideAccess: true,
@@ -1227,16 +1227,16 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         })
 
         test('should read related documents in the path locale with all like with equals', async ({
-          payload,
+          nextbase,
         }) => {
-          const director = await payload.create({
+          const director = await nextbase.create({
             collection: 'directors',
             data: { localized: 'All English' },
             locale: 'en',
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             id: director.id,
             collection: 'directors',
             data: { localized: 'All Deutsch' },
@@ -1244,7 +1244,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          await payload.create({
+          await nextbase.create({
             collection: 'blocks',
             data: {
               blocks: [{ blockType: 'some', directors: [director.id] }],
@@ -1255,7 +1255,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
           // The relationship is read in `de`, and so is the related document.
           const findIDs = async (operator: 'all' | 'equals') => {
-            const { docs } = await payload.find({
+            const { docs } = await nextbase.find({
               collection: 'blocks',
               depth: 0,
               locale: 'en',
@@ -1272,13 +1272,13 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           expect(await findIDs('all')).toEqual(await findIDs('equals'))
         })
 
-        test('should query using "all" through a relationship in blocks', async ({ payload }) => {
-          const movie1 = await payload.create({
+        test('should query using "all" through a relationship in blocks', async ({ nextbase }) => {
+          const movie1 = await nextbase.create({
             collection: 'movies',
             data: {},
             overrideAccess: true,
           })
-          const movie2 = await payload.create({
+          const movie2 = await nextbase.create({
             collection: 'movies',
             data: {},
             overrideAccess: true,
@@ -1286,7 +1286,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
           const [directorWithFirst, directorWithSecond, directorWithBoth] = await Promise.all(
             [[movie1.id], [movie2.id], [movie1.id, movie2.id]].map((movies) =>
-              payload.create({
+              nextbase.create({
                 collection: 'directors',
                 data: { movies },
                 overrideAccess: true,
@@ -1295,7 +1295,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           )
 
           const createBlocksDoc = (directors: (number | string)[]) =>
-            payload.create({
+            nextbase.create({
               collection: 'blocks',
               data: {
                 blocks: [{ blockType: 'some', directors }],
@@ -1306,7 +1306,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           await createBlocksDoc([directorWithFirst.id, directorWithSecond.id])
           const heldByOneDirector = await createBlocksDoc([directorWithBoth.id])
 
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: 'blocks',
             depth: 0,
             overrideAccess: true,
@@ -1320,8 +1320,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           expect(docs.map(({ id }) => id)).toEqual([heldByOneDirector.id])
         })
 
-        test('should query using "in" by hasMany relationship field', async ({ payload }) => {
-          const tree1 = await payload.create({
+        test('should query using "in" by hasMany relationship field', async ({ nextbase }) => {
+          const tree1 = await nextbase.create({
             collection: treeSlug,
             data: {
               text: 'Tree 1',
@@ -1329,7 +1329,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          const tree2 = await payload.create({
+          const tree2 = await nextbase.create({
             collection: treeSlug,
             data: {
               parent: tree1.id,
@@ -1338,7 +1338,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          const tree3 = await payload.create({
+          const tree3 = await nextbase.create({
             collection: treeSlug,
             data: {
               parent: tree2.id,
@@ -1347,7 +1347,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          const tree4 = await payload.create({
+          const tree4 = await nextbase.create({
             collection: treeSlug,
             data: {
               parent: tree3.id,
@@ -1358,7 +1358,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
           const validParents = [tree2.id, tree3.id]
 
-          const query = await payload.find({
+          const query = await nextbase.find({
             collection: treeSlug,
             depth: 0,
             sort: 'createdAt',
@@ -1378,17 +1378,17 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       })
 
       test.describe('sorting by relationships', () => {
-        test('should sort by a property of a relationship', async ({ payload }) => {
-          await payload.delete({ collection: 'directors', where: {}, overrideAccess: true })
-          await payload.delete({ collection: 'movies', where: {}, overrideAccess: true })
+        test('should sort by a property of a relationship', async ({ nextbase }) => {
+          await nextbase.delete({ collection: 'directors', where: {}, overrideAccess: true })
+          await nextbase.delete({ collection: 'movies', where: {}, overrideAccess: true })
 
-          const director_2 = await payload.create({
+          const director_2 = await nextbase.create({
             collection: 'directors',
             data: { name: 'Mr. Dan', localized: 'Mr. Dan' },
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             collection: 'directors',
             id: director_2.id,
             locale: 'de',
@@ -1396,13 +1396,13 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          const director_1 = await payload.create({
+          const director_1 = await nextbase.create({
             collection: 'directors',
             data: { name: 'Dan', localized: 'Dan' },
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             collection: 'directors',
             id: director_1.id,
             locale: 'de',
@@ -1410,14 +1410,14 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          const movie_1 = await payload.create({
+          const movie_1 = await nextbase.create({
             collection: 'movies',
             depth: 0,
             data: { director: director_1.id, name: 'Some Movie 1', select: [] },
             overrideAccess: true,
           })
 
-          const movie_2 = await payload.create({
+          const movie_2 = await nextbase.create({
             collection: 'movies',
             depth: 0,
             data: { director: director_2.id, name: 'Some Movie 2' },
@@ -1428,13 +1428,13 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           // An omitted hasMany select should be returned as [] by every adapter.
           expect(movie_2.select).toStrictEqual([])
 
-          const res_1 = await payload.find({
+          const res_1 = await nextbase.find({
             collection: 'movies',
             sort: '-director.name',
             depth: 0,
             overrideAccess: true,
           })
-          const res_2 = await payload.find({
+          const res_2 = await nextbase.find({
             collection: 'movies',
             sort: 'director.name',
             depth: 0,
@@ -1444,14 +1444,14 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           expect(res_1.docs).toStrictEqual([movie_2, movie_1])
           expect(res_2.docs).toStrictEqual([movie_1, movie_2])
 
-          const draft_res_1 = await payload.find({
+          const draft_res_1 = await nextbase.find({
             collection: 'movies',
             sort: '-director.name',
             depth: 0,
             draft: true,
             overrideAccess: true,
           })
-          const draft_res_2 = await payload.find({
+          const draft_res_2 = await nextbase.find({
             collection: 'movies',
             sort: 'director.name',
             depth: 0,
@@ -1462,14 +1462,14 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           expect(draft_res_1.docs).toStrictEqual([movie_2, movie_1])
           expect(draft_res_2.docs).toStrictEqual([movie_1, movie_2])
 
-          const localized_res_1 = await payload.find({
+          const localized_res_1 = await nextbase.find({
             collection: 'movies',
             sort: 'director.localized',
             depth: 0,
             locale: 'de',
             overrideAccess: true,
           })
-          const localized_res_2 = await payload.find({
+          const localized_res_2 = await nextbase.find({
             collection: 'movies',
             sort: 'director.localized',
             depth: 0,
@@ -1480,49 +1480,49 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           expect(localized_res_2.docs).toStrictEqual([movie_1, movie_2])
         })
 
-        test('should sort by a property of a nested relationship', async ({ payload }) => {
-          await payload.delete({ collection: 'directors', where: {}, overrideAccess: true })
-          await payload.delete({ collection: 'movies', where: {}, overrideAccess: true })
+        test('should sort by a property of a nested relationship', async ({ nextbase }) => {
+          await nextbase.delete({ collection: 'directors', where: {}, overrideAccess: true })
+          await nextbase.delete({ collection: 'movies', where: {}, overrideAccess: true })
 
-          const director = await payload.create({
+          const director = await nextbase.create({
             collection: 'directors',
             data: {},
             overrideAccess: true,
           })
 
-          const movie = await payload.create({
+          const movie = await nextbase.create({
             collection: 'movies',
             data: { director: director.id, name: 'movie 1' },
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             collection: 'directors',
             id: director.id,
             data: { movie: movie.id },
             overrideAccess: true,
           })
 
-          const director_2 = await payload.create({
+          const director_2 = await nextbase.create({
             collection: 'directors',
             data: {},
             overrideAccess: true,
           })
 
-          const movie_2 = await payload.create({
+          const movie_2 = await nextbase.create({
             collection: 'movies',
             data: { director: director_2.id, name: 'movie 2' },
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             collection: 'directors',
             id: director_2.id,
             data: { movie: movie_2.id },
             overrideAccess: true,
           })
 
-          const res = await payload.find({
+          const res = await nextbase.find({
             collection: 'movies',
             sort: 'director.movie.name',
             overrideAccess: true,
@@ -1530,7 +1530,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           expect(res.docs[0].id).toBe(movie.id)
           expect(res.docs[1].id).toBe(movie_2.id)
 
-          const res_2 = await payload.find({
+          const res_2 = await nextbase.find({
             collection: 'movies',
             sort: '-director.movie.name',
             overrideAccess: true,
@@ -1539,9 +1539,9 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           expect(res_2.docs[1].id).toBe(movie.id)
         })
 
-        test('should sort by multiple properties of a relationship', async ({ payload }) => {
-          await payload.delete({ collection: 'directors', where: {}, overrideAccess: true })
-          await payload.delete({ collection: 'movies', where: {}, overrideAccess: true })
+        test('should sort by multiple properties of a relationship', async ({ nextbase }) => {
+          await nextbase.delete({ collection: 'directors', where: {}, overrideAccess: true })
+          await nextbase.delete({ collection: 'movies', where: {}, overrideAccess: true })
 
           const createDirector = {
             collection: 'directors',
@@ -1551,30 +1551,30 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             },
           } as const
 
-          const director_1 = await payload.create(createDirector)
-          const director_2 = await payload.create(createDirector)
+          const director_1 = await nextbase.create(createDirector)
+          const director_2 = await nextbase.create(createDirector)
 
-          const movie_1 = await payload.create({
+          const movie_1 = await nextbase.create({
             collection: 'movies',
             depth: 0,
             data: { director: director_1.id, name: 'Some Movie 1' },
             overrideAccess: true,
           })
 
-          const movie_2 = await payload.create({
+          const movie_2 = await nextbase.create({
             collection: 'movies',
             depth: 0,
             data: { director: director_2.id, name: 'Some Movie 2' },
             overrideAccess: true,
           })
 
-          const res_1 = await payload.find({
+          const res_1 = await nextbase.find({
             collection: 'movies',
             sort: ['director.name', 'director.createdAt'],
             depth: 0,
             overrideAccess: true,
           })
-          const res_2 = await payload.find({
+          const res_2 = await nextbase.find({
             collection: 'movies',
             sort: ['director.name', '-director.createdAt'],
             depth: 0,
@@ -1585,8 +1585,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           expect(res_2.docs).toStrictEqual([movie_2, movie_1])
         })
 
-        test('should sort by a property of a hasMany relationship', async ({ payload }) => {
-          const movie1 = await payload.create({
+        test('should sort by a property of a hasMany relationship', async ({ nextbase }) => {
+          const movie1 = await nextbase.create({
             collection: 'movies',
             data: {
               name: 'Pulp Fiction',
@@ -1594,7 +1594,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          const movie2 = await payload.create({
+          const movie2 = await nextbase.create({
             collection: 'movies',
             data: {
               name: 'Inception',
@@ -1602,9 +1602,9 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          await payload.delete({ collection: 'directors', where: {}, overrideAccess: true })
+          await nextbase.delete({ collection: 'directors', where: {}, overrideAccess: true })
 
-          const director1 = await payload.create({
+          const director1 = await nextbase.create({
             collection: 'directors',
             data: {
               name: 'Quentin Tarantino',
@@ -1612,7 +1612,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             },
             overrideAccess: true,
           })
-          const director2 = await payload.create({
+          const director2 = await nextbase.create({
             collection: 'directors',
             data: {
               name: 'Christopher Nolan',
@@ -1621,7 +1621,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          const result = await payload.find({
+          const result = await nextbase.find({
             collection: 'directors',
             depth: 0,
             sort: '-movies.name',
@@ -1698,8 +1698,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         })
 
         test.describe('Local API', () => {
-          test('should populate to depth via local API find', async ({ payload }) => {
-            const result = await payload.find({
+          test('should populate to depth via local API find', async ({ nextbase }) => {
+            const result = await nextbase.find({
               collection: slug,
               depth: 2,
               where: {
@@ -1716,8 +1716,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             expect(chainedRel.relation.relation as unknown as string).toEqual(chained3.id)
           })
 
-          test('should only populate ID if depth 0 via local API find', async ({ payload }) => {
-            const result = await payload.find({
+          test('should only populate ID if depth 0 via local API find', async ({ nextbase }) => {
+            const result = await nextbase.find({
               collection: slug,
               depth: 0,
               where: {
@@ -1731,8 +1731,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             expect(doc?.chainedRelation).toEqual(chained.id)
           })
 
-          test('should respect maxDepth at field level via local API find', async ({ payload }) => {
-            const result = await payload.find({
+          test('should respect maxDepth at field level via local API find', async ({ nextbase }) => {
+            const result = await nextbase.find({
               collection: slug,
               depth: 1,
               where: {
@@ -1749,8 +1749,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             expect(doc?.relationField).toMatchObject({ id: relation.id, name: relation.name })
           })
 
-          test('should use depth option even if req.query.depth is set', async ({ payload }) => {
-            const result = await payload.find({
+          test('should use depth option even if req.query.depth is set', async ({ nextbase }) => {
+            const result = await nextbase.find({
               collection: slug,
               depth: 0,
               where: {
@@ -1767,11 +1767,11 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           })
 
           test('should ignore req.query.depth when no depth option is provided', async ({
-            payload,
+            nextbase,
           }) => {
             // When no depth option is provided, req.query.depth should be ignored
             // and the default depth behavior should apply
-            const result = await payload.find({
+            const result = await nextbase.find({
               collection: slug,
               where: {
                 id: { equals: post.id },
@@ -1796,8 +1796,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         let localizedPost1: PostsLocalized
         let localizedPost2: PostsLocalized
 
-        test.beforeEach(async ({ payload }) => {
-          relation1 = await payload.create<Relation>({
+        test.beforeEach(async ({ nextbase }) => {
+          relation1 = await nextbase.create<Relation>({
             collection: relationSlug,
             data: {
               name: 'english',
@@ -1805,7 +1805,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          relation2 = await payload.create<Relation>({
+          relation2 = await nextbase.create<Relation>({
             collection: relationSlug,
             data: {
               name: 'german',
@@ -1813,7 +1813,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          localizedPost1 = await payload.create<'postsLocalized'>({
+          localizedPost1 = await nextbase.create<'postsLocalized'>({
             collection: slugWithLocalizedRel,
             data: {
               title: 'english',
@@ -1823,7 +1823,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          await payload.update({
+          await nextbase.update({
             id: localizedPost1.id,
             collection: slugWithLocalizedRel,
             locale: 'de',
@@ -1833,7 +1833,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
 
-          localizedPost2 = await payload.create({
+          localizedPost2 = await nextbase.create({
             collection: slugWithLocalizedRel,
             data: {
               title: 'german',
@@ -1843,8 +1843,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
             overrideAccess: true,
           })
         })
-        test('should find two docs for german locale', async ({ payload }) => {
-          const { docs } = await payload.find<PostsLocalized>({
+        test('should find two docs for german locale', async ({ nextbase }) => {
+          const { docs } = await nextbase.find<PostsLocalized>({
             collection: slugWithLocalizedRel,
             locale: 'de',
             where: {
@@ -1861,9 +1861,9 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         })
 
         test("shouldn't find a relationship query outside of the specified locale", async ({
-          payload,
+          nextbase,
         }) => {
-          const { docs } = await payload.find<PostsLocalized>({
+          const { docs } = await nextbase.find<PostsLocalized>({
             collection: slugWithLocalizedRel,
             locale: 'en',
             where: {
@@ -1878,28 +1878,28 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         })
 
         test('should query a non-localized hasMany relationship nested under a localized array', async ({
-          payload,
+          nextbase,
         }) => {
-          const movie = await payload.create({
+          const movie = await nextbase.create({
             collection: 'movies',
             data: { name: 'Jackie Brown' },
             overrideAccess: true,
           })
 
-          const director = await payload.create({
+          const director = await nextbase.create({
             collection: 'directors',
             data: { name: 'Quentin Tarantino', movies: [movie.id] },
             overrideAccess: true,
           })
 
-          const post = await payload.create({
+          const post = await nextbase.create({
             collection: slugWithLocalizedRel,
             data: { localizedDirectors: [{ director: director.id }], title: 'english' },
             locale: 'en',
             overrideAccess: true,
           })
 
-          const { docs } = await payload.find({
+          const { docs } = await nextbase.find({
             collection: slugWithLocalizedRel,
             locale: 'en',
             where: {
@@ -1931,8 +1931,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       let secondLevelID: string
       let firstLevelID: string
 
-      test.beforeEach(async ({ payload }) => {
-        const thirdLevelDoc = await payload.create({
+      test.beforeEach(async ({ nextbase }) => {
+        const thirdLevelDoc = await nextbase.create({
           collection: 'chained',
           data: {
             name: 'third',
@@ -1942,7 +1942,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
         thirdLevelID = thirdLevelDoc.id
 
-        const secondLevelDoc = await payload.create({
+        const secondLevelDoc = await nextbase.create({
           collection: 'chained',
           data: {
             name: 'second',
@@ -1953,7 +1953,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
         secondLevelID = secondLevelDoc.id
 
-        const firstLevelDoc = await payload.create({
+        const firstLevelDoc = await nextbase.create({
           collection: 'chained',
           data: {
             name: 'first',
@@ -1965,8 +1965,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         firstLevelID = firstLevelDoc.id
       })
 
-      test('should allow querying one level deep', async ({ payload }) => {
-        const query1 = await payload.find({
+      test('should allow querying one level deep', async ({ nextbase }) => {
+        const query1 = await nextbase.find({
           collection: 'chained',
           where: {
             'relation.name': {
@@ -1979,7 +1979,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(query1.docs).toHaveLength(1)
         expect(query1.docs[0].id).toStrictEqual(firstLevelID)
 
-        const query2 = await payload.find({
+        const query2 = await nextbase.find({
           collection: 'chained',
           where: {
             'relation.name': {
@@ -1993,8 +1993,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(query2.docs[0].id).toStrictEqual(secondLevelID)
       })
 
-      test('should allow querying two levels deep', async ({ payload }) => {
-        const query = await payload.find({
+      test('should allow querying two levels deep', async ({ nextbase }) => {
+        const query = await nextbase.find({
           collection: 'chained',
           where: {
             'relation.relation.name': {
@@ -2008,8 +2008,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(query.docs[0].id).toStrictEqual(firstLevelID)
       })
 
-      test('should allow querying on id two levels deep', async ({ payload, restClient }) => {
-        const query = await payload.find({
+      test('should allow querying on id two levels deep', async ({ nextbase, restClient }) => {
+        const query = await nextbase.find({
           collection: 'chained',
           where: {
             'relation.relation.id': {
@@ -2038,8 +2038,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(queryREST.docs[0].id).toStrictEqual(firstLevelID)
       })
 
-      test('should allow querying within array nesting', async ({ payload }) => {
-        const page = await payload.create({
+      test('should allow querying within array nesting', async ({ nextbase }) => {
+        const page = await nextbase.create({
           collection: 'pages',
           data: {
             menu: [
@@ -2051,13 +2051,13 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        const rel = await payload.create({
+        const rel = await nextbase.create({
           collection: 'rels-to-pages',
           data: { page: page.id },
           overrideAccess: true,
         })
 
-        const resEquals = await payload.find({
+        const resEquals = await nextbase.find({
           collection: 'rels-to-pages',
           where: { 'page.menu.label': { equals: 'hello' } },
           overrideAccess: true,
@@ -2066,7 +2066,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(resEquals.totalDocs).toBe(1)
         expect(resEquals.docs[0].id).toBe(rel.id)
 
-        const resIn = await payload.find({
+        const resIn = await nextbase.find({
           collection: 'rels-to-pages',
           where: { 'page.menu.label': { in: ['hello'] } },
           overrideAccess: true,
@@ -2077,32 +2077,32 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       })
     })
 
-    test('should allow querying within block nesting', async ({ payload }) => {
-      const director = await payload.create({
+    test('should allow querying within block nesting', async ({ nextbase }) => {
+      const director = await nextbase.create({
         collection: 'directors',
         data: { name: 'Test Director' },
         overrideAccess: true,
       })
 
-      const director_false = await payload.create({
+      const director_false = await nextbase.create({
         collection: 'directors',
         data: { name: 'False Director' },
         overrideAccess: true,
       })
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'blocks',
         data: { blocks: [{ blockType: 'some', director: director.id }] },
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'blocks',
         data: { blocks: [{ blockType: 'some', director: director_false.id }] },
         overrideAccess: true,
       })
 
-      const result = await payload.find({
+      const result = await nextbase.find({
         collection: 'blocks',
         where: { 'blocks.director.name': { equals: 'Test Director' } },
         overrideAccess: true,
@@ -2112,19 +2112,19 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       expect(result.docs[0]!.id).toBe(doc.id)
     })
 
-    test('should allow querying polymorphic in an array', async ({ payload }) => {
-      const director = await payload.create({
+    test('should allow querying polymorphic in an array', async ({ nextbase }) => {
+      const director = await nextbase.create({
         collection: 'directors',
         data: { name: 'direcotr' },
         overrideAccess: true,
       })
-      const movie = await payload.create({
+      const movie = await nextbase.create({
         collection: 'movies',
         data: { array: [{ polymorphic: { relationTo: 'directors', value: director.id } }] },
         overrideAccess: true,
       })
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'movies',
         where: { 'array.polymorphic': { equals: { value: director.id, relationTo: 'directors' } } },
         overrideAccess: true,
@@ -2133,25 +2133,25 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       expect(res.docs[0].id).toBe(movie.id)
     })
 
-    test('should allow querying hasMany in array', async ({ payload }) => {
-      const director = await payload.create({
+    test('should allow querying hasMany in array', async ({ nextbase }) => {
+      const director = await nextbase.create({
         collection: 'directors',
         data: { name: 'Test Director1337' },
         overrideAccess: true,
       })
-      const movie = await payload.create({
+      const movie = await nextbase.create({
         collection: 'movies',
         data: { array: [{ director: [director.id] }] },
         overrideAccess: true,
       })
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'movies',
         where: { 'array.director': { equals: director.id } },
         overrideAccess: true,
       })
       expect(res.docs).toHaveLength(1)
       expect(res.docs[0].id).toBe(movie.id)
-      const res2 = await payload.find({
+      const res2 = await nextbase.find({
         collection: 'movies',
         where: { 'array.director.name': { equals: 'Test Director1337' } },
         overrideAccess: true,
@@ -2163,9 +2163,9 @@ test.suite('Relationships', { config: './config.ts' }, () => {
     test.describe('Nested Querying Separate Collections', () => {
       let director: Director
 
-      test.beforeEach(async ({ payload }) => {
+      test.beforeEach(async ({ nextbase }) => {
         // 1. create a director
-        director = await payload.create({
+        director = await nextbase.create({
           collection: 'directors',
           data: {
             name: 'Quentin Tarantino',
@@ -2174,7 +2174,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         })
 
         // 2. create a movie
-        const movie = await payload.create({
+        const movie = await nextbase.create({
           collection: 'movies',
           data: {
             name: 'Pulp Fiction',
@@ -2184,7 +2184,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         })
 
         // 3. create a screening
-        await payload.create({
+        await nextbase.create({
           collection: 'screenings',
           data: {
             name: 'Pulp Fiction Screening',
@@ -2194,8 +2194,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         })
       })
 
-      test('should allow querying two levels deep', async ({ payload }) => {
-        const query = await payload.find({
+      test('should allow querying two levels deep', async ({ nextbase }) => {
+        const query = await nextbase.find({
           collection: 'screenings',
           where: {
             'movie.director.name': {
@@ -2227,10 +2227,10 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         'Insidious',
       ]
 
-      test.beforeEach(async ({ payload }) => {
+      test.beforeEach(async ({ nextbase }) => {
         await Promise.all(
           movieList.map(async (movie) => {
-            return await payload.create({
+            return await nextbase.create({
               collection: 'movies',
               data: {
                 name: movie,
@@ -2241,8 +2241,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         )
       })
 
-      test('should return more than 10 docs in relationship', async ({ payload }) => {
-        const allMovies = await payload.find({
+      test('should return more than 10 docs in relationship', async ({ nextbase }) => {
+        const allMovies = await nextbase.find({
           collection: 'movies',
           limit: 20,
           overrideAccess: true,
@@ -2250,7 +2250,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
         const movieIDs = allMovies.docs.map((doc) => doc.id)
 
-        await payload.create({
+        await nextbase.create({
           collection: 'directors',
           data: {
             name: 'Quentin Tarantino',
@@ -2259,7 +2259,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           overrideAccess: true,
         })
 
-        const director = await payload.find({
+        const director = await nextbase.find({
           collection: 'directors',
           where: {
             name: {
@@ -2272,8 +2272,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(director.docs[0].movies.length).toBeGreaterThan(10)
       })
 
-      test('should allow clearing hasMany relationships', async ({ payload }) => {
-        const fiveMovies = await payload.find({
+      test('should allow clearing hasMany relationships', async ({ nextbase }) => {
+        const fiveMovies = await nextbase.find({
           collection: 'movies',
           depth: 0,
           limit: 5,
@@ -2282,7 +2282,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
         const movieIDs = fiveMovies.docs.map((doc) => doc.id)
 
-        const stanley = await payload.create({
+        const stanley = await nextbase.create({
           collection: 'directors',
           data: {
             name: 'Stanley Kubrick',
@@ -2293,7 +2293,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
         expect(stanley.movies).toHaveLength(5)
 
-        const stanleyNeverMadeMovies = await payload.update({
+        const stanleyNeverMadeMovies = await nextbase.update({
           id: stanley.id,
           collection: 'directors',
           data: {
@@ -2307,11 +2307,11 @@ test.suite('Relationships', { config: './config.ts' }, () => {
     })
 
     test.describe('Hierarchy', () => {
-      test('finds 1 root item with equals', async ({ payload }) => {
+      test('finds 1 root item with equals', async ({ nextbase }) => {
         const {
           docs: [item],
           totalDocs: count,
-        } = await payload.find({
+        } = await nextbase.find({
           collection: treeSlug,
           where: {
             parent: { equals: null },
@@ -2322,11 +2322,11 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(item.text).toBe('root')
       })
 
-      test('finds 1 root item with exists', async ({ payload }) => {
+      test('finds 1 root item with exists', async ({ nextbase }) => {
         const {
           docs: [item],
           totalDocs: count,
-        } = await payload.find({
+        } = await nextbase.find({
           collection: treeSlug,
           where: {
             parent: { exists: false },
@@ -2337,11 +2337,11 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(item.text).toBe('root')
       })
 
-      test('finds 1 sub item with equals', async ({ payload }) => {
+      test('finds 1 sub item with equals', async ({ nextbase }) => {
         const {
           docs: [item],
           totalDocs: count,
-        } = await payload.find({
+        } = await nextbase.find({
           collection: treeSlug,
           where: {
             parent: { not_equals: null },
@@ -2352,11 +2352,11 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(item.text).toBe('sub')
       })
 
-      test('finds 1 sub item with exists', async ({ payload }) => {
+      test('finds 1 sub item with exists', async ({ nextbase }) => {
         const {
           docs: [item],
           totalDocs: count,
-        } = await payload.find({
+        } = await nextbase.find({
           collection: treeSlug,
           where: {
             parent: { exists: true },
@@ -2372,11 +2372,11 @@ test.suite('Relationships', { config: './config.ts' }, () => {
   test.describe('Writing', () => {
     test.describe('With transactions', () => {
       test('should be able to create filtered relations within a transaction', async ({
-        payload,
+        nextbase,
       }) => {
-        const req = {} as PayloadRequest
-        req.transactionID = await payload.db.beginTransaction?.()
-        const related = await payload.create({
+        const req = {} as NextbaseRequest
+        req.transactionID = await nextbase.db.beginTransaction?.()
+        const related = await nextbase.create({
           collection: relationSlug,
           data: {
             name: 'parent',
@@ -2384,7 +2384,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           req,
           overrideAccess: true,
         })
-        const withRelation = await payload.create({
+        const withRelation = await nextbase.create({
           collection: slug,
           data: {
             filteredRelation: related.id,
@@ -2394,7 +2394,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         })
 
         if (req.transactionID) {
-          await payload.db.commitTransaction?.(req.transactionID)
+          await nextbase.db.commitTransaction?.(req.transactionID)
         }
 
         expect(withRelation.filteredRelation.id).toEqual(related.id)
@@ -2402,9 +2402,9 @@ test.suite('Relationships', { config: './config.ts' }, () => {
     })
 
     test.describe('With passing an object', () => {
-      test('should create with passing an object', async ({ payload }) => {
-        const movie = await payload.create({ collection: 'movies', data: {}, overrideAccess: true })
-        const result = await payload.create({
+      test('should create with passing an object', async ({ nextbase }) => {
+        const movie = await nextbase.create({ collection: 'movies', data: {}, overrideAccess: true })
+        const result = await nextbase.create({
           collection: 'object-writes',
           data: {
             many: [movie],
@@ -2424,14 +2424,14 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(result.onePoly).toStrictEqual({ relationTo: 'movies', value: movie })
       })
 
-      test('should update with passing an object', async ({ payload }) => {
-        const movie = await payload.create({ collection: 'movies', data: {}, overrideAccess: true })
-        const { id } = await payload.create({
+      test('should update with passing an object', async ({ nextbase }) => {
+        const movie = await nextbase.create({ collection: 'movies', data: {}, overrideAccess: true })
+        const { id } = await nextbase.create({
           collection: 'object-writes',
           data: {},
           overrideAccess: true,
         })
-        const result = await payload.update({
+        const result = await nextbase.update({
           collection: 'object-writes',
           id,
           data: {
@@ -2452,18 +2452,18 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         expect(result.onePoly).toStrictEqual({ relationTo: 'movies', value: movie })
       })
 
-      test('should allow a localized hasMany relationship inside a block', async ({ payload }) => {
-        const director1 = await payload.create({
+      test('should allow a localized hasMany relationship inside a block', async ({ nextbase }) => {
+        const director1 = await nextbase.create({
           collection: 'directors',
           data: { name: 'director-1' },
           overrideAccess: true,
         })
-        const director2 = await payload.create({
+        const director2 = await nextbase.create({
           collection: 'directors',
           data: { name: 'director-2' },
           overrideAccess: true,
         })
-        const result = await payload.create({
+        const result = await nextbase.create({
           collection: 'blocks',
           data: {
             blocks: [
@@ -2484,18 +2484,18 @@ test.suite('Relationships', { config: './config.ts' }, () => {
     test.describe('With array rows that hold hasMany fields', () => {
       let directors: Director[]
 
-      test.beforeEach(async ({ payload }) => {
+      test.beforeEach(async ({ nextbase }) => {
         directors = await Promise.all(
           ['a', 'b', 'c'].map((name) =>
-            payload.create({ collection: 'directors', data: { name }, overrideAccess: true }),
+            nextbase.create({ collection: 'directors', data: { name }, overrideAccess: true }),
           ),
         )
       })
 
       test('should not let a row appended at a removed row index inherit its relationships', async ({
-        payload,
+        nextbase,
       }) => {
-        const movie = await payload.create({
+        const movie = await nextbase.create({
           collection: 'movies',
           overrideAccess: true,
           data: {
@@ -2504,7 +2504,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         })
 
         // Remove the middle row, leaving index 2 unoccupied
-        await payload.update({
+        await nextbase.update({
           id: movie.id,
           collection: 'movies',
           overrideAccess: true,
@@ -2513,7 +2513,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           },
         })
 
-        const result = await payload.update({
+        const result = await nextbase.update({
           id: movie.id,
           collection: 'movies',
           overrideAccess: true,
@@ -2528,9 +2528,9 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       })
 
       test('should not let a row appended at a removed row index inherit its hasMany texts', async ({
-        payload,
+        nextbase,
       }) => {
-        const movie = await payload.create({
+        const movie = await nextbase.create({
           collection: 'movies',
           overrideAccess: true,
           data: {
@@ -2538,7 +2538,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           },
         })
 
-        await payload.update({
+        await nextbase.update({
           id: movie.id,
           collection: 'movies',
           overrideAccess: true,
@@ -2547,7 +2547,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           },
         })
 
-        const result = await payload.update({
+        const result = await nextbase.update({
           id: movie.id,
           collection: 'movies',
           overrideAccess: true,
@@ -2560,9 +2560,9 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       })
 
       test('should keep relationships of surviving rows when a row is removed', async ({
-        payload,
+        nextbase,
       }) => {
-        const movie = await payload.create({
+        const movie = await nextbase.create({
           collection: 'movies',
           overrideAccess: true,
           data: {
@@ -2570,7 +2570,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
           },
         })
 
-        const result = await payload.update({
+        const result = await nextbase.update({
           id: movie.id,
           collection: 'movies',
           overrideAccess: true,
@@ -2589,10 +2589,10 @@ test.suite('Relationships', { config: './config.ts' }, () => {
     test.describe('With blocks that hold hasMany fields', () => {
       let directors: Director[]
 
-      test.beforeEach(async ({ payload }) => {
+      test.beforeEach(async ({ nextbase }) => {
         directors = await Promise.all(
           ['a', 'b'].map((name) =>
-            payload.create({ collection: 'directors', data: { name }, overrideAccess: true }),
+            nextbase.create({ collection: 'directors', data: { name }, overrideAccess: true }),
           ),
         )
       })
@@ -2601,22 +2601,22 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         directors.map((director) => ({ blockType: 'some' as const, directors: [director.id] }))
 
       test('should not let a block appended at a removed block index inherit its relationships', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'blocks',
           data: { blocks: twoBlocks() },
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: 'blocks',
           data: { blocks: [{ blockType: 'some', directors: [directors[0].id] }] },
           overrideAccess: true,
         })
 
-        const result = await payload.update({
+        const result = await nextbase.update({
           id: doc.id,
           collection: 'blocks',
           data: {
@@ -2631,22 +2631,22 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       })
 
       test('should not let blocks added after emptying the list inherit relationships', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'blocks',
           data: { blocks: twoBlocks() },
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: doc.id,
           collection: 'blocks',
           data: { blocks: [] },
           overrideAccess: true,
         })
 
-        const result = await payload.update({
+        const result = await nextbase.update({
           id: doc.id,
           collection: 'blocks',
           data: { blocks: [{ blockType: 'some' }, { blockType: 'some' }] },
@@ -2658,28 +2658,28 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       })
 
       test('should clear removed block relationships when writing through db.updateOne', async ({
-        payload,
+        nextbase,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: 'blocks',
           data: { blocks: twoBlocks() },
           overrideAccess: true,
         })
 
         // The raw, locale-keyed document can be written straight back through the adapter, the
-        // same write `payload.update` reaches after hooks and validation.
-        const rawDoc = await payload.db.findOne({
+        // same write `nextbase.update` reaches after hooks and validation.
+        const rawDoc = await nextbase.db.findOne({
           collection: 'blocks',
           where: { id: { equals: doc.id } },
         })
 
-        await payload.db.updateOne({
+        await nextbase.db.updateOne({
           id: doc.id,
           collection: 'blocks',
           data: { blocks: [rawDoc.blocks[0]] },
         })
 
-        const result = await payload.update({
+        const result = await nextbase.update({
           id: doc.id,
           collection: 'blocks',
           data: {
@@ -2696,17 +2696,17 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
   test.describe('Polymorphic Relationships', () => {
     test('should allow REST querying on polymorphic relationships', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const movie = await payload.create({
+      const movie = await nextbase.create({
         collection: 'movies',
         data: {
           name: 'Pulp Fiction 2',
         },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: polymorphicRelationshipsSlug,
         data: {
           polymorphic: {
@@ -2766,15 +2766,15 @@ test.suite('Relationships', { config: './config.ts' }, () => {
     test.options(
       'should allow REST all querying on polymorphic relationships',
       { db: 'all' },
-      async ({ payload, restClient }) => {
-        const movie = await payload.create({
+      async ({ nextbase, restClient }) => {
+        const movie = await nextbase.create({
           collection: 'movies',
           data: {
             name: 'Pulp Fiction 2',
           },
           overrideAccess: true,
         })
-        await payload.create({
+        await nextbase.create({
           collection: polymorphicRelationshipsSlug,
           data: {
             polymorphic: {
@@ -2802,16 +2802,16 @@ test.suite('Relationships', { config: './config.ts' }, () => {
     )
 
     test('should match nothing when an all value on a polymorphic relationship is not an ID', async ({
-      payload,
+      nextbase,
     }) => {
-      const movie = await payload.create({
+      const movie = await nextbase.create({
         collection: 'movies',
         data: {
           name: 'Pulp Fiction 3',
         },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: polymorphicRelationshipsSlug,
         data: {
           polymorphic: {
@@ -2822,7 +2822,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: polymorphicRelationshipsSlug,
         overrideAccess: true,
         where: {
@@ -2836,16 +2836,16 @@ test.suite('Relationships', { config: './config.ts' }, () => {
     })
 
     test('should allow querying on polymorphic relationships with an object syntax', async ({
-      payload,
+      nextbase,
     }) => {
-      const movie = await payload.create({
+      const movie = await nextbase.create({
         collection: 'movies',
         data: {
           name: 'Pulp Fiction 2',
         },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: polymorphicRelationshipsSlug,
         data: {
           polymorphic: {
@@ -2856,7 +2856,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'polymorphic-relationships',
         where: {
           polymorphic: {
@@ -2871,14 +2871,14 @@ test.suite('Relationships', { config: './config.ts' }, () => {
 
       expect(res.docs).toHaveLength(1)
 
-      const res_2 = await payload.find({
+      const res_2 = await nextbase.find({
         collection: 'polymorphic-relationships',
         where: {
           polymorphic: {
             equals: {
               relationTo: 'movies',
               value:
-                payload.db.idType === 'uuid' || payload.db.idType === 'uuidv7' ? randomUUID() : 99,
+                nextbase.db.idType === 'uuid' || nextbase.db.idType === 'uuidv7' ? randomUUID() : 99,
             },
           },
         },
@@ -2888,9 +2888,9 @@ test.suite('Relationships', { config: './config.ts' }, () => {
     })
 
     test('should allow querying on hasMany polymorphic relationships with an object syntax', async ({
-      payload,
+      nextbase,
     }) => {
-      const movie = await payload.create({
+      const movie = await nextbase.create({
         collection: 'movies',
         data: {
           name: 'Pulp Fiction 2',
@@ -2898,7 +2898,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const { id } = await payload.create({
+      const { id } = await nextbase.create({
         collection: polymorphicRelationshipsSlug,
         data: {
           polymorphicMany: [
@@ -2911,7 +2911,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'polymorphic-relationships',
         where: {
           polymorphicMany: {
@@ -2929,9 +2929,9 @@ test.suite('Relationships', { config: './config.ts' }, () => {
     })
 
     test('should allow querying on localized polymorphic relationships with an object syntax', async ({
-      payload,
+      nextbase,
     }) => {
-      const movie = await payload.create({
+      const movie = await nextbase.create({
         collection: 'movies',
         data: {
           name: 'Pulp Fiction 2',
@@ -2939,7 +2939,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const { id } = await payload.create({
+      const { id } = await nextbase.create({
         collection: polymorphicRelationshipsSlug,
         data: {
           polymorphicLocalized: {
@@ -2950,7 +2950,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'polymorphic-relationships',
         where: {
           polymorphicLocalized: {
@@ -2968,9 +2968,9 @@ test.suite('Relationships', { config: './config.ts' }, () => {
     })
 
     test('should allow querying on hasMany localized polymorphic relationships with an object syntax', async ({
-      payload,
+      nextbase,
     }) => {
-      const movie = await payload.create({
+      const movie = await nextbase.create({
         collection: 'movies',
         data: {
           name: 'Pulp Fiction 2',
@@ -2978,7 +2978,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const { id } = await payload.create({
+      const { id } = await nextbase.create({
         collection: polymorphicRelationshipsSlug,
         data: {
           polymorphicManyLocalized: [
@@ -2991,7 +2991,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'polymorphic-relationships',
         where: {
           polymorphicManyLocalized: {
@@ -3009,21 +3009,21 @@ test.suite('Relationships', { config: './config.ts' }, () => {
     })
 
     test('should update document that polymorphicaly joined to another collection', async ({
-      payload,
+      nextbase,
     }) => {
-      const item = await payload.create({
+      const item = await nextbase.create({
         collection: 'items',
         data: { status: 'pending' },
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'relations',
         data: { item: { relationTo: 'items', value: item } },
         overrideAccess: true,
       })
 
-      const updated = await payload.update({
+      const updated = await nextbase.update({
         collection: 'items',
         data: { status: 'completed' },
         id: item.id,
@@ -3033,10 +3033,10 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       expect(updated.status).toBe('completed')
     })
 
-    test('should validate the format of text id relationships', async ({ payload }) => {
+    test('should validate the format of text id relationships', async ({ nextbase }) => {
       await expect(async () =>
         createPost(
-          { payload },
+          { nextbase },
           {
             // @ts-expect-error Sending bad data to test error handling
             customIdRelation: 1234,
@@ -3045,10 +3045,10 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       ).rejects.toThrow('The following field is invalid: Custom Id Relation')
     })
 
-    test('should validate the format of number id relationships', async ({ payload }) => {
+    test('should validate the format of number id relationships', async ({ nextbase }) => {
       await expect(async () =>
         createPost(
-          { payload },
+          { nextbase },
           {
             // @ts-expect-error Sending bad data to test error handling
             customIdNumberRelation: 'bad-input',
@@ -3058,27 +3058,27 @@ test.suite('Relationships', { config: './config.ts' }, () => {
     })
 
     test('should query a polymorphic relationship field with mixed custom ids and default', async ({
-      payload,
+      nextbase,
     }) => {
-      const customIDNumber = await payload.create({
+      const customIDNumber = await nextbase.create({
         collection: 'custom-id-number',
         data: { id: 999 },
         overrideAccess: true,
       })
 
-      const customIDText = await payload.create({
+      const customIDText = await nextbase.create({
         collection: 'custom-id',
         data: { id: 'custom-id' },
         overrideAccess: true,
       })
 
-      const page = await payload.create({
+      const page = await nextbase.create({
         collection: 'pages',
         data: {},
         overrideAccess: true,
       })
 
-      const relToCustomIdText = await payload.create({
+      const relToCustomIdText = await nextbase.create({
         collection: 'rels-to-pages-and-custom-text-ids',
         data: {
           rel: {
@@ -3089,7 +3089,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const relToCustomIdNumber = await payload.create({
+      const relToCustomIdNumber = await nextbase.create({
         collection: 'rels-to-pages-and-custom-text-ids',
         data: {
           rel: {
@@ -3100,7 +3100,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const relToPage = await payload.create({
+      const relToPage = await nextbase.create({
         collection: 'rels-to-pages-and-custom-text-ids',
         data: {
           rel: {
@@ -3111,7 +3111,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
         overrideAccess: true,
       })
 
-      const pageResult = await payload.find({
+      const pageResult = await nextbase.find({
         collection: 'rels-to-pages-and-custom-text-ids',
         where: {
           and: [
@@ -3133,7 +3133,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       expect(pageResult.totalDocs).toBe(1)
       expect(pageResult.docs[0].id).toBe(relToPage.id)
 
-      const customIDResult = await payload.find({
+      const customIDResult = await nextbase.find({
         collection: 'rels-to-pages-and-custom-text-ids',
         where: {
           and: [
@@ -3155,7 +3155,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       expect(customIDResult.totalDocs).toBe(1)
       expect(customIDResult.docs[0].id).toBe(relToCustomIdText.id)
 
-      const customIDNumberResult = await payload.find({
+      const customIDNumberResult = await nextbase.find({
         collection: 'rels-to-pages-and-custom-text-ids',
         where: {
           and: [
@@ -3177,7 +3177,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       expect(customIDNumberResult.totalDocs).toBe(1)
       expect(customIDNumberResult.docs[0].id).toBe(relToCustomIdNumber.id)
 
-      const inResult_1 = await payload.find({
+      const inResult_1 = await nextbase.find({
         collection: 'rels-to-pages-and-custom-text-ids',
         where: {
           'rel.value': {
@@ -3191,7 +3191,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       expect(inResult_1.docs.some((each) => each.id === relToPage.id)).toBeTruthy()
       expect(inResult_1.docs.some((each) => each.id === relToCustomIdNumber.id)).toBeTruthy()
 
-      const inResult_2 = await payload.find({
+      const inResult_2 = await nextbase.find({
         collection: 'rels-to-pages-and-custom-text-ids',
         where: {
           'rel.value': {
@@ -3205,7 +3205,7 @@ test.suite('Relationships', { config: './config.ts' }, () => {
       expect(inResult_2.docs.some((each) => each.id === relToCustomIdText.id)).toBeTruthy()
       expect(inResult_2.docs.some((each) => each.id === relToCustomIdNumber.id)).toBeTruthy()
 
-      const inResult_3 = await payload.find({
+      const inResult_3 = await nextbase.find({
         collection: 'rels-to-pages-and-custom-text-ids',
         where: {
           'rel.value': {
@@ -3223,8 +3223,8 @@ test.suite('Relationships', { config: './config.ts' }, () => {
   })
 })
 
-async function createPost({ payload }: { payload: Payload }, overrides?: Partial<Post>) {
-  return payload.create({
+async function createPost({ nextbase }: { nextbase: Nextbase }, overrides?: Partial<Post>) {
+  return nextbase.create({
     collection: slug,
     data: { title: 'title', ...overrides },
     overrideAccess: true,

@@ -1,7 +1,7 @@
 // converts an object of dot notation keys to a nested object
 // i.e. { 'price.stripePriceID': '123' } to { price: { stripePriceID: '123' } }
 
-import { hasUnsupportedFieldPathSegment, setOwnProperty } from 'payload/shared'
+import { hasUnsupportedFieldPathSegment, setOwnProperty } from 'nextbase/shared'
 
 import type { FieldSyncConfig } from '../types.js'
 
@@ -38,13 +38,13 @@ export const getSyncedFields = ({
 }: {
   data: object
   fields: FieldSyncConfig[]
-  source: 'payload' | 'stripe'
+  source: 'nextbase' | 'stripe'
 }): Record<string, unknown> => {
   const flattened = Object.create(null) as Record<string, unknown>
 
   for (const { fieldPath, stripeProperty } of fields) {
-    const sourceProperty = source === 'payload' ? fieldPath : stripeProperty
-    const targetProperty = source === 'payload' ? stripeProperty : fieldPath
+    const sourceProperty = source === 'nextbase' ? fieldPath : stripeProperty
+    const targetProperty = source === 'nextbase' ? stripeProperty : fieldPath
     const value = Object.hasOwn(data, sourceProperty)
       ? (data as Record<string, unknown>)[sourceProperty]
       : undefined

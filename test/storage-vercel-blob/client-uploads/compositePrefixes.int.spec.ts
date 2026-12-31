@@ -17,12 +17,12 @@ dotenv.config({ path: path.resolve(dirname, '../../plugin-cloud-storage/.env.emu
 const createdDocIDs: Array<number | string> = []
 
 test.suite(
-  '@payloadcms/storage-vercel-blob clientUploads (composite prefixes)',
+  '@nextbasecms/storage-vercel-blob clientUploads (composite prefixes)',
   { config: './config.compositePrefixes.ts' },
   () => {
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdDocIDs) {
-        await payload.delete({
+        await nextbase.delete({
           id,
           collection: mediaWithCompositePrefixesSlug,
           overrideAccess: true,
@@ -77,7 +77,7 @@ test.suite(
 
       // build formData like the admin panel does
       formData.append(
-        '_payload',
+        '_nextbase',
         JSON.stringify({
           prefix: docPrefix,
         }),

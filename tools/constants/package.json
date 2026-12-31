@@ -1,9 +1,8 @@
 {
   "name": "@tools/constants",
   "version": "0.0.1",
-  "description": "Shared constants for Payload internal tooling",
+  "description": "Shared constants for Nextbase internal tooling",
   "license": "MIT",
-  "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",
   "type": "module",
   "exports": {
     ".": {

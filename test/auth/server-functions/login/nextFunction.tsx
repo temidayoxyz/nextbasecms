@@ -1,6 +1,6 @@
 'use server'
 
-import { login } from '@payloadcms/next/auth'
+import { login } from '@nextbasecms/next/auth'
 
 import config from '../../config.js'
 

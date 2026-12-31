@@ -1,6 +1,6 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 
 import type { ExportDoc } from '../types.js'
 
@@ -8,7 +8,7 @@ import { getSubmittedFormValues } from '../utilities/getSubmittedFormValues.js'
 import { resolveLimit } from '../utilities/resolveLimit.js'
 import { createExport } from './createExport.js'
 
-export const handleDownload = async (req: PayloadRequest, debug = false) => {
+export const handleDownload = async (req: NextbaseRequest, debug = false) => {
   try {
     let body
 
@@ -22,9 +22,9 @@ export const handleDownload = async (req: PayloadRequest, debug = false) => {
 
     const { collectionSlug, format } = body.data || {}
 
-    req.payload.logger.info(`Download request received ${collectionSlug}`)
+    req.nextbase.logger.info(`Download request received ${collectionSlug}`)
 
-    const targetCollection = req.payload.collections[collectionSlug]
+    const targetCollection = req.nextbase.collections[collectionSlug]
     let maxLimit: number | undefined
 
     if (targetCollection) {

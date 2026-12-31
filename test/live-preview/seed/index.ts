@@ -1,4 +1,4 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -28,8 +28,8 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const seedDir = getTestSuiteDir({ fallbackDir: dirname, suitePath: 'live-preview/seed' })
 
-export const seed: Config['onInit'] = async (payload) => {
-  const existingUser = await payload.find({
+export const seed: Config['onInit'] = async (nextbase) => {
+  const existingUser = await nextbase.find({
     collection: 'users',
     where: {
       email: {
@@ -39,7 +39,7 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  // Seed already ran => this is likely a consecutive, uncached getPayload call
+  // Seed already ran => this is likely a consecutive, uncached getNextbase call
   if (existingUser.docs.length) {
     return
   }
@@ -47,7 +47,7 @@ export const seed: Config['onInit'] = async (payload) => {
   const uploadsDir = path.resolve(seedDir, './media')
   removeFiles(path.normalize(uploadsDir))
 
-  await payload.create({
+  await nextbase.create({
     collection: 'users',
     data: {
       email: devUser.email,
@@ -56,19 +56,19 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  const tenant1Doc = await payload.create({
+  const tenant1Doc = await nextbase.create({
     collection: tenantsSlug,
     data: tenant1,
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: tenantsSlug,
     data: tenant2,
     overrideAccess: true,
   })
 
-  const media = await payload.create({
+  const media = await nextbase.create({
     collection: 'media',
     filePath: path.resolve(seedDir, 'image-1.jpg'),
     data: {
@@ -77,10 +77,10 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  const mediaID = payload.db.defaultIDType === 'number' ? media.id : `"${media.id}"`
-  const tenantID = payload.db.defaultIDType === 'number' ? tenant1Doc.id : `"${tenant1Doc.id}"`
+  const mediaID = nextbase.db.defaultIDType === 'number' ? media.id : `"${media.id}"`
+  const tenantID = nextbase.db.defaultIDType === 'number' ? tenant1Doc.id : `"${tenant1Doc.id}"`
 
-  const post1Doc = await payload.create({
+  const post1Doc = await nextbase.create({
     collection: postsSlug,
     data: JSON.parse(
       JSON.stringify(post1)
@@ -90,7 +90,7 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  const post2Doc = await payload.create({
+  const post2Doc = await nextbase.create({
     collection: postsSlug,
     data: JSON.parse(
       JSON.stringify(post2)
@@ -100,7 +100,7 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  const post3Doc = await payload.create({
+  const post3Doc = await nextbase.create({
     collection: postsSlug,
     data: JSON.parse(
       JSON.stringify(post3)
@@ -110,7 +110,7 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: postsSlug,
     data: JSON.parse(
       JSON.stringify(trashedPost)
@@ -120,7 +120,7 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  const postsPageDoc = await payload.create({
+  const postsPageDoc = await nextbase.create({
     collection: pagesSlug,
     data: JSON.parse(JSON.stringify(postsPage).replace(/"\{\{IMAGE\}\}"/g, mediaID)),
     overrideAccess: true,
@@ -131,14 +131,14 @@ export const seed: Config['onInit'] = async (payload) => {
   let post2DocID = post2Doc.id
   let post3DocID = post3Doc.id
 
-  if (payload.db.defaultIDType !== 'number') {
+  if (nextbase.db.defaultIDType !== 'number') {
     postsPageDocID = `"${postsPageDoc.id}"`
     post1DocID = `"${post1Doc.id}"`
     post2DocID = `"${post2Doc.id}"`
     post3DocID = `"${post3Doc.id}"`
   }
 
-  await payload.create({
+  await nextbase.create({
     collection: pagesSlug,
     data: JSON.parse(
       JSON.stringify(home)
@@ -152,7 +152,7 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: customLivePreviewSlug,
     data: {
       ...JSON.parse(
@@ -170,7 +170,7 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: ssrPagesSlug,
     data: {
       ...JSON.parse(
@@ -188,7 +188,7 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: ssrAutosavePagesSlug,
     data: {
       ...JSON.parse(
@@ -206,7 +206,7 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.updateGlobal({
+  await nextbase.updateGlobal({
     slug: 'header',
     data: JSON.parse(
       JSON.stringify(header)
@@ -218,7 +218,7 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.updateGlobal({
+  await nextbase.updateGlobal({
     slug: 'footer',
     data: JSON.parse(JSON.stringify(footer)),
     overrideAccess: true,

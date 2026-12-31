@@ -1,7 +1,7 @@
-import type { AdminViewProps } from 'payload'
+import type { AdminViewProps } from 'nextbase'
 
-import { Gutter } from '@payloadcms/ui'
-import { DefaultTemplate } from '@payloadcms/ui/rsc'
+import { Gutter } from '@nextbasecms/ui'
+import { DefaultTemplate } from '@nextbasecms/ui/rsc'
 import React from 'react'
 
 export const CustomDefaultRootView: React.FC<AdminViewProps> = ({
@@ -14,7 +14,7 @@ export const CustomDefaultRootView: React.FC<AdminViewProps> = ({
       i18n={initPageResult.req.i18n}
       locale={initPageResult.locale}
       params={params}
-      payload={initPageResult.req.payload}
+      nextbase={initPageResult.req.nextbase}
       permissions={initPageResult.permissions}
       searchParams={searchParams}
       user={initPageResult.req.user || undefined}

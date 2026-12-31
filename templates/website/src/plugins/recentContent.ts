@@ -1,7 +1,7 @@
-import type { WidgetInstance } from 'payload'
-import type { CollectionQueryWidget } from '@/payload-types'
+import type { WidgetInstance } from 'nextbase'
+import type { CollectionQueryWidget } from '@/nextbase-types'
 
-import { definePlugin } from 'payload'
+import { definePlugin } from 'nextbase'
 
 type Options = {
   collections: NonNullable<CollectionQueryWidget['data']>['relatedCollection'][]

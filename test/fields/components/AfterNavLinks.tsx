@@ -1,15 +1,15 @@
 'use client'
 
-import type { PayloadClientReactComponent, SanitizedConfig } from 'payload'
+import type { NextbaseClientReactComponent, SanitizedConfig } from 'nextbase'
 
-import { NavGroup, useConfig } from '@payloadcms/ui'
+import { NavGroup, useConfig } from '@nextbasecms/ui'
 import LinkImport from 'next/link.js'
 const Link = 'default' in LinkImport ? LinkImport.default : LinkImport
 import React from 'react'
 
 const baseClass = 'after-nav-links'
 
-export const AfterNavLinks: PayloadClientReactComponent<
+export const AfterNavLinks: NextbaseClientReactComponent<
   SanitizedConfig['admin']['components']['afterNavLinks'][0]
 > = () => {
   const {
@@ -20,9 +20,9 @@ export const AfterNavLinks: PayloadClientReactComponent<
 
   return (
     <NavGroup key="extra-links" label="Extra Links">
-      {/* Open link to payload admin url */}
-      {/* <Link href={`${adminRoute}/collections/uploads`}>Internal Payload Admin Link</Link> */}
-      {/* Open link to payload admin url with prefiltered query */}
+      {/* Open link to nextbase admin url */}
+      {/* <Link href={`${adminRoute}/collections/uploads`}>Internal Nextbase Admin Link</Link> */}
+      {/* Open link to nextbase admin url with prefiltered query */}
       <Link href={`${adminRoute}/collections/uploads?page=1&search=jpg&limit=10`}>
         Prefiltered Media
       </Link>

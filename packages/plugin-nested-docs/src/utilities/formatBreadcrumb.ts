@@ -1,4 +1,4 @@
-import type { PayloadRequest, SanitizedCollectionConfig } from 'payload'
+import type { NextbaseRequest, SanitizedCollectionConfig } from 'nextbase'
 
 import type { Breadcrumb, GenerateLabel, GenerateURL } from '../types.js'
 
@@ -12,7 +12,7 @@ type Args = {
   docs: Record<string, unknown>[]
   generateLabel?: GenerateLabel
   generateURL?: GenerateURL
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 
 export const formatBreadcrumb = ({

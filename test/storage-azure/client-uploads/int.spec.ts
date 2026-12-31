@@ -1,6 +1,6 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.options", "test.for", "test.each"] }] -- Tests use the shared fixture wrapper. */
 import type { ContainerClient } from '@azure/storage-blob'
-import type { Payload, UploadInstructions } from 'payload'
+import type { Nextbase, UploadInstructions } from 'nextbase'
 
 import { BlobServiceClient, BlockBlobClient } from '@azure/storage-blob'
 import { readFileSync } from 'node:fs'
@@ -31,7 +31,7 @@ const dirname = path.dirname(filename)
 let containerClient: ContainerClient
 let TEST_CONTAINER: string
 
-test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' }, () => {
+test.suite('@nextbasecms/storage-azure clientUploads', { config: './config.ts' }, () => {
   const clearContainer = async () => {
     for await (const blob of containerClient.listBlobsFlat()) {
       await containerClient.deleteBlob(blob.name)
@@ -96,7 +96,7 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
     await clearContainer()
   })
 
-  const seedLegacyUpload = async ({ payload }: { payload: Payload }) => {
+  const seedLegacyUpload = async ({ nextbase }: { nextbase: Nextbase }) => {
     const file = await readFile(path.resolve(dirname, '../../uploads/image.png'))
     const filename = 'legacy.png'
     const prefix = 'legacy-invoices'
@@ -106,7 +106,7 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
     })
 
     // Seed persisted pre-upgrade metadata directly; current upload hooks must not run.
-    const doc = await payload.db.create({
+    const doc = await nextbase.db.create({
       collection: mediaWithDocPrefixSlug,
       data: {
         filename,
@@ -121,10 +121,10 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
   }
 
   test('should reject an unmatched query prefix for an existing legacy upload', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { doc } = await seedLegacyUpload({ payload })
+    const { doc } = await seedLegacyUpload({ nextbase })
     const response = await restClient.GET(
       `/${mediaWithDocPrefixSlug}/file/${doc.filename}?prefix=unmatched-prefix`,
     )
@@ -133,7 +133,7 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
   })
 
   test('should reuse the access-checked document for an image-size filename without a second lookup', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const file = await readFile(path.resolve(dirname, '../../uploads/image.png'))
@@ -144,7 +144,7 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
       blobHTTPHeaders: { blobContentType: 'image/png' },
     })
 
-    const doc = await payload.db.create({
+    const doc = await nextbase.db.create({
       collection: mediaHeaderOnlyWithSizesSlug,
       data: {
         filename: 'legacy-original.png',
@@ -153,9 +153,9 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
         variants: { thumbnail: { filename: sizeFilename, mimeType: 'image/png' } },
       },
     })
-    const collection = payload.collections[mediaHeaderOnlyWithSizesSlug].config
+    const collection = nextbase.collections[mediaHeaderOnlyWithSizesSlug].config
     const originalRead = collection.access.read
-    const findOneSpy = vi.spyOn(payload, 'findOne')
+    const findOneSpy = vi.spyOn(nextbase, 'findOne')
 
     collection.access.read = () => ({ id: { equals: doc.id } })
 
@@ -174,7 +174,7 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
   })
 
   test('should serve and transform only the access-checked document when another prefix has the same filename', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const sharedFilename = 'shared.png'
@@ -189,7 +189,7 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
           blobHTTPHeaders: { blobContentType: 'image/png' },
         })
 
-        const doc = await payload.db.create({
+        const doc = await nextbase.db.create({
           collection: mediaWithDocPrefixSlug,
           data: { filename: sharedFilename, filesize: file.length, mimeType: 'image/png', prefix },
         })
@@ -197,7 +197,7 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
         return { doc, file, resizedHeight }
       }),
     )
-    const collection = payload.collections[mediaWithDocPrefixSlug].config
+    const collection = nextbase.collections[mediaWithDocPrefixSlug].config
     const originalRead = collection.access.read
 
     try {
@@ -229,10 +229,10 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
    * are the second line of defence if that ever changes.
    */
   test('should ignore a foreign document prefix supplied without a file', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { doc, file } = await seedLegacyUpload({ payload })
+    const { doc, file } = await seedLegacyUpload({ nextbase })
     const foreignKey = `tenant-b/private/${doc.filename}`
 
     await containerClient
@@ -247,7 +247,7 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
 
     expect(response.status).toBe(200)
 
-    const updated = await payload.findByID({
+    const updated = await nextbase.findByID({
       id: doc.id,
       collection: mediaWithDocPrefixSlug,
       overrideAccess: true,
@@ -262,10 +262,10 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
   })
 
   test('should prefer the exact legacy object when both old and contained keys exist', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const { doc, file, key } = await seedLegacyUpload({ payload })
+    const { doc, file, key } = await seedLegacyUpload({ nextbase })
     await containerClient
       .getBlockBlobClient(`docprefix-collection/${key}`)
       .uploadData(Buffer.from('different object'))
@@ -278,19 +278,19 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
     expect(Buffer.from(await response.arrayBuffer())).toEqual(file)
   })
 
-  test('should delete an existing upload at its pre-upgrade object key', async ({ payload }) => {
-    const { doc, key } = await seedLegacyUpload({ payload })
+  test('should delete an existing upload at its pre-upgrade object key', async ({ nextbase }) => {
+    const { doc, key } = await seedLegacyUpload({ nextbase })
 
-    await payload.delete({ id: doc.id, collection: mediaWithDocPrefixSlug, overrideAccess: true })
+    await nextbase.delete({ id: doc.id, collection: mediaWithDocPrefixSlug, overrideAccess: true })
 
     expect(await containerClient.getBlockBlobClient(key).exists()).toBe(false)
   })
 
   test('should replace a legacy upload inside the collection prefix and clean up its old object', async ({
-    payload,
+    nextbase,
   }) => {
-    const { doc, key } = await seedLegacyUpload({ payload })
-    const updated = await payload.update({
+    const { doc, key } = await seedLegacyUpload({ nextbase })
+    const updated = await nextbase.update({
       id: doc.id,
       collection: mediaWithDocPrefixSlug,
       data: {},
@@ -299,14 +299,14 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
     })
 
     expect(updated.prefix).toBe('docprefix-collection/legacy-invoices')
-    const stored = await payload.db.findOne({
+    const stored = await nextbase.db.findOne({
       collection: mediaWithDocPrefixSlug,
       where: { id: { equals: doc.id } },
     })
     const currentKey = getStoredUploadKeys({
       collectionSlug: mediaWithDocPrefixSlug,
       doc: stored,
-      payload,
+      nextbase,
     }).find((key) => key.endsWith(`/${updated.filename}`))
 
     expect(currentKey?.startsWith(`${updated.prefix}/`)).toBe(true)
@@ -316,7 +316,7 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
 
   /** A second upload must keep both its document name and provider object distinct. */
   test('should issue a unique filename when a duplicate already exists', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const dupFilename = 'duplicate-target.png'
@@ -382,14 +382,14 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
     expect(secondDoc.filename).toBe('duplicate-target-1.png')
     expect(await containerClient.getBlobClient(blobKey).exists()).toBe(true)
 
-    await payload.delete({ id: seedDoc.id, collection: mediaSlug, overrideAccess: true })
-    await payload.delete({ id: secondDoc.id, collection: mediaSlug, overrideAccess: true })
+    await nextbase.delete({ id: seedDoc.id, collection: mediaSlug, overrideAccess: true })
+    await nextbase.delete({ id: secondDoc.id, collection: mediaSlug, overrideAccess: true })
   })
 
   test('should preserve prefix.defaultValue while storing the file beneath the collection prefix', async ({
-    payload,
+    nextbase,
   }) => {
-    const upload = await payload.create({
+    const upload = await nextbase.create({
       collection: mediaWithDocPrefixSlug,
       data: {},
       filePath: path.resolve(dirname, '../../uploads/image.png'),
@@ -397,14 +397,14 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
     })
 
     expect(upload.prefix).toMatch(/^docprefix-collection\/doc-[a-z0-9]{1,8}$/)
-    const stored = await payload.db.findOne({
+    const stored = await nextbase.db.findOne({
       collection: mediaWithDocPrefixSlug,
       where: { id: { equals: upload.id } },
     })
     const currentKey = getStoredUploadKeys({
       collectionSlug: mediaWithDocPrefixSlug,
       doc: stored,
-      payload,
+      nextbase,
     }).find((key) => key.endsWith(`/${upload.filename}`))
 
     expect(currentKey?.startsWith(`${upload.prefix}/`)).toBe(true)
@@ -429,9 +429,9 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
   test.describe('header-only and no-content requirements (real Azure handler)', () => {
     const createdIds: (number | string)[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdIds) {
-        await payload.delete({ id, collection: mediaHeaderOnlySlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: mediaHeaderOnlySlug, overrideAccess: true })
       }
       createdIds.length = 0
     })
@@ -527,14 +527,14 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
     })
 
     test('downloads a client upload once for a bulk update and removes its temp files', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
       const listClientUploadTempFiles = async () =>
-        (await readdir(tmpdir())).filter((name) => name.startsWith('payload-client-upload-'))
+        (await readdir(tmpdir())).filter((name) => name.startsWith('nextbase-client-upload-'))
       const ids = await Promise.all(
         ['first.txt', 'second.txt'].map(async (name) => {
-          const { id } = await payload.create({
+          const { id } = await nextbase.create({
             collection: mediaHeaderOnlySlug,
             data: {},
             file: { name, data: Buffer.from('old'), mimetype: 'text/plain', size: 3 },
@@ -590,7 +590,7 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
         })
 
         if (transforms) {
-          form.append('_payload', JSON.stringify({ _transforms: transforms }))
+          form.append('_nextbase', JSON.stringify({ _transforms: transforms }))
         }
 
         const getPropertiesSpy = vi.spyOn(BlockBlobClient.prototype, 'getProperties')
@@ -635,7 +635,7 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
         mimeType: 'image/jpeg',
         restClient,
       })
-      form.append('_payload', JSON.stringify({ _transforms: { crop } }))
+      form.append('_nextbase', JSON.stringify({ _transforms: { crop } }))
 
       const { doc } = await (
         await restClient.POST(`/${mediaHeaderOnlySlug}`, { body: form })
@@ -652,9 +652,9 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
     // The test video's `moov` box, which holds the frame index, is at the end of the file.
     const MOOV_START = 9_009_519
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const { collection, id } of createdDocs) {
-        await payload.delete({ id, collection, overrideAccess: true })
+        await nextbase.delete({ id, collection, overrideAccess: true })
       }
       createdDocs.length = 0
       resetPosterRecords()
@@ -754,9 +754,9 @@ test.suite('@payloadcms/storage-azure clientUploads', { config: './config.ts' },
   test.describe('variants with a large upload (real Azure handler)', () => {
     const createdIds: (number | string)[] = []
 
-    test.afterEach(async ({ payload }) => {
+    test.afterEach(async ({ nextbase }) => {
       for (const id of createdIds) {
-        await payload.delete({ id, collection: mediaHeaderOnlyWithSizesSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: mediaHeaderOnlyWithSizesSlug, overrideAccess: true })
       }
       createdIds.length = 0
     })

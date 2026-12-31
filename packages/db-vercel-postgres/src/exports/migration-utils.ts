@@ -1,4 +1,4 @@
-export { migrateSQLRowIDs } from '@payloadcms/drizzle'
-export { migratePostgresV2toV3 } from '@payloadcms/drizzle/postgres'
+export { migrateSQLRowIDs } from '@nextbasecms/drizzle'
+export { migratePostgresV2toV3 } from '@nextbasecms/drizzle/postgres'
 
-export { migratePostgresSizesToVariants as migrateSizesToVariants } from '@payloadcms/drizzle/postgres'
+export { migratePostgresSizesToVariants as migrateSizesToVariants } from '@nextbasecms/drizzle/postgres'

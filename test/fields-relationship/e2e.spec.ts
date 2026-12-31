@@ -1,12 +1,12 @@
 import type { BrowserContext, Page } from '@playwright/test'
-import type { CollectionSlug, Document } from 'payload'
+import type { CollectionSlug, Document } from 'nextbase'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
 import type {
   Collection1,
   FieldsRelationship as CollectionWithRelationships,
@@ -16,7 +16,7 @@ import type {
   RelationTwo,
   RelationWithTitle,
   VersionedRelationshipField,
-} from './payload-types.js'
+} from './nextbase-types.js'
 
 import { assertNetworkRequests } from '../__helpers/e2e/assertNetworkRequests.js'
 import { addArrayRow } from '../__helpers/e2e/fields/array/addArrayRow.js'
@@ -32,7 +32,7 @@ import { getSelectMenu } from '../__helpers/e2e/selectInput.js'
 import { openDocDrawer } from '../__helpers/e2e/toggleDocDrawer.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
 import { assertToastErrors } from '../__helpers/shared/assertToastErrors.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
@@ -55,7 +55,7 @@ const dirname = path.dirname(filename)
 
 const { beforeAll, beforeEach, describe } = test
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 
 describe('Relationship Field', () => {
   let url: AdminUrlUtil
@@ -82,7 +82,7 @@ describe('Relationship Field', () => {
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     url = new AdminUrlUtil(serverURL, slug)
     versionedRelationshipFieldURL = new AdminUrlUtil(serverURL, versionedRelationshipFieldSlug)
@@ -103,7 +103,7 @@ describe('Relationship Field', () => {
     })*/
 
     // Create docs to relate to
-    relationOneDoc = await payload.create({
+    relationOneDoc = await nextbase.create({
       collection: relationOneSlug,
       data: {
         name: 'relation',
@@ -111,7 +111,7 @@ describe('Relationship Field', () => {
       overrideAccess: true,
     })
 
-    anotherRelationOneDoc = await payload.create({
+    anotherRelationOneDoc = await nextbase.create({
       collection: relationOneSlug,
       data: {
         name: 'relation',
@@ -119,7 +119,7 @@ describe('Relationship Field', () => {
       overrideAccess: true,
     })
 
-    relationTwoDoc = await payload.create({
+    relationTwoDoc = await nextbase.create({
       collection: relationTwoSlug,
       data: {
         name: 'second-relation',
@@ -128,7 +128,7 @@ describe('Relationship Field', () => {
     })
 
     // Create restricted doc
-    restrictedRelation = await payload.create({
+    restrictedRelation = await nextbase.create({
       collection: relationRestrictedSlug,
       data: {
         name: 'restricted',
@@ -137,7 +137,7 @@ describe('Relationship Field', () => {
     })
 
     // Doc with useAsTitle
-    relationWithTitle = await payload.create({
+    relationWithTitle = await nextbase.create({
       collection: relationWithTitleSlug,
       data: {
         name: 'relation-title',
@@ -149,7 +149,7 @@ describe('Relationship Field', () => {
     })
 
     // Doc with useAsTitle for word boundary test
-    await payload.create({
+    await nextbase.create({
       collection: relationWithTitleSlug,
       data: {
         name: 'word boundary search',
@@ -161,7 +161,7 @@ describe('Relationship Field', () => {
     })
 
     // Collection 1 Doc
-    collectionOneDoc = await payload.create({
+    collectionOneDoc = await nextbase.create({
       collection: collection1Slug,
       data: {
         name: 'One',
@@ -170,7 +170,7 @@ describe('Relationship Field', () => {
     })
 
     // Add restricted doc as relation
-    docWithExistingRelations = await payload.create({
+    docWithExistingRelations = await nextbase.create({
       collection: slug,
       data: {
         name: 'with-existing-relations',
@@ -213,7 +213,7 @@ describe('Relationship Field', () => {
     })
   })
 
-  // TODO: Flaky test in CI - fix this. https://github.com/payloadcms/payload/actions/runs/8559547748/job/23456806365
+  // TODO: Flaky test in CI - fix this. https://example.invalid/nextbase/actions/runs/8559547748/job/23456806365
   test.skip('should create relations to multiple collections', async () => {
     await loadCreatePage()
 
@@ -296,7 +296,7 @@ describe('Relationship Field', () => {
 
     // Create 15 relationOne docs to simulate pagination in the dropdown
     for (let i = 0; i < 15; i++) {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: relationOneSlug,
         data: {
           name: `relation-one-${i}`,
@@ -308,7 +308,7 @@ describe('Relationship Field', () => {
 
     // Create 15 relationOne docs to simulate pagination in the dropdown
     for (let i = 0; i < 15; i++) {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: relationTwoSlug,
         data: {
           name: `relation-two-${i}`,
@@ -355,7 +355,7 @@ describe('Relationship Field', () => {
 
     await openDocControls(page)
     await page.locator('#action-duplicate').click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     const field = page.locator('#field-relationship .relationship--single-value__text')
 
     await expect(field).toHaveText(relationOneDoc.id)
@@ -426,7 +426,7 @@ describe('Relationship Field', () => {
     })
 
     test('should apply filter options within list view filter controls', async () => {
-      const { id: idToInclude } = await payload.create({
+      const { id: idToInclude } = await nextbase.create({
         collection: slug,
         data: {
           filter: 'Include me',
@@ -463,7 +463,7 @@ describe('Relationship Field', () => {
     })
 
     test('should apply `filterOptions` of nested fields to list view filter controls', async () => {
-      const { id: idToInclude } = await payload.create({
+      const { id: idToInclude } = await nextbase.create({
         collection: slug,
         data: {
           filter: 'Include me',
@@ -525,7 +525,7 @@ describe('Relationship Field', () => {
     })
 
     test('should allow usage of relationTo in `filterOptions`', async () => {
-      const { id: include } = (await payload.create({
+      const { id: include } = (await nextbase.create({
         collection: relationOneSlug,
         data: {
           name: 'include',
@@ -533,7 +533,7 @@ describe('Relationship Field', () => {
         overrideAccess: true,
       })) as any
 
-      const { id: exclude } = (await payload.create({
+      const { id: exclude } = (await nextbase.create({
         collection: relationOneSlug,
         data: {
           name: 'exclude',
@@ -552,7 +552,7 @@ describe('Relationship Field', () => {
     })
 
     test('should allow usage of siblingData in `filterOptions`', async () => {
-      await payload.create({
+      await nextbase.create({
         collection: relationWithTitleSlug,
         data: {
           name: 'exclude',
@@ -572,9 +572,9 @@ describe('Relationship Field', () => {
       await expect(options).not.toContainText('exclude')
     })
 
-    // TODO: Flaky test in CI - fix. https://github.com/payloadcms/payload/actions/runs/8559547748/job/23456806365
+    // TODO: Flaky test in CI - fix. https://example.invalid/nextbase/actions/runs/8559547748/job/23456806365
     test.skip('should not query for a relationship when `filterOptions` returns false', async () => {
-      await payload.create({
+      await nextbase.create({
         collection: relationFalseFilterOptionSlug,
         data: {
           name: 'whatever',
@@ -594,7 +594,7 @@ describe('Relationship Field', () => {
 
     // TODO: Flaky test in CI - fix.
     test('should show a relationship when `filterOptions` returns true', async () => {
-      await payload.create({
+      await nextbase.create({
         collection: relationTrueFilterOptionSlug,
         data: {
           name: 'truth',
@@ -662,21 +662,21 @@ describe('Relationship Field', () => {
   })
 
   test('should open document from drawer by clicking on ID Label', async () => {
-    const relatedDoc = await payload.create({
+    const relatedDoc = await nextbase.create({
       collection: relationOneSlug,
       data: {
         name: 'Drawer ID Label',
       },
       overrideAccess: true,
     })
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: slug,
       data: {
         relationship: relatedDoc.id,
       },
       overrideAccess: true,
     })
-    await payload.update({
+    await nextbase.update({
       id: doc.id,
       collection: slug,
       data: {
@@ -711,18 +711,18 @@ describe('Relationship Field', () => {
     await idLabel.locator('a').click()
 
     const closedModalLocator = page.locator(
-      '.payload__modal-container.payload__modal-container--exitDone',
+      '.nextbase__modal-container.nextbase__modal-container--exitDone',
     )
 
     await expect(closedModalLocator).toHaveCount(1)
 
     await Promise.all([
-      payload.delete({
+      nextbase.delete({
         id: relatedDoc.id,
         collection: relationOneSlug,
         overrideAccess: true,
       }),
-      payload.delete({
+      nextbase.delete({
         id: doc.id,
         collection: slug,
         overrideAccess: true,
@@ -740,13 +740,13 @@ describe('Relationship Field', () => {
     await drawerField.fill('Newly created document')
     const saveButton = documentDrawer.locator('#action-save')
     await saveButton.click()
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully')
     await expect(
       page.locator('#field-relationshipHasMany .value-container .rs__multi-value'),
     ).toHaveCount(1)
     await drawerField.fill('Updated document')
     await saveButton.click()
-    await expect(page.locator('.payload-toast-container').first()).toContainText(
+    await expect(page.locator('.nextbase-toast-container').first()).toContainText(
       'Updated successfully',
     )
     await page.locator('.doc-drawer__header-close').click()
@@ -770,7 +770,7 @@ describe('Relationship Field', () => {
     await field.fill('Updated')
 
     await saveButton.nth(1).click()
-    await expect(page.locator('.payload-toast-container')).toContainText('Updated successfully')
+    await expect(page.locator('.nextbase-toast-container')).toContainText('Updated successfully')
     await page.locator('.doc-drawer__header-close').click()
 
     await expect(saveButton).toBeDisabled()
@@ -803,7 +803,7 @@ describe('Relationship Field', () => {
     // Create a related doc whose title only lives in a draft. The main collection
     // row is created empty and the title is then saved as a draft, so the published
     // row has no title. This reproduces the list cell rendering "(Untitled)".
-    const draftRelated = await payload.create({
+    const draftRelated = await nextbase.create({
       collection: versionedRelationshipFieldSlug,
       data: {
         title: '',
@@ -812,7 +812,7 @@ describe('Relationship Field', () => {
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: draftRelated.id,
       collection: versionedRelationshipFieldSlug,
       data: {
@@ -926,7 +926,7 @@ describe('Relationship Field', () => {
       await clearCollectionDocs(slug)
       // create new docs to paginate to
       for (let i = 0; i < 10; i++) {
-        await payload.create({
+        await nextbase.create({
           collection: slug,
           data: {
             relationshipHasManyMultiple: [
@@ -941,7 +941,7 @@ describe('Relationship Field', () => {
       }
 
       for (let i = 0; i < 10; i++) {
-        await payload.create({
+        await nextbase.create({
           collection: slug,
           data: {
             relationshipHasManyMultiple: [
@@ -1005,7 +1005,7 @@ describe('Relationship Field', () => {
 
         for (let j = start; j < end; j++) {
           batchPromises.push(
-            payload.create({
+            nextbase.create({
               collection: relationOneSlug,
               data: {
                 name: 'relation',
@@ -1019,7 +1019,7 @@ describe('Relationship Field', () => {
         relations.push(...batchRelations.map((doc) => doc.id))
       }
 
-      await payload.update({
+      await nextbase.update({
         id: docWithExistingRelations.id,
         collection: slug,
         data: {
@@ -1051,7 +1051,7 @@ describe('Relationship Field', () => {
       cleanup: () => Promise<void>
       relatedDoc: Document
     }> {
-      const relatedDoc = await payload.create({
+      const relatedDoc = await nextbase.create({
         collection: relationOneSlug,
         data: {
           name: 'Doc to filter on',
@@ -1059,7 +1059,7 @@ describe('Relationship Field', () => {
         overrideAccess: true,
       })
 
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: slug,
         data: {
           relationship: relatedDoc.id,
@@ -1079,12 +1079,12 @@ describe('Relationship Field', () => {
       })
 
       const cleanup = async () => {
-        await payload.delete({
+        await nextbase.delete({
           id: doc.id,
           collection: slug,
           overrideAccess: true,
         })
-        await payload.delete({
+        await nextbase.delete({
           id: relatedDoc.id,
           collection: relationOneSlug,
           overrideAccess: true,
@@ -1154,34 +1154,34 @@ describe('Relationship Field', () => {
 
     test('should filter on monomorphic hasMany=false relationship field - is in with multiple values', async () => {
       // Create multiple related docs
-      const relatedDoc1 = await payload.create({
+      const relatedDoc1 = await nextbase.create({
         collection: relationOneSlug,
         data: { name: 'Related Doc 1' },
         overrideAccess: true,
       })
-      const relatedDoc2 = await payload.create({
+      const relatedDoc2 = await nextbase.create({
         collection: relationOneSlug,
         data: { name: 'Related Doc 2' },
         overrideAccess: true,
       })
-      const relatedDoc3 = await payload.create({
+      const relatedDoc3 = await nextbase.create({
         collection: relationOneSlug,
         data: { name: 'Related Doc 3' },
         overrideAccess: true,
       })
 
       // Create main docs that reference different related docs
-      const mainDoc1 = await payload.create({
+      const mainDoc1 = await nextbase.create({
         collection: slug,
         data: { relationship: relatedDoc1.id },
         overrideAccess: true,
       })
-      const mainDoc2 = await payload.create({
+      const mainDoc2 = await nextbase.create({
         collection: slug,
         data: { relationship: relatedDoc2.id },
         overrideAccess: true,
       })
-      const mainDoc3 = await payload.create({
+      const mainDoc3 = await nextbase.create({
         collection: slug,
         data: { relationship: relatedDoc3.id },
         overrideAccess: true,
@@ -1202,20 +1202,20 @@ describe('Relationship Field', () => {
       await expect(tableRow).toHaveCount(2)
 
       // Cleanup
-      await payload.delete({ id: String(mainDoc1.id), collection: slug, overrideAccess: true })
-      await payload.delete({ id: String(mainDoc2.id), collection: slug, overrideAccess: true })
-      await payload.delete({ id: String(mainDoc3.id), collection: slug, overrideAccess: true })
-      await payload.delete({
+      await nextbase.delete({ id: String(mainDoc1.id), collection: slug, overrideAccess: true })
+      await nextbase.delete({ id: String(mainDoc2.id), collection: slug, overrideAccess: true })
+      await nextbase.delete({ id: String(mainDoc3.id), collection: slug, overrideAccess: true })
+      await nextbase.delete({
         id: String(relatedDoc1.id),
         collection: relationOneSlug,
         overrideAccess: true,
       })
-      await payload.delete({
+      await nextbase.delete({
         id: String(relatedDoc2.id),
         collection: relationOneSlug,
         overrideAccess: true,
       })
-      await payload.delete({
+      await nextbase.delete({
         id: String(relatedDoc3.id),
         collection: relationOneSlug,
         overrideAccess: true,
@@ -1234,7 +1234,7 @@ async function clearAllDocs(): Promise<void> {
 }
 
 async function clearCollectionDocs(collectionSlug: CollectionSlug<Config>): Promise<void> {
-  await payload.delete({
+  await nextbase.delete({
     collection: collectionSlug,
     where: {
       id: { exists: true },
@@ -1248,7 +1248,7 @@ async function createVersionedRelationshipFieldDoc(
   relationshipField?: VersionedRelationshipField['relationshipField'],
   overrides?: Partial<VersionedRelationshipField>,
 ): Promise<VersionedRelationshipField> {
-  return payload.create({
+  return nextbase.create({
     collection: versionedRelationshipFieldSlug,
     data: {
       relationshipField,

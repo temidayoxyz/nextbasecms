@@ -1,5 +1,5 @@
-// const payload = require('payload');
-import type { CollectionConfig } from 'payload'
+// const nextbase = require('nextbase');
+import type { CollectionConfig } from 'nextbase'
 
 export const Pages: CollectionConfig = {
   slug: 'pages',

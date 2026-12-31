@@ -76,7 +76,7 @@ describe('toFindings', () => {
         ]),
         hit(
           { github_advisory_id: 'GHSA-0000-0000-0011', module_name: 'alpha', severity: 'critical' },
-          ['payload'],
+          ['nextbase'],
         ),
         hit({ github_advisory_id: 'GHSA-0000-0000-0012', module_name: 'beta', severity: 'high' }, [
           'next',
@@ -87,7 +87,7 @@ describe('toFindings', () => {
     })
 
     expect(findings.map((finding) => finding.package)).toEqual(['alpha', 'beta', 'zeta'])
-    expect(findings[0].originPackages).toEqual(['payload'])
+    expect(findings[0].originPackages).toEqual(['nextbase'])
   })
 
   it('carries dependency paths and direct-dep remediation through to findings', () => {

@@ -1,5 +1,5 @@
 'use client'
-import type { ClientConfig } from 'payload'
+import type { ClientConfig } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
 import { computeAccessibleName, isInaccessible } from 'dom-accessibility-api'
@@ -134,7 +134,7 @@ export const ToastContainer: React.FC<{
 
   return createPortal(
     <Toaster
-      className="payload-toast-container"
+      className="nextbase-toast-container"
       closeButton
       // @ts-expect-error - Sonner's `dir` prop is typed as `Direction`, but passing "undefined" opts out of RTL/LTR handling
       dir="undefined"
@@ -164,9 +164,9 @@ export const ToastContainer: React.FC<{
       theme="dark"
       toastOptions={{
         classNames: {
-          actionButton: 'payload-toast-action-button',
-          cancelButton: 'payload-toast-cancel-button',
-          closeButton: 'payload-toast-close-button',
+          actionButton: 'nextbase-toast-action-button',
+          cancelButton: 'nextbase-toast-cancel-button',
+          closeButton: 'nextbase-toast-close-button',
           content: 'toast-content',
           error: 'toast-error',
           icon: 'toast-icon',
@@ -174,7 +174,7 @@ export const ToastContainer: React.FC<{
           loading: 'toast-loading',
           success: 'toast-success',
           title: 'toast-title',
-          toast: 'payload-toast-item',
+          toast: 'nextbase-toast-item',
           warning: 'toast-warning',
         },
         unstyled: true,

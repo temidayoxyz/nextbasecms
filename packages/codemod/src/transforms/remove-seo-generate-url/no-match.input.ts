@@ -1,4 +1,4 @@
-import { nestedDocsPlugin } from '@payloadcms/plugin-nested-docs'
+import { nestedDocsPlugin } from '@nextbasecms/plugin-nested-docs'
 
 const seoPlugin = (options: { generateURL: () => string }) => options
 

@@ -1,4 +1,4 @@
-import type { WorkflowConfig } from 'payload'
+import type { WorkflowConfig } from 'nextbase'
 
 export const inlineTaskTestDelayedWorkflow: WorkflowConfig<'inlineTaskTestDelayed'> = {
   slug: 'inlineTaskTestDelayed',
@@ -15,7 +15,7 @@ export const inlineTaskTestDelayedWorkflow: WorkflowConfig<'inlineTaskTestDelaye
         // Wait 100ms
         await new Promise((resolve) => setTimeout(resolve, 100))
 
-        const newSimple = await req.payload.create({
+        const newSimple = await req.nextbase.create({
           collection: 'simple',
           req,
           data: {

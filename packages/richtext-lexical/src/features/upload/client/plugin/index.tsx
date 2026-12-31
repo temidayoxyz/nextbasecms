@@ -3,7 +3,7 @@ import type { LexicalCommand } from 'lexical'
 
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext.js'
 import { $dfsIterator, $insertNodeToNearestRoot, mergeRegister } from '@lexical/utils'
-import { useBulkUpload, useEffectEvent, useModal } from '@payloadcms/ui'
+import { useBulkUpload, useEffectEvent, useModal } from '@nextbasecms/ui'
 import {
   $createRangeSelection,
   $getPreviousSelection,
@@ -19,7 +19,7 @@ import {
   isHTMLElement,
   PASTE_COMMAND,
 } from 'lexical'
-import { generateObjectIdHex } from 'payload/shared'
+import { generateObjectIdHex } from 'nextbase/shared'
 import React, { useEffect } from 'react'
 
 import type { PluginComponent } from '../../../typesClient.js'
@@ -30,7 +30,7 @@ import { useEnabledRelationships } from '../../../relationship/client/utils/useE
 import { UploadDrawer } from '../drawer/index.js'
 import { $createUploadNode, $isUploadNode, UploadNode } from '../nodes/UploadNode.js'
 
-export type InsertUploadPayload = Readonly<Omit<UploadData, 'id'> & Partial<Pick<UploadData, 'id'>>>
+export type InsertUploadNextbase = Readonly<Omit<UploadData, 'id'> & Partial<Pick<UploadData, 'id'>>>
 
 declare global {
   interface DragEvent {
@@ -65,7 +65,7 @@ function getDragSelection(event: DragEvent): null | Range | undefined {
   return range
 }
 
-export const INSERT_UPLOAD_COMMAND: LexicalCommand<InsertUploadPayload> =
+export const INSERT_UPLOAD_COMMAND: LexicalCommand<InsertUploadNextbase> =
   createCommand('INSERT_UPLOAD_COMMAND')
 
 type FileToUpload = {
@@ -227,19 +227,19 @@ export const UploadPlugin: PluginComponent<UploadFeaturePropsClient> = ({ client
         }
         void upload()
       }),
-      editor.registerCommand<InsertUploadPayload>(
+      editor.registerCommand<InsertUploadNextbase>(
         INSERT_UPLOAD_COMMAND,
-        (payload: InsertUploadPayload) => {
+        (nextbase: InsertUploadNextbase) => {
           editor.update(() => {
             const selection = $getSelection() || $getPreviousSelection()
 
             if ($isRangeSelection(selection)) {
               const uploadNode = $createUploadNode({
                 data: {
-                  id: payload.id,
-                  fields: payload.fields,
-                  relationTo: payload.relationTo,
-                  value: payload.value,
+                  id: nextbase.id,
+                  fields: nextbase.fields,
+                  relationTo: nextbase.relationTo,
+                  value: nextbase.value,
                 },
               })
               // we need to get the focus node before inserting the block node, as $insertNodeToNearestRoot can change the focus node

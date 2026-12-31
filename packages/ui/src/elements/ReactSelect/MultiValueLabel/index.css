@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .multi-value-label {
     align-self: center;
     font-size: var(--text-body-medium-font-size);

@@ -47,7 +47,7 @@ describe('tests', () => {
     tagFilter = null
     currentTag = 'current_tag_name'
     ;(github.context as any) = {
-      payload: {
+      nextbase: {
         repo: {
           owner: 'owner',
           repo: 'repo',
@@ -287,7 +287,7 @@ describe('tests', () => {
       ${'v2'}        | ${v2prev} | ${v2current} | ${'v\\d'}
     `('should filter tags with $description', async ({ prevTag, currentTag, filter }) => {
       // @ts-ignore
-      github.context.payload.release.tag_name = currentTag
+      github.context.nextbase.release.tag_name = currentTag
 
       tagFilter = filter
 

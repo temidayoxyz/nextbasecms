@@ -1,7 +1,7 @@
 import type { ClientSession } from 'mongoose'
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
-import { calculateVersionLocaleStatuses, type VersionRecord } from 'payload/migrations'
+import { calculateVersionLocaleStatuses, type VersionRecord } from 'nextbase/migrations'
 
 import type { MongooseAdapter } from '../index.js'
 
@@ -10,7 +10,7 @@ import { getSession } from '../utilities/getSession.js'
 export type LocalizeStatusArgs = {
   collectionSlug?: string
   globalSlug?: string
-  payload: Payload
+  nextbase: Nextbase
   req?: any
   session?: ClientSession
 }
@@ -24,50 +24,50 @@ export type LocalizeStatusArgs = {
  * 3. Unsets the `snapshot` field from remaining version documents
  */
 export async function migrateLocalizeStatus({
-  payload,
+  nextbase,
   req,
 }: {
-  payload: Payload
-  req: PayloadRequest
+  nextbase: Nextbase
+  req: NextbaseRequest
 }): Promise<void> {
-  if (!payload.config.localization) {
-    payload.logger.info({
+  if (!nextbase.config.localization) {
+    nextbase.logger.info({
       msg: 'Localization not enabled, skipping localize-status migration',
     })
     return
   }
 
-  const collections = payload.config.collections.filter(
+  const collections = nextbase.config.collections.filter(
     (c) =>
       c.versions?.drafts &&
       typeof c.versions.drafts === 'object' &&
       c.versions.drafts.localizeStatus,
   )
-  const globals = payload.config.globals.filter(
+  const globals = nextbase.config.globals.filter(
     (g) =>
       g.versions?.drafts &&
       typeof g.versions.drafts === 'object' &&
       g.versions.drafts.localizeStatus,
   )
 
-  payload.logger.info({
+  nextbase.logger.info({
     msg: `Starting localize-status migration for ${collections.length} collection(s) and ${globals.length} global(s)`,
   })
 
-  const connection = (payload.db as any).connection
-  const session = await getSession(payload.db as MongooseAdapter, req)
+  const connection = (nextbase.db as any).connection
+  const session = await getSession(nextbase.db as MongooseAdapter, req)
 
   for (const collection of collections) {
-    await localizeStatus({ collectionSlug: collection.slug, payload, req, session })
-    await cleanupSnapshotDocuments({ connection, entitySlug: collection.slug, payload, session })
+    await localizeStatus({ collectionSlug: collection.slug, nextbase, req, session })
+    await cleanupSnapshotDocuments({ connection, entitySlug: collection.slug, nextbase, session })
   }
 
   for (const global of globals) {
-    await localizeStatus({ globalSlug: global.slug, payload, req, session })
-    await cleanupSnapshotDocuments({ connection, entitySlug: global.slug, payload, session })
+    await localizeStatus({ globalSlug: global.slug, nextbase, req, session })
+    await cleanupSnapshotDocuments({ connection, entitySlug: global.slug, nextbase, session })
   }
 
-  payload.logger.info({ msg: 'localize-status migration completed successfully' })
+  nextbase.logger.info({ msg: 'localize-status migration completed successfully' })
 }
 
 /**
@@ -75,7 +75,7 @@ export async function migrateLocalizeStatus({
  * per-locale object for a single collection or global.
  */
 export async function localizeStatus(args: LocalizeStatusArgs): Promise<void> {
-  const { collectionSlug, globalSlug, payload, req, session } = args
+  const { collectionSlug, globalSlug, nextbase, req, session } = args
 
   if (!collectionSlug && !globalSlug) {
     throw new Error('Either collectionSlug or globalSlug must be provided')
@@ -89,19 +89,19 @@ export async function localizeStatus(args: LocalizeStatusArgs): Promise<void> {
   // MongoDB collection names are case-insensitive and stored as lowercase
   const versionsCollection = `_${entitySlug}_versions`.toLowerCase()
 
-  if (!payload.config.localization) {
-    throw new Error('Localization is not enabled in payload config')
+  if (!nextbase.config.localization) {
+    throw new Error('Localization is not enabled in nextbase config')
   }
 
   // Check if versions are enabled on this collection/global
   let entityConfig
   if (collectionSlug) {
-    const collection = payload.config.collections.find((c) => c.slug === collectionSlug)
+    const collection = nextbase.config.collections.find((c) => c.slug === collectionSlug)
     if (collection) {
       entityConfig = collection
     }
   } else if (globalSlug) {
-    const global = payload.config.globals.find((g) => g.slug === globalSlug)
+    const global = nextbase.config.globals.find((g) => g.slug === globalSlug)
     if (global) {
       entityConfig = global
     }
@@ -113,37 +113,37 @@ export async function localizeStatus(args: LocalizeStatusArgs): Promise<void> {
     )
   }
 
-  payload.logger.info({
+  nextbase.logger.info({
     msg: `Starting _status localization migration for ${collectionSlug ? 'collection' : 'global'}: ${entitySlug}`,
   })
 
   // Check if versions are enabled in config (skip if not)
   if (!entityConfig.versions) {
-    payload.logger.info({
+    nextbase.logger.info({
       msg: `Skipping migration for ${collectionSlug ? 'collection' : 'global'}: ${entitySlug} - versions not enabled`,
     })
     return
   }
 
   // Get MongoDB connection
-  const connection = (payload.db as any).connection
+  const connection = (nextbase.db as any).connection
 
   // Get filtered locales if filterAvailableLocales is defined
-  let locales = payload.config.localization.localeCodes
-  if (typeof payload.config.localization.filterAvailableLocales === 'function') {
-    const filteredLocaleObjects = await payload.config.localization.filterAvailableLocales({
-      locales: payload.config.localization.locales,
+  let locales = nextbase.config.localization.localeCodes
+  if (typeof nextbase.config.localization.filterAvailableLocales === 'function') {
+    const filteredLocaleObjects = await nextbase.config.localization.filterAvailableLocales({
+      locales: nextbase.config.localization.locales,
       req,
     })
     locales = filteredLocaleObjects.map((locale) => locale.code)
   }
-  payload.logger.info({ msg: `Locales: ${locales.join(', ')}` })
+  nextbase.logger.info({ msg: `Locales: ${locales.join(', ')}` })
 
   // Check if version._status exists and is NOT already localized
   const sampleDoc = await connection.collection(versionsCollection).findOne({}, { session })
 
   if (!sampleDoc) {
-    payload.logger.info({ msg: 'No version documents found, nothing to migrate' })
+    nextbase.logger.info({ msg: 'No version documents found, nothing to migrate' })
     return
   }
 
@@ -153,7 +153,7 @@ export async function localizeStatus(args: LocalizeStatusArgs): Promise<void> {
     typeof sampleDoc.version._status === 'object' &&
     !Array.isArray(sampleDoc.version._status)
   ) {
-    payload.logger.info({
+    nextbase.logger.info({
       msg: 'version._status is already localized, migration already completed',
     })
     return
@@ -171,7 +171,7 @@ export async function localizeStatus(args: LocalizeStatusArgs): Promise<void> {
     )
   }
 
-  payload.logger.info({ msg: 'Fetching all version documents...' })
+  nextbase.logger.info({ msg: 'Fetching all version documents...' })
 
   // Get all versions, sorted chronologically
   const allVersions = await connection
@@ -180,7 +180,7 @@ export async function localizeStatus(args: LocalizeStatusArgs): Promise<void> {
     .sort({ createdAt: 1, parent: 1 })
     .toArray()
 
-  payload.logger.info({ msg: `Found ${allVersions.length} version documents` })
+  nextbase.logger.info({ msg: `Found ${allVersions.length} version documents` })
 
   // Transform MongoDB documents to VersionRecord format
   const versionRecords: VersionRecord[] = allVersions.map((doc: any) => ({
@@ -193,9 +193,9 @@ export async function localizeStatus(args: LocalizeStatusArgs): Promise<void> {
   }))
 
   // Calculate status per locale using shared logic
-  const versionLocaleStatus = calculateVersionLocaleStatuses(versionRecords, locales, payload)
+  const versionLocaleStatus = calculateVersionLocaleStatuses(versionRecords, locales, nextbase)
 
-  payload.logger.info({ msg: 'Updating version documents with per-locale status...' })
+  nextbase.logger.info({ msg: 'Updating version documents with per-locale status...' })
 
   // Update each version document
   let updateCount = 0
@@ -204,7 +204,7 @@ export async function localizeStatus(args: LocalizeStatusArgs): Promise<void> {
     const localeStatusMap = versionLocaleStatus.get(versionId)
 
     if (!localeStatusMap) {
-      payload.logger.warn({ msg: `No status map found for version ${versionId}, skipping` })
+      nextbase.logger.warn({ msg: `No status map found for version ${versionId}, skipping` })
       continue
     }
 
@@ -228,7 +228,7 @@ export async function localizeStatus(args: LocalizeStatusArgs): Promise<void> {
     updateCount++
   }
 
-  payload.logger.info({ msg: `Updated ${updateCount} version documents` })
+  nextbase.logger.info({ msg: `Updated ${updateCount} version documents` })
 
   // Migrate main collection/global document _status to per-locale status object
   // Only if it has a status field
@@ -237,7 +237,7 @@ export async function localizeStatus(args: LocalizeStatusArgs): Promise<void> {
     const mainDoc = await connection.collection(mainCollection).findOne({}, { session })
 
     if (mainDoc && '_status' in mainDoc) {
-      payload.logger.info({ msg: `Migrating main collection documents for: ${mainCollection}` })
+      nextbase.logger.info({ msg: `Migrating main collection documents for: ${mainCollection}` })
 
       const allDocs = await connection.collection(mainCollection).find({}, { session }).toArray()
 
@@ -278,9 +278,9 @@ export async function localizeStatus(args: LocalizeStatusArgs): Promise<void> {
         )
       }
 
-      payload.logger.info({ msg: `Migrated ${allDocs.length} collection documents` })
+      nextbase.logger.info({ msg: `Migrated ${allDocs.length} collection documents` })
     } else {
-      payload.logger.info({
+      nextbase.logger.info({
         msg: 'Skipping main document status migration (no status field found)',
       })
     }
@@ -290,7 +290,7 @@ export async function localizeStatus(args: LocalizeStatusArgs): Promise<void> {
       .collection('globals')
       .findOne({ globalType: globalSlug }, { session })
     if (globalDoc && '_status' in globalDoc && globalDoc._id) {
-      payload.logger.info({ msg: `Migrating main global document for: ${globalSlug}` })
+      nextbase.logger.info({ msg: `Migrating main global document for: ${globalSlug}` })
 
       // Get the latest version for the global
       const latestVersions = await connection
@@ -321,26 +321,26 @@ export async function localizeStatus(args: LocalizeStatusArgs): Promise<void> {
         { session },
       )
 
-      payload.logger.info({ msg: 'Migrated global document' })
+      nextbase.logger.info({ msg: 'Migrated global document' })
     } else {
-      payload.logger.info({
+      nextbase.logger.info({
         msg: 'Skipping main document status migration (no status field found)',
       })
     }
   }
 
-  payload.logger.info({ msg: 'Migration completed successfully' })
+  nextbase.logger.info({ msg: 'Migration completed successfully' })
 }
 
 async function cleanupSnapshotDocuments({
   connection,
   entitySlug,
-  payload,
+  nextbase,
   session,
 }: {
   connection: any
   entitySlug: string
-  payload: Payload
+  nextbase: Nextbase
   session?: ClientSession
 }): Promise<void> {
   const versionsCollection = `_${entitySlug}_versions`.toLowerCase()
@@ -351,7 +351,7 @@ async function cleanupSnapshotDocuments({
   const deleteResult = await col.deleteMany({ snapshot: true }, { session })
 
   if (deleteResult.deletedCount > 0) {
-    payload.logger.info({
+    nextbase.logger.info({
       msg: `Deleted ${deleteResult.deletedCount} snapshot documents from ${versionsCollection}`,
     })
   }

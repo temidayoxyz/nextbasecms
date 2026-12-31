@@ -1,13 +1,13 @@
-import { buildDefaultEditorState, buildEditorState } from '@payloadcms/richtext-lexical'
+import { buildDefaultEditorState, buildEditorState } from '@nextbasecms/richtext-lexical'
 import { expect, test } from '@playwright/test'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
-import type { Config } from '../../payload-types.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { Config } from '../../nextbase-types.js'
 
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { TEST_TIMEOUT_LONG } from '../../../playwright.config.js'
 import { lexicalViewsProviderSlug } from '../../slugs.js'
@@ -17,7 +17,7 @@ const filename = fileURLToPath(import.meta.url)
 const currentFolder = path.dirname(filename)
 const dirname = path.resolve(currentFolder, '../../')
 
-let _payload: PayloadTestSDK<Config>
+let _nextbase: NextbaseTestSDK<Config>
 let serverURL: string
 
 const { beforeAll, beforeEach, describe } = test
@@ -27,7 +27,7 @@ describe('Lexical Views Provider', () => {
 
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload: _payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase: _nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
 
     const page = await browser.newPage()
     await ensureCompilationIsDone({ page, serverURL })
@@ -114,7 +114,7 @@ describe('Lexical Views Provider', () => {
     }) => {
       const url = new AdminUrlUtil(serverURL, lexicalViewsProviderSlug)
 
-      const doc = await _payload.create({
+      const doc = await _nextbase.create({
         collection: lexicalViewsProviderSlug,
         data: {
           viewProviderWrapper: {
@@ -160,7 +160,7 @@ describe('Lexical Views Provider', () => {
         const toggleBlockButton = blockDecorator.locator('.collapsible__toggle')
         await expect(toggleBlockButton).toHaveCount(0)
       } finally {
-        await _payload.delete({
+        await _nextbase.delete({
           id: doc.id,
           collection: lexicalViewsProviderSlug,
           overrideAccess: true,

@@ -2,7 +2,7 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "paths": {
-      "@payload-config": ["./config.ts"]
+      "@nextbase-config": ["./config.ts"]
     }
   },
   "include": ["./**/*.ts", "./**/*.tsx"]

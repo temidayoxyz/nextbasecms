@@ -1,4 +1,4 @@
-import type { CollectionSlug, Config } from 'payload'
+import type { CollectionSlug, Config } from 'nextbase'
 
 import { customEndpointHandler } from './endpoints/customEndpointHandler.js'
 
@@ -84,13 +84,13 @@ export const myPlugin =
 
     const incomingOnInit = config.onInit
 
-    config.onInit = async (payload) => {
+    config.onInit = async (nextbase) => {
       // Ensure we are executing any existing onInit functions before running our own.
       if (incomingOnInit) {
-        await incomingOnInit(payload)
+        await incomingOnInit(nextbase)
       }
 
-      const { totalDocs } = await payload.count({
+      const { totalDocs } = await nextbase.count({
         collection: 'plugin-collection',
         where: {
           id: {
@@ -101,7 +101,7 @@ export const myPlugin =
       })
 
       if (totalDocs === 0) {
-        await payload.create({
+        await nextbase.create({
           collection: 'plugin-collection',
           data: {
             id: 'seeded-by-plugin',

@@ -1,5 +1,5 @@
 'use client'
-import { Product, Variant } from '@/payload-types'
+import { Product, Variant } from '@/nextbase-types'
 import { useSearchParams } from 'next/navigation'
 import { useMemo } from 'react'
 

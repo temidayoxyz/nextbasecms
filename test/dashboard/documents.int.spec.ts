@@ -1,30 +1,30 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test"] }] -- Tests use the shared fixture wrapper. */
-import { createPayloadRequest, UnauthorizedError } from 'payload'
-import { instructionsCollectionSlug, PREFERENCE_KEYS } from 'payload/shared'
+import { createNextbaseRequest, UnauthorizedError } from 'nextbase'
+import { instructionsCollectionSlug, PREFERENCE_KEYS } from 'nextbase/shared'
 import { expect, vi } from 'vitest'
 
-// eslint-disable-next-line payload/no-relative-monorepo-imports -- Exercise the internal server handler against the real database.
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports -- Exercise the internal server handler against the real database.
 import { getActivityWidgetDocs } from '../../packages/ui/src/widgets/Activity/utils/getActivityWidgetDocs.js'
-// eslint-disable-next-line payload/no-relative-monorepo-imports -- Share the batch size used by the widget.
+// eslint-disable-next-line nextbase/no-relative-monorepo-imports -- Share the batch size used by the widget.
 import { DOCUMENTS_BATCH_SIZE } from '../../packages/ui/src/widgets/Activity/utils/constants.js'
 import { test } from '../__helpers/int/vitest.js'
 
 test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
   test('should exclude group false collections from both tabs before pagination', async ({
-    payload,
+    nextbase,
   }) => {
-    const owner = await payload.create({
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'dashboard-visibility@payloadcms.com', password: 'test' },
+      data: { email: 'dashboard-visibility@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
     const user = { ...owner, collection: 'users' as const }
-    const event = await payload.create({
+    const event = await nextbase.create({
       collection: 'events',
       data: { startDate: '2026-01-01T12:00:00.000Z', title: 'Excluded event' },
       user,
     })
-    const instructions = await payload.findByID({
+    const instructions = await nextbase.findByID({
       id: 'collection-tickets',
       collection: instructionsCollectionSlug,
       overrideAccess: false,
@@ -32,7 +32,7 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
     })
     const tickets = await Promise.all(
       ['First visible ticket', 'Second visible ticket'].map((title) =>
-        payload.create({ collection: 'tickets', data: { title }, user }),
+        nextbase.create({ collection: 'tickets', data: { title }, user }),
       ),
     )
     const items = [
@@ -42,16 +42,16 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
     ]
 
     for (const key of [PREFERENCE_KEYS.PINNED_DOCUMENTS, PREFERENCE_KEYS.RECENTLY_VIEWED]) {
-      await payload.create({
-        collection: 'payload-preferences',
+      await nextbase.create({
+        collection: 'nextbase-preferences',
         data: { key, value: { items } },
         overrideAccess: false,
         user,
       })
     }
 
-    const req = await createPayloadRequest({ payload, req: { user } })
-    const admin = payload.collections.events.config.admin
+    const req = await createNextbaseRequest({ nextbase, req: { user } })
+    const admin = nextbase.collections.events.config.admin
     const previousGroup = admin.group
 
     admin.group = false
@@ -70,25 +70,25 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
   })
 
   test('should populate only the requested recent page and load the next page on demand', async ({
-    payload,
+    nextbase,
   }) => {
-    const owner = await payload.create({
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'recent-pages@payloadcms.com', password: 'test' },
+      data: { email: 'recent-pages@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
     const user = { ...owner, collection: 'users' as const }
     const documents = await Promise.all(
       Array.from({ length: 9 }, (_, index) =>
-        payload.create({
+        nextbase.create({
           collection: 'tickets',
           data: { title: `Recent ${index}` },
           overrideAccess: true,
         }),
       ),
     )
-    await payload.create({
-      collection: 'payload-preferences',
+    await nextbase.create({
+      collection: 'nextbase-preferences',
       data: {
         key: 'recently-viewed',
         user: { relationTo: 'users', value: user.id },
@@ -103,9 +103,9 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
       overrideAccess: true,
       user,
     })
-    const req = await createPayloadRequest({ payload, req: { user } })
-    const find = vi.spyOn(payload, 'find')
-    const findOne = vi.spyOn(payload, 'findOne')
+    const req = await createNextbaseRequest({ nextbase, req: { user } })
+    const find = vi.spyOn(nextbase, 'find')
+    const findOne = vi.spyOn(nextbase, 'findOne')
 
     try {
       const first = await getActivityWidgetDocs({ type: 'recents', limit: 4, page: 1, req })
@@ -133,7 +133,7 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
       expect(
         findOne.mock.calls.filter(
           ([args]) =>
-            args.collection === 'payload-preferences' &&
+            args.collection === 'nextbase-preferences' &&
             JSON.stringify(args.where).includes(PREFERENCE_KEYS.PINNED_DOCUMENTS),
         ),
       ).toHaveLength(0)
@@ -167,16 +167,16 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
   })
 
   test('should load only the visible documents from the authenticated user pin preference', async ({
-    payload,
+    nextbase,
   }) => {
-    const owner = await payload.create({
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'pin-pages@payloadcms.com', password: 'test' },
+      data: { email: 'pin-pages@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
-    const other = await payload.create({
+    const other = await nextbase.create({
       collection: 'users',
-      data: { email: 'other-pages@payloadcms.com', password: 'test' },
+      data: { email: 'other-pages@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
     const user = { ...owner, collection: 'users' as const }
@@ -184,7 +184,7 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
 
     for (let index = 0; index < 6; index++) {
       documents.push(
-        await payload.create({
+        await nextbase.create({
           collection: 'tickets',
           data: { title: `Pin ${index}` },
           overrideAccess: true,
@@ -198,15 +198,15 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
         [{ id: documents[0].id, collectionSlug: 'tickets' }],
       ],
     ] as const) {
-      await payload.create({
-        collection: 'payload-preferences',
+      await nextbase.create({
+        collection: 'nextbase-preferences',
         data: { key: PREFERENCE_KEYS.PINNED_DOCUMENTS, value: { items } },
         overrideAccess: false,
         user: identity,
       })
     }
-    const req = await createPayloadRequest({ payload, req: { user } })
-    const find = vi.spyOn(payload, 'find')
+    const req = await createNextbaseRequest({ nextbase, req: { user } })
+    const find = vi.spyOn(nextbase, 'find')
 
     try {
       const first = await getActivityWidgetDocs({
@@ -243,17 +243,17 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
   })
 
   test('should load pins in fixed batches that fill the largest widget page', async ({
-    payload,
+    nextbase,
   }) => {
-    const owner = await payload.create({
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'pin-batches@payloadcms.com', password: 'test' },
+      data: { email: 'pin-batches@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
     const user = { ...owner, collection: 'users' as const }
     const documents = await Promise.all(
       Array.from({ length: DOCUMENTS_BATCH_SIZE + 2 }, (_, index) =>
-        payload.create({
+        nextbase.create({
           collection: 'tickets',
           data: { title: `Batch ${index}` },
           overrideAccess: true,
@@ -261,8 +261,8 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
       ),
     )
 
-    await payload.create({
-      collection: 'payload-preferences',
+    await nextbase.create({
+      collection: 'nextbase-preferences',
       data: {
         key: PREFERENCE_KEYS.PINNED_DOCUMENTS,
         value: { items: documents.map((doc) => ({ id: doc.id, collectionSlug: 'tickets' })) },
@@ -270,8 +270,8 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
       overrideAccess: false,
       user,
     })
-    const req = await createPayloadRequest({ payload, req: { user } })
-    const find = vi.spyOn(payload, 'find')
+    const req = await createNextbaseRequest({ nextbase, req: { user } })
+    const find = vi.spyOn(nextbase, 'find')
 
     try {
       const first = await getActivityWidgetDocs({
@@ -306,11 +306,11 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
   })
 
   test('should reserve a placeholder page without loading target documents when pins fill a page', async ({
-    payload,
+    nextbase,
   }) => {
-    const owner = await payload.create({
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'pin-placeholder@payloadcms.com', password: 'test' },
+      data: { email: 'pin-placeholder@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
     const user = { ...owner, collection: 'users' as const }
@@ -318,7 +318,7 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
     const items = []
 
     for (let index = 0; index < 4; index++) {
-      const document = await payload.create({
+      const document = await nextbase.create({
         collection: 'tickets',
         data: { title: `Pin ${index}` },
         overrideAccess: false,
@@ -327,14 +327,14 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
 
       items.push({ id: document.id, collectionSlug: 'tickets' })
     }
-    await payload.create({
-      collection: 'payload-preferences',
+    await nextbase.create({
+      collection: 'nextbase-preferences',
       data: { key: PREFERENCE_KEYS.PINNED_DOCUMENTS, value: { items } },
       overrideAccess: false,
       user,
     })
-    const req = await createPayloadRequest({ payload, req: { user } })
-    const find = vi.spyOn(payload, 'find')
+    const req = await createNextbaseRequest({ nextbase, req: { user } })
+    const find = vi.spyOn(nextbase, 'find')
 
     try {
       const result = await getActivityWidgetDocs({
@@ -364,11 +364,11 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
   })
 
   test('should discard deleted references before counting and slicing either tab', async ({
-    payload,
+    nextbase,
   }) => {
-    const owner = await payload.create({
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'deleted-pins@payloadcms.com', password: 'test' },
+      data: { email: 'deleted-pins@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
     const user = { ...owner, collection: 'users' as const }
@@ -376,7 +376,7 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
 
     for (let index = 0; index < 5; index++) {
       documents.push(
-        await payload.create({
+        await nextbase.create({
           collection: 'tickets',
           data: { title: `Deleted pin ${index}` },
           overrideAccess: false,
@@ -387,17 +387,17 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
     const items = documents.map(({ id }) => ({ id, collectionSlug: 'tickets' }))
 
     for (const key of [PREFERENCE_KEYS.PINNED_DOCUMENTS, PREFERENCE_KEYS.RECENTLY_VIEWED]) {
-      await payload.create({
-        collection: 'payload-preferences',
+      await nextbase.create({
+        collection: 'nextbase-preferences',
         data: { key, user: { relationTo: 'users', value: owner.id }, value: { items } },
         overrideAccess: false,
         user,
       })
     }
     for (const document of documents.slice(0, 4)) {
-      await payload.delete({ id: document.id, collection: 'tickets', overrideAccess: false, user })
+      await nextbase.delete({ id: document.id, collection: 'tickets', overrideAccess: false, user })
     }
-    const req = await createPayloadRequest({ payload, req: { user } })
+    const req = await createNextbaseRequest({ nextbase, req: { user } })
 
     for (const type of ['pinned', 'recents'] as const) {
       const result = await getActivityWidgetDocs({
@@ -414,14 +414,14 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
     }
   })
 
-  test('should retain draft documents in pinned and recently viewed pages', async ({ payload }) => {
-    const owner = await payload.create({
+  test('should retain draft documents in pinned and recently viewed pages', async ({ nextbase }) => {
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'draft-pages@payloadcms.com', password: 'test' },
+      data: { email: 'draft-pages@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
     const user = { ...owner, collection: 'users' as const }
-    const document = await payload.create({
+    const document = await nextbase.create({
       collection: 'draft-posts',
       data: { title: 'Pinned draft' },
       draft: true,
@@ -429,8 +429,8 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
       user,
     })
 
-    await payload.create({
-      collection: 'payload-preferences',
+    await nextbase.create({
+      collection: 'nextbase-preferences',
       data: {
         key: PREFERENCE_KEYS.PINNED_DOCUMENTS,
         value: { items: [{ id: document.id, collectionSlug: 'draft-posts' }] },
@@ -438,8 +438,8 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
       overrideAccess: false,
       user,
     })
-    await payload.create({
-      collection: 'payload-preferences',
+    await nextbase.create({
+      collection: 'nextbase-preferences',
       data: {
         key: 'recently-viewed',
         user: { relationTo: 'users', value: owner.id },
@@ -449,7 +449,7 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
       },
       user,
     })
-    const req = await createPayloadRequest({ payload, req: { user } })
+    const req = await createNextbaseRequest({ nextbase, req: { user } })
 
     for (const type of ['pinned', 'recents'] as const) {
       const result = await getActivityWidgetDocs({ type, limit: 4, page: 1, req })
@@ -467,19 +467,19 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
     ).rejects.toThrow('Invalid activity document type')
   })
 
-  test('should reject anonymous requests and unsupported page sizes', async ({ payload }) => {
-    const req = await createPayloadRequest({ payload })
+  test('should reject anonymous requests and unsupported page sizes', async ({ nextbase }) => {
+    const req = await createNextbaseRequest({ nextbase })
 
     await expect(
       getActivityWidgetDocs({ type: 'recents', limit: 4, page: 1, req }),
     ).rejects.toThrow(UnauthorizedError)
-    const owner = await payload.create({
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'invalid-pages@payloadcms.com', password: 'test' },
+      data: { email: 'invalid-pages@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
-    const authenticatedReq = await createPayloadRequest({
-      payload,
+    const authenticatedReq = await createNextbaseRequest({
+      nextbase,
       user: { ...owner, collection: 'users' },
     })
 
@@ -488,29 +488,29 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
     ).rejects.toThrow('Invalid dashboard page')
   })
 
-  test('should ignore a default sort on a field the reader cannot access', async ({ payload }) => {
-    const owner = await payload.create({
+  test('should ignore a default sort on a field the reader cannot access', async ({ nextbase }) => {
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'default-sort@payloadcms.com', password: 'test' },
+      data: { email: 'default-sort@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
     const user = { ...owner, collection: 'users' as const }
     const documents = []
 
     for (const title of ['First preferred', 'Second preferred']) {
-      documents.push(await payload.create({ collection: 'tickets', data: { title }, user }))
+      documents.push(await nextbase.create({ collection: 'tickets', data: { title }, user }))
     }
     const items = documents.map(({ id }) => ({ id, collectionSlug: 'tickets' })).reverse()
 
     for (const key of [PREFERENCE_KEYS.PINNED_DOCUMENTS, PREFERENCE_KEYS.RECENTLY_VIEWED]) {
-      await payload.create({
-        collection: 'payload-preferences',
+      await nextbase.create({
+        collection: 'nextbase-preferences',
         data: { key, value: { items } },
         overrideAccess: false,
         user,
       })
     }
-    const config = payload.collections.tickets.config
+    const config = nextbase.collections.tickets.config
     const field = config.flattenedFields.find(({ name }) => name === 'description')!
     const previousAccess = field.access
     const previousSort = config.defaultSort
@@ -520,9 +520,9 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
 
     try {
       await expect(
-        payload.find({ collection: 'tickets', overrideAccess: false, user }),
+        nextbase.find({ collection: 'tickets', overrideAccess: false, user }),
       ).rejects.toThrow()
-      const req = await createPayloadRequest({ payload, req: { user } })
+      const req = await createNextbaseRequest({ nextbase, req: { user } })
 
       for (const type of ['pinned', 'recents'] as const) {
         const result = await getActivityWidgetDocs({ type, limit: 4, page: 1, req })
@@ -536,9 +536,9 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
   })
 
   test('should show the authenticated user viewing timestamp independently of modification time', async ({
-    payload,
+    nextbase,
   }) => {
-    const document = await payload.create({
+    const document = await nextbase.create({
       collection: 'tickets',
       data: { title: 'Viewed twice' },
       overrideAccess: true,
@@ -546,15 +546,15 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
     const visits = ['2026-01-01T12:00:00.000Z', '2026-02-01T12:00:00.000Z']
 
     for (const [index, viewedAt] of visits.entries()) {
-      const owner = await payload.create({
+      const owner = await nextbase.create({
         collection: 'users',
-        data: { email: `viewing-time-${index}@payloadcms.com`, password: 'test' },
+        data: { email: `viewing-time-${index}@nextbasecms.com`, password: 'test' },
         overrideAccess: true,
       })
       const user = { ...owner, collection: 'users' as const }
 
-      await payload.create({
-        collection: 'payload-preferences',
+      await nextbase.create({
+        collection: 'nextbase-preferences',
         data: {
           key: PREFERENCE_KEYS.RECENTLY_VIEWED,
           value: { items: [{ id: document.id, collectionSlug: 'tickets', viewedAt }] },
@@ -562,7 +562,7 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
         overrideAccess: false,
         user,
       })
-      const req = await createPayloadRequest({ payload, req: { user } })
+      const req = await createNextbaseRequest({ nextbase, req: { user } })
       const result = await getActivityWidgetDocs({ type: 'recents', limit: 4, page: 1, req })
 
       expect(result.items[0]).toMatchObject({
@@ -574,35 +574,35 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
   })
 
   test('should distinguish drafts, published documents and unpublished changes', async ({
-    payload,
+    nextbase,
   }) => {
-    const owner = await payload.create({
+    const owner = await nextbase.create({
       collection: 'users',
-      data: { email: 'version-status@payloadcms.com', password: 'test' },
+      data: { email: 'version-status@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
     const user = { ...owner, collection: 'users' as const }
-    const draft = await payload.create({
+    const draft = await nextbase.create({
       collection: 'draft-posts',
       data: { title: 'Never published' },
       draft: true,
       overrideAccess: false,
       user,
     })
-    const published = await payload.create({
+    const published = await nextbase.create({
       collection: 'draft-posts',
       data: { _status: 'published', title: 'Published' },
       overrideAccess: false,
       user,
     })
-    const changed = await payload.create({
+    const changed = await nextbase.create({
       collection: 'draft-posts',
       data: { _status: 'published', title: 'Published before changes' },
       overrideAccess: false,
       user,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: changed.id,
       collection: 'draft-posts',
       data: { title: 'Unpublished changes' },
@@ -610,8 +610,8 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
       overrideAccess: false,
       user,
     })
-    await payload.create({
-      collection: 'payload-preferences',
+    await nextbase.create({
+      collection: 'nextbase-preferences',
       data: {
         key: PREFERENCE_KEYS.PINNED_DOCUMENTS,
         value: {
@@ -624,7 +624,7 @@ test.suite('Dashboard document pagination', { config: './config.ts' }, () => {
       overrideAccess: false,
       user,
     })
-    const req = await createPayloadRequest({ payload, req: { user } })
+    const req = await createNextbaseRequest({ nextbase, req: { user } })
     const result = await getActivityWidgetDocs({ type: 'pinned', limit: 4, page: 1, req })
 
     expect(result.items.map(({ isDraft, statusLabel }) => ({ isDraft, statusLabel }))).toEqual([

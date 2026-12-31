@@ -1,13 +1,13 @@
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
-import { migrateSizesToVariants as migrateMongoSizesToVariants } from '@payloadcms/db-mongodb/migration-utils'
-import { migrateSizesToVariants as migratePostgresSizesToVariants } from '@payloadcms/db-postgres/migration-utils'
-import { migrateSizesToVariants as migrateSqliteSizesToVariants } from '@payloadcms/db-sqlite/migration-utils'
+import { migrateSizesToVariants as migrateMongoSizesToVariants } from '@nextbasecms/db-mongodb/migration-utils'
+import { migrateSizesToVariants as migratePostgresSizesToVariants } from '@nextbasecms/db-postgres/migration-utils'
+import { migrateSizesToVariants as migrateSqliteSizesToVariants } from '@nextbasecms/db-sqlite/migration-utils'
 import { sql } from 'drizzle-orm'
 import fs from 'fs'
 import path from 'path'
-import { commitTransaction, initTransaction } from 'payload'
-import { wait } from 'payload/shared'
+import { commitTransaction, initTransaction } from 'nextbase'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
@@ -24,12 +24,12 @@ const quotedIdentifierColumn = `variants_v_"'\``
 const quotedIdentifierIndex = `i_"'\``
 const quotedIdentifierTable = `m_"'\``
 
-const getQuotedIdentifierMigrationPayload = ({ payload }: { payload: Payload }): Payload => {
-  const adapter = payload.db as any
+const getQuotedIdentifierMigrationNextbase = ({ nextbase }: { nextbase: Nextbase }): Nextbase => {
+  const adapter = nextbase.db as any
 
   return {
     db: {
-      payload: {
+      nextbase: {
         config: {
           collections: [
             {
@@ -57,12 +57,12 @@ const getQuotedIdentifierMigrationPayload = ({ payload }: { payload: Payload }):
       tableNameMap: new Map([['quoted_identifiers', quotedIdentifierTable]]),
       versionsSuffix: adapter.versionsSuffix,
     },
-    logger: payload.logger,
-  } as Payload
+    logger: nextbase.logger,
+  } as Nextbase
 }
 
-const createMedia = async ({ payload }: { payload: Payload }) => {
-  const doc = await payload.create({
+const createMedia = async ({ nextbase }: { nextbase: Nextbase }) => {
+  const doc = await nextbase.create({
     collection: mediaSlug,
     data: {},
     filePath: path.resolve(dirname, '../uploads/image.png'),
@@ -80,13 +80,13 @@ const createMedia = async ({ payload }: { payload: Payload }) => {
 
 /** The index names the current schema expects on a table's variant filename columns. */
 const getExpectedIndexNames = ({
-  payload,
+  nextbase,
   tableName,
 }: {
-  payload: Payload
+  nextbase: Nextbase
   tableName: string
 }): string[] => {
-  const rawTable = (payload.db as any).rawTables[tableName]
+  const rawTable = (nextbase.db as any).rawTables[tableName]
 
   return [variantName, camelCaseVariantName].map((name) => {
     // Raw index `on` holds the column's schema key, which keeps the camelCase variant name.
@@ -108,10 +108,10 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
     fs.rmSync(path.resolve(dirname, 'media'), { force: true, recursive: true })
   })
 
-  test('should not return the legacy sizes field', async ({ payload }) => {
-    const { id } = await createMedia({ payload })
+  test('should not return the legacy sizes field', async ({ nextbase }) => {
+    const { id } = await createMedia({ nextbase })
 
-    const doc = await payload.findByID({ id, collection: mediaSlug, overrideAccess: true })
+    const doc = await nextbase.findByID({ id, collection: mediaSlug, overrideAccess: true })
 
     expect(doc).not.toHaveProperty('sizes')
   })
@@ -121,14 +121,14 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
     { db: (adapter) => adapter.startsWith('postgres') || adapter.startsWith('vercel-postgres') },
     () => {
       const getColumns = async ({
-        payload,
+        nextbase,
         tableName,
       }: {
-        payload: Payload
+        nextbase: Nextbase
         tableName: string
       }) => {
-        const schemaName = (payload.db as any).schemaName || 'public'
-        const result = await (payload.db as any).drizzle.execute(sql`
+        const schemaName = (nextbase.db as any).schemaName || 'public'
+        const result = await (nextbase.db as any).drizzle.execute(sql`
           SELECT column_name FROM information_schema.columns
           WHERE table_schema = ${schemaName} AND table_name = ${tableName}
         `)
@@ -137,88 +137,88 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
       }
 
       const getIndexNames = async ({
-        payload,
+        nextbase,
         tableName,
       }: {
-        payload: Payload
+        nextbase: Nextbase
         tableName: string
       }) => {
-        const schemaName = (payload.db as any).schemaName || 'public'
-        const result = await (payload.db as any).drizzle.execute(sql`
+        const schemaName = (nextbase.db as any).schemaName || 'public'
+        const result = await (nextbase.db as any).drizzle.execute(sql`
           SELECT indexname FROM pg_indexes WHERE schemaname = ${schemaName} AND tablename = ${tableName}
         `)
 
         return result.rows.map((row: { indexname: string }) => row.indexname) as string[]
       }
 
-      const migrate = ({ direction, payload }: { direction: 'down' | 'up'; payload: Payload }) =>
-        migratePostgresSizesToVariants({ db: (payload.db as any).drizzle, direction, payload })
+      const migrate = ({ direction, nextbase }: { direction: 'down' | 'up'; nextbase: Nextbase }) =>
+        migratePostgresSizesToVariants({ db: (nextbase.db as any).drizzle, direction, nextbase })
 
       test('should move legacy sizes columns to variants in Postgres without losing data', async ({
-        payload,
+        nextbase,
       }) => {
-        const { id, variantFilename } = await createMedia({ payload })
+        const { id, variantFilename } = await createMedia({ nextbase })
 
-        await migrate({ direction: 'down', payload })
+        await migrate({ direction: 'down', nextbase })
 
-        expect(await getColumns({ payload, tableName: mediaSlug })).toContain(legacyFilenameColumn)
-        expect(await getColumns({ payload, tableName: `_${mediaSlug}_v` })).toContain(
+        expect(await getColumns({ nextbase, tableName: mediaSlug })).toContain(legacyFilenameColumn)
+        expect(await getColumns({ nextbase, tableName: `_${mediaSlug}_v` })).toContain(
           `version_${legacyFilenameColumn}`,
         )
 
-        await migrate({ direction: 'up', payload })
+        await migrate({ direction: 'up', nextbase })
 
-        const columns = await getColumns({ payload, tableName: mediaSlug })
+        const columns = await getColumns({ nextbase, tableName: mediaSlug })
 
         expect(columns).toContain(variantFilenameColumn)
         expect(columns).not.toContain(legacyFilenameColumn)
-        expect(await getColumns({ payload, tableName: `_${mediaSlug}_v` })).toContain(
+        expect(await getColumns({ nextbase, tableName: `_${mediaSlug}_v` })).toContain(
           `version_${variantFilenameColumn}`,
         )
 
-        const doc = await payload.findByID({ id, collection: mediaSlug, overrideAccess: true })
+        const doc = await nextbase.findByID({ id, collection: mediaSlug, overrideAccess: true })
 
         expect(doc.variants?.[variantName]?.filename).toBe(variantFilename)
       })
 
       test('should rename the variant indexes to the names the current schema expects', async ({
-        payload,
+        nextbase,
       }) => {
-        await createMedia({ payload })
+        await createMedia({ nextbase })
 
-        const expectedIndexNames = getExpectedIndexNames({ payload, tableName: mediaSlug })
+        const expectedIndexNames = getExpectedIndexNames({ nextbase, tableName: mediaSlug })
 
-        await migrate({ direction: 'down', payload })
+        await migrate({ direction: 'down', nextbase })
 
-        expect(await getIndexNames({ payload, tableName: mediaSlug })).not.toEqual(
+        expect(await getIndexNames({ nextbase, tableName: mediaSlug })).not.toEqual(
           expect.arrayContaining(expectedIndexNames),
         )
 
-        await migrate({ direction: 'up', payload })
+        await migrate({ direction: 'up', nextbase })
 
-        expect(await getIndexNames({ payload, tableName: mediaSlug })).toEqual(
+        expect(await getIndexNames({ nextbase, tableName: mediaSlug })).toEqual(
           expect.arrayContaining(expectedIndexNames),
         )
       })
 
-      test('should be safe to re-run once the columns are renamed', async ({ payload }) => {
-        const { id, variantFilename } = await createMedia({ payload })
+      test('should be safe to re-run once the columns are renamed', async ({ nextbase }) => {
+        const { id, variantFilename } = await createMedia({ nextbase })
 
-        await migrate({ direction: 'up', payload })
+        await migrate({ direction: 'up', nextbase })
 
-        const doc = await payload.findByID({ id, collection: mediaSlug, overrideAccess: true })
+        const doc = await nextbase.findByID({ id, collection: mediaSlug, overrideAccess: true })
 
         expect(doc.variants?.[variantName]?.filename).toBe(variantFilename)
       })
 
       test('should reject a PostgreSQL source and destination column collision before changing the table', async ({
-        payload,
+        nextbase,
       }) => {
-        await createMedia({ payload })
-        await migrate({ direction: 'down', payload })
+        await createMedia({ nextbase })
+        await migrate({ direction: 'down', nextbase })
 
-        const db = (payload.db as any).drizzle
-        const schemaName = (payload.db as any).schemaName || 'public'
+        const db = (nextbase.db as any).drizzle
+        const schemaName = (nextbase.db as any).schemaName || 'public'
 
         await db.execute(sql`
           ALTER TABLE ${sql.identifier(schemaName)}.${sql.identifier(mediaSlug)}
@@ -226,11 +226,11 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
         `)
 
         try {
-          await expect(migrate({ direction: 'up', payload })).rejects.toThrow(
+          await expect(migrate({ direction: 'up', nextbase })).rejects.toThrow(
             `contains both "${legacyFilenameColumn}" and "${variantFilenameColumn}"`,
           )
 
-          const columns = await getColumns({ payload, tableName: mediaSlug })
+          const columns = await getColumns({ nextbase, tableName: mediaSlug })
 
           expect(columns).toContain(legacyFilenameColumn)
           expect(columns).toContain(variantFilenameColumn)
@@ -239,19 +239,19 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
             ALTER TABLE ${sql.identifier(schemaName)}.${sql.identifier(mediaSlug)}
             DROP COLUMN ${sql.identifier(variantFilenameColumn)}
           `)
-          await migrate({ direction: 'up', payload })
+          await migrate({ direction: 'up', nextbase })
         }
       })
 
       test('should reject disjoint custom variants columns in PostgreSQL before changing the table', async ({
-        payload,
+        nextbase,
       }) => {
-        await createMedia({ payload })
-        await migrate({ direction: 'down', payload })
+        await createMedia({ nextbase })
+        await migrate({ direction: 'down', nextbase })
 
         const customVariantsColumn = 'variants_custom_value'
-        const db = (payload.db as any).drizzle
-        const schemaName = (payload.db as any).schemaName || 'public'
+        const db = (nextbase.db as any).drizzle
+        const schemaName = (nextbase.db as any).schemaName || 'public'
 
         await db.execute(sql`
           ALTER TABLE ${sql.identifier(schemaName)}.${sql.identifier(mediaSlug)}
@@ -259,11 +259,11 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
         `)
 
         try {
-          await expect(migrate({ direction: 'up', payload })).rejects.toThrow(
+          await expect(migrate({ direction: 'up', nextbase })).rejects.toThrow(
             'contains both the "sizes" and "variants" fields',
           )
 
-          expect(await getColumns({ payload, tableName: mediaSlug })).toContain(
+          expect(await getColumns({ nextbase, tableName: mediaSlug })).toContain(
             legacyFilenameColumn,
           )
         } finally {
@@ -271,14 +271,14 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
             ALTER TABLE ${sql.identifier(schemaName)}.${sql.identifier(mediaSlug)}
             DROP COLUMN ${sql.identifier(customVariantsColumn)}
           `)
-          await migrate({ direction: 'up', payload })
+          await migrate({ direction: 'up', nextbase })
         }
       })
 
-      test('should migrate quoted PostgreSQL identifiers', async ({ payload }) => {
-        const db = (payload.db as any).drizzle
-        const schemaName = (payload.db as any).schemaName || 'public'
-        const migrationPayload = getQuotedIdentifierMigrationPayload({ payload })
+      test('should migrate quoted PostgreSQL identifiers', async ({ nextbase }) => {
+        const db = (nextbase.db as any).drizzle
+        const schemaName = (nextbase.db as any).schemaName || 'public'
+        const migrationNextbase = getQuotedIdentifierMigrationNextbase({ nextbase })
 
         await db.execute(sql`
           CREATE TABLE ${sql.identifier(schemaName)}.${sql.identifier(quotedIdentifierTable)} (
@@ -292,10 +292,10 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
         `)
 
         try {
-          await migratePostgresSizesToVariants({ db, direction: 'down', payload: migrationPayload })
-          await migratePostgresSizesToVariants({ db, payload: migrationPayload })
+          await migratePostgresSizesToVariants({ db, direction: 'down', nextbase: migrationNextbase })
+          await migratePostgresSizesToVariants({ db, nextbase: migrationNextbase })
 
-          expect(await getColumns({ payload, tableName: quotedIdentifierTable })).toContain(
+          expect(await getColumns({ nextbase, tableName: quotedIdentifierTable })).toContain(
             quotedIdentifierColumn,
           )
         } finally {
@@ -308,8 +308,8 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
   )
 
   test.options.describe('SQLite', { db: (adapter) => adapter.startsWith('sqlite') }, () => {
-    const getColumns = async ({ payload, tableName }: { payload: Payload; tableName: string }) => {
-      const rows: { name: string }[] = await (payload.db as any).drizzle.all(
+    const getColumns = async ({ nextbase, tableName }: { nextbase: Nextbase; tableName: string }) => {
+      const rows: { name: string }[] = await (nextbase.db as any).drizzle.all(
         sql.raw(`SELECT name FROM pragma_table_info('${tableName}')`),
       )
 
@@ -317,73 +317,73 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
     }
 
     const getIndexNames = async ({
-      payload,
+      nextbase,
       tableName,
     }: {
-      payload: Payload
+      nextbase: Nextbase
       tableName: string
     }) => {
-      const rows: { name: string }[] = await (payload.db as any).drizzle.all(
+      const rows: { name: string }[] = await (nextbase.db as any).drizzle.all(
         sql.raw(`SELECT name FROM pragma_index_list('${tableName}')`),
       )
 
       return rows.map(({ name }) => name)
     }
 
-    const migrate = ({ direction, payload }: { direction: 'down' | 'up'; payload: Payload }) =>
-      migrateSqliteSizesToVariants({ db: (payload.db as any).drizzle, direction, payload })
+    const migrate = ({ direction, nextbase }: { direction: 'down' | 'up'; nextbase: Nextbase }) =>
+      migrateSqliteSizesToVariants({ db: (nextbase.db as any).drizzle, direction, nextbase })
 
     test('should move legacy sizes columns to variants in SQLite without losing data', async ({
-      payload,
+      nextbase,
     }) => {
-      const { id, variantFilename } = await createMedia({ payload })
+      const { id, variantFilename } = await createMedia({ nextbase })
 
-      await migrate({ direction: 'down', payload })
+      await migrate({ direction: 'down', nextbase })
 
-      expect(await getColumns({ payload, tableName: mediaSlug })).toContain(legacyFilenameColumn)
-      expect(await getColumns({ payload, tableName: `_${mediaSlug}_v` })).toContain(
+      expect(await getColumns({ nextbase, tableName: mediaSlug })).toContain(legacyFilenameColumn)
+      expect(await getColumns({ nextbase, tableName: `_${mediaSlug}_v` })).toContain(
         `version_${legacyFilenameColumn}`,
       )
 
-      await migrate({ direction: 'up', payload })
+      await migrate({ direction: 'up', nextbase })
 
-      const columns = await getColumns({ payload, tableName: mediaSlug })
+      const columns = await getColumns({ nextbase, tableName: mediaSlug })
 
       expect(columns).toContain(variantFilenameColumn)
       expect(columns).not.toContain(legacyFilenameColumn)
 
-      const doc = await payload.findByID({ id, collection: mediaSlug, overrideAccess: true })
+      const doc = await nextbase.findByID({ id, collection: mediaSlug, overrideAccess: true })
 
       expect(doc.variants?.[variantName]?.filename).toBe(variantFilename)
     })
 
     test('should recreate the variant indexes under the names the current schema expects', async ({
-      payload,
+      nextbase,
     }) => {
-      await createMedia({ payload })
+      await createMedia({ nextbase })
 
-      const expectedIndexNames = getExpectedIndexNames({ payload, tableName: mediaSlug })
+      const expectedIndexNames = getExpectedIndexNames({ nextbase, tableName: mediaSlug })
 
-      await migrate({ direction: 'down', payload })
+      await migrate({ direction: 'down', nextbase })
 
-      expect(await getIndexNames({ payload, tableName: mediaSlug })).not.toEqual(
+      expect(await getIndexNames({ nextbase, tableName: mediaSlug })).not.toEqual(
         expect.arrayContaining(expectedIndexNames),
       )
 
-      await migrate({ direction: 'up', payload })
+      await migrate({ direction: 'up', nextbase })
 
-      expect(await getIndexNames({ payload, tableName: mediaSlug })).toEqual(
+      expect(await getIndexNames({ nextbase, tableName: mediaSlug })).toEqual(
         expect.arrayContaining(expectedIndexNames),
       )
     })
 
     test('should reject a SQLite source and destination column collision before changing the table', async ({
-      payload,
+      nextbase,
     }) => {
-      await createMedia({ payload })
-      await migrate({ direction: 'down', payload })
+      await createMedia({ nextbase })
+      await migrate({ direction: 'down', nextbase })
 
-      const db = (payload.db as any).drizzle
+      const db = (nextbase.db as any).drizzle
 
       await db.run(sql`
         ALTER TABLE ${sql.identifier(mediaSlug)}
@@ -391,11 +391,11 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
       `)
 
       try {
-        await expect(migrate({ direction: 'up', payload })).rejects.toThrow(
+        await expect(migrate({ direction: 'up', nextbase })).rejects.toThrow(
           `contains both "${legacyFilenameColumn}" and "${variantFilenameColumn}"`,
         )
 
-        const columns = await getColumns({ payload, tableName: mediaSlug })
+        const columns = await getColumns({ nextbase, tableName: mediaSlug })
 
         expect(columns).toContain(legacyFilenameColumn)
         expect(columns).toContain(variantFilenameColumn)
@@ -404,20 +404,20 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
           ALTER TABLE ${sql.identifier(mediaSlug)}
           DROP COLUMN ${sql.identifier(variantFilenameColumn)}
         `)
-        await migrate({ direction: 'up', payload })
+        await migrate({ direction: 'up', nextbase })
       }
     })
 
     test('should restore a missing destination index when retrying after a partial failure', async ({
-      payload,
+      nextbase,
     }) => {
-      await createMedia({ payload })
+      await createMedia({ nextbase })
 
-      const expectedIndexNames = getExpectedIndexNames({ payload, tableName: mediaSlug })
+      const expectedIndexNames = getExpectedIndexNames({ nextbase, tableName: mediaSlug })
 
-      await migrate({ direction: 'down', payload })
+      await migrate({ direction: 'down', nextbase })
 
-      const db = (payload.db as any).drizzle
+      const db = (nextbase.db as any).drizzle
       const legacyIndexRows: { index_name: string }[] = await db.all(sql`
         SELECT il.name AS index_name
         FROM pragma_index_list(${mediaSlug}) AS il
@@ -435,22 +435,22 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
       `)
       await db.run(sql`DROP INDEX ${sql.identifier(legacyIndexName)}`)
 
-      await migrate({ direction: 'up', payload })
+      await migrate({ direction: 'up', nextbase })
 
-      expect(await getIndexNames({ payload, tableName: mediaSlug })).toContain(
+      expect(await getIndexNames({ nextbase, tableName: mediaSlug })).toContain(
         expectedIndexNames[0],
       )
     })
 
     test('should preserve a custom index on a destination column when re-running', async ({
-      payload,
+      nextbase,
     }) => {
-      await createMedia({ payload })
-      await migrate({ direction: 'down', payload })
-      await migrate({ direction: 'up', payload })
+      await createMedia({ nextbase })
+      await migrate({ direction: 'down', nextbase })
+      await migrate({ direction: 'up', nextbase })
 
       const customIndexName = 'custom_variant_filename_idx'
-      const db = (payload.db as any).drizzle
+      const db = (nextbase.db as any).drizzle
 
       await db.run(sql`
         CREATE INDEX ${sql.identifier(customIndexName)}
@@ -458,22 +458,22 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
       `)
 
       try {
-        await migrate({ direction: 'up', payload })
+        await migrate({ direction: 'up', nextbase })
 
-        expect(await getIndexNames({ payload, tableName: mediaSlug })).toContain(customIndexName)
+        expect(await getIndexNames({ nextbase, tableName: mediaSlug })).toContain(customIndexName)
       } finally {
         await db.run(sql`DROP INDEX IF EXISTS ${sql.identifier(customIndexName)}`)
       }
     })
 
     test('should preserve a custom index when repairing a missing destination index', async ({
-      payload,
+      nextbase,
     }) => {
-      await createMedia({ payload })
+      await createMedia({ nextbase })
 
-      const [destinationIndexName] = getExpectedIndexNames({ payload, tableName: mediaSlug })
+      const [destinationIndexName] = getExpectedIndexNames({ nextbase, tableName: mediaSlug })
       const customIndexName = 'custom_variant_filename_repair_idx'
-      const db = (payload.db as any).drizzle
+      const db = (nextbase.db as any).drizzle
 
       await db.run(sql`DROP INDEX ${sql.identifier(destinationIndexName)}`)
       await db.run(sql`
@@ -482,9 +482,9 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
       `)
 
       try {
-        await migrate({ direction: 'up', payload })
+        await migrate({ direction: 'up', nextbase })
 
-        const indexNames = await getIndexNames({ payload, tableName: mediaSlug })
+        const indexNames = await getIndexNames({ nextbase, tableName: mediaSlug })
 
         expect(indexNames).toContain(destinationIndexName)
         expect(indexNames).toContain(customIndexName)
@@ -494,13 +494,13 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
     })
 
     test('should reject disjoint custom variants columns in SQLite before changing the table', async ({
-      payload,
+      nextbase,
     }) => {
-      await createMedia({ payload })
-      await migrate({ direction: 'down', payload })
+      await createMedia({ nextbase })
+      await migrate({ direction: 'down', nextbase })
 
       const customVariantsColumn = 'variants_custom_value'
-      const db = (payload.db as any).drizzle
+      const db = (nextbase.db as any).drizzle
 
       await db.run(sql`
         ALTER TABLE ${sql.identifier(mediaSlug)}
@@ -508,23 +508,23 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
       `)
 
       try {
-        await expect(migrate({ direction: 'up', payload })).rejects.toThrow(
+        await expect(migrate({ direction: 'up', nextbase })).rejects.toThrow(
           'contains both the "sizes" and "variants" fields',
         )
 
-        expect(await getColumns({ payload, tableName: mediaSlug })).toContain(legacyFilenameColumn)
+        expect(await getColumns({ nextbase, tableName: mediaSlug })).toContain(legacyFilenameColumn)
       } finally {
         await db.run(sql`
           ALTER TABLE ${sql.identifier(mediaSlug)}
           DROP COLUMN ${sql.identifier(customVariantsColumn)}
         `)
-        await migrate({ direction: 'up', payload })
+        await migrate({ direction: 'up', nextbase })
       }
     })
 
-    test('should migrate quoted SQLite identifiers', async ({ payload }) => {
-      const db = (payload.db as any).drizzle
-      const migrationPayload = getQuotedIdentifierMigrationPayload({ payload })
+    test('should migrate quoted SQLite identifiers', async ({ nextbase }) => {
+      const db = (nextbase.db as any).drizzle
+      const migrationNextbase = getQuotedIdentifierMigrationNextbase({ nextbase })
 
       await db.run(sql`
         CREATE TABLE ${sql.identifier(quotedIdentifierTable)} (
@@ -537,8 +537,8 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
       `)
 
       try {
-        await migrateSqliteSizesToVariants({ db, direction: 'down', payload: migrationPayload })
-        await migrateSqliteSizesToVariants({ db, payload: migrationPayload })
+        await migrateSqliteSizesToVariants({ db, direction: 'down', nextbase: migrationNextbase })
+        await migrateSqliteSizesToVariants({ db, nextbase: migrationNextbase })
 
         const rows: { name: string }[] = await db.all(
           sql`SELECT name FROM pragma_table_info(${quotedIdentifierTable})`,
@@ -550,12 +550,12 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
       }
     })
 
-    test('should skip indexes when the configured table does not exist', async ({ payload }) => {
-      const db = (payload.db as any).drizzle
-      const migrationPayload = getQuotedIdentifierMigrationPayload({ payload })
+    test('should skip indexes when the configured table does not exist', async ({ nextbase }) => {
+      const db = (nextbase.db as any).drizzle
+      const migrationNextbase = getQuotedIdentifierMigrationNextbase({ nextbase })
 
       await expect(
-        migrateSqliteSizesToVariants({ db, payload: migrationPayload }),
+        migrateSqliteSizesToVariants({ db, nextbase: migrationNextbase }),
       ).resolves.toBeUndefined()
     })
   })
@@ -566,19 +566,19 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
       await wait(1000)
     })
 
-    const getRawDocument = ({ filename, payload }: { filename: string; payload: Payload }) =>
-      (payload.db as any).collections[mediaSlug].collection.findOne({ filename })
+    const getRawDocument = ({ filename, nextbase }: { filename: string; nextbase: Nextbase }) =>
+      (nextbase.db as any).collections[mediaSlug].collection.findOne({ filename })
 
-    const getIndexKeys = async ({ payload }: { payload: Payload }) => {
-      const indexes: { key: Record<string, unknown> }[] = await (payload.db as any).collections[
+    const getIndexKeys = async ({ nextbase }: { nextbase: Nextbase }) => {
+      const indexes: { key: Record<string, unknown> }[] = await (nextbase.db as any).collections[
         mediaSlug
       ].collection.indexes()
 
       return indexes.flatMap(({ key }) => Object.keys(key))
     }
 
-    const getIndexes = ({ payload }: { payload: Payload }) =>
-      (payload.db as any).collections[mediaSlug].collection.indexes() as Promise<
+    const getIndexes = ({ nextbase }: { nextbase: Nextbase }) =>
+      (nextbase.db as any).collections[mediaSlug].collection.indexes() as Promise<
         {
           collation?: { locale?: string; strength?: number }
           hidden?: boolean
@@ -591,72 +591,72 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
       >
 
     test('should move a legacy sizes field to variants without losing data', async ({
-      payload,
+      nextbase,
     }) => {
-      const { id, filename, variantFilename } = await createMedia({ payload })
+      const { id, filename, variantFilename } = await createMedia({ nextbase })
 
-      await migrateMongoSizesToVariants({ direction: 'down', payload })
+      await migrateMongoSizesToVariants({ direction: 'down', nextbase })
 
-      const legacyDocument = await getRawDocument({ filename, payload })
+      const legacyDocument = await getRawDocument({ filename, nextbase })
 
       expect(legacyDocument.sizes?.[variantName]?.filename).toBe(variantFilename)
       expect(legacyDocument.variants).toBeUndefined()
 
-      await migrateMongoSizesToVariants({ payload })
+      await migrateMongoSizesToVariants({ nextbase })
 
-      const migratedDocument = await getRawDocument({ filename, payload })
+      const migratedDocument = await getRawDocument({ filename, nextbase })
 
       expect(migratedDocument.sizes).toBeUndefined()
       expect(migratedDocument.variants?.[variantName]?.filename).toBe(variantFilename)
 
-      const doc = await payload.findByID({ id, collection: mediaSlug, overrideAccess: true })
+      const doc = await nextbase.findByID({ id, collection: mediaSlug, overrideAccess: true })
 
       expect(doc.variants?.[variantName]?.filename).toBe(variantFilename)
     })
 
-    test('should migrate inside the transaction payload migrate runs it in', async ({
-      payload,
+    test('should migrate inside the transaction nextbase migrate runs it in', async ({
+      nextbase,
     }) => {
-      const { id, variantFilename } = await createMedia({ payload })
+      const { id, variantFilename } = await createMedia({ nextbase })
 
-      await migrateMongoSizesToVariants({ direction: 'down', payload })
+      await migrateMongoSizesToVariants({ direction: 'down', nextbase })
 
-      const req = { payload } as unknown as PayloadRequest
+      const req = { nextbase } as unknown as NextbaseRequest
 
       await initTransaction(req)
-      await migrateMongoSizesToVariants({ payload, req })
+      await migrateMongoSizesToVariants({ nextbase, req })
       await commitTransaction(req)
 
-      const doc = await payload.findByID({ id, collection: mediaSlug, overrideAccess: true })
+      const doc = await nextbase.findByID({ id, collection: mediaSlug, overrideAccess: true })
 
       expect(doc.variants?.[variantName]?.filename).toBe(variantFilename)
     })
 
-    test('should re-key indexes on the legacy sizes field', async ({ payload }) => {
-      await createMedia({ payload })
+    test('should re-key indexes on the legacy sizes field', async ({ nextbase }) => {
+      await createMedia({ nextbase })
 
-      await migrateMongoSizesToVariants({ direction: 'down', payload })
+      await migrateMongoSizesToVariants({ direction: 'down', nextbase })
 
-      expect(await getIndexKeys({ payload })).toContain(`sizes.${variantName}.filename`)
+      expect(await getIndexKeys({ nextbase })).toContain(`sizes.${variantName}.filename`)
 
-      await migrateMongoSizesToVariants({ payload })
+      await migrateMongoSizesToVariants({ nextbase })
 
-      const keys = await getIndexKeys({ payload })
+      const keys = await getIndexKeys({ nextbase })
 
       expect(keys).toContain(`variants.${variantName}.filename`)
       expect(keys).not.toContain(`sizes.${variantName}.filename`)
     })
 
     test('should reject documents with both source and destination fields before changing indexes', async ({
-      payload,
+      nextbase,
     }) => {
-      await createMedia({ payload })
+      await createMedia({ nextbase })
 
-      await migrateMongoSizesToVariants({ direction: 'down', payload })
+      await migrateMongoSizesToVariants({ direction: 'down', nextbase })
 
-      const collection = (payload.db as any).collections[mediaSlug].collection
+      const collection = (nextbase.db as any).collections[mediaSlug].collection
       const legacyPath = `sizes.${variantName}.filename`
-      const legacyIndex = (await getIndexes({ payload })).find(({ key }) => legacyPath in key)
+      const legacyIndex = (await getIndexes({ nextbase })).find(({ key }) => legacyPath in key)
 
       await collection.insertOne({
         filename: 'custom-variants-only.jpg',
@@ -664,22 +664,22 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
       })
 
       try {
-        await expect(migrateMongoSizesToVariants({ payload })).rejects.toThrow(
+        await expect(migrateMongoSizesToVariants({ nextbase })).rejects.toThrow(
           'contains both "sizes" and "variants" data',
         )
 
-        expect((await getIndexes({ payload })).map(({ name }) => name)).toContain(legacyIndex?.name)
+        expect((await getIndexes({ nextbase })).map(({ name }) => name)).toContain(legacyIndex?.name)
       } finally {
         await collection.deleteOne({ filename: 'custom-variants-only.jpg' })
-        await migrateMongoSizesToVariants({ payload })
+        await migrateMongoSizesToVariants({ nextbase })
       }
     })
 
-    test('should re-key text indexes on the legacy sizes field', async ({ payload }) => {
-      await createMedia({ payload })
-      await migrateMongoSizesToVariants({ direction: 'down', payload })
+    test('should re-key text indexes on the legacy sizes field', async ({ nextbase }) => {
+      await createMedia({ nextbase })
+      await migrateMongoSizesToVariants({ direction: 'down', nextbase })
 
-      const collection = (payload.db as any).collections[mediaSlug].collection
+      const collection = (nextbase.db as any).collections[mediaSlug].collection
       const legacyPath = `sizes.${variantName}.filename`
       const destinationPath = `variants.${variantName}.filename`
       const sourceIndexName = 'legacy_variant_filename_text'
@@ -690,15 +690,15 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
       )
 
       try {
-        await migrateMongoSizesToVariants({ payload })
+        await migrateMongoSizesToVariants({ nextbase })
 
-        const indexes = await getIndexes({ payload })
+        const indexes = await getIndexes({ nextbase })
         const destinationIndex = indexes.find(({ weights }) => destinationPath in (weights ?? {}))
 
         expect(destinationIndex?.weights).toEqual({ [destinationPath]: 7 })
         expect(indexes.map(({ name }) => name)).not.toContain(sourceIndexName)
       } finally {
-        const indexes = await getIndexes({ payload })
+        const indexes = await getIndexes({ nextbase })
 
         for (const index of indexes) {
           if (legacyPath in (index.weights ?? {}) || destinationPath in (index.weights ?? {})) {
@@ -708,14 +708,14 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
       }
     })
 
-    test('should rewrite partial filters and preserve index options', async ({ payload }) => {
-      await createMedia({ payload })
-      await migrateMongoSizesToVariants({ direction: 'down', payload })
+    test('should rewrite partial filters and preserve index options', async ({ nextbase }) => {
+      await createMedia({ nextbase })
+      await migrateMongoSizesToVariants({ direction: 'down', nextbase })
 
-      const collection = (payload.db as any).collections[mediaSlug].collection
+      const collection = (nextbase.db as any).collections[mediaSlug].collection
       const legacyPath = `sizes.${variantName}.filename`
       const destinationPath = `variants.${variantName}.filename`
-      const legacyIndex = (await getIndexes({ payload })).find(({ key }) => legacyPath in key)
+      const legacyIndex = (await getIndexes({ nextbase })).find(({ key }) => legacyPath in key)
 
       expect(legacyIndex).toBeDefined()
 
@@ -732,9 +732,9 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
       )
 
       try {
-        await migrateMongoSizesToVariants({ payload })
+        await migrateMongoSizesToVariants({ nextbase })
 
-        const destinationIndex = (await getIndexes({ payload })).find(
+        const destinationIndex = (await getIndexes({ nextbase })).find(
           ({ key }) => destinationPath in key,
         )
 
@@ -745,7 +745,7 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
           unique: true,
         })
       } finally {
-        const indexes = await getIndexes({ payload })
+        const indexes = await getIndexes({ nextbase })
 
         for (const index of indexes) {
           if (legacyPath in index.key || destinationPath in index.key) {
@@ -758,27 +758,27 @@ test.suite('sizes-to-variants migration', { config: './config.ts' }, () => {
     })
 
     test('should reject an incompatible destination index before removing the source index', async ({
-      payload,
+      nextbase,
     }) => {
-      await createMedia({ payload })
-      await migrateMongoSizesToVariants({ direction: 'down', payload })
+      await createMedia({ nextbase })
+      await migrateMongoSizesToVariants({ direction: 'down', nextbase })
 
-      const collection = (payload.db as any).collections[mediaSlug].collection
+      const collection = (nextbase.db as any).collections[mediaSlug].collection
       const legacyPath = `sizes.${variantName}.filename`
       const destinationPath = `variants.${variantName}.filename`
-      const sourceIndex = (await getIndexes({ payload })).find(({ key }) => legacyPath in key)
+      const sourceIndex = (await getIndexes({ nextbase })).find(({ key }) => legacyPath in key)
 
       expect(sourceIndex).toBeDefined()
 
       await collection.createIndex({ incompatibleDestination: 1 }, { name: `${destinationPath}_1` })
 
       try {
-        await expect(migrateMongoSizesToVariants({ payload })).rejects.toThrow()
+        await expect(migrateMongoSizesToVariants({ nextbase })).rejects.toThrow()
 
-        expect((await getIndexes({ payload })).map(({ name }) => name)).toContain(sourceIndex!.name)
+        expect((await getIndexes({ nextbase })).map(({ name }) => name)).toContain(sourceIndex!.name)
       } finally {
         await collection.dropIndex(`${destinationPath}_1`)
-        await migrateMongoSizesToVariants({ payload })
+        await migrateMongoSizesToVariants({ nextbase })
       }
     })
   })

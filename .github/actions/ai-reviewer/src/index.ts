@@ -20,12 +20,12 @@ async function run(): Promise<void> {
   const maxDiffChars = parseInt(core.getInput('max-diff-chars') || '100000', 10)
 
   const octokit = github.getOctokit(token)
-  const { payload } = github.context
+  const { nextbase } = github.context
 
-  const issueNumber = payload.issue?.number
+  const issueNumber = nextbase.issue?.number
 
   if (!issueNumber) {
-    core.setFailed('Missing issue number in event payload')
+    core.setFailed('Missing issue number in event nextbase')
     return
   }
 

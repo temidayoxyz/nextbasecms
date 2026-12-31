@@ -1,8 +1,8 @@
 'use client'
 
-import type { DocumentTabClientProps } from 'payload'
+import type { DocumentTabClientProps } from 'nextbase'
 
-import { Link, useConfig, useParams } from '@payloadcms/ui'
+import { Link, useConfig, useParams } from '@nextbasecms/ui'
 import React from 'react'
 
 type CustomTabComponentClientProps = {

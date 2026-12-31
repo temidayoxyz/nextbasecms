@@ -18,7 +18,7 @@ export default buildConfigWithDefaults({
     },
     globals: [],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
 })

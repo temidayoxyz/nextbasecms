@@ -473,7 +473,7 @@ export const etTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Kleebi allpool',
     pasteField: 'Kleebi väli',
     pasteRow: 'Kleebi rida',
-    payloadSettings: 'Nextbase seaded',
+    nextbaseSettings: 'Nextbase seaded',
     permanentlyDelete: 'Püsivalt Kustuta',
     permanentlyDeletedCountSuccessfully: '{{count}} {{label}} edukalt ja lõplikult kustutatud.',
     perPage: 'Lehel: {{limit}}',

@@ -1,13 +1,13 @@
-import type { DocumentInfoContext, DocumentTitleContext } from '@payloadcms/ui'
+import type { DocumentInfoContext, DocumentTitleContext } from '@nextbasecms/ui'
 import type {
   CollectionConfig,
   CollectionSlug,
   Field,
   GlobalConfig,
   GlobalSlug,
-  PayloadRequest,
+  NextbaseRequest,
   UploadCollectionSlug,
-} from 'payload'
+} from 'nextbase'
 
 export type FieldsOverride = (args: { defaultFields: Field[] }) => Field[]
 
@@ -33,7 +33,7 @@ export type GenerateTitle<T = any> = (
     doc: T
     globalConfig?: GlobalConfig
     locale?: string
-    req: PayloadRequest
+    req: NextbaseRequest
   } & PartialDocumentInfoContext,
 ) => Promise<string> | string
 
@@ -43,7 +43,7 @@ export type GenerateDescription<T = any> = (
     doc: T
     globalConfig?: GlobalConfig
     locale?: string
-    req: PayloadRequest
+    req: NextbaseRequest
   } & PartialDocumentInfoContext,
 ) => Promise<string> | string
 
@@ -53,7 +53,7 @@ export type GenerateImage<T = any> = (
     doc: T
     globalConfig?: GlobalConfig
     locale?: string
-    req: PayloadRequest
+    req: NextbaseRequest
   } & PartialDocumentInfoContext,
 ) => { id: number | string } | number | Promise<{ id: number | string } | number | string> | string
 
@@ -65,7 +65,7 @@ export type SEOPluginConfig = {
   /**
    * Override the default fields inserted by the SEO plugin via a function that receives the default fields and returns the new fields
    *
-   * If you need more flexibility you can insert the fields manually as needed. @link https://payloadcms.com/docs/plugins/seo#direct-use-of-fields
+   * If you need more flexibility you can insert the fields manually as needed. @link /docs/plugins/seo#direct-use-of-fields
    */
   fields?: FieldsOverride
   generateDescription?: GenerateDescription
@@ -79,7 +79,7 @@ export type SEOPluginConfig = {
   /**
    * Group fields into tabs, your content will be automatically put into a general tab and the SEO fields into an SEO tab
    *
-   * If you need more flexibility you can insert the fields manually as needed. @link https://payloadcms.com/docs/plugins/seo#direct-use-of-fields
+   * If you need more flexibility you can insert the fields manually as needed. @link /docs/plugins/seo#direct-use-of-fields
    */
   tabbedUI?: boolean
   /**

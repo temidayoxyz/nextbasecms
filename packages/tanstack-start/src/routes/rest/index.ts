@@ -1,26 +1,26 @@
-import type { SanitizedConfig } from 'payload'
+import type { SanitizedConfig } from 'nextbase'
 
 import '../../utilities/devConfigReload.server.js'
 
 type ApiRouteHandler = (ctx: { request: Request }) => Promise<Response>
 
 /**
- * Builds the method handlers for the Payload REST/GraphQL catch-all
- * (`/_payload/api/$`). The app supplies `getConfig` (an `@payload-config`
+ * Builds the method handlers for the Nextbase REST/GraphQL catch-all
+ * (`/_nextbase/api/$`). The app supplies `getConfig` (an `@nextbase-config`
  * import) since the package cannot resolve the consumer's config.
  *
- * Imported from `@payloadcms/tanstack-start/routes` so API routes do not load
+ * Imported from `@nextbasecms/tanstack-start/routes` so API routes do not load
  * the admin rendering graph from the shared server entrypoint.
  *
  * Spread the result into a literal `server.handlers` key so TanStack Start's
  * client compiler can statically see — and prune — the server-only route:
  *
  * ```ts
- * import { payloadApiHandlers } from '@payloadcms/tanstack-start/routes'
+ * import { nextbaseApiHandlers } from '@nextbasecms/tanstack-start/routes'
  *
- * export const Route = createFileRoute('/_payload/api/$')({
+ * export const Route = createFileRoute('/_nextbase/api/$')({
  *   server: {
- *     handlers: payloadApiHandlers({ getConfig: async () => (await import('@payload-config')).default }),
+ *     handlers: nextbaseApiHandlers({ getConfig: async () => (await import('@nextbase-config')).default }),
  *   },
  * })
  * ```
@@ -29,7 +29,7 @@ type ApiRouteHandler = (ctx: { request: Request }) => Promise<Response>
  * expression; wrapping the whole options object in a factory call hides the
  * key, leaking the config graph into the client bundle.
  */
-export function payloadApiHandlers({
+export function nextbaseApiHandlers({
   getConfig,
 }: {
   getConfig: () => Promise<SanitizedConfig>

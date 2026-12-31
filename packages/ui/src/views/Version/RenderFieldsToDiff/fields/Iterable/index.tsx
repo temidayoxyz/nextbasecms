@@ -1,9 +1,9 @@
 'use client'
 
-import type { FieldDiffClientProps } from 'payload'
+import type { FieldDiffClientProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { fieldIsArrayType, fieldIsBlockType } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { fieldIsArrayType, fieldIsBlockType } from 'nextbase/shared'
 import React from 'react'
 
 import './index.css'

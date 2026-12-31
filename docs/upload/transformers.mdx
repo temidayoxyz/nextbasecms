@@ -11,13 +11,13 @@ A file transformer is a small, ordered stage in Nextbase CMS's upload pipeline. 
 - Process a file's bytes at upload time (resizing an image, converting a format, and so on)
 - Build a file at request time from saved crop and focal point edits, request parameters, or both
 
-Nextbase CMS core owns transformer configuration, ordering, access control, and storage retrieval. Transformer packages own the actual byte manipulation. `@payloadcms/transformer-sharp` is Nextbase CMS's official transformer, and covers the image-resizing behavior that shipped as part of core in Payload 3.x.
+Nextbase CMS core owns transformer configuration, ordering, access control, and storage retrieval. Transformer packages own the actual byte manipulation. `@nextbasecms/transformer-sharp` is Nextbase CMS's official transformer, and covers the image-resizing behavior that shipped as part of core in Nextbase 3.x.
 
 <Banner type="info">
   **Note:** If you only need Sharp-based image resizing at upload time — the
   same behavior Nextbase CMS has always provided — see
-  [Variants](./overview#variants) and [`@payloadcms/transformer-sharp`
-  configuration](#payloadcmstransformer-sharp) below. You do not need to write a
+  [Variants](./overview#variants) and [`@nextbasecms/transformer-sharp`
+  configuration](#nextbasecmstransformer-sharp) below. You do not need to write a
   custom transformer for that.
 </Banner>
 
@@ -26,8 +26,8 @@ Nextbase CMS core owns transformer configuration, ordering, access control, and 
 Transformers are configured once, globally, under `upload.transformers` in your Nextbase CMS Config:
 
 ```ts
-import { buildConfig } from 'payload'
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { buildConfig } from 'nextbase'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 
 export default buildConfig({
   collections: [/* ... */],
@@ -45,7 +45,7 @@ Every transformer must declare a unique, non-empty `slug`. Nextbase CMS throws a
 
 As soon as `upload.transformers` contains any transformer, every request to a collection's file endpoint (`/api/<collection>/file/<filename>`) goes through the transformer-aware handler, even when no transformer ends up applying:
 
-- The requested file must belong to an upload document. A file that exists on disk but has no matching document returns `404`, where Payload 3.x would have served it.
+- The requested file must belong to an upload document. A file that exists on disk but has no matching document returns `404`, where Nextbase 3.x would have served it.
 - For a file whose MIME type any transformer declares (every image, with `sharpTransformer()` registered), `access.read` is called up to twice per request — see [Access control](#access-control).
 - A response produced by a transformer always carries Nextbase CMS's CORS headers, which `modifyResponseHeaders` can't override. When no transformer applies, the original file is served with the usual headers.
 
@@ -100,7 +100,7 @@ canTransform: (args: {
   operation: 'request' | 'upload'
   originalDoc: Readonly<Document>
   purpose?: 'persisted-default' | 'request-override'
-  req: PayloadRequest
+  req: NextbaseRequest
   variantName?: string
 }) =>
   | boolean
@@ -218,7 +218,7 @@ transformFile: (args: {
   options: TOptions
   originalDoc: Readonly<Document>
   originalSource: FileSource
-  req: PayloadRequest
+  req: NextbaseRequest
   source: FileSource
   variantName?: string
 }) =>
@@ -324,7 +324,7 @@ handleRequest: (args: {
   mimeType: string
   options: TOptions
   originalDoc: Readonly<Document>
-  req: PayloadRequest
+  req: NextbaseRequest
   variantName?: string
 }) =>
   Promise<
@@ -367,7 +367,7 @@ For such a document:
 
 - The main entry has the original's `filename`, and `_stored: false`. The plain URL runs phase 1. Use `original.url` to read the retained source; when it uses Nextbase CMS's file route, `?original=true` distinguishes it from the main file.
 - `width` and `height` are the saved crop's size, or the original's size when there is no crop. `mimeType` is the original's. `filesize` is `null`, because the file exists only when it is requested. These values describe the plain URL. A request with its own parameters, such as `?width=500`, is not recorded.
-- The main `url` is always the Nextbase CMS file route, also with `disablePayloadAccessControl`, because there is no stored object to serve directly.
+- The main `url` is always the Nextbase CMS file route, also with `disableNextbaseAccessControl`, because there is no stored object to serve directly.
 - Building the saved default requires ordinary read access. A `request-override` stage additionally requires transform access; see [Access control](#access-control).
 - A duplicate keeps the saved keys and copies the original. When the saved keys no longer need a request-time stage, for example after the crop is removed, Nextbase CMS stores the default file again.
 
@@ -388,9 +388,9 @@ The transformer that registers a collection's sizes owns those sizes. Nextbase C
 </Banner>
 
 ```ts
-import type { UploadTransformer } from 'payload'
+import type { UploadTransformer } from 'nextbase'
 
-import { registerUploadVariants } from 'payload'
+import { registerUploadVariants } from 'nextbase'
 
 const cdnTransformer: UploadTransformer = {
   slug: 'cdn',
@@ -450,7 +450,7 @@ Changing a saved crop or focal point makes the next request see the updated stat
 ### Example: a multi-stage local transformer
 
 ```ts
-import type { UploadTransformer } from 'payload'
+import type { UploadTransformer } from 'nextbase'
 
 const uppercaseTextTransformer: UploadTransformer = {
   slug: 'uppercase-text',
@@ -473,7 +473,7 @@ const uppercaseTextTransformer: UploadTransformer = {
 This example handles a width override for a stored file. It redirects to an external image service without calling `getSourceFile`. For a file built from saved edits, also follow [Handing off to an image service](#handing-off-to-an-image-service).
 
 ```ts
-import type { UploadTransformer } from 'payload'
+import type { UploadTransformer } from 'nextbase'
 
 const externalResizeTransformer: UploadTransformer = {
   slug: 'external-resize',
@@ -506,7 +506,7 @@ transformVariant: (args: {
   doc: Readonly<Document>
   options: TOptions
   originalSource: FileSource
-  req: PayloadRequest
+  req: NextbaseRequest
   signal: AbortSignal
   source: FileSource
   variantName: string
@@ -547,9 +547,9 @@ How the hook runs:
 - For a client upload (`clientUploads`) of a video or ISO base media audio file, `source` and `originalSource` read the stored object by byte ranges when no `transformFile` stage runs on the upload. Each `readFileBytes` or `streamFile` call is one storage request, so read a few large ranges, not many small ones. For other files, or when a `transformFile` stage also runs, Nextbase CMS downloads the whole file before the hook runs.
 
 ```ts
-import type { UploadTransformer } from 'payload'
+import type { UploadTransformer } from 'nextbase'
 
-import { registerUploadVariants } from 'payload'
+import { registerUploadVariants } from 'nextbase'
 
 const posterTransformer: UploadTransformer = {
   slug: 'poster',
@@ -643,7 +643,7 @@ Ordinary file reads are unaffected by transformers: they use the same collection
 Explicit original-file requests use ordinary read access and bypass transformations. For other requests through the transformer pipeline, Nextbase CMS first checks `access.read` with `req.fileTransform: true` when any `handleRequest` transformer matches the file's MIME type. This initial check happens before `canTransform`, so it also happens when dynamic resizing is disabled. Once the pipeline is planned, the required access mode depends on whether a `request-override` stage applies. Applying only the saved state in `persisted-default` is an ordinary read. This lets a collection allow public reads of saved files while restricting request-time overrides:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -670,17 +670,17 @@ This access check runs before any transformer executes, and before Nextbase CMS 
   not expose direct storage/CDN URLs for that collection.
 </Banner>
 
-## `@payloadcms/transformer-sharp`
+## `@nextbasecms/transformer-sharp`
 
-`@payloadcms/transformer-sharp` is Nextbase CMS's official Sharp-based transformer. Install it and register it once:
+`@nextbasecms/transformer-sharp` is Nextbase CMS's official Sharp-based transformer. Install it and register it once:
 
 ```sh
-pnpm add @payloadcms/transformer-sharp
+pnpm add @nextbasecms/transformer-sharp
 ```
 
 ```ts
-import { buildConfig } from 'payload'
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { buildConfig } from 'nextbase'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 
 export default buildConfig({
   upload: {
@@ -694,8 +694,8 @@ export default buildConfig({
 Per-collection Sharp settings — `variants` (image sizes), `resizeOptions`, `formatOptions`, `trimOptions`, `constructorOptions`, `withMetadata`, `crop`, and `focalPoint` — are authored through `sharpTransformer({ collections })`, not on the collection's own `upload` config:
 
 ```ts
-import { buildConfig } from 'payload'
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { buildConfig } from 'nextbase'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 
 export default buildConfig({
   collections: [

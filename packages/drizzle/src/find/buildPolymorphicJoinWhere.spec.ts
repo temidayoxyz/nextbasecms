@@ -1,5 +1,5 @@
 import type { Client } from '@libsql/client'
-import type { FlattenedField, Where } from 'payload'
+import type { FlattenedField, Where } from 'nextbase'
 
 import { createClient } from '@libsql/client'
 import { like, notLike } from 'drizzle-orm'
@@ -50,7 +50,7 @@ const adapter = {
     like,
     not_like: notLike,
   },
-  payload: { collections: {} },
+  nextbase: { collections: {} },
   tableNameMap: new Map([
     ['articles_tags', 'join_articles_tags'],
     ['notes_tags', 'join_notes_tags'],

@@ -1,4 +1,4 @@
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 import { describe, expect, it } from 'vitest'
 
 import { getSelect } from './getSelect.js'

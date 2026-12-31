@@ -2,7 +2,7 @@ import type { Transform } from '../../types.js'
 
 /**
  * Removes `localizeStatus: true` from `versions.drafts` objects and
- * `experimental.localizeStatus: true` from the root Payload config object.
+ * `experimental.localizeStatus: true` from the root Nextbase config object.
  *
  * Per-locale status is now automatic when localization is configured and the
  * collection/global has localized fields. The config property is no longer needed.
@@ -33,5 +33,5 @@ export const removeLocalizeStatusConfig: Transform = {
     return { filesChanged: [...filesChanged] }
   },
   description:
-    'Remove `localizeStatus: true` from versions.drafts config and `experimental.localizeStatus` from root Payload config. Per-locale status is now automatically enabled when localization is configured and the collection/global has localized fields.',
+    'Remove `localizeStatus: true` from versions.drafts config and `experimental.localizeStatus` from root Nextbase config. Per-locale status is now automatically enabled when localization is configured and the collection/global has localized fields.',
 }

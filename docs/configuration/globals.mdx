@@ -13,7 +13,7 @@ Globals are the primary way to structure singletons in Nextbase CMS, such as a h
 To define a Global Config, use the `globals` property in your [Nextbase CMS Config](./overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -36,7 +36,7 @@ It's often best practice to write your Globals in separate files and then import
 Here is what a simple Global Config might look like:
 
 ```ts
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 export const Nav: GlobalConfig = {
   slug: 'nav',
@@ -61,8 +61,8 @@ export const Nav: GlobalConfig = {
 
 <Banner type="success">
   **Reminder:** For more complex examples, see the
-  [Templates](https://github.com/payloadcms/payload/tree/main/templates) and
-  [Examples](https://github.com/payloadcms/payload/tree/main/examples)
+  [Templates](/templates) and
+  [Examples](/examples)
   directories in the Nextbase CMS repository.
 </Banner>
 
@@ -107,7 +107,7 @@ Fields define the schema of the Global. To learn more, go to the [Fields](../fie
 Use `generateFrontendURL` to tell Nextbase CMS where this Global lives on your frontend. It returns a path like `/` or a full URL like `https://my-website.com/`, or `null` / `undefined` when the Global has no page.
 
 ```ts
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 export const HomePage: GlobalConfig = {
   slug: 'home-page',
@@ -128,7 +128,7 @@ The following arguments are provided to `generateFrontendURL`:
 | **`global`** | The sanitized config of the Global.                                            |
 | **`req`**    | The Nextbase CMS Request object, with the current `locale`, `user` and transaction. |
 
-You can also call it from your own code with `generateFrontendURL({ global: 'home-page', doc, req })` from `payload`, passing `payload` instead of `req` where there is no request. To learn more, see [Collection frontend URLs](./collections#frontend-url).
+You can also call it from your own code with `generateFrontendURL({ global: 'home-page', doc, req })` from `nextbase`, passing `nextbase` instead of `req` where there is no request. To learn more, see [Collection frontend URLs](./collections#frontend-url).
 
 ## Admin Options
 
@@ -137,7 +137,7 @@ The behavior of Globals within the [Admin Panel](../admin/overview) can be fully
 To configure Admin Options for Globals, use the `admin` property in your Global Config:
 
 ```ts
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 export const MyGlobal: GlobalConfig = {
   // ...
@@ -166,7 +166,7 @@ Globals can set their own [Custom Components](../custom-components/overview) whi
 To override Global Components, use the `admin.components` property in your Global Config:
 
 ```ts
-import type { SanitizedGlobalConfig } from 'payload'
+import type { SanitizedGlobalConfig } from 'nextbase'
 
 export const MyGlobal: SanitizedGlobalConfig = {
   // ...
@@ -194,7 +194,7 @@ The following options are available:
 Custom components within the Edit View are configured under `admin.components.edit`:
 
 ```ts
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 export const MyGlobal: GlobalConfig = {
   // ...
@@ -249,5 +249,5 @@ You can import types from Nextbase CMS to help make writing your Global configs 
 The `GlobalConfig` type represents a raw Global Config in its full form, where only the bare minimum properties are marked as required. The `SanitizedGlobalConfig` type represents a Global Config after it has been fully sanitized. Generally, this is only used internally by Nextbase CMS.
 
 ```ts
-import type { GlobalConfig, SanitizedGlobalConfig } from 'payload'
+import type { GlobalConfig, SanitizedGlobalConfig } from 'nextbase'
 ```

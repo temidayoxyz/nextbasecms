@@ -1,4 +1,4 @@
-import type { DocumentPreferences, Payload, User } from 'payload'
+import type { DocumentPreferences, Nextbase, User } from 'nextbase'
 
 import { sanitizeID } from '../utilities/sanitizeID.js'
 
@@ -6,7 +6,7 @@ type Args = {
   collectionSlug?: string
   globalSlug?: string
   id?: number | string
-  payload: Payload
+  nextbase: Nextbase
   user: User
 }
 
@@ -14,7 +14,7 @@ export const getDocPreferences = async ({
   id,
   collectionSlug,
   globalSlug,
-  payload,
+  nextbase,
   user,
 }: Args): Promise<DocumentPreferences> => {
   let preferencesKey
@@ -28,8 +28,8 @@ export const getDocPreferences = async ({
   }
 
   if (preferencesKey) {
-    const preference = (await payload.findOne({
-      collection: 'payload-preferences',
+    const preference = (await nextbase.findOne({
+      collection: 'nextbase-preferences',
       depth: 0,
       overrideAccess: true,
       where: {

@@ -1,4 +1,4 @@
-import type { WorkflowConfig } from 'payload'
+import type { WorkflowConfig } from 'nextbase'
 
 export const retriesBackoffTestWorkflow: WorkflowConfig<'retriesBackoffTest'> = {
   slug: 'retriesBackoffTest',
@@ -10,8 +10,8 @@ export const retriesBackoffTestWorkflow: WorkflowConfig<'retriesBackoffTest'> = 
     },
   ],
   handler: async ({ job, inlineTask, req }) => {
-    const newJob = await req.payload.update({
-      collection: 'payload-jobs',
+    const newJob = await req.nextbase.update({
+      collection: 'nextbase-jobs',
       data: {
         input: {
           ...job.input,
@@ -29,7 +29,7 @@ export const retriesBackoffTestWorkflow: WorkflowConfig<'retriesBackoffTest'> = 
       task: async ({ req }) => {
         const totalTried = job?.taskStatus?.inline?.['1']?.totalTried || 0
 
-        const { id } = await req.payload.create({
+        const { id } = await req.nextbase.create({
           collection: 'simple',
           req,
           data: {
@@ -47,8 +47,8 @@ export const retriesBackoffTestWorkflow: WorkflowConfig<'retriesBackoffTest'> = 
         // @ts-expect-error timeTried is new arbitrary data and not in the type
         job.input.timeTried[totalTried] = new Date().toISOString()
 
-        const updated = await req.payload.update({
-          collection: 'payload-jobs',
+        const updated = await req.nextbase.update({
+          collection: 'nextbase-jobs',
           data: {
             input: job.input,
           },
@@ -59,7 +59,7 @@ export const retriesBackoffTestWorkflow: WorkflowConfig<'retriesBackoffTest'> = 
 
         if (totalTried < 4) {
           // Cleanup the post
-          await req.payload.delete({
+          await req.nextbase.delete({
             collection: 'simple',
             id,
             req,

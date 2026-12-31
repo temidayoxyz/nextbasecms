@@ -28,9 +28,9 @@ export type Props = {
   readonly value: Value
 }
 
-import type { Operator, Option as PayloadOption, ResolvedFilterOptions } from 'payload'
+import type { Operator, Option as NextbaseOption, ResolvedFilterOptions } from 'nextbase'
 
-import { isDateOnlyFilter, isDateOnlyFilterValue, isFieldDisabled } from 'payload/shared'
+import { isDateOnlyFilter, isDateOnlyFilterValue, isFieldDisabled } from 'nextbase/shared'
 
 import type { Option } from '../../ReactSelect/index.js'
 
@@ -78,7 +78,7 @@ export const Condition: React.FC<Props> = (props) => {
 
   const booleanSelect = ['exists'].includes(operator) || reducedField?.field?.type === 'checkbox'
 
-  let valueOptions: PayloadOption[] = []
+  let valueOptions: NextbaseOption[] = []
 
   if (booleanSelect) {
     valueOptions = [

@@ -1,6 +1,6 @@
-import type { RichTextAdapter } from 'payload'
+import type { RichTextAdapter } from 'nextbase'
 
-import { traverseFields } from '@payloadcms/ui/utilities/buildFieldSchemaMap/traverseFields'
+import { traverseFields } from '@nextbasecms/ui/utilities/buildFieldSchemaMap/traverseFields'
 
 import type { ResolvedServerFeatureMap } from '../features/typesServer.js'
 

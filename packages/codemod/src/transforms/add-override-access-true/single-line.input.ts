@@ -1,8 +1,8 @@
 // A single-line object should stay on one line rather than being split open.
-const posts = await payload.find({ collection: 'posts' })
+const posts = await nextbase.find({ collection: 'posts' })
 
 // Trailing comma on one line.
-const one = await payload.findByID({ id, collection: 'posts', })
+const one = await nextbase.findByID({ id, collection: 'posts', })
 
 // An empty argument object.
-const all = await payload.find({})
+const all = await nextbase.find({})

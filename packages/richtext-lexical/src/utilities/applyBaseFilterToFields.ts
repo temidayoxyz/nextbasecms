@@ -1,6 +1,6 @@
-import type { Field, SanitizedConfig, User } from 'payload'
+import type { Field, SanitizedConfig, User } from 'nextbase'
 
-import { combineWhereConstraints } from 'payload/shared'
+import { combineWhereConstraints } from 'nextbase/shared'
 
 /**
  * Recursively applies baseFilter from collection config to relationship fields

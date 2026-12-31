@@ -1,11 +1,11 @@
 import React from 'react'
 
 export const BeforeLogin: React.FC = () => {
-  if (process.env.PAYLOAD_PUBLIC_SEED === 'true') {
+  if (process.env.NEXTBASE_PUBLIC_SEED === 'true') {
     return (
       <p>
         {'Log in with the email '}
-        <strong>demo@payloadcms.com</strong>
+        <strong>demo@nextbasecms.com</strong>
         {' and the password '}
         <strong>demo</strong>.
       </p>

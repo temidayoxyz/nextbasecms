@@ -1,4 +1,4 @@
-import type { FlattenedField } from 'payload'
+import type { FlattenedField } from 'nextbase'
 
 import { sql } from 'drizzle-orm'
 import { describe, expect, it, vi } from 'vitest'
@@ -16,7 +16,7 @@ describe('upsertRow', () => {
     const insert = vi.fn()
     const adapter = {
       insert,
-      payload: { config: {} },
+      nextbase: { config: {} },
       readReplicasAfterWriteInterval: 2000,
       tables: { users: { id: sql`id` } },
       tableNameMap: new Map(),

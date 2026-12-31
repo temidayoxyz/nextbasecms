@@ -1,6 +1,6 @@
 'use client'
 
-import { useForm, useFormBackgroundProcessing, useFormProcessing } from '@payloadcms/ui'
+import { useForm, useFormBackgroundProcessing, useFormProcessing } from '@nextbasecms/ui'
 
 export const SubmissionButton = ({ submissionType }: { submissionType: 'autosave' | 'submit' }) => {
   const { submit } = useForm()

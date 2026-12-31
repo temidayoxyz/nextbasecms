@@ -1,5 +1,5 @@
 import type { ContainerClient } from '@azure/storage-blob'
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import { describe, expect, it, vi } from 'vitest'
 
@@ -13,7 +13,7 @@ vi.mock('@azure/storage-blob', () => ({
   generateBlobSASQueryParameters: azureMocks.generateBlobSASQueryParameters,
 }))
 
-vi.mock('@payloadcms/plugin-cloud-storage/utilities', () => ({
+vi.mock('@nextbasecms/plugin-cloud-storage/utilities', () => ({
   resolveSignedURLKey: vi.fn(async () => ({
     storageFilePath: 'reference.png',
     sanitizedDocPrefix: '',
@@ -42,7 +42,7 @@ describe('generateUploadInstructions', () => {
       mimeType: 'image/png',
       overrideAccess: true,
       req: {
-        payload: {
+        nextbase: {
           collections: {
             media: {
               config: {
@@ -51,7 +51,7 @@ describe('generateUploadInstructions', () => {
             },
           },
         },
-      } as unknown as PayloadRequest,
+      } as unknown as NextbaseRequest,
     })
 
     expect(azureMocks.parsePermissions).toHaveBeenCalledExactlyOnceWith('c')

@@ -1,7 +1,7 @@
 'use client'
-import type { ArrayFieldClient, DefaultCellComponentProps } from 'payload'
+import type { ArrayFieldClient, DefaultCellComponentProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React from 'react'
 
 import { useTranslation } from '../../../../../providers/Translation/index.js'

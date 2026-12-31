@@ -1,9 +1,9 @@
-import type { MigrateDownArgs, MigrateUpArgs } from '@payloadcms/db-postgres'
+import type { MigrateDownArgs, MigrateUpArgs } from '@nextbasecms/db-postgres'
 
-export async function up({ payload }: MigrateUpArgs): Promise<void> {
+export async function up({ nextbase }: MigrateUpArgs): Promise<void> {
   // Migration code
 }
 
-export async function down({ payload }: MigrateDownArgs): Promise<void> {
+export async function down({ nextbase }: MigrateDownArgs): Promise<void> {
   // Migration code
 }

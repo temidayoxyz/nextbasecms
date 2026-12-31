@@ -1,5 +1,5 @@
-import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { vercelBlobStorage } from '@nextbasecms/storage-vercel-blob'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
@@ -56,7 +56,7 @@ export default buildConfigWithDefaults({
         collections: {
           [mediaSlug]: true,
           [mediaWithDirectAccessSlug]: {
-            disablePayloadAccessControl: true,
+            disableNextbaseAccessControl: true,
           },
           [mediaWithDynamicPrefixSlug]: true,
           [mediaWithPrefixSlug]: {
@@ -77,7 +77,7 @@ export default buildConfigWithDefaults({
       }),
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
     upload: {
       transformers: [
@@ -93,8 +93,8 @@ export default buildConfigWithDefaults({
       ],
     },
   },
-  seed: async (payload) => {
-    await payload.create({
+  seed: async (nextbase) => {
+    await nextbase.create({
       collection: 'users',
       data: {
         email: devUser.email,

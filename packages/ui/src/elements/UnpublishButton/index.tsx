@@ -1,10 +1,10 @@
 'use client'
 
-import type { UnpublishButtonClientProps } from 'payload'
+import type { UnpublishButtonClientProps } from 'nextbase'
 
 import { useModal } from '@faceless-ui/modal'
-import { getTranslation } from '@payloadcms/translations'
-import { formatAdminURL, hasLocalizeStatusEnabled } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { formatAdminURL, hasLocalizeStatusEnabled } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useCallback, useState } from 'react'
 import { toast } from 'sonner'

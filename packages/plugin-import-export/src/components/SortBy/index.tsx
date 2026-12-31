@@ -1,6 +1,6 @@
 'use client'
 
-import type { SelectFieldClientProps } from 'payload'
+import type { SelectFieldClientProps } from 'nextbase'
 import type { ReactNode } from 'react'
 
 import {
@@ -10,7 +10,7 @@ import {
   useDocumentInfo,
   useField,
   useListQuery,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import { applySortOrder, normalizeQueryParam, stripSortDash } from '../../utilities/sortHelpers.js'

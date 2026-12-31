@@ -1,6 +1,6 @@
 import type { JSONSchema4 } from 'json-schema'
 
-import { withNullableJSONSchemaType } from 'payload'
+import { withNullableJSONSchemaType } from 'nextbase'
 
 import type { JSONSchemaFn } from '../features/typesServer.js'
 
@@ -8,11 +8,11 @@ import { versionSchema } from './jsonSchemaHelpers.js'
 
 /**
  * Cross-cutting Lexical types shared by every element node. Inlined into
- * `payload-types.ts`. Must stay byte-for-byte in sync with the runtime twins
+ * `nextbase-types.ts`. Must stay byte-for-byte in sync with the runtime twins
  * in `types/nodeTypes.ts` (`LexicalElementFormat`, `LexicalElementDirection`,
  * `SerializedLexicalElementBase`) — cross-module assignability depends on it.
  */
-export const CORE_LEXICAL_TYPE_STRING = `/** @internal Core Lexical types — see @payloadcms/richtext-lexical. */
+export const CORE_LEXICAL_TYPE_STRING = `/** @internal Core Lexical types — see @nextbasecms/richtext-lexical. */
 export type LexicalElementFormat = 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
 export type LexicalElementDirection = ('ltr' | 'rtl') | null;
 

@@ -3,8 +3,8 @@ import {
   type AfterErrorHook,
   type AfterErrorHookArgs,
   type Config,
-  type PayloadRequest,
-} from 'payload'
+  type NextbaseRequest,
+} from 'nextbase'
 import { randomUUID } from 'crypto'
 import { describe, it, expect, vitest } from 'vitest'
 
@@ -18,7 +18,7 @@ const mockSentry = {
   },
 }
 
-describe('@payloadcms/plugin-sentry - unit', () => {
+describe('@nextbasecms/plugin-sentry - unit', () => {
   it('should run the plugin', () => {
     const plugin = sentryPlugin({ Sentry: mockSentry, enabled: true })
     const config = plugin(createConfig())
@@ -69,7 +69,7 @@ describe('@payloadcms/plugin-sentry - unit', () => {
     const apiError = new Error('ApiError')
 
     const afterApiErrorHookArgs: AfterErrorHookArgs = {
-      req: {} as PayloadRequest,
+      req: {} as NextbaseRequest,
       context: {},
       error: apiError,
       collection: { slug: 'mock-slug' } as any,
@@ -91,7 +91,7 @@ describe('@payloadcms/plugin-sentry - unit', () => {
     const error = new Error('Error')
 
     const afterErrorHookArgs: AfterErrorHookArgs = {
-      req: {} as PayloadRequest,
+      req: {} as NextbaseRequest,
       context: {},
       error,
       collection: { slug: 'mock-slug' } as any,

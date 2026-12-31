@@ -10,9 +10,9 @@ import {
 
 test.suite('Localized publication access', { config: './config.ts' }, () => {
   test('should preserve inaccessible collection locales when unpublishing with locale all', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: publicationAccessSlug as any,
       data: { _status: 'published', title: 'filtered published' },
       locale: 'xx',
@@ -20,7 +20,7 @@ test.suite('Localized publication access', { config: './config.ts' }, () => {
       publishAllLocales: false,
     })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: doc.id,
       collection: publicationAccessSlug as any,
       data: {},
@@ -30,7 +30,7 @@ test.suite('Localized publication access', { config: './config.ts' }, () => {
     })
     expect(updated._status.xx).toBe('published')
 
-    const unpublished = await payload.findByID({
+    const unpublished = await nextbase.findByID({
       id: doc.id,
       collection: publicationAccessSlug as any,
       draft: false,
@@ -43,9 +43,9 @@ test.suite('Localized publication access', { config: './config.ts' }, () => {
   })
 
   test('should preserve inaccessible global locales when unpublishing with locale all', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: globalWithDraftsSlug,
       data: { _status: 'published', text: 'filtered published' },
       locale: 'xx',
@@ -53,7 +53,7 @@ test.suite('Localized publication access', { config: './config.ts' }, () => {
       publishAllLocales: false,
     })
 
-    const updated = await payload.updateGlobal({
+    const updated = await nextbase.updateGlobal({
       slug: globalWithDraftsSlug,
       data: {},
       locale: 'all',
@@ -62,7 +62,7 @@ test.suite('Localized publication access', { config: './config.ts' }, () => {
     })
     expect(updated._status.xx).toBe('published')
 
-    const unpublished = await payload.findGlobal({
+    const unpublished = await nextbase.findGlobal({
       slug: globalWithDraftsSlug,
       draft: false,
       locale: 'all',
@@ -74,9 +74,9 @@ test.suite('Localized publication access', { config: './config.ts' }, () => {
   })
 
   test('should preserve inaccessible collection locales during an all-locale draft save', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: publicationAccessSlug as any,
       data: { _status: 'published', title: 'filtered published' },
       locale: 'xx',
@@ -84,7 +84,7 @@ test.suite('Localized publication access', { config: './config.ts' }, () => {
       publishAllLocales: false,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: doc.id,
       collection: publicationAccessSlug as any,
       data: {},
@@ -93,7 +93,7 @@ test.suite('Localized publication access', { config: './config.ts' }, () => {
       publishAllLocales: true,
     })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: doc.id,
       collection: publicationAccessSlug as any,
       data: { _status: 'draft' },
@@ -108,9 +108,9 @@ test.suite('Localized publication access', { config: './config.ts' }, () => {
   })
 
   test('should preserve inaccessible global locales during an all-locale draft save', async ({
-    payload,
+    nextbase,
   }) => {
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: globalWithDraftsSlug,
       data: { _status: 'published', text: 'filtered published' },
       locale: 'xx',
@@ -118,7 +118,7 @@ test.suite('Localized publication access', { config: './config.ts' }, () => {
       publishAllLocales: false,
     })
 
-    await payload.updateGlobal({
+    await nextbase.updateGlobal({
       slug: globalWithDraftsSlug,
       data: {},
       locale: 'all',
@@ -126,7 +126,7 @@ test.suite('Localized publication access', { config: './config.ts' }, () => {
       publishAllLocales: true,
     })
 
-    const updated = await payload.updateGlobal({
+    const updated = await nextbase.updateGlobal({
       slug: globalWithDraftsSlug,
       data: { _status: 'draft' },
       draft: true,

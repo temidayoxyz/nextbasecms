@@ -1,6 +1,6 @@
 import type { Storage } from '@google-cloud/storage'
 
-import { buildStoragePathData } from '@payloadcms/plugin-cloud-storage/utilities'
+import { buildStoragePathData } from '@nextbasecms/plugin-cloud-storage/utilities'
 
 interface GenerateURLArgs {
   bucket: string

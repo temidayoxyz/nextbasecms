@@ -1,7 +1,7 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import path from 'path'
-import { getFileByPath } from 'payload'
+import { getFileByPath } from 'nextbase'
 import { fileURLToPath } from 'url'
 
 import { mediaSlug, pagesSlug, postsSlug, tagsSlug } from './config.js'
@@ -9,114 +9,114 @@ import { mediaSlug, pagesSlug, postsSlug, tagsSlug } from './config.js'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-export const seed = async (payload: Payload): Promise<void> => {
+export const seed = async (nextbase: Nextbase): Promise<void> => {
   // Seasons
-  const seasons = await payload.create({
+  const seasons = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Seasons', description: 'Seasonal recipes' } as any,
     overrideAccess: true,
   })
 
-  const spring = await payload.create({
+  const spring = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Spring', [`_h_${tagsSlug}`]: seasons.id } as any,
     overrideAccess: true,
   })
 
-  const summer = await payload.create({
+  const summer = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Summer', [`_h_${tagsSlug}`]: seasons.id } as any,
     overrideAccess: true,
   })
 
-  const fall = await payload.create({
+  const fall = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Fall', [`_h_${tagsSlug}`]: seasons.id } as any,
     overrideAccess: true,
   })
 
-  const winter = await payload.create({
+  const winter = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Winter', [`_h_${tagsSlug}`]: seasons.id } as any,
     overrideAccess: true,
   })
 
   // Cuisines
-  const cuisines = await payload.create({
+  const cuisines = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Cuisines', description: 'World cuisines' } as any,
     overrideAccess: true,
   })
 
-  const italian = await payload.create({
+  const italian = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Italian', [`_h_${tagsSlug}`]: cuisines.id } as any,
     overrideAccess: true,
   })
 
-  const mexican = await payload.create({
+  const mexican = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Mexican', [`_h_${tagsSlug}`]: cuisines.id } as any,
     overrideAccess: true,
   })
 
-  const asian = await payload.create({
+  const asian = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Asian', [`_h_${tagsSlug}`]: cuisines.id } as any,
     overrideAccess: true,
   })
 
-  const american = await payload.create({
+  const american = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'American', [`_h_${tagsSlug}`]: cuisines.id } as any,
     overrideAccess: true,
   })
 
   // Meal Type
-  const mealType = await payload.create({
+  const mealType = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Meal Type', description: 'Type of meal' } as any,
     overrideAccess: true,
   })
 
-  const breakfast = await payload.create({
+  const breakfast = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Breakfast', [`_h_${tagsSlug}`]: mealType.id } as any,
     overrideAccess: true,
   })
 
-  const lunch = await payload.create({
+  const lunch = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Lunch', [`_h_${tagsSlug}`]: mealType.id } as any,
     overrideAccess: true,
   })
 
-  const dinner = await payload.create({
+  const dinner = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Dinner', [`_h_${tagsSlug}`]: mealType.id } as any,
     overrideAccess: true,
   })
 
-  const dessert = await payload.create({
+  const dessert = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Dessert', [`_h_${tagsSlug}`]: mealType.id } as any,
     overrideAccess: true,
   })
 
   // Years
-  const years = await payload.create({
+  const years = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: 'Years', description: 'Recipe archive by year' } as any,
     overrideAccess: true,
   })
 
-  const year2023 = await payload.create({
+  const year2023 = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: '2023', [`_h_${tagsSlug}`]: years.id } as any,
     overrideAccess: true,
   })
 
-  const year2024 = await payload.create({
+  const year2024 = await nextbase.create({
     collection: tagsSlug as any,
     data: { name: '2024', [`_h_${tagsSlug}`]: years.id } as any,
     overrideAccess: true,
@@ -127,7 +127,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   const imageFile = await getFileByPath(imageFilePath)
 
   // Blog posts (recipes)
-  await payload.create({
+  await nextbase.create({
     collection: postsSlug as any,
     data: {
       [`_h_${tagsSlug}`]: [italian.id, dinner.id, fall.id, year2024.id],
@@ -138,7 +138,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: postsSlug as any,
     data: {
       [`_h_${tagsSlug}`]: [mexican.id, dinner.id, summer.id, year2024.id],
@@ -149,7 +149,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: postsSlug as any,
     data: {
       [`_h_${tagsSlug}`]: [asian.id, lunch.id, spring.id, year2024.id],
@@ -160,7 +160,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: postsSlug as any,
     data: {
       [`_h_${tagsSlug}`]: [american.id, breakfast.id, winter.id, year2023.id],
@@ -171,7 +171,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: postsSlug as any,
     data: {
       [`_h_${tagsSlug}`]: [italian.id, dessert.id, summer.id, year2023.id],
@@ -182,7 +182,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: postsSlug as any,
     data: {
       [`_h_${tagsSlug}`]: [american.id, dinner.id, fall.id, year2024.id],
@@ -193,7 +193,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: postsSlug as any,
     data: {
       [`_h_${tagsSlug}`]: [asian.id, dinner.id, winter.id, year2024.id],
@@ -204,7 +204,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: postsSlug as any,
     data: {
       [`_h_${tagsSlug}`]: [mexican.id, breakfast.id, spring.id, year2023.id],
@@ -216,7 +216,7 @@ export const seed = async (payload: Payload): Promise<void> => {
   })
 
   // Pages (guides and about)
-  await payload.create({
+  await nextbase.create({
     collection: pagesSlug as any,
     data: {
       [`_h_${tagsSlug}`]: [italian.id],
@@ -227,7 +227,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: pagesSlug as any,
     data: {
       [`_h_${tagsSlug}`]: [summer.id],
@@ -238,7 +238,7 @@ export const seed = async (payload: Payload): Promise<void> => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: pagesSlug as any,
     data: {
       [`_h_${tagsSlug}`]: [breakfast.id],
@@ -250,48 +250,48 @@ export const seed = async (payload: Payload): Promise<void> => {
   })
 
   // Media items (food photos)
-  await payload.create({
+  await nextbase.create({
     collection: mediaSlug as any,
     data: { [`_h_${tagsSlug}`]: [italian.id, dinner.id] } as any,
     file: { ...imageFile, name: 'mushroom-risotto.png' } as any,
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: mediaSlug as any,
     data: { [`_h_${tagsSlug}`]: [mexican.id, summer.id] } as any,
     file: { ...imageFile, name: 'carne-asada-tacos.png' } as any,
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: mediaSlug as any,
     data: { [`_h_${tagsSlug}`]: [asian.id, lunch.id] } as any,
     file: { ...imageFile, name: 'tuna-poke-bowl.png' } as any,
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: mediaSlug as any,
     data: { [`_h_${tagsSlug}`]: [american.id, breakfast.id] } as any,
     file: { ...imageFile, name: 'buttermilk-pancakes.png' } as any,
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: mediaSlug as any,
     data: { [`_h_${tagsSlug}`]: [dessert.id, italian.id] } as any,
     file: { ...imageFile, name: 'tiramisu.png' } as any,
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: mediaSlug as any,
     data: { [`_h_${tagsSlug}`]: [asian.id, winter.id] } as any,
     file: { ...imageFile, name: 'tonkotsu-ramen.png' } as any,
     overrideAccess: true,
   })
 
-  payload.logger.info('Tags seed completed!')
-  payload.logger.info('Created: 18 tags, 8 posts, 3 pages, 6 media items')
+  nextbase.logger.info('Tags seed completed!')
+  nextbase.logger.info('Created: 18 tags, 8 posts, 3 pages, 6 media items')
 }

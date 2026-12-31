@@ -1,12 +1,12 @@
-import type { Block, CollectionConfig } from 'payload'
+import type { Block, CollectionConfig } from 'nextbase'
 
 import {
   BlocksFeature,
   FixedToolbarFeature,
   lexicalEditor,
   UploadFeature,
-} from '@payloadcms/richtext-lexical'
-import { createTagField } from 'payload'
+} from '@nextbasecms/richtext-lexical'
+import { createTagField } from 'nextbase'
 
 import { tagsSlug, talksSlug, uploadsSlug } from '../../slugs.js'
 

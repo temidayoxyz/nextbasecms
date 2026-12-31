@@ -1,6 +1,6 @@
-import type { CollectionConfig } from 'payload/types'
+import type { CollectionConfig } from 'nextbase/types'
 
-import { FixedToolbarFeature, lexicalEditor, TreeViewFeature } from '@payloadcms/richtext-lexical'
+import { FixedToolbarFeature, lexicalEditor, TreeViewFeature } from '@nextbasecms/richtext-lexical'
 
 export const richTextSlug = 'richText'
 

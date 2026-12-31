@@ -1,6 +1,6 @@
-import type { FlattenedField, SanitizedConfig } from 'payload'
+import type { FlattenedField, SanitizedConfig } from 'nextbase'
 
-import { fieldAffectsData, fieldIsPresentationalOnly, fieldShouldBeLocalized } from 'payload/shared'
+import { fieldAffectsData, fieldIsPresentationalOnly, fieldShouldBeLocalized } from 'nextbase/shared'
 
 type Args = {
   config: SanitizedConfig
@@ -74,7 +74,7 @@ export const getLocalizedSortProperty = ({
 
     if (matchedField.type === 'blocks') {
       nextFields = matchedField.blocks.reduce<FlattenedField[]>((flattenedBlockFields, _block) => {
-        // TODO: iterate over blocks mapped to block slug in v4, or pass through payload.blocks
+        // TODO: iterate over blocks mapped to block slug in v4, or pass through nextbase.blocks
         const block =
           typeof _block === 'string' ? config.blocks?.find((b) => b.slug === _block) : _block
 

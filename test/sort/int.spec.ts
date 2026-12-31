@@ -1,10 +1,10 @@
-import type { CollectionSlug, Payload } from 'payload'
+import type { CollectionSlug, Nextbase } from 'nextbase'
 
 import * as qs from 'qs-esm'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
-import type { Draft, Orderable, OrderableJoin } from './payload-types.js'
+import type { Draft, Orderable, OrderableJoin } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { draftsSlug } from './collections/Drafts/index.js'
@@ -14,8 +14,8 @@ import { orderableJoinSlug } from './collections/OrderableJoin/index.js'
 
 test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
   test.describe('Local API', () => {
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      await createData(payload, 'posts', [
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      await createData(nextbase, 'posts', [
         { group: { number: 100 }, number: 1, number2: 10, text: 'Post 1' },
         { group: { number: 200 }, number: 2, number2: 10, text: 'Post 2' },
         { group: { number: 150 }, number: 3, number2: 5, text: 'Post 3' },
@@ -23,7 +23,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         { group: { number: 150 }, number: 11, number2: 20, text: 'Post 11' },
         { group: { number: 100 }, number: 12, number2: 20, text: 'Post 12' },
       ])
-      await createData(payload, 'default-sort', [
+      await createData(nextbase, 'default-sort', [
         { number: 5, text: 'Post default-5 b' },
         { number: 10, text: 'Post default-10' },
         { number: 5, text: 'Post default-5 a' },
@@ -31,14 +31,14 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       ])
     })
 
-    test.afterAll(async ({ payloadInstance }) => {
-      await payloadInstance.delete({ collection: 'posts', overrideAccess: true, where: {} })
-      await payloadInstance.delete({ collection: 'default-sort', overrideAccess: true, where: {} })
+    test.afterAll(async ({ nextbaseInstance }) => {
+      await nextbaseInstance.delete({ collection: 'posts', overrideAccess: true, where: {} })
+      await nextbaseInstance.delete({ collection: 'default-sort', overrideAccess: true, where: {} })
     })
 
     test.describe('Default sort', () => {
-      test('should sort posts by default definition in collection', async ({ payload }) => {
-        const posts = await payload.find({
+      test('should sort posts by default definition in collection', async ({ nextbase }) => {
+        const posts = await nextbase.find({
           collection: 'default-sort',
           overrideAccess: true, // 'number,-text'
         })
@@ -53,8 +53,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test.describe('Single sort field', () => {
-      test('should sort posts by text field', async ({ payload }) => {
-        const posts = await payload.find({
+      test('should sort posts by text field', async ({ nextbase }) => {
+        const posts = await nextbase.find({
           collection: 'posts',
           overrideAccess: true,
           sort: 'text',
@@ -70,8 +70,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         ])
       })
 
-      test('should sort posts by text field desc', async ({ payload }) => {
-        const posts = await payload.find({
+      test('should sort posts by text field desc', async ({ nextbase }) => {
+        const posts = await nextbase.find({
           collection: 'posts',
           overrideAccess: true,
           sort: '-text',
@@ -87,8 +87,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         ])
       })
 
-      test('should sort posts by number field', async ({ payload }) => {
-        const posts = await payload.find({
+      test('should sort posts by number field', async ({ nextbase }) => {
+        const posts = await nextbase.find({
           collection: 'posts',
           overrideAccess: true,
           sort: 'number',
@@ -104,8 +104,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         ])
       })
 
-      test('should sort posts by number field desc', async ({ payload }) => {
-        const posts = await payload.find({
+      test('should sort posts by number field desc', async ({ nextbase }) => {
+        const posts = await nextbase.find({
           collection: 'posts',
           overrideAccess: true,
           sort: '-number',
@@ -125,8 +125,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
     test.describe('Non-unique sorting', () => {
       // There are situations where the sort order is not guaranteed to be consistent, such as when sorting by a non-unique field in MongoDB which does not keep an internal order of items
       // As a result, every time you fetch, including fetching specific pages, the order of items may change and appear as duplicated to some users.
-      test('should always be consistent when sorting', async ({ payload }) => {
-        const posts = await payload.find({
+      test('should always be consistent when sorting', async ({ nextbase }) => {
+        const posts = await nextbase.find({
           collection: nonUniqueSortSlug,
           overrideAccess: true,
           sort: 'order',
@@ -136,7 +136,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 
         const dataFetches = await Promise.all(
           Array.from({ length: 3 }).map(() =>
-            payload.find({
+            nextbase.find({
               collection: nonUniqueSortSlug,
               overrideAccess: true,
               sort: 'order',
@@ -155,8 +155,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(fetch3).toEqual(initialMap)
       })
 
-      test('should always be consistent when sorting - with limited pages', async ({ payload }) => {
-        const posts = await payload.find({
+      test('should always be consistent when sorting - with limited pages', async ({ nextbase }) => {
+        const posts = await nextbase.find({
           collection: nonUniqueSortSlug,
           limit: 5,
           overrideAccess: true,
@@ -168,7 +168,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 
         const dataFetches = await Promise.all(
           Array.from({ length: 3 }).map(() =>
-            payload.find({
+            nextbase.find({
               collection: nonUniqueSortSlug,
               limit: 5,
               overrideAccess: true,
@@ -189,13 +189,13 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(fetch3).toEqual(initialMap)
       })
 
-      test('should sort by createdAt as fallback', async ({ payload }) => {
+      test('should sort by createdAt as fallback', async ({ nextbase }) => {
         // This is the (reverse - newest first) order that the posts are created in so this should remain consistent as the sort should fallback to '-createdAt'
         const postsInOrder = ['Post 9', 'Post 8', 'Post 7', 'Post 6']
 
         const dataFetches = await Promise.all(
           Array.from({ length: 3 }).map(() =>
-            payload.find({
+            nextbase.find({
               collection: nonUniqueSortSlug,
               limit: 4,
               overrideAccess: true,
@@ -218,8 +218,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(fetch3).toEqual(postsInOrder)
       })
 
-      test('should always be consistent without sort params in the query', async ({ payload }) => {
-        const posts = await payload.find({
+      test('should always be consistent without sort params in the query', async ({ nextbase }) => {
+        const posts = await nextbase.find({
           collection: nonUniqueSortSlug,
           overrideAccess: true,
         })
@@ -228,7 +228,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 
         const dataFetches = await Promise.all(
           Array.from({ length: 3 }).map(() =>
-            payload.find({
+            nextbase.find({
               collection: nonUniqueSortSlug,
               overrideAccess: true,
             }),
@@ -247,9 +247,9 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should always be consistent without sort params in the query - with limited pages', async ({
-        payload,
+        nextbase,
       }) => {
-        const posts = await payload.find({
+        const posts = await nextbase.find({
           collection: nonUniqueSortSlug,
           limit: 4,
           overrideAccess: true,
@@ -260,7 +260,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 
         const dataFetches = await Promise.all(
           Array.from({ length: 3 }).map(() =>
-            payload.find({
+            nextbase.find({
               collection: nonUniqueSortSlug,
               limit: 4,
               overrideAccess: true,
@@ -282,8 +282,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test.describe('Sort by multiple fields', () => {
-      test('should sort posts by multiple fields', async ({ payload }) => {
-        const posts = await payload.find({
+      test('should sort posts by multiple fields', async ({ nextbase }) => {
+        const posts = await nextbase.find({
           collection: 'posts',
           overrideAccess: true,
           sort: ['number2', 'number'],
@@ -299,8 +299,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         ])
       })
 
-      test('should sort posts by multiple fields asc and desc', async ({ payload }) => {
-        const posts = await payload.find({
+      test('should sort posts by multiple fields asc and desc', async ({ nextbase }) => {
+        const posts = await nextbase.find({
           collection: 'posts',
           overrideAccess: true,
           sort: ['number2', '-number'],
@@ -316,8 +316,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         ])
       })
 
-      test('should sort posts by multiple fields with group', async ({ payload }) => {
-        const posts = await payload.find({
+      test('should sort posts by multiple fields with group', async ({ nextbase }) => {
+        const posts = await nextbase.find({
           collection: 'posts',
           overrideAccess: true,
           sort: ['-group.number', '-number'],
@@ -335,55 +335,55 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test.describe('Sort with drafts', () => {
-      test.beforeAll(async ({ payloadInstance: payload }) => {
-        const testData1 = await payload.create({
+      test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+        const testData1 = await nextbase.create({
           collection: 'drafts',
           data: { number: 10, text: 'Post 1 draft' },
           draft: true,
           overrideAccess: true,
         })
-        await payload.update({
+        await nextbase.update({
           id: testData1.id,
           collection: 'drafts',
           data: { number: 20, text: 'Post 1 draft updated' },
           draft: true,
           overrideAccess: true,
         })
-        await payload.update({
+        await nextbase.update({
           id: testData1.id,
           collection: 'drafts',
           data: { number: 30, text: 'Post 1 draft updated' },
           draft: true,
           overrideAccess: true,
         })
-        await payload.update({
+        await nextbase.update({
           id: testData1.id,
           collection: 'drafts',
           data: { number: 15, text: 'Post 1 published' },
           draft: false,
           overrideAccess: true,
         })
-        const testData2 = await payload.create({
+        const testData2 = await nextbase.create({
           collection: 'drafts',
           data: { number: 1, text: 'Post 2 draft' },
           draft: true,
           overrideAccess: true,
         })
-        await payload.update({
+        await nextbase.update({
           id: testData2.id,
           collection: 'drafts',
           data: { number: 2, text: 'Post 2 published' },
           draft: false,
           overrideAccess: true,
         })
-        await payload.update({
+        await nextbase.update({
           id: testData2.id,
           collection: 'drafts',
           data: { number: 100, text: 'Post 2 newdraft' },
           draft: true,
           overrideAccess: true,
         })
-        await payload.create({
+        await nextbase.create({
           collection: 'drafts',
           data: { number: 3, text: 'Post 3 draft' },
           draft: true,
@@ -391,8 +391,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         })
       })
 
-      test('should sort latest without draft', async ({ payload }) => {
-        const posts = await payload.find({
+      test('should sort latest without draft', async ({ nextbase }) => {
+        const posts = await nextbase.find({
           collection: 'drafts',
           draft: false,
           overrideAccess: true,
@@ -406,8 +406,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         ])
       })
 
-      test('should sort latest with draft', async ({ payload }) => {
-        const posts = await payload.find({
+      test('should sort latest with draft', async ({ nextbase }) => {
+        const posts = await nextbase.find({
           collection: 'drafts',
           draft: true,
           overrideAccess: true,
@@ -421,8 +421,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         ])
       })
 
-      test('should sort versions', async ({ payload }) => {
-        const posts = await payload.findVersions({
+      test('should sort versions', async ({ nextbase }) => {
+        const posts = await nextbase.findVersions({
           collection: 'drafts',
           draft: false,
           overrideAccess: true,
@@ -443,27 +443,27 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
     })
 
     test.describe('Localized sort', () => {
-      test.beforeAll(async ({ payloadInstance: payload }) => {
-        const testData1 = await payload.create({
+      test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+        const testData1 = await nextbase.create({
           collection: 'localized',
           data: { number: 10, text: 'Post 1 english' },
           locale: 'en',
           overrideAccess: true,
         })
-        await payload.update({
+        await nextbase.update({
           id: testData1.id,
           collection: 'localized',
           data: { number: 20, text: 'Post 1 norsk' },
           locale: 'nb',
           overrideAccess: true,
         })
-        const testData2 = await payload.create({
+        const testData2 = await nextbase.create({
           collection: 'localized',
           data: { number: 25, text: 'Post 2 english' },
           locale: 'en',
           overrideAccess: true,
         })
-        await payload.update({
+        await nextbase.update({
           id: testData2.id,
           collection: 'localized',
           data: { number: 5, text: 'Post 2 norsk' },
@@ -472,8 +472,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         })
       })
 
-      test('should sort localized field', async ({ payload }) => {
-        const englishPosts = await payload.find({
+      test('should sort localized field', async ({ nextbase }) => {
+        const englishPosts = await nextbase.find({
           collection: 'localized',
           locale: 'en',
           overrideAccess: true,
@@ -485,7 +485,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           'Post 2 english', // 20
         ])
 
-        const norwegianPosts = await payload.find({
+        const norwegianPosts = await nextbase.find({
           collection: 'localized',
           locale: 'nb',
           overrideAccess: true,
@@ -506,22 +506,22 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       let orderableDraft1: Draft
       let orderableDraft2: Draft
 
-      test.beforeAll(async ({ payloadInstance: payload }) => {
-        orderable1 = await payload.create({
+      test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+        orderable1 = await nextbase.create({
           collection: orderableSlug,
           data: {
             title: 'Orderable 1',
           },
           overrideAccess: true,
         })
-        orderable2 = await payload.create({
+        orderable2 = await nextbase.create({
           collection: orderableSlug,
           data: {
             title: 'Orderable 2',
           },
           overrideAccess: true,
         })
-        orderableDraft1 = await payload.create({
+        orderableDraft1 = await nextbase.create({
           collection: draftsSlug,
           data: {
             _status: 'draft',
@@ -529,7 +529,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           },
           overrideAccess: true,
         })
-        orderableDraft2 = await payload.create({
+        orderableDraft2 = await nextbase.create({
           collection: draftsSlug,
           data: {
             _status: 'draft',
@@ -539,15 +539,15 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         })
       })
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         for (const id of createdOrderableIDs) {
-          await payload.delete({ id, collection: orderableSlug, overrideAccess: true })
+          await nextbase.delete({ id, collection: orderableSlug, overrideAccess: true })
         }
         createdOrderableIDs.length = 0
       })
 
-      test('should set order by default', async ({ payload }) => {
-        const ordered = await payload.find({
+      test('should set order by default', async ({ nextbase }) => {
+        const ordered = await nextbase.find({
           collection: orderableSlug,
           overrideAccess: true,
           where: {
@@ -564,7 +564,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(ordered.docs[1].id).toStrictEqual(orderable2.id)
       })
 
-      test('should allow reordering with REST API', async ({ payload, restClient }) => {
+      test('should allow reordering with REST API', async ({ nextbase, restClient }) => {
         const res = await restClient.POST('/reorder', {
           body: JSON.stringify({
             collectionSlug: orderableSlug,
@@ -580,7 +580,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 
         expect(res.status).toStrictEqual(200)
 
-        const ordered = await payload.find({
+        const ordered = await nextbase.find({
           collection: 'orderable',
           overrideAccess: true,
           where: {
@@ -596,10 +596,10 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should reject fields that are not configured for ordering', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: orderableSlug,
           data: { title: 'Original title' },
           overrideAccess: true,
@@ -618,7 +618,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
             },
           }),
         })
-        const storedDoc = await payload.findByID({
+        const storedDoc = await nextbase.findByID({
           id: doc.id,
           collection: orderableSlug,
           overrideAccess: true,
@@ -628,14 +628,14 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(storedDoc.title).toBe('Original title')
       })
 
-      test('should reorder multiple documents in one request', async ({ payload, restClient }) => {
-        const firstDoc = await payload.create({
+      test('should reorder multiple documents in one request', async ({ nextbase, restClient }) => {
+        const firstDoc = await nextbase.create({
           collection: orderableSlug,
           data: { title: 'First queued item' },
           overrideAccess: true,
         })
         createdOrderableIDs.push(firstDoc.id)
-        const secondDoc = await payload.create({
+        const secondDoc = await nextbase.create({
           collection: orderableSlug,
           data: { title: 'Second queued item' },
           overrideAccess: true,
@@ -656,12 +656,12 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
             },
           }),
         })
-        const storedFirstDoc = await payload.findByID({
+        const storedFirstDoc = await nextbase.findByID({
           id: firstDoc.id,
           collection: orderableSlug,
           overrideAccess: true,
         })
-        const storedSecondDoc = await payload.findByID({
+        const storedSecondDoc = await nextbase.findByID({
           id: secondDoc.id,
           collection: orderableSlug,
           overrideAccess: true,
@@ -674,16 +674,16 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should leave a batch unchanged when one document is excluded', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const movableDoc = await payload.create({
+        const movableDoc = await nextbase.create({
           collection: orderableSlug,
           data: { title: 'Movable position' },
           overrideAccess: true,
         })
         createdOrderableIDs.push(movableDoc.id)
-        const fixedDoc = await payload.create({
+        const fixedDoc = await nextbase.create({
           collection: orderableSlug,
           data: { title: 'Fixed position' },
           overrideAccess: true,
@@ -704,12 +704,12 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
             },
           }),
         })
-        const storedMovableDoc = await payload.findByID({
+        const storedMovableDoc = await nextbase.findByID({
           id: movableDoc.id,
           collection: orderableSlug,
           overrideAccess: true,
         })
-        const storedFixedDoc = await payload.findByID({
+        const storedFixedDoc = await nextbase.findByID({
           id: fixedDoc.id,
           collection: orderableSlug,
           overrideAccess: true,
@@ -721,16 +721,16 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should leave a batch unchanged when proposed data is excluded', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const movableDoc = await payload.create({
+        const movableDoc = await nextbase.create({
           collection: orderableSlug,
           data: { title: 'First movable position' },
           overrideAccess: true,
         })
         createdOrderableIDs.push(movableDoc.id)
-        const fixedDoc = await payload.create({
+        const fixedDoc = await nextbase.create({
           collection: orderableSlug,
           data: { title: 'Second movable position' },
           overrideAccess: true,
@@ -738,7 +738,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         createdOrderableIDs.push(fixedDoc.id)
         const movableOrder = movableDoc._order
         const fixedOrder = fixedDoc._order
-        const collection = payload.config.collections.find(({ slug }) => slug === orderableSlug)
+        const collection = nextbase.config.collections.find(({ slug }) => slug === orderableSlug)
 
         if (!collection) {
           throw new Error('Orderable collection not found')
@@ -765,12 +765,12 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           collection.access.update = originalUpdateAccess
         }
 
-        const storedMovableDoc = await payload.findByID({
+        const storedMovableDoc = await nextbase.findByID({
           id: movableDoc.id,
           collection: orderableSlug,
           overrideAccess: true,
         })
-        const storedFixedDoc = await payload.findByID({
+        const storedFixedDoc = await nextbase.findByID({
           id: fixedDoc.id,
           collection: orderableSlug,
           overrideAccess: true,
@@ -782,10 +782,10 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should respect document update constraints when reordering', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const doc = await payload.create({
+        const doc = await nextbase.create({
           collection: orderableSlug,
           data: { title: 'Fixed position' },
           overrideAccess: true,
@@ -805,7 +805,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
             },
           }),
         })
-        const storedDoc = await payload.findByID({
+        const storedDoc = await nextbase.findByID({
           id: doc.id,
           collection: orderableSlug,
           overrideAccess: true,
@@ -816,35 +816,35 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should keep order initialization unchanged when one document is excluded', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const fixedDoc = await payload.create({
+        const fixedDoc = await nextbase.create({
           collection: orderableSlug,
           data: { title: 'Fixed position' },
           overrideAccess: true,
         })
         createdOrderableIDs.push(fixedDoc.id)
-        const movableDoc = await payload.create({
+        const movableDoc = await nextbase.create({
           collection: orderableSlug,
           data: { title: 'Movable position' },
           overrideAccess: true,
         })
         createdOrderableIDs.push(movableDoc.id)
 
-        await payload.db.updateOne({
+        await nextbase.db.updateOne({
           id: movableDoc.id,
           collection: orderableSlug,
           data: { _order: null },
         })
-        await payload.db.updateOne({
+        await nextbase.db.updateOne({
           id: fixedDoc.id,
           collection: orderableSlug,
           data: { _order: null },
         })
 
-        const originalBeginTransaction = payload.db.beginTransaction
-        payload.db.beginTransaction = () => Promise.resolve(null as never)
+        const originalBeginTransaction = nextbase.db.beginTransaction
+        nextbase.db.beginTransaction = () => Promise.resolve(null as never)
 
         let res: Response
         try {
@@ -861,15 +861,15 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
             }),
           })
         } finally {
-          payload.db.beginTransaction = originalBeginTransaction
+          nextbase.db.beginTransaction = originalBeginTransaction
         }
 
-        const storedMovableDoc = await payload.findByID({
+        const storedMovableDoc = await nextbase.findByID({
           id: movableDoc.id,
           collection: orderableSlug,
           overrideAccess: true,
         })
-        const storedFixedDoc = await payload.findByID({
+        const storedFixedDoc = await nextbase.findByID({
           id: fixedDoc.id,
           collection: orderableSlug,
           overrideAccess: true,
@@ -881,7 +881,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should allow reordering with REST API with drafts enabled', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const res = await restClient.POST('/reorder', {
@@ -899,7 +899,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 
         expect(res.status).toStrictEqual(200)
 
-        const ordered = await payload.find({
+        const ordered = await nextbase.find({
           collection: draftsSlug,
           draft: true,
           overrideAccess: true,
@@ -918,10 +918,10 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should not unpublish a published document with a newer draft when reordering', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const publishedDoc = await payload.create({
+        const publishedDoc = await nextbase.create({
           collection: draftsSlug,
           data: {
             _status: 'published',
@@ -930,7 +930,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const target = await payload.create({
+        const target = await nextbase.create({
           collection: draftsSlug,
           data: {
             _status: 'published',
@@ -940,7 +940,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         // Create a newer draft on top of the published version
-        await payload.update({
+        await nextbase.update({
           id: publishedDoc.id,
           collection: draftsSlug,
           data: {
@@ -950,7 +950,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const beforeReorder = await payload.findByID({
+        const beforeReorder = await nextbase.findByID({
           id: publishedDoc.id,
           collection: draftsSlug,
           overrideAccess: true,
@@ -973,7 +973,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 
         expect(res.status).toStrictEqual(200)
 
-        const afterReorder = await payload.findByID({
+        const afterReorder = await nextbase.findByID({
           id: publishedDoc.id,
           collection: draftsSlug,
           overrideAccess: true,
@@ -982,7 +982,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         // Reordering must not unpublish the document
         expect(afterReorder._status).toBe('published')
 
-        const published = await payload.find({
+        const published = await nextbase.find({
           collection: draftsSlug,
           overrideAccess: true,
           where: {
@@ -995,14 +995,14 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(published.docs).toHaveLength(1)
       })
 
-      test('should allow to duplicate with reordable', async ({ payload, restClient }) => {
-        const doc = await payload.create({
+      test('should allow to duplicate with reordable', async ({ nextbase, restClient }) => {
+        const doc = await nextbase.create({
           collection: 'orderable',
           data: { title: 'new document' },
           overrideAccess: true,
         })
 
-        const docDuplicated = await payload.create({
+        const docDuplicated = await nextbase.create({
           collection: 'orderable',
           data: {},
           duplicateFromID: doc.id,
@@ -1024,12 +1024,12 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           }),
         })
 
-        const docAfterReorder = await payload.findByID({
+        const docAfterReorder = await nextbase.findByID({
           id: doc.id,
           collection: 'orderable',
           overrideAccess: true,
         })
-        const docDuplicatedAfterReorder = await payload.findByID({
+        const docDuplicatedAfterReorder = await nextbase.findByID({
           id: docDuplicated.id,
           collection: 'orderable',
           overrideAccess: true,
@@ -1039,10 +1039,10 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         )
       })
 
-      test('should not break with existing base 62 digits', async ({ payload, restClient }) => {
+      test('should not break with existing base 62 digits', async ({ nextbase, restClient }) => {
         const collection = orderableSlug
         // create seed docs with aa, aA, a0 (legacy base64 chars for backward compatibility)
-        const aa = await payload.create({
+        const aa = await nextbase.create({
           collection,
           data: {
             _order: 'aa',
@@ -1050,7 +1050,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           },
           overrideAccess: true,
         })
-        const aA = await payload.create({
+        const aA = await nextbase.create({
           collection,
           data: {
             _order: 'aA',
@@ -1058,7 +1058,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           },
           overrideAccess: true,
         })
-        const a0 = await payload.create({
+        const a0 = await nextbase.create({
           collection,
           data: {
             _order: 'a0',
@@ -1067,7 +1067,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const orderableDoc = await payload.create({
+        const orderableDoc = await nextbase.create({
           collection,
           data: {
             title: 'Base62 new',
@@ -1090,7 +1090,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 
         expect(res.status).toStrictEqual(200)
 
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection,
           overrideAccess: true,
           sort: '-_order',
@@ -1116,12 +1116,12 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should generate case-insensitive-safe keys when moving to first position', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const collection = orderableSlug
 
-        const { docs: allDocs } = await payload.find({
+        const { docs: allDocs } = await nextbase.find({
           collection,
           limit: 1,
           overrideAccess: true,
@@ -1130,7 +1130,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(allDocs).toHaveLength(1)
         const firstDoc = allDocs[0]!
 
-        const newDoc = await payload.create({
+        const newDoc = await nextbase.create({
           collection,
           data: { title: 'Move to first test' },
           overrideAccess: true,
@@ -1151,7 +1151,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 
         expect(res.status).toStrictEqual(200)
 
-        const newDocAfter = await payload.findByID({
+        const newDocAfter = await nextbase.findByID({
           id: newDoc.id,
           collection,
           overrideAccess: true,
@@ -1162,12 +1162,12 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should allow multiple reorders to absolute first position', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const collection = orderableSlug
 
-        const { docs: initialDocs } = await payload.find({
+        const { docs: initialDocs } = await nextbase.find({
           collection,
           limit: 1,
           overrideAccess: true,
@@ -1176,13 +1176,13 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(initialDocs).toHaveLength(1)
         const originalFirst = initialDocs[0]!
 
-        const docA = await payload.create({
+        const docA = await nextbase.create({
           collection,
           data: { title: 'Multi first A' },
           overrideAccess: true,
         })
 
-        const docB = await payload.create({
+        const docB = await nextbase.create({
           collection,
           data: { title: 'Multi first B' },
           overrideAccess: true,
@@ -1201,7 +1201,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           }),
         })
 
-        const docAAfter = await payload.findByID({ id: docA.id, collection, overrideAccess: true })
+        const docAAfter = await nextbase.findByID({ id: docA.id, collection, overrideAccess: true })
         expect(docAAfter._order).toMatch(/^\d/)
 
         const res = await restClient.POST('/reorder', {
@@ -1219,19 +1219,19 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 
         expect(res.status).toStrictEqual(200)
 
-        const docBAfter = await payload.findByID({ id: docB.id, collection, overrideAccess: true })
+        const docBAfter = await nextbase.findByID({ id: docB.id, collection, overrideAccess: true })
 
         expect(docBAfter._order).toMatch(/^\d/)
         expect(parseInt(docBAfter._order, 36)).toBeLessThan(parseInt(docAAfter._order, 36))
       })
 
       test('should handle moving doc from first position and back', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
         const collection = orderableSlug
 
-        const { docs: initialDocs } = await payload.find({
+        const { docs: initialDocs } = await nextbase.find({
           collection,
           limit: 2,
           overrideAccess: true,
@@ -1254,7 +1254,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           }),
         })
 
-        const firstDocMoved = await payload.findByID({
+        const firstDocMoved = await nextbase.findByID({
           id: firstDoc.id,
           collection,
           overrideAccess: true,
@@ -1276,7 +1276,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 
         expect(res.status).toStrictEqual(200)
 
-        const firstDocBack = await payload.findByID({
+        const firstDocBack = await nextbase.findByID({
           id: firstDoc.id,
           collection,
           overrideAccess: true,
@@ -1291,15 +1291,15 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       let orderable2: Orderable
       let orderable3: Orderable
 
-      test.beforeAll(async ({ payloadInstance: payload }) => {
-        related = await payload.create({
+      test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+        related = await nextbase.create({
           collection: orderableJoinSlug,
           data: {
             title: 'test',
           },
           overrideAccess: true,
         })
-        orderable1 = await payload.create({
+        orderable1 = await nextbase.create({
           collection: orderableSlug,
           data: {
             orderableField: related.id,
@@ -1308,7 +1308,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        orderable2 = await payload.create({
+        orderable2 = await nextbase.create({
           collection: orderableSlug,
           data: {
             orderableField: related.id,
@@ -1317,7 +1317,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        orderable3 = await payload.create({
+        orderable3 = await nextbase.create({
           collection: orderableSlug,
           data: {
             orderableField: related.id,
@@ -1331,9 +1331,9 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(orderable1._orderable_orderableJoinField1_order).toBeDefined()
       })
 
-      test('should allow setting the order with the local API', async ({ payload }) => {
+      test('should allow setting the order with the local API', async ({ nextbase }) => {
         // create two orderableJoinSlug docs
-        orderable2 = await payload.update({
+        orderable2 = await nextbase.update({
           id: orderable2.id,
           collection: orderableSlug,
           data: {
@@ -1343,7 +1343,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           },
           overrideAccess: true,
         })
-        const orderable4 = await payload.create({
+        const orderable4 = await nextbase.create({
           collection: orderableSlug,
           data: {
             _orderable_orderableJoinField1_order: 'e2',
@@ -1356,8 +1356,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         expect(orderable4._orderable_orderableJoinField1_order).toBe('e2')
       })
 
-      test('should sort join docs in the correct', async ({ payload }) => {
-        related = await payload.findByID({
+      test('should sort join docs in the correct', async ({ nextbase }) => {
+        related = await nextbase.findByID({
           id: related.id,
           collection: orderableJoinSlug,
           depth: 1,
@@ -1371,17 +1371,17 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should scope join reorder keys to the same parent relation', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const scopedParent = await payload.create({
+        const scopedParent = await nextbase.create({
           collection: orderableJoinSlug,
           data: {
             title: 'scoped parent',
           },
           overrideAccess: true,
         })
-        const otherParent = await payload.create({
+        const otherParent = await nextbase.create({
           collection: orderableJoinSlug,
           data: {
             title: 'other parent',
@@ -1389,7 +1389,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const scopedTarget = await payload.create({
+        const scopedTarget = await nextbase.create({
           collection: orderableSlug,
           data: {
             _orderable_orderableJoinField1_order: 'a0',
@@ -1399,7 +1399,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const scopedNeighbor = await payload.create({
+        const scopedNeighbor = await nextbase.create({
           collection: orderableSlug,
           data: {
             _orderable_orderableJoinField1_order: 'a2',
@@ -1409,7 +1409,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const scopedMovedDoc = await payload.create({
+        const scopedMovedDoc = await nextbase.create({
           collection: orderableSlug,
           data: {
             _orderable_orderableJoinField1_order: 'a3',
@@ -1419,7 +1419,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        await payload.create({
+        await nextbase.create({
           collection: orderableSlug,
           data: {
             _orderable_orderableJoinField1_order: 'a1',
@@ -1448,7 +1448,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 
         expect(reorderBody.orderValues?.[0]).toBe('a1')
 
-        const scopedMovedDocAfter = await payload.findByID({
+        const scopedMovedDocAfter = await nextbase.findByID({
           id: scopedMovedDoc.id,
           collection: orderableSlug,
           overrideAccess: true,
@@ -1466,10 +1466,10 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       })
 
       test('should scope localized join reorder keys with request locale context', async ({
-        payload,
+        nextbase,
         restClient,
       }) => {
-        const enParent = await payload.create({
+        const enParent = await nextbase.create({
           collection: orderableJoinSlug,
           data: {
             title: 'localized parent en',
@@ -1477,7 +1477,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const nbParent = await payload.create({
+        const nbParent = await nextbase.create({
           collection: orderableJoinSlug,
           data: {
             title: 'localized parent nb',
@@ -1485,7 +1485,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const otherNbParent = await payload.create({
+        const otherNbParent = await nextbase.create({
           collection: orderableJoinSlug,
           data: {
             title: 'localized parent other nb',
@@ -1493,7 +1493,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const localizedTarget = await payload.create({
+        const localizedTarget = await nextbase.create({
           collection: orderableSlug,
           data: {
             _orderable_orderableJoinField1_order: 'a0',
@@ -1504,7 +1504,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: localizedTarget.id,
           collection: orderableSlug,
           data: {
@@ -1514,7 +1514,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const localizedNeighbor = await payload.create({
+        const localizedNeighbor = await nextbase.create({
           collection: orderableSlug,
           data: {
             _orderable_orderableJoinField1_order: 'a2',
@@ -1525,7 +1525,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: localizedNeighbor.id,
           collection: orderableSlug,
           data: {
@@ -1535,7 +1535,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        const localizedMovedDoc = await payload.create({
+        const localizedMovedDoc = await nextbase.create({
           collection: orderableSlug,
           data: {
             _orderable_orderableJoinField1_order: 'a3',
@@ -1546,7 +1546,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: localizedMovedDoc.id,
           collection: orderableSlug,
           data: {
@@ -1557,7 +1557,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         })
 
         // This doc only pollutes the EN scope with `a1`.
-        const localizedEnPollution = await payload.create({
+        const localizedEnPollution = await nextbase.create({
           collection: orderableSlug,
           data: {
             _orderable_orderableJoinField1_order: 'a1',
@@ -1568,7 +1568,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: localizedEnPollution.id,
           collection: orderableSlug,
           data: {
@@ -1598,7 +1598,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
         // If scoped to EN (wrong for this scenario), we should NOT get the expected NB key.
         expect(reorderWithoutLocaleBody.orderValues?.[0]).not.toBe('a1')
 
-        await payload.update({
+        await nextbase.update({
           id: localizedMovedDoc.id,
           collection: orderableSlug,
           data: {
@@ -1607,7 +1607,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
           overrideAccess: true,
         })
 
-        await payload.update({
+        await nextbase.update({
           id: localizedMovedDoc.id,
           collection: orderableSlug,
           data: {
@@ -1636,7 +1636,7 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 
         expect(reorderWithLocaleBody.orderValues?.[0]).toBe('a1')
 
-        const localizedMovedDocAfter = await payload.findByID({
+        const localizedMovedDocAfter = await nextbase.findByID({
           id: localizedMovedDoc.id,
           collection: orderableSlug,
           overrideAccess: true,
@@ -1648,8 +1648,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
   })
 
   test.describe('REST API', () => {
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      await createData(payload, 'posts', [
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      await createData(nextbase, 'posts', [
         { number: 1, number2: 10, text: 'Post 1' },
         { number: 2, number2: 10, text: 'Post 2' },
         { number: 3, number2: 5, text: 'Post 3' },
@@ -1659,8 +1659,8 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
       ])
     })
 
-    test.afterAll(async ({ payloadInstance }) => {
-      await payloadInstance.delete({ collection: 'posts', overrideAccess: true, where: {} })
+    test.afterAll(async ({ nextbaseInstance }) => {
+      await nextbaseInstance.delete({ collection: 'posts', overrideAccess: true, where: {} })
     })
 
     test.describe('Single sort field', () => {
@@ -1803,11 +1803,11 @@ test.suite('Sort', { config: './config.ts', resetBetweenTests: false }, () => {
 })
 
 async function createData(
-  payload: Payload,
+  nextbase: Nextbase,
   collection: CollectionSlug,
   data: Record<string, any>[],
 ) {
   for (const item of data) {
-    await payload.create({ collection, data: item, overrideAccess: true })
+    await nextbase.create({ collection, data: item, overrideAccess: true })
   }
 }

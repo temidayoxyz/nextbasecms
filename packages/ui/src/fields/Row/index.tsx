@@ -1,5 +1,5 @@
 'use client'
-import type { RowFieldClientProps } from 'payload'
+import type { RowFieldClientProps } from 'nextbase'
 
 import React from 'react'
 

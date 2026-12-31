@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .field-select {
     display: flex;
     flex-direction: column;

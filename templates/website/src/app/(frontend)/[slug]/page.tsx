@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 
-import { PayloadRedirects } from '@/components/PayloadRedirects'
-import configPromise from '@payload-config'
-import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
+import { NextbaseRedirects } from '@/components/NextbaseRedirects'
+import configPromise from '@nextbase-config'
+import { getNextbase, type RequiredDataFromCollectionSlug } from 'nextbase'
 import { getWebsiteAccess } from '@/utilities/getWebsiteAccess'
 import React, { cache } from 'react'
 import { homeStatic } from '@/endpoints/seed/home-static'
@@ -14,8 +14,8 @@ import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 
 export async function generateStaticParams() {
-  const payload = await getPayload({ config: configPromise })
-  const pages = await payload.find({
+  const nextbase = await getNextbase({ config: configPromise })
+  const pages = await nextbase.find({
     collection: 'pages',
     draft: false,
     limit: 1000,
@@ -61,7 +61,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   }
 
   if (!page) {
-    return <PayloadRedirects url={url} />
+    return <NextbaseRedirects url={url} />
   }
 
   const { hero, layout } = page
@@ -70,7 +70,7 @@ export default async function Page({ params: paramsPromise }: Args) {
     <article className="pt-16 pb-24">
       <PageClient />
       {/* Allows redirects for valid pages too */}
-      <PayloadRedirects disableNotFound url={url} />
+      <NextbaseRedirects disableNotFound url={url} />
 
       {access.draft && <LivePreviewListener />}
 
@@ -92,9 +92,9 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
 }
 
 const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {
-  const { payload, access } = await getWebsiteAccess()
+  const { nextbase, access } = await getWebsiteAccess()
 
-  const result = await payload.find({
+  const result = await nextbase.find({
     collection: 'pages',
     depth: 2,
     ...access,

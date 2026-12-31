@@ -1,6 +1,6 @@
 'use client'
 
-import type { ClientConfig, RichTextFieldClient } from 'payload'
+import type { ClientConfig, RichTextFieldClient } from 'nextbase'
 
 import type {
   ClientFeatureProviderMap,

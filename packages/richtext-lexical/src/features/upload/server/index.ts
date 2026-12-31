@@ -1,6 +1,6 @@
-import type { CollectionSlug, Config, Field, FieldSchemaMap, UploadCollectionSlug } from 'payload'
+import type { CollectionSlug, Config, Field, FieldSchemaMap, UploadCollectionSlug } from 'nextbase'
 
-import { sanitizeFields } from 'payload'
+import { sanitizeFields } from 'nextbase'
 
 import type { UploadFeaturePropsClient } from '../client/index.js'
 
@@ -11,7 +11,7 @@ import { filterEnabledRelationshipCollections } from '../../relationship/shared/
 import { createNode } from '../../typeUtilities.js'
 import { uploadPopulationPromiseHOC } from './graphQLPopulationPromise.js'
 import { i18n } from './i18n.js'
-import { PAYLOAD_UPLOAD } from './markdownTransformer.js'
+import { NEXTBASE_UPLOAD } from './markdownTransformer.js'
 import { UploadServerNode } from './nodes/UploadNode.js'
 import { createUploadNodeJSONSchema, createUploadNodeJSONSchemaHashKey } from './schema.js'
 import { uploadValidation } from './validate.js'
@@ -50,7 +50,7 @@ export type UploadFeatureProps = {
    * Sets a maximum population depth for this upload (not the fields for this upload), regardless of the remaining depth when the respective field is reached.
    * This behaves exactly like the maxDepth properties of relationship and upload fields.
    *
-   * {@link https://payloadcms.com/docs/getting-started/concepts#field-level-max-depth}
+   * {@link /docs/getting-started/concepts#field-level-max-depth}
    */
   maxDepth?: number
 } & ExclusiveUploadFeatureProps
@@ -104,7 +104,7 @@ export const UploadFeature = createServerFeature<
     }
 
     return {
-      ClientFeature: '@payloadcms/richtext-lexical/client#UploadFeatureClient',
+      ClientFeature: '@nextbasecms/richtext-lexical/client#UploadFeatureClient',
       clientFeatureProps: clientProps,
       generateSchemaMap: ({ props }) => {
         if (!props?.collections) {
@@ -125,7 +125,7 @@ export const UploadFeature = createServerFeature<
         return schemaMap
       },
       i18n,
-      markdownTransformers: [PAYLOAD_UPLOAD],
+      markdownTransformers: [NEXTBASE_UPLOAD],
       nodes: [
         createNode({
           getSubFields: ({ node, req }) => {
@@ -140,7 +140,7 @@ export const UploadFeature = createServerFeature<
             if (!props.enabledCollectionSlugs.includes(node.relationTo)) {
               return null
             }
-            const collection = req ? req.payload.collections[node?.relationTo] : null
+            const collection = req ? req.nextbase.collections[node?.relationTo] : null
 
             if (collection) {
               const collectionFieldSchema = props?.collections?.[node?.relationTo]?.fields
@@ -174,7 +174,7 @@ export const UploadFeature = createServerFeature<
                 if (!node?.value || !props.enabledCollectionSlugs.includes(node.relationTo)) {
                   return node
                 }
-                const collection = req.payload.collections[node?.relationTo]
+                const collection = req.nextbase.collections[node?.relationTo]
 
                 if (!collection) {
                   return node

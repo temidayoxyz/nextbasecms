@@ -1,21 +1,21 @@
 export const syncPriceJSON = async (args) => {
-  const { event, payload, stripe } = args
+  const { event, nextbase, stripe } = args
 
   const customerStripeID = event.data.object.customer
 
-  payload.logger.info(
-    `🪝 A price was created or updated in Stripe on customer ID: ${customerStripeID}, syncing price JSON to Payload...`,
+  nextbase.logger.info(
+    `🪝 A price was created or updated in Stripe on customer ID: ${customerStripeID}, syncing price JSON to Nextbase...`,
   )
 
   const { id: eventID, default_price } = event.data.object
 
-  let payloadProductID
+  let nextbaseProductID
 
-  // First lookup the product in Payload
+  // First lookup the product in Nextbase
   try {
-    payload.logger.info(`- Looking up existing Payload product with Stripe ID: ${eventID}...`)
+    nextbase.logger.info(`- Looking up existing Nextbase product with Stripe ID: ${eventID}...`)
 
-    const productQuery = await payload.find({
+    const productQuery = await nextbase.find({
       collection: 'products',
       where: {
         stripeID: {
@@ -25,22 +25,22 @@ export const syncPriceJSON = async (args) => {
       overrideAccess: true,
     })
 
-    payloadProductID = productQuery.docs?.[0]?.id
+    nextbaseProductID = productQuery.docs?.[0]?.id
 
-    if (payloadProductID) {
-      payload.logger.info(
+    if (nextbaseProductID) {
+      nextbase.logger.info(
         `- Found existing product with Stripe ID: ${eventID}, saving price JSON...`,
       )
     }
   } catch (error: any) {
-    payload.logger.error(`Error finding product ${error?.message}`)
+    nextbase.logger.error(`Error finding product ${error?.message}`)
   }
 
   try {
     const stripePrice = await stripe.prices.retrieve(default_price)
 
-    await payload.update({
-      id: payloadProductID,
+    await nextbase.update({
+      id: nextbaseProductID,
       collection: 'products',
       data: {
         price: {
@@ -51,8 +51,8 @@ export const syncPriceJSON = async (args) => {
       overrideAccess: true,
     })
 
-    payload.logger.info(`✅ Successfully updated product price.`)
+    nextbase.logger.info(`✅ Successfully updated product price.`)
   } catch (error) {
-    payload.logger.error(`- Error updating product price: ${error}`)
+    nextbase.logger.error(`- Error updating product price: ${error}`)
   }
 }

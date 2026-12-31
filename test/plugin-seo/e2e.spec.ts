@@ -2,18 +2,18 @@ import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import path from 'path'
-import { getFileByPath } from 'payload'
-import { wait } from 'payload/shared'
+import { getFileByPath } from 'nextbase'
+import { wait } from 'nextbase/shared'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../__helpers/shared/sdk/index.js'
-import type { Config, Page as PayloadPage } from './payload-types.js'
+import type { NextbaseTestSDK } from '../__helpers/shared/sdk/index.js'
+import type { Config, Page as NextbasePage } from './nextbase-types.js'
 
 import { checkFocusIndicators } from '../__helpers/e2e/checkFocusIndicators.js'
 import { saveDocAndAssert, switchTab, waitForFormReady } from '../__helpers/e2e/helpers.js'
 import { runAxeScan } from '../__helpers/e2e/runAxeScan.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
@@ -26,14 +26,14 @@ const { afterEach, beforeAll, beforeEach, describe } = test
 
 let url: AdminUrlUtil
 let page: Page
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 let id: string
 let serverURL: string
 
 describe('SEO Plugin', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({ dirname }))
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({ dirname }))
     url = new AdminUrlUtil(serverURL, 'pages')
 
     const context = await browser.newContext()
@@ -42,14 +42,14 @@ describe('SEO Plugin', () => {
     const filePath = path.resolve(dirname, './image-1.jpg')
     const file = await getFileByPath(filePath)
 
-    const mediaDoc = await payload.create({
+    const mediaDoc = await nextbase.create({
       collection: mediaSlug,
       data: {},
       file,
       overrideAccess: true,
     })
 
-    const createdPage = await payload.create({
+    const createdPage = await nextbase.create({
       collection: 'pages',
       data: {
         slug: 'test-page',
@@ -151,13 +151,13 @@ describe('SEO Plugin', () => {
 
       afterEach(async () => {
         for (const createdPageID of createdPageIDs) {
-          await payload.delete({ id: createdPageID, collection: 'pages', overrideAccess: true })
+          await nextbase.delete({ id: createdPageID, collection: 'pages', overrideAccess: true })
         }
         createdPageIDs.length = 0
       })
 
       test('should update the search result preview URL after saving', async () => {
-        const previewPage = await payload.create({
+        const previewPage = await nextbase.create({
           collection: 'pages',
           data: {
             slug: 'preview-url-page',
@@ -199,7 +199,7 @@ describe('SEO Plugin', () => {
       // Go to account page
       await page.goto(url.account)
 
-      const languageField = page.locator('.payload-settings__language .react-select')
+      const languageField = page.locator('.nextbase-settings__language .react-select')
       const options = page.locator('.rs__option')
 
       // Change language to Spanish
@@ -226,7 +226,7 @@ describe('SEO Plugin', () => {
       await switchTab(page, '.tabs-field__tab-button:has-text("SEO")')
 
       const scanResults = await runAxeScan({
-        exclude: ['.field-description'], // known issue - reported elsewhere @todo: remove this once fixed - see report https://github.com/payloadcms/payload/discussions/14489
+        exclude: ['.field-description'], // known issue - reported elsewhere @todo: remove this once fixed - see report https://example.invalid/nextbase/discussions/14489
         include: ['#field-meta'],
         page,
         testInfo,

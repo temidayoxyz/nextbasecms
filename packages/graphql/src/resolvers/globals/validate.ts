@@ -3,10 +3,10 @@ import type {
   GlobalSlug,
   SanitizedGlobalConfig,
   ValidationResult,
-} from 'payload'
+} from 'nextbase'
 import type { DeepPartial } from 'ts-essentials'
 
-import { isolateObjectProperty } from 'payload'
+import { isolateObjectProperty } from 'nextbase'
 
 import type { Context } from '../types.js'
 
@@ -30,9 +30,9 @@ export function validateResolver<TSlug extends GlobalSlug>(
 ): Resolver<TSlug> {
   return async function resolver(_, args, context: Context) {
     const { req } = context
-    const locale = req.payload.config.localization ? args.locale || req.locale : null
+    const locale = req.nextbase.config.localization ? args.locale || req.locale : null
 
-    return req.payload.validateGlobal({
+    return req.nextbase.validateGlobal({
       slug: globalConfig.slug as TSlug,
       data: args.data,
       draft: args.draft,

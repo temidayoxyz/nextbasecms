@@ -1,5 +1,5 @@
 import type { SQL } from 'drizzle-orm'
-import type { FlattenedField, JoinQuery, PayloadRequest, SelectType } from 'payload'
+import type { FlattenedField, JoinQuery, NextbaseRequest, SelectType } from 'nextbase'
 
 import type { DrizzleAdapter, DrizzleTransaction, GenericColumn } from '../types.js'
 
@@ -25,7 +25,7 @@ type BaseArgs = {
   isRestoringVersion?: boolean
   joinQuery?: JoinQuery
   path?: string
-  req?: Partial<PayloadRequest>
+  req?: Partial<NextbaseRequest>
   tableName: string
 }
 

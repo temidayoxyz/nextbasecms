@@ -27,7 +27,7 @@ import type {
   TextareaField,
   TextField,
   UploadField,
-} from 'payload'
+} from 'nextbase'
 
 import {
   GraphQLBoolean,
@@ -41,8 +41,8 @@ import {
   GraphQLUnionType,
 } from 'graphql'
 import { DateTimeResolver, EmailAddressResolver } from 'graphql-scalars'
-import { combineQueries, createDataloaderCacheKey, MissingEditorProp, toWords } from 'payload'
-import { fieldAffectsData, tabHasName } from 'payload/shared'
+import { combineQueries, createDataloaderCacheKey, MissingEditorProp, toWords } from 'nextbase'
+import { fieldAffectsData, tabHasName } from 'nextbase/shared'
 
 import type { Context } from '../resolvers/types.js'
 
@@ -182,7 +182,7 @@ export const fieldToSchemaMap: FieldToSchemaMap = {
     const blockTypes: GraphQLObjectType<any, any>[] = field.blocks.reduce((acc, _block) => {
       const blockSlug = typeof _block === 'string' ? _block : _block.slug
       if (!graphqlResult.types.blockTypes[blockSlug]) {
-        // TODO: iterate over blocks mapped to block slug in v4, or pass through payload.blocks
+        // TODO: iterate over blocks mapped to block slug in v4, or pass through nextbase.blocks
         const block =
           typeof _block === 'string' ? config.blocks.find((b) => b.slug === _block) : _block
 
@@ -462,7 +462,7 @@ export const fieldToSchemaMap: FieldToSchemaMap = {
         }
 
         if (count && limit === 0) {
-          return await req.payload.count({
+          return await req.nextbase.count({
             collection,
             overrideAccess: false,
             req,
@@ -470,7 +470,7 @@ export const fieldToSchemaMap: FieldToSchemaMap = {
           })
         }
 
-        const { docs, totalDocs } = await req.payload.find({
+        const { docs, totalDocs } = await req.nextbase.find({
           collection,
           depth: 0,
           draft,
@@ -700,7 +700,7 @@ export const fieldToSchemaMap: FieldToSchemaMap = {
                 id = relatedDoc.value
               }
 
-              const result = await context.req.payloadDataLoader.load(
+              const result = await context.req.nextbaseDataLoader.load(
                 createDataloaderCacheKey({
                   collectionSlug: collectionSlug as string,
                   currentDepth: 0,
@@ -750,7 +750,7 @@ export const fieldToSchemaMap: FieldToSchemaMap = {
 
         if (id) {
           if (graphQLCollections.some((collection) => collection.slug === relatedCollectionSlug)) {
-            const relatedDocument = await context.req.payloadDataLoader.load(
+            const relatedDocument = await context.req.nextbaseDataLoader.load(
               createDataloaderCacheKey({
                 collectionSlug: relatedCollectionSlug as string,
                 currentDepth: 0,
@@ -1119,7 +1119,7 @@ export const fieldToSchemaMap: FieldToSchemaMap = {
                 id = relatedDoc.value
               }
 
-              const result = await context.req.payloadDataLoader.load(
+              const result = await context.req.nextbaseDataLoader.load(
                 createDataloaderCacheKey({
                   collectionSlug: collectionSlug as string,
                   currentDepth: 0,
@@ -1169,7 +1169,7 @@ export const fieldToSchemaMap: FieldToSchemaMap = {
 
         if (id) {
           if (graphQLCollections.some((collection) => collection.slug === relatedCollectionSlug)) {
-            const relatedDocument = await context.req.payloadDataLoader.load(
+            const relatedDocument = await context.req.nextbaseDataLoader.load(
               createDataloaderCacheKey({
                 collectionSlug: relatedCollectionSlug as string,
                 currentDepth: 0,

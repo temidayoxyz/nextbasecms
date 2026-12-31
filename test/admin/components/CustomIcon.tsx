@@ -1,6 +1,6 @@
 'use client'
 
-import type { CollectionIconProps } from 'payload'
+import type { CollectionIconProps } from 'nextbase'
 
 import React from 'react'
 

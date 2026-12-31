@@ -1,4 +1,4 @@
-import type { CollectionPreferences, SanitizedCollectionConfig } from 'payload'
+import type { CollectionPreferences, SanitizedCollectionConfig } from 'nextbase'
 
 /**
  * Resolve the list layout for a collection. A saved preference wins, then `admin.defaultDocumentLayout`.

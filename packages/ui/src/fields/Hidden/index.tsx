@@ -1,6 +1,6 @@
 'use client'
 
-import type { HiddenFieldProps } from 'payload'
+import type { HiddenFieldProps } from 'nextbase'
 
 import React, { useEffect } from 'react'
 

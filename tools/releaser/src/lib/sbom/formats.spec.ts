@@ -34,15 +34,15 @@ describe('toSbomFileName', () => {
     expect(
       toSbomFileName({
         format: cyclonedx,
-        name: '@payloadcms/db-postgres',
+        name: '@nextbasecms/db-postgres',
         version: '4.0.0-beta.3',
       }),
-    ).toBe('payloadcms-db-postgres-4.0.0-beta.3.cdx.json')
+    ).toBe('nextbasecms-db-postgres-4.0.0-beta.3.cdx.json')
   })
 
   it('should keep unscoped names', () => {
-    expect(toSbomFileName({ format: spdx, name: 'payload', version: '4.0.0-beta.3' })).toBe(
-      'payload-4.0.0-beta.3.spdx.json',
+    expect(toSbomFileName({ format: spdx, name: 'nextbase', version: '4.0.0-beta.3' })).toBe(
+      'nextbase-4.0.0-beta.3.spdx.json',
     )
   })
 })
@@ -50,11 +50,11 @@ describe('toSbomFileName', () => {
 describe('buildSbomArgs', () => {
   it('should build one split call with a filter per package', () => {
     expect(
-      buildSbomArgs({ format: cyclonedx, outDir: '/out', packages: [pkg('payload'), pkg('ui')] }),
+      buildSbomArgs({ format: cyclonedx, outDir: '/out', packages: [pkg('nextbase'), pkg('ui')] }),
     ).toEqual([
       'sbom',
       '--filter',
-      './packages/payload',
+      './packages/nextbase',
       '--filter',
       './packages/ui',
       '--prod',
@@ -74,7 +74,7 @@ describe('buildSbomArgs', () => {
   })
 
   it('should use spdx flags and extension for spdx', () => {
-    const args = buildSbomArgs({ format: spdx, outDir: '/out', packages: [pkg('payload')] })
+    const args = buildSbomArgs({ format: spdx, outDir: '/out', packages: [pkg('nextbase')] })
 
     expect(args).toContain('spdx')
     expect(args).not.toContain('--sbom-spec-version')

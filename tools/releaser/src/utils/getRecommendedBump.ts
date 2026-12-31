@@ -11,7 +11,7 @@ export async function getRecommendedBump(
 ) {
   if (!config) {
     config = await loadChangelogConfig(process.cwd(), {
-      repo: 'payloadcms/payload',
+      repo: 'nextbasecms/nextbase',
     })
   }
   const commits = await getLatestCommits(fromVersion, toVersion, config)

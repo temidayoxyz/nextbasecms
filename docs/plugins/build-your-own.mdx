@@ -9,7 +9,7 @@ keywords: plugins, template, config, configuration, extensions, custom, document
 Building your own [Nextbase CMS Plugin](./overview) is easy, and if you're already familiar with Nextbase CMS then you'll have everything you need to get started. You can either start from scratch or use the [Plugin Template](#plugin-template) to get up and running quickly.
 
 <Banner type="success">
-  To use the template, run `npx create-payload-app@latest --template plugin`
+  To use the template, run `npx create-nextbase-app@latest --template plugin`
   directly in your terminal.
 </Banner>
 
@@ -56,7 +56,7 @@ The initialization process goes in the following order:
 
 ## Plugin Template
 
-In the [Nextbase CMS Plugin Template](https://github.com/payloadcms/payload/tree/main/templates/plugin), you will see a common file structure that is used across plugins:
+In the [Nextbase CMS Plugin Template](/templates/plugin), you will see a common file structure that is used across plugins:
 
 1. `/` root folder - general configuration
 2. `/src` folder - everything related to the plugin
@@ -80,10 +80,10 @@ If you're starting from scratch, you can easily setup a dev environment like thi
 ```
 mkdir dev
 cd dev
-npx create-payload-app@latest
+npx create-nextbase-app@latest
 ```
 
-If you're using the plugin template, the dev folder is built out for you and the `samplePlugin` has already been installed in `dev/payload.config.ts`.
+If you're using the plugin template, the dev folder is built out for you and the `samplePlugin` has already been installed in `dev/nextbase.config.ts`.
 
 ```
   plugins: [
@@ -94,7 +94,7 @@ If you're using the plugin template, the dev folder is built out for you and the
   ]
 ```
 
-You can add to the `dev/payload.config.ts` and build out the dev project as needed to test your plugin.
+You can add to the `dev/nextbase.config.ts` and build out the dev project as needed to test your plugin.
 
 When you're ready to start development, navigate into this folder with `cd dev`
 
@@ -111,12 +111,12 @@ Jest organizes tests into test suites and cases. We recommend creating tests bas
 The plugin template provides a stubbed out test suite at `dev/plugin.spec.ts` which is ready to go - just add in your own test conditions and you're all set!
 
 ```
-let payload: Payload
+let nextbase: Nextbase
 
 describe('Plugin tests', () => {
   // Example test to check for seeded data
   it('seeds data accordingly', async () => {
-    const newCollectionQuery = await payload.find({
+    const newCollectionQuery = await nextbase.find({
       collection: 'newCollection',
       overrideAccess: true,
       sort: 'createdAt',
@@ -136,18 +136,18 @@ For development and testing, you will likely need some data to work with. You ca
 In the plugin template, you can navigate to `dev/src/server.ts` and see an example seed function.
 
 ```
-if (process.env.PAYLOAD_SEED === 'true') {
-    await seed(payload)
+if (process.env.NEXTBASE_SEED === 'true') {
+    await seed(nextbase)
 }
 ```
 
 A sample seed function has been created for you at `dev/src/seed`, update this file with additional data as needed.
 
 ```
-export const seed = async (payload: Payload): Promise<void> => {
-  payload.logger.info('Seeding data...')
+export const seed = async (nextbase: Nextbase): Promise<void> => {
+  nextbase.logger.info('Seeding data...')
 
-  await payload.create({
+  await nextbase.create({
     collection: 'new-collection',
     overrideAccess: true,
     data: {
@@ -165,7 +165,7 @@ export const seed = async (payload: Payload): Promise<void> => {
 Now that we have our environment setup and dev project ready to go - it's time to build the plugin!
 
 ```
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
 export const samplePlugin =
   (pluginOptions: PluginTypes) =>
@@ -199,8 +199,8 @@ export const samplePlugin =
     */
 
     // If you wanted to add to the onInit:
-    config.onInit = async payload => {
-      if (incomingConfig.onInit) await incomingConfig.onInit(payload)
+    config.onInit = async nextbase => {
+      if (incomingConfig.onInit) await incomingConfig.onInit(nextbase)
       // Add additional onInit code here
     }
 
@@ -250,11 +250,11 @@ Function properties cannot use spread syntax. The way to extend them is to execu
 Here is an example extending the `onInit` property:
 
 ```
-config.onInit = async payload => {
-  if (incomingConfig.onInit) await incomingConfig.onInit(payload)
+config.onInit = async nextbase => {
+  if (incomingConfig.onInit) await incomingConfig.onInit(nextbase)
 
   // Add additional onInit code by using the onInitExtension function
-  onInitExtension(pluginOptions, payload)
+  onInitExtension(pluginOptions, nextbase)
 }
 ```
 
@@ -291,9 +291,9 @@ If you've configured tests for your package, integrate them into your workflow t
 
 The best way to share and allow others to use your plugin once it is complete is to publish an npm package. This process is straightforward and well documented, find out more about [creating and publishing a npm package here](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/).
 
-### Add payload-plugin topic tag
+### Add nextbase-plugin topic tag
 
-Apply the tag **payload-plugin** to your GitHub repository. This will boost the visibility of your plugin and ensure it gets listed with [existing Nextbase CMS plugins](https://github.com/topics/payload-plugin).
+Apply the tag **nextbase-plugin** to your GitHub repository. This will boost the visibility of your plugin and ensure it gets listed with [existing Nextbase CMS plugins](https://github.com/topics/nextbase-plugin).
 
 ### Use Semantic Versioning (SemVer)
 

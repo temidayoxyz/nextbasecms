@@ -1,9 +1,9 @@
 import type { Page } from '@playwright/test'
 
 import { expect } from '@playwright/test'
-import { wait } from 'payload/shared'
+import { wait } from 'nextbase/shared'
 
-import type { Config, Post } from '../../payload-types.js'
+import type { Config, Post } from '../../nextbase-types.js'
 
 import {
   checkBreadcrumb,
@@ -13,7 +13,7 @@ import {
 } from '../../../__helpers/e2e/helpers.js'
 import { test } from '../../../__helpers/e2e/playwright.js'
 import { AdminUrlUtil } from '../../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../../__setup/e2e/ensureCompilationIsDone.js'
 import { initPage } from '../../../__setup/e2e/initPage.js'
 import {
@@ -53,12 +53,12 @@ const { beforeAll, beforeEach, describe } = test
 const title = 'Title'
 const description = 'Description'
 
-let payload: PayloadTestSDK<Config>
+let nextbase: NextbaseTestSDK<Config>
 
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import type { PayloadTestSDK } from '../../../__helpers/shared/sdk/index.js'
+import type { NextbaseTestSDK } from '../../../__helpers/shared/sdk/index.js'
 
 import { navigateToDoc } from '../../../__helpers/e2e/navigateToDoc.js'
 import { getSelectMenu, selectInput } from '../../../__helpers/e2e/selectInput.js'
@@ -87,7 +87,7 @@ describe('Document View', () => {
     const prebuild = false // Boolean(process.env.CI)
 
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ payload, serverURL } = await initPayloadE2ENoConfig<Config>({
+    ;({ nextbase, serverURL } = await initNextbaseE2ENoConfig<Config>({
       dirname,
       prebuild,
     }))
@@ -115,7 +115,7 @@ describe('Document View', () => {
   describe('API view', () => {
     describe('should not render API tab when disabled in config', () => {
       test('collections', async () => {
-        const noAPIViewDoc = await payload.create({
+        const noAPIViewDoc = await nextbase.create({
           collection: noApiViewCollectionSlug,
           data: {},
           overrideAccess: true,
@@ -765,7 +765,7 @@ describe('Document View', () => {
     })
 
     test('should publish all locales from the secondary option', async () => {
-      const localizedDocument = await payload.create({
+      const localizedDocument = await nextbase.create({
         collection: localizedCollectionSlug,
         data: {
           title: 'English draft',
@@ -774,7 +774,7 @@ describe('Document View', () => {
         locale: 'en',
       })
 
-      await payload.update({
+      await nextbase.update({
         id: localizedDocument.id,
         collection: localizedCollectionSlug,
         data: {
@@ -787,7 +787,7 @@ describe('Document View', () => {
       await page.goto(localizedURL.edit(localizedDocument.id))
       await saveDocAndAssert(page, '#publish-all-locales')
 
-      const publishedDocuments = await payload.find({
+      const publishedDocuments = await nextbase.find({
         collection: localizedCollectionSlug,
         draft: true,
         locale: 'all',
@@ -989,7 +989,7 @@ describe('Document View', () => {
 })
 
 async function createPost(overrides?: Partial<Post>): Promise<Post> {
-  return payload.create({
+  return nextbase.create({
     collection: postsCollectionSlug,
     data: {
       description,

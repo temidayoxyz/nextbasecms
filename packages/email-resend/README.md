@@ -5,7 +5,7 @@ This adapter allows you to send emails using the [Resend](https://resend.com) RE
 ## Installation
 
 ```sh
-pnpm add @payloadcms/email-resend
+pnpm add @nextbasecms/email-resend
 ```
 
 ## Usage
@@ -17,8 +17,8 @@ pnpm add @payloadcms/email-resend
 - Configure the email adapter
 
 ```ts
-// payload.config.js
-import { resendAdapter } from '@payloadcms/email-resend'
+// nextbase.config.js
+import { resendAdapter } from '@nextbasecms/email-resend'
 
 export default buildConfig({
   email: resendAdapter({

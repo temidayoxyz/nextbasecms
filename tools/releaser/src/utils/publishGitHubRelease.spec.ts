@@ -20,7 +20,7 @@ describe('isGitHubReleasePublished', () => {
 
     await expect(isGitHubReleasePublished({ fetchImpl, tag })).resolves.toBe(published)
     expect(fetchImpl).toHaveBeenCalledWith(
-      'https://api.github.com/repos/payloadcms/payload/releases/tags/v4.0.0-beta.10',
+      'https://api.github.com/repos/nextbasecms/nextbase/releases/tags/v4.0.0-beta.10',
       expect.objectContaining({ method: 'GET' }),
     )
   })
@@ -129,7 +129,7 @@ describe('publishGitHubRelease', () => {
       fetchImpl: fetchImpl as unknown as typeof fetch,
     })
 
-    expect(releaseUrl).toBe('https://github.com/payloadcms/payload/releases/tag/v4.0.0-canary.10')
+    expect(releaseUrl).toBe('https://example.invalid/nextbase/releases/tag/v4.0.0-canary.10')
     // Only the list call happened — no PATCH/POST was attempted.
     expect(fetchImpl).toHaveBeenCalledTimes(1)
     expect(log).toHaveBeenCalledWith(expect.stringMatching(/^::warning .*left unchanged/))

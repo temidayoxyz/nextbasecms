@@ -1,10 +1,10 @@
-import type { PayloadServerReactComponent, SanitizedCollectionConfig } from 'payload'
+import type { NextbaseServerReactComponent, SanitizedCollectionConfig } from 'nextbase'
 
 import React from 'react'
 
 import { CustomUploadClient } from './index.client.js'
 
-export const CustomUploadRSC: PayloadServerReactComponent<
+export const CustomUploadRSC: NextbaseServerReactComponent<
   SanitizedCollectionConfig['admin']['components']['edit']['Upload']
 > = () => {
   return (

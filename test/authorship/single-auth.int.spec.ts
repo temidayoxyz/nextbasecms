@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { expect } from 'vitest'
 
@@ -7,7 +7,7 @@ import { menuSlug, postsSlug, usersSlug } from './slugs.js'
 
 type TestUser = { collection: string; id: number | string } & Record<string, unknown>
 
-let payload: Payload
+let nextbase: Nextbase
 
 let user: TestUser
 
@@ -15,7 +15,7 @@ const createdPostIDs: (number | string)[] = []
 const createdUserIDs: (number | string)[] = []
 
 const createPost = async ({ data, user }: { data: Record<string, unknown>; user?: TestUser }) => {
-  const doc = await payload.create({
+  const doc = await nextbase.create({
     collection: postsSlug,
     data,
     depth: 0,
@@ -32,23 +32,23 @@ test.suite(
   'Authorship - single auth collection',
   { config: './config.single-auth.ts', resetBetweenTests: false },
   () => {
-    test.beforeAll(async ({ payloadInstance }) => {
-      payload = payloadInstance
+    test.beforeAll(async ({ nextbaseInstance }) => {
+      nextbase = nextbaseInstance
 
       const userDoc = (
-        await payload.find({ collection: usersSlug, depth: 0, limit: 1, overrideAccess: true })
+        await nextbase.find({ collection: usersSlug, depth: 0, limit: 1, overrideAccess: true })
       ).docs[0]!
       user = { ...userDoc, collection: usersSlug }
     })
 
     test.afterEach(async () => {
       for (const id of createdPostIDs) {
-        await payload.delete({ id, collection: postsSlug, overrideAccess: true }).catch(() => null)
+        await nextbase.delete({ id, collection: postsSlug, overrideAccess: true }).catch(() => null)
       }
       createdPostIDs.length = 0
 
       for (const id of createdUserIDs) {
-        await payload.delete({ id, collection: usersSlug, overrideAccess: true })
+        await nextbase.delete({ id, collection: usersSlug, overrideAccess: true })
       }
       createdUserIDs.length = 0
     })
@@ -63,7 +63,7 @@ test.suite(
     test('should set updatedBy on update and leave createdBy unchanged', async () => {
       const post = await createPost({ data: { title: 'created' }, user })
 
-      const updated = await payload.update({
+      const updated = await nextbase.update({
         id: post.id,
         collection: postsSlug,
         data: { title: 'updated' },
@@ -90,7 +90,7 @@ test.suite(
     test('should populate createdBy to the related user document when depth is requested', async () => {
       const created = await createPost({ data: { title: 'populated' }, user })
 
-      const post = await payload.findByID({
+      const post = await nextbase.findByID({
         id: created.id,
         collection: postsSlug,
         depth: 1,
@@ -104,7 +104,7 @@ test.suite(
     })
 
     test('should stamp and preserve createdBy on a global draft with defaults', async () => {
-      const menu = await payload.updateGlobal({
+      const menu = await nextbase.updateGlobal({
         slug: menuSlug,
         data: { title: 'menu' },
         depth: 0,
@@ -115,15 +115,15 @@ test.suite(
       expect(menu.createdBy).toEqual({ relationTo: usersSlug, value: user.id })
       expect(menu.updatedBy).toEqual({ relationTo: usersSlug, value: user.id })
 
-      const editor = await payload.create({
+      const editor = await nextbase.create({
         collection: usersSlug,
-        data: { email: 'global-editor@payloadcms.com', password: 'test' },
+        data: { email: 'global-editor@nextbasecms.com', password: 'test' },
         overrideAccess: true,
       })
 
       createdUserIDs.push(editor.id)
 
-      const updatedMenu = await payload.updateGlobal({
+      const updatedMenu = await nextbase.updateGlobal({
         slug: menuSlug,
         data: { title: 'Edited draft' },
         depth: 0,
@@ -134,7 +134,7 @@ test.suite(
       expect(updatedMenu.createdBy).toEqual({ relationTo: usersSlug, value: user.id })
       expect(updatedMenu.updatedBy).toEqual({ relationTo: usersSlug, value: editor.id })
 
-      const savedMenu = await payload.findGlobal({
+      const savedMenu = await nextbase.findGlobal({
         slug: menuSlug,
         depth: 0,
         draft: true,

@@ -1,7 +1,7 @@
-import type { ImportMap, SanitizedCollectionConfig } from 'payload'
+import type { ImportMap, SanitizedCollectionConfig } from 'nextbase'
 
 import { dequal } from 'dequal'
-import { parsePayloadComponent } from 'payload/shared'
+import { parseNextbaseComponent } from 'nextbase/shared'
 
 import type { CollectionIcons, IconVariants } from './index.js'
 
@@ -29,15 +29,15 @@ export function getCollectionIcons({
 
     // Sanitization supplies these defaults for hierarchy collections.
     if (
-      component === '@payloadcms/ui#DiagramIcon' ||
-      component === '@payloadcms/ui#FolderIcon' ||
-      component === '@payloadcms/ui#TagIcon'
+      component === '@nextbasecms/ui#DiagramIcon' ||
+      component === '@nextbasecms/ui#FolderIcon' ||
+      component === '@nextbasecms/ui#TagIcon'
     ) {
       icons.set(slug, component)
       continue
     }
 
-    const { exportName, path } = parsePayloadComponent(component)
+    const { exportName, path } = parseNextbaseComponent(component)
     const key = `${path}#${exportName}`
     const entries = cache.get(key) ?? []
     const { clientProps, serverProps } = typeof component === 'string' ? {} : component

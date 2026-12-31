@@ -1,4 +1,4 @@
-import { Gutter } from '@payloadcms/ui'
+import { Gutter } from '@nextbasecms/ui'
 
 import React, { Fragment } from 'react'
 

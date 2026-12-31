@@ -1,9 +1,9 @@
 'use client'
 
-import type { TFunction } from '@payloadcms/translations'
-import type { FormState } from 'payload'
+import type { TFunction } from '@nextbasecms/translations'
+import type { FormState } from 'nextbase'
 
-import { EmailAndUsernameFields, Form, useTranslation } from '@payloadcms/ui'
+import { EmailAndUsernameFields, Form, useTranslation } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant, VariantRow } from '../../shared.js'
@@ -13,7 +13,7 @@ const emailDefault: FormState = {
 }
 
 const emailWithValue: FormState = {
-  email: { initialValue: 'email@payloadcms.com', valid: true, value: 'email@payloadcms.com' },
+  email: { initialValue: 'email@nextbasecms.com', valid: true, value: 'email@nextbasecms.com' },
 }
 
 const emailError: FormState = {
@@ -31,7 +31,7 @@ const bothDefault: FormState = {
 }
 
 const bothWithValue: FormState = {
-  email: { initialValue: 'email@payloadcms.com', valid: true, value: 'email@payloadcms.com' },
+  email: { initialValue: 'email@nextbasecms.com', valid: true, value: 'email@nextbasecms.com' },
   username: { initialValue: 'figgy', valid: true, value: 'figgy' },
 }
 

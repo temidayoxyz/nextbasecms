@@ -1,7 +1,7 @@
 import { cn } from '@/utilities/ui'
 import React from 'react'
 
-import type { Post } from '@/payload-types'
+import type { Post } from '@/nextbase-types'
 
 import { Card } from '@/components/Card'
 

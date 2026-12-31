@@ -1,10 +1,10 @@
 /* eslint-disable no-console */
 'use client'
 
-import type { Column, SchedulePublish } from 'payload'
+import type { Column, SchedulePublish } from 'nextbase'
 
 import { TZDateMini as TZDate } from '@date-fns/tz/date/mini'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import { endOfDay, isSameDay, startOfDay } from 'date-fns'
 import { transpose } from 'date-fns/transpose'
 import React, { useCallback, useMemo } from 'react'

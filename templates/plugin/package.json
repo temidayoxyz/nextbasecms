@@ -33,9 +33,9 @@
     "clean": "rimraf {dist,*.tsbuildinfo}",
     "copyfiles": "copyfiles -u 1 \"src/**/*.{html,css,scss,ttf,woff,woff2,eot,svg,jpg,png,json}\" dist/",
     "dev": "next dev dev --turbo",
-    "dev:generate-importmap": "pnpm dev:payload generate:importmap",
-    "dev:generate-types": "pnpm dev:payload generate:types",
-    "dev:payload": "cross-env PAYLOAD_CONFIG_PATH=./dev/payload.config.ts payload",
+    "dev:generate-importmap": "pnpm dev:nextbase generate:importmap",
+    "dev:generate-types": "pnpm dev:nextbase generate:types",
+    "dev:nextbase": "cross-env NEXTBASE_CONFIG_PATH=./dev/nextbase.config.ts nextbase",
     "generate:importmap": "pnpm dev:generate-importmap",
     "generate:types": "pnpm dev:generate-types",
     "lint": "eslint",
@@ -46,14 +46,14 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
-    "@payloadcms/db-mongodb": "4.0.0-beta.15",
-    "@payloadcms/db-postgres": "4.0.0-beta.15",
-    "@payloadcms/db-sqlite": "4.0.0-beta.15",
-    "@payloadcms/eslint-config": "3.28.0",
-    "@payloadcms/next": "4.0.0-beta.15",
-    "@payloadcms/richtext-lexical": "4.0.0-beta.15",
-    "@payloadcms/transformer-sharp": "4.0.0-beta.15",
-    "@payloadcms/ui": "4.0.0-beta.15",
+    "@nextbasecms/db-mongodb": "4.0.0-beta.15",
+    "@nextbasecms/db-postgres": "4.0.0-beta.15",
+    "@nextbasecms/db-sqlite": "4.0.0-beta.15",
+    "@nextbasecms/eslint-config": "3.28.0",
+    "@nextbasecms/next": "4.0.0-beta.15",
+    "@nextbasecms/richtext-lexical": "4.0.0-beta.15",
+    "@nextbasecms/transformer-sharp": "4.0.0-beta.15",
+    "@nextbasecms/ui": "4.0.0-beta.15",
     "@playwright/test": "1.63.0",
     "@swc-node/register": "1.10.9",
     "@swc/cli": "0.6.0",
@@ -69,7 +69,7 @@
     "next": "16.5.0",
     "open": "^10.1.0",
     "oxfmt": "^0.73.0",
-    "payload": "4.0.0-beta.15",
+    "nextbase": "4.0.0-beta.15",
     "qs-esm": "8.0.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -80,7 +80,7 @@
     "vitest": "5.0.1"
   },
   "peerDependencies": {
-    "payload": "^4.0.0-beta.15"
+    "nextbase": "^4.0.0-beta.15"
   },
   "engines": {
     "node": "^24.22.3 || >=26.13.1",

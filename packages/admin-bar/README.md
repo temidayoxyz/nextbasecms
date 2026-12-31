@@ -5,16 +5,16 @@ Add editing controls to a React site. The default link shows Nextbase CMS. Pass 
 ### Installation
 
 ```bash
-pnpm i @payloadcms/admin-bar
+pnpm i @nextbasecms/admin-bar
 ```
 
 ### Basic Usage
 
 ```jsx
-import { PayloadAdminBar } from '@payloadcms/admin-bar'
+import { NextbaseAdminBar } from '@nextbasecms/admin-bar'
 
 export const App = () => {
-  return <PayloadAdminBar cmsURL="https://cms.website.com" collection="pages" id="12345" />
+  return <NextbaseAdminBar cmsURL="https://cms.website.com" collection="pages" id="12345" />
 }
 ```
 
@@ -67,7 +67,7 @@ export const getStaticProps = async ({ params: { slug } }) => {
 Now your app can forward these props onto the admin bar. Something like this:
 
 ```ts
-import { PayloadAdminBar } from '@payloadcms/admin-bar';
+import { NextbaseAdminBar } from '@nextbasecms/admin-bar';
 
 export const App = (appProps) => {
   const {
@@ -79,7 +79,7 @@ export const App = (appProps) => {
   } = appProps;
 
   return (
-    <PayloadAdminBar
+    <NextbaseAdminBar
       {...{
         cmsURL: 'https://cms.website.com',
         collection,
@@ -98,9 +98,9 @@ export const App = (appProps) => {
 | cmsURL             | `string`                                                                                                                 | true     | `http://localhost:8000` | `serverURL` as defined in your CMS configuration                                                |
 | adminPath          | `string`                                                                                                                 | false    | /admin                  | `routes` as defined in your CMS configuration                                                   |
 | apiPath            | `string`                                                                                                                 | false    | /api                    | `routes` as defined in your CMS configuration                                                   |
-| authCollectionSlug | `string`                                                                                                                 | false    | 'users'                 | Slug of your [auth collection](https://payloadcms.com/docs/configuration/collections)                                                                      |
-| collectionSlug     | `string`                                                                                                                 | true     | undefined               | Slug of your [collection](https://payloadcms.com/docs/configuration/collections)                                                                           |
-| collectionLabels   | `{ singular?: string, plural?: string }`                                                                                 | false    | undefined               | Labels of your [collection](https://payloadcms.com/docs/configuration/collections)                                                                         |
+| authCollectionSlug | `string`                                                                                                                 | false    | 'users'                 | Slug of your [auth collection](/docs/configuration/collections)                                                                      |
+| collectionSlug     | `string`                                                                                                                 | true     | undefined               | Slug of your [collection](/docs/configuration/collections)                                                                           |
+| collectionLabels   | `{ singular?: string, plural?: string }`                                                                                 | false    | undefined               | Labels of your [collection](/docs/configuration/collections)                                                                         |
 | id                 | `string`                                                                                                                 | true     | undefined               | id of the document                                                                                                                                         |
 | logo               | `ReactElement`                                                                                                           | false    | undefined               | Custom logo                                                                                                                                                |
 | classNames         | `{ logo?: string, user?: string, controls?: string, create?: string, logout?: string, edit?: string, preview?: string }` | false    | undefined               | Custom class names, one for each rendered element                                                                                                          |
@@ -113,7 +113,7 @@ export const App = (appProps) => {
 | previewProps       | `{[key: string]?: unknown}`                                                                                              | false    | undefined               | Custom props                                                                                                                                               |
 | style              | `CSSProperties`                                                                                                          | false    | undefined               | Custom inline style                                                                                                                                        |
 | unstyled           | `boolean`                                                                                                                | false    | undefined               | If true, renders no inline style                                                                                                                           |
-| onAuthChange       | `(user: PayloadMeUser) => void`                                                                                          | false    | undefined               | Fired on each auth change                                                                                                                                  |
+| onAuthChange       | `(user: NextbaseMeUser) => void`                                                                                          | false    | undefined               | Fired on each auth change                                                                                                                                  |
 | devMode            | `boolean`                                                                                                                | false    | undefined               | If true, fakes authentication (useful when dealing with [SameSite cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie/SameSite)) |
 | preview            | `boolean`                                                                                                                | false    | undefined               | If true, renders an exit button with your `onPreviewExit` handler)                                                                                         |
 | onPreviewExit      | `function`                                                                                                               | false    | undefined               | Callback for the preview button `onClick` event)                                                                                                           |

@@ -1,4 +1,4 @@
-import { CheckIcon } from '@payloadcms/ui/rsc'
+import { CheckIcon } from '@nextbasecms/ui/rsc'
 import escapeHTML from 'escape-html'
 
 import type { HTMLConvertersAsync } from '../../../../features/converters/lexicalToHtml/async/types.js'

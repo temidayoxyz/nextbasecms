@@ -2,7 +2,7 @@ import type { AsyncLocalStorage } from 'node:async_hooks'
 
 import { expect } from 'vitest'
 
-import { payloadAdminSplatRoute } from '../../packages/tanstack-start/src/adapters/views/index.js'
+import { nextbaseAdminSplatRoute } from '../../packages/tanstack-start/src/adapters/views/index.js'
 import { test } from '../__helpers/int/vitest.js'
 
 test.suite('Admin route search params', {}, () => {
@@ -66,9 +66,9 @@ test.suite('Admin route cancellation', {}, () => {
     await navigation
   })
 
-  test('should preserve a returned page payload when the router cancels its loader', async () => {
+  test('should preserve a returned page nextbase when the router cancels its loader', async () => {
     const { abortController, loadSignal, navigation, resolve } = startNavigation()
-    const data = { rscPayload: { page: 'Returned page' } }
+    const data = { rscNextbase: { page: 'Returned page' } }
 
     resolve(data)
 
@@ -102,7 +102,7 @@ function startNavigation() {
     resolve = resolveLoad
     reject = rejectLoad
   })
-  const { loader } = payloadAdminSplatRoute({
+  const { loader } = nextbaseAdminSplatRoute({
     load: ({ signal }) => {
       loadSignal = signal
       return promise
@@ -125,7 +125,7 @@ async function loadSearchParams({
   searchStr: string
 }) {
   let search: unknown
-  const { loader } = payloadAdminSplatRoute({
+  const { loader } = nextbaseAdminSplatRoute({
     load: ({ data }) => {
       search = data.search
       return Promise.resolve({})
@@ -145,7 +145,7 @@ async function loadSearchParams({
 /**
  * Runs `run` the way a Start server request does. Every copy of Start shares
  * this AsyncLocalStorage through a global symbol, so the context reaches the
- * copy `@payloadcms/tanstack-start` resolves.
+ * copy `@nextbasecms/tanstack-start` resolves.
  */
 function runInServerStartContext<T>({
   getRouter,

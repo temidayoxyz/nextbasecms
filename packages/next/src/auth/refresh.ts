@@ -1,8 +1,8 @@
 'use server'
 
-import type { RefreshArgs } from 'payload/auth'
+import type { RefreshArgs } from 'nextbase/auth'
 
-import { refresh as refreshFn } from 'payload/auth'
+import { refresh as refreshFn } from 'nextbase/auth'
 
 import { nextServerAdapter } from '../adapters/server.js'
 

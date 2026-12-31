@@ -15,10 +15,10 @@ describe('resolveSelfCommand', () => {
   it('uses npx for an installed copy under node_modules', () => {
     expect(
       resolveSelfCommand({
-        argv1: '/home/me/proj/node_modules/@payloadcms/codemod/bin/cli.js',
+        argv1: '/home/me/proj/node_modules/@nextbasecms/codemod/bin/cli.js',
         override: undefined,
       }),
-    ).toBe(`npx @payloadcms/codemod@${packageJson.version}`)
+    ).toBe(`npx @nextbasecms/codemod@${packageJson.version}`)
   })
 
   it('points at the local build for a source checkout', () => {
@@ -29,7 +29,7 @@ describe('resolveSelfCommand', () => {
 
   it('falls back to npx when argv1 is missing', () => {
     expect(resolveSelfCommand({ argv1: undefined, override: undefined })).toBe(
-      `npx @payloadcms/codemod@${packageJson.version}`,
+      `npx @nextbasecms/codemod@${packageJson.version}`,
     )
   })
 })

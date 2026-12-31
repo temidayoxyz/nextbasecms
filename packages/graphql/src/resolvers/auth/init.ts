@@ -1,4 +1,4 @@
-import { initOperation, isolateObjectProperty } from 'payload'
+import { initOperation, isolateObjectProperty } from 'nextbase'
 
 import type { Context } from '../types.js'
 

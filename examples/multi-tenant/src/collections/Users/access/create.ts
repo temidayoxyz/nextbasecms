@@ -1,6 +1,6 @@
-import type { Access } from 'payload'
+import type { Access } from 'nextbase'
 
-import type { Tenant, User } from '../../../payload-types'
+import type { Tenant, User } from '../../../nextbase-types'
 
 import { isSuperAdmin } from '../../../access/isSuperAdmin'
 import { getUserTenantIDs } from '../../../utilities/getUserTenantIDs'

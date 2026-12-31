@@ -1,9 +1,9 @@
 'use client'
 
-import { ConfirmationModal } from '@payloadcms/ui/elements/ConfirmationModal'
-import { useModal } from '@payloadcms/ui/elements/Modal'
-import { Popup, PopupList } from '@payloadcms/ui/elements/Popup'
-import { ModalContainer, ModalProvider } from '@payloadcms/ui/providers/Modal'
+import { ConfirmationModal } from '@nextbasecms/ui/elements/ConfirmationModal'
+import { useModal } from '@nextbasecms/ui/elements/Modal'
+import { Popup, PopupList } from '@nextbasecms/ui/elements/Popup'
+import { ModalContainer, ModalProvider } from '@nextbasecms/ui/providers/Modal'
 import React, { useState } from 'react'
 
 import { ShadowRoot } from './ShadowRoot/index.js'

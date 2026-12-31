@@ -1,4 +1,4 @@
-import { withPayload } from '@payloadcms/next/withPayload'
+import { withNextbase } from '@nextbasecms/next/withNextbase'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -25,4 +25,4 @@ const nextConfig = {
   },
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+export default withNextbase(nextConfig, { devBundleServerPackages: false })

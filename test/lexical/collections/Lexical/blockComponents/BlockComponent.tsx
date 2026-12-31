@@ -1,13 +1,13 @@
 'use client'
 
-import type { LexicalBlockClientProps } from '@payloadcms/richtext-lexical'
+import type { LexicalBlockClientProps } from '@nextbasecms/richtext-lexical'
 
 import {
   BlockCollapsible,
   BlockEditButton,
   BlockRemoveButton,
-} from '@payloadcms/richtext-lexical/client'
-import { useFormFields } from '@payloadcms/ui'
+} from '@nextbasecms/richtext-lexical/client'
+import { useFormFields } from '@nextbasecms/ui'
 import React from 'react'
 
 export const BlockComponent: React.FC<LexicalBlockClientProps> = () => {

@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .rah-static {
     interpolate-size: allow-keywords;
     height: 0;

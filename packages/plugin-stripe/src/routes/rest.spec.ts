@@ -1,6 +1,6 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-import { UnauthorizedError } from 'payload'
+import { UnauthorizedError } from 'nextbase'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { SanitizedStripePluginConfig, StripeRESTAccess } from '../types.js'
@@ -11,11 +11,11 @@ const mocks = vi.hoisted(() => ({
   stripeProxy: vi.fn(),
 }))
 
-vi.mock('payload', async (importOriginal) => {
-  const payload = await importOriginal<typeof import('payload')>()
+vi.mock('nextbase', async (importOriginal) => {
+  const nextbase = await importOriginal<typeof import('nextbase')>()
 
   return {
-    ...payload,
+    ...nextbase,
     addDataAndFileToRequest: mocks.addDataAndFileToRequest,
     canAccessAdmin: mocks.canAccessAdmin,
   }
@@ -50,14 +50,14 @@ const createRequest = ({
   stripeArgs?: unknown
   stripeMethod?: unknown
   user?: null | { collection: string; id: string }
-} = {}): PayloadRequest =>
+} = {}): NextbaseRequest =>
   ({
     data: { stripeArgs, stripeMethod },
-    payload: {
+    nextbase: {
       logger: { error: loggerError },
     },
     user,
-  }) as unknown as PayloadRequest
+  }) as unknown as NextbaseRequest
 
 describe('stripeREST', () => {
   beforeEach(() => {

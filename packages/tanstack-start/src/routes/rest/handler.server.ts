@@ -1,7 +1,7 @@
-import type { SanitizedConfig } from 'payload'
+import type { SanitizedConfig } from 'nextbase'
 
-import { handleEndpoints } from 'payload'
-import { formatAdminURL, stripTrailingSlash } from 'payload/shared'
+import { handleEndpoints } from 'nextbase'
+import { formatAdminURL, stripTrailingSlash } from 'nextbase/shared'
 
 import '../../utilities/devConfigReload.server.js'
 
@@ -12,7 +12,7 @@ const getAPIPath = ({ config, path }: { config: SanitizedConfig; path: string })
   )
 
 /**
- * Routes a TanStack Start API request to Payload's GraphQL handler, the GraphQL Playground, or
+ * Routes a TanStack Start API request to Nextbase's GraphQL handler, the GraphQL Playground, or
  * the REST endpoint handler. The framework adapter wires this into the app's API route and
  * supplies the resolved `config`.
  */

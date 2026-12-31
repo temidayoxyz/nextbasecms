@@ -1,6 +1,6 @@
 import { existsSync, rmSync } from 'fs'
 import path from 'path'
-import { buildConfig, getPayload } from 'payload'
+import { buildConfig, getNextbase } from 'nextbase'
 import { fileURLToPath } from 'url'
 
 import { test } from '../../__helpers/int/vitest.js'
@@ -24,8 +24,8 @@ test.suite('SQL migrations', { db: (adapter) => adapter === 'postgres' }, () => 
     const init = databaseAdapter.init
 
     // set options
-    databaseAdapter.init = ({ payload }) => {
-      const adapter = init({ payload })
+    databaseAdapter.init = ({ nextbase }) => {
+      const adapter = init({ nextbase })
       adapter.migrationDir = path.resolve(dirname, 'migrations')
       adapter.push = false
       return adapter
@@ -44,13 +44,13 @@ test.suite('SQL migrations', { db: (adapter) => adapter === 'postgres' }, () => 
       ],
     })
 
-    const payload = await getPayload({ config })
+    const nextbase = await getNextbase({ config })
 
-    await payload.db.createMigration({ payload })
-    await payload.db.migrate()
-    await payload.db.migrateDown()
+    await nextbase.db.createMigration({ nextbase })
+    await nextbase.db.migrate()
+    await nextbase.db.migrateDown()
 
-    await payload.db.dropDatabase({ adapter: payload.db })
-    await payload.destroy()
+    await nextbase.db.dropDatabase({ adapter: nextbase.db })
+    await nextbase.destroy()
   })
 })

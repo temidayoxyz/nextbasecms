@@ -3,7 +3,7 @@ import type { KeyboardEventHandler } from 'react'
 import type { GroupBase, MenuListProps, MenuProps } from 'react-select'
 
 import { arrayMove, horizontalListSortingStrategy } from '@dnd-kit/sortable'
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { useCallback, useEffect, useId, useMemo, useState } from 'react'
 import Select from 'react-select'
 import CreatableSelect from 'react-select/creatable'

@@ -34,9 +34,9 @@ We recommend at least `18.5.0` to ensure compatibility with the plugin.
 Then, in your `plugins` array of your [Nextbase CMS Config](/docs/configuration/overview), call the plugin with:
 
 ```ts
-import { ecommercePlugin } from '@payloadcms/plugin-ecommerce'
-import { stripeAdapter } from '@payloadcms/plugin-ecommerce/payments/stripe'
-import { buildConfig } from 'payload'
+import { ecommercePlugin } from '@nextbasecms/plugin-ecommerce'
+import { stripeAdapter } from '@nextbasecms/plugin-ecommerce/payments/stripe'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // Nextbase CMS config...
@@ -86,15 +86,15 @@ You can also add your own webhooks to handle [events from Stripe](https://docs.s
 | Argument | Type             | Description                     |
 | -------- | ---------------- | ------------------------------- |
 | event    | `Stripe.Event`   | The Stripe event object         |
-| req      | `PayloadRequest` | The Nextbase CMS request object      |
+| req      | `NextbaseRequest` | The Nextbase CMS request object      |
 | stripe   | `Stripe`         | The initialized Stripe instance |
 
 You can add a webhook like so:
 
 ```ts
-import { ecommercePlugin } from '@payloadcms/plugin-ecommerce'
-import { stripeAdapter } from '@payloadcms/plugin-ecommerce/payments/stripe'
-import { buildConfig } from 'payload'
+import { ecommercePlugin } from '@nextbasecms/plugin-ecommerce'
+import { stripeAdapter } from '@nextbasecms/plugin-ecommerce/payments/stripe'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // Nextbase CMS config...
@@ -111,7 +111,7 @@ export default buildConfig({
             webhooks: {
               'payment_intent.succeeded': ({ event, req }) => {
                 console.log({ event, data: event.data.object })
-                req.payload.logger.info('Payment succeeded')
+                req.nextbase.logger.info('Payment succeeded')
               },
             },
           }),
@@ -171,8 +171,8 @@ stripe trigger payment_intent.succeeded
 The most straightforward way to use Stripe on the frontend is with the `EcommerceProvider` component and the `stripeAdapterClient` function. Wrap your application in the provider and pass in the Stripe adapter with your publishable key:
 
 ```ts
-import { EcommerceProvider } from '@payloadcms/plugin-ecommerce/client/react'
-import { stripeAdapterClient } from '@payloadcms/plugin-ecommerce/payments/stripe'
+import { EcommerceProvider } from '@nextbasecms/plugin-ecommerce/client/react'
+import { stripeAdapterClient } from '@nextbasecms/plugin-ecommerce/payments/stripe'
 
 <EcommerceProvider
   paymentMethods={[
@@ -216,7 +216,7 @@ The `initiatePayment` function is called when a payment is initiated. At this st
 | `transactionsSlug` | `Transaction`    | The transaction being processed.              |
 | `data`             | `object`         | The cart associated with the transaction.     |
 | `customersSlug`    | `string`         | The customer associated with the transaction. |
-| `req`              | `PayloadRequest` | The Nextbase CMS request object.                   |
+| `req`              | `NextbaseRequest` | The Nextbase CMS request object.                   |
 
 The data object will contain the following properties:
 
@@ -242,12 +242,12 @@ A heavily simplified example of implementing `initiatePayment` could look like:
 import {
   PaymentAdapter,
   PaymentAdapterArgs,
-} from '@payloadcms/plugin-ecommerce'
+} from '@nextbasecms/plugin-ecommerce'
 import Stripe from 'stripe'
 
 export const initiatePayment: NonNullable<PaymentAdapter>['initiatePayment'] =
   async ({ data, req, transactionsSlug }) => {
-    const payload = req.payload
+    const nextbase = req.nextbase
 
     // Check for any required data
     const currency = data.currency
@@ -278,7 +278,7 @@ export const initiatePayment: NonNullable<PaymentAdapter>['initiatePayment'] =
       const paymentIntent = await stripe.paymentIntents.create()
 
       // Create a transaction for the payment intent in the database
-      const transaction = await payload.create({
+      const transaction = await nextbase.create({
         collection: transactionsSlug,
         overrideAccess: true,
         data: {},
@@ -293,7 +293,7 @@ export const initiatePayment: NonNullable<PaymentAdapter>['initiatePayment'] =
 
       return returnData
     } catch (error) {
-      payload.logger.error(error, 'Error initiating payment with Stripe')
+      nextbase.logger.error(error, 'Error initiating payment with Stripe')
 
       throw new Error(
         error instanceof Error
@@ -316,7 +316,7 @@ The `confirmOrder` function is called after a payment is completed on the fronte
 | `customersSlug`    | `string`         | The customers collection slug.                                                                                                  |
 | `data`             | `object`         | The cart associated with the transaction.                                                                                       |
 | `finalizeOrder`    | `function`       | Atomically creates or finds the canonical order and applies the cart, inventory, and transaction side effects after validation. |
-| `req`              | `PayloadRequest` | The Nextbase CMS request object.                                                                                                     |
+| `req`              | `NextbaseRequest` | The Nextbase CMS request object.                                                                                                     |
 
 The data object will contain any data the frontend chooses to send through and at a minimum the following:
 
@@ -346,12 +346,12 @@ A heavily simplified example of implementing `confirmOrder` could look like:
 import {
   PaymentAdapter,
   PaymentAdapterArgs,
-} from '@payloadcms/plugin-ecommerce'
+} from '@nextbasecms/plugin-ecommerce'
 import Stripe from 'stripe'
 
 export const confirmOrder: NonNullable<PaymentAdapter>['confirmOrder'] =
   async ({ data, finalizeOrder, req, transactionsSlug = 'transactions' }) => {
-    const payload = req.payload
+    const nextbase = req.nextbase
 
     const customerEmail = data.customerEmail
     const paymentIntentID = data.paymentIntentID as string
@@ -360,7 +360,7 @@ export const confirmOrder: NonNullable<PaymentAdapter>['confirmOrder'] =
 
     try {
       // Find our existing transaction by the payment intent ID
-      const transactionsResults = await payload.find({
+      const transactionsResults = await nextbase.find({
         collection: transactionsSlug,
         overrideAccess: true,
         where: {
@@ -392,7 +392,7 @@ export const confirmOrder: NonNullable<PaymentAdapter>['confirmOrder'] =
         transactionID: transaction.id,
       }
     } catch (error) {
-      payload.logger.error(error, 'Error initiating payment with Stripe')
+      nextbase.logger.error(error, 'Error initiating payment with Stripe')
     }
   }
 ```

@@ -1,5 +1,5 @@
 'use client'
-import { collectionDefaults, isNumber } from 'payload/shared'
+import { collectionDefaults, isNumber } from 'nextbase/shared'
 import React from 'react'
 
 import { ChevronIcon } from '../../icons/Chevron/index.js'

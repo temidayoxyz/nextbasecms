@@ -1,4 +1,4 @@
-import { addDataAndFileToRequest, type DefaultDocumentIDType, type Endpoint } from 'payload'
+import { addDataAndFileToRequest, type DefaultDocumentIDType, type Endpoint } from 'nextbase'
 
 import type {
   CurrenciesConfig,
@@ -64,7 +64,7 @@ export const initiatePaymentHandler: InitiatePayment =
   async (req) => {
     await addDataAndFileToRequest(req)
     const data = req.data
-    const payload = req.payload
+    const nextbase = req.nextbase
     const user = req.user as null | UserWithCart
 
     let currency: string = currenciesConfig.defaultCurrency
@@ -112,7 +112,7 @@ export const initiatePaymentHandler: InitiatePayment =
           req.query.secret = cartSecret
         }
 
-        cart = await payload.findByID({
+        cart = await nextbase.findByID({
           id: cartID,
           collection: cartsSlug,
           depth: 2,
@@ -202,7 +202,7 @@ export const initiatePaymentHandler: InitiatePayment =
       if (item.product && !item.variant) {
         const id = typeof item.product === 'object' ? item.product.id : item.product
 
-        const product = await payload.findByID({
+        const product = await nextbase.findByID({
           id,
           collection: productsSlug,
           depth: 0,
@@ -236,7 +236,7 @@ export const initiatePaymentHandler: InitiatePayment =
             })
           }
         } catch (error) {
-          payload.logger.error(
+          nextbase.logger.error(
             error,
             'Error validating product or variant during payment initiation.',
           )
@@ -255,7 +255,7 @@ export const initiatePaymentHandler: InitiatePayment =
         if (item.variant) {
           const id = typeof item.variant === 'object' ? item.variant.id : item.variant
 
-          const variant = await payload.findByID({
+          const variant = await nextbase.findByID({
             id,
             collection: variantsSlug,
             depth: 0,
@@ -296,7 +296,7 @@ export const initiatePaymentHandler: InitiatePayment =
               })
             }
           } catch (error) {
-            payload.logger.error(
+            nextbase.logger.error(
               error,
               'Error validating product or variant during payment initiation.',
             )
@@ -330,7 +330,7 @@ export const initiatePaymentHandler: InitiatePayment =
 
       return Response.json(paymentResponse)
     } catch (error) {
-      payload.logger.error(error, 'Error initiating payment.')
+      nextbase.logger.error(error, 'Error initiating payment.')
 
       return Response.json(
         {

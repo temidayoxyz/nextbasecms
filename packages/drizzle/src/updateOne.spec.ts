@@ -15,7 +15,7 @@ const conditionalWhere = { conditional: true }
 
 const adapter = {
   drizzle: {},
-  payload: {
+  nextbase: {
     collections: {
       users: {
         config: {

@@ -1,5 +1,5 @@
 'use client'
-import type { ClientCollectionConfig, TypeWithID } from 'payload'
+import type { ClientCollectionConfig, TypeWithID } from 'nextbase'
 
 import React from 'react'
 

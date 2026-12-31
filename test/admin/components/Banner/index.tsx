@@ -1,4 +1,4 @@
-import { Banner as PayloadBanner } from '@payloadcms/ui'
+import { Banner as NextbaseBanner } from '@nextbasecms/ui'
 
 export function Banner(props: {
   children?: React.ReactNode
@@ -8,8 +8,8 @@ export function Banner(props: {
 }) {
   const { children, className, description, message } = props
   return (
-    <PayloadBanner className={className} type="success">
+    <NextbaseBanner className={className} type="success">
       {children || message || description || 'A custom banner component'}
-    </PayloadBanner>
+    </NextbaseBanner>
   )
 }

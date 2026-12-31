@@ -1,4 +1,4 @@
-import type { FilterOptionsResult } from 'payload'
+import type { FilterOptionsResult } from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 

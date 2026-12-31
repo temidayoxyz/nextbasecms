@@ -1,4 +1,4 @@
-import type { DocumentSubViewTypes, ViewTypes } from 'payload'
+import type { DocumentSubViewTypes, ViewTypes } from 'nextbase'
 
 export function getDocumentViewInfo(segments: string[]): {
   documentSubViewType?: DocumentSubViewTypes

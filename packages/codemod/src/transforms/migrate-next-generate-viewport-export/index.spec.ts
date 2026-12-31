@@ -10,12 +10,12 @@ const here = dirname(fileURLToPath(import.meta.url))
 const fixture = (name: string) => readFile(join(here, name), 'utf8')
 
 describe('migrate-next-generate-viewport-export', () => {
-  it('adds generateViewport re-export to app layouts that use Payloads shared viewport helper', async () => {
+  it('adds generateViewport re-export to app layouts that use Nextbases shared viewport helper', async () => {
     const input = await fixture('basic.input.ts')
     const output = await fixture('basic.output.ts')
 
     const result = await runTransform({
-      filename: '/project/app/(payload)/layout.tsx',
+      filename: '/project/app/(nextbase)/layout.tsx',
       source: input,
       transform: migrateNextGenerateViewportExport,
     })
@@ -27,7 +27,7 @@ describe('migrate-next-generate-viewport-export', () => {
     const output = await fixture('basic.output.ts')
 
     const result = await runTransform({
-      filename: '/project/app/(payload)/layout.tsx',
+      filename: '/project/app/(nextbase)/layout.tsx',
       source: output,
       transform: migrateNextGenerateViewportExport,
     })
@@ -40,7 +40,7 @@ describe('migrate-next-generate-viewport-export', () => {
     const output = await fixture('non-matching.output.ts')
 
     const result = await runTransform({
-      filename: '/project/app/(payload)/layout.tsx',
+      filename: '/project/app/(nextbase)/layout.tsx',
       source: input,
       transform: migrateNextGenerateViewportExport,
     })

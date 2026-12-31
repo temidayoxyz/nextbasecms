@@ -1,7 +1,7 @@
 'use client'
-import type { ClientField, Field, SanitizedCollectionConfig } from 'payload'
+import type { ClientField, Field, SanitizedCollectionConfig } from 'nextbase'
 
-import { isFieldDisabled } from 'payload/shared'
+import { isFieldDisabled } from 'nextbase/shared'
 import React, { useMemo } from 'react'
 
 import { ChevronIcon } from '../../icons/Chevron/index.js'

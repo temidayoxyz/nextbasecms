@@ -1,7 +1,7 @@
 'use client'
-import type { CodeFieldClientProps } from 'payload'
+import type { CodeFieldClientProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { CodeEditor } from '../../elements/CodeEditor/index.js'

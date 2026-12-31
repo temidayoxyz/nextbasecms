@@ -1,14 +1,14 @@
 import type { Metadata } from 'next/types'
 
 import { CollectionArchive } from '@/components/CollectionArchive'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import React from 'react'
-import { Post } from '@/payload-types'
+import { Post } from '@/nextbase-types'
 import { Search } from '@/search/Component'
 import PageClient from './page.client'
 import { getTranslations } from 'next-intl/server'
-import { TypedLocale } from 'payload'
+import { TypedLocale } from 'nextbase'
 
 type Args = {
   searchParams: Promise<{
@@ -24,10 +24,10 @@ export default async function Page({
 }: Args) {
   const { q: query } = await searchParamsPromise
   const { locale } = await paramsPromise
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
   const t = await getTranslations()
 
-  const posts = await payload.find({
+  const posts = await nextbase.find({
     collection: 'search',
     depth: 1,
     limit: 12,
@@ -84,6 +84,6 @@ export default async function Page({
 
 export function generateMetadata(): Metadata {
   return {
-    title: `Payload Website Template Search`,
+    title: `Nextbase Website Template Search`,
   }
 }

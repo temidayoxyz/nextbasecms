@@ -4,7 +4,7 @@ const IGNORED_PATTERNS: RegExp[] = [
   /yarn\.lock$/,
   /\.snap$/,
   /(^|\/)dist\//,
-  /payload-types\.ts$/,
+  /nextbase-types\.ts$/,
 ]
 
 export function isIgnoredFile(filePath: string): boolean {

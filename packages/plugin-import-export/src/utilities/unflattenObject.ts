@@ -1,4 +1,4 @@
-import type { FlattenedField, PayloadRequest } from 'payload'
+import type { FlattenedField, NextbaseRequest } from 'nextbase'
 
 import type { ImportFieldHookEntry } from '../types.js'
 
@@ -10,7 +10,7 @@ type UnflattenArgs = {
   fields: FlattenedField[]
   format?: 'csv' | 'json' | ({} & string)
   importFieldHooks?: Record<string, ImportFieldHookEntry>
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 
 const indexSegment = /^\d+$/
@@ -174,7 +174,7 @@ export const unflattenObject = ({
           value,
         })
       } catch (error) {
-        req.payload.logger.error({
+        req.nextbase.logger.error({
           err: error,
           msg: `[plugin-import-export] Field-level beforeImport hook for "${flatKey}" threw — falling back to original value`,
         })
@@ -391,7 +391,7 @@ export const unflattenObject = ({
   } catch (err) {
     // Log but don't throw - return partially processed result
 
-    req.payload.logger.error({
+    req.nextbase.logger.error({
       err,
       msg: '[plugin-import-export] Error in postProcessDocument',
     })

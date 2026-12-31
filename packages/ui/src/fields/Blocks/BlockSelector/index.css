@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .blocks-drawer__blocks-wrapper {
     --blocks-drawer-card-min-width: 120px;
     --blocks-drawer-card-max-width: 160px;

@@ -2,7 +2,7 @@
 
 import type React from 'react'
 
-import { Collapsible } from '@payloadcms/ui'
+import { Collapsible } from '@nextbasecms/ui'
 
 export const Section: React.FC<{
   children: React.ReactNode

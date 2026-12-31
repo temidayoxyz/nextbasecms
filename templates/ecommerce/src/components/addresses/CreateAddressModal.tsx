@@ -10,8 +10,8 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog'
 import { AddressForm } from '@/components/forms/AddressForm'
-import { Address } from '@/payload-types'
-import { DefaultDocumentIDType } from 'payload'
+import { Address } from '@/nextbase-types'
+import { DefaultDocumentIDType } from 'nextbase'
 
 type Props = {
   addressID?: DefaultDocumentIDType

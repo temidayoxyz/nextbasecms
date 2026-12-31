@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { describe, expect, it } from 'vitest'
 
@@ -16,14 +16,14 @@ import { resendAdapter } from './index.js'
  *   to:    delivered@resend.dev  (also bounced@resend.dev / complained@resend.dev)
  */
 describe.skipIf(!process.env.RESEND_API_KEY)('email-resend (integration)', () => {
-  const mockPayload = {} as unknown as Payload
+  const mockNextbase = {} as unknown as Nextbase
 
   const adapter = (apiKey: string) =>
     resendAdapter({
       apiKey,
       defaultFromAddress: 'onboarding@resend.dev',
       defaultFromName: 'Nextbase CMS Integration Test',
-    })({ payload: mockPayload })
+    })({ nextbase: mockNextbase })
 
   it('should send a real email and return a Resend id', async () => {
     const result = (await adapter(process.env.RESEND_API_KEY!).sendEmail({

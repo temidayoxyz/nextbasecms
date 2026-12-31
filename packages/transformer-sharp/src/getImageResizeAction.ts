@@ -1,6 +1,6 @@
-import type { ImageSize, ProbedImageSize } from 'payload'
+import type { ImageSize, ProbedImageSize } from 'nextbase'
 
-import { isNumber } from 'payload/shared'
+import { isNumber } from 'nextbase/shared'
 
 /**
  * Determine whether or not to resize the image.

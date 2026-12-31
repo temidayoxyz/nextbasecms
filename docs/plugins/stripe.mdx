@@ -6,7 +6,7 @@ desc: Easily accept payments with Stripe
 keywords: plugins, stripe, payments, ecommerce
 ---
 
-![https://www.npmjs.com/package/@payloadcms/plugin-stripe](https://img.shields.io/npm/v/@payloadcms/plugin-stripe)
+![https://www.npmjs.com/package/@nextbasecms/plugin-stripe](https://img.shields.io/npm/v/@nextbasecms/plugin-stripe)
 
 With this plugin you can easily integrate [Stripe](https://stripe.com) into Nextbase CMS. Simply provide your Stripe credentials and this plugin will open up a two-way communication channel between the two platforms. This enables you to easily sync data back and forth, as well as proxy the Stripe REST API through Nextbase CMS's [Access Control](../access-control/overview). Use this plugin to completely offload billing to Stripe and retain full control over your application's data.
 
@@ -18,11 +18,11 @@ The beauty of this plugin is the entirety of your application's content and busi
 
 <Banner type="info">
   This plugin is completely open-source and the [source code can be found
-  here](https://github.com/payloadcms/payload/tree/main/packages/plugin-stripe).
+  here](/packages/plugin-stripe).
   If you need help, check out our [Community
-  Help](https://payloadcms.com/community-help). If you think you've found a bug,
+  Help](https://cms.example.invalid/community-help). If you think you've found a bug,
   please [open a new
-  issue](https://github.com/payloadcms/payload/issues/new?assignees=&labels=plugin%3A%20stripe&template=bug_report.md&title=plugin-stripe%3A)
+  issue](https://example.invalid/nextbase/issues/new?assignees=&labels=plugin%3A%20stripe&template=bug_report.md&title=plugin-stripe%3A)
   with as much detail as possible.
 </Banner>
 
@@ -40,7 +40,7 @@ The beauty of this plugin is the entirety of your application's content and busi
 Install the plugin using any JavaScript package manager like [pnpm](https://pnpm.io), [npm](https://npmjs.com), or [Yarn](https://yarnpkg.com):
 
 ```bash
-  pnpm add @payloadcms/plugin-stripe
+  pnpm add @nextbasecms/plugin-stripe
 ```
 
 ## Basic Usage
@@ -48,8 +48,8 @@ Install the plugin using any JavaScript package manager like [pnpm](https://pnpm
 In the `plugins` array of your [Nextbase CMS Config](/docs/configuration/overview), call the plugin with [options](#options):
 
 ```ts
-import { buildConfig } from 'payload'
-import { stripePlugin } from '@payloadcms/plugin-stripe'
+import { buildConfig } from 'nextbase'
+import { stripePlugin } from '@nextbasecms/plugin-stripe'
 
 const config = buildConfig({
   plugins: [
@@ -142,7 +142,7 @@ const res = await fetch(`/api/stripe/rest`, {
 
 If you need to proxy the API server-side, use the [stripeProxy](#node) function.
 
-For Payload v4, migrate `rest: true` to the allowlisted configuration:
+For Nextbase v4, migrate `rest: true` to the allowlisted configuration:
 
 ```ts
 // Before: insecure and no longer accepted
@@ -193,8 +193,8 @@ Production:
 1. Then, handle these events using the `webhooks` portion of this plugin's config:
 
 ```ts
-import { buildConfig } from 'payload'
-import stripePlugin from '@payloadcms/plugin-stripe'
+import { buildConfig } from 'nextbase'
+import stripePlugin from '@nextbasecms/plugin-stripe'
 
 const config = buildConfig({
   plugins: [
@@ -277,7 +277,7 @@ export const MyFunction = async () => {
 Alternatively, you can interface with the Stripe using the `stripeProxy`, which is exactly what the `/api/stripe/rest` endpoint does behind-the-scenes. Here's the same example as above, but piped through the proxy:
 
 ```ts
-import { stripeProxy } from '@payloadcms/plugin-stripe'
+import { stripeProxy } from '@nextbasecms/plugin-stripe'
 
 export const MyFunction = async () => {
   try {
@@ -317,8 +317,8 @@ If you wish to enable a _two-way_ sync, be sure to setup [`webhooks`](#webhooks)
 </Banner>
 
 ```ts
-import { buildConfig } from 'payload'
-import stripePlugin from '@payloadcms/plugin-stripe'
+import { buildConfig } from 'nextbase'
+import stripePlugin from '@nextbasecms/plugin-stripe'
 
 const config = buildConfig({
   plugins: [
@@ -379,5 +379,5 @@ import {
   StripeWebhookHandler,
   StripeProxy,
   ...
-} from '@payloadcms/plugin-stripe/types';
+} from '@nextbasecms/plugin-stripe/types';
 ```

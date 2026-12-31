@@ -1,7 +1,7 @@
 'use client'
 import { useEffect } from 'react'
 
-const TABS_CHANNEL_NAME = 'payload-upload-sessions'
+const TABS_CHANNEL_NAME = 'nextbase-upload-sessions'
 /**
  * How long to wait for other tabs to claim sessions. Generous, because a session missed here is
  * offered for recovery, or finished, while another tab still holds it; a busy or background tab

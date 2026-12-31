@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-exports */
-import { type WidgetServerProps } from 'payload'
+import { type WidgetServerProps } from 'nextbase'
 
-import type { CountWidget } from '../payload-types.js'
+import type { CountWidget } from '../nextbase-types.js'
 
 export default async function Count({ req, widgetData }: WidgetServerProps<CountWidget>) {
   let count = 0
@@ -11,7 +11,7 @@ export default async function Count({ req, widgetData }: WidgetServerProps<Count
     typeof widgetData?.collection === 'string' && widgetData.collection.length > 0
       ? widgetData.collection
       : 'tickets'
-  const payload = req.payload
+  const nextbase = req.nextbase
   const title =
     typeof widgetData?.title === 'string' && widgetData.title ? widgetData.title : 'Tickets'
   const color = 'blue'
@@ -20,7 +20,7 @@ export default async function Count({ req, widgetData }: WidgetServerProps<Count
   const changeText = '10% increase'
 
   try {
-    const result = await payload.count({
+    const result = await nextbase.count({
       collection: selectedCollection,
       overrideAccess: true,
     })

@@ -1,8 +1,8 @@
 'use client'
 
-import type { OnUploadProgress, UploadCollectionSlug } from 'payload'
+import type { OnUploadProgress, UploadCollectionSlug } from 'nextbase'
 
-import { useConfig, useEffectEvent } from '@payloadcms/ui'
+import { useConfig, useEffectEvent } from '@nextbasecms/ui'
 import { Fragment, type ReactNode, useEffect } from 'react'
 
 type ClientUploadHandlerProps<T extends Record<string, unknown>> = {
@@ -84,7 +84,7 @@ export const createClientUploadHandler = <T extends Record<string, unknown>>({
         }).then(customEvent.detail.resolve, customEvent.detail.reject)
       }
 
-      const eventName = `payload:upload:${name}`
+      const eventName = `nextbase:upload:${name}`
       const eventTarget = globalThis as unknown as EventTarget
       eventTarget.addEventListener(eventName, listener)
       return () => eventTarget.removeEventListener(eventName, listener)

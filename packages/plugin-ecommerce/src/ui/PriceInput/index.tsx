@@ -1,4 +1,4 @@
-import type { NumberFieldServerProps } from 'payload'
+import type { NumberFieldServerProps } from 'nextbase'
 
 import './index.css'
 

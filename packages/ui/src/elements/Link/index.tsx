@@ -1,9 +1,9 @@
 'use client'
-import type { LinkAdapterProps } from 'payload'
+import type { LinkAdapterProps } from 'nextbase'
 
 import React from 'react'
 
-import { PayloadLink, useRouter } from '../../providers/RouterAdapter/index.js'
+import { NextbaseLink, useRouter } from '../../providers/RouterAdapter/index.js'
 import { useRouteTransition } from '../../providers/RouteTransition/index.js'
 
 function isModifiedEvent(event: React.MouseEvent): boolean {
@@ -47,7 +47,7 @@ export const Link: React.FC<Props> = ({
   const { startRouteTransition } = useRouteTransition()
 
   return (
-    <PayloadLink
+    <NextbaseLink
       href={href}
       onClick={(e) => {
         if (isModifiedEvent(e)) {
@@ -87,6 +87,6 @@ export const Link: React.FC<Props> = ({
       {...rest}
     >
       {children}
-    </PayloadLink>
+    </NextbaseLink>
   )
 }

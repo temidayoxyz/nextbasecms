@@ -1,6 +1,6 @@
-import type { DocumentViewServerProps } from 'payload'
+import type { DocumentViewServerProps } from 'nextbase'
 
-import { SetStepNav } from '@payloadcms/ui'
+import { SetStepNav } from '@nextbasecms/ui'
 import React, { Fragment } from 'react'
 
 import { customTabViewComponentTitle } from '../../../shared.js'
@@ -27,7 +27,7 @@ export function CustomTabComponentView({ initPageResult }: DocumentViewServerPro
         }}
       >
         <h1 id="custom-view-title">{customTabViewComponentTitle}</h1>
-        <p>This custom view was added through the Payload config:</p>
+        <p>This custom view was added through the Nextbase config:</p>
         <ul>
           <li>
             <code>components.views[key].Component</code>

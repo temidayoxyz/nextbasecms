@@ -1,7 +1,7 @@
 'use client'
-import type { CollapsibleFieldClientProps, DocumentPreferences } from 'payload'
+import type { CollapsibleFieldClientProps, DocumentPreferences } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import React, { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 
 import { Collapsible as CollapsibleElement } from '../../elements/Collapsible/index.js'

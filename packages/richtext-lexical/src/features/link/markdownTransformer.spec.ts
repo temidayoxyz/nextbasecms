@@ -5,13 +5,13 @@ import { describe, expect, it } from 'vitest'
 import { $convertToMarkdownString } from '@lexical/markdown'
 import { AutoLinkNode } from './nodes/AutoLinkNode.js'
 import { $createLinkNode, LinkNode } from './nodes/LinkNode.js'
-import { PAYLOAD_LINK, createPayloadLinkTransformer } from './markdownTransformer.js'
+import { NEXTBASE_LINK, createNextbaseLinkTransformer } from './markdownTransformer.js'
 
 function createEditor() {
   return createHeadlessEditor({ nodes: [LinkNode, AutoLinkNode] })
 }
 
-function toMarkdown(setupFn: () => void, transformer = PAYLOAD_LINK): string {
+function toMarkdown(setupFn: () => void, transformer = NEXTBASE_LINK): string {
   const editor = createEditor()
   editor.update(setupFn, { discrete: true })
   let markdown = ''
@@ -21,31 +21,31 @@ function toMarkdown(setupFn: () => void, transformer = PAYLOAD_LINK): string {
   return markdown
 }
 
-describe('createPayloadLinkTransformer', () => {
+describe('createNextbaseLinkTransformer', () => {
   describe('custom links', () => {
     it('should export a custom link with its url', () => {
       const markdown = toMarkdown(() => {
         const link = $createLinkNode({
-          fields: { linkType: 'custom', url: 'https://payloadcms.com', newTab: false, doc: null },
+          fields: { linkType: 'custom', url: 'https://cms.example.invalid', newTab: false, doc: null },
         })
-        link.append($createTextNode('Payload'))
+        link.append($createTextNode('Nextbase'))
         $getRoot().append($createParagraphNode().append(link))
       })
 
-      expect(markdown).toBe('[Payload](https://payloadcms.com)')
+      expect(markdown).toBe('[Nextbase](https://cms.example.invalid)')
     })
 
     it('should export a custom link that opens in a new tab', () => {
-      // newTab is a Payload field — markdown has no equivalent, so it is intentionally dropped
+      // newTab is a Nextbase field — markdown has no equivalent, so it is intentionally dropped
       const markdown = toMarkdown(() => {
         const link = $createLinkNode({
-          fields: { linkType: 'custom', url: 'https://payloadcms.com', newTab: true, doc: null },
+          fields: { linkType: 'custom', url: 'https://cms.example.invalid', newTab: true, doc: null },
         })
-        link.append($createTextNode('Payload'))
+        link.append($createTextNode('Nextbase'))
         $getRoot().append($createParagraphNode().append(link))
       })
 
-      expect(markdown).toBe('[Payload](https://payloadcms.com)')
+      expect(markdown).toBe('[Nextbase](https://cms.example.invalid)')
     })
 
     it('should produce an empty href when url is null or undefined', () => {
@@ -104,8 +104,8 @@ describe('createPayloadLinkTransformer', () => {
     })
   })
 
-  describe('PAYLOAD_LINK (static export)', () => {
-    it('should behave identically to createPayloadLinkTransformer() with no args', () => {
+  describe('NEXTBASE_LINK (static export)', () => {
+    it('should behave identically to createNextbaseLinkTransformer() with no args', () => {
       const setup = () => {
         const link = $createLinkNode({
           fields: { linkType: 'custom', url: 'https://example.com', newTab: false, doc: null },
@@ -114,8 +114,8 @@ describe('createPayloadLinkTransformer', () => {
         $getRoot().append($createParagraphNode().append(link))
       }
 
-      const fromStatic = toMarkdown(setup, PAYLOAD_LINK)
-      const fromFactory = toMarkdown(setup, createPayloadLinkTransformer())
+      const fromStatic = toMarkdown(setup, NEXTBASE_LINK)
+      const fromFactory = toMarkdown(setup, createNextbaseLinkTransformer())
 
       expect(fromStatic).toBe(fromFactory)
       expect(fromStatic).toBe('[Example](https://example.com)')

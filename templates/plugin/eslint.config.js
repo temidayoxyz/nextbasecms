@@ -1,6 +1,6 @@
 // @ts-check
 
-import payloadEsLintConfig from '@payloadcms/eslint-config'
+import nextbaseEsLintConfig from '@nextbasecms/eslint-config'
 
 export const defaultESLintIgnores = [
   '**/.temp',
@@ -14,7 +14,7 @@ export const defaultESLintIgnores = [
   '**/tsconfig.tsbuildinfo',
   '**/README.md',
   '**/eslint.config.js',
-  '**/payload-types.ts',
+  '**/nextbase-types.ts',
   '**/dist/',
   '**/.yarn/',
   '**/build/',
@@ -23,7 +23,7 @@ export const defaultESLintIgnores = [
 ]
 
 export default [
-  ...payloadEsLintConfig,
+  ...nextbaseEsLintConfig,
   {
     rules: {
       'no-restricted-exports': 'off',

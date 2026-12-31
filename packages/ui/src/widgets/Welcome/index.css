@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .welcome-widget {
     overflow-wrap: anywhere;
     padding-block: var(--spacer-2);

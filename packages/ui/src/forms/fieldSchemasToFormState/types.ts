@@ -7,9 +7,9 @@ import type {
   FieldSchemaMap,
   FieldState,
   FormState,
-  PayloadRequest,
+  NextbaseRequest,
   SanitizedFieldPermissions,
-} from 'payload'
+} from 'nextbase'
 
 export type RenderFieldArgs = {
   clientFieldSchemaMap?: ClientFieldSchemaMap
@@ -38,10 +38,10 @@ export type RenderFieldArgs = {
   previousFieldState: FieldState
   readOnly?: boolean
   renderAllFields: boolean
-  req: PayloadRequest
+  req: NextbaseRequest
   schemaPath: string
   siblingData: Data
-  user?: PayloadRequest['user']
+  user?: NextbaseRequest['user']
 }
 
 export type RenderFieldMethod = (args: RenderFieldArgs) => void

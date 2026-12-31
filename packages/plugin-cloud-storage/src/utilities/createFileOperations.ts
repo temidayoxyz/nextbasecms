@@ -1,9 +1,9 @@
-import type { CollectionConfig, FileToSave, ImageSize, JsonObject, UploadConfig } from 'payload'
+import type { CollectionConfig, FileToSave, ImageSize, JsonObject, UploadConfig } from 'nextbase'
 
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import { deepCopyObjectSimple, generatePayloadFileURL } from 'payload'
+import { deepCopyObjectSimple, generateNextbaseFileURL } from 'nextbase'
 
 import type { GeneratedAdapter, GenerateFileURL } from '../types.js'
 
@@ -18,7 +18,7 @@ type Args = {
   adapter: GeneratedAdapter
   collection: CollectionConfig
   collectionPrefix?: string
-  disablePayloadAccessControl?: boolean
+  disableNextbaseAccessControl?: boolean
   generateFileURL?: GenerateFileURL
   useCompositePrefixes?: boolean
 }
@@ -27,7 +27,7 @@ export const createFileOperations = ({
   adapter,
   collection,
   collectionPrefix,
-  disablePayloadAccessControl,
+  disableNextbaseAccessControl,
   generateFileURL,
   useCompositePrefixes,
 }: Args): NonNullable<UploadConfig['fileOperations']> => {
@@ -40,7 +40,7 @@ export const createFileOperations = ({
   return {
     copy: async ({ from, req, to, trackStagedObject }) => {
       await adapter.copyFile({
-        collection: req.payload.collections[collection.slug]!.config,
+        collection: req.nextbase.collections[collection.slug]!.config,
         from,
         req,
         to,
@@ -77,13 +77,13 @@ export const createFileOperations = ({
         if (generateFileURL) {
           return generateFileURL({ collection, filename, prefix: objectFolder, size })
         }
-        if (disablePayloadAccessControl && adapter.generateURL) {
+        if (disableNextbaseAccessControl && adapter.generateURL) {
           return adapter.generateURL({ collection, data: doc, filename, prefix: objectFolder })
         }
-        return generatePayloadFileURL({
+        return generateNextbaseFileURL({
           collectionSlug: collection.slug,
-          config: req.payload.config as unknown as Parameters<
-            typeof generatePayloadFileURL
+          config: req.nextbase.config as unknown as Parameters<
+            typeof generateNextbaseFileURL
           >[0]['config'],
           filename,
           relative: true,
@@ -105,7 +105,7 @@ export const createFileOperations = ({
             'filename' in size &&
             typeof size.filename === 'string'
           ) {
-            const imageSize = req.payload.collections[
+            const imageSize = req.nextbase.collections[
               collection.slug
             ]?.config.upload.variants?.find(({ name }) => name === sizeKey)
             if (
@@ -133,7 +133,7 @@ export const createFileOperations = ({
     ...(adapter.moveFile && {
       move: async ({ from, req, to, trackStagedObject }) => {
         await adapter.moveFile!({
-          collection: req.payload.collections[collection.slug]!.config,
+          collection: req.nextbase.collections[collection.slug]!.config,
           from,
           req,
           to,
@@ -142,7 +142,7 @@ export const createFileOperations = ({
           key: to,
           remove: () =>
             adapter.moveFile!({
-              collection: req.payload.collections[collection.slug]!.config,
+              collection: req.nextbase.collections[collection.slug]!.config,
               from: to,
               req,
               to: from,
@@ -153,7 +153,7 @@ export const createFileOperations = ({
     stage: async ({ data, files, req, trackStagedObject }) => {
       const uploadedKeys = new Set<string>()
       const metadata: Record<string, unknown> = {}
-      const verifiedOriginal = req.context?._payloadVerifiedProviderOriginal as
+      const verifiedOriginal = req.context?._nextbaseVerifiedProviderOriginal as
         | { filename: string }
         | undefined
       for (const file of files) {
@@ -161,7 +161,7 @@ export const createFileOperations = ({
         const destinations = getStageDestinations({ data, file, filename })
         // Provider-direct uploads already placed the source object at its verified location.
         // A bounded content probe can still appear in files, but it is not a representation
-        // Payload should upload again.
+        // Nextbase should upload again.
         if (!destinations.length && verifiedOriginal) {
           continue
         }
@@ -360,7 +360,7 @@ const isSameFileLocation = ({
   getFileLocation({ url: actual }) === getFileLocation({ url: expected })
 
 const getFileLocation = ({ url }: { url: string }): string => {
-  const parsed = new URL(url, 'http://payload.local')
+  const parsed = new URL(url, 'http://nextbase.local')
 
   return url.startsWith('/') ? parsed.pathname : `${parsed.origin}${parsed.pathname}`
 }

@@ -1,4 +1,4 @@
-import type { TaskConfig } from 'payload'
+import type { TaskConfig } from 'nextbase'
 
 export const CreateSimpleRetries0Task: TaskConfig<'CreateSimpleRetries0'> = {
   slug: 'CreateSimpleRetries0',
@@ -25,7 +25,7 @@ export const CreateSimpleRetries0Task: TaskConfig<'CreateSimpleRetries0'> = {
     if (input.shouldFail) {
       throw new Error('Failed on purpose')
     }
-    const newSimple = await req.payload.create({
+    const newSimple = await req.nextbase.create({
       collection: 'simple',
       req,
       data: {

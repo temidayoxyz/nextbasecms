@@ -40,7 +40,7 @@ import {
   TrashIcon,
   WriteIcon,
   XIcon,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section } from '../shared.js'

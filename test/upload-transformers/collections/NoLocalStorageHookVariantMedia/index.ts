@@ -1,6 +1,6 @@
-import type { CollectionAfterChangeHook, CollectionConfig } from 'payload'
+import type { CollectionAfterChangeHook, CollectionConfig } from 'nextbase'
 
-import type { NoLocalStorageHookVariantMedia as NoLocalStorageHookVariantMediaDoc } from '../../payload-types.js'
+import type { NoLocalStorageHookVariantMedia as NoLocalStorageHookVariantMediaDoc } from '../../nextbase-types.js'
 
 import { noLocalStorageStoredFiles } from '../../hookVariantFixtures.js'
 import { noLocalStorageHookVariantMediaSlug } from '../../shared.js'
@@ -11,7 +11,7 @@ const storeVariantFiles: CollectionAfterChangeHook<NoLocalStorageHookVariantMedi
   req,
 }) => {
   for (const [variantName, variant] of Object.entries(doc.variants ?? {})) {
-    const buffer = req.payloadUploadSizes?.[variantName]
+    const buffer = req.nextbaseUploadSizes?.[variantName]
 
     if (buffer && variant?.filename) {
       noLocalStorageStoredFiles.set(variant.filename, buffer)
@@ -21,7 +21,7 @@ const storeVariantFiles: CollectionAfterChangeHook<NoLocalStorageHookVariantMedi
 
 /**
  * The `frames` hook owns `front` and `back` for videos. Local storage is off and there is no
- * storage adapter, so Payload does not look in storage for free names.
+ * storage adapter, so Nextbase does not look in storage for free names.
  */
 export const NoLocalStorageHookVariantMedia: CollectionConfig = {
   slug: noLocalStorageHookVariantMediaSlug,

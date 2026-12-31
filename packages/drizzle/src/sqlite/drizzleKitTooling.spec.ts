@@ -19,7 +19,7 @@ describe('Drizzle Kit tooling in Node', () => {
   it.each(['db-sqlite', 'db-postgres'])(
     'should resolve real tooling from %s outside Vitest and generate schema changes',
     async (adapter) => {
-      const directory = mkdtempSync(path.join(tmpdir(), 'payload-drizzle-tooling-'))
+      const directory = mkdtempSync(path.join(tmpdir(), 'nextbase-drizzle-tooling-'))
       temporaryDirectories.push(directory)
 
       const isSQLite = adapter === 'db-sqlite'
@@ -27,7 +27,7 @@ describe('Drizzle Kit tooling in Node', () => {
       // Exercise the real loader outside Vitest.
       await build({
         alias: {
-          payload: path.join(workspaceDirectory, 'packages/payload/src/utilities/dynamicImport.ts'),
+          nextbase: path.join(workspaceDirectory, 'packages/nextbase/src/utilities/dynamicImport.ts'),
         },
         bundle: true,
         entryPoints: [

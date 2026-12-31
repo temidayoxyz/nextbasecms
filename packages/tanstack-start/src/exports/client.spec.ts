@@ -34,13 +34,13 @@ function getStaticPackageImports(entry: string): Set<string> {
   return packages
 }
 
-describe('@payloadcms/tanstack-start/client', () => {
-  // The root route and every Payload route file import this entry, so everything it imports
+describe('@nextbasecms/tanstack-start/client', () => {
+  // The root route and every Nextbase route file import this entry, so everything it imports
   // statically loads on front-end routes too. The admin UI must only load through lazy imports.
-  it('should not statically import the @payloadcms/ui barrel', () => {
+  it('should not statically import the @nextbasecms/ui barrel', () => {
     const packages = getStaticPackageImports(path.join(srcDir, 'exports/client.ts'))
 
     expect(packages).toContain('@tanstack/react-router')
-    expect(packages).not.toContain('@payloadcms/ui')
+    expect(packages).not.toContain('@nextbasecms/ui')
   })
 })

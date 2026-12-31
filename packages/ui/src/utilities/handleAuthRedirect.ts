@@ -1,6 +1,6 @@
-import type { User } from 'payload'
+import type { User } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 
 type Args = {

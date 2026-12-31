@@ -8348,7 +8348,7 @@ declare module 'cloudflare:pipelines' {
   }
 }
 // PubSubMessage represents an incoming PubSub message.
-// The message includes metadata about the broker, the client, and the payload
+// The message includes metadata about the broker, the client, and the nextbase
 // itself.
 // https://developers.cloudflare.com/pub-sub/
 interface PubSubMessage {
@@ -8366,15 +8366,15 @@ interface PubSubMessage {
   // A Unix timestamp (seconds from Jan 1, 1970), set when the Pub/Sub Broker
   // received the message from the client.
   readonly receivedAt: number
-  // An (optional) string with the MIME type of the payload, if set by the
+  // An (optional) string with the MIME type of the nextbase, if set by the
   // client.
   readonly contentType: string
-  // Set to 1 when the payload is a UTF-8 string
+  // Set to 1 when the nextbase is a UTF-8 string
   // https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901063
-  readonly payloadFormatIndicator: number
-  // Pub/Sub (MQTT) payloads can be UTF-8 strings, or byte arrays.
-  // You can use payloadFormatIndicator to inspect this before decoding.
-  payload: string | Uint8Array
+  readonly nextbaseFormatIndicator: number
+  // Pub/Sub (MQTT) nextbases can be UTF-8 strings, or byte arrays.
+  // You can use nextbaseFormatIndicator to inspect this before decoding.
+  nextbase: string | Uint8Array
 }
 // JsonWebKey extended by kid parameter
 interface JsonWebKeyWithKid extends JsonWebKey {
@@ -8639,12 +8639,12 @@ declare namespace CloudflareWorkersModule {
     timeout?: WorkflowTimeoutDuration | number
   }
   export type WorkflowEvent<T> = {
-    payload: Readonly<T>
+    nextbase: Readonly<T>
     timestamp: Date
     instanceId: string
   }
   export type WorkflowStepEvent<T> = {
-    payload: Readonly<T>
+    nextbase: Readonly<T>
     timestamp: Date
     type: string
   }
@@ -9237,7 +9237,7 @@ interface WorkflowInstanceCreateOptions<PARAMS = unknown> {
    */
   id?: string
   /**
-   * The event payload the Workflow instance is triggered with
+   * The event nextbase the Workflow instance is triggered with
    */
   params?: PARAMS
   /**
@@ -9292,5 +9292,5 @@ declare abstract class WorkflowInstance {
   /**
    * Send an event to this instance.
    */
-  public sendEvent({ type, payload }: { type: string; payload: unknown }): Promise<void>
+  public sendEvent({ type, nextbase }: { type: string; nextbase: unknown }): Promise<void>
 }

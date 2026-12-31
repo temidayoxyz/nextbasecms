@@ -43,11 +43,11 @@ const legacySnapshot = {
   version: '7',
 }
 
-const makePayload = ({ migrationDir }: { migrationDir: string }) =>
+const makeNextbase = ({ migrationDir }: { migrationDir: string }) =>
   ({
     db: {
       migrationDir,
-      payload: {
+      nextbase: {
         config: {
           collections: [
             {
@@ -97,10 +97,10 @@ describe('buildDynamicPredefinedSizesToVariantsMigration', () => {
     )
 
     await buildDynamicPredefinedSizesToVariantsMigration({
-      packageName: '@payloadcms/db-postgres',
+      packageName: '@nextbasecms/db-postgres',
     })({
       filePath,
-      payload: makePayload({ migrationDir }),
+      nextbase: makeNextbase({ migrationDir }),
     })
 
     const written = JSON.parse(fs.readFileSync(`${filePath}.json`, 'utf8'))
@@ -122,10 +122,10 @@ describe('buildDynamicPredefinedSizesToVariantsMigration', () => {
     const filePath = path.join(migrationDir, '20260102_000000_sizes_to_variants')
 
     await buildDynamicPredefinedSizesToVariantsMigration({
-      packageName: '@payloadcms/db-postgres',
+      packageName: '@nextbasecms/db-postgres',
     })({
       filePath,
-      payload: makePayload({ migrationDir }),
+      nextbase: makeNextbase({ migrationDir }),
     })
 
     expect(fs.existsSync(`${filePath}.json`)).toBe(false)
@@ -133,8 +133,8 @@ describe('buildDynamicPredefinedSizesToVariantsMigration', () => {
 
   it('should only plan columns for configured generated variants', () => {
     const migrationDir = makeMigrationDir()
-    const payload = makePayload({ migrationDir })
-    const collection = payload.db.payload.config.collections[0]
+    const nextbase = makeNextbase({ migrationDir })
+    const collection = nextbase.db.nextbase.config.collections[0]
 
     collection.fields = [
       {
@@ -143,11 +143,11 @@ describe('buildDynamicPredefinedSizesToVariantsMigration', () => {
         type: 'group',
       },
     ]
-    payload.db.rawTables.media.columns.variants_heroLarge_credit = {
+    nextbase.db.rawTables.media.columns.variants_heroLarge_credit = {
       name: 'variants_hero_large_credit',
     }
 
-    expect(getSizesToVariantsRenames({ adapter: payload.db, direction: 'up' })[0]?.columns).toEqual(
+    expect(getSizesToVariantsRenames({ adapter: nextbase.db, direction: 'up' })[0]?.columns).toEqual(
       [
         {
           from: 'sizes_hero_large_filename',
@@ -158,9 +158,9 @@ describe('buildDynamicPredefinedSizesToVariantsMigration', () => {
   })
 
   it('should plan the generated nested field index name in both directions', () => {
-    const payload = makePayload({ migrationDir: makeMigrationDir() })
+    const nextbase = makeNextbase({ migrationDir: makeMigrationDir() })
 
-    expect(getSizesToVariantsRenames({ adapter: payload.db, direction: 'up' })[0]?.indexes).toEqual(
+    expect(getSizesToVariantsRenames({ adapter: nextbase.db, direction: 'up' })[0]?.indexes).toEqual(
       [
         {
           columns: ['variants_hero_large_filename'],
@@ -171,7 +171,7 @@ describe('buildDynamicPredefinedSizesToVariantsMigration', () => {
       ],
     )
     expect(
-      getSizesToVariantsRenames({ adapter: payload.db, direction: 'down' })[0]?.indexes,
+      getSizesToVariantsRenames({ adapter: nextbase.db, direction: 'down' })[0]?.indexes,
     ).toEqual([
       {
         columns: ['sizes_hero_large_filename'],
@@ -199,10 +199,10 @@ describe('buildDynamicPredefinedSizesToVariantsMigration', () => {
 
     await expect(
       buildDynamicPredefinedSizesToVariantsMigration({
-        packageName: '@payloadcms/db-postgres',
+        packageName: '@nextbasecms/db-postgres',
       })({
         filePath,
-        payload: makePayload({ migrationDir }),
+        nextbase: makeNextbase({ migrationDir }),
       }),
     ).rejects.toThrow(
       'contains both "sizes_hero_large_filename" and "variants_hero_large_filename"',
@@ -227,10 +227,10 @@ describe('buildDynamicPredefinedSizesToVariantsMigration', () => {
 
     await expect(
       buildDynamicPredefinedSizesToVariantsMigration({
-        packageName: '@payloadcms/db-postgres',
+        packageName: '@nextbasecms/db-postgres',
       })({
         filePath,
-        payload: makePayload({ migrationDir }),
+        nextbase: makeNextbase({ migrationDir }),
       }),
     ).rejects.toThrow('contains both the "sizes" and "variants" fields')
 
@@ -279,10 +279,10 @@ describe('buildDynamicPredefinedSizesToVariantsMigration', () => {
 
     await expect(
       buildDynamicPredefinedSizesToVariantsMigration({
-        packageName: '@payloadcms/db-postgres',
+        packageName: '@nextbasecms/db-postgres',
       })({
         filePath,
-        payload: makePayload({ migrationDir }),
+        nextbase: makeNextbase({ migrationDir }),
       }),
     ).rejects.toThrow(
       'contains both indexes "media_sizes_hero_large_sizes_hero_large_filename_idx" and "media_variants_hero_large_variants_hero_large_filename_idx"',

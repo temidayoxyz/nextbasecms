@@ -1,4 +1,4 @@
-import type { CollectionAdminOptions, Document, PayloadRequest, ViewTypes } from 'payload'
+import type { CollectionAdminOptions, Document, NextbaseRequest, ViewTypes } from 'nextbase'
 
 import { getDocumentListItemURL } from './getDocumentListItemURL.js'
 
@@ -15,11 +15,11 @@ export const resolveDocumentListItemURL = ({
   doc: Document
   formatDocURL?: CollectionAdminOptions['formatDocURL']
   hierarchyParentFieldName?: string
-  req: PayloadRequest
+  req: NextbaseRequest
   viewType?: ViewTypes
 }): null | string => {
   const defaultURL = getDocumentListItemURL({
-    adminRoute: req.payload.config.routes?.admin || '/admin',
+    adminRoute: req.nextbase.config.routes?.admin || '/admin',
     collectionSlug,
     documentID: doc.id,
     hierarchyParentFieldName,

@@ -1,7 +1,7 @@
 import mongoose from 'mongoose'
 import { afterEach, expect, vitest } from 'vitest'
 
-import type { Post } from './payload-types.js'
+import type { Post } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 
@@ -15,8 +15,8 @@ test.suite(
       vitest.restoreAllMocks()
     })
 
-    test('ensure simple update uses optimized upsertRow with returning()', async ({ payload }) => {
-      const doc = await payload.create({
+    test('ensure simple update uses optimized upsertRow with returning()', async ({ nextbase }) => {
+      const doc = await nextbase.create({
         collection: 'simple',
         data: {
           text: 'Some title',
@@ -28,7 +28,7 @@ test.suite(
       // Count every console log
       const consoleCount = vitest.spyOn(console, 'log').mockImplementation(() => {})
 
-      const result: any = await payload.db.updateOne({
+      const result: any = await nextbase.db.updateOne({
         collection: 'simple',
         id: doc.id,
         data: {
@@ -45,9 +45,9 @@ test.suite(
     })
 
     test('ensure simple update of complex collection uses optimized upsertRow without returning()', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc = await payload.create({
+      const doc = await nextbase.create({
         collection: 'posts',
         data: {
           title: 'Some title',
@@ -59,7 +59,7 @@ test.suite(
       // Count every console log
       const consoleCount = vitest.spyOn(console, 'log').mockImplementation(() => {})
 
-      const result: any = await payload.db.updateOne({
+      const result: any = await nextbase.db.updateOne({
         collection: 'posts',
         id: doc.id,
         data: {
@@ -75,8 +75,8 @@ test.suite(
       consoleCount.mockRestore()
     })
 
-    test('ensure deleteMany is done in single db query - no where query', async ({ payload }) => {
-      await payload.create({
+    test('ensure deleteMany is done in single db query - no where query', async ({ nextbase }) => {
+      await nextbase.create({
         collection: 'posts',
         data: {
           title: 'Some title',
@@ -84,7 +84,7 @@ test.suite(
         },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           title: 'Some title 2',
@@ -92,7 +92,7 @@ test.suite(
         },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           title: 'Some title 2',
@@ -103,7 +103,7 @@ test.suite(
       // Count every console log
       const consoleCount = vitest.spyOn(console, 'log').mockImplementation(() => {})
 
-      await payload.db.deleteMany({
+      await nextbase.db.deleteMany({
         collection: 'posts',
         where: {},
       })
@@ -111,7 +111,7 @@ test.suite(
       expect(consoleCount).toHaveBeenCalledTimes(1)
       consoleCount.mockRestore()
 
-      const allPosts = await payload.find({
+      const allPosts = await nextbase.find({
         collection: 'posts',
         overrideAccess: true,
       })
@@ -120,9 +120,9 @@ test.suite(
     })
 
     test('ensure deleteMany is done in single db query while respecting where query', async ({
-      payload,
+      nextbase,
     }) => {
-      const doc1 = await payload.create({
+      const doc1 = await nextbase.create({
         collection: 'posts',
         data: {
           title: 'Some title',
@@ -130,7 +130,7 @@ test.suite(
         },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           title: 'Some title 2',
@@ -138,7 +138,7 @@ test.suite(
         },
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: 'posts',
         data: {
           title: 'Some title 2',
@@ -149,7 +149,7 @@ test.suite(
       // Count every console log
       const consoleCount = vitest.spyOn(console, 'log').mockImplementation(() => {})
 
-      await payload.db.deleteMany({
+      await nextbase.db.deleteMany({
         collection: 'posts',
         where: {
           title: { equals: 'Some title 2' },
@@ -159,7 +159,7 @@ test.suite(
       expect(consoleCount).toHaveBeenCalledTimes(1)
       consoleCount.mockRestore()
 
-      const allPosts = await payload.find({
+      const allPosts = await nextbase.find({
         collection: 'posts',
         overrideAccess: true,
       })
@@ -169,11 +169,11 @@ test.suite(
     })
 
     test('ensure bulk delete uses a constant number of db queries regardless of how many documents match', async ({
-      payload,
+      nextbase,
     }) => {
       const countQueriesForBulkDelete = async (documentCount: number) => {
         for (let i = 0; i < documentCount; i++) {
-          await payload.create({
+          await nextbase.create({
             collection: 'simple',
             data: {
               text: 'bulk-delete',
@@ -186,7 +186,7 @@ test.suite(
         // Count every console log
         const consoleCount = vitest.spyOn(console, 'log').mockImplementation(() => {})
 
-        const { docs, errors } = await payload.delete({
+        const { docs, errors } = await nextbase.delete({
           collection: 'simple',
           where: {
             text: { equals: 'bulk-delete' },
@@ -208,8 +208,8 @@ test.suite(
       expect(await countQueriesForBulkDelete(20)).toBe(await countQueriesForBulkDelete(2))
     })
 
-    test('appends an array row in five SQL statements', async ({ payload }) => {
-      const post = await payload.create({
+    test('appends an array row in five SQL statements', async ({ nextbase }) => {
+      const post = await nextbase.create({
         collection: 'posts',
         data: {
           arrayWithIDs: [
@@ -223,7 +223,7 @@ test.suite(
       })
       const consoleCount = vitest.spyOn(console, 'log').mockImplementation(() => {})
 
-      await payload.db.updateOne({
+      await nextbase.db.updateOne({
         data: {
           // Ensure db adapter does not automatically set updatedAt - one less db call
           updatedAt: null,
@@ -243,7 +243,7 @@ test.suite(
       expect(consoleCount).toHaveBeenCalledTimes(5)
       consoleCount.mockRestore()
 
-      const updatedPost = (await payload.db.findOne({
+      const updatedPost = (await nextbase.db.findOne({
         collection: 'posts',
         where: { id: { equals: post.id } },
       })) as unknown as Post

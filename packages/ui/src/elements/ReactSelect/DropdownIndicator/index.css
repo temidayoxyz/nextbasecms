@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .dropdown-indicator {
     cursor: pointer;
     display: flex;

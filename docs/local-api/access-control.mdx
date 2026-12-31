@@ -22,7 +22,7 @@ Local API operations that support `overrideAccess` now default it to `false` —
 Use `overrideAccess: false` whenever the operation acts for a person — server functions, API routes, custom endpoints, and anything reached from the front end. Pass the authenticated `user` so Nextbase CMS knows whose permissions to check.
 
 ```ts
-const authedCreate = await payload.create({
+const authedCreate = await nextbase.create({
   collection: 'users',
   overrideAccess: false, // access control is enforced
   user, // whose permissions to check
@@ -42,7 +42,7 @@ Use `overrideAccess: true` for trusted server-side work with no user behind it �
 Treat webhooks according to the authority they represent. A webhook acting for a Nextbase CMS user should pass that `user` with `overrideAccess: false`. After independently authenticating and authorizing a system webhook, use `overrideAccess: true` only when it is intentionally allowed to bypass Nextbase CMS Access Control.
 
 ```ts
-const seeded = await payload.create({
+const seeded = await nextbase.create({
   collection: 'users',
   overrideAccess: true, // access control is skipped
   data: {

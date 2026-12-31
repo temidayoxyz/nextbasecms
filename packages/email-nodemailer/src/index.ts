@@ -1,10 +1,10 @@
 /* eslint-disable no-console */
 import type { SendMailOptions, Transporter } from 'nodemailer'
 import type SMTPTransport from 'nodemailer/lib/smtp-transport/index.js'
-import type { EmailAdapter } from 'payload'
+import type { EmailAdapter } from 'nextbase'
 
 import nodemailer from 'nodemailer'
-import { InvalidConfiguration } from 'payload'
+import { InvalidConfiguration } from 'nextbase'
 
 export type NodemailerAdapterArgs = {
   defaultFromAddress: string

@@ -1,6 +1,6 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-import { createClientUploadReceipt } from 'payload/internal'
+import { createClientUploadReceipt } from 'nextbase/internal'
 import { describe, expect, it, vi } from 'vitest'
 
 import type { R2Bucket } from './types.js'
@@ -9,7 +9,7 @@ import { getHandleMultiPartUpload } from './handleMultiPartUpload.js'
 
 const createRequest = (filename: string, mimeType: string) =>
   ({
-    payload: {
+    nextbase: {
       collections: {
         media: {
           config: {
@@ -26,19 +26,19 @@ const createRequest = (filename: string, mimeType: string) =>
       fileType: mimeType,
     }),
     user: { id: 'user' },
-  }) as unknown as PayloadRequest
+  }) as unknown as NextbaseRequest
 
 const createContinuationRequest = ({ multipartKey }: { multipartKey: string }) => {
   const req = {
     arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(0)),
     user: { id: 'user' },
-    payload: {
+    nextbase: {
       collections: {
         media: { config: { slug: 'media', access: {}, upload: { staticDir: '/tmp' } } },
       },
       secret: 'test-secret',
     },
-  } as unknown as PayloadRequest
+  } as unknown as NextbaseRequest
 
   const signedReceipt = createClientUploadReceipt({
     _objectKey: 'upload-1',
@@ -145,7 +145,7 @@ describe('getHandleMultiPartUpload', () => {
       head: vi.fn().mockResolvedValue({ key: 'protected.png' }),
     } as unknown as R2Bucket
     const req = {
-      payload: {
+      nextbase: {
         collections: {
           media: { config: { access: {}, upload: true } },
         },
@@ -157,7 +157,7 @@ describe('getHandleMultiPartUpload', () => {
         fileType: 'image/png',
       }),
       user: { id: 'user' },
-    } as unknown as PayloadRequest
+    } as unknown as NextbaseRequest
     const handler = getHandleMultiPartUpload({
       access: async () => true,
       bucket,

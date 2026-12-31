@@ -1,4 +1,4 @@
-import type { ArrayField, Field } from 'payload'
+import type { ArrayField, Field } from 'nextbase'
 
 export const createBreadcrumbsField = (
   relationTo: string,

@@ -477,7 +477,7 @@ export const bgTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Поставете по-долу',
     pasteField: 'Постави поле',
     pasteRow: 'Постави ред',
-    payloadSettings: 'Настройки на Nextbase',
+    nextbaseSettings: 'Настройки на Nextbase',
     permanentlyDelete: 'Трайно изтриване',
     permanentlyDeletedCountSuccessfully: 'Успешно изтрити завинаги {{count}} {{label}}.',
     perPage: 'На страница: {{limit}}',

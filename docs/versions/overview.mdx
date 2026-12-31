@@ -159,7 +159,7 @@ Versions expose new operations for both collections and globals. They allow you 
 ```js
 // Result will be a paginated set of Versions.
 // See /docs/queries/pagination for more.
-const result = await payload.findVersions({
+const result = await nextbase.findVersions({
   collection: 'posts', // required
   depth: 2,
   page: 1,
@@ -178,7 +178,7 @@ const result = await payload.findVersions({
 
 ```js
 // Result will be a Post document.
-const result = await payload.findVersionByID({
+const result = await nextbase.findVersionByID({
   collection: 'posts', // required
   id: '507f1f77bcf86cd799439013', // required
   depth: 2,
@@ -194,7 +194,7 @@ const result = await payload.findVersionByID({
 
 ```js
 // Result will be the restored global document.
-const result = await payload.restoreVersion({
+const result = await nextbase.restoreVersion({
   collection: 'posts', // required
   id: '507f1f77bcf86cd799439013', // required
   depth: 2,
@@ -232,7 +232,7 @@ const result = await payload.restoreVersion({
 ```js
 // Result will be a paginated set of Versions.
 // See /docs/queries/pagination for more.
-const result = await payload.findGlobalVersions({
+const result = await nextbase.findGlobalVersions({
   slug: 'header', // required
   depth: 2,
   page: 1,
@@ -251,7 +251,7 @@ const result = await payload.findGlobalVersions({
 
 ```js
 // Result will be a Post document.
-const result = await payload.findGlobalVersionByID({
+const result = await nextbase.findGlobalVersionByID({
   slug: 'header', // required
   id: '507f1f77bcf86cd799439013', // required
   depth: 2,
@@ -267,7 +267,7 @@ const result = await payload.findGlobalVersionByID({
 
 ```js
 // Result will be the restored global document.
-const result = await payload.restoreGlobalVersion({
+const result = await nextbase.restoreGlobalVersion({
   slug: 'header', // required
   id: '507f1f77bcf86cd799439013', // required
   depth: 2,

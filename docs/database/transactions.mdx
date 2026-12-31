@@ -32,7 +32,7 @@ When transactions are enabled, a data-changing Nextbase CMS operation begins a t
 const afterChange: CollectionAfterChangeHook = async ({ req }) => {
   // Share the parent operation's transaction, if active.
   // Without a transaction, this write is not rolled back if the parent fails.
-  await req.payload.create({
+  await req.nextbase.create({
     req,
     collection: 'my-slug',
     overrideAccess: true,
@@ -51,7 +51,7 @@ Since Nextbase CMS hooks can be async and be written to not await the result, it
 const afterChange: CollectionAfterChangeHook = async ({ req }) => {
   // WARNING: an async call made with the same req, but NOT awaited,
   // may fail resulting in an OK response being returned with response data that is not committed
-  const dangerouslyIgnoreAsync = req.payload.create({
+  const dangerouslyIgnoreAsync = req.nextbase.create({
     req,
     collection: 'my-slug',
     overrideAccess: true,
@@ -62,7 +62,7 @@ const afterChange: CollectionAfterChangeHook = async ({ req }) => {
 
   // Should this call fail, it will not rollback other changes
   // because the req (and its transactionID) is not passed through
-  const safelyIgnoredAsync = req.payload.create({
+  const safelyIgnoredAsync = req.nextbase.create({
     collection: 'my-slug',
     overrideAccess: true,
     data: {
@@ -80,22 +80,22 @@ Direct transaction control requires an adapter with transactions enabled. Keep S
 
 The following functions can be used for managing transactions:
 
-- `payload.db.beginTransaction` - Starts a new transaction and returns its ID for use in other Nextbase CMS Local API calls, or `null` when transactions are disabled.
-- `payload.db.commitTransaction` - Takes the identifier for the transaction, finalizes any changes.
-- `payload.db.rollbackTransaction` - Takes the identifier for the transaction, discards any changes.
+- `nextbase.db.beginTransaction` - Starts a new transaction and returns its ID for use in other Nextbase CMS Local API calls, or `null` when transactions are disabled.
+- `nextbase.db.commitTransaction` - Takes the identifier for the transaction, finalizes any changes.
+- `nextbase.db.rollbackTransaction` - Takes the identifier for the transaction, discards any changes.
 
 Nextbase CMS uses the `req` object to pass the transaction ID through to the database adapter. If you are not using the `req` object, you can make a new object to pass the transaction ID directly to database adapter methods and Local API calls.
 Example:
 
 ```ts
-import payload from 'payload'
-import config from './payload.config'
+import nextbase from 'nextbase'
+import config from './nextbase.config'
 
-const standalonePayloadScript = async () => {
+const standaloneNextbaseScript = async () => {
   // initialize Nextbase CMS
-  await payload.init({ config })
+  await nextbase.init({ config })
 
-  const transactionID = await payload.db.beginTransaction()
+  const transactionID = await nextbase.db.beginTransaction()
 
   if (transactionID == null) {
     throw new Error('This operation requires transactions to be enabled')
@@ -103,7 +103,7 @@ const standalonePayloadScript = async () => {
 
   try {
     // Make an update using the Local API
-    await payload.update({
+    await nextbase.update({
       collection: 'posts',
       overrideAccess: true,
       data: {
@@ -121,15 +121,15 @@ const standalonePayloadScript = async () => {
      */
 
     // Commit the transaction
-    await payload.db.commitTransaction(transactionID)
+    await nextbase.db.commitTransaction(transactionID)
   } catch (error) {
     // Rollback the transaction
-    await payload.db.rollbackTransaction(transactionID)
+    await nextbase.db.rollbackTransaction(transactionID)
     throw error
   }
 }
 
-standalonePayloadScript()
+standaloneNextbaseScript()
 ```
 
 ## Disabling Transactions
@@ -139,7 +139,7 @@ If you wish to disable transactions entirely, you can do so by passing `false` a
 In addition to allowing database transactions to be disabled at the adapter level. You can prevent Nextbase CMS from using a transaction in direct calls to the Local API by adding `disableTransaction: true` to the args. For example:
 
 ```ts
-await payload.update({
+await nextbase.update({
   collection: 'posts',
   overrideAccess: true,
   data: {

@@ -11,7 +11,7 @@
       "program": "${workspaceFolder}/src/server.ts",
       "preLaunchTask": "npm: build:server",
       "env": {
-        "PAYLOAD_CONFIG_PATH": "${workspaceFolder}/src/payload.config.ts"
+        "NEXTBASE_CONFIG_PATH": "${workspaceFolder}/src/nextbase.config.ts"
       }
       // "outFiles": [
       //   "${workspaceFolder}/dist/**/*.js"

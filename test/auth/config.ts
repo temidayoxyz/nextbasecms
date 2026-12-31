@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'path'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
-const framework = process.env.PAYLOAD_FRAMEWORK === 'tanstack-start' ? 'tanstack' : 'next'
+const framework = process.env.NEXTBASE_FRAMEWORK === 'tanstack-start' ? 'tanstack' : 'next'
 const frameworkExport = framework === 'tanstack' ? 'TanStack' : 'Next'
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { devUser } from '../credentials.js'
@@ -341,7 +341,7 @@ export default buildConfigWithDefaults({
         versions: false,
       },
       {
-        // Dedicated, isolated collection for rotateSecret (PAYLOAD_SECRET rotation) tests.
+        // Dedicated, isolated collection for rotateSecret (NEXTBASE_SECRET rotation) tests.
         slug: rotateSecretSlug,
         access: {
           // Only the authenticated api-key user can read their own doc, so a 200
@@ -420,7 +420,7 @@ export default buildConfigWithDefaults({
     ],
     previousSecrets: [rotateSecretOldSecret],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
   seed,

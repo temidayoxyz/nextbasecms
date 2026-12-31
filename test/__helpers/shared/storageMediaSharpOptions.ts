@@ -1,4 +1,4 @@
-import type { SharpCollectionConfig } from '@payloadcms/transformer-sharp'
+import type { SharpCollectionConfig } from '@nextbasecms/transformer-sharp'
 
 /**
  * Sharp options shared by the storage adapter suites: a 200x200 centered resize of the

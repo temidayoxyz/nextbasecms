@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const payloadUtilities = vi.hoisted(() => ({
+const nextbaseUtilities = vi.hoisted(() => ({
   addDataAndFileToRequest: vi.fn(),
   commitTransaction: vi.fn(),
   initTransaction: vi.fn(),
   killTransaction: vi.fn(),
 }))
 
-vi.mock('payload', () => payloadUtilities)
+vi.mock('nextbase', () => nextbaseUtilities)
 
 import { confirmOrderHandler } from './confirmOrder.js'
 
@@ -191,7 +191,7 @@ const createHarness = ({
     },
   )
   const loggerError = vi.fn()
-  const payload = {
+  const nextbase = {
     create,
     db: { updateOne },
     find,
@@ -203,7 +203,7 @@ const createHarness = ({
   const confirmOrder = vi.fn(adapter ?? coreAdapter)
   const req = {
     data,
-    payload,
+    nextbase,
     query: {},
     transactionID: initialTransactionID,
     user: user ?? undefined,
@@ -265,14 +265,14 @@ const coreAdapter = async ({ finalizeOrder }: ConfirmArgs) => {
 describe('confirmOrderHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    payloadUtilities.addDataAndFileToRequest.mockResolvedValue(undefined)
-    payloadUtilities.commitTransaction.mockResolvedValue(undefined)
-    payloadUtilities.initTransaction.mockImplementation(async (req: Request) => {
+    nextbaseUtilities.addDataAndFileToRequest.mockResolvedValue(undefined)
+    nextbaseUtilities.commitTransaction.mockResolvedValue(undefined)
+    nextbaseUtilities.initTransaction.mockImplementation(async (req: Request) => {
       req.transactionID = 'request-transaction'
 
       return true
     })
-    payloadUtilities.killTransaction.mockResolvedValue(undefined)
+    nextbaseUtilities.killTransaction.mockResolvedValue(undefined)
   })
 
   afterEach(() => {
@@ -310,7 +310,7 @@ describe('confirmOrderHandler', () => {
 
     expect(response.status).toBe(500)
     expect(harness.confirmOrder).not.toHaveBeenCalled()
-    expect(payloadUtilities.initTransaction).not.toHaveBeenCalled()
+    expect(nextbaseUtilities.initTransaction).not.toHaveBeenCalled()
   })
 
   it('should reject a custom adapter that does not finalize the order', async () => {
@@ -326,8 +326,8 @@ describe('confirmOrderHandler', () => {
 
     expect(response.status).toBe(500)
     expect(harness.state.inventoryUpdates).toHaveLength(0)
-    expect(payloadUtilities.killTransaction).toHaveBeenCalledWith(harness.req)
-    expect(payloadUtilities.commitTransaction).not.toHaveBeenCalled()
+    expect(nextbaseUtilities.killTransaction).toHaveBeenCalledWith(harness.req)
+    expect(nextbaseUtilities.commitTransaction).not.toHaveBeenCalled()
   })
 
   it('should reject a custom adapter response without a transaction ID', async () => {
@@ -342,7 +342,7 @@ describe('confirmOrderHandler', () => {
 
     expect(response.status).toBe(500)
     expect(harness.state.inventoryUpdates).toHaveLength(0)
-    expect(payloadUtilities.killTransaction).toHaveBeenCalledWith(harness.req)
+    expect(nextbaseUtilities.killTransaction).toHaveBeenCalledWith(harness.req)
   })
 
   it('should atomically claim and finalize the order in core', async () => {
@@ -378,7 +378,7 @@ describe('confirmOrderHandler', () => {
       order: 'order-123',
       status: 'succeeded',
     })
-    expect(payloadUtilities.commitTransaction).toHaveBeenCalledWith(harness.req)
+    expect(nextbaseUtilities.commitTransaction).toHaveBeenCalledWith(harness.req)
   })
 
   it('should reject an adapter response for a different transaction than it finalized', async () => {
@@ -392,8 +392,8 @@ describe('confirmOrderHandler', () => {
     const { response } = await runHandler(harness)
 
     expect(response.status).toBe(500)
-    expect(payloadUtilities.killTransaction).toHaveBeenCalledWith(harness.req)
-    expect(payloadUtilities.commitTransaction).not.toHaveBeenCalled()
+    expect(nextbaseUtilities.killTransaction).toHaveBeenCalledWith(harness.req)
+    expect(nextbaseUtilities.commitTransaction).not.toHaveBeenCalled()
   })
 
   it('should reject success when an adapter swallows a finalization failure', async () => {
@@ -417,8 +417,8 @@ describe('confirmOrderHandler', () => {
     const { response } = await runHandler(harness)
 
     expect(response.status).toBe(500)
-    expect(payloadUtilities.killTransaction).toHaveBeenCalledWith(harness.req)
-    expect(payloadUtilities.commitTransaction).not.toHaveBeenCalled()
+    expect(nextbaseUtilities.killTransaction).toHaveBeenCalledWith(harness.req)
+    expect(nextbaseUtilities.commitTransaction).not.toHaveBeenCalled()
   })
 
   it('should return the exact linked order without repeating settlement side effects', async () => {
@@ -457,7 +457,7 @@ describe('confirmOrderHandler', () => {
 
       throw conflict
     })
-    payloadUtilities.killTransaction.mockImplementationOnce(async (req: Request) => {
+    nextbaseUtilities.killTransaction.mockImplementationOnce(async (req: Request) => {
       delete req.transactionID
     })
 
@@ -470,8 +470,8 @@ describe('confirmOrderHandler', () => {
       orderID: 'order-123',
       transactionID: 'txn-123',
     })
-    expect(payloadUtilities.killTransaction).toHaveBeenCalledWith(harness.req)
-    expect(payloadUtilities.commitTransaction).not.toHaveBeenCalled()
+    expect(nextbaseUtilities.killTransaction).toHaveBeenCalledWith(harness.req)
+    expect(nextbaseUtilities.commitTransaction).not.toHaveBeenCalled()
     expect(harness.create).not.toHaveBeenCalled()
     expect(harness.state.inventoryUpdates).toHaveLength(0)
   })
@@ -547,12 +547,12 @@ describe('confirmOrderHandler', () => {
     const { response } = await runHandler(harness)
 
     expect(response.status).toBe(500)
-    expect(payloadUtilities.killTransaction).toHaveBeenCalledWith(harness.req)
-    expect(payloadUtilities.commitTransaction).not.toHaveBeenCalled()
+    expect(nextbaseUtilities.killTransaction).toHaveBeenCalledWith(harness.req)
+    expect(nextbaseUtilities.commitTransaction).not.toHaveBeenCalled()
   })
 
   it('should preserve an inherited request transaction lifecycle', async () => {
-    payloadUtilities.initTransaction.mockResolvedValue(false)
+    nextbaseUtilities.initTransaction.mockResolvedValue(false)
     const harness = createHarness({
       initialTransactionID: 'inherited-transaction',
     })
@@ -560,8 +560,8 @@ describe('confirmOrderHandler', () => {
     const { response } = await runHandler(harness)
 
     expect(response.status).toBe(200)
-    expect(payloadUtilities.commitTransaction).not.toHaveBeenCalled()
-    expect(payloadUtilities.killTransaction).not.toHaveBeenCalled()
+    expect(nextbaseUtilities.commitTransaction).not.toHaveBeenCalled()
+    expect(nextbaseUtilities.killTransaction).not.toHaveBeenCalled()
   })
 
   it('should pass the shared request to every direct database update', async () => {

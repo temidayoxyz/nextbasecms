@@ -1,23 +1,23 @@
 import type { Metadata } from 'next'
 
-import { PayloadRedirects } from '@/components/PayloadRedirects'
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import { NextbaseRedirects } from '@/components/NextbaseRedirects'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 import { draftMode } from 'next/headers'
 import React, { cache } from 'react'
 import { homeStatic } from '@/endpoints/seed/home-static'
 
-import type { Page as PageType } from '@/payload-types'
+import type { Page as PageType } from '@/nextbase-types'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
-import { TypedLocale } from 'payload'
+import { TypedLocale } from 'nextbase'
 
 export async function generateStaticParams() {
-  const payload = await getPayload({ config: configPromise })
-  const pages = await payload.find({
+  const nextbase = await getNextbase({ config: configPromise })
+  const pages = await nextbase.find({
     collection: 'pages',
     draft: false,
     limit: 1000,
@@ -59,7 +59,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   }
 
   if (!page) {
-    return <PayloadRedirects url={url} />
+    return <NextbaseRedirects url={url} />
   }
 
   const { hero, layout } = page
@@ -68,7 +68,7 @@ export default async function Page({ params: paramsPromise }: Args) {
     <article className="pt-16 pb-24">
       <PageClient />
       {/* Allows redirects for valid pages too */}
-      <PayloadRedirects disableNotFound url={url} />
+      <NextbaseRedirects disableNotFound url={url} />
 
       <RenderHero {...hero} />
       <RenderBlocks blocks={layout} locale={locale} />
@@ -89,9 +89,9 @@ export async function generateMetadata({ params: paramsPromise }): Promise<Metad
 const queryPage = cache(async ({ slug, locale }: { slug: string; locale: TypedLocale }) => {
   const { isEnabled: draft } = await draftMode()
 
-  const payload = await getPayload({ config: configPromise })
+  const nextbase = await getNextbase({ config: configPromise })
 
-  const result = await payload.find({
+  const result = await nextbase.find({
     collection: 'pages',
     depth: 2,
     draft,

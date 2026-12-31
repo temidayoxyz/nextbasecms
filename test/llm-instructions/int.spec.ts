@@ -1,8 +1,8 @@
-import { lexicalEditor, LinkFeature, RelationshipFeature } from '@payloadcms/richtext-lexical'
-import { initI18n } from '@payloadcms/translations'
-import { createPayloadRequest, initTransaction, killTransaction } from 'payload'
-import { getLLMInstructions } from 'payload/internal'
-import { instructionsCollectionSlug, mergeListSearchAndWhere } from 'payload/shared'
+import { lexicalEditor, LinkFeature, RelationshipFeature } from '@nextbasecms/richtext-lexical'
+import { initI18n } from '@nextbasecms/translations'
+import { createNextbaseRequest, initTransaction, killTransaction } from 'nextbase'
+import { getLLMInstructions } from 'nextbase/internal'
+import { instructionsCollectionSlug, mergeListSearchAndWhere } from 'nextbase/shared'
 import { expect, onTestFinished } from 'vitest'
 
 import { test } from '../__helpers/int/vitest.js'
@@ -44,13 +44,13 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
   })
 
   test('should search and sort instructions by slug regardless of the display language', async ({
-    payload,
+    nextbase,
   }) => {
-    const collectionConfig = payload.collections[instructionsCollectionSlug].config
-    const germanReq = await createPayloadRequest({
-      payload,
+    const collectionConfig = nextbase.collections[instructionsCollectionSlug].config
+    const germanReq = await createNextbaseRequest({
+      nextbase,
       req: {
-        i18n: await initI18n({ config: payload.config.i18n, context: 'api', language: 'de' }),
+        i18n: await initI18n({ config: nextbase.config.i18n, context: 'api', language: 'de' }),
       },
     })
 
@@ -66,13 +66,13 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
         titles: { de: 'Einstellungen', en: 'Site Settings' },
       },
     ] as const) {
-      const created = await payload.create({
+      const created = await nextbase.create({
         collection: instructionsCollectionSlug,
         data: target.data,
         overrideAccess: true,
         req: germanReq,
       })
-      const stored = await payload.db.findOne({
+      const stored = await nextbase.db.findOne({
         collection: instructionsCollectionSlug,
         where: { id: { equals: created.id } },
       })
@@ -82,13 +82,13 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
       expect(stored).not.toHaveProperty('title')
 
       for (const language of ['en', 'de'] as const) {
-        const req = await createPayloadRequest({
-          payload,
+        const req = await createNextbaseRequest({
+          nextbase,
           req: {
-            i18n: await initI18n({ config: payload.config.i18n, context: 'api', language }),
+            i18n: await initI18n({ config: nextbase.config.i18n, context: 'api', language }),
           },
         })
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: instructionsCollectionSlug,
           overrideAccess: true,
           req,
@@ -101,7 +101,7 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
       }
     }
 
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection: instructionsCollectionSlug,
       overrideAccess: true,
       req: germanReq,
@@ -112,20 +112,20 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
   })
 
   test('should display changed config labels without rewriting searchable instructions', async ({
-    payload,
+    nextbase,
   }) => {
-    const pages = await payload.create({
+    const pages = await nextbase.create({
       collection: instructionsCollectionSlug,
       data: { entitySlug: 'pages', entityType: 'collection' },
       overrideAccess: true,
     })
-    const settings = await payload.create({
+    const settings = await nextbase.create({
       collection: instructionsCollectionSlug,
       data: { entitySlug: 'site-settings', entityType: 'global' },
       overrideAccess: true,
     })
-    const pageConfig = payload.collections.pages.config
-    const settingsConfig = payload.config.globals.find(({ slug }) => slug === 'site-settings')!
+    const pageConfig = nextbase.collections.pages.config
+    const settingsConfig = nextbase.config.globals.find(({ slug }) => slug === 'site-settings')!
     const originalLabels = pageConfig.labels
     const originalLabel = settingsConfig.label
 
@@ -140,11 +140,11 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
       { slug: 'pages', doc: pages, title: 'Articles' },
       { slug: 'site-settings', doc: settings, title: 'Website Settings' },
     ] as const) {
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: instructionsCollectionSlug,
         overrideAccess: true,
         where: mergeListSearchAndWhere({
-          collectionConfig: payload.collections[instructionsCollectionSlug].config,
+          collectionConfig: nextbase.collections[instructionsCollectionSlug].config,
           search: target.slug,
         }),
       })
@@ -160,9 +160,9 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
   })
 
   test('should allow querying an entity slug outside the configured targets', async ({
-    payload,
+    nextbase,
   }) => {
-    const result = await payload.find({
+    const result = await nextbase.find({
       collection: instructionsCollectionSlug,
       overrideAccess: true,
       where: { entitySlug: { equals: 'removed-target' } },
@@ -177,9 +177,9 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
     { slug: instructionsCollectionSlug, type: 'collection', instructions: '' },
   ] as const) {
     test(`should return only configured instructions for non-target ${target.slug}`, async ({
-      payload,
+      nextbase,
     }) => {
-      const req = await createPayloadRequest({ payload })
+      const req = await createNextbaseRequest({ nextbase })
       const instructions = await getLLMInstructions({
         slug: target.slug,
         type: target.type,
@@ -192,27 +192,27 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
   }
 
   test('should return configured instructions when no saved document exists', async ({
-    payload,
+    nextbase,
   }) => {
-    const req = await createPayloadRequest({ payload })
+    const req = await createNextbaseRequest({ nextbase })
 
     expect(
-      await payload.count({ collection: instructionsCollectionSlug, overrideAccess: true }),
+      await nextbase.count({ collection: instructionsCollectionSlug, overrideAccess: true }),
     ).toMatchObject({ totalDocs: 0 })
     await expect(
       getLLMInstructions({ slug: 'pages', type: 'collection', overrideAccess: true, req }),
-    ).resolves.toBe(payload.collections.pages.config.llmInstructions)
+    ).resolves.toBe(nextbase.collections.pages.config.llmInstructions)
   })
 
   test('should keep configured instructions when reading saved instructions fails', async ({
-    payload,
+    nextbase,
   }) => {
-    const { user } = await payload.login({ collection: 'users', data: devUser })
+    const { user } = await nextbase.login({ collection: 'users', data: devUser })
 
-    await saveAdditionalInstructions({ entitySlug: 'pages', entityType: 'collection', payload })
+    await saveAdditionalInstructions({ entitySlug: 'pages', entityType: 'collection', nextbase })
 
-    const req = await createPayloadRequest({ payload, user })
-    const hooks = payload.collections[instructionsCollectionSlug].config.hooks
+    const req = await createNextbaseRequest({ nextbase, user })
+    const hooks = nextbase.collections[instructionsCollectionSlug].config.hooks
     const originalHooks = hooks.beforeOperation
 
     onTestFinished(() => {
@@ -225,7 +225,7 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
     ]
 
     await expect(getLLMInstructions({ slug: 'pages', type: 'collection', req })).resolves.toBe(
-      payload.collections.pages.config.llmInstructions,
+      nextbase.collections.pages.config.llmInstructions,
     )
   })
 
@@ -237,10 +237,10 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
     { entitySlug: instructionsCollectionSlug, entityType: 'collection' },
   ] as const) {
     test(`should reject creating instructions for non-target ${JSON.stringify(data)}`, async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.create({ collection: instructionsCollectionSlug, data, overrideAccess: true }),
+        nextbase.create({ collection: instructionsCollectionSlug, data, overrideAccess: true }),
       ).rejects.toMatchObject({
         name: 'ValidationError',
         data: { errors: [expect.objectContaining({ path: 'entitySlug' })] },
@@ -253,18 +253,18 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
     { slug: 'site-settings', type: 'global', entitySlug: 'site-settings', entityType: 'global' },
   ] as const) {
     test(`should combine configured and saved ${target.type} instructions as Markdown`, async ({
-      payload,
+      nextbase,
     }) => {
-      const { user } = await payload.login({ collection: 'users', data: devUser })
+      const { user } = await nextbase.login({ collection: 'users', data: devUser })
 
-      await saveAdditionalInstructions({ ...target, payload })
+      await saveAdditionalInstructions({ ...target, nextbase })
 
-      const req = await createPayloadRequest({ payload, user })
+      const req = await createNextbaseRequest({ nextbase, user })
       const instructions = await getLLMInstructions({ slug: target.slug, type: target.type, req })
       const configured =
         target.type === 'collection'
-          ? payload.collections[target.slug].config.llmInstructions
-          : payload.config.globals.find(({ slug }) => slug === target.slug)?.llmInstructions
+          ? nextbase.collections[target.slug].config.llmInstructions
+          : nextbase.config.globals.find(({ slug }) => slug === target.slug)?.llmInstructions
 
       expect(instructions).toBe(
         [configured, 'Keep page summaries under 100 words.'].filter(Boolean).join('\n\n'),
@@ -273,11 +273,11 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
   }
 
   test('should initialize one instruction document per collection and global without duplicates', async ({
-    payload,
+    nextbase,
   }) => {
-    const { user } = await payload.login({ collection: 'users', data: devUser })
+    const { user } = await nextbase.login({ collection: 'users', data: devUser })
     const findInstructions = () =>
-      payload.find({
+      nextbase.find({
         collection: instructionsCollectionSlug,
         overrideAccess: false,
         pagination: false,
@@ -303,21 +303,21 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
     )
     expect(second.totalDocs).toBe(first.totalDocs)
     expect(new Set(second.docs.map(({ id }) => id)).size).toBe(second.totalDocs)
-    expect(payload.collections[instructionsCollectionSlug].config.admin.group).toBe(false)
+    expect(nextbase.collections[instructionsCollectionSlug].config.admin.group).toBe(false)
     expect(
-      (payload.config.plugins ?? []).some((plugin) => plugin.slug === '@payloadcms/plugin-mcp'),
+      (nextbase.config.plugins ?? []).some((plugin) => plugin.slug === '@nextbasecms/plugin-mcp'),
     ).toBe(false)
   })
 
   test('should preserve concurrent request properties while isolating sync context', async ({
-    payload,
+    nextbase,
   }) => {
-    const { user } = await payload.login({ collection: 'users', data: devUser })
+    const { user } = await nextbase.login({ collection: 'users', data: devUser })
     const requests = await Promise.all(
       ['first', 'second'].map((caller) =>
-        createPayloadRequest({
+        createNextbaseRequest({
           context: { caller },
-          payload,
+          nextbase,
           req: new Request(`https://example.test/api/${caller}`, {
             headers: { 'x-request-id': caller },
             method: 'POST',
@@ -326,7 +326,7 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
         }),
       ),
     )
-    const hooks = payload.collections[instructionsCollectionSlug].config.hooks
+    const hooks = nextbase.collections[instructionsCollectionSlug].config.hooks
     const originalHooks = hooks.beforeOperation
     const syncRequests: { header: null | string; method: string; url: string }[] = []
 
@@ -352,7 +352,7 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
 
     await Promise.all(
       requests.map((req) =>
-        payload.find({ collection: instructionsCollectionSlug, overrideAccess: false, req }),
+        nextbase.find({ collection: instructionsCollectionSlug, overrideAccess: false, req }),
       ),
     )
 
@@ -374,24 +374,24 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
   test.options(
     'should keep initialized instructions when a caller rolls back its transaction',
     { db: (adapter) => adapter === 'postgres' || adapter === 'mongodb' },
-    async ({ payload }) => {
-      const { user } = await payload.login({ collection: 'users', data: devUser })
-      const req = await createPayloadRequest({ payload, user })
-      const concurrentReq = await createPayloadRequest({ payload, user })
+    async ({ nextbase }) => {
+      const { user } = await nextbase.login({ collection: 'users', data: devUser })
+      const req = await createNextbaseRequest({ nextbase, user })
+      const concurrentReq = await createNextbaseRequest({ nextbase, user })
 
       onTestFinished(() => killTransaction(req))
       expect(await initTransaction(req)).toBe(true)
 
       const transactionID = req.transactionID
       const [first, concurrent] = await Promise.all([
-        payload.find({
+        nextbase.find({
           collection: instructionsCollectionSlug,
           depth: 0,
           overrideAccess: false,
           pagination: false,
           req,
         }),
-        payload.find({
+        nextbase.find({
           collection: instructionsCollectionSlug,
           depth: 0,
           overrideAccess: false,
@@ -405,7 +405,7 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
       await killTransaction(req)
 
       // An anonymous Local API read bypasses access without triggering another sync.
-      const persisted = await payload.find({
+      const persisted = await nextbase.find({
         collection: instructionsCollectionSlug,
         overrideAccess: true,
       })
@@ -417,10 +417,10 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
   )
 
   test('should resolve target metadata when only list columns are selected', async ({
-    payload,
+    nextbase,
   }) => {
-    const { user } = await payload.login({ collection: 'users', data: devUser })
-    const { docs } = await payload.find({
+    const { user } = await nextbase.login({ collection: 'users', data: devUser })
+    const { docs } = await nextbase.find({
       collection: instructionsCollectionSlug,
       overrideAccess: false,
       select: { title: true, additionalInstructions: true },
@@ -431,17 +431,17 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
     expect(docs).toEqual([expect.objectContaining({ title: 'Pages', entityType: 'collection' })])
   })
 
-  test('should prevent changing a configuration-owned target', async ({ payload }) => {
-    const { user } = await payload.login({ collection: 'users', data: devUser })
+  test('should prevent changing a configuration-owned target', async ({ nextbase }) => {
+    const { user } = await nextbase.login({ collection: 'users', data: devUser })
     const doc = await findInstructions({
       entitySlug: 'pages',
       entityType: 'collection',
-      payload,
+      nextbase,
       user,
     })
 
     await expect(
-      payload.update({
+      nextbase.update({
         id: doc.id,
         collection: instructionsCollectionSlug,
         data: { entitySlug: 'site-settings', entityType: 'global' },
@@ -462,11 +462,11 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
     { data: { entitySlug: 'pages' }, path: 'entityType' },
   ] as const) {
     test(`should require ${path} when creating instructions with ${JSON.stringify(data)}`, async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
         // @ts-expect-error Deliberately omit required fields to exercise runtime validation.
-        payload.create({ collection: instructionsCollectionSlug, data, overrideAccess: true }),
+        nextbase.create({ collection: instructionsCollectionSlug, data, overrideAccess: true }),
       ).rejects.toMatchObject({
         name: 'ValidationError',
         data: { errors: expect.arrayContaining([expect.objectContaining({ path })]) },
@@ -480,18 +480,18 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
     { data: { entityType: null }, path: 'entityType' },
   ] as const) {
     test(`should require ${path} when updating instructions with ${JSON.stringify(data)}`, async ({
-      payload,
+      nextbase,
     }) => {
-      const { user } = await payload.login({ collection: 'users', data: devUser })
+      const { user } = await nextbase.login({ collection: 'users', data: devUser })
       const doc = await findInstructions({
         entitySlug: 'pages',
         entityType: 'collection',
-        payload,
+        nextbase,
         user,
       })
 
       await expect(
-        payload.update({
+        nextbase.update({
           id: doc.id,
           collection: instructionsCollectionSlug,
           // @ts-expect-error Deliberately clear required fields to exercise runtime validation.
@@ -511,16 +511,16 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
     { entitySlug: 'site-settings', entityType: 'global' },
   ] as const) {
     test(`should reject duplicate instructions for ${JSON.stringify(target)}`, async ({
-      payload,
+      nextbase,
     }) => {
-      await payload.create({
+      await nextbase.create({
         collection: instructionsCollectionSlug,
         data: target,
         overrideAccess: true,
       })
 
       await expect(
-        payload.create({
+        nextbase.create({
           collection: instructionsCollectionSlug,
           data: target,
           overrideAccess: true,
@@ -529,23 +529,23 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
     })
 
     test(`should preserve the target on a partial update for ${JSON.stringify(target)}`, async ({
-      payload,
+      nextbase,
     }) => {
-      const updated = await saveAdditionalInstructions({ ...target, payload })
+      const updated = await saveAdditionalInstructions({ ...target, nextbase })
 
       expect(updated).toMatchObject({ ...target, additionalInstructions })
     })
   }
 
-  test('should keep system instructions read-only through the API', async ({ payload }) => {
-    const { user } = await payload.login({ collection: 'users', data: devUser })
+  test('should keep system instructions read-only through the API', async ({ nextbase }) => {
+    const { user } = await nextbase.login({ collection: 'users', data: devUser })
     const original = await findInstructions({
-      payload,
+      nextbase,
       entitySlug: 'pages',
       entityType: 'collection',
       user,
     })
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: original.id,
       collection: instructionsCollectionSlug,
       data: { systemInstructions: additionalInstructions, title: 'Changed title' },
@@ -558,10 +558,10 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
     expect(updated.entityType).toBe('collection')
   })
 
-  test('should leave system instructions empty when none are configured', async ({ payload }) => {
-    const { user } = await payload.login({ collection: 'users', data: devUser })
+  test('should leave system instructions empty when none are configured', async ({ nextbase }) => {
+    const { user } = await nextbase.login({ collection: 'users', data: devUser })
     const doc = await findInstructions({
-      payload,
+      nextbase,
       entitySlug: 'site-settings',
       entityType: 'global',
       user,
@@ -570,18 +570,18 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
     expect(doc.systemInstructions).toBeNull()
   })
 
-  test('should reject anonymous reads and edits', async ({ payload }) => {
+  test('should reject anonymous reads and edits', async ({ nextbase }) => {
     const doc = await saveAdditionalInstructions({
       entitySlug: 'pages',
       entityType: 'collection',
-      payload,
+      nextbase,
     })
 
     await expect(
-      payload.find({ collection: instructionsCollectionSlug, overrideAccess: false, user: null }),
+      nextbase.find({ collection: instructionsCollectionSlug, overrideAccess: false, user: null }),
     ).rejects.toThrow()
     await expect(
-      payload.update({
+      nextbase.update({
         id: doc.id,
         collection: instructionsCollectionSlug,
         data: { additionalInstructions },
@@ -592,16 +592,16 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
   })
 
   test('should respect configured access when an authenticated user edits instructions', async ({
-    payload,
+    nextbase,
   }) => {
-    const viewer = await payload.create({
+    const viewer = await nextbase.create({
       collection: 'users',
-      data: { email: 'instructions-viewer@payloadcms.com', password: 'test' },
+      data: { email: 'instructions-viewer@nextbasecms.com', password: 'test' },
       overrideAccess: true,
     })
     const user = { ...viewer, collection: 'users' as const }
     const doc = await findInstructions({
-      payload,
+      nextbase,
       entitySlug: 'pages',
       entityType: 'collection',
       user,
@@ -609,7 +609,7 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
 
     expect(doc.title).toBe('Pages')
     await expect(
-      payload.update({
+      nextbase.update({
         id: doc.id,
         collection: instructionsCollectionSlug,
         data: { additionalInstructions },
@@ -620,12 +620,12 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
   })
 
   test('should prevent users from creating and deleting configuration-owned entries', async ({
-    payload,
+    nextbase,
   }) => {
-    const { user } = await payload.login({ collection: 'users', data: devUser })
+    const { user } = await nextbase.login({ collection: 'users', data: devUser })
 
     await expect(
-      payload.create({
+      nextbase.create({
         collection: instructionsCollectionSlug,
         data: { entitySlug: 'pages', entityType: 'collection', title: 'Invented' },
         overrideAccess: false,
@@ -635,12 +635,12 @@ test.suite('LLM instructions', { config: './config.ts' }, () => {
     const doc = await findInstructions({
       entitySlug: 'pages',
       entityType: 'collection',
-      payload,
+      nextbase,
       user,
     })
 
     await expect(
-      payload.delete({
+      nextbase.delete({
         id: doc.id,
         collection: instructionsCollectionSlug,
         overrideAccess: false,

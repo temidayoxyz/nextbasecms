@@ -1,13 +1,13 @@
 import type {
   DataFromGlobalSlug,
   GlobalSlug,
-  PayloadRequest,
+  NextbaseRequest,
   SanitizedGlobalConfig,
   SelectType,
-} from 'payload'
+} from 'nextbase'
 import type { DeepPartial } from 'ts-essentials'
 
-import { isolateObjectProperty, updateOperationGlobal } from 'payload'
+import { isolateObjectProperty, updateOperationGlobal } from 'nextbase'
 
 import type { Context } from '../types.js'
 
@@ -20,7 +20,7 @@ type Resolver<TSlug extends GlobalSlug> = (
     locale?: string
   },
   context: {
-    req: PayloadRequest
+    req: NextbaseRequest
   },
 ) => Promise<DataFromGlobalSlug<TSlug>>
 

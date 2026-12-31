@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import { categoriesSlug, postsSlug, uploadsSlug } from '../shared.js'
 

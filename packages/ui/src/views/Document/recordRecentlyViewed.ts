@@ -1,6 +1,6 @@
-import type { PayloadRequest, RecentlyViewedPreferences } from 'payload'
+import type { NextbaseRequest, RecentlyViewedPreferences } from 'nextbase'
 
-import { PREFERENCE_KEYS } from 'payload/shared'
+import { PREFERENCE_KEYS } from 'nextbase/shared'
 
 import { addRecentlyViewedItem } from '../../utilities/recentlyViewed.js'
 import { upsertPreferences } from '../../utilities/upsertPreferences.js'
@@ -17,7 +17,7 @@ export const recordRecentlyViewed = async ({
 }: {
   collectionSlug: string
   id: number | string
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<void> => {
   if (!req.user) {
     return
@@ -32,7 +32,7 @@ export const recordRecentlyViewed = async ({
       value: { items: [{ id, collectionSlug, viewedAt: new Date().toISOString() }] },
     })
   } catch (err) {
-    req.payload.logger.error({
+    req.nextbase.logger.error({
       err,
       msg: `Failed to record recently viewed document "${collectionSlug}/${id}"`,
     })

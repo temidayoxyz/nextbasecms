@@ -9,13 +9,13 @@ import type { UpgradeDeps } from './types.js'
 import { runUpgrade } from './index.js'
 
 const packuments: Record<string, RegistryPackage> = {
-  '@payloadcms/next': {
+  '@nextbasecms/next': {
     'dist-tags': { canary: '4.0.0-canary.20' },
     versions: { '4.0.0-canary.20': { peerDependencies: { next: '>=16.2.6 <17.0.0' } } },
   },
   '@types/node': { versions: { '24.12.3': {} } },
   next: { versions: { '16.9.3': {} } },
-  payload: {
+  nextbase: {
     'dist-tags': { canary: '4.0.0-canary.20' },
     versions: { '4.0.0-canary.20': { engines: { node: '^24.22.3 || >=26.13.1' } } },
   },
@@ -36,7 +36,7 @@ const makeProject = (): string => {
   projectDirs.push(dir)
   writeFileSync(
     join(dir, 'package.json'),
-    JSON.stringify({ dependencies: { payload: '^3.0.0' } }, null, 2) + '\n',
+    JSON.stringify({ dependencies: { nextbase: '^3.0.0' } }, null, 2) + '\n',
   )
   return dir
 }
@@ -51,9 +51,9 @@ describe('runUpgrade', () => {
     const order: string[] = []
     const dir = makeProject()
     const spawn = vi.fn().mockImplementation(() => {
-      mkdirSync(join(dir, 'node_modules', 'payload'), { recursive: true })
+      mkdirSync(join(dir, 'node_modules', 'nextbase'), { recursive: true })
       writeFileSync(
-        join(dir, 'node_modules', 'payload', 'package.json'),
+        join(dir, 'node_modules', 'nextbase', 'package.json'),
         JSON.stringify({ version: '4.0.0-canary.20' }),
       )
       order.push('install')
@@ -105,10 +105,10 @@ describe('runUpgrade', () => {
 
   it('succeeds when the installed tree resolves to the pinned v4 version', async () => {
     const dir = makeProject()
-    const payloadPkg = join(dir, 'node_modules', 'payload', 'package.json')
+    const nextbasePkg = join(dir, 'node_modules', 'nextbase', 'package.json')
     const spawn = vi.fn().mockImplementation(async () => {
-      mkdirSync(join(dir, 'node_modules', 'payload'), { recursive: true })
-      writeFileSync(payloadPkg, JSON.stringify({ version: '4.0.0-canary.20' }))
+      mkdirSync(join(dir, 'node_modules', 'nextbase'), { recursive: true })
+      writeFileSync(nextbasePkg, JSON.stringify({ version: '4.0.0-canary.20' }))
       return { code: 0 }
     })
     const fetchRegistry = vi.fn(async (name: string) => packuments[name] ?? {})

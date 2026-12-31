@@ -1,4 +1,4 @@
-import type { PayloadServerReactComponent, SanitizedConfig } from 'payload'
+import type { NextbaseServerReactComponent, SanitizedConfig } from 'nextbase'
 
 import React from 'react'
 
@@ -6,7 +6,7 @@ import './index.css'
 
 const baseClass = 'after-dashboard'
 
-export const AfterDashboard: PayloadServerReactComponent<
+export const AfterDashboard: NextbaseServerReactComponent<
   SanitizedConfig['admin']['components']['afterDashboard'][0]
 > = () => {
   return (

@@ -1,7 +1,7 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 export const mongooseList = ['cosmosdb', 'documentdb', 'firestore', 'mongodb', 'mongodb-atlas']
 
-export function isMongoose(_payload?: Payload) {
-  return _payload?.db?.name === 'mongoose' || mongooseList.includes(process.env.PAYLOAD_DATABASE)
+export function isMongoose(_nextbase?: Nextbase) {
+  return _nextbase?.db?.name === 'mongoose' || mongooseList.includes(process.env.NEXTBASE_DATABASE)
 }

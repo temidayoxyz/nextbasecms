@@ -16,25 +16,25 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
   test.options(
     'should respect read access for a regular join when reading a draft',
     { db: 'drizzle' },
-    async ({ payload }) => {
-      const topic = await payload.create({
+    async ({ nextbase }) => {
+      const topic = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Featured' },
         overrideAccess: true,
       })
-      const visibleArticle = await payload.create({
+      const visibleArticle = await nextbase.create({
         collection: articlesSlug,
         data: { title: 'Visible', published: true, topics: [topic.id] },
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: articlesSlug,
         data: { title: 'Hidden', published: false, topics: [topic.id] },
         overrideAccess: true,
       })
 
-      const draft = await payload.findByID({
+      const draft = await nextbase.findByID({
         id: topic.id,
         collection: topicsSlug,
         depth: 0,
@@ -53,26 +53,26 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
   test.options(
     'should join through single and hasMany upload fields',
     { db: 'drizzle' },
-    async ({ payload }) => {
+    async ({ nextbase }) => {
       const data = Buffer.from('join fixture')
-      const media = await payload.create({
+      const media = await nextbase.create({
         collection: mediaSlug,
         data: {},
         file: { name: 'fixture.txt', data, mimetype: 'text/plain', size: data.length },
         overrideAccess: true,
       })
-      const article = await payload.create({
+      const article = await nextbase.create({
         collection: mediaArticlesSlug,
         data: { title: 'Article', media: [media.id] },
         overrideAccess: true,
       })
-      const note = await payload.create({
+      const note = await nextbase.create({
         collection: mediaNotesSlug,
         data: { title: 'Note', media: media.id },
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: media.id,
         collection: mediaSlug,
         depth: 0,
@@ -93,25 +93,25 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
   test.options(
     'should preserve percent signs in relationship field names',
     { db: 'drizzle' },
-    async ({ payload }) => {
-      const topic = await payload.create({
+    async ({ nextbase }) => {
+      const topic = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Archived' },
         overrideAccess: true,
       })
-      const matchingArticle = await payload.create({
+      const matchingArticle = await nextbase.create({
         collection: sectionArticlesSlug,
         data: { title: 'Matching', 'topics%archived': [topic.id] },
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: sectionArticlesSlug,
         data: { title: 'Other field', topicsXarchived: [topic.id] },
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: topic.id,
         collection: topicsSlug,
         depth: 0,
@@ -129,25 +129,25 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
   test.options(
     'should match array relationship field names case-sensitively',
     { db: 'drizzle' },
-    async ({ payload }) => {
-      const topic = await payload.create({
+    async ({ nextbase }) => {
+      const topic = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Featured' },
         overrideAccess: true,
       })
-      const matchingArticle = await payload.create({
+      const matchingArticle = await nextbase.create({
         collection: sectionArticlesSlug,
         data: { title: 'Matching', related_sections: [{ topics: [topic.id] }] },
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: sectionArticlesSlug,
         data: { title: 'Other case', related_sections: [{ Topics: [topic.id] }] },
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: topic.id,
         collection: topicsSlug,
         depth: 0,
@@ -165,25 +165,25 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
   test.options(
     'should preserve percent signs inside array relationship field names',
     { db: 'drizzle' },
-    async ({ payload }) => {
-      const topic = await payload.create({
+    async ({ nextbase }) => {
+      const topic = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Archived' },
         overrideAccess: true,
       })
-      const matchingArticle = await payload.create({
+      const matchingArticle = await nextbase.create({
         collection: sectionArticlesSlug,
         data: { title: 'Matching', related_sections: [{ 'topics%archived': [topic.id] }] },
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: sectionArticlesSlug,
         data: { title: 'Other field', related_sections: [{ topicsXarchived: [topic.id] }] },
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: topic.id,
         collection: topicsSlug,
         depth: 0,
@@ -201,26 +201,26 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
   test.options(
     'should join through a localized group array for the requested locale',
     { db: 'drizzle' },
-    async ({ payload }) => {
-      const topic = await payload.create({
+    async ({ nextbase }) => {
+      const topic = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Featured' },
         overrideAccess: true,
       })
-      const article = await payload.create({
+      const article = await nextbase.create({
         collection: sectionArticlesSlug,
         data: { title: 'Matching', details: { sections: [{ topic: topic.id }] } },
         locale: 'en',
         overrideAccess: true,
       })
-      const spanishArticle = await payload.create({
+      const spanishArticle = await nextbase.create({
         collection: sectionArticlesSlug,
         data: { title: 'Spanish', details: { sections: [{ topic: topic.id }] } },
         locale: 'es',
         overrideAccess: true,
       })
 
-      const english = await payload.findByID({
+      const english = await nextbase.findByID({
         id: topic.id,
         collection: topicsSlug,
         depth: 0,
@@ -228,7 +228,7 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
         locale: 'en',
         overrideAccess: false,
       })
-      const spanish = await payload.findByID({
+      const spanish = await nextbase.findByID({
         id: topic.id,
         collection: topicsSlug,
         depth: 0,
@@ -251,13 +251,13 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
   test.options(
     'should join on a single relationship inside an array',
     { db: 'drizzle' },
-    async ({ payload }) => {
-      const topic = await payload.create({
+    async ({ nextbase }) => {
+      const topic = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Featured' },
         overrideAccess: true,
       })
-      const matchingArticle = await payload.create({
+      const matchingArticle = await nextbase.create({
         collection: sectionArticlesSlug,
         data: {
           title: 'Matching',
@@ -265,19 +265,19 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
         },
         overrideAccess: true,
       })
-      const otherTopic = await payload.create({
+      const otherTopic = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Other' },
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: sectionArticlesSlug,
         data: { title: 'Unrelated', related_sections: [{ primaryTopic: otherTopic.id }] },
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: topic.id,
         collection: topicsSlug,
         depth: 0,
@@ -295,18 +295,18 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
   test.options(
     'should match nested array relationships without treating underscores as wildcards',
     { db: 'drizzle' },
-    async ({ payload }) => {
-      const topic = await payload.create({
+    async ({ nextbase }) => {
+      const topic = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Featured' },
         overrideAccess: true,
       })
-      const otherTopic = await payload.create({
+      const otherTopic = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Other' },
         overrideAccess: true,
       })
-      const matchingArticle = await payload.create({
+      const matchingArticle = await nextbase.create({
         collection: sectionArticlesSlug,
         data: {
           title: 'Matching',
@@ -315,7 +315,7 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: sectionArticlesSlug,
         data: {
           title: 'Other path',
@@ -325,7 +325,7 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: topic.id,
         collection: topicsSlug,
         depth: 0,
@@ -343,14 +343,14 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
   test.options(
     'should match hasMany members by document ID when reading a draft version',
     { db: 'drizzle' },
-    async ({ payload }) => {
-      const unrelated = await payload.create({
+    async ({ nextbase }) => {
+      const unrelated = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Unrelated' },
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: unrelated.id,
         collection: topicsSlug,
         data: { title: 'Updated unrelated' },
@@ -358,17 +358,17 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
         overrideAccess: true,
       })
 
-      const topic = await payload.create({
+      const topic = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Featured' },
         overrideAccess: true,
       })
-      const article = await payload.create({
+      const article = await nextbase.create({
         collection: articlesSlug,
         data: { title: 'Visible member', published: true, topics: [topic.id] },
         overrideAccess: true,
       })
-      const { docs: versions } = await payload.findVersions({
+      const { docs: versions } = await nextbase.findVersions({
         collection: topicsSlug,
         overrideAccess: true,
         where: { parent: { equals: topic.id } },
@@ -377,7 +377,7 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
       expect(versions).toHaveLength(1)
       expect(versions[0]?.id).not.toBe(topic.id)
 
-      const draft = await payload.findByID({
+      const draft = await nextbase.findByID({
         id: topic.id,
         collection: topicsSlug,
         depth: 0,
@@ -397,24 +397,24 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
   test.options(
     'should read draft relationships from versioned targets alongside live targets',
     { db: 'drizzle' },
-    async ({ payload }) => {
-      const topic = await payload.create({
+    async ({ nextbase }) => {
+      const topic = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Featured' },
         overrideAccess: true,
       })
-      const liveArticle = await payload.create({
+      const liveArticle = await nextbase.create({
         collection: articlesSlug,
         data: { title: 'M live', published: true, topics: [topic.id] },
         overrideAccess: true,
       })
-      const draftArticle = await payload.create({
+      const draftArticle = await nextbase.create({
         collection: draftArticlesSlug,
         data: { title: 'Z old', visible: true },
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: draftArticle.id,
         collection: draftArticlesSlug,
         data: { title: 'A draft', topics: [topic.id] },
@@ -422,13 +422,13 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
         overrideAccess: true,
       })
 
-      const hiddenArticle = await payload.create({
+      const hiddenArticle = await nextbase.create({
         collection: draftArticlesSlug,
         data: { title: 'B hidden', visible: false },
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: hiddenArticle.id,
         collection: draftArticlesSlug,
         data: { topics: [topic.id] },
@@ -436,14 +436,14 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
         overrideAccess: true,
       })
 
-      const published = await payload.findByID({
+      const published = await nextbase.findByID({
         id: topic.id,
         collection: topicsSlug,
         depth: 0,
         joins: { members: { count: true, sort: 'title' } },
         overrideAccess: false,
       })
-      const draft = await payload.findByID({
+      const draft = await nextbase.findByID({
         id: topic.id,
         collection: topicsSlug,
         depth: 0,
@@ -469,19 +469,19 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
   test.options(
     'should filter versioned members by a draft hasMany select field',
     { db: 'drizzle' },
-    async ({ payload }) => {
-      const topic = await payload.create({
+    async ({ nextbase }) => {
+      const topic = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Featured' },
         overrideAccess: true,
       })
-      const article = await payload.create({
+      const article = await nextbase.create({
         collection: draftArticlesSlug,
         data: { title: 'Tagged', visible: true },
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: article.id,
         collection: draftArticlesSlug,
         data: { tags: ['featured'], topics: [topic.id] },
@@ -489,7 +489,7 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
         overrideAccess: true,
       })
 
-      const draft = await payload.findByID({
+      const draft = await nextbase.findByID({
         id: topic.id,
         collection: topicsSlug,
         depth: 0,
@@ -508,13 +508,13 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
   test.options(
     'should filter draft members by the document createdAt timestamp',
     { db: () => !isMongo },
-    async ({ payload }) => {
-      const topic = await payload.create({
+    async ({ nextbase }) => {
+      const topic = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Featured' },
         overrideAccess: true,
       })
-      const article = await payload.create({
+      const article = await nextbase.create({
         collection: draftArticlesSlug,
         data: {
           createdAt: '2020-01-01T00:00:00.000Z',
@@ -527,7 +527,7 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
 
       expect(article.createdAt).toBe('2020-01-01T00:00:00.000Z')
 
-      await payload.update({
+      await nextbase.update({
         id: article.id,
         collection: draftArticlesSlug,
         data: { title: 'Draft' },
@@ -535,7 +535,7 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: topic.id,
         collection: topicsSlug,
         depth: 0,
@@ -554,18 +554,18 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
   test.options(
     'should count and page members once for the requested parent and field',
     { db: () => !isMongo },
-    async ({ payload }) => {
-      const featured = await payload.create({
+    async ({ nextbase }) => {
+      const featured = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Featured' },
         overrideAccess: true,
       })
-      const archives = await payload.create({
+      const archives = await nextbase.create({
         collection: topicsSlug,
         data: { title: 'Archives' },
         overrideAccess: true,
       })
-      const article = await payload.create({
+      const article = await nextbase.create({
         collection: articlesSlug,
         overrideAccess: true,
         data: {
@@ -574,12 +574,12 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
           topics: [featured.id, archives.id, featured.id],
         },
       })
-      await payload.create({
+      await nextbase.create({
         collection: articlesSlug,
         overrideAccess: true,
         data: { title: 'A hidden', published: false, topics: [featured.id] },
       })
-      await payload.create({
+      await nextbase.create({
         collection: articlesSlug,
         overrideAccess: true,
         data: {
@@ -589,19 +589,19 @@ test.suite('Joins through relationships and uploads', { config: './config.ts' },
           topics: [archives.id],
         },
       })
-      const note = await payload.create({
+      const note = await nextbase.create({
         collection: notesSlug,
         overrideAccess: true,
         data: { title: 'Visible member', topics: featured.id },
       })
-      await payload.create({
+      await nextbase.create({
         collection: notesSlug,
         overrideAccess: true,
         data: { title: 'A excluded note', topics: featured.id },
       })
 
       const readPage = async ({ page }: { page: number }) => {
-        const topic = await payload.findByID({
+        const topic = await nextbase.findByID({
           id: featured.id,
           collection: topicsSlug,
           depth: 0,

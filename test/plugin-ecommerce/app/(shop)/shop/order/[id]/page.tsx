@@ -1,8 +1,8 @@
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 
 export const Page = async ({ params: paramsPromise }: { params: Promise<{ id: string }> }) => {
-  const payload = await getPayload({
+  const nextbase = await getNextbase({
     config: configPromise,
   })
 
@@ -10,7 +10,7 @@ export const Page = async ({ params: paramsPromise }: { params: Promise<{ id: st
 
   const orderID = searchParams.id
 
-  const order = await payload.findByID({
+  const order = await nextbase.findByID({
     collection: 'orders',
     id: orderID,
     depth: 2,
@@ -21,7 +21,7 @@ export const Page = async ({ params: paramsPromise }: { params: Promise<{ id: st
     <div>
       Order id: {searchParams.id}
       <div>
-        <h1>Shop Page - {payload?.config?.collections?.length} collections</h1>
+        <h1>Shop Page - {nextbase?.config?.collections?.length} collections</h1>
 
         {order ? (
           <div>

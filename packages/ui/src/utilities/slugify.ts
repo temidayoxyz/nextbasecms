@@ -1,4 +1,4 @@
-import type { Slugify } from 'payload/shared'
+import type { Slugify } from 'nextbase/shared'
 
 import {
   executeAccess,
@@ -8,11 +8,11 @@ import {
   hasDraftsEnabled,
   type ServerFunction,
   type SlugifyServerFunctionArgs,
-} from 'payload'
-import { slugify as defaultSlugify } from 'payload/shared'
+} from 'nextbase'
+import { slugify as defaultSlugify } from 'nextbase/shared'
 
 /**
- * This server function is directly related to the {@link https://payloadcms.com/docs/fields/slug | Slug Field}.
+ * This server function is directly related to the {@link /docs/fields/slug | Slug Field}.
  * This is a server function that is used to invoke the user's custom slugify function from the client.
  * This pattern is required, as there is no other way for us to pass their function across the client-server boundary.
  *   - Not through props
@@ -29,9 +29,9 @@ export const slugifyHandler: ServerFunction<
   const { id, collectionSlug, data, globalSlug, locale, path, req, valueToSlugify } = args
 
   const docConfig = collectionSlug
-    ? req.payload.collections[collectionSlug]?.config
+    ? req.nextbase.collections[collectionSlug]?.config
     : globalSlug
-      ? req.payload.config.globals.find((g) => g.slug === globalSlug)
+      ? req.nextbase.config.globals.find((g) => g.slug === globalSlug)
       : null
 
   if (!docConfig) {
@@ -39,7 +39,7 @@ export const slugifyHandler: ServerFunction<
   }
 
   const { field } = getFieldByPath({
-    config: req.payload.config,
+    config: req.nextbase.config,
     fields: docConfig.flattenedFields,
     path,
   })
@@ -55,7 +55,7 @@ export const slugifyHandler: ServerFunction<
 
   const result = await slugify(valueToSlugify)
 
-  const collectionConfig = collectionSlug ? req.payload.collections[collectionSlug]?.config : null
+  const collectionConfig = collectionSlug ? req.nextbase.collections[collectionSlug]?.config : null
 
   // Uniqueness dedupe only applies to a collection's slug field. Globals have no collection to
   // dedupe against, so their result is returned as-is.

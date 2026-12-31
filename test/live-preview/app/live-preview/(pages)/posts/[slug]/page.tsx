@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation.js'
 import React from 'react'
 
-import type { Post } from '../../../../../payload-types.js'
+import type { Post } from '../../../../../nextbase-types.js'
 
 import { postsSlug } from '../../../../../shared.js'
 import { getDoc } from '../../../_api/getDoc.js'
@@ -35,7 +35,7 @@ export default async function Post({ params: paramsPromise }: Args) {
 }
 
 export async function generateStaticParams() {
-  process.env.PAYLOAD_DROP_DATABASE = 'false'
+  process.env.NEXTBASE_DROP_DATABASE = 'false'
   try {
     const ssrPosts = await getDocs<Post>(postsSlug)
     return ssrPosts?.map((page) => {

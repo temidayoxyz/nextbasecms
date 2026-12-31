@@ -6,7 +6,7 @@ import {
   HorizontalRuleNode,
 } from './nodes/HorizontalRuleNode.js'
 
-export const PAYLOAD_HORIZONTAL_RULE: ElementTransformer = {
+export const NEXTBASE_HORIZONTAL_RULE: ElementTransformer = {
   type: 'element',
   dependencies: [HorizontalRuleNode],
   export: (node, exportChildren) => {

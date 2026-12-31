@@ -1,10 +1,10 @@
 import type { AddressInfo } from 'node:net'
-import type { Config, PayloadRequest, UploadConfig } from 'payload'
+import type { Config, NextbaseRequest, UploadConfig } from 'nextbase'
 
 import type { Adapter } from './types.js'
 
 import { createServer } from 'node:http'
-import { downloadFileToBuffer } from 'payload/internal'
+import { downloadFileToBuffer } from 'nextbase/internal'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { cloudStoragePlugin } from './plugin.js'
@@ -37,7 +37,7 @@ describe('cloudStoragePlugin external file fetching', () => {
     })
   })
 
-  it('should filter private URLs when Payload file access control is disabled', async () => {
+  it('should filter private URLs when Nextbase file access control is disabled', async () => {
     vi.stubEnv('NODE_ENV', 'production')
     const uploadConfig = buildUploadConfig()
 
@@ -101,7 +101,7 @@ function buildUploadConfig(skipSafeFetch?: UploadConfig['skipSafeFetch']): Uploa
           name: 'test-adapter',
           staticHandler: async () => new Response(null, { status: 404 }),
         }),
-        disablePayloadAccessControl: true,
+        disableNextbaseAccessControl: true,
       },
     },
   })({
@@ -136,12 +136,12 @@ async function fetchExternalFile({
     },
     req: {
       headers: new Headers(),
-      payload: {
+      nextbase: {
         config: {
-          cookiePrefix: 'payload',
+          cookiePrefix: 'nextbase',
         },
       },
-    } as PayloadRequest,
+    } as NextbaseRequest,
     uploadConfig,
   })
 }

@@ -1,7 +1,7 @@
 import fs from 'fs'
 import * as os from 'node:os'
 import path from 'path'
-import { type Payload } from 'payload'
+import { type Nextbase } from 'nextbase'
 
 import type { SeedFunction } from './testDataConfig.js'
 
@@ -10,7 +10,7 @@ import { resetDB } from './reset.js'
 import { createSnapshot, dbSnapshot, restoreFromSnapshot, uploadsDirCache } from './snapshot.js'
 
 export async function seedDB({
-  _payload,
+  _nextbase,
   collectionSlugs,
   seedFunction,
   snapshotKey,
@@ -21,7 +21,7 @@ export async function seedDB({
   alwaysSeed = false,
   deleteOnly,
 }: {
-  _payload: Payload
+  _nextbase: Nextbase
   alwaysSeed?: boolean
   collectionSlugs: string[]
   deleteOnly?: boolean
@@ -39,30 +39,30 @@ export async function seedDB({
 
   const resetDatabase = async (): Promise<boolean> => {
     try {
-      await resetDB(_payload, collectionSlugs)
+      await resetDB(_nextbase, collectionSlugs)
       return false
     } catch (initialResetError) {
       // Some database integration tests intentionally mutate or drop their schema.
       // Reinitialize it once and retry so the next test still starts from a known-clean state.
-      if (!('drizzle' in _payload.db)) {
+      if (!('drizzle' in _nextbase.db)) {
         throw initialResetError
       }
 
-      const previousForcePush = process.env.PAYLOAD_FORCE_DRIZZLE_PUSH
-      process.env.PAYLOAD_FORCE_DRIZZLE_PUSH = 'true'
+      const previousForcePush = process.env.NEXTBASE_FORCE_DRIZZLE_PUSH
+      process.env.NEXTBASE_FORCE_DRIZZLE_PUSH = 'true'
 
       try {
-        await _payload.db.init()
-        await _payload.db.connect()
+        await _nextbase.db.init()
+        await _nextbase.db.connect()
       } finally {
         if (previousForcePush === undefined) {
-          delete process.env.PAYLOAD_FORCE_DRIZZLE_PUSH
+          delete process.env.NEXTBASE_FORCE_DRIZZLE_PUSH
         } else {
-          process.env.PAYLOAD_FORCE_DRIZZLE_PUSH = previousForcePush
+          process.env.NEXTBASE_FORCE_DRIZZLE_PUSH = previousForcePush
         }
       }
 
-      await resetDB(_payload, collectionSlugs)
+      await resetDB(_nextbase, collectionSlugs)
       return true
     }
   }
@@ -113,7 +113,7 @@ export async function seedDB({
     !deleteOnly
   ) {
     try {
-      await restoreFromSnapshot(_payload, snapshotKey, collectionSlugs)
+      await restoreFromSnapshot(_nextbase, snapshotKey, collectionSlugs)
 
       /**
        * Restore uploads dir if it exists
@@ -146,11 +146,11 @@ export async function seedDB({
    * Seed the database with data and save it to a snapshot
    **/
   if (typeof seedFunction === 'function') {
-    await seedFunction(_payload)
+    await seedFunction(_nextbase)
   }
 
   if (!alwaysSeed) {
-    await createSnapshot(_payload, snapshotKey, collectionSlugs)
+    await createSnapshot(_nextbase, snapshotKey, collectionSlugs)
   }
 
   /**
@@ -175,7 +175,7 @@ export async function seedDB({
             cacheDir: path.join(
               os.tmpdir(),
               `${snapshotKey}`,
-              `payload-e2e-tests-uploads-cache`,
+              `nextbase-e2e-tests-uploads-cache`,
               sanitizedPath,
             ),
             originalDir: dir,

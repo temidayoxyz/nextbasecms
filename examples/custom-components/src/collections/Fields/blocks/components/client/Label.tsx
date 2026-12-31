@@ -1,7 +1,7 @@
 'use client'
-import type { BlocksFieldLabelClientProps } from 'payload'
+import type { BlocksFieldLabelClientProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomBlocksFieldLabelClient: React.FC<BlocksFieldLabelClientProps> = ({

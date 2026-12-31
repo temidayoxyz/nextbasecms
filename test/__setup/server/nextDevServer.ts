@@ -24,7 +24,7 @@ export async function startNextDevServer({
 
   nextEnvImport.updateInitialEnv(process.env)
 
-  // @ts-expect-error the same as in test/__helpers/initPayloadE2E.ts
+  // @ts-expect-error the same as in test/__helpers/initNextbaseE2E.ts
   const app = nextImport({
     dev: true,
     dir: rootDir,

@@ -1,11 +1,11 @@
-import configPromise from '@payload-config'
-import { getPayload } from 'payload'
+import configPromise from '@nextbase-config'
+import { getNextbase } from 'nextbase'
 
 export const Page = async ({ params, searchParams }) => {
-  const payload = await getPayload({
+  const nextbase = await getNextbase({
     config: configPromise,
   })
-  return <div>test ${payload?.config?.collections?.length}</div>
+  return <div>test ${nextbase?.config?.collections?.length}</div>
 }
 
 export default Page

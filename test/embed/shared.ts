@@ -1,4 +1,4 @@
-export const cookiePrefix = 'payload'
+export const cookiePrefix = 'nextbase'
 
 export const embedCookieName = `${cookiePrefix}-embed`
 

@@ -1,4 +1,4 @@
-import type { AllowList } from 'payload'
+import type { AllowList } from 'nextbase'
 
 export const isURLAllowed = (url: string, allowList: AllowList): boolean => {
   try {

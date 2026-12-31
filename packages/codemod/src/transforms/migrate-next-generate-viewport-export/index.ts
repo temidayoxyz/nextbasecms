@@ -4,7 +4,7 @@ import { Node, SyntaxKind } from 'ts-morph'
 
 import type { Transform } from '../../types.js'
 
-const PAYLOAD_LAYOUTS_IMPORT = '@payloadcms/next/layouts'
+const NEXTBASE_LAYOUTS_IMPORT = '@nextbasecms/next/layouts'
 
 export const migrateNextGenerateViewportExport: Transform = {
   name: 'migrate-next-generate-viewport-export',
@@ -16,7 +16,7 @@ export const migrateNextGenerateViewportExport: Transform = {
         continue
       }
 
-      if (!hasPayloadLayoutsImport(sourceFile)) {
+      if (!hasNextbaseLayoutsImport(sourceFile)) {
         continue
       }
 
@@ -27,12 +27,12 @@ export const migrateNextGenerateViewportExport: Transform = {
         continue
       }
 
-      const payloadLayoutsImport = getPayloadLayoutsImport(sourceFile)
-      if (!payloadLayoutsImport) {
+      const nextbaseLayoutsImport = getNextbaseLayoutsImport(sourceFile)
+      if (!nextbaseLayoutsImport) {
         continue
       }
 
-      payloadLayoutsImport.insertNamedImport(0, 'generatePayloadViewport')
+      nextbaseLayoutsImport.insertNamedImport(0, 'generateNextbaseViewport')
 
       const lastImport = sourceFile.getImportDeclarations().at(-1)
       if (!lastImport) {
@@ -43,7 +43,7 @@ export const migrateNextGenerateViewportExport: Transform = {
 
       sourceFile.insertText(
         lastImportEnd,
-        `\n\nexport const generateViewport = generatePayloadViewport`,
+        `\n\nexport const generateViewport = generateNextbaseViewport`,
       )
       filesChanged.add(sourceFile.getFilePath())
     }
@@ -51,21 +51,21 @@ export const migrateNextGenerateViewportExport: Transform = {
     return { filesChanged: [...filesChanged] }
   },
   description:
-    "Adds a `generateViewport` export to app router layout files that already use Payload's shared Next.js layout, preserving Next.js viewport behavior without touching custom viewport implementations.",
+    "Adds a `generateViewport` export to app router layout files that already use Nextbase's shared Next.js layout, preserving Next.js viewport behavior without touching custom viewport implementations.",
 }
 
-function hasPayloadLayoutsImport(sourceFile: SourceFile): boolean {
-  return Boolean(getPayloadLayoutsImport(sourceFile))
+function hasNextbaseLayoutsImport(sourceFile: SourceFile): boolean {
+  return Boolean(getNextbaseLayoutsImport(sourceFile))
 }
 
-function getPayloadLayoutsImport(sourceFile: SourceFile) {
+function getNextbaseLayoutsImport(sourceFile: SourceFile) {
   return sourceFile.getImportDeclarations().find((importDecl) => {
     const importedNames = new Set(
       importDecl.getNamedImports().map((specifier) => specifier.getName()),
     )
 
     return (
-      importDecl.getModuleSpecifierValue() === PAYLOAD_LAYOUTS_IMPORT &&
+      importDecl.getModuleSpecifierValue() === NEXTBASE_LAYOUTS_IMPORT &&
       importedNames.has('handleServerFunctions') &&
       importedNames.has('RootLayout')
     )

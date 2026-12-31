@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .rich-text-lexical--show-gutter {
     .insert-paragraph-at-end {
       padding: var(--spacer-3) var(--spacer-5) var(--spacer-4) var(--spacer-5);

@@ -1,4 +1,4 @@
-import type { UploadTransformer } from 'payload'
+import type { UploadTransformer } from 'nextbase'
 
 import { createHash } from 'crypto'
 

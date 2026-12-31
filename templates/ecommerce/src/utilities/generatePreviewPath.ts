@@ -1,5 +1,5 @@
 import { PreviewSearchParams } from '@/app/(app)/next/preview/route'
-import { PayloadRequest, CollectionSlug } from 'payload'
+import { NextbaseRequest, CollectionSlug } from 'nextbase'
 
 const collectionPrefixMap: Partial<Record<CollectionSlug, string>> = {
   products: '/products',
@@ -9,7 +9,7 @@ const collectionPrefixMap: Partial<Record<CollectionSlug, string>> = {
 type Props = {
   collection: keyof typeof collectionPrefixMap
   slug: string
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 
 export const generatePreviewPath = ({ collection, slug }: Props) => {

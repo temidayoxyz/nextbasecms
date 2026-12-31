@@ -122,7 +122,7 @@ def upload(jobs, urls, output, workers=4):
     if not 1 <= workers <= 8:
         raise ValueError('workers must be between 1 and 8')
     # Check the whole batch before consuming any single-use URL.
-    payloads = [png_bytes(j) for j in jobs]
+    nextbases = [png_bytes(j) for j in jobs]
     for entry in entries:
         parsed = urllib.parse.urlsplit(entry.get('submitUrl', ''))
         if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password:
@@ -137,7 +137,7 @@ def upload(jobs, urls, output, workers=4):
         json.dump(state, stream)
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         futures = {pool.submit(upload_one, j, u['submitUrl'], data): j['id']
-                   for j, u, data in zip(jobs, entries, payloads)}
+                   for j, u, data in zip(jobs, entries, nextbases)}
         for future in concurrent.futures.as_completed(futures):
             result = future.result()
             state['images'].append(result)

@@ -1,6 +1,6 @@
-import type { CollectionBeforeChangeHook, CollectionConfig } from 'payload'
+import type { CollectionBeforeChangeHook, CollectionConfig } from 'nextbase'
 
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 import Stripe from 'stripe'
 
 import type { StripePluginConfig } from '../types.js'
@@ -23,7 +23,7 @@ export const syncExistingWithStripe: CollectionBeforeChangeHookWithArgs = async 
 
   const { logs, sync } = pluginConfig || {}
 
-  const { payload } = req
+  const { nextbase } = req
 
   const { slug: collectionSlug } = collection || {}
 
@@ -36,23 +36,23 @@ export const syncExistingWithStripe: CollectionBeforeChangeHookWithArgs = async 
         const syncedFields = getSyncedFields({
           data,
           fields: syncConfig.fields,
-          source: 'payload',
+          source: 'nextbase',
         })
 
         if (logs) {
-          payload.logger.info(
-            `A '${collectionSlug}' document has changed in Payload with ID: '${originalDoc?._id}', syncing with Stripe...`,
+          nextbase.logger.info(
+            `A '${collectionSlug}' document has changed in Nextbase with ID: '${originalDoc?._id}', syncing with Stripe...`,
           )
         }
 
         if (!data.stripeID) {
           // NOTE: the "beforeValidate" hook populates this
           if (logs) {
-            payload.logger.error(`- There is no Stripe ID for this document, skipping.`)
+            nextbase.logger.error(`- There is no Stripe ID for this document, skipping.`)
           }
         } else {
           if (logs) {
-            payload.logger.info(`- Syncing to Stripe resource with ID: '${data.stripeID}'...`)
+            nextbase.logger.info(`- Syncing to Stripe resource with ID: '${data.stripeID}'...`)
           }
 
           try {
@@ -67,7 +67,7 @@ export const syncExistingWithStripe: CollectionBeforeChangeHookWithArgs = async 
             )
 
             if (logs) {
-              payload.logger.info(
+              nextbase.logger.info(
                 `✅ Successfully synced Stripe resource with ID: '${stripeResource.id}'.`,
               )
             }

@@ -1,4 +1,4 @@
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 
 export const takePublicRowID = ({
   publicIDs,

@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { seedDB } from '../__helpers/shared/clearAndSeed/seed.js'
 import { executePromises } from '../__helpers/shared/executePromises.js'
@@ -8,11 +8,11 @@ import { pagesSlug } from './collections/Pages/index.js'
 import { postsSlug } from './collections/Posts/index.js'
 import { relationshipsSlug } from './collections/Relationships/index.js'
 
-export const seed = async (_payload: Payload) => {
+export const seed = async (_nextbase: Nextbase) => {
   await executePromises(
     [
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: 'users',
           data: {
             email: devUser.email,
@@ -23,14 +23,14 @@ export const seed = async (_payload: Payload) => {
         }),
       async () => {
         const [category1, category2] = await Promise.all([
-          _payload.create({
+          _nextbase.create({
             collection: categoriesSlug,
             data: {
               title: 'Category 1',
             },
             overrideAccess: true,
           }),
-          _payload.create({
+          _nextbase.create({
             collection: categoriesSlug,
             data: {
               title: 'Category 2',
@@ -42,7 +42,7 @@ export const seed = async (_payload: Payload) => {
         // Create 30 pages, one for each post
         const pages = await Promise.all(
           Array.from({ length: 30 }).map(async (_, index) =>
-            _payload.create({
+            _nextbase.create({
               collection: pagesSlug,
               data: {
                 title: `Page ${index + 1}`,
@@ -54,7 +54,7 @@ export const seed = async (_payload: Payload) => {
 
         await Promise.all(
           Array.from({ length: 30 }).map(async (_, index) =>
-            _payload.create({
+            _nextbase.create({
               collection: postsSlug,
               data: {
                 category: index < 15 ? category1.id : category2.id,
@@ -66,7 +66,7 @@ export const seed = async (_payload: Payload) => {
           ),
         )
 
-        await _payload.create({
+        await _nextbase.create({
           collection: 'posts',
           data: {
             category: category1.id,
@@ -75,7 +75,7 @@ export const seed = async (_payload: Payload) => {
           overrideAccess: true,
         })
 
-        await _payload.create({
+        await _nextbase.create({
           collection: 'posts',
           data: {
             category: category2.id,
@@ -85,7 +85,7 @@ export const seed = async (_payload: Payload) => {
         })
 
         // Get the first post for polymorphic relationships
-        const firstPost = await _payload.find({
+        const firstPost = await _nextbase.find({
           collection: postsSlug,
           limit: 1,
           overrideAccess: true,
@@ -94,7 +94,7 @@ export const seed = async (_payload: Payload) => {
         // Create relationship test documents
         await Promise.all([
           // Document with PolyHasOneRelationship to category
-          _payload.create({
+          _nextbase.create({
             collection: relationshipsSlug,
             data: {
               PolyHasOneRelationship: {
@@ -107,7 +107,7 @@ export const seed = async (_payload: Payload) => {
           }),
 
           // Document with PolyHasOneRelationship to post
-          _payload.create({
+          _nextbase.create({
             collection: relationshipsSlug,
             data: {
               PolyHasOneRelationship: {
@@ -120,7 +120,7 @@ export const seed = async (_payload: Payload) => {
           }),
 
           // Document with PolyHasManyRelationship to both categories and posts
-          _payload.create({
+          _nextbase.create({
             collection: relationshipsSlug,
             data: {
               PolyHasManyRelationship: [
@@ -143,7 +143,7 @@ export const seed = async (_payload: Payload) => {
           }),
 
           // Document with MonoHasOneRelationship
-          _payload.create({
+          _nextbase.create({
             collection: relationshipsSlug,
             data: {
               MonoHasOneRelationship: category1.id,
@@ -153,7 +153,7 @@ export const seed = async (_payload: Payload) => {
           }),
 
           // Document with MonoHasManyRelationship
-          _payload.create({
+          _nextbase.create({
             collection: relationshipsSlug,
             data: {
               MonoHasManyRelationship: [category1.id, category2.id],
@@ -163,7 +163,7 @@ export const seed = async (_payload: Payload) => {
           }),
 
           // Documents with no relationships (for "No Value" testing)
-          _payload.create({
+          _nextbase.create({
             collection: relationshipsSlug,
             data: {
               title: 'No Relationships 1',
@@ -171,7 +171,7 @@ export const seed = async (_payload: Payload) => {
             overrideAccess: true,
           }),
 
-          _payload.create({
+          _nextbase.create({
             collection: relationshipsSlug,
             data: {
               title: 'No Relationships 2',
@@ -185,9 +185,9 @@ export const seed = async (_payload: Payload) => {
   )
 }
 
-export async function clearAndSeedEverything(_payload: Payload) {
+export async function clearAndSeedEverything(_nextbase: Nextbase) {
   return await seedDB({
-    _payload,
+    _nextbase,
     collectionSlugs: [postsSlug, categoriesSlug, pagesSlug, relationshipsSlug, 'users', 'media'],
     seedFunction: seed,
     snapshotKey: 'groupByTests',

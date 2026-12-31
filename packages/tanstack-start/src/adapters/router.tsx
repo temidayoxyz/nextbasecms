@@ -1,9 +1,9 @@
 'use client'
 
-import type { RouterAdapterContextValue } from '@payloadcms/ui/providers/RouterAdapter'
-import type { LinkAdapterProps, RouterAdapterComponent } from 'payload'
+import type { RouterAdapterContextValue } from '@nextbasecms/ui/providers/RouterAdapter'
+import type { LinkAdapterProps, RouterAdapterComponent } from 'nextbase'
 
-import { RouterAdapterContext, useRouteTransition } from '@payloadcms/ui'
+import { RouterAdapterContext, useRouteTransition } from '@nextbasecms/ui'
 import {
   createLink,
   useLocation,
@@ -126,7 +126,7 @@ export const TanStackRouterAdapter: RouterAdapterComponent = ({ children }) => {
   // router serializes the query via its `stringifySearch` (qs, bracket-encoded)
   // rather than embedding the raw string in `to`. Navigating with a string `to`
   // leaves the search *unencoded* in `window.location.search`
-  // (e.g. `where[or][0]…`), which then never matches Payload's `qs.stringify`
+  // (e.g. `where[or][0]…`), which then never matches Nextbase's `qs.stringify`
   // output (`where%5Bor%5D…`) — breaking the list-view `syncPropsToURL` guard,
   // which compares the two and would otherwise clobber optimistic query state
   // (e.g. an in-progress filter condition) on every navigation.
@@ -185,7 +185,7 @@ export const TanStackRouterAdapter: RouterAdapterComponent = ({ children }) => {
   // `location.searchStr` is the serialized query string; `location.search` is
   // the parsed object (a nested structure once the router uses `qs` for search
   // serialization), which `URLSearchParams` cannot consume. Build from the
-  // string so Payload's `parseSearchParams` re-parses the bracket notation.
+  // string so Nextbase's `parseSearchParams` re-parses the bracket notation.
   const searchParams = useMemo(() => new URLSearchParams(location.searchStr), [location.searchStr])
 
   const value: RouterAdapterContextValue = useMemo(

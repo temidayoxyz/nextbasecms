@@ -1,4 +1,4 @@
-import { APIError, type CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig } from 'nextbase'
 
 export const BeforeDeleteCollection: CollectionConfig = {
   slug: 'before-delete-hooks',

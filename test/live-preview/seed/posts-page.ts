@@ -1,8 +1,8 @@
-import type { DefaultNodeTypes } from '@payloadcms/richtext-lexical'
+import type { DefaultNodeTypes } from '@nextbasecms/richtext-lexical'
 
-import { buildEditorState } from '@payloadcms/richtext-lexical'
+import { buildEditorState } from '@nextbasecms/richtext-lexical'
 
-import type { Page } from '../payload-types.js'
+import type { Page } from '../nextbase-types.js'
 
 import { postsSlug } from '../shared.js'
 
@@ -10,8 +10,8 @@ export const postsPage: Partial<Page> = {
   title: 'Posts',
   slug: 'posts',
   meta: {
-    title: 'Payload Website Template',
-    description: 'An open-source website built with Payload and Next.js.',
+    title: 'Nextbase Website Template',
+    description: 'An open-source website built with Nextbase and Next.js.',
     image: '{{IMAGE}}',
   },
   hero: {

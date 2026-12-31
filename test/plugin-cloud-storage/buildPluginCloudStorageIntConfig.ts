@@ -1,12 +1,12 @@
-import type { File } from '@payloadcms/plugin-cloud-storage/types'
-import type { S3StorageOptions } from '@payloadcms/storage-s3'
-import type { StorageAdapter } from 'payload'
+import type { File } from '@nextbasecms/plugin-cloud-storage/types'
+import type { S3StorageOptions } from '@nextbasecms/storage-s3'
+import type { StorageAdapter } from 'nextbase'
 
-import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
-import { azureStorage } from '@payloadcms/storage-azure'
-import { gcsStorage } from '@payloadcms/storage-gcs'
-import { s3Storage } from '@payloadcms/storage-s3'
-import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { cloudStoragePlugin } from '@nextbasecms/plugin-cloud-storage'
+import { azureStorage } from '@nextbasecms/storage-azure'
+import { gcsStorage } from '@nextbasecms/storage-gcs'
+import { s3Storage } from '@nextbasecms/storage-s3'
+import { sharpTransformer } from '@nextbasecms/transformer-sharp'
 import dotenv from 'dotenv'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
@@ -82,7 +82,7 @@ export function buildPluginCloudStorageIntConfig({
     path: path.resolve(dirname, './.env.emulated'),
   })
 
-  if (process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER === 'azure') {
+  if (process.env.NEXTBASE_PUBLIC_CLOUD_STORAGE_ADAPTER === 'azure') {
     storagePlugin = azureStorage({
       allowContainerCreate: process.env.AZURE_STORAGE_ALLOW_CONTAINER_CREATE === 'true',
       baseURL: process.env.AZURE_STORAGE_ACCOUNT_BASEURL!,
@@ -98,7 +98,7 @@ export function buildPluginCloudStorageIntConfig({
     })
   }
 
-  if (process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER === 'gcs') {
+  if (process.env.NEXTBASE_PUBLIC_CLOUD_STORAGE_ADAPTER === 'gcs') {
     storagePlugin = gcsStorage({
       bucket: process.env.GCS_BUCKET!,
       collections: {
@@ -116,8 +116,8 @@ export function buildPluginCloudStorageIntConfig({
   }
 
   if (
-    process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER === 's3' ||
-    !process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER
+    process.env.NEXTBASE_PUBLIC_CLOUD_STORAGE_ADAPTER === 's3' ||
+    !process.env.NEXTBASE_PUBLIC_CLOUD_STORAGE_ADAPTER
   ) {
     uploadOptions = {
       useTempFiles: true,
@@ -131,7 +131,7 @@ export function buildPluginCloudStorageIntConfig({
           prefix: collectionPrefix,
         },
         [mediaWithCustomURLSlug]: {
-          disablePayloadAccessControl: true,
+          disableNextbaseAccessControl: true,
           generateFileURL: ({ filename, prefix }) =>
             filename
               ? `https://test-cdn.example.com/${prefix}/${encodeURIComponent(filename)}`
@@ -166,7 +166,7 @@ export function buildPluginCloudStorageIntConfig({
     })
   }
 
-  if (process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER === 'r2') {
+  if (process.env.NEXTBASE_PUBLIC_CLOUD_STORAGE_ADAPTER === 'r2') {
     storagePlugin = s3Storage({
       bucket: process.env.R2_BUCKET ?? '',
       collections: {
@@ -253,11 +253,11 @@ export function buildPluginCloudStorageIntConfig({
       [versionedConvertedCloudMediaSlug]: { adapter: versionedCloudAdapter },
       [versionedPublicCloudMediaSlug]: {
         adapter: publicVersionedCloudAdapter,
-        disablePayloadAccessControl: true,
+        disableNextbaseAccessControl: true,
       },
       [versionedPublicVariantCloudMediaSlug]: {
         adapter: publicVersionedCloudAdapter,
-        disablePayloadAccessControl: true,
+        disableNextbaseAccessControl: true,
       },
     },
   })
@@ -293,7 +293,7 @@ export function buildPluginCloudStorageIntConfig({
       plugins: [testMetadataPlugin, versionedCloudPlugin, disabledStoragePlugin],
       storage: storagePlugin ? [storagePlugin] : [],
       typescript: {
-        outputFile: path.resolve(dirname, 'payload-types.ts'),
+        outputFile: path.resolve(dirname, 'nextbase-types.ts'),
       },
       upload: {
         ...uploadOptions,
@@ -320,8 +320,8 @@ export function buildPluginCloudStorageIntConfig({
         ],
       },
     },
-    seed: async (payload) => {
-      await payload.create({
+    seed: async (nextbase) => {
+      await nextbase.create({
         collection: 'users',
         data: {
           email: devUser.email,
@@ -330,8 +330,8 @@ export function buildPluginCloudStorageIntConfig({
         overrideAccess: true,
       })
 
-      payload.logger.info(
-        `Using plugin-cloud-storage adapter: ${process.env.PAYLOAD_PUBLIC_CLOUD_STORAGE_ADAPTER}`,
+      nextbase.logger.info(
+        `Using plugin-cloud-storage adapter: ${process.env.NEXTBASE_PUBLIC_CLOUD_STORAGE_ADAPTER}`,
       )
     },
     suite: useCompositePrefixes

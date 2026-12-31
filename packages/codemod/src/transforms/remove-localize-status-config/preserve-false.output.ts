@@ -1,4 +1,4 @@
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 // localizeStatus: false should be preserved (explicit opt-out)
 export default buildConfig({

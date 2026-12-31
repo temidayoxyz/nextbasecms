@@ -1,6 +1,6 @@
-import type { CountVersions, SanitizedCollectionConfig } from 'payload'
+import type { CountVersions, SanitizedCollectionConfig } from 'nextbase'
 
-import { buildVersionCollectionFields } from 'payload'
+import { buildVersionCollectionFields } from 'nextbase'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter } from './types.js'
@@ -12,13 +12,13 @@ export const countVersions: CountVersions = async function countVersions(
   this: DrizzleAdapter,
   { collection, locale, req, where: whereArg },
 ) {
-  const collectionConfig: SanitizedCollectionConfig = this.payload.collections[collection].config
+  const collectionConfig: SanitizedCollectionConfig = this.nextbase.collections[collection].config
 
   const tableName = this.tableNameMap.get(
     `_${toSnakeCase(collectionConfig.slug)}${this.versionsSuffix}`,
   )
 
-  const fields = buildVersionCollectionFields(this.payload.config, collectionConfig, true)
+  const fields = buildVersionCollectionFields(this.nextbase.config, collectionConfig, true)
 
   const { joins, where } = buildQuery({
     adapter: this,

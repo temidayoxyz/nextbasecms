@@ -2,10 +2,10 @@ import path from 'path'
 
 const [testConfigDir] = process.argv.slice(2)
 
-import type { SanitizedConfig } from 'payload'
+import type { SanitizedConfig } from 'nextbase'
 
 import fs from 'fs'
-import { generateImportMap } from 'payload'
+import { generateImportMap } from 'nextbase'
 import { fileURLToPath } from 'url'
 
 const filename = fileURLToPath(import.meta.url)
@@ -31,7 +31,7 @@ async function run() {
     ) {
       rootDir = testDir
 
-      if (process.env.PAYLOAD_TEST_PROD === 'true') {
+      if (process.env.NEXTBASE_TEST_PROD === 'true') {
         // If in prod mode, there may be a testSuite/prod folder. If so, use that as the rootDir
         const prodDir = path.resolve(testDir, 'prod')
         try {

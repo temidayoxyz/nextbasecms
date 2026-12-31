@@ -58,7 +58,7 @@ Important scoring guidance:
 - Absence of a required property lowers completeness, not correctness
 - Read the expected outcome literally. When it names a specific construct
   (e.g. "field-level hooks.afterRead", "collection-level access", a particular
-  hook lifecycle) or a specific Payload API shape, using a different
+  hook lifecycle) or a specific Nextbase API shape, using a different
   construct or shape is a structural mismatch — score correctness ≤ 0.4 even
   if behavior is similar. Only treat differences as "minor" when the
   construct, location, and API surface are correct and only an option name

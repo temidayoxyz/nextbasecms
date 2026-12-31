@@ -1,6 +1,6 @@
 import type { Sharp, SharpOptions } from 'sharp'
 
-import { getUploadFilePath } from 'payload/internal'
+import { getUploadFilePath } from 'nextbase/internal'
 
 import type { SharpDependency } from './types.js'
 

@@ -4,14 +4,14 @@ import type {
   Data,
   ValidationFieldError,
   ValidationResult,
-} from 'payload'
+} from 'nextbase'
 
 import {
   deepCopyObjectSimple,
   fieldAffectsData,
   fieldShouldBeLocalized,
   tabHasName,
-} from 'payload/shared'
+} from 'nextbase/shared'
 import * as qs from 'qs-esm'
 
 import { requests } from '../../utilities/api.js'

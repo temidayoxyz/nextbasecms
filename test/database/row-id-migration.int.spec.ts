@@ -1,12 +1,12 @@
-import type { PostgresAdapter } from '@payloadcms/db-postgres'
-import type { SQL, SQLWrapper } from '@payloadcms/db-postgres/drizzle'
-import type { DrizzleAdapter, migrateSQLRowIDs, PostgresDB, SQLiteDB } from '@payloadcms/drizzle'
-import type { SerializedBlockNode } from '@payloadcms/richtext-lexical'
-import type { Migration, Payload } from 'payload'
+import type { PostgresAdapter } from '@nextbasecms/db-postgres'
+import type { SQL, SQLWrapper } from '@nextbasecms/db-postgres/drizzle'
+import type { DrizzleAdapter, migrateSQLRowIDs, PostgresDB, SQLiteDB } from '@nextbasecms/drizzle'
+import type { SerializedBlockNode } from '@nextbasecms/richtext-lexical'
+import type { Migration, Nextbase } from 'nextbase'
 
-/* eslint-disable payload/no-relative-monorepo-imports -- Exercise internal migration planning and drift checks without adding public exports. */
-import { drizzle } from '@payloadcms/db-d1-sqlite/drizzle/d1'
-import { sql } from '@payloadcms/db-postgres/drizzle'
+/* eslint-disable nextbase/no-relative-monorepo-imports -- Exercise internal migration planning and drift checks without adding public exports. */
+import { drizzle } from '@nextbasecms/db-d1-sqlite/drizzle/d1'
+import { sql } from '@nextbasecms/db-postgres/drizzle'
 import {
   integer,
   numeric,
@@ -17,13 +17,13 @@ import {
   uniqueIndex,
   uuid,
   varchar,
-} from '@payloadcms/db-postgres/drizzle/pg-core'
-import * as sqlite from '@payloadcms/db-sqlite/drizzle/sqlite-core'
-import { buildEditorState } from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/db-postgres/drizzle/pg-core'
+import * as sqlite from '@nextbasecms/db-sqlite/drizzle/sqlite-core'
+import { buildEditorState } from '@nextbasecms/richtext-lexical'
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { dynamicImport } from 'payload'
+import { dynamicImport } from 'nextbase'
 import { expect, vi } from 'vitest'
 
 import type {
@@ -33,7 +33,7 @@ import type {
 
 import { assertRowIDsCanBePushed } from '../../packages/drizzle/src/migrations/rowIDs/assertCanPush.js'
 import { buildRowIDMigration } from '../../packages/drizzle/src/migrations/rowIDs/buildMigration.js'
-/* eslint-enable payload/no-relative-monorepo-imports */
+/* eslint-enable nextbase/no-relative-monorepo-imports */
 import { test } from '../__helpers/int/vitest.js'
 import { rowIDMigrationAuditTable } from './row-id-migration/shared.js'
 import { rowIDStorageSlug, writeInputSlug } from './shared.js'
@@ -55,9 +55,9 @@ test.suite(
     test.options.describe('D1 call budget', { db: (adapter) => adapter === 'd1' }, () => {
       let tableNames: string[] = []
 
-      test.afterEach(async ({ payload }) => {
+      test.afterEach(async ({ nextbase }) => {
         vi.restoreAllMocks()
-        const db = drizzle(payload.db.binding)
+        const db = drizzle(nextbase.db.binding)
         await db.run(sql`DROP TABLE IF EXISTS external_audit`)
         for (const name of tableNames) {
           await db.run(sql`DROP TABLE IF EXISTS ${sql.identifier(name)}`)
@@ -67,11 +67,11 @@ test.suite(
 
       for (const idType of ['number', 'uuid', 'uuidv7'] as const) {
         test(`preserves children within the D1 call budget on a large schema with ${idType} keys`, async ({
-          payload,
+          nextbase,
         }) => {
-          const db = drizzle(payload.db.binding)
-          const { generateDrizzleJson, generateMigration } = await payload.db.requireDrizzleKit()
-          const { migrateSQLRowIDs } = await import('@payloadcms/db-d1-sqlite/migration-utils')
+          const db = drizzle(nextbase.db.binding)
+          const { generateDrizzleJson, generateMigration } = await nextbase.db.requireDrizzleKit()
+          const { migrateSQLRowIDs } = await import('@nextbasecms/db-d1-sqlite/migration-utils')
           const makeSchema = ({ isLegacy }: { isLegacy: boolean }) => {
             const makeRows = (name: string) =>
               sqlite.sqliteTable(name, {
@@ -178,7 +178,7 @@ test.suite(
             { count: 2 },
           ])
           expect(
-            await db.all(sql.raw(`SELECT name FROM sqlite_master WHERE name GLOB '__payload_*'`)),
+            await db.all(sql.raw(`SELECT name FROM sqlite_master WHERE name GLOB '__nextbase_*'`)),
           ).toEqual([])
         })
       }
@@ -190,18 +190,18 @@ test.suite(
       () => {
         const tableName = 'row_id_migration_items'
 
-        test.afterEach(async ({ payload }) => {
-          await payload.db.execute({
-            drizzle: payload.db.drizzle,
+        test.afterEach(async ({ nextbase }) => {
+          await nextbase.db.execute({
+            drizzle: nextbase.db.drizzle,
             sql: sql`DROP TABLE IF EXISTS ${sql.identifier(tableName)}`,
           })
         })
 
         for (const localizedBefore of [false, true]) {
           test(`should migrate row IDs before ${localizedBefore ? 'removing' : 'adding'} array localization`, async ({
-            payload,
+            nextbase,
           }) => {
-            const adapter: Pick<DrizzleAdapter, 'drizzle' | 'requireDrizzleKit'> = payload.db
+            const adapter: Pick<DrizzleAdapter, 'drizzle' | 'requireDrizzleKit'> = nextbase.db
             const db = adapter.drizzle as SQLiteDB
             const { generateDrizzleJson, generateMigration } = await adapter.requireDrizzleKit()
 
@@ -264,7 +264,7 @@ test.suite(
             if (!plan) {
               throw new Error('Expected a row ID conversion plan')
             }
-            const { migrateSQLRowIDs } = await import('@payloadcms/db-sqlite/migration-utils')
+            const { migrateSQLRowIDs } = await import('@nextbasecms/db-sqlite/migration-utils')
             await migrateSQLRowIDs({ db, plan })
 
             const globalColumns = ['_parent_id', '_uuid']
@@ -301,9 +301,9 @@ test.suite(
         }
 
         test('should preserve a v3 unique field index when the new row ID index uses its name', async ({
-          payload,
+          nextbase,
         }) => {
-          const adapter: Pick<DrizzleAdapter, 'drizzle' | 'requireDrizzleKit'> = payload.db
+          const adapter: Pick<DrizzleAdapter, 'drizzle' | 'requireDrizzleKit'> = nextbase.db
           const db = adapter.drizzle as SQLiteDB
           const { generateDrizzleJson, generateMigration } = await adapter.requireDrizzleKit()
           const columns = {
@@ -343,7 +343,7 @@ test.suite(
           if (!plan) {
             throw new Error('Expected a row ID conversion plan')
           }
-          const { migrateSQLRowIDs } = await import('@payloadcms/db-sqlite/migration-utils')
+          const { migrateSQLRowIDs } = await import('@nextbasecms/db-sqlite/migration-utils')
           await migrateSQLRowIDs({ db, plan })
           const duplicateField = sql`INSERT INTO ${table} (_order, _parent_id, _uuid, parent_uuid) VALUES (2, 1, 'second', 'field-value')`
           const duplicateRowID = sql`INSERT INTO ${table} (_order, _parent_id, _uuid, parent_uuid) VALUES (2, 1, 'original', 'another-value')`
@@ -370,16 +370,16 @@ test.suite(
       'cross-schema references',
       { db: (adapter) => adapter.startsWith('postgres') },
       () => {
-        test.afterEach(async ({ payload }) => {
-          const db = payload.db.drizzle as PostgresDB
+        test.afterEach(async ({ nextbase }) => {
+          const db = nextbase.db.drizzle as PostgresDB
           await db.execute(sql`DROP SCHEMA IF EXISTS row_id_migration_references CASCADE`)
           await db.execute(sql`DROP TABLE IF EXISTS public.row_id_cross_schema_items`)
         })
 
         test('should preserve cross-schema references to public row tables when removing array localization', async ({
-          payload,
+          nextbase,
         }) => {
-          const adapter = payload.db as Pick<
+          const adapter = nextbase.db as Pick<
             PostgresAdapter,
             'defaultDrizzleSnapshot' | 'drizzle' | 'requireDrizzleKit'
           >
@@ -440,7 +440,7 @@ test.suite(
           if (!plan) {
             throw new Error('Expected a cross-schema row ID conversion plan')
           }
-          const { migrateSQLRowIDs } = await import('@payloadcms/db-postgres/migration-utils')
+          const { migrateSQLRowIDs } = await import('@nextbasecms/db-postgres/migration-utils')
 
           await migrateSQLRowIDs({ db: adapter.drizzle, plan })
           const result = await adapter.drizzle.execute(sql`
@@ -479,10 +479,10 @@ test.suite(
     )
 
     test('should migrate a committed v3 schema without changing public row IDs', async ({
-      payload,
+      nextbase,
     }) => {
       await withV3Database({
-        payload,
+        nextbase,
         run: async ({ adapter, query, table, upgrade, plan, migrate }) => {
           const documentID =
             adapter.idType === 'uuid' || adapter.idType === 'uuidv7'
@@ -511,7 +511,7 @@ test.suite(
             statement: sql`INSERT INTO ${localized} (id, _locale, _parent_id, translations_label) VALUES (27, 'es', 'nested-id', 'Traducido')`,
           })
           await upgrade()
-          const found = await payload.findByID({
+          const found = await nextbase.findByID({
             collection: rowIDStorageSlug,
             id: documentID,
             select: { items: true },
@@ -533,7 +533,7 @@ test.suite(
             },
           })
 
-          const nested = await payload.findByID({
+          const nested = await nextbase.findByID({
             collection: writeInputSlug,
             id: documentID,
             select: { layout: true },
@@ -587,10 +587,10 @@ test.suite(
     })
 
     test('preserves the owner and order of every nested array item and translation across documents', async ({
-      payload,
+      nextbase,
     }) => {
       await withV3Database({
-        payload,
+        nextbase,
         run: async ({ adapter, query, table, upgrade }) => {
           const documents = table({ name: 'write_input' })
           const blocks = table({ name: 'write_input_blocks_content' })
@@ -644,10 +644,10 @@ test.suite(
     })
 
     test('preserves five sibling blocks with three levels of SQL blocks and three levels of embedded Lexical blocks', async ({
-      payload,
+      nextbase,
     }) => {
       await withV3Database({
-        payload,
+        nextbase,
         includeBlockRichText: true,
         run: async ({ adapter, query, table, upgrade }) => {
           const postID =
@@ -716,7 +716,7 @@ test.suite(
           }
 
           await upgrade()
-          const found = await payload.findByID({
+          const found = await nextbase.findByID({
             collection: 'posts',
             id: postID,
             overrideAccess: true,
@@ -730,10 +730,10 @@ test.suite(
     })
 
     test('should preserve external references when refusing a row ID migration', async ({
-      payload,
+      nextbase,
     }) => {
       await withV3Database({
-        payload,
+        nextbase,
         referenceTable: 'drift',
         run: async ({ adapter, plan, query, table, upgrade }) => {
           const documentID =
@@ -758,7 +758,7 @@ test.suite(
             `SQL row ID migration detected schema drift: table "${adapter.name === 'postgres' ? `${adapter.schemaName || 'public'}.` : ''}${rowIDMigrationAuditTable}" references`,
           )
           await expect(migration).rejects.toThrow(
-            'https://payloadcms.com/docs/database/migrations#custom-database-schema',
+            '/docs/database/migrations#custom-database-schema',
           )
           expect(await query({ statement: sql`SELECT id, row_id FROM ${audit}` })).toEqual([
             { id: 7, row_id: 'public-id' },
@@ -774,10 +774,10 @@ test.suite(
       'chained foreign keys',
       { db: (adapter) => adapter.startsWith('sqlite') || adapter.startsWith('postgres') },
       () => {
-        test.afterEach(async ({ payload }) => {
+        test.afterEach(async ({ nextbase }) => {
           for (const name of ['row_id_notes', 'row_id_annotations', 'row_id_reference_items']) {
-            await payload.db.execute({
-              drizzle: payload.db.drizzle,
+            await nextbase.db.execute({
+              drizzle: nextbase.db.drizzle,
               sql: sql`DROP TABLE IF EXISTS ${sql.identifier(name)}`,
             })
           }
@@ -785,12 +785,12 @@ test.suite(
 
         for (const legacyNoteKey of ['integer', 'numeric'] as const) {
           test(`requires a custom migration for a foreign key that references a remapped column (v3 ${legacyNoteKey} foreign key)`, async ({
-            payload,
+            nextbase,
           }) => {
             const adapter: Pick<
               DrizzleAdapter,
               'drizzle' | 'idType' | 'name' | 'requireDrizzleKit'
-            > = payload.db
+            > = nextbase.db
             const query = async ({ statement }: { statement: SQL }) =>
               adapter.name === 'postgres'
                 ? (await (adapter.drizzle as PostgresDB).execute(statement)).rows
@@ -894,10 +894,10 @@ test.suite(
     )
 
     test('should preserve hook-defined references included in the previous snapshot', async ({
-      payload,
+      nextbase,
     }) => {
       await withV3Database({
-        payload,
+        nextbase,
         referenceTable: 'snapshot',
         run: async ({ adapter, plan, query, table, upgrade }) => {
           const documentID =
@@ -928,9 +928,9 @@ test.suite(
     test.options(
       'should preserve external references with non-ASCII table names when refusing conversion',
       { db: (adapter) => adapter.startsWith('sqlite') || adapter === 'd1' },
-      async ({ payload }) => {
+      async ({ nextbase }) => {
         await withV3Database({
-          payload,
+          nextbase,
           run: async ({ adapter, query, table, upgrade }) => {
             const documentID =
               adapter.idType === 'uuid' || adapter.idType === 'uuidv7'
@@ -968,9 +968,9 @@ test.suite(
     test.options(
       'should keep non-ASCII foreign-key targets distinct from planned tables',
       { db: (adapter) => adapter.startsWith('sqlite') || adapter === 'd1' },
-      async ({ payload }) => {
+      async ({ nextbase }) => {
         await withV3Database({
-          payload,
+          nextbase,
           run: async ({ query, table, upgrade }) => {
             const external = table({ name: 'row_id_storage_blocKs_content' })
             const audit = table({ name: 'row_id_migration_external_audit' })
@@ -997,9 +997,9 @@ test.suite(
     test.options(
       'should preserve planned references with ASCII case variants in live table names',
       { db: (adapter) => adapter.startsWith('sqlite') || adapter === 'd1' },
-      async ({ payload }) => {
+      async ({ nextbase }) => {
         await withV3Database({
-          payload,
+          nextbase,
           referenceTable: 'snapshot',
           run: async ({ adapter, query, table, upgrade }) => {
             const documentID =
@@ -1032,9 +1032,9 @@ test.suite(
       },
     )
 
-    test('should migrate empty v3 array and block tables', async ({ payload }) => {
+    test('should migrate empty v3 array and block tables', async ({ nextbase }) => {
       await withV3Database({
-        payload,
+        nextbase,
         run: async ({ query, table, upgrade }) => {
           await upgrade()
           expect(
@@ -1051,9 +1051,9 @@ test.suite(
       })
     })
 
-    test('should preserve a zero numeric public row ID from v3', async ({ payload }) => {
+    test('should preserve a zero numeric public row ID from v3', async ({ nextbase }) => {
       await withV3Database({
-        payload,
+        nextbase,
         run: async ({ adapter, query, table, upgrade }) => {
           const id =
             adapter.idType === 'uuid' || adapter.idType === 'uuidv7'
@@ -1067,7 +1067,7 @@ test.suite(
             statement: sql`INSERT INTO ${table({ name: 'row_id_storage_numeric_items' })} (_order, _parent_id, id, label) VALUES (1, ${id}, 0, 'Zero')`,
           })
           await upgrade()
-          const found = await payload.findByID({
+          const found = await nextbase.findByID({
             collection: rowIDStorageSlug,
             id,
             select: { numericItems: true },
@@ -1079,9 +1079,9 @@ test.suite(
       })
     })
 
-    test('should refuse to discard custom triggers on a v3 table', async ({ payload }) => {
+    test('should refuse to discard custom triggers on a v3 table', async ({ nextbase }) => {
       await withV3Database({
-        payload,
+        nextbase,
         run: async ({ adapter, query, table, upgrade }) => {
           const name = 'row_id_migration_trigger'
           const rows = table({ name: 'row_id_storage_items' })
@@ -1114,10 +1114,10 @@ test.suite(
     })
 
     test('should preserve the v3 schema and data when conversion fails after table replacement', async ({
-      payload,
+      nextbase,
     }) => {
       await withV3Database({
-        payload,
+        nextbase,
         run: async ({ adapter, plan, migrate, query, table, upgrade }) => {
           const id =
             adapter.idType === 'uuid' || adapter.idType === 'uuidv7'
@@ -1171,14 +1171,14 @@ test.suite(
       let originalMigrationDir: string
       let migrationDir: string | undefined
 
-      test.beforeEach(({ payload }) => {
-        originalMigrationDir = payload.db.migrationDir
+      test.beforeEach(({ nextbase }) => {
+        originalMigrationDir = nextbase.db.migrationDir
         migrationDir = mkdtempSync(path.join(fixtureDirectory, '../generated-'))
-        payload.db.migrationDir = migrationDir
+        nextbase.db.migrationDir = migrationDir
       })
 
-      test.afterEach(({ payload }) => {
-        payload.db.migrationDir = originalMigrationDir
+      test.afterEach(({ nextbase }) => {
+        nextbase.db.migrationDir = originalMigrationDir
         if (migrationDir) {
           rmSync(migrationDir, { force: true, recursive: true })
           migrationDir = undefined
@@ -1186,24 +1186,24 @@ test.suite(
       })
 
       test('should refuse to create the predefined migration without a previous snapshot', async ({
-        payload,
+        nextbase,
       }) => {
         await expect(
-          payload.db.createMigration({
-            payload,
-            file: `${payload.db.packageName}/row-ids`,
+          nextbase.db.createMigration({
+            nextbase,
+            file: `${nextbase.db.packageName}/row-ids`,
             shouldPrompt: false,
           }),
         ).rejects.toThrow('requires a previous migration snapshot')
-        expect(readdirSync(payload.db.migrationDir)).toEqual([])
+        expect(readdirSync(nextbase.db.migrationDir)).toEqual([])
       })
     })
 
     test('rolling back the generated migration preserves the converted rows', async ({
-      payload,
+      nextbase,
     }) => {
       await withV3Database({
-        payload,
+        nextbase,
         run: async ({ adapter, query, table, upgrade }) => {
           const parentID =
             adapter.defaultIDType === 'number' ? 1 : '019b3534-0000-7000-8000-000000000001'
@@ -1225,9 +1225,9 @@ test.suite(
       })
     })
 
-    test('should require the row ID migration before pushing a v3 schema', async ({ payload }) => {
+    test('should require the row ID migration before pushing a v3 schema', async ({ nextbase }) => {
       await withV3Database({
-        payload,
+        nextbase,
         run: async ({ adapter, upgrade }) => {
           await expect(assertRowIDsCanBePushed({ adapter })).rejects.toThrow(
             `--file ${adapter.packageName}/row-ids`,
@@ -1249,11 +1249,11 @@ function lexicalBlockDocument(fields: { blockType: string; id: string } & Record
 async function withV3Database({
   includeBlockRichText,
   referenceTable,
-  payload,
+  nextbase,
   run,
 }: {
   includeBlockRichText?: boolean
-  payload: Payload
+  nextbase: Nextbase
   referenceTable?: 'drift' | 'snapshot'
   run: (fixture: {
     adapter: DrizzleAdapter
@@ -1264,7 +1264,7 @@ async function withV3Database({
     upgrade: () => Promise<void>
   }) => Promise<void>
 }) {
-  const adapter = payload.db as unknown as DrizzleAdapter
+  const adapter = nextbase.db as unknown as DrizzleAdapter
   const originalMigrationDir = adapter.migrationDir
   const keyMode =
     adapter.idType === 'uuid' || adapter.idType === 'uuidv7' ? `-${adapter.idType}` : ''
@@ -1358,7 +1358,7 @@ async function withV3Database({
     )
     adapter.migrationDir = migrationDir
     const created = await adapter.createMigration({
-      payload,
+      nextbase,
       file: `${adapter.packageName}/row-ids`,
       migrationName: 'row_ids',
       shouldPrompt: false,

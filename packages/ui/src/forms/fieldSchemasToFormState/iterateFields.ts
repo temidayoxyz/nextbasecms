@@ -8,15 +8,15 @@ import type {
   FieldSchemaMap,
   FormState,
   FormStateWithoutComponents,
-  PayloadRequest,
+  NextbaseRequest,
   SanitizedFieldsPermissions,
   SelectMode,
   SelectType,
   TabAsField,
-} from 'payload'
+} from 'nextbase'
 
-import { stripUnselectedFields } from 'payload'
-import { getFieldPaths } from 'payload/shared'
+import { stripUnselectedFields } from 'nextbase'
+import { getFieldPaths } from 'nextbase/shared'
 
 import type { AddFieldStatePromiseArgs } from './addFieldStatePromise.js'
 import type { RenderFieldMethod } from './types.js'
@@ -69,7 +69,7 @@ type Args = {
   readOnly?: boolean
   renderAllFields: boolean
   renderFieldFn: RenderFieldMethod
-  req: PayloadRequest
+  req: NextbaseRequest
   select?: SelectType
   selectMode?: SelectMode
   /**
@@ -166,7 +166,7 @@ export const iterateFields = async ({
       } catch (err) {
         passesCondition = false
 
-        req.payload.logger.error({
+        req.nextbase.logger.error({
           err,
           msg: `Error evaluating field condition at path: ${path}`,
         })

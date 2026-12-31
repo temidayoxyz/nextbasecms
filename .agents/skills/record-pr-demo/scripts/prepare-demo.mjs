@@ -70,7 +70,7 @@ export function parseArgs(argv) {
   }
 
   const label = sanitizeLabel(values.get('--label') ?? DEFAULT_LABEL)
-  const output = values.get('--output') ?? `/tmp/payload-pr-demo-${label}.mp4`
+  const output = values.get('--output') ?? `/tmp/nextbase-pr-demo-${label}.mp4`
   const outputBase = output.replace(/\.[^.]+$/, '')
 
   return {
@@ -433,11 +433,11 @@ async function runPreflight({ baseURL, requiresServer }) {
       signal: AbortSignal.timeout(5000),
     })
   } catch (error) {
-    throw new Error(`Payload server is not reachable at ${baseURL}: ${error.message}`)
+    throw new Error(`Nextbase server is not reachable at ${baseURL}: ${error.message}`)
   }
 
   if (response.status >= 500) {
-    throw new Error(`Payload server returned ${response.status} at ${baseURL}`)
+    throw new Error(`Nextbase server returned ${response.status} at ${baseURL}`)
   }
 }
 
@@ -556,7 +556,7 @@ Options:
   --a11y on|off        Override a11y feedback; omit to use the scenario setting
   --scenario PATH      Scenario module; required for candidate, validate, and preview
   --label TEXT         Safe output label (default: ${DEFAULT_LABEL})
-  --base-url URL       Running Payload URL (default: ${DEFAULT_BASE_URL})
+  --base-url URL       Running Nextbase URL (default: ${DEFAULT_BASE_URL})
   --output PATH        Candidate MP4 output
   --raw-output PATH    Intermediate WebM output
   --contact-sheet PATH Contact sheet PNG output

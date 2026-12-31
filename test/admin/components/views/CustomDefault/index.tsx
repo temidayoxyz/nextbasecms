@@ -1,7 +1,7 @@
-import type { AdminViewServerProps } from 'payload'
+import type { AdminViewServerProps } from 'nextbase'
 
-import { Button, SetStepNav } from '@payloadcms/ui'
-import { DefaultTemplate } from '@payloadcms/ui/rsc'
+import { Button, SetStepNav } from '@nextbasecms/ui'
+import { DefaultTemplate } from '@nextbasecms/ui/rsc'
 import { redirect } from 'next/navigation.js'
 import React from 'react'
 
@@ -14,8 +14,8 @@ export function CustomDefaultView({ initPageResult, params, searchParams }: Admi
   const {
     permissions,
     req: {
-      payload,
-      payload: {
+      nextbase,
+      nextbase: {
         config: {
           routes: { admin: adminRoute },
         },
@@ -36,7 +36,7 @@ export function CustomDefaultView({ initPageResult, params, searchParams }: Admi
       i18n={initPageResult.req.i18n}
       locale={initPageResult.locale}
       params={params}
-      payload={payload}
+      nextbase={nextbase}
       permissions={permissions}
       searchParams={searchParams}
       user={user}
@@ -58,7 +58,7 @@ export function CustomDefaultView({ initPageResult, params, searchParams }: Admi
       >
         <h1>Custom Admin View</h1>
         <p>
-          Here is a custom admin view that was added in the Payload config. It uses the Default
+          Here is a custom admin view that was added in the Nextbase config. It uses the Default
           Template, so the sidebar is rendered.
         </p>
         <div className="custom-view__controls">

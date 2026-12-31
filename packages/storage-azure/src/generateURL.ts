@@ -1,4 +1,4 @@
-import { buildStoragePathData } from '@payloadcms/plugin-cloud-storage/utilities'
+import { buildStoragePathData } from '@nextbasecms/plugin-cloud-storage/utilities'
 
 interface GenerateURLArgs {
   baseURL: string

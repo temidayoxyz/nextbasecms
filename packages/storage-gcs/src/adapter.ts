@@ -4,7 +4,7 @@ import type {
   ClientUploadsConfig,
   DeleteFile,
   GeneratedAdapter,
-} from '@payloadcms/plugin-cloud-storage/types'
+} from '@nextbasecms/plugin-cloud-storage/types'
 
 import { copyGcsFile } from './copyFile.js'
 import { deleteFile } from './deleteFile.js'

@@ -1,7 +1,7 @@
 import type { ScopeContext } from '@sentry/types'
-import type { APIError } from 'payload'
+import type { APIError } from 'nextbase'
 
-import { definePlugin } from 'payload'
+import { definePlugin } from 'nextbase'
 
 import type { PluginOptions } from './types.js'
 
@@ -29,7 +29,7 @@ export { PluginOptions }
  * ```
  */
 export const sentryPlugin = definePlugin<PluginOptions>({
-  slug: '@payloadcms/plugin-sentry',
+  slug: '@nextbasecms/plugin-sentry',
   plugin: ({ config, options: pluginOptions }) => {
     const { enabled = true, options = {}, Sentry } = pluginOptions
 
@@ -47,7 +47,7 @@ export const sentryPlugin = definePlugin<PluginOptions>({
           ...config.admin?.components,
           providers: [
             ...(config.admin?.components?.providers ?? []),
-            '@payloadcms/plugin-sentry/client#AdminErrorBoundary',
+            '@nextbasecms/plugin-sentry/client#AdminErrorBoundary',
           ],
         },
       },
@@ -66,7 +66,7 @@ export const sentryPlugin = definePlugin<PluginOptions>({
                   user: {
                     id: args.req.user.id,
                     collection: args.req.user.collection,
-                    // Payload types email/username as nullable; Sentry's user expects string | undefined
+                    // Nextbase types email/username as nullable; Sentry's user expects string | undefined
                     email: args.req.user.email ?? undefined,
                     ip_address: args.req.headers?.get('X-Forwarded-For') ?? undefined,
                     username: args.req.user.username ?? undefined,
@@ -84,7 +84,7 @@ export const sentryPlugin = definePlugin<PluginOptions>({
               const id = Sentry.captureException(args.error, context)
 
               if (debug) {
-                args.req.payload.logger.info(
+                args.req.nextbase.logger.info(
                   `Captured exception ${id} to Sentry, error msg: ${args.error.message}`,
                 )
               }

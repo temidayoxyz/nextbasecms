@@ -1,7 +1,7 @@
-import type { AcceptedLanguages, GenericTranslationsObject } from '@payloadcms/translations'
+import type { AcceptedLanguages, GenericTranslationsObject } from '@nextbasecms/translations'
 
-import { translations } from '@payloadcms/plugin-form-builder/translations/languages/all'
-import { enTranslations } from '@payloadcms/plugin-form-builder/translations/languages/en'
+import { translations } from '@nextbasecms/plugin-form-builder/translations/languages/all'
+import { enTranslations } from '@nextbasecms/plugin-form-builder/translations/languages/en'
 import path from 'path'
 import { fileURLToPath } from 'url'
 

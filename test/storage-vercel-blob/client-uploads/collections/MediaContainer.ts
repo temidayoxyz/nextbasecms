@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MediaContainer: CollectionConfig = {
   slug: 'media-container',

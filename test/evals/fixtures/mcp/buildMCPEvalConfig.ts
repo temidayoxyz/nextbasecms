@@ -1,11 +1,11 @@
-import type { MCPPluginConfig } from '@payloadcms/plugin-mcp'
-import type { Config } from 'payload'
+import type { MCPPluginConfig } from '@nextbasecms/plugin-mcp'
+import type { Config } from 'nextbase'
 
-import { sqliteAdapter } from '@payloadcms/db-sqlite'
-import { mcpPlugin } from '@payloadcms/plugin-mcp'
+import { sqliteAdapter } from '@nextbasecms/db-sqlite'
+import { mcpPlugin } from '@nextbasecms/plugin-mcp'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 import { AUDIT_LOG_PATH_ENV, auditPlugin } from '../../../__helpers/plugins/audit/index.js'
 
@@ -32,17 +32,17 @@ export function buildMCPEvalConfig({
       ...plugins,
       mcpPlugin(mcp),
       auditPlugin({
-        beforeOperation: ({ slug, entityType, operation, payloadAPI }) => {
-          if (payloadAPI !== 'MCP') {
+        beforeOperation: ({ slug, entityType, operation, nextbaseAPI }) => {
+          if (nextbaseAPI !== 'MCP') {
             throw new Error(
-              `MCP eval blocked ${payloadAPI} ${operation} operation on ${entityType} "${slug}"`,
+              `MCP eval blocked ${nextbaseAPI} ${operation} operation on ${entityType} "${slug}"`,
             )
           }
         },
         path: process.env[AUDIT_LOG_PATH_ENV],
       }),
     ],
-    secret: 'payload-eval-mcp',
+    secret: 'nextbase-eval-mcp',
   })
 }
 
@@ -51,10 +51,10 @@ export function getMCPEvalDatabaseDirectory(): string {
 }
 
 function getMCPEvalDatabaseURL(): string {
-  const databaseURL = process.env.PAYLOAD_MCP_EVAL_DATABASE_URL
+  const databaseURL = process.env.NEXTBASE_MCP_EVAL_DATABASE_URL
 
   if (!databaseURL) {
-    throw new Error('PAYLOAD_MCP_EVAL_DATABASE_URL is required for MCP evals')
+    throw new Error('NEXTBASE_MCP_EVAL_DATABASE_URL is required for MCP evals')
   }
 
   return databaseURL

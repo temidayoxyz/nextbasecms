@@ -3,20 +3,20 @@ title: MCP Plugin
 label: MCP
 order: 49
 desc: MCP (Model Context Protocol) capabilities with Nextbase CMS
-keywords: plugins, mcp, ai, model context protocol, plugin, payload, cms
+keywords: plugins, mcp, ai, model context protocol, plugin, nextbase, cms
 ---
 
-![https://www.npmjs.com/package/@payloadcms/plugin-mcp](https://img.shields.io/npm/v/@payloadcms/plugin-mcp)
+![https://www.npmjs.com/package/@nextbasecms/plugin-mcp](https://img.shields.io/npm/v/@nextbasecms/plugin-mcp)
 
 This plugin adds [Model Context Protocol](https://modelcontextprotocol.io/docs/getting-started/intro) capabilities to Nextbase CMS.
 
 <Banner type="info">
   This plugin is completely open-source and the [source code can be found
-  here](https://github.com/payloadcms/payload/tree/main/packages/plugin-mcp). If
+  here](/packages/plugin-mcp). If
   you need help, check out our [Community
-  Help](https://payloadcms.com/community-help). If you think you've found a bug,
+  Help](https://cms.example.invalid/community-help). If you think you've found a bug,
   please [open a new
-  issue](https://github.com/payloadcms/payload/issues/new?assignees=&labels=plugin%3A%mcp&template=bug_report.md&title=plugin-mcp%3A)
+  issue](https://example.invalid/nextbase/issues/new?assignees=&labels=plugin%3A%mcp&template=bug_report.md&title=plugin-mcp%3A)
   with as much detail as possible.
 </Banner>
 
@@ -33,7 +33,7 @@ This plugin adds [Model Context Protocol](https://modelcontextprotocol.io/docs/g
 ## Installation
 
 ```bash
-pnpm add @payloadcms/plugin-mcp
+pnpm add @nextbasecms/plugin-mcp
 ```
 
 ## Quick Start
@@ -41,8 +41,8 @@ pnpm add @payloadcms/plugin-mcp
 **1.** Add `mcpPlugin` to your Nextbase CMS config:
 
 ```ts
-import { buildConfig } from 'payload'
-import { mcpPlugin } from '@payloadcms/plugin-mcp'
+import { buildConfig } from 'nextbase'
+import { mcpPlugin } from '@nextbasecms/plugin-mcp'
 
 export default buildConfig({
   // your collections, globals, etc.
@@ -55,7 +55,7 @@ export default buildConfig({
 ```json
 {
   "mcpServers": {
-    "Payload": {
+    "Nextbase": {
       "type": "http",
       "url": "http://127.0.0.1:3000/api/mcp?overrideAccess=true"
     }
@@ -77,7 +77,7 @@ Upload collections include a `getUploadInstructions` tool. It keeps the file its
 MCP client
   -> calls getUploadInstructions with the collection and file metadata
 
-Payload
+Nextbase
   -> returns an HTTP request or named provider instruction, plus a file value
 
 MCP client
@@ -85,7 +85,7 @@ MCP client
      or calls the MCP tool named by the provider instruction
   -> calls createDocuments or updateDocument with { source: "uploadReference", file: <returned file> }
 
-Payload
+Nextbase
   -> runs normal file validation, image processing, hooks, and document creation
 ```
 
@@ -394,7 +394,7 @@ mcpPlugin({
         audience: 'https://cms.example.com/api/mcp',
         issuer: 'https://idp.example.com',
       }).catch(() => null)
-      const user = verified && (await findUser(verified.payload.sub))
+      const user = verified && (await findUser(verified.nextbase.sub))
       return user ? await createTokens(user) : null
     },
   },
@@ -447,7 +447,7 @@ mcpPlugin({
     type: 'external',
     authenticate: async ({ req, token }) => {
       const email = await getEmailFromAccessToken(token) // ask your authorization server
-      const { docs } = await req.payload.find({
+      const { docs } = await req.nextbase.find({
         collection: 'users',
         overrideAccess: true,
         limit: 1,
@@ -469,8 +469,8 @@ the same metadata from the site root. In Next.js, add
 `app/.well-known/oauth-protected-resource/[[...path]]/route.ts`:
 
 ```ts
-import config from '@payload-config'
-import { oauthProtectedResourceHandler } from '@payloadcms/plugin-mcp'
+import config from '@nextbase-config'
+import { oauthProtectedResourceHandler } from '@nextbasecms/plugin-mcp'
 
 export const GET = oauthProtectedResourceHandler({ config })
 ```
@@ -479,7 +479,7 @@ In TanStack Start, add `[.]well-known.oauth-protected-resource.$.ts` to your
 routes directory:
 
 ```ts
-import { oauthProtectedResourceHandler } from '@payloadcms/plugin-mcp'
+import { oauthProtectedResourceHandler } from '@nextbasecms/plugin-mcp'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/.well-known/oauth-protected-resource/$')(
@@ -487,7 +487,7 @@ export const Route = createFileRoute('/.well-known/oauth-protected-resource/$')(
     server: {
       handlers: {
         GET: async ({ request }) => {
-          const { default: config } = await import('@payload-config')
+          const { default: config } = await import('@nextbase-config')
           return oauthProtectedResourceHandler({ config })(request)
         },
       },
@@ -535,13 +535,13 @@ use it.
 </Banner>
 
 ```ts
-import { mcpPlugin } from '@payloadcms/plugin-mcp'
+import { mcpPlugin } from '@nextbasecms/plugin-mcp'
 
 mcpPlugin({
   overrideGetAuthorizedMCP: async ({ overrideAccess, pluginConfig, req }) => {
     // Your application verifies the external credentials and returns the
     // matching Nextbase CMS user, or null when the caller is anonymous.
-    const user = await authenticateAndResolvePayloadUser(req)
+    const user = await authenticateAndResolveNextbaseUser(req)
     req.user = user ?? null
 
     return {
@@ -561,7 +561,7 @@ on MCP requests. To keep it, call `pluginConfig.access` yourself.
 
 The handler receives:
 
-- `req` - the incoming `PayloadRequest`
+- `req` - the incoming `NextbaseRequest`
 - `pluginConfig` - the fully sanitized plugin config, including the registered `items`
 - `overrideAccess` - the requested Nextbase CMS-style access override
 
@@ -582,7 +582,7 @@ Most clients support the streamable-HTTP transport directly. If yours doesn't, t
 ```json
 {
   "mcp.servers": {
-    "Payload": {
+    "Nextbase": {
       "command": "npx",
       "args": [
         "-y",
@@ -601,7 +601,7 @@ Most clients support the streamable-HTTP transport directly. If yours doesn't, t
 ```json
 {
   "mcpServers": {
-    "Payload": {
+    "Nextbase": {
       "command": "npx",
       "args": [
         "-y",
@@ -618,7 +618,7 @@ Most clients support the streamable-HTTP transport directly. If yours doesn't, t
 #### [Claude Code](https://code.claude.com/docs/en/mcp)
 
 ```bash
-claude mcp add --transport http Payload http://127.0.0.1:3000/api/mcp \
+claude mcp add --transport http Nextbase http://127.0.0.1:3000/api/mcp \
   --header "Authorization: users API-Key MCP-USER-API-KEY"
 ```
 
@@ -627,7 +627,7 @@ claude mcp add --transport http Payload http://127.0.0.1:3000/api/mcp \
 ```json
 {
   "mcpServers": {
-    "Payload": {
+    "Nextbase": {
       "type": "http",
       "url": "http://localhost:3000/api/mcp",
       "headers": {
@@ -665,7 +665,7 @@ the call fails output validation.
 A "top-level" tool isn't scoped to a collection or global. Its wire name is exactly its key in the `tools` map.
 
 ```ts
-import { defineTool, mcpPlugin } from '@payloadcms/plugin-mcp'
+import { defineTool, mcpPlugin } from '@nextbasecms/plugin-mcp'
 import * as z from 'zod'
 
 mcpPlugin({
@@ -682,7 +682,7 @@ mcpPlugin({
     }).handler(async ({ authorizedMCP, input, req }) => {
       const result = Math.floor(Math.random() * input.sides) + 1
 
-      await req.payload.create({
+      await req.nextbase.create({
         collection: 'rolls',
         data: { sides: input.sides, result, user: req.user?.id },
         overrideAccess: authorizedMCP.overrideAccess,
@@ -703,7 +703,7 @@ mcpPlugin({
 A collection tool's wire name is exactly its key. Nextbase CMS adds a `slug` string to the MCP input schema automatically; the handler receives the resolved `slug`. The field is intentionally not enum-restricted so newly-added collections can be used after HMR even if the MCP client cached the previous tool schema. Built-in collection tools still validate the requested slug against Nextbase CMS access control on the server.
 
 ```ts
-import { defineCollectionTool, mcpPlugin } from '@payloadcms/plugin-mcp'
+import { defineCollectionTool, mcpPlugin } from '@nextbasecms/plugin-mcp'
 import * as z from 'zod'
 
 mcpPlugin({
@@ -716,7 +716,7 @@ mcpPlugin({
             id: z.string(),
           }),
         }).handler(async ({ slug, input, authorizedMCP, req }) => {
-          const result = await req.payload.update({
+          const result = await req.nextbase.update({
             id: input.id,
             collection: slug,
             data: { _status: 'published' },
@@ -743,7 +743,7 @@ mcpPlugin({
 `defineGlobalTool` mirrors `defineCollectionTool`. Nextbase CMS adds a `slug` string to the MCP input schema automatically; the handler receives the resolved `slug`. The field is intentionally not enum-restricted so newly-added globals can be used after HMR even if the MCP client cached the previous tool schema. Built-in global tools still validate the requested slug against Nextbase CMS access control on the server.
 
 ```ts
-import { defineGlobalTool, mcpPlugin } from '@payloadcms/plugin-mcp'
+import { defineGlobalTool, mcpPlugin } from '@nextbasecms/plugin-mcp'
 import * as z from 'zod'
 
 mcpPlugin({
@@ -756,7 +756,7 @@ mcpPlugin({
             enabled: z.boolean(),
           }),
         }).handler(async ({ slug, input, authorizedMCP, req }) => {
-          const result = await req.payload.updateGlobal({
+          const result = await req.nextbase.updateGlobal({
             slug,
             data: { maintenanceMode: input.enabled },
             overrideAccess: authorizedMCP.overrideAccess,
@@ -810,7 +810,7 @@ Built-in collection and global tools include Nextbase CMS permission checks in t
 ### Prompts
 
 ```ts
-import { definePrompt, mcpPlugin } from '@payloadcms/plugin-mcp'
+import { definePrompt, mcpPlugin } from '@nextbasecms/plugin-mcp'
 import * as z from 'zod'
 
 mcpPlugin({
@@ -843,7 +843,7 @@ Resources can be static (string URI) or dynamic (`ResourceTemplate` for paramete
 
 ```ts
 import { ResourceTemplate } from '@modelcontextprotocol/server'
-import { mcpPlugin } from '@payloadcms/plugin-mcp'
+import { mcpPlugin } from '@nextbasecms/plugin-mcp'
 
 mcpPlugin({
   resources: {
@@ -870,7 +870,7 @@ mcpPlugin({
       }),
       mimeType: 'application/json',
       handler: async ({ params, req, uri }) => {
-        const user = await req.payload.findByID({
+        const user = await req.nextbase.findByID({
           id: params.userId,
           collection: 'users',
           overrideAccess: false,
@@ -901,7 +901,7 @@ When calling Nextbase CMS's local API from a tool handler, pass `req` and
 `authorizedMCP.overrideAccess`. The local API reads the user from `req.user`:
 
 ```ts
-await req.payload.create({
+await req.nextbase.create({
   collection: 'posts',
   data,
   overrideAccess: authorizedMCP.overrideAccess,
@@ -959,7 +959,7 @@ mcpPlugin({
   collections: {
     posts: {
       overrideResponse: (response, doc, req) => {
-        req.payload.logger.info('[MCP] Post response intercepted')
+        req.nextbase.logger.info('[MCP] Post response intercepted')
         response.content.push({
           type: 'text',
           text: `Document last modified by: ${doc.updatedBy ?? 'unknown'}`,
@@ -1000,7 +1000,7 @@ mcpPlugin({
   hooks: {
     afterToolCall: [
       ({ input, req, response, toolName }) => {
-        req.payload.logger.info(
+        req.nextbase.logger.info(
           `[MCP] ${toolName} ${response.isError ? 'failed' : 'completed'}`,
         )
 
@@ -1022,10 +1022,10 @@ Each hook receives:
 
 ## Nextbase CMS collection hooks
 
-To modify documents at runtime use a collection [Hook](/docs/hooks/collections). Inside the hook you can detect MCP traffic via `req.payloadAPI === 'MCP'`:
+To modify documents at runtime use a collection [Hook](/docs/hooks/collections). Inside the hook you can detect MCP traffic via `req.nextbaseAPI === 'MCP'`:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -1039,7 +1039,7 @@ export const Posts: CollectionConfig = {
   hooks: {
     beforeRead: [
       ({ doc, req }) => {
-        if (req.payloadAPI === 'MCP') {
+        if (req.nextbaseAPI === 'MCP') {
           doc.title = `${doc.title} (MCP Hook Override)`
         }
         return doc
@@ -1049,7 +1049,7 @@ export const Posts: CollectionConfig = {
 }
 ```
 
-`payloadAPI === 'MCP'` is set on the request that the built-in collection / global tools issue. Custom tools that make their own local-API calls control their own `req.payloadAPI` value.
+`nextbaseAPI === 'MCP'` is set on the request that the built-in collection / global tools issue. Custom tools that make their own local-API calls control their own `req.nextbaseAPI` value.
 
 ## Localization
 
@@ -1151,27 +1151,27 @@ mcpPlugin({
 </Banner>
 
 For clients that can only spawn local processes, the package also ships a
-`payload-mcp` bin. It loads your Nextbase CMS config, boots a separate Nextbase CMS
+`nextbase-mcp` bin. It loads your Nextbase CMS config, boots a separate Nextbase CMS
 instance, and serves MCP over stdin/stdout.
 
 ```json
 {
   "mcpServers": {
-    "Payload": {
+    "Nextbase": {
       "command": "npx",
-      "args": ["payload-mcp"],
+      "args": ["nextbase-mcp"],
       "env": {
-        "PAYLOAD_MCP_AUTHORIZATION": "users API-Key YOUR_API_KEY"
+        "NEXTBASE_MCP_AUTHORIZATION": "users API-Key YOUR_API_KEY"
       }
     }
   }
 }
 ```
 
-`PAYLOAD_MCP_AUTHORIZATION` is the same value used for the HTTP `Authorization`
+`NEXTBASE_MCP_AUTHORIZATION` is the same value used for the HTTP `Authorization`
 header. If you omit it, MCP runs access control without a user. During
 development, you can instead set `NODE_ENV=development` and
-`PAYLOAD_MCP_OVERRIDE_ACCESS=true` to skip access control.
+`NEXTBASE_MCP_OVERRIDE_ACCESS=true` to skip access control.
 
 You do not need to add `mcpPlugin` to your Nextbase CMS config to use the bin. Add it
 when you want to configure tools, descriptions, prompts, or resources. The bin
@@ -1181,17 +1181,17 @@ already compiled JavaScript config.
 ### Locating the config
 
 The bin derives the project root from the installed package and resolves
-`payload.config.ts` from there. In hoisted monorepos or other unusual layouts,
-set `PAYLOAD_CONFIG_PATH` explicitly:
+`nextbase.config.ts` from there. In hoisted monorepos or other unusual layouts,
+set `NEXTBASE_CONFIG_PATH` explicitly:
 
 ```json
 {
   "mcpServers": {
-    "Payload": {
+    "Nextbase": {
       "command": "npx",
-      "args": ["payload-mcp"],
+      "args": ["nextbase-mcp"],
       "env": {
-        "PAYLOAD_CONFIG_PATH": "/absolute/path/to/your/payload.config.ts"
+        "NEXTBASE_CONFIG_PATH": "/absolute/path/to/your/nextbase.config.ts"
       }
     }
   }

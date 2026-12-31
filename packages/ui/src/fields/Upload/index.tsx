@@ -1,6 +1,6 @@
 'use client'
 
-import type { UploadFieldClientProps, ValueWithRelation } from 'payload'
+import type { UploadFieldClientProps, ValueWithRelation } from 'nextbase'
 
 import React, { useMemo } from 'react'
 

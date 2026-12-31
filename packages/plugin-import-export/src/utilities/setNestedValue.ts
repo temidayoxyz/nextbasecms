@@ -1,5 +1,5 @@
-import { APIError } from 'payload'
-import { hasUnsupportedFieldPathSegment, setOwnProperty } from 'payload/shared'
+import { APIError } from 'nextbase'
+import { hasUnsupportedFieldPathSegment, setOwnProperty } from 'nextbase/shared'
 
 const MAX_UNVERIFIED_SPARSE_ARRAY_GAP = 1
 

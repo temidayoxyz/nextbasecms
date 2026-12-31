@@ -1,6 +1,6 @@
-import type { MetaConfig } from 'payload'
+import type { MetaConfig } from 'nextbase'
 
-import { getViewportContent } from '@payloadcms/ui/shared'
+import { getViewportContent } from '@nextbasecms/ui/shared'
 
 type MetaEntry =
   | { charSet: string }
@@ -35,7 +35,7 @@ type AdminPageOGImage = {
  * Resolved admin-page metadata produced by the admin-page server function.
  *
  * The server function resolves the framework-agnostic `MetaConfig` (via the
- * shared `generatePageMetadata` in `@payloadcms/ui`) down to plain serializable
+ * shared `generatePageMetadata` in `@nextbasecms/ui`) down to plain serializable
  * values, so the route loader can ship it across the wire and feed it to
  * `getAdminMeta` in `head()`.
  */

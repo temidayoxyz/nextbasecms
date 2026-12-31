@@ -1,10 +1,9 @@
 {
   "name": "@tools/scripts",
   "version": "0.0.1",
-  "description": "Shared scripts for Payload internal tooling",
+  "description": "Shared scripts for Nextbase internal tooling",
   "keywords": [],
   "license": "MIT",
-  "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",
   "type": "module",
   "main": "src/index.ts",
   "exports": {
@@ -33,19 +32,19 @@
     "@tools/releaser": "workspace:*",
     "chalk": "^4.1.2",
     "changelogen": "^0.6.2",
-    "create-payload-app": "workspace:*",
+    "create-nextbase-app": "workspace:*",
     "csv-stringify": "^6.5.2",
     "license-checker": "25.0.1",
     "open": "^10.1.0",
-    "payload": "workspace:*"
+    "nextbase": "workspace:*"
   },
   "devDependencies": {
-    "@payloadcms/plugin-ecommerce": "workspace:*",
-    "@payloadcms/plugin-form-builder": "workspace:*",
-    "@payloadcms/plugin-import-export": "workspace:*",
-    "@payloadcms/plugin-multi-tenant": "workspace:*",
-    "@payloadcms/richtext-lexical": "workspace:*",
-    "@payloadcms/translations": "workspace:*",
+    "@nextbasecms/plugin-ecommerce": "workspace:*",
+    "@nextbasecms/plugin-form-builder": "workspace:*",
+    "@nextbasecms/plugin-import-export": "workspace:*",
+    "@nextbasecms/plugin-multi-tenant": "workspace:*",
+    "@nextbasecms/richtext-lexical": "workspace:*",
+    "@nextbasecms/translations": "workspace:*",
     "oxfmt": "0.73.0"
   }
 }

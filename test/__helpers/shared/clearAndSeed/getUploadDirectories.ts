@@ -1,9 +1,9 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import path from 'node:path'
 
-export const getUploadDirectories = ({ payload }: { payload: Payload }): string[] => {
-  const directories = payload.config.collections.flatMap((collection) => {
+export const getUploadDirectories = ({ nextbase }: { nextbase: Nextbase }): string[] => {
+  const directories = nextbase.config.collections.flatMap((collection) => {
     if (
       !collection.upload ||
       collection.upload.disableLocalStorage ||

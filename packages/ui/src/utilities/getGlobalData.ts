@@ -1,15 +1,15 @@
-import type { PayloadRequest, User } from 'payload'
+import type { NextbaseRequest, User } from 'nextbase'
 
 const globalLockDurationDefault = 300
 
-export async function getGlobalData(req: PayloadRequest) {
+export async function getGlobalData(req: NextbaseRequest) {
   const {
-    payload: { config },
-    payload,
+    nextbase: { config },
+    nextbase,
   } = req
   // Query locked global documents only if there are globals in the config
   // This type is repeated from DashboardViewServerPropsOnly['globalData'].
-  // I thought about moving it to a payload to share it, but we're already
+  // I thought about moving it to a nextbase to share it, but we're already
   // exporting all the views props from the next package.
   let globalData: Array<{
     data: { _isLocked: boolean; _lastEditedAt: string; _userEditing: number | string | User }
@@ -18,9 +18,9 @@ export async function getGlobalData(req: PayloadRequest) {
   }> = []
 
   if (config.globals.length > 0) {
-    if (payload.collections?.['payload-locked-documents']) {
-      const lockedDocuments = await payload.find({
-        collection: 'payload-locked-documents',
+    if (nextbase.collections?.['nextbase-locked-documents']) {
+      const lockedDocuments = await nextbase.find({
+        collection: 'nextbase-locked-documents',
         depth: 1,
         overrideAccess: false,
         pagination: false,

@@ -481,7 +481,7 @@ export const itTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Incolla qui sotto',
     pasteField: 'Incolla campo',
     pasteRow: 'Incolla riga',
-    payloadSettings: 'Impostazioni di Nextbase',
+    nextbaseSettings: 'Impostazioni di Nextbase',
     permanentlyDelete: 'Elimina Permanentemente',
     permanentlyDeletedCountSuccessfully:
       'Eliminato definitivamente {{count}} {{label}} con successo.',
@@ -507,7 +507,7 @@ export const itTranslations: DefaultTranslationsObject = {
     restoreAsPublished: 'Ripristina come versione pubblicata',
     restoredCountSuccessfully: 'Ripristinato {{count}} {{label}} con successo.',
     restoring:
-      "Rispetta il significato del testo originale nel contesto di Payload. Ecco una lista di termini comuni di Payload che hanno significati molto specifici:\n    - Raccolta: Una raccolta è un gruppo di documenti che condividono una struttura e una finalità comuni. Le raccolte vengono utilizzate per organizzare e gestire i contenuti in Payload.\n    - Campo: Un campo è un pezzo specifico di dati all'interno di un documento in una raccolta. I campi definiscono la struttura e il tipo di dati che possono essere memorizzati in un documento.\n    - Documento: Un documento",
+      "Rispetta il significato del testo originale nel contesto di Nextbase. Ecco una lista di termini comuni di Nextbase che hanno significati molto specifici:\n    - Raccolta: Una raccolta è un gruppo di documenti che condividono una struttura e una finalità comuni. Le raccolte vengono utilizzate per organizzare e gestire i contenuti in Nextbase.\n    - Campo: Un campo è un pezzo specifico di dati all'interno di un documento in una raccolta. I campi definiscono la struttura e il tipo di dati che possono essere memorizzati in un documento.\n    - Documento: Un documento",
     retry: 'Riprova',
     row: 'Riga',
     rows: 'Righe',

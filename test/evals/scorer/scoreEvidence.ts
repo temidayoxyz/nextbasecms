@@ -8,7 +8,7 @@ import { SCORE_THRESHOLD } from '../thresholds.js'
 
 /**
  * Scores arbitrary evidence collected during `verify`, such as database state
- * read from a real Payload instance.
+ * read from a real Nextbase instance.
  */
 export async function scoreEvidence(
   instruction: string,

@@ -1,4 +1,4 @@
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 
 /** Postgres max identifier length (NAMEDATALEN - 1). */
 export const maxIdentifierLength = 63

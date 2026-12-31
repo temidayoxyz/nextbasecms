@@ -1,14 +1,14 @@
-import { withPayload } from '@payloadcms/next/withPayload'
+import { withNextbase } from '@nextbasecms/next/withNextbase'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
-export default withPayload(
+export default withNextbase(
   {
-    cacheComponents: process.env.PAYLOAD_DISABLE_CACHE_COMPONENTS !== 'true',
-    partialPrefetching: process.env.PAYLOAD_DISABLE_CACHE_COMPONENTS !== 'true',
+    cacheComponents: process.env.NEXTBASE_DISABLE_CACHE_COMPONENTS !== 'true',
+    partialPrefetching: process.env.NEXTBASE_DISABLE_CACHE_COMPONENTS !== 'true',
     devIndicators: {
       position: 'bottom-right',
     },
@@ -25,7 +25,7 @@ export default withPayload(
       },
     },
     env: {
-      PAYLOAD_CORE_DEV: 'true',
+      NEXTBASE_CORE_DEV: 'true',
       ROOT_DIR: path.resolve(dirname),
     },
     async redirects() {

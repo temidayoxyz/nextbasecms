@@ -1,16 +1,16 @@
-import type { AuthCollectionSlug, PayloadTypesShape } from 'payload'
+import type { AuthCollectionSlug, NextbaseTypesShape } from 'nextbase'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
-export type VerifyEmailOptions<T extends PayloadTypesShape, TSlug extends AuthCollectionSlug<T>> = {
+export type VerifyEmailOptions<T extends NextbaseTypesShape, TSlug extends AuthCollectionSlug<T>> = {
   collection: TSlug
   token: string
 }
 
-export async function verifyEmail<T extends PayloadTypesShape, TSlug extends AuthCollectionSlug<T>>(
-  sdk: PayloadSDK<T>,
+export async function verifyEmail<T extends NextbaseTypesShape, TSlug extends AuthCollectionSlug<T>>(
+  sdk: NextbaseSDK<T>,
   options: VerifyEmailOptions<T, TSlug>,
   init?: RequestInit,
 ): Promise<{ message: string }> {

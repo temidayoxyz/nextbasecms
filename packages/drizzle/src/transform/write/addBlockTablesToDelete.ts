@@ -1,6 +1,6 @@
-import type { FlattenedBlocksField, FlattenedField } from 'payload'
+import type { FlattenedBlocksField, FlattenedField } from 'nextbase'
 
-import { fieldIsVirtual } from 'payload/shared'
+import { fieldIsVirtual } from 'nextbase/shared'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter } from '../../types.js'
@@ -32,7 +32,7 @@ export const addBlockTablesToDelete = ({
   field.blocks.forEach((block) => {
     const matchedBlock =
       typeof block === 'string'
-        ? adapter.payload.config.blocks.find((each) => each.slug === block)
+        ? adapter.nextbase.config.blocks.find((each) => each.slug === block)
         : block
 
     if (!matchedBlock) {

@@ -1,4 +1,4 @@
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
 import type { MultiTenantPluginConfig } from '../types.js'
 
@@ -7,7 +7,7 @@ import { getUserTenantIDs } from './getUserTenantIDs.js'
 
 type Args = {
   previousValue?: unknown
-  req: PayloadRequest
+  req: NextbaseRequest
   tenantsArrayFieldName: string
   tenantsArrayTenantFieldName: string
   userHasAccessToAllTenants?: MultiTenantPluginConfig['userHasAccessToAllTenants']
@@ -28,7 +28,7 @@ export const isValidTenantAssignment = ({
     if (userHasAccessToAllTenants?.(user)) {
       return true
     }
-  } else if (req.payloadAPI === 'local') {
+  } else if (req.nextbaseAPI === 'local') {
     return true
   }
 

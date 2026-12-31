@@ -1,4 +1,4 @@
-import { countVersionsInputSchema } from 'payload'
+import { countVersionsInputSchema } from 'nextbase'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineCollectionTool } from '../../../defineTool.js'
@@ -20,14 +20,14 @@ export const countVersionsTool = defineCollectionTool({
   description: DEFAULT_DESCRIPTION,
   input: countVersionsInputSchema,
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const payload = req.payload
-  const logger = getLogger({ payload })
+  const nextbase = req.nextbase
+  const logger = getLogger({ nextbase })
   const { locale, where } = input
 
   logger.info(`Counting versions in collection: ${slug}`)
 
   try {
-    const result = await payload.countVersions({
+    const result = await nextbase.countVersions({
       collection: slug,
       overrideAccess: authorizedMCP.overrideAccess,
       req,

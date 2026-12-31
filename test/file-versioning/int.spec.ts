@@ -2,18 +2,18 @@
 import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createPayloadRequest } from 'payload'
+import { createNextbaseRequest } from 'nextbase'
 import sharp from 'sharp'
 import { expect, vi } from 'vitest'
 
-/* eslint-disable payload/no-relative-monorepo-imports -- These lifecycle helpers are internal. */
+/* eslint-disable nextbase/no-relative-monorepo-imports -- These lifecycle helpers are internal. */
 import {
   collectVersionFiles,
   scheduleUnreferencedFileCleanup,
-} from '../../packages/payload/src/uploads/fileVersioning/cleanup.js'
-import { initTransaction } from '../../packages/payload/src/utilities/initTransaction.js'
-import { killTransaction } from '../../packages/payload/src/utilities/killTransaction.js'
-/* eslint-enable payload/no-relative-monorepo-imports */
+} from '../../packages/nextbase/src/uploads/fileVersioning/cleanup.js'
+import { initTransaction } from '../../packages/nextbase/src/utilities/initTransaction.js'
+import { killTransaction } from '../../packages/nextbase/src/utilities/killTransaction.js'
+/* eslint-enable nextbase/no-relative-monorepo-imports */
 import { test } from '../__helpers/int/vitest.js'
 import { devUser } from '../credentials.js'
 import {
@@ -67,8 +67,8 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     await rm(trashMediaDir, { force: true, recursive: true })
   })
 
-  test('should ignore client supplied original data', async ({ payload }) => {
-    const created = await payload.create({
+  test('should ignore client supplied original data', async ({ nextbase }) => {
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: {
         alt: 'client data',
@@ -76,7 +76,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       },
     })
 
-    const internal = await payload.findByID({
+    const internal = await nextbase.findByID({
       id: created.id,
       collection: mediaSlug,
       showHiddenFields: true,
@@ -89,20 +89,20 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should retain an untouched server upload as one original and default object', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'uploaded' },
       file: { name: 'photo-1.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
-    const stored = await payload.findByID({
+    const stored = await nextbase.findByID({
       id: created.id,
       collection: mediaSlug,
       showHiddenFields: true,
     })
-    const persisted = await payload.db.findOne({
+    const persisted = await nextbase.db.findOne({
       collection: mediaSlug,
       where: { id: { equals: created.id } },
     })
@@ -119,7 +119,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     )
     expect(stored.filename).toBe(stored.original?.filename)
     expect(persisted?.original).toMatchObject(stored.original!)
-    const { docs: versions } = await payload.db.findVersions({
+    const { docs: versions } = await nextbase.db.findVersions({
       collection: mediaSlug,
       where: { parent: { equals: created.id } },
     })
@@ -131,17 +131,17 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should expose the retained original consistently through read APIs', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'read APIs' },
       file: { name: 'read-api.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
 
-    const local = await payload.findByID({ id: created.id, collection: mediaSlug })
+    const local = await nextbase.findByID({ id: created.id, collection: mediaSlug })
     const restResponse = await restClient.GET(`/${mediaSlug}/${created.id}`)
     const rest = (await restResponse.json()) as typeof local
     const graphqlResponse = await restClient.GRAPHQL_POST({
@@ -165,19 +165,19 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should retain PDFs and videos without duplicating their source object', async ({
-    payload,
+    nextbase,
   }) => {
     for (const [fixture, mimetype, name, expectedFilename] of [
       [pdfFixture, 'application/pdf', 'document.pdf', 'document.pdf'],
       [videoFixture, 'video/mp4', 'clip.mp4', 'clip.mp4'],
     ]) {
       const bytes = await readFile(fixture)
-      const created = await payload.create({
+      const created = await nextbase.create({
         collection: mediaSlug,
         data: { alt: name },
         file: { name, data: bytes, mimetype, size: bytes.length },
       })
-      const stored = await payload.db.findOne({
+      const stored = await nextbase.db.findOne({
         collection: mediaSlug,
         where: { id: { equals: created.id } },
       })
@@ -189,10 +189,10 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should give the original a counter name when a new local upload is cropped', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: transformedMediaSlug,
       data: {},
       file: { name: 'photo.png', data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -213,9 +213,9 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     expect(await readFile(path.join(transformedMediaDir, 'photo.png'))).not.toEqual(bytes)
   })
 
-  test('should not add original=true to original.url for local storage', async ({ payload }) => {
+  test('should not add original=true to original.url for local storage', async ({ nextbase }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: transformedMediaSlug,
       data: {},
       file: { name: 'photo.png', data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -236,10 +236,10 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
   for (const overrideAccess of [false, true]) {
     test(`should leave stored objects unchanged on a metadata-only update with overrideAccess ${overrideAccess}`, async ({
-      payload,
+      nextbase,
     }) => {
       const bytes = await readFile(imageFixture)
-      const created = await payload.create({
+      const created = await nextbase.create({
         collection: transformedMediaSlug,
         data: { alt: 'before' },
         file: { name: 'metadata.png', data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -253,11 +253,11 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
           },
         },
       })
-      const before = await payload.db.findOne({
+      const before = await nextbase.db.findOne({
         collection: transformedMediaSlug,
         where: { id: { equals: created.id } },
       })
-      const { docs: versionsBefore } = await payload.db.findVersions({
+      const { docs: versionsBefore } = await nextbase.db.findVersions({
         collection: transformedMediaSlug,
         pagination: false,
         where: { parent: { equals: created.id } },
@@ -281,18 +281,18 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         bytes,
       )
 
-      await payload.update({
+      await nextbase.update({
         id: created.id,
         collection: transformedMediaSlug,
         data: { alt: 'after' },
         overrideAccess,
       })
 
-      const after = await payload.db.findOne({
+      const after = await nextbase.db.findOne({
         collection: transformedMediaSlug,
         where: { id: { equals: created.id } },
       })
-      const { docs: versionsAfter } = await payload.db.findVersions({
+      const { docs: versionsAfter } = await nextbase.db.findVersions({
         collection: transformedMediaSlug,
         pagination: false,
         where: { parent: { equals: created.id } },
@@ -327,19 +327,19 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     })
   }
 
-  test('should give a duplicated upload independent managed objects', async ({ payload }) => {
+  test('should give a duplicated upload independent managed objects', async ({ nextbase }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'source' },
       file: { name: 'duplicate.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
-    const duplicate = await payload.create({
+    const duplicate = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'copy' },
       duplicateFromID: created.id,
     })
-    const copied = await payload.db.findOne({
+    const copied = await nextbase.db.findOne({
       collection: mediaSlug,
       where: { id: { equals: duplicate.id } },
     })
@@ -350,7 +350,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should retain a server-staged upload as the saved original', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     await restClient.login({ slug: 'users', credentials: devUser })
@@ -374,7 +374,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     expect(instructions.type).toBe('http')
 
     const uploadPath = new URL(instructions.request.url, restClient.serverURL).pathname.replace(
-      payload.config.routes.api,
+      nextbase.config.routes.api,
       '',
     ) as `/${string}`
     const uploaded = await restClient.PUT(uploadPath, {
@@ -385,14 +385,14 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     expect(uploaded.status).toBe(204)
 
     const formData = new FormData()
-    formData.append('_payload', JSON.stringify({ alt: 'staged' }))
+    formData.append('_nextbase', JSON.stringify({ alt: 'staged' }))
     formData.append('file', JSON.stringify(instructions.file))
     const response = await restClient.POST(`/${mediaSlug}`, { body: formData })
     const { doc } = await response.json()
 
     expect(response.status).toBe(201)
 
-    const stored = await payload.db.findOne({
+    const stored = await nextbase.db.findOne({
       collection: mediaSlug,
       where: { id: { equals: doc.id } },
     })
@@ -405,12 +405,12 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   test.options(
     'should compensate staged objects when a later hook rejects the upload',
     { db: isTransactionalMongoAdapter },
-    async ({ payload }) => {
+    async ({ nextbase }) => {
       const bytes = await readFile(imageFixture)
       const filesBefore = await readdir(mediaDir).catch(() => [] as string[])
 
       await expect(
-        payload.create({
+        nextbase.create({
           collection: mediaSlug,
           data: { alt: 'reject-after-write' },
           file: { name: 'rollback.png', data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -418,7 +418,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       ).rejects.toThrow('Rejected after the file and document write')
 
       expect(await readdir(mediaDir)).toEqual(filesBefore)
-      const { totalDocs } = await payload.find({
+      const { totalDocs } = await nextbase.find({
         collection: mediaSlug,
         where: { alt: { equals: 'reject-after-write' } },
       })
@@ -429,11 +429,11 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   test.options(
     'should retain the file if a hook fails after a nontransactional write',
     { db: (adapter) => adapter === 'sqlite' },
-    async ({ payload }) => {
+    async ({ nextbase }) => {
       const bytes = await readFile(imageFixture)
 
       await expect(
-        payload.create({
+        nextbase.create({
           collection: mediaSlug,
           data: { alt: 'reject-after-write' },
           file: {
@@ -445,7 +445,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         }),
       ).rejects.toThrow('Rejected after the file and document write')
 
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: mediaSlug,
         where: { alt: { equals: 'reject-after-write' } },
       })
@@ -456,12 +456,12 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   )
 
   test('should keep cropped main and configured size separate from the retained source', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const bytes = await readFile(imageFixture)
-    expect(payload.collections[transformedMediaSlug]?.config.upload.variants).toHaveLength(1)
-    const created = await payload.create({
+    expect(nextbase.collections[transformedMediaSlug]?.config.upload.variants).toHaveLength(1)
+    const created = await nextbase.create({
       collection: transformedMediaSlug,
       data: { alt: 'source' },
       file: { name: 'landscape.png', data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -486,7 +486,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
     expect(response.status).toBe(200)
 
-    const stored = await payload.db.findOne({
+    const stored = await nextbase.db.findOne({
       collection: transformedMediaSlug,
       where: { id: { equals: doc.id } },
     })
@@ -522,11 +522,11 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should reset a saved crop to the retained original without copying its bytes', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: transformedMediaSlug,
       data: { alt: 'source' },
       file: { name: 'landscape.png', data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -556,7 +556,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     })
     expect(reset.status).toBe(200)
     const resetDoc = (await reset.json()).doc as typeof created
-    const current = await payload.findByID({
+    const current = await nextbase.findByID({
       id: created.id,
       collection: transformedMediaSlug,
       showHiddenFields: true,
@@ -572,7 +572,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       sharp(path.join(transformedMediaDir, current.variants!.small!.filename!)).metadata(),
     ).resolves.toMatchObject({ height: 200, width: 200 })
 
-    const { docs: versions } = await payload.db.findVersions({
+    const { docs: versions } = await nextbase.db.findVersions({
       collection: transformedMediaSlug,
       where: { parent: { equals: created.id } },
     })
@@ -589,11 +589,11 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should reuse the original main file when resetting a crop and moving the focal point', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: transformedMediaSlug,
       data: { alt: 'source' },
       file: { name: 'landscape.png', data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -623,7 +623,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     })
     expect(reset.status).toBe(200)
     const resetDoc = (await reset.json()).doc as typeof created
-    const current = await payload.findByID({
+    const current = await nextbase.findByID({
       id: created.id,
       collection: transformedMediaSlug,
       showHiddenFields: true,
@@ -639,11 +639,11 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should keep the uploaded original after repeated edits and version pruning', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: transformedMediaSlug,
       data: { alt: 'source' },
       file: { name: 'landscape.png', data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -668,14 +668,14 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       expect(response.status).toBe(200)
     }
 
-    const { docs: versions } = await payload.db.findVersions({
+    const { docs: versions } = await nextbase.db.findVersions({
       collection: transformedMediaSlug,
       limit: 10,
       where: { parent: { equals: created.id } },
     })
     expect(versions).toHaveLength(2)
 
-    const current = await payload.findByID({
+    const current = await nextbase.findByID({
       id: created.id,
       collection: transformedMediaSlug,
       showHiddenFields: true,
@@ -692,8 +692,8 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     expect(Buffer.from(await originalResponse.arrayBuffer())).toEqual(bytes)
   })
 
-  test('should retain trusted original data in a version snapshot', async ({ payload }) => {
-    const created = await payload.db.create({
+  test('should retain trusted original data in a version snapshot', async ({ nextbase }) => {
+    const created = await nextbase.db.create({
       collection: mediaSlug,
       data: {
         alt: 'stored data',
@@ -701,7 +701,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       },
     })
 
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: mediaSlug,
       data: {
@@ -712,7 +712,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
     expect(updated.original).toMatchObject(original)
 
-    const internal = await payload.findByID({
+    const internal = await nextbase.findByID({
       id: created.id,
       collection: mediaSlug,
       showHiddenFields: true,
@@ -720,7 +720,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
     expect(internal.original).toMatchObject(original)
 
-    const { docs: versions } = await payload.db.findVersions({
+    const { docs: versions } = await nextbase.db.findVersions({
       collection: mediaSlug,
       where: { parent: { equals: created.id } },
     })
@@ -729,24 +729,24 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should archive an outgoing original for every version that shares it', async ({
-    payload,
+    nextbase,
   }) => {
     const firstBytes = await readFile(imageFixture)
     const secondBytes = await sharp(firstBytes).flop().png().toBuffer()
-    const first = await payload.create({
+    const first = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'first' },
       file: { name: 'photo.png', data: firstBytes, mimetype: 'image/png', size: firstBytes.length },
     })
 
-    await payload.update({ id: first.id, collection: mediaSlug, data: { alt: 'metadata only' } })
-    const { docs: versionsBeforeReplacement } = await payload.db.findVersions({
+    await nextbase.update({ id: first.id, collection: mediaSlug, data: { alt: 'metadata only' } })
+    const { docs: versionsBeforeReplacement } = await nextbase.db.findVersions({
       collection: mediaSlug,
       pagination: false,
       where: { parent: { equals: first.id } },
     })
 
-    await payload.update({
+    await nextbase.update({
       id: first.id,
       collection: mediaSlug,
       data: { alt: 'second' },
@@ -758,7 +758,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       },
     })
 
-    const { docs: versions } = await payload.db.findVersions({
+    const { docs: versions } = await nextbase.db.findVersions({
       collection: mediaSlug,
       pagination: false,
       where: { parent: { equals: first.id } },
@@ -786,7 +786,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
   for (const hasStoredBytes of [true, false]) {
     test(`should leave legacy file references unchanged on a metadata-only update with bytes ${hasStoredBytes ? 'present' : 'missing'}`, async ({
-      payload,
+      nextbase,
     }) => {
       const bytes = await readFile(imageFixture)
       const smallBytes = await sharp(bytes).resize(200, 200).png().toBuffer()
@@ -805,7 +805,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         ),
       )
 
-      const legacy = await payload.db.create({
+      const legacy = await nextbase.db.create({
         collection: transformedMediaSlug,
         data: {
           alt: 'legacy caption',
@@ -827,7 +827,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       })
       const now = new Date().toISOString()
 
-      await payload.db.createVersion({
+      await nextbase.db.createVersion({
         collectionSlug: transformedMediaSlug,
         createdAt: now,
         parent: legacy.id,
@@ -835,25 +835,25 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         versionData: legacy,
       })
 
-      const { docs: versionsBefore } = await payload.db.findVersions({
+      const { docs: versionsBefore } = await nextbase.db.findVersions({
         collection: transformedMediaSlug,
         pagination: false,
         where: { parent: { equals: legacy.id } },
       })
       const filesBefore = (await readdir(transformedMediaDir)).sort()
 
-      await payload.update({
+      await nextbase.update({
         id: legacy.id,
         collection: transformedMediaSlug,
         data: { alt: 'updated caption' },
         overrideAccess: true,
       })
 
-      const current = await payload.db.findOne({
+      const current = await nextbase.db.findOne({
         collection: transformedMediaSlug,
         where: { id: { equals: legacy.id } },
       })
-      const { docs: versionsAfter } = await payload.db.findVersions({
+      const { docs: versionsAfter } = await nextbase.db.findVersions({
         collection: transformedMediaSlug,
         pagination: false,
         where: { parent: { equals: legacy.id } },
@@ -885,13 +885,13 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   }
 
   test('should create a readable baseline when a legacy file is first replaced', async ({
-    payload,
+    nextbase,
   }) => {
     const firstBytes = await readFile(imageFixture)
     const secondBytes = await sharp(firstBytes).flop().png().toBuffer()
     await mkdir(mediaDir, { recursive: true })
     await writeFile(path.join(mediaDir, 'legacy.png'), firstBytes)
-    const legacy = await payload.db.create({
+    const legacy = await nextbase.db.create({
       collection: mediaSlug,
       data: {
         alt: 'legacy',
@@ -902,14 +902,14 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       },
     })
 
-    await payload.update({
+    await nextbase.update({
       id: legacy.id,
       collection: mediaSlug,
       data: { alt: 'replacement' },
       file: { name: 'new.png', data: secondBytes, mimetype: 'image/png', size: secondBytes.length },
     })
 
-    const { docs: versions } = await payload.db.findVersions({
+    const { docs: versions } = await nextbase.db.findVersions({
       collection: mediaSlug,
       limit: 0,
       pagination: false,
@@ -926,15 +926,15 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should return 404 without reading unrelated history for an unmatched public filename', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: transformedMediaSlug,
       data: { alt: 'unrelated history' },
       filePath: imageFixture,
     })
-    const { docs } = await payload.db.findVersions({
+    const { docs } = await nextbase.db.findVersions({
       collection: transformedMediaSlug,
       where: { parent: { equals: created.id } },
     })
@@ -943,7 +943,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     for (let batch = 0; batch < 5; batch++) {
       await Promise.all(
         Array.from({ length: 25 }, () =>
-          payload.db.createVersion({
+          nextbase.db.createVersion({
             autosave: false,
             collectionSlug: transformedMediaSlug,
             createdAt: now,
@@ -955,12 +955,12 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       )
     }
 
-    const historySpy = vi.spyOn(payload.db, 'findVersions')
-    const transformers = payload.config.upload.transformers
+    const historySpy = vi.spyOn(nextbase.db, 'findVersions')
+    const transformers = nextbase.config.upload.transformers
 
     try {
       for (const hasTransformers of [true, false]) {
-        payload.config.upload.transformers = hasTransformers ? transformers : []
+        nextbase.config.upload.transformers = hasTransformers ? transformers : []
         historySpy.mockClear()
         const response = await restClient.GET(
           `/${transformedMediaSlug}/file/not-a-saved-file.png`,
@@ -973,30 +973,30 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         expect(historySpy).not.toHaveBeenCalled()
       }
     } finally {
-      payload.config.upload.transformers = transformers
+      nextbase.config.upload.transformers = transformers
       historySpy.mockRestore()
     }
   })
 
   test('should return not found for a file missing from a version that has an unsafe storage key', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'A' },
       filePath: imageFixture,
     })
     const {
       docs: [selected],
-    } = await payload.db.findVersions({
+    } = await nextbase.db.findVersions({
       collection: mediaSlug,
       limit: 1,
       where: { parent: { equals: created.id } },
     })
     const unsafeFilename = '../unsafe.png'
 
-    await payload.db.updateVersion({
+    await nextbase.db.updateVersion({
       id: selected!.id,
       collection: mediaSlug,
       versionData: {
@@ -1023,24 +1023,24 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should serve a historical file when another entry in its version has an unsafe storage key', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'damaged original' },
       filePath: imageFixture,
     })
     const {
       docs: [selected],
-    } = await payload.db.findVersions({
+    } = await nextbase.db.findVersions({
       collection: mediaSlug,
       limit: 1,
       where: { parent: { equals: created.id } },
     })
     const unsafeFilename = 'unsafe\\name.png'
 
-    await payload.db.updateVersion({
+    await nextbase.db.updateVersion({
       id: selected!.id,
       collection: mediaSlug,
       versionData: {
@@ -1067,24 +1067,24 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should check access before reporting a damaged historical file', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'damaged main file' },
       filePath: imageFixture,
     })
     const {
       docs: [selected],
-    } = await payload.db.findVersions({
+    } = await nextbase.db.findVersions({
       collection: mediaSlug,
       limit: 1,
       where: { parent: { equals: created.id } },
     })
     const unsafeFilename = 'unsafe\\name.png'
 
-    await payload.db.updateVersion({
+    await nextbase.db.updateVersion({
       id: selected!.id,
       collection: mediaSlug,
       versionData: {
@@ -1100,7 +1100,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       },
     })
 
-    const collection = payload.collections[mediaSlug].config
+    const collection = nextbase.collections[mediaSlug].config
     const readVersions = collection.access.readVersions
     // The test client passes path segments to the route as decoded slugs, as Next.js does.
     const url = `/${mediaSlug}/file/${unsafeFilename}?version=${selected!.id}`
@@ -1117,12 +1117,12 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should restore saved original and output bytes without changing the selected version', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const firstBytes = await readFile(imageFixture)
     const secondBytes = await sharp(firstBytes).flop().png().toBuffer()
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'A' },
       file: {
@@ -1133,7 +1133,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       },
     })
 
-    await payload.update({
+    await nextbase.update({
       id: created.id,
       collection: mediaSlug,
       data: { alt: 'B' },
@@ -1145,7 +1145,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       },
     })
 
-    const { docs: before } = await payload.db.findVersions({
+    const { docs: before } = await nextbase.db.findVersions({
       collection: mediaSlug,
       pagination: false,
       where: { parent: { equals: created.id } },
@@ -1161,7 +1161,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     const bareResponse = await restClient.GET(
       `/${mediaSlug}/file/${selected.version.original!.filename}`,
     )
-    const other = await payload.create({
+    const other = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'another document' },
       filePath: imageFixture,
@@ -1169,7 +1169,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     const wrongFileResponse = await restClient.GET(
       `/${mediaSlug}/file/${other.filename}?version=${selected.id}`,
     )
-    const missingVersionID = isTransactionalMongoAdapter(payload.db.name)
+    const missingVersionID = isTransactionalMongoAdapter(nextbase.db.name)
       ? 'ffffffffffffffffffffffff'
       : '2147483647'
     const missingVersionResponse = await restClient.GET(
@@ -1180,14 +1180,14 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     expect(wrongFileResponse.status).toBe(404)
     expect(missingVersionResponse.status).toBe(404)
 
-    await payload.restoreVersion({ id: selected.id, collection: mediaSlug, overrideAccess: false })
+    await nextbase.restoreVersion({ id: selected.id, collection: mediaSlug, overrideAccess: false })
 
-    const current = await payload.findByID({
+    const current = await nextbase.findByID({
       id: created.id,
       collection: mediaSlug,
       showHiddenFields: true,
     })
-    const { docs: after } = await payload.db.findVersions({
+    const { docs: after } = await nextbase.db.findVersions({
       collection: mediaSlug,
       pagination: false,
       where: { parent: { equals: created.id } },
@@ -1212,7 +1212,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     expect(historicalAfterRestore.status).toBe(200)
     expect(Buffer.from(await historicalAfterRestore.arrayBuffer())).toEqual(firstBytes)
 
-    await payload.db.deleteVersions({
+    await nextbase.db.deleteVersions({
       collection: mediaSlug,
       where: { id: { equals: selected.id } },
     })
@@ -1224,28 +1224,28 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should archive the outgoing file when restoring a version without a file', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({ collection: mediaSlug, data: { alt: 'no file' } })
+    const created = await nextbase.create({ collection: mediaSlug, data: { alt: 'no file' } })
 
-    await payload.update({
+    await nextbase.update({
       id: created.id,
       collection: mediaSlug,
       data: { alt: 'with file' },
       file: { name: 'later.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
-    const { docs } = await payload.db.findVersions({
+    const { docs } = await nextbase.db.findVersions({
       collection: mediaSlug,
       pagination: false,
       where: { parent: { equals: created.id } },
     })
     const selected = docs.find(({ version }) => version.alt === 'no file')!
 
-    await payload.restoreVersion({ id: selected.id, collection: mediaSlug, overrideAccess: false })
+    await nextbase.restoreVersion({ id: selected.id, collection: mediaSlug, overrideAccess: false })
 
-    const current = await payload.findByID({ id: created.id, collection: mediaSlug })
-    const { docs: after } = await payload.db.findVersions({
+    const current = await nextbase.findByID({ id: created.id, collection: mediaSlug })
+    const { docs: after } = await nextbase.db.findVersions({
       collection: mediaSlug,
       pagination: false,
       where: { parent: { equals: created.id } },
@@ -1260,11 +1260,11 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should serve the retained original without running a request-time transform', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: convertedMediaSlug,
       data: { alt: 'raw source' },
       file: { name: 'raw.png', data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -1279,12 +1279,12 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should restore a saved converted output without replaying its transformation', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const firstBytes = await readFile(imageFixture)
     const secondBytes = await sharp(firstBytes).flop().png().toBuffer()
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: convertedMediaSlug,
       data: { alt: 'converted A' },
       file: {
@@ -1296,7 +1296,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     })
     const firstOutput = await readFile(path.join(convertedMediaDir, created.filename!))
 
-    await payload.update({
+    await nextbase.update({
       id: created.id,
       collection: convertedMediaSlug,
       data: { alt: 'converted B' },
@@ -1307,7 +1307,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         size: secondBytes.length,
       },
     })
-    const { docs } = await payload.db.findVersions({
+    const { docs } = await nextbase.db.findVersions({
       collection: convertedMediaSlug,
       pagination: false,
       where: { parent: { equals: created.id } },
@@ -1320,12 +1320,12 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     expect(historical.status).toBe(200)
     expect(Buffer.from(await historical.arrayBuffer()).equals(firstOutput)).toBe(true)
 
-    await payload.restoreVersion({
+    await nextbase.restoreVersion({
       id: selected.id,
       collection: convertedMediaSlug,
       overrideAccess: false,
     })
-    const current = await payload.findByID({
+    const current = await nextbase.findByID({
       id: created.id,
       collection: convertedMediaSlug,
       showHiddenFields: true,
@@ -1343,12 +1343,12 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should retain a removed variant in history without restoring it to the current file', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const firstBytes = await readFile(imageFixture)
     const secondBytes = await sharp(firstBytes).flop().png().toBuffer()
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: transformedMediaSlug,
       data: { alt: 'size A' },
       file: { name: 'size.png', data: firstBytes, mimetype: 'image/png', size: firstBytes.length },
@@ -1357,7 +1357,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       path.join(transformedMediaDir, created.variants!.small!.filename!),
     )
 
-    await payload.update({
+    await nextbase.update({
       id: created.id,
       collection: transformedMediaSlug,
       data: { alt: 'size B' },
@@ -1368,18 +1368,18 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         size: secondBytes.length,
       },
     })
-    const { docs } = await payload.db.findVersions({
+    const { docs } = await nextbase.db.findVersions({
       collection: transformedMediaSlug,
       pagination: false,
       where: { parent: { equals: created.id } },
     })
     const selected = docs.find(({ version }) => version.alt === 'size A')!
-    const selectedRead = await payload.findVersionByID({
+    const selectedRead = await nextbase.findVersionByID({
       id: selected.id,
       collection: transformedMediaSlug,
       overrideAccess: false,
     })
-    const selectedList = await payload.findVersions({
+    const selectedList = await nextbase.findVersions({
       collection: transformedMediaSlug,
       overrideAccess: false,
       where: { id: { equals: selected.id } },
@@ -1406,7 +1406,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       }
     }
 
-    const collection = payload.collections[transformedMediaSlug].config
+    const collection = nextbase.collections[transformedMediaSlug].config
     const variants = collection.upload.variants
     const maxPerDoc = collection.versions.maxPerDoc
 
@@ -1420,18 +1420,18 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       expect(historical.status).toBe(200)
       expect(Buffer.from(await historical.arrayBuffer()).equals(firstSize)).toBe(true)
 
-      await payload.restoreVersion({
+      await nextbase.restoreVersion({
         id: selected.id,
         collection: transformedMediaSlug,
         overrideAccess: false,
       })
-      const current = await payload.findByID({
+      const current = await nextbase.findByID({
         id: created.id,
         collection: transformedMediaSlug,
         showHiddenFields: true,
       })
       expect(current.variants?.small?.filename).toBeFalsy()
-      const req = await createPayloadRequest({ payload })
+      const req = await createNextbaseRequest({ nextbase })
       const variantCandidate = {
         key: selected.version.variants!.small!.filename!,
         roles: [{ type: 'size' as const, sizeKey: 'small' }],
@@ -1466,13 +1466,13 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should reject a missing legacy source before changing the current document', async ({
-    payload,
+    nextbase,
   }) => {
     const firstBytes = await readFile(imageFixture)
     const secondBytes = await sharp(firstBytes).flop().png().toBuffer()
     await mkdir(mediaDir, { recursive: true })
     await writeFile(path.join(mediaDir, 'legacy-restore.png'), firstBytes)
-    const legacy = await payload.db.create({
+    const legacy = await nextbase.db.create({
       collection: mediaSlug,
       data: {
         alt: 'legacy A',
@@ -1483,13 +1483,13 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       },
     })
 
-    await payload.update({
+    await nextbase.update({
       id: legacy.id,
       collection: mediaSlug,
       data: { alt: 'legacy B' },
       file: { name: 'new.png', data: secondBytes, mimetype: 'image/png', size: secondBytes.length },
     })
-    const { docs } = await payload.db.findVersions({
+    const { docs } = await nextbase.db.findVersions({
       collection: mediaSlug,
       pagination: false,
       where: { parent: { equals: legacy.id } },
@@ -1498,22 +1498,22 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
     await rm(path.join(mediaDir, selected.version.original!.filename))
     await expect(
-      payload.restoreVersion({ id: selected.id, collection: mediaSlug, overrideAccess: false }),
+      nextbase.restoreVersion({ id: selected.id, collection: mediaSlug, overrideAccess: false }),
     ).rejects.toThrow()
 
-    const current = await payload.findByID({ id: legacy.id, collection: mediaSlug })
+    const current = await nextbase.findByID({ id: legacy.id, collection: mediaSlug })
 
     expect(current.alt).toBe('legacy B')
     expect((await readFile(path.join(mediaDir, current.filename!))).equals(secondBytes)).toBe(true)
   })
 
   test('should require parent read access for current and archived file bytes', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const firstBytes = await readFile(imageFixture)
     const secondBytes = await sharp(firstBytes).flop().png().toBuffer()
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'restricted' },
       file: {
@@ -1523,7 +1523,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         size: firstBytes.length,
       },
     })
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: mediaSlug,
       data: { alt: 'restricted' },
@@ -1534,7 +1534,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         size: secondBytes.length,
       },
     })
-    const { docs } = await payload.db.findVersions({
+    const { docs } = await nextbase.db.findVersions({
       collection: mediaSlug,
       pagination: false,
       where: { parent: { equals: created.id } },
@@ -1551,7 +1551,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
     expect(currentResponse.status).toBe(403)
     expect(archivedResponse.status).toBe(403)
-    const missingVersionID = isTransactionalMongoAdapter(payload.db.name)
+    const missingVersionID = isTransactionalMongoAdapter(nextbase.db.name)
       ? 'ffffffffffffffffffffffff'
       : '2147483647'
     const missingPaths = [
@@ -1564,7 +1564,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       expect((await restClient.GET(url, { auth: false })).status).toBe(403)
     }
     await expect(
-      payload.findVersionByID({
+      nextbase.findVersionByID({
         id: archived.id,
         collection: mediaSlug,
         overrideAccess: false,
@@ -1586,24 +1586,24 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
   for (const deniedAccess of ['read', 'readVersions'] as const) {
     test(`should require ${deniedAccess} access before revealing missing historical files`, async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const created = await payload.create({
+      const created = await nextbase.create({
         collection: mediaSlug,
         data: { alt: 'history access' },
         filePath: imageFixture,
       })
-      const { docs } = await payload.db.findVersions({
+      const { docs } = await nextbase.db.findVersions({
         collection: mediaSlug,
         pagination: false,
         where: { parent: { equals: created.id } },
       })
       const selected = docs[0]!
-      const collection = payload.collections[mediaSlug].config
+      const collection = nextbase.collections[mediaSlug].config
       const read = collection.access.read
       const readVersions = collection.access.readVersions
-      const missingVersionID = isTransactionalMongoAdapter(payload.db.name)
+      const missingVersionID = isTransactionalMongoAdapter(nextbase.db.name)
         ? 'ffffffffffffffffffffffff'
         : '2147483647'
       const paths = [
@@ -1638,12 +1638,12 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   }
 
   test('should require version read access for an archived file', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const firstBytes = await readFile(imageFixture)
     const secondBytes = await sharp(firstBytes).flop().png().toBuffer()
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'version restricted' },
       file: {
@@ -1653,7 +1653,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         size: firstBytes.length,
       },
     })
-    const updated = await payload.update({
+    const updated = await nextbase.update({
       id: created.id,
       collection: mediaSlug,
       data: { alt: 'public current' },
@@ -1664,7 +1664,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         size: secondBytes.length,
       },
     })
-    const { docs } = await payload.db.findVersions({
+    const { docs } = await nextbase.db.findVersions({
       collection: mediaSlug,
       pagination: false,
       where: { parent: { equals: created.id } },
@@ -1681,7 +1681,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
     expect(currentResponse.status).toBe(200)
     expect(archivedResponse.status).toBe(403)
-    const missingVersionID = isTransactionalMongoAdapter(payload.db.name)
+    const missingVersionID = isTransactionalMongoAdapter(nextbase.db.name)
       ? 'ffffffffffffffffffffffff'
       : '2147483647'
 
@@ -1693,16 +1693,16 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     }
   })
 
-  test('should archive the outgoing original on a bulk file replacement', async ({ payload }) => {
+  test('should archive the outgoing original on a bulk file replacement', async ({ nextbase }) => {
     const firstBytes = await readFile(imageFixture)
     const secondBytes = await sharp(firstBytes).flop().png().toBuffer()
-    const first = await payload.create({
+    const first = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'bulk first' },
       file: { name: 'bulk.png', data: firstBytes, mimetype: 'image/png', size: firstBytes.length },
     })
 
-    const result = await payload.update({
+    const result = await nextbase.update({
       collection: mediaSlug,
       data: { alt: 'bulk second' },
       file: {
@@ -1716,7 +1716,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
     expect(result.errors).toEqual([])
 
-    const { docs: versions } = await payload.db.findVersions({
+    const { docs: versions } = await nextbase.db.findVersions({
       collection: mediaSlug,
       limit: 0,
       pagination: false,
@@ -1732,15 +1732,15 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
   for (const hasRequestTransformers of [false, true]) {
     test(`should serve the latest draft file with request transformers ${hasRequestTransformers}`, async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const published = await payload.create({
+      const published = await nextbase.create({
         collection: draftMediaSlug,
         data: { _status: 'published', alt: 'published' },
         filePath: imageFixture,
       })
-      const priorDraft = await payload.update({
+      const priorDraft = await nextbase.update({
         id: published.id,
         collection: draftMediaSlug,
         data: { alt: 'prior draft' },
@@ -1751,7 +1751,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         .negate()
         .png()
         .toBuffer()
-      const latestDraft = await payload.update({
+      const latestDraft = await nextbase.update({
         id: published.id,
         collection: draftMediaSlug,
         data: { alt: 'latest draft' },
@@ -1763,12 +1763,12 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
           size: latestBytes.length,
         },
       })
-      const collection = payload.collections[draftMediaSlug].config
+      const collection = nextbase.collections[draftMediaSlug].config
       const readAccess = collection.access.read
-      const transformers = payload.config.upload.transformers
+      const transformers = nextbase.config.upload.transformers
 
       if (!hasRequestTransformers) {
-        payload.config.upload.transformers = []
+        nextbase.config.upload.transformers = []
       }
 
       try {
@@ -1805,18 +1805,18 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         expect((await restClient.GET(missingURL)).status).toBe(404)
       } finally {
         collection.access.read = readAccess
-        payload.config.upload.transformers = transformers
+        nextbase.config.upload.transformers = transformers
       }
     })
   }
 
   test('should preserve stored files through draft, autosave, publish, and unpublish', async ({
-    payload,
+    nextbase,
   }) => {
     const publishedBytes = await readFile(imageFixture)
     const draftBytes = await sharp(publishedBytes).flop().png().toBuffer()
     const laterDraftBytes = await sharp(publishedBytes).negate().png().toBuffer()
-    const published = await payload.create({
+    const published = await nextbase.create({
       collection: draftMediaSlug,
       data: { _status: 'published', alt: 'published' },
       file: {
@@ -1827,14 +1827,14 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       },
     })
 
-    await payload.update({
+    await nextbase.update({
       id: published.id,
       collection: draftMediaSlug,
       data: { alt: 'draft replacement' },
       draft: true,
       file: { name: 'draft.png', data: draftBytes, mimetype: 'image/png', size: draftBytes.length },
     })
-    await payload.update({
+    await nextbase.update({
       id: published.id,
       collection: draftMediaSlug,
       data: { alt: 'later draft' },
@@ -1847,11 +1847,11 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       },
     })
 
-    const current = await payload.db.findOne({
+    const current = await nextbase.db.findOne({
       collection: draftMediaSlug,
       where: { id: { equals: published.id } },
     })
-    const { docs: versions } = await payload.db.findVersions({
+    const { docs: versions } = await nextbase.db.findVersions({
       collection: draftMediaSlug,
       limit: 0,
       pagination: false,
@@ -1872,13 +1872,13 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       draftBytes,
     )
 
-    await payload.update({
+    await nextbase.update({
       id: published.id,
       autosave: true,
       collection: draftMediaSlug,
       data: { alt: 'autosaved draft' },
     })
-    const afterPublish = await payload.update({
+    const afterPublish = await nextbase.update({
       id: published.id,
       collection: draftMediaSlug,
       data: { _status: 'published' },
@@ -1889,7 +1889,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       laterDraftBytes,
     )
 
-    const afterUnpublish = await payload.update({
+    const afterUnpublish = await nextbase.update({
       id: published.id,
       collection: draftMediaSlug,
       data: { _status: 'draft' },
@@ -1904,10 +1904,10 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   test.options(
     'should roll back an archived revision when a later hook rejects replacement',
     { db: isTransactionalMongoAdapter },
-    async ({ payload }) => {
+    async ({ nextbase }) => {
       const firstBytes = await readFile(imageFixture)
       const secondBytes = await sharp(firstBytes).flop().png().toBuffer()
-      const first = await payload.create({
+      const first = await nextbase.create({
         collection: mediaSlug,
         data: { alt: 'before' },
         file: {
@@ -1920,7 +1920,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       const filesBefore = await readdir(mediaDir)
 
       await expect(
-        payload.update({
+        nextbase.update({
           id: first.id,
           collection: mediaSlug,
           data: { alt: 'reject-after-write' },
@@ -1933,7 +1933,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         }),
       ).rejects.toThrow('Rejected after the file and document write')
 
-      const { docs: versions } = await payload.db.findVersions({
+      const { docs: versions } = await nextbase.db.findVersions({
         collection: mediaSlug,
         where: { parent: { equals: first.id } },
       })
@@ -1945,15 +1945,15 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     },
   )
 
-  test('should retain a historical file when the current file is removed', async ({ payload }) => {
+  test('should retain a historical file when the current file is removed', async ({ nextbase }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'before removal' },
       file: { name: 'removed.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
 
-    await payload.update({
+    await nextbase.update({
       id: created.id,
       collection: mediaSlug,
       data: {
@@ -1964,7 +1964,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       overrideAccess: true,
     })
 
-    const { docs: versions } = await payload.db.findVersions({
+    const { docs: versions } = await nextbase.db.findVersions({
       collection: mediaSlug,
       limit: 0,
       pagination: false,
@@ -1976,26 +1976,26 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     expect(await readFile(path.join(mediaDir, previous!.original!.filename))).toEqual(bytes)
   })
 
-  test('should delete a stored file only after its last version is pruned', async ({ payload }) => {
-    const collection = payload.collections[mediaSlug].config
+  test('should delete a stored file only after its last version is pruned', async ({ nextbase }) => {
+    const collection = nextbase.collections[mediaSlug].config
     const previousVersions = collection.versions
     collection.versions = { ...previousVersions, maxPerDoc: 5 }
 
     try {
-      const first = await payload.create({
+      const first = await nextbase.create({
         collection: mediaSlug,
         data: { alt: 'first' },
         filePath: imageFixture,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: first.id,
         collection: mediaSlug,
         data: { alt: 'second' },
         filePath: path.resolve(dirname, '../uploads/small.png'),
       })
 
-      const { docs: initialVersions } = await payload.db.findVersions({
+      const { docs: initialVersions } = await nextbase.db.findVersions({
         collection: mediaSlug,
         pagination: false,
         where: { parent: { equals: first.id } },
@@ -2006,14 +2006,14 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       expect(await readFile(path.join(mediaDir, archivedOriginal))).toBeTruthy()
 
       for (let revision = 3; revision <= 6; revision++) {
-        await payload.update({
+        await nextbase.update({
           id: first.id,
           collection: mediaSlug,
           data: { alt: `revision ${revision}` },
         })
       }
 
-      const { docs: retained } = await payload.db.findVersions({
+      const { docs: retained } = await nextbase.db.findVersions({
         collection: mediaSlug,
         pagination: false,
         where: { parent: { equals: first.id } },
@@ -2033,22 +2033,22 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should retain unlimited versions until a permanent delete removes their files', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const collection = payload.collections[mediaSlug].config
+    const collection = nextbase.collections[mediaSlug].config
     const previousVersions = collection.versions
     collection.versions = { ...previousVersions, maxPerDoc: 0 }
 
     try {
-      const first = await payload.create({
+      const first = await nextbase.create({
         collection: mediaSlug,
         data: { alt: 'first' },
         filePath: imageFixture,
       })
 
       for (let revision = 2; revision <= 4; revision++) {
-        await payload.update({
+        await nextbase.update({
           id: first.id,
           collection: mediaSlug,
           data: { alt: `revision ${revision}` },
@@ -2056,7 +2056,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         })
       }
 
-      const { docs: latest } = await payload.db.findVersions({
+      const { docs: latest } = await nextbase.db.findVersions({
         collection: mediaSlug,
         limit: 1,
         where: { parent: { equals: first.id } },
@@ -2064,7 +2064,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       const now = new Date().toISOString()
 
       for (let revision = 5; revision <= 105; revision++) {
-        await payload.db.createVersion({
+        await nextbase.db.createVersion({
           autosave: false,
           collectionSlug: mediaSlug,
           createdAt: now,
@@ -2074,13 +2074,13 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         })
       }
 
-      const { docs: versions } = await payload.db.findVersions({
+      const { docs: versions } = await nextbase.db.findVersions({
         collection: mediaSlug,
         limit: 0,
         pagination: false,
         where: { parent: { equals: first.id } },
       })
-      const current = await payload.db.findOne({
+      const current = await nextbase.db.findOne({
         collection: mediaSlug,
         where: { id: { equals: first.id } },
       })
@@ -2096,7 +2096,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       )
 
       expect(historicalResponse.status).toBe(200)
-      const req = await createPayloadRequest({ payload })
+      const req = await createNextbaseRequest({ nextbase })
       const collected = await collectVersionFiles({
         collection,
         parentID: first.id,
@@ -2104,7 +2104,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       })
 
       expect(new Set(collected.map(({ key }) => key))).toEqual(storedKeys)
-      await payload.delete({ id: first.id, collection: mediaSlug, overrideAccess: true })
+      await nextbase.delete({ id: first.id, collection: mediaSlug, overrideAccess: true })
 
       expect((await readdir(mediaDir)).filter((key) => storedKeys.has(key))).toEqual([])
     } finally {
@@ -2113,21 +2113,21 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should delete an unversioned file after it is removed from the document', async ({
-    payload,
+    nextbase,
   }) => {
-    const collection = payload.collections[mediaSlug].config
+    const collection = nextbase.collections[mediaSlug].config
     const previousVersions = collection.versions
     Object.assign(collection, { versions: false })
 
     try {
-      const created = await payload.create({
+      const created = await nextbase.create({
         collection: mediaSlug,
         data: { alt: 'with file' },
         filePath: imageFixture,
       })
       const filename = created.original!.filename!
 
-      await payload.update({
+      await nextbase.update({
         id: created.id,
         collection: mediaSlug,
         data: {
@@ -2144,12 +2144,12 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     }
   })
 
-  test('should retain a legacy file referenced by another document', async ({ payload }) => {
+  test('should retain a legacy file referenced by another document', async ({ nextbase }) => {
     const bytes = await readFile(imageFixture)
     const filename = 'legacy-folder/shared.png'
     await mkdir(path.join(mediaDir, 'legacy-folder'), { recursive: true })
     await writeFile(path.join(mediaDir, filename), bytes)
-    await payload.db.create({
+    await nextbase.db.create({
       collection: mediaSlug,
       data: {
         alt: 'legacy shared source',
@@ -2159,11 +2159,11 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         url: `/api/${mediaSlug}/file/${encodeURIComponent(filename)}`,
       },
     })
-    const req = await createPayloadRequest({ payload })
+    const req = await createNextbaseRequest({ nextbase })
 
     await scheduleUnreferencedFileCleanup({
       candidates: [{ key: filename, roles: [{ type: 'original' }] }],
-      collection: payload.collections[mediaSlug].config,
+      collection: nextbase.collections[mediaSlug].config,
       req,
     })
 
@@ -2171,10 +2171,10 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should limit cleanup reads as unrelated documents and history grow', async ({
-    payload,
+    nextbase,
   }) => {
-    const collection = payload.collections[mediaSlug].config
-    const req = await createPayloadRequest({ payload })
+    const collection = nextbase.collections[mediaSlug].config
+    const req = await createNextbaseRequest({ nextbase })
     const filename = 'cleanup-candidate.png'
     const measurements: Array<{
       calls: number
@@ -2185,9 +2185,9 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       unrelated: number
     }> = []
     const queries: Array<{ rows: number; where: unknown }> = []
-    const find = payload.db.find.bind(payload.db)
-    const findVersions = payload.db.findVersions.bind(payload.db)
-    const findSpy = vi.spyOn(payload.db, 'find').mockImplementation(async (args) => {
+    const find = nextbase.db.find.bind(nextbase.db)
+    const findVersions = nextbase.db.findVersions.bind(nextbase.db)
+    const findSpy = vi.spyOn(nextbase.db, 'find').mockImplementation(async (args) => {
       if (queries.length > 100) {
         throw new Error('Cleanup exceeded the expected baseline page count')
       }
@@ -2197,7 +2197,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       }
       return result
     })
-    const versionsSpy = vi.spyOn(payload.db, 'findVersions').mockImplementation(async (args) => {
+    const versionsSpy = vi.spyOn(nextbase.db, 'findVersions').mockImplementation(async (args) => {
       if (queries.length > 100) {
         throw new Error('Cleanup exceeded the expected baseline page count')
       }
@@ -2216,11 +2216,11 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
           await Promise.all(
             Array.from({ length: count }, async (_, offset) => {
               const name = `unrelated-${seeded + offset}.png`
-              const doc = await payload.db.create({
+              const doc = await nextbase.db.create({
                 collection: mediaSlug,
                 data: { alt: 'x'.repeat(4096), filename: name },
               })
-              await payload.db.createVersion({
+              await nextbase.db.createVersion({
                 autosave: false,
                 collectionSlug: mediaSlug,
                 parent: doc.id,
@@ -2257,7 +2257,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       }
       console.info(
         'File cleanup query measurements:',
-        JSON.stringify({ database: payload.db.name, measurements }),
+        JSON.stringify({ database: nextbase.db.name, measurements }),
       )
       expect(measurements.map(({ rows }) => rows)).toEqual([0, 0, 0])
       expect(measurements.map(({ unfiltered }) => unfiltered)).toEqual([0, 0, 0])
@@ -2268,20 +2268,20 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     }
   })
 
-  test('should remove managed files after a bulk permanent delete', async ({ payload }) => {
-    const first = await payload.create({
+  test('should remove managed files after a bulk permanent delete', async ({ nextbase }) => {
+    const first = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'first' },
       filePath: imageFixture,
     })
-    const second = await payload.create({
+    const second = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'second' },
       filePath: imageFixture,
     })
     const filenames = [first.original!.filename!, second.original!.filename!]
 
-    const deleted = await payload.delete({
+    const deleted = await nextbase.delete({
       collection: mediaSlug,
       overrideAccess: true,
       select: { id: true },
@@ -2298,30 +2298,30 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     test.options(
       `should clean persisted ${mode} deletes despite a failed afterDelete hook`,
       { db: (adapter) => mode === 'bulk' || adapter === 'sqlite' },
-      async ({ payload }) => {
-        const first = await payload.create({
+      async ({ nextbase }) => {
+        const first = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'first' },
           filePath: imageFixture,
         })
-        await payload.update({
+        await nextbase.update({
           id: first.id,
           collection: mediaSlug,
           data: {},
           filePath: imageFixture,
         })
-        const second = await payload.create({
+        const second = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'afterDelete failure' },
           filePath: imageFixture,
         })
-        const blocked = await payload.create({
+        const blocked = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'beforeDelete failure' },
           filePath: imageFixture,
         })
-        const collection = payload.collections[mediaSlug].config
-        const req = await createPayloadRequest({ payload })
+        const collection = nextbase.collections[mediaSlug].config
+        const req = await createNextbaseRequest({ nextbase })
         const blockedFiles = new Set(
           (await collectVersionFiles({ collection, parentID: blocked.id, req })).map(
             ({ key }) => key,
@@ -2330,9 +2330,9 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         const filesBefore = await readdir(mediaDir)
         const beforeDelete = collection.hooks.beforeDelete
         const afterDelete = collection.hooks.afterDelete
-        const bulkOperationsSingleTransaction = payload.db.bulkOperationsSingleTransaction
+        const bulkOperationsSingleTransaction = nextbase.db.bulkOperationsSingleTransaction
 
-        payload.db.bulkOperationsSingleTransaction = mode === 'individual'
+        nextbase.db.bulkOperationsSingleTransaction = mode === 'individual'
         collection.hooks.beforeDelete = [
           ...(beforeDelete ?? []),
           ({ id }) => {
@@ -2351,7 +2351,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         ]
 
         try {
-          const result = await payload.delete({
+          const result = await nextbase.delete({
             collection: mediaSlug,
             overrideAccess: true,
             select: { id: true },
@@ -2366,8 +2366,8 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
             ]),
           )
           expect(result.errors).toHaveLength(2)
-          const remaining = await payload.db.find({ collection: mediaSlug, pagination: false })
-          const versions = await payload.db.findVersions({
+          const remaining = await nextbase.db.find({ collection: mediaSlug, pagination: false })
+          const versions = await nextbase.db.findVersions({
             collection: mediaSlug,
             pagination: false,
           })
@@ -2384,7 +2384,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         } finally {
           collection.hooks.beforeDelete = beforeDelete
           collection.hooks.afterDelete = afterDelete
-          payload.db.bulkOperationsSingleTransaction = bulkOperationsSingleTransaction
+          nextbase.db.bulkOperationsSingleTransaction = bulkOperationsSingleTransaction
         }
       },
     )
@@ -2393,24 +2393,24 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   test.options(
     'should keep files committed by an earlier document when a later bulk update document fails',
     { db: isTransactionalMongoAdapter },
-    async ({ payload }) => {
-      const first = await payload.create({
+    async ({ nextbase }) => {
+      const first = await nextbase.create({
         collection: mediaSlug,
         data: { alt: 'first' },
         filePath: imageFixture,
       })
-      const second = await payload.create({
+      const second = await nextbase.create({
         collection: mediaSlug,
         data: { alt: 'second' },
         filePath: imageFixture,
       })
-      const collection = payload.collections[mediaSlug].config
+      const collection = nextbase.collections[mediaSlug].config
       const afterChange = collection.hooks.afterChange
-      const bulkOperationsSingleTransaction = payload.db.bulkOperationsSingleTransaction
+      const bulkOperationsSingleTransaction = nextbase.db.bulkOperationsSingleTransaction
 
-      const commitTransaction = vi.spyOn(payload.db, 'commitTransaction')
+      const commitTransaction = vi.spyOn(nextbase.db, 'commitTransaction')
 
-      payload.db.bulkOperationsSingleTransaction = true
+      nextbase.db.bulkOperationsSingleTransaction = true
       collection.hooks.afterChange = [
         ...(afterChange ?? []),
         ({ doc }) => {
@@ -2422,7 +2422,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       ]
 
       try {
-        const result = await payload.update({
+        const result = await nextbase.update({
           collection: mediaSlug,
           data: {},
           disableTransaction: true,
@@ -2438,7 +2438,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         ])
         expect(commitTransaction).toHaveBeenCalledOnce()
 
-        const committed = await payload.db.findOne({
+        const committed = await nextbase.db.findOne({
           collection: mediaSlug,
           where: { id: { equals: first.id } },
         })
@@ -2450,20 +2450,20 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       } finally {
         collection.hooks.afterChange = afterChange
         commitTransaction.mockRestore()
-        payload.db.bulkOperationsSingleTransaction = bulkOperationsSingleTransaction
+        nextbase.db.bulkOperationsSingleTransaction = bulkOperationsSingleTransaction
       }
     },
   )
 
   test('should clean a nontransactional delete when its afterOperation hook fails', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'before delete' },
       filePath: imageFixture,
     })
-    const hooks = payload.collections[mediaSlug].config.hooks
+    const hooks = nextbase.collections[mediaSlug].config.hooks
     const afterOperation = hooks.afterOperation
 
     hooks.afterOperation = [
@@ -2478,7 +2478,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
     try {
       await expect(
-        payload.delete({
+        nextbase.delete({
           id: created.id,
           collection: mediaSlug,
           disableTransaction: true,
@@ -2487,9 +2487,9 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       ).rejects.toThrow('Rejected delete response')
 
       expect(
-        await payload.db.findOne({ collection: mediaSlug, where: { id: { equals: created.id } } }),
+        await nextbase.db.findOne({ collection: mediaSlug, where: { id: { equals: created.id } } }),
       ).toBeNull()
-      const versions = await payload.db.findVersions({
+      const versions = await nextbase.db.findVersions({
         collection: mediaSlug,
         where: { parent: { equals: created.id } },
       })
@@ -2504,15 +2504,15 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should clean a persisted nested delete when a nontransactional outer update fails', async ({
-    payload,
+    nextbase,
   }) => {
-    const child = await payload.create({
+    const child = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'child' },
       filePath: imageFixture,
     })
-    const outer = await payload.create({ collection: mediaSlug, data: { alt: 'outer' } })
-    const hooks = payload.collections[mediaSlug].config.hooks
+    const outer = await nextbase.create({ collection: mediaSlug, data: { alt: 'outer' } })
+    const hooks = nextbase.collections[mediaSlug].config.hooks
     const beforeChange = hooks.beforeChange
     const filename = child.original!.filename!
 
@@ -2522,7 +2522,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         if (data.alt !== 'reject-after-write') {
           return data
         }
-        await payload.delete({
+        await nextbase.delete({
           id: child.id,
           collection: mediaSlug,
           disableTransaction: true,
@@ -2536,7 +2536,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
     try {
       await expect(
-        payload.update({
+        nextbase.update({
           id: outer.id,
           collection: mediaSlug,
           data: { alt: 'reject-after-write' },
@@ -2546,12 +2546,12 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       ).rejects.toThrow('Rejected after the file and document write')
 
       expect(
-        await payload.db.findOne({ collection: mediaSlug, where: { id: { equals: child.id } } }),
+        await nextbase.db.findOne({ collection: mediaSlug, where: { id: { equals: child.id } } }),
       ).toBeNull()
       expect(
-        await payload.db.findOne({ collection: mediaSlug, where: { id: { equals: outer.id } } }),
+        await nextbase.db.findOne({ collection: mediaSlug, where: { id: { equals: outer.id } } }),
       ).toBeTruthy()
-      const versions = await payload.db.findVersions({
+      const versions = await nextbase.db.findVersions({
         collection: mediaSlug,
         where: { parent: { equals: child.id } },
       })
@@ -2564,16 +2564,16 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should keep a trashed upload through restore and remove it on permanent delete', async ({
-    payload,
+    nextbase,
   }) => {
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: trashMediaSlug,
       data: { alt: 'before trash' },
       filePath: imageFixture,
     })
     const filename = created.original!.filename!
 
-    await payload.update({
+    await nextbase.update({
       id: created.id,
       collection: trashMediaSlug,
       data: { deletedAt: new Date().toISOString() },
@@ -2581,7 +2581,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
     expect(await readFile(path.join(trashMediaDir, filename))).toBeTruthy()
 
-    await payload.update({
+    await nextbase.update({
       id: created.id,
       collection: trashMediaSlug,
       data: { deletedAt: null },
@@ -2590,7 +2590,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
     expect(await readFile(path.join(trashMediaDir, filename))).toBeTruthy()
 
-    await payload.delete({ id: created.id, collection: trashMediaSlug })
+    await nextbase.delete({ id: created.id, collection: trashMediaSlug })
 
     await expect(stat(path.join(trashMediaDir, filename))).rejects.toMatchObject({ code: 'ENOENT' })
   })
@@ -2598,17 +2598,17 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   test.options(
     'should keep files when an outer transaction rolls back a nested delete',
     { db: isTransactionalMongoAdapter },
-    async ({ payload }) => {
-      const created = await payload.create({
+    async ({ nextbase }) => {
+      const created = await nextbase.create({
         collection: mediaSlug,
         data: { alt: 'before delete' },
         filePath: imageFixture,
       })
       const filename = created.original!.filename!
-      const req = await createPayloadRequest({ payload })
+      const req = await createNextbaseRequest({ nextbase })
 
       expect(await initTransaction(req)).toBe(true)
-      await payload.delete({
+      await nextbase.delete({
         id: created.id,
         collection: mediaSlug,
         disableTransaction: true,
@@ -2620,7 +2620,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       await killTransaction(req)
       expect(await readFile(path.join(mediaDir, filename))).toBeTruthy()
       expect(
-        await payload.db.findOne({ collection: mediaSlug, where: { id: { equals: created.id } } }),
+        await nextbase.db.findOne({ collection: mediaSlug, where: { id: { equals: created.id } } }),
       ).toBeTruthy()
     },
   )
@@ -2628,13 +2628,13 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   test.options(
     'should keep files when an afterDelete hook rejects the operation',
     { db: isTransactionalMongoAdapter },
-    async ({ payload }) => {
-      const created = await payload.create({
+    async ({ nextbase }) => {
+      const created = await nextbase.create({
         collection: mediaSlug,
         data: { alt: 'before delete' },
         filePath: imageFixture,
       })
-      const hooks = payload.collections[mediaSlug].config.hooks
+      const hooks = nextbase.collections[mediaSlug].config.hooks
       const originalHooks = hooks.afterDelete
       hooks.afterDelete = [
         ...(originalHooks ?? []),
@@ -2645,7 +2645,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
       try {
         await expect(
-          payload.delete({ id: created.id, collection: mediaSlug, overrideAccess: true }),
+          nextbase.delete({ id: created.id, collection: mediaSlug, overrideAccess: true }),
         ).rejects.toThrow('Rejected delete after the database write')
       } finally {
         hooks.afterDelete = originalHooks
@@ -2653,18 +2653,18 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
       expect(await readFile(path.join(mediaDir, created.original!.filename!))).toBeTruthy()
       expect(
-        await payload.db.findOne({ collection: mediaSlug, where: { id: { equals: created.id } } }),
+        await nextbase.db.findOne({ collection: mediaSlug, where: { id: { equals: created.id } } }),
       ).toBeTruthy()
     },
   )
 
   test('should read an untouched legacy local file without changing stored data or files', async ({
-    payload,
+    nextbase,
   }) => {
     await mkdir(mediaDir, { recursive: true })
     await copyFile(imageFixture, path.join(mediaDir, 'legacy.png'))
 
-    const legacy = await payload.db.create({
+    const legacy = await nextbase.db.create({
       collection: mediaSlug,
       data: {
         alt: 'legacy',
@@ -2676,7 +2676,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     })
     const filesBeforeRead = await readdir(mediaDir)
 
-    const read = await payload.findByID({
+    const read = await nextbase.findByID({
       id: legacy.id,
       collection: mediaSlug,
       showHiddenFields: true,
@@ -2691,7 +2691,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     expect(read.original?.filename).toBe(read.filename)
     expect(await readdir(mediaDir)).toEqual(filesBeforeRead)
 
-    const stored = await payload.db.findOne({
+    const stored = await nextbase.db.findOne({
       collection: mediaSlug,
       where: { id: { equals: legacy.id } },
     })
@@ -2700,7 +2700,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should still serve a beta local document whose original is named -original', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     const bytes = await readFile(imageFixture)
@@ -2712,7 +2712,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     await writeFile(path.join(mediaDir, 'beta.png'), croppedBytes)
     await writeFile(path.join(mediaDir, 'beta-original.png'), bytes)
 
-    const beta = await payload.db.create({
+    const beta = await nextbase.db.create({
       collection: mediaSlug,
       data: {
         alt: 'beta',
@@ -2729,7 +2729,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       },
     })
 
-    const read = await payload.findByID({ id: beta.id, collection: mediaSlug })
+    const read = await nextbase.findByID({ id: beta.id, collection: mediaSlug })
     const mainResponse = await restClient.GET(`/${mediaSlug}/file/beta.png`)
     const originalResponse = await restClient.GET(`/${mediaSlug}/file/beta-original.png`)
 
@@ -2739,7 +2739,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should use a previously cropped stored file as the best available original', async ({
-    payload,
+    nextbase,
   }) => {
     await mkdir(mediaDir, { recursive: true })
     const croppedBytes = await sharp(imageFixture)
@@ -2749,7 +2749,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
     await writeFile(path.join(mediaDir, 'cropped.png'), croppedBytes)
 
-    const legacy = await payload.db.create({
+    const legacy = await nextbase.db.create({
       collection: mediaSlug,
       data: {
         alt: 'cropped before upgrade',
@@ -2762,7 +2762,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       },
     })
 
-    const read = await payload.findByID({
+    const read = await nextbase.findByID({
       id: legacy.id,
       collection: mediaSlug,
       showHiddenFields: true,
@@ -2777,14 +2777,14 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   test('should synthesize each legacy version from its own saved file fields', async ({
-    payload,
+    nextbase,
   }) => {
     await mkdir(mediaDir, { recursive: true })
     await Promise.all(
       ['a.png', 'b.png'].map((filename) => copyFile(imageFixture, path.join(mediaDir, filename))),
     )
 
-    const parent = await payload.db.create({ collection: mediaSlug, data: { alt: 'current' } })
+    const parent = await nextbase.db.create({ collection: mediaSlug, data: { alt: 'current' } })
     const now = new Date().toISOString()
 
     for (const [alt, filename] of [
@@ -2792,7 +2792,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       ['second A', 'a.png'],
       ['first B', 'b.png'],
     ]) {
-      await payload.db.createVersion({
+      await nextbase.db.createVersion({
         collectionSlug: mediaSlug,
         createdAt: now,
         parent: parent.id,
@@ -2808,7 +2808,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     }
 
     const filesBeforeRead = await readdir(mediaDir)
-    const { docs } = await payload.findVersions({
+    const { docs } = await nextbase.findVersions({
       collection: mediaSlug,
       showHiddenFields: true,
       where: { parent: { equals: parent.id } },
@@ -2822,7 +2822,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     expect(filesByAlt['first B']).toBe('b.png')
     expect(await readdir(mediaDir)).toEqual(filesBeforeRead)
 
-    const storedVersions = await payload.db.findVersions({
+    const storedVersions = await nextbase.db.findVersions({
       collection: mediaSlug,
       where: { parent: { equals: parent.id } },
     })
@@ -2830,8 +2830,8 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     expect(storedVersions.docs.every(({ version }) => !version.original?.filename)).toBe(true)
   })
 
-  test('should not claim a custom URL as a Payload-managed file', async ({ payload }) => {
-    const external = await payload.db.create({
+  test('should not claim a custom URL as a Nextbase-managed file', async ({ nextbase }) => {
+    const external = await nextbase.db.create({
       collection: mediaSlug,
       data: {
         alt: 'external',
@@ -2842,7 +2842,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
       },
     })
 
-    const read = await payload.findByID({
+    const read = await nextbase.findByID({
       id: external.id,
       collection: mediaSlug,
       showHiddenFields: true,
@@ -2852,18 +2852,18 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
   })
 
   for (const operation of ['bulk replacement', 'version restore'] as const) {
-    test(`should clean files pruned by a ${operation}`, async ({ payload }) => {
-      const collection = payload.collections[mediaSlug].config
+    test(`should clean files pruned by a ${operation}`, async ({ nextbase }) => {
+      const collection = nextbase.collections[mediaSlug].config
       const previousVersions = collection.versions
       collection.versions = { ...previousVersions, maxPerDoc: 2 }
 
       try {
-        const created = await payload.create({
+        const created = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'first' },
           filePath: imageFixture,
         })
-        await payload.update({
+        await nextbase.update({
           id: created.id,
           collection: mediaSlug,
           data: { alt: 'second' },
@@ -2871,29 +2871,29 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
         })
         if (operation === 'bulk replacement') {
           collection.versions.maxPerDoc = 1
-          await payload.update({
+          await nextbase.update({
             collection: mediaSlug,
             data: { alt: 'third' },
             filePath: imageFixture,
             where: { id: { equals: created.id } },
           })
         } else {
-          const { docs } = await payload.db.findVersions({
+          const { docs } = await nextbase.db.findVersions({
             collection: mediaSlug,
             sort: '-updatedAt',
             where: { parent: { equals: created.id } },
           })
-          await payload.restoreVersion({
+          await nextbase.restoreVersion({
             id: docs[0]!.id,
             collection: mediaSlug,
             overrideAccess: true,
           })
         }
-        const current = await payload.db.findOne({
+        const current = await nextbase.db.findOne({
           collection: mediaSlug,
           where: { id: { equals: created.id } },
         })
-        const { docs } = await payload.db.findVersions({
+        const { docs } = await nextbase.db.findVersions({
           collection: mediaSlug,
           pagination: false,
           where: { parent: { equals: created.id } },
@@ -2913,25 +2913,25 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
     test.options(
       `should compensate nested uploads when a ${operation} rolls back`,
       { db: (adapter) => ['documentdb', 'mongodb', 'mongodb-atlas'].includes(adapter) },
-      async ({ payload }) => {
-        const created = await payload.create({
+      async ({ nextbase }) => {
+        const created = await nextbase.create({
           collection: mediaSlug,
           data: { alt: 'outer' },
           filePath: imageFixture,
         })
-        const { docs } = await payload.db.findVersions({
+        const { docs } = await nextbase.db.findVersions({
           collection: mediaSlug,
           where: { parent: { equals: created.id } },
         })
-        const hooks = payload.collections[mediaSlug].config.hooks
+        const hooks = nextbase.collections[mediaSlug].config.hooks
         const beforeChange = hooks.beforeChange
         const afterChange = hooks.afterChange
-        const bulkOperationsSingleTransaction = payload.db.bulkOperationsSingleTransaction
-        payload.db.bulkOperationsSingleTransaction = true
+        const bulkOperationsSingleTransaction = nextbase.db.bulkOperationsSingleTransaction
+        nextbase.db.bulkOperationsSingleTransaction = true
         hooks.beforeChange = [
           ...beforeChange,
           async ({ data, req }) => {
-            await payload.create({
+            await nextbase.create({
               collection: plainMediaSlug,
               data: { alt: 'nested' },
               filePath: imageFixture,
@@ -2950,7 +2950,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
 
         try {
           if (operation === 'bulk update') {
-            const result = await payload.update({
+            const result = await nextbase.update({
               collection: mediaSlug,
               data: { alt: 'failed' },
               where: { id: { equals: created.id } },
@@ -2959,7 +2959,7 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
             expect(result.errors[0]?.message).toBe('Outer proxy operation failed')
           } else {
             await expect(
-              payload.restoreVersion({
+              nextbase.restoreVersion({
                 id: docs[0]!.id,
                 collection: mediaSlug,
                 overrideAccess: true,
@@ -2967,11 +2967,11 @@ test.suite('File versioning fields', { config: './config.ts' }, () => {
             ).rejects.toThrow('Outer proxy operation failed')
           }
           expect(await readdir(plainMediaDir)).toEqual([])
-          expect((await payload.count({ collection: plainMediaSlug })).totalDocs).toBe(0)
+          expect((await nextbase.count({ collection: plainMediaSlug })).totalDocs).toBe(0)
         } finally {
           hooks.beforeChange = beforeChange
           hooks.afterChange = afterChange
-          payload.db.bulkOperationsSingleTransaction = bulkOperationsSingleTransaction
+          nextbase.db.bulkOperationsSingleTransaction = bulkOperationsSingleTransaction
           await rm(plainMediaDir, { force: true, recursive: true })
         }
       },

@@ -6,9 +6,9 @@ const dummyUser = {
   email: 'dev@email.com',
 }
 
-import type { PayloadAdminBarProps, PayloadMeUser } from './types.js'
+import type { NextbaseAdminBarProps, NextbaseMeUser } from './types.js'
 
-export const PayloadAdminBar: React.FC<PayloadAdminBarProps> = (props) => {
+export const NextbaseAdminBar: React.FC<NextbaseAdminBarProps> = (props) => {
   const {
     id: docID,
     adminPath = '/admin',
@@ -35,7 +35,7 @@ export const PayloadAdminBar: React.FC<PayloadAdminBarProps> = (props) => {
     userProps,
   } = props
 
-  const [user, setUser] = useState<PayloadMeUser>()
+  const [user, setUser] = useState<NextbaseMeUser>()
 
   useEffect(() => {
     const fetchMe = async () => {
@@ -79,7 +79,7 @@ export const PayloadAdminBar: React.FC<PayloadAdminBarProps> = (props) => {
     return (
       <div
         className={className}
-        id="payload-admin-bar"
+        id="nextbase-admin-bar"
         style={{
           ...(unstyled !== true
             ? {

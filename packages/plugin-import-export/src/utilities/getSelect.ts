@@ -1,13 +1,13 @@
-import type { SelectIncludeType } from 'payload'
+import type { SelectIncludeType } from 'nextbase'
 
-import { APIError } from 'payload'
-import { hasUnsupportedFieldPathSegment } from 'payload/shared'
+import { APIError } from 'nextbase'
+import { hasUnsupportedFieldPathSegment } from 'nextbase/shared'
 
 const createSelect = (): SelectIncludeType => Object.create(null) as SelectIncludeType
 
 /**
  * Takes an input of array of string paths in dot notation and returns a select object.
- * Used for both export and import to build Payload's select query format.
+ * Used for both export and import to build Nextbase's select query format.
  *
  * @example
  * getSelect(['id', 'title', 'group.value', 'createdAt', 'updatedAt'])

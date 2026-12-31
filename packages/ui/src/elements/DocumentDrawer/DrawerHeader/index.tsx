@@ -1,9 +1,9 @@
 'use client'
 
-import type { User } from 'payload'
+import type { User } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { hasAutosaveEnabled, hasDraftsEnabled } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { hasAutosaveEnabled, hasDraftsEnabled } from 'nextbase/shared'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useModal } from '../../../elements/Modal/index.js'

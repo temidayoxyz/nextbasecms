@@ -1,12 +1,12 @@
 import type {
   CollectionConfig,
   FileData,
-  PayloadRequest,
+  NextbaseRequest,
   SanitizedUploadConfig,
   TypeWithID,
-} from 'payload'
+} from 'nextbase'
 
-import { isOriginalFileRequest } from 'payload/internal'
+import { isOriginalFileRequest } from 'nextbase/internal'
 
 import { buildPrefixWithObjectKey } from './buildPrefixWithObjectKey.js'
 import { buildUploadStoragePathData } from './buildStoragePathData.js'
@@ -43,7 +43,7 @@ export async function getFilePrefix({
    * returned directly. Prefer passing the access-checked document as `doc` instead.
    */
   prefixQueryParam?: string
-  req: PayloadRequest
+  req: NextbaseRequest
   uploadReference?: unknown
   useCompositePrefixes?: boolean
 }): Promise<string> {
@@ -98,7 +98,7 @@ export async function getFilePrefix({
       ? { and: [filenameClause, { prefix: { equals: sanitizePrefix(prefixQueryParam) } }] }
       : filenameClause
 
-  const found = (await req.payload.findOne({
+  const found = (await req.nextbase.findOne({
     collection: collection.slug,
     depth: 0,
     draft: true,

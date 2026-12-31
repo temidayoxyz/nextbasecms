@@ -6,15 +6,15 @@ import { folderSlug, postSlug } from './shared.js'
 
 test.suite('Folders Helpers', { config: './config.ts', resetBetweenTests: false }, () => {
   test.describe('createFoldersCollection', () => {
-    test('should create a collection with hierarchy enabled', ({ payload }) => {
-      const foldersCollection = payload.collections[folderSlug].config
+    test('should create a collection with hierarchy enabled', ({ nextbase }) => {
+      const foldersCollection = nextbase.collections[folderSlug].config
 
       expect(foldersCollection.hierarchy).toBeDefined()
       expect(foldersCollection.hierarchy).not.toBe(false)
     })
 
-    test('should add parent field with correct name', ({ payload }) => {
-      const foldersCollection = payload.collections[folderSlug].config
+    test('should add parent field with correct name', ({ nextbase }) => {
+      const foldersCollection = nextbase.collections[folderSlug].config
       expect(foldersCollection.hierarchy).not.toBe(false)
 
       if (foldersCollection.hierarchy !== false) {
@@ -32,8 +32,8 @@ test.suite('Folders Helpers', { config: './config.ts', resetBetweenTests: false 
       }
     })
 
-    test('should add collectionSpecific field when configured', ({ payload }) => {
-      const foldersCollection = payload.collections[folderSlug].config
+    test('should add collectionSpecific field when configured', ({ nextbase }) => {
+      const foldersCollection = nextbase.collections[folderSlug].config
 
       if (foldersCollection.hierarchy !== false && foldersCollection.hierarchy.collectionSpecific) {
         const fieldName = foldersCollection.hierarchy.collectionSpecific.fieldName
@@ -45,16 +45,16 @@ test.suite('Folders Helpers', { config: './config.ts', resetBetweenTests: false 
       }
     })
 
-    test('should add the folder contents join', ({ payload }) => {
-      const foldersCollection = payload.collections[folderSlug].config
+    test('should add the folder contents join', ({ nextbase }) => {
+      const foldersCollection = nextbase.collections[folderSlug].config
 
       expect(foldersCollection.fields.filter((field) => field.type === 'join')).toMatchObject([
         { name: '_h_contents' },
       ])
     })
 
-    test('should add virtual path fields', ({ payload }) => {
-      const foldersCollection = payload.collections[folderSlug].config
+    test('should add virtual path fields', ({ nextbase }) => {
+      const foldersCollection = nextbase.collections[folderSlug].config
 
       const slugPathField = foldersCollection.fields.find((f: any) => f.name === '_h_slugPath')
       const titlePathField = foldersCollection.fields.find((f: any) => f.name === '_h_titlePath')
@@ -67,8 +67,8 @@ test.suite('Folders Helpers', { config: './config.ts', resetBetweenTests: false 
   })
 
   test.describe('createFolderField', () => {
-    test('should add folder relationship field to collection', ({ payload }) => {
-      const postsCollection = payload.collections[postSlug].config
+    test('should add folder relationship field to collection', ({ nextbase }) => {
+      const postsCollection = nextbase.collections[postSlug].config
       const folderField = postsCollection.fields.find(
         (f: any) => f.name === 'folder' && f.type === 'relationship',
       )

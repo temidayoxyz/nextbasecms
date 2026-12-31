@@ -1,4 +1,4 @@
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
 const sizeVariantOptions = [
   { label: 'Small', value: 'small' },
@@ -12,22 +12,22 @@ const colorVariantOptions = [
   { label: 'White', value: 'white' },
 ]
 
-export const seed = async (payload: Payload): Promise<boolean> => {
-  payload.logger.info('Seeding data for ecommerce...')
-  const req = {} as PayloadRequest
+export const seed = async (nextbase: Nextbase): Promise<boolean> => {
+  nextbase.logger.info('Seeding data for ecommerce...')
+  const req = {} as NextbaseRequest
 
   try {
-    const customer = await payload.create({
+    const customer = await nextbase.create({
       collection: 'users',
       data: {
-        email: 'customer@payloadcms.com',
+        email: 'customer@nextbasecms.com',
         password: 'customer',
       },
       req,
       overrideAccess: true,
     })
 
-    const sizeVariantType = await payload.create({
+    const sizeVariantType = await nextbase.create({
       collection: 'variantTypes',
       data: {
         name: 'size',
@@ -38,7 +38,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
 
     const [small, medium, large, xlarge] = await Promise.all(
       sizeVariantOptions.map((option) => {
-        return payload.create({
+        return nextbase.create({
           collection: 'variantOptions',
           data: {
             ...option,
@@ -49,7 +49,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
       }),
     )
 
-    const colorVariantType = await payload.create({
+    const colorVariantType = await nextbase.create({
       collection: 'variantTypes',
       data: {
         name: 'color',
@@ -60,7 +60,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
 
     const [black, white] = await Promise.all(
       colorVariantOptions.map((option) => {
-        return payload.create({
+        return nextbase.create({
           collection: 'variantOptions',
           data: {
             ...option,
@@ -71,7 +71,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
       }),
     )
 
-    const hoodieProduct = await payload.create({
+    const hoodieProduct = await nextbase.create({
       collection: 'products',
       data: {
         name: 'Hoodie',
@@ -81,7 +81,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
       overrideAccess: true,
     })
 
-    const hoodieSmallWhite = await payload.create({
+    const hoodieSmallWhite = await nextbase.create({
       collection: 'variants',
       data: {
         product: hoodieProduct.id,
@@ -93,7 +93,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
       overrideAccess: true,
     })
 
-    const hoodieMediumWhite = await payload.create({
+    const hoodieMediumWhite = await nextbase.create({
       collection: 'variants',
       data: {
         product: hoodieProduct.id,
@@ -105,7 +105,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
       overrideAccess: true,
     })
 
-    const hatProduct = await payload.create({
+    const hatProduct = await nextbase.create({
       collection: 'products',
       data: {
         name: 'Hat',
@@ -117,7 +117,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
       overrideAccess: true,
     })
 
-    const pendingPaymentRecord = await payload.create({
+    const pendingPaymentRecord = await nextbase.create({
       collection: 'transactions',
       data: {
         currency: 'USD',
@@ -132,7 +132,7 @@ export const seed = async (payload: Payload): Promise<boolean> => {
       overrideAccess: true,
     })
 
-    const succeededPaymentRecord = await payload.create({
+    const succeededPaymentRecord = await nextbase.create({
       collection: 'transactions',
       data: {
         currency: 'USD',

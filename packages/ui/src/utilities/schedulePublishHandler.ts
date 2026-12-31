@@ -1,13 +1,13 @@
 import type {
-  PayloadRequest,
+  NextbaseRequest,
   SchedulePublishTaskInput,
   ServerFunction,
   TypeWithID,
   Where,
-} from 'payload'
+} from 'nextbase'
 
-import { Forbidden } from 'payload'
-import { hasScheduledPublishEnabled } from 'payload/shared'
+import { Forbidden } from 'nextbase'
+import { hasScheduledPublishEnabled } from 'nextbase/shared'
 
 import type { UpcomingEvent } from '../elements/PublishButton/ScheduleDrawer/types.js'
 
@@ -39,12 +39,12 @@ export const getUpcomingScheduledPublishHandler: ServerFunction<
   GetUpcomingScheduledPublishHandlerArgs,
   Promise<UpcomingEvent[]>
 > = async ({ id, collectionSlug, globalSlug, req }) => {
-  const { payload } = req
+  const { nextbase } = req
 
   await assertCanSchedulePublish({ id, collectionSlug, globalSlug, req })
 
-  const { docs } = await payload.db.find<UpcomingEvent>({
-    collection: 'payload-jobs',
+  const { docs } = await nextbase.db.find<UpcomingEvent>({
+    collection: 'nextbase-jobs',
     limit: 0,
     sort: 'waitUntil',
     where: buildUpcomingScheduleWhere({ id, collectionSlug, globalSlug }),
@@ -71,11 +71,11 @@ export const schedulePublishHandler: ServerFunction<SchedulePublishHandlerArgs> 
   req,
   timezone,
 }) => {
-  const { i18n, payload, user } = req
+  const { i18n, nextbase, user } = req
 
   if (deleteID) {
-    const job = await payload.db.findOne<ScheduledPublishJob>({
-      collection: 'payload-jobs',
+    const job = await nextbase.db.findOne<ScheduledPublishJob>({
+      collection: 'nextbase-jobs',
       req,
       where: { id: { equals: deleteID } },
     })
@@ -101,8 +101,8 @@ export const schedulePublishHandler: ServerFunction<SchedulePublishHandlerArgs> 
 
   try {
     if (deleteID) {
-      await payload.delete({
-        collection: 'payload-jobs',
+      await nextbase.delete({
+        collection: 'nextbase-jobs',
         overrideAccess: true,
         req,
         where: {
@@ -134,8 +134,8 @@ export const schedulePublishHandler: ServerFunction<SchedulePublishHandlerArgs> 
         targetWhere.push({ 'input.doc.value': { in: ids } })
       }
 
-      const { docs: pendingJobs } = await payload.db.find<ScheduledPublishJob>({
-        collection: 'payload-jobs',
+      const { docs: pendingJobs } = await nextbase.db.find<ScheduledPublishJob>({
+        collection: 'nextbase-jobs',
         limit: 0,
         req,
         select: { input: true },
@@ -168,7 +168,7 @@ export const schedulePublishHandler: ServerFunction<SchedulePublishHandlerArgs> 
       }
     }
 
-    await payload.jobs.queue({
+    await nextbase.jobs.queue({
       input: {
         type: publishType,
         doc,
@@ -199,7 +199,7 @@ export const schedulePublishHandler: ServerFunction<SchedulePublishHandlerArgs> 
       }
     }
 
-    payload.logger.error({ err, msg: error })
+    nextbase.logger.error({ err, msg: error })
 
     return {
       error: i18n.t('error:unspecific'),
@@ -222,13 +222,13 @@ async function assertCanSchedulePublish({
   collectionSlug?: string
   globalSlug?: string
   id?: number | string
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<void> {
-  const { payload } = req
+  const { nextbase } = req
 
-  const collectionConfig = collectionSlug ? payload.collections[collectionSlug]?.config : undefined
+  const collectionConfig = collectionSlug ? nextbase.collections[collectionSlug]?.config : undefined
   const globalConfig = globalSlug
-    ? payload.config.globals.find(({ slug }) => slug === globalSlug)
+    ? nextbase.config.globals.find(({ slug }) => slug === globalSlug)
     : undefined
   const entityConfig = collectionConfig || globalConfig
   const hasValidTarget = Boolean(

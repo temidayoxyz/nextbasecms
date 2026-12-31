@@ -1,10 +1,10 @@
 import type { Page } from '@playwright/test'
-import type { ColumnPreference, Where } from 'payload'
+import type { ColumnPreference, Where } from 'nextbase'
 
-// import { transformColumnsToSearchParams, transformWhereQuery } from 'payload/shared'
+// import { transformColumnsToSearchParams, transformWhereQuery } from 'nextbase/shared'
 // import * as qs from 'qs-esm'
 
-import { transformColumnsToSearchParams } from 'payload/shared'
+import { transformColumnsToSearchParams } from 'nextbase/shared'
 
 export async function assertURLParams({
   page,

@@ -1,4 +1,4 @@
-import { getAccessResults, getConfigInfoInputSchema, isEntityHidden } from 'payload'
+import { getAccessResults, getConfigInfoInputSchema, isEntityHidden } from 'nextbase'
 
 import { defineTool } from '../../defineTool.js'
 
@@ -29,7 +29,7 @@ export const getConfigInfoTool = defineTool({
   const collections: string[] = []
   const globals: string[] = []
 
-  for (const collection of req.payload.config.collections) {
+  for (const collection of req.nextbase.config.collections) {
     if (!authorizedCollectionSlugs.has(collection.slug)) {
       continue
     }
@@ -43,7 +43,7 @@ export const getConfigInfoTool = defineTool({
     collections.push(collection.slug)
   }
 
-  for (const global of req.payload.config.globals) {
+  for (const global of req.nextbase.config.globals) {
     if (!authorizedGlobalSlugs.has(global.slug)) {
       continue
     }

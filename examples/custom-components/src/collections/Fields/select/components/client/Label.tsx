@@ -1,7 +1,7 @@
 'use client'
-import type { SelectFieldLabelClientProps } from 'payload'
+import type { SelectFieldLabelClientProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomSelectFieldLabelClient: React.FC<SelectFieldLabelClientProps> = ({

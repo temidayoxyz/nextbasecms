@@ -1,7 +1,7 @@
 'use client'
-import type { ClientCollectionConfig, ViewTypes, Where } from 'payload'
+import type { ClientCollectionConfig, ViewTypes, Where } from 'nextbase'
 
-import { combineWhereConstraints } from 'payload/shared'
+import { combineWhereConstraints } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { Fragment, useCallback, useMemo } from 'react'
 

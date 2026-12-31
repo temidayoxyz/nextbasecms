@@ -1,6 +1,6 @@
 'use client'
 
-import { DatePicker } from '@payloadcms/ui'
+import { DatePicker } from '@nextbasecms/ui'
 import { useState } from 'react'
 
 type DateRange = [Date | null, Date | null]

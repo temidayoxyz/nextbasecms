@@ -1,6 +1,6 @@
 'use client'
 
-import type { Data } from 'payload'
+import type { Data } from 'nextbase'
 
 import React, { useId } from 'react'
 

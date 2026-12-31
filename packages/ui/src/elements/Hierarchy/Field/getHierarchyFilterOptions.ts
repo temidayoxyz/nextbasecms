@@ -1,6 +1,6 @@
-import type { FilterOptionsResult, SanitizedHierarchyConfig, Where } from 'payload'
+import type { FilterOptionsResult, SanitizedHierarchyConfig, Where } from 'nextbase'
 
-import { combineWhereConstraints } from 'payload/shared'
+import { combineWhereConstraints } from 'nextbase/shared'
 
 export const getHierarchyFilterOptions = ({
   baseFilter,

@@ -1,8 +1,8 @@
-import type { DefaultNodeTypes } from '@payloadcms/richtext-lexical'
+import type { DefaultNodeTypes } from '@nextbasecms/richtext-lexical'
 
-import { buildEditorState } from '@payloadcms/richtext-lexical'
+import { buildEditorState } from '@nextbasecms/richtext-lexical'
 
-import type { Page } from '../payload-types.js'
+import type { Page } from '../nextbase-types.js'
 
 import { postsSlug } from '../shared.js'
 

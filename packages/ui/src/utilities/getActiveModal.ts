@@ -13,7 +13,7 @@ export function getActiveModal({
     .sort((a, b) => (b.openedOn ?? 0) - (a.openedOn ?? 0))
     .map(
       ({ slug }) =>
-        root.querySelector<HTMLElement>(`[data-payload-modal-slug="${CSS.escape(slug)}"]`) ??
+        root.querySelector<HTMLElement>(`[data-nextbase-modal-slug="${CSS.escape(slug)}"]`) ??
         root.getElementById(slug),
     )
     .find((element): element is HTMLElement =>

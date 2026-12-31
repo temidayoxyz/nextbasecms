@@ -1,6 +1,6 @@
-import type { Operators } from '@payloadcms/drizzle'
+import type { Operators } from '@nextbasecms/drizzle'
 
-import { operatorMap } from '@payloadcms/drizzle'
+import { operatorMap } from '@nextbasecms/drizzle'
 import { isDriverValueEncoder, sql } from 'drizzle-orm'
 
 const isJSONValue = (value: unknown): boolean =>

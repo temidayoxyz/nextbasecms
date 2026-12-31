@@ -2,11 +2,11 @@ import type {
   Collection,
   CollectionSlug,
   DataFromCollectionSlug,
-  PayloadRequest,
+  NextbaseRequest,
   RequiredDataFromCollectionSlug,
-} from 'payload'
+} from 'nextbase'
 
-import { createOperation, isolateObjectProperty } from 'payload'
+import { createOperation, isolateObjectProperty } from 'nextbase'
 
 import type { Context } from '../types.js'
 
@@ -18,7 +18,7 @@ export type Resolver<TSlug extends CollectionSlug> = (
     locale?: string
   },
   context: {
-    req: PayloadRequest
+    req: NextbaseRequest
   },
 ) => Promise<DataFromCollectionSlug<TSlug>>
 

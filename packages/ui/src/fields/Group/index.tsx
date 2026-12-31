@@ -1,9 +1,9 @@
 'use client'
 
-import type { GroupFieldClientProps } from 'payload'
+import type { GroupFieldClientProps } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { groupHasName } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { groupHasName } from 'nextbase/shared'
 import React, { useMemo } from 'react'
 
 import { useCollapsible } from '../../elements/Collapsible/provider.js'

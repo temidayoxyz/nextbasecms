@@ -1,6 +1,6 @@
 'use client'
 
-import { formatAdminURL, hasDraftsEnabled } from 'payload/shared'
+import { formatAdminURL, hasDraftsEnabled } from 'nextbase/shared'
 import * as React from 'react'
 import { toast } from 'sonner'
 

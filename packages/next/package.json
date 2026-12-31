@@ -1,21 +1,7 @@
 {
-  "name": "@payloadcms/next",
+  "name": "@nextbasecms/next",
   "version": "4.0.0-beta.15",
-  "homepage": "https://payloadcms.com",
   "license": "MIT",
-  "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",
-  "maintainers": [
-    {
-      "name": "Payload",
-      "email": "info@payloadcms.com",
-      "url": "https://payloadcms.com"
-    }
-  ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/payloadcms/payload.git",
-    "directory": "packages/next"
-  },
   "files": [
     "dist"
   ],
@@ -36,9 +22,9 @@
       "types": "./src/index.js",
       "default": "./src/index.js"
     },
-    "./withPayload": {
-      "import": "./src/withPayload/withPayload.js",
-      "default": "./src/withPayload/withPayload.js"
+    "./withNextbase": {
+      "import": "./src/withNextbase/withNextbase.js",
+      "default": "./src/withNextbase/withNextbase.js"
     },
     "./layouts": {
       "import": "./src/exports/layouts.ts",
@@ -65,9 +51,9 @@
       "types": "./src/exports/views.ts",
       "default": "./src/exports/views.ts"
     },
-    "./withPayload/instantLoader": {
-      "import": "./src/withPayload/instantLoader.js",
-      "default": "./src/withPayload/instantLoader.js"
+    "./withNextbase/instantLoader": {
+      "import": "./src/withNextbase/instantLoader.js",
+      "default": "./src/withNextbase/instantLoader.js"
     }
   },
   "publishConfig": {
@@ -79,10 +65,10 @@
         "import": "./dist/prod/styles.css",
         "default": "./dist/prod/styles.css"
       },
-      "./withPayload": {
-        "import": "./dist/withPayload/withPayload.js",
-        "require": "./dist/cjs/withPayload.cjs",
-        "default": "./dist/withPayload/withPayload.js"
+      "./withNextbase": {
+        "import": "./dist/withNextbase/withNextbase.js",
+        "require": "./dist/cjs/withNextbase.cjs",
+        "default": "./dist/withNextbase/withNextbase.js"
       },
       "./layouts": {
         "import": "./dist/exports/layouts.js",
@@ -109,9 +95,9 @@
         "types": "./dist/exports/views.d.ts",
         "default": "./dist/exports/views.js"
       },
-      "./withPayload/instantLoader": {
-        "import": "./dist/withPayload/instantLoader.js",
-        "default": "./dist/withPayload/instantLoader.js"
+      "./withNextbase/instantLoader": {
+        "import": "./dist/withNextbase/instantLoader.js",
+        "default": "./dist/withNextbase/instantLoader.js"
       }
     },
     "registry": "https://registry.npmjs.org/"
@@ -120,7 +106,7 @@
     "build": "pnpm build:reactcompiler",
     "build:babel": "rimraf dist_optimized && babel dist --out-dir dist_optimized --source-maps --extensions .ts,.js,.tsx,.jsx,.cjs,.mjs && rimraf dist && node -e \"require('node:fs').renameSync('dist_optimized','dist')\"",
     "build:bundle-for-analysis": "rimraf dist && rimraf tsconfig.tsbuildinfo && pnpm build:swc && pnpm build:babel && pnpm copyfiles && node ./bundle.js esbuild",
-    "build:cjs": "node ./bundleWithPayload.js",
+    "build:cjs": "node ./bundleWithNextbase.js",
     "build:debug": "rimraf dist && rimraf tsconfig.tsbuildinfo && pnpm build:swc:debug && pnpm copyfiles:debug && pnpm build:types && pnpm build:cjs && node createStubScss.js",
     "build:esbuild": "node bundleScss.js",
     "build:reactcompiler": "rimraf dist && rimraf tsconfig.tsbuildinfo && pnpm build:swc && pnpm build:babel && pnpm copyfiles && pnpm build:types && pnpm build:esbuild  && pnpm build:cjs",
@@ -136,9 +122,9 @@
     "@dnd-kit/core": "6.3.1",
     "@dnd-kit/modifiers": "9.0.0",
     "@dnd-kit/sortable": "10.0.0",
-    "@payloadcms/graphql": "workspace:*",
-    "@payloadcms/translations": "workspace:*",
-    "@payloadcms/ui": "workspace:*",
+    "@nextbasecms/graphql": "workspace:*",
+    "@nextbasecms/translations": "workspace:*",
+    "@nextbasecms/ui": "workspace:*",
     "busboy": "^1.6.0",
     "dequal": "2.0.3",
     "file-type": "22.0.1",
@@ -162,13 +148,13 @@
     "babel-plugin-react-compiler": "1.0.0",
     "esbuild": "0.27.1",
     "esbuild-sass-plugin": "3.3.1",
-    "payload": "workspace:*",
+    "nextbase": "workspace:*",
     "swc-plugin-transform-remove-imports": "8.3.0"
   },
   "peerDependencies": {
     "graphql": "^16.8.1",
     "next": ">=16.4.5 <17.0.0",
-    "payload": "workspace:*"
+    "nextbase": "workspace:*"
   },
   "lint-staged": {
     "*.{cjs,css,cts,graphql,html,json,jsonc,md,mdx,mjs,mts,scss,toml,yaml,yml}": "oxfmt --no-error-on-unmatched-pattern",

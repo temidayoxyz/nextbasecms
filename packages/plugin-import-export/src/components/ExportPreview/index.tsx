@@ -1,7 +1,7 @@
 'use client'
-import type { ClientField, Column, PaginatedDocs, Where } from 'payload'
+import type { ClientField, Column, PaginatedDocs, Where } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 import {
   CodeEditorLazy,
   Pagination,
@@ -14,7 +14,7 @@ import {
   useForm,
   useFormFields,
   useTranslation,
-} from '@payloadcms/ui'
+} from '@nextbasecms/ui'
 import React, { useEffect, useRef, useState, useTransition } from 'react'
 
 import type {

@@ -1,5 +1,5 @@
 {
   "scripts": {
-    "build": "payload build && tsc --project tsconfig.server.json"
+    "build": "nextbase build && tsc --project tsconfig.server.json"
   }
 }

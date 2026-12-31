@@ -1,4 +1,4 @@
-import type { Init } from 'payload'
+import type { Init } from 'nextbase'
 
 import type { BasePostgresAdapter } from './types.js'
 
@@ -30,10 +30,10 @@ export const init: Init = async function init(this: BasePostgresAdapter) {
   // Warn on identifiers Postgres will truncate past 63 chars; throw only when two collide.
   checkTruncatedIdentifiers({ adapter: this, logWarnings: process.env.NODE_ENV !== 'production' })
 
-  if (this.payload.config.localization) {
+  if (this.nextbase.config.localization) {
     this.enums.enum__locales = this.pgSchema.enum(
       '_locales',
-      this.payload.config.localization.locales.map(({ code }) => code) as [string, ...string[]],
+      this.nextbase.config.localization.locales.map(({ code }) => code) as [string, ...string[]],
     )
   }
 

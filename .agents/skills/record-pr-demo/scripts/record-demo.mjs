@@ -69,7 +69,7 @@ export function parseArgs(argv) {
       name: '--mouse-move-ms',
       value: values.get('--mouse-move-ms') ?? DEFAULT_MOUSE_MOVE_MS,
     }),
-    output: values.get('--output') ?? `/tmp/payload-pr-demo-${label}.mkv`,
+    output: values.get('--output') ?? `/tmp/nextbase-pr-demo-${label}.mkv`,
     scenario,
     viewport: parseViewport(values.get('--viewport') ?? '1440x900'),
   }
@@ -301,7 +301,7 @@ async function executeDemo({
         clickPulse.style.left = `${clickPoint.x - pointer.x}px`
         clickPulse.style.top = `${clickPoint.y - pointer.y}px`
       }
-      const cursorActivityType = 'payload-pr-demo-cursor-active'
+      const cursorActivityType = 'nextbase-pr-demo-cursor-active'
       let latestCursorActivity = 0
       window.addEventListener('message', (event) => {
         if (event.data?.type !== cursorActivityType) return
@@ -773,12 +773,12 @@ function printHelp() {
 
 Options:
   --a11y on|off        Override a11y feedback; omit to use the scenario setting
-  --base-url URL       Running Payload URL (default: ${DEFAULT_BASE_URL})
+  --base-url URL       Running Nextbase URL (default: ${DEFAULT_BASE_URL})
   --interaction-pause-ms MS
                        Dwell before and after clicks (default: ${DEFAULT_INTERACTION_PAUSE_MS})
   --label TEXT         Safe output label (default: ${DEFAULT_LABEL})
   --mouse-move-ms MS   Smooth cursor travel time (default: ${DEFAULT_MOUSE_MOVE_MS})
-  --output PATH        Lossless Matroska output (default: /tmp/payload-pr-demo-<label>.mkv)
+  --output PATH        Lossless Matroska output (default: /tmp/nextbase-pr-demo-<label>.mkv)
   --viewport WxH       Initial application viewport inside chrome (default: 1440x900)
   --scenario PATH      Module exporting presentation metadata and a default async function
   --help               Show this help`)

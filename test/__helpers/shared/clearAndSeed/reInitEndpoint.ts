@@ -1,4 +1,4 @@
-import type { Endpoint, PayloadHandler } from 'payload'
+import type { Endpoint, NextbaseHandler } from 'nextbase'
 
 import { status as httpStatus } from 'http-status'
 import * as qs from 'qs-esm'
@@ -11,8 +11,8 @@ import { resetAndSeed } from './resetAndSeed.js'
 export const createReInitEndpoint = ({ seed, suite }: TestDataConfig): Endpoint => {
   let resetQueue = Promise.resolve()
 
-  const handler: PayloadHandler = async (req) => {
-    const { payload } = req
+  const handler: NextbaseHandler = async (req) => {
+    const { nextbase } = req
 
     if (!req.url) {
       throw new Error('Request URL is required')
@@ -28,7 +28,7 @@ export const createReInitEndpoint = ({ seed, suite }: TestDataConfig): Endpoint 
     const reset = resetQueue.then(async () => {
       await resetAndSeed({
         deleteOnly: query.deleteOnly === 'true',
-        payload,
+        nextbase,
         seed,
         suite,
       })
@@ -47,7 +47,7 @@ export const createReInitEndpoint = ({ seed, suite }: TestDataConfig): Endpoint 
         },
       )
     } catch (err) {
-      payload.logger.error(err)
+      nextbase.logger.error(err)
       return createErrorResponse(err)
     }
   }

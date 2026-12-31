@@ -1,8 +1,8 @@
 import type { ContainerClient } from '@azure/storage-blob'
 import type { Readable } from 'node:stream'
-import type { PayloadRequest } from 'payload'
+import type { NextbaseRequest } from 'nextbase'
 
-type Args = { client: ContainerClient; from: string; req?: PayloadRequest; to: string }
+type Args = { client: ContainerClient; from: string; req?: NextbaseRequest; to: string }
 
 export const copyAzureFile = async ({ client, from, req, to }: Args): Promise<void> => {
   if (from === to) {
@@ -50,7 +50,7 @@ export const copyAzureFile = async ({ client, from, req, to }: Args): Promise<vo
       }
       await destination.deleteIfExists({ conditions: { ifMatch: uploaded.etag } })
     } catch (cleanupError) {
-      req?.payload.logger.error({
+      req?.nextbase.logger.error({
         err: cleanupError,
         msg: `Failed to remove unsuccessful Azure copy at ${client.containerName}/${to}`,
       })

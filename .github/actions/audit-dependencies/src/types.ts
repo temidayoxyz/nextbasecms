@@ -35,7 +35,7 @@ export type AdvisoryHit = {
   chainPackages: string[]
   /** Direct dependencies we declare that introduce the vulnerable module — the remediation targets. */
   directDeps: DirectDependency[]
-  /** Empty for monorepo scope; short names (e.g. `payload`, `ui`) for consumer-facing. */
+  /** Empty for monorepo scope; short names (e.g. `nextbase`, `ui`) for consumer-facing. */
   originPackages: string[]
   /** Human-readable dependency chains that introduce the vulnerable module, e.g. `ui > @monaco-editor/react > monaco-editor`. */
   paths: string[]

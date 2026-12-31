@@ -1,6 +1,6 @@
-@layer payload-default {
-  .payload-settings::before,
-  .payload-settings::after {
+@layer nextbase-default {
+  .nextbase-settings::before,
+  .nextbase-settings::after {
     /* Section separator */
     content: '';
     display: block;
@@ -12,7 +12,7 @@
     position: absolute;
   }
 
-  .payload-settings {
+  .nextbase-settings {
     position: relative;
     margin-block-start: var(--spacer-6);
     margin-block-end: var(--spacer-6);
@@ -21,12 +21,12 @@
     flex-direction: column;
     gap: var(--spacing-field);
 
-    .payload-reset-preferences {
+    .nextbase-reset-preferences {
       margin-block-start: var(--spacer-2);
     }
   }
 
-  .payload-settings__accessibility {
+  .nextbase-settings__accessibility {
     display: flex;
     flex-direction: column;
     gap: var(--spacer-2);
@@ -41,14 +41,14 @@
     }
   }
 
-  .payload-settings__language,
-  .payload-settings__theme {
+  .nextbase-settings__language,
+  .nextbase-settings__theme {
     display: flex;
     flex-direction: column;
     gap: var(--spacer-2);
   }
 
-  .payload-settings h3 {
+  .nextbase-settings h3 {
     margin: 0;
     font-size: var(--text-heading-medium-font-size);
     font-weight: var(--text-heading-medium-font-weight);

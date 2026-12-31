@@ -1,6 +1,6 @@
-import type { AdminContext } from 'payload'
+import type { AdminContext } from 'nextbase'
 
-import { initAdminContext } from 'payload/internal'
+import { initAdminContext } from 'nextbase/internal'
 
 type Context = Pick<AdminContext, 'cookies' | 'req'>
 

@@ -1,6 +1,6 @@
-import type { RadioFieldLabelServerProps } from 'payload'
+import type { RadioFieldLabelServerProps } from 'nextbase'
 
-import { FieldLabel } from '@payloadcms/ui'
+import { FieldLabel } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomRadioFieldLabelServer: React.FC<RadioFieldLabelServerProps> = ({

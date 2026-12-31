@@ -1,4 +1,4 @@
-import type { SharedLocalAPIOptions } from 'payload'
+import type { SharedLocalAPIOptions } from 'nextbase'
 
 import { expect, test } from 'tstyche'
 

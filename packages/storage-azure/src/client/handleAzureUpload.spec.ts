@@ -10,7 +10,7 @@ vi.mock('@azure/storage-blob', () => ({
   BlockBlobClient: blockBlobClientMock,
 }))
 
-vi.mock('@payloadcms/plugin-cloud-storage/client', () => ({
+vi.mock('@nextbasecms/plugin-cloud-storage/client', () => ({
   uploadRequest: uploadRequestMock,
 }))
 

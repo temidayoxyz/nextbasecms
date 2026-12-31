@@ -1,6 +1,6 @@
-import type { CanTransformArgs } from 'payload'
+import type { CanTransformArgs } from 'nextbase'
 
-import { canBuildAtRequest, getVariantOwners } from 'payload/internal'
+import { canBuildAtRequest, getVariantOwners } from 'nextbase/internal'
 
 import type { SharpOwnership } from './sharpOwnership.js'
 import type { SharpCollectionConfig } from './types.js'
@@ -51,8 +51,8 @@ async function isBuiltAtRequestByVariantsOwner({
 }: {
   args: CanTransformArgs
 }): Promise<boolean> {
-  const upload = req.payload.collections?.[collectionSlug]?.config.upload
-  const transformers = req.payload.config.upload?.transformers ?? []
+  const upload = req.nextbase.collections?.[collectionSlug]?.config.upload
+  const transformers = req.nextbase.config.upload?.transformers ?? []
   const requestTimeOwners = getVariantOwners({ mimeType, upload: upload || undefined }).filter(
     ({ slug }) =>
       typeof transformers.find((transformer) => transformer.slug === slug)?.transformVariant !==

@@ -1,12 +1,12 @@
 'use client'
 
-import type { PayloadAdminBarProps } from '@payloadcms/admin-bar'
+import type { NextbaseAdminBarProps } from '@nextbasecms/admin-bar'
 
 import { cn } from '@/utilities/cn'
 import { useSelectedLayoutSegments } from 'next/navigation'
-import { PayloadAdminBar } from '@payloadcms/admin-bar'
+import { NextbaseAdminBar } from '@nextbasecms/admin-bar'
 import React, { useState } from 'react'
-import { User } from '@/payload-types'
+import { User } from '@/nextbase-types'
 
 const collectionLabels = {
   pages: {
@@ -26,7 +26,7 @@ const collectionLabels = {
 const Title: React.FC = () => <span>Dashboard</span>
 
 export const AdminBar: React.FC<{
-  adminBarProps?: PayloadAdminBarProps
+  adminBarProps?: NextbaseAdminBarProps
 }> = (props) => {
   const { adminBarProps } = props || {}
   const segments = useSelectedLayoutSegments()
@@ -49,7 +49,7 @@ export const AdminBar: React.FC<{
       })}
     >
       <div className="container">
-        <PayloadAdminBar
+        <NextbaseAdminBar
           {...adminBarProps}
           className="py-2 text-white"
           classNames={{

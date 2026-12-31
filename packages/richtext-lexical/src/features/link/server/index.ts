@@ -5,16 +5,16 @@ import type {
   FieldAffectingData,
   FieldSchemaMap,
   SanitizedConfig,
-} from 'payload'
+} from 'nextbase'
 
-import { sanitizeFields } from 'payload'
+import { sanitizeFields } from 'nextbase'
 
 import type { NodeWithHooks } from '../../typesServer.js'
 import type { ClientProps } from '../client/index.js'
 
 import { createServerFeature } from '../../../utilities/createServerFeature.js'
 import { createNode } from '../../typeUtilities.js'
-import { createPayloadLinkTransformer } from '../markdownTransformer.js'
+import { createNextbaseLinkTransformer } from '../markdownTransformer.js'
 import { AutoLinkNode } from '../nodes/AutoLinkNode.js'
 import { LinkNode } from '../nodes/LinkNode.js'
 import { attachFrontendURL, stripFrontendURLs } from './frontendURL.js'
@@ -73,7 +73,7 @@ export type LinkFeatureServerProps = {
    * Sets a maximum population depth for the internal doc default field of link, regardless of the remaining depth when the field is reached.
    * This behaves exactly like the maxDepth properties of relationship and upload fields.
    *
-   * {@link https://payloadcms.com/docs/getting-started/concepts#field-level-max-depth}
+   * {@link /docs/getting-started/concepts#field-level-max-depth}
    */
   maxDepth?: number
 } & ExclusiveLinkCollectionsProps
@@ -139,7 +139,7 @@ export const LinkFeature = createServerFeature<
       : undefined
 
     return {
-      ClientFeature: '@payloadcms/richtext-lexical/client#LinkFeatureClient',
+      ClientFeature: '@nextbasecms/richtext-lexical/client#LinkFeatureClient',
       clientFeatureProps: {
         defaultLinkType,
         defaultLinkURL,
@@ -163,7 +163,7 @@ export const LinkFeature = createServerFeature<
         beforeChange: [stripFrontendURLs],
       },
       i18n,
-      markdownTransformers: [createPayloadLinkTransformer()],
+      markdownTransformers: [createNextbaseLinkTransformer()],
       nodes: [
         props?.disableAutoLinks === true
           ? null

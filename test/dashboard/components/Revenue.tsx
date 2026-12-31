@@ -1,10 +1,10 @@
 /* eslint-disable no-restricted-exports */
 'use client'
 
-import { type WidgetServerProps } from 'payload'
+import { type WidgetServerProps } from 'nextbase'
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
-import type { RevenueWidget } from '../payload-types.js'
+import type { RevenueWidget } from '../nextbase-types.js'
 
 interface RevenueData {
   amount: number
@@ -23,10 +23,10 @@ const formatCurrency = (value: number) => {
 function CustomTooltip(props: {
   active?: boolean
   label?: number | string
-  payload?: { value: number }[]
+  nextbase?: { value: number }[]
 }) {
-  const { active, label, payload } = props
-  if (active && payload && payload.length) {
+  const { active, label, nextbase } = props
+  if (active && nextbase && nextbase.length) {
     return (
       <div
         style={{
@@ -49,7 +49,7 @@ function CustomTooltip(props: {
           {label}
         </p>
         <p style={{ color: 'var(--color-text)', fontSize: '14px', fontWeight: 600, margin: 0 }}>
-          {formatCurrency(payload[0]?.value ?? 0)}
+          {formatCurrency(nextbase[0]?.value ?? 0)}
         </p>
       </div>
     )

@@ -1,18 +1,18 @@
 # Nextbase CMS architecture
 
-Apply this standard to every feature. The paths describe the current repository. Keep existing package names and public imports compatible until a migration is explicitly approved. Follow the [design standard](design.md) for interfaces and record decisions in the [ledger](project/TRANSFORMATION-LEDGER.md).
+Apply this standard to every feature. The paths describe the current repository. The [approved namespace migration](adr/nextbase-namespace.md) defines the new public contracts. Keep them stable unless another breaking change is authorized. Follow the [design standard](design.md) for interfaces and record decisions in the [ledger](project/TRANSFORMATION-LEDGER.md).
 
 ## Ownership and dependency direction
 
 | Responsibility | Owner and boundary |
 | --- | --- |
-| Configuration, content models and operations | [Core](../packages/payload/src) owns collections, globals, fields, validation, hooks, authentication and access checks. Keep domain rules independent of any rendering framework. |
+| Configuration, content models and operations | [Core](../packages/nextbase/src) owns collections, globals, fields, validation, hooks, authentication and access checks. Keep domain rules independent of any rendering framework. |
 | Persistence | Core defines the adapter contract. [PostgreSQL](../packages/db-postgres), [SQLite](../packages/db-sqlite) and [MongoDB](../packages/db-mongodb) own database details. Share SQL behavior in [Drizzle](../packages/drizzle) where appropriate. |
 | APIs and application integration | The Local API exposes core operations. Route REST requests through the framework integration and [GraphQL](../packages/graphql) through its schema and resolvers. Keep transport parsing and response formatting at the edges. |
 | Administration | [Next.js integration](../packages/next) composes routes and views. [UI](../packages/ui) owns reusable controls, form integration and theme tokens. [Translations](../packages/translations) owns core messages. |
 | Editing and media | [Lexical](../packages/richtext-lexical) owns editor features and serialization. Core owns upload rules. [Cloud storage](../packages/plugin-cloud-storage) and provider packages handle external storage. |
 | Extensions and presentation | Plugins extend configuration through public contracts. Keep optional features removable. Site templates own public presentation. Keep site styles isolated from admin themes. |
-| Developer tools | Core CLI, [scaffolding](../packages/create-payload-app) and [codemods](../packages/codemod) own generation and migration workflows. Change generators at their source. |
+| Developer tools | Core CLI, [scaffolding](../packages/create-nextbase-app) and [codemods](../packages/codemod) own generation and migration workflows. Change generators at their source. |
 
 Dependencies point from integrations and extensions toward shared contracts. Use public named exports across packages. Keep database clients, secrets and privileged operations on the server. Import client components through the designated client entry point. Avoid circular dependencies, process-wide request state and duplicate types.
 

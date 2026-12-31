@@ -8,7 +8,7 @@ export type ViewSearchParams = Record<string, string | string[]>
  * `filter[op]`), and a repeated key becomes a `string[]`.
  *
  * The loader's `location.searchStr` can't be used directly: the router rebuilds
- * it from the parsed search with `payloadStringifySearch`, which turns a
+ * it from the parsed search with `nextbaseStringifySearch`, which turns a
  * repeated key (`operation=a&operation=b`) into indexed keys
  * (`operation[0]=a&operation[1]=b`). The router's history still holds the query
  * string as written (on the server, the request URL's), and a navigation moves

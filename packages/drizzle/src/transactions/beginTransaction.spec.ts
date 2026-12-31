@@ -32,7 +32,7 @@ describe('Drizzle transactions', () => {
         }),
       },
       initializing: Promise.resolve(),
-      payload: { logger: { error: vi.fn() } },
+      nextbase: { logger: { error: vi.fn() } },
       sessions: {},
       transactionOptions: undefined,
     } as unknown as DrizzleAdapter
@@ -56,7 +56,7 @@ describe('Drizzle transactions', () => {
         }),
       },
       initializing: Promise.resolve(),
-      payload: { logger: { error: vi.fn() } },
+      nextbase: { logger: { error: vi.fn() } },
       sessions: {},
       transactionOptions: undefined,
     } as unknown as DrizzleAdapter
@@ -81,7 +81,7 @@ describe('Drizzle transactions', () => {
         }),
       },
       initializing: Promise.resolve(),
-      payload: { logger: { error: vi.fn() } },
+      nextbase: { logger: { error: vi.fn() } },
       sessions: {},
       transactionOptions: undefined,
     } as unknown as DrizzleAdapter

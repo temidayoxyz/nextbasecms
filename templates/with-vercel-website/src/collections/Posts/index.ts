@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import {
   BlocksFeature,
@@ -7,7 +7,7 @@ import {
   HorizontalRuleFeature,
   InlineToolbarFeature,
   lexicalEditor,
-} from '@payloadcms/richtext-lexical'
+} from '@nextbasecms/richtext-lexical'
 
 import { authenticated } from '../../access/authenticated'
 import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
@@ -24,7 +24,7 @@ import {
   MetaTitleField,
   OverviewField,
   PreviewField,
-} from '@payloadcms/plugin-seo/fields'
+} from '@nextbasecms/plugin-seo/fields'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -35,7 +35,7 @@ export const Posts: CollectionConfig = {
     update: authenticated,
   },
   // This config controls what's populated by default when a post is referenced
-  // https://payloadcms.com/docs/queries/select#defaultpopulate-collection-config-property
+  // /docs/queries/select#defaultpopulate-collection-config-property
   // NOTE: the slug generic (CollectionConfig<'pages'>) is dropped to work around a TypeScript 6
   // regression where a slug-typed config's defaultPopulate is not assignable to buildConfig's
   // collections array. defaultPopulate falls back to SelectType (keys no longer field-checked);

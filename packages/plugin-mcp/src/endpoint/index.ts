@@ -1,4 +1,4 @@
-import type { PayloadHandler, PayloadRequest } from 'payload'
+import type { NextbaseHandler, NextbaseRequest } from 'nextbase'
 
 import {
   createMcpHandler,
@@ -6,7 +6,7 @@ import {
   readRequestBody,
   WebStandardStreamableHTTPServerTransport,
 } from '@modelcontextprotocol/server'
-import { APIError } from 'payload'
+import { APIError } from 'nextbase'
 
 import { buildMcpServer } from '../mcp/buildMcpServer.js'
 import { getLogger } from '../utils/getLogger.js'
@@ -14,16 +14,16 @@ import { getPluginConfig } from '../utils/getPluginConfig.js'
 import { getAuthorizedMCP } from './access.js'
 import { getMCPResource, oauthChallenge } from './oauth.js'
 
-export const mcpEndpoint: PayloadHandler = async (req) => {
+export const mcpEndpoint: NextbaseHandler = async (req) => {
   if (!req.url) {
     throw new APIError('Missing request URL', 400)
   }
 
-  req.payloadAPI = 'MCP' as const
+  req.nextbaseAPI = 'MCP' as const
   // Lets auth strategies check that an OAuth access token was issued for this MCP server
   req.context.mcp = { resource: getMCPResource({ req }) }
 
-  const pluginConfig = getPluginConfig({ config: req.payload.config })
+  const pluginConfig = getPluginConfig({ config: req.nextbase.config })
   const overrideAccessParam = new URL(req.url).searchParams.get('overrideAccess')
 
   if (overrideAccessParam !== null && process.env.NODE_ENV !== 'development') {
@@ -52,8 +52,8 @@ export const mcpEndpoint: PayloadHandler = async (req) => {
   }
 
   const maxRequestBodySize = pluginConfig.mcp?.maxRequestBodySize
-  // Payload augments the original web-standard Request in place.
-  const mcpRequest = req as PayloadRequest & Request
+  // Nextbase augments the original web-standard Request in place.
+  const mcpRequest = req as NextbaseRequest & Request
   const parsedBody = await parseRequestBody({ maxRequestBodySize, request: mcpRequest })
 
   // Keep the old JSON-only, stateless behavior because the SDK's 2025 fallback uses SSE.
@@ -65,7 +65,7 @@ export const mcpEndpoint: PayloadHandler = async (req) => {
       sessionIdGenerator: undefined, // stateless mode
     })
     transport.onerror = (err) => {
-      req.payload.logger.error({ err, msg: 'Error serving legacy MCP request' })
+      req.nextbase.logger.error({ err, msg: 'Error serving legacy MCP request' })
     }
 
     try {
@@ -73,14 +73,14 @@ export const mcpEndpoint: PayloadHandler = async (req) => {
       return await transport.handleRequest(mcpRequest, { parsedBody })
     } finally {
       await server.close().catch((err) => {
-        req.payload.logger.error({ err, msg: 'Error closing MCP server' })
+        req.nextbase.logger.error({ err, msg: 'Error closing MCP server' })
       })
     }
   }
 
   // Built per request, not cached at module level, so the endpoint stays stateless on serverless
   // platforms where module state doesn't survive between requests.
-  const logger = getLogger({ payload: req.payload })
+  const logger = getLogger({ nextbase: req.nextbase })
   const handler = createMcpHandler(() => buildMcpServer({ authorizedMCP, pluginConfig, req }), {
     legacy: 'reject',
     // The handler warns on creation that `responseMode: 'json'` drops notifications sent before a
@@ -93,7 +93,7 @@ export const mcpEndpoint: PayloadHandler = async (req) => {
     // SDK subscriptions always use SSE, so disable them to keep every response JSON-only.
     maxSubscriptions: 0,
     onerror: (err) => {
-      req.payload.logger.error({ err, msg: 'Error serving modern MCP request' })
+      req.nextbase.logger.error({ err, msg: 'Error serving modern MCP request' })
     },
     responseMode: 'json',
   })
@@ -102,7 +102,7 @@ export const mcpEndpoint: PayloadHandler = async (req) => {
     return await handler.fetch(mcpRequest, { parsedBody })
   } finally {
     await handler.close().catch((err) => {
-      req.payload.logger.error({ err, msg: 'Error closing modern MCP handler' })
+      req.nextbase.logger.error({ err, msg: 'Error closing modern MCP handler' })
     })
   }
 }

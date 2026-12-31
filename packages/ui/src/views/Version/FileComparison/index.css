@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   /*
    * The selectors below are more specific than the shared `.field-diff-content` rules, which
    * give each column its own background on small screens. Here the file card has the background.

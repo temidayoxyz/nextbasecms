@@ -1,9 +1,9 @@
-import type { GlobalAfterChangeHook } from 'payload'
+import type { GlobalAfterChangeHook } from 'nextbase'
 
 import { revalidateTag } from 'next/cache'
 
-export const revalidateMainMenu: GlobalAfterChangeHook = ({ doc, req, req: { payload } }) => {
-  payload.logger.info(`Revalidating main menu`)
+export const revalidateMainMenu: GlobalAfterChangeHook = ({ doc, req, req: { nextbase } }) => {
+  nextbase.logger.info(`Revalidating main menu`)
 
   if (req.context.skipRevalidate) {
     return doc

@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { textFieldsSlug, uploadsSlug } from './slugs.js'
@@ -16,7 +16,7 @@ let serverURL: string
 
 test.describe('Standalone field inputs', () => {
   test.beforeAll(async () => {
-    ;({ serverURL } = await initPayloadE2ENoConfig({
+    ;({ serverURL } = await initNextbaseE2ENoConfig({
       dirname: fileURLToPath(new URL('.', import.meta.url)),
     }))
   })

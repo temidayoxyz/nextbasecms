@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .logout {
     display: flex;
     flex-direction: column;

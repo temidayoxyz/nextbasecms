@@ -6,20 +6,20 @@ desc: Manage and customize internationalization support in your CMS editor exper
 keywords: internationalization, i18n, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-The [Admin Panel](../admin/overview) is translated in over [30 languages and counting](https://github.com/payloadcms/payload/tree/main/packages/translations). With I18n, editors can navigate the interface and read API error messages in their preferred language. This is similar to [Localization](./localization), but instead of managing translations for the data itself, you are managing translations for your application's interface.
+The [Admin Panel](../admin/overview) is translated in over [30 languages and counting](/packages/translations). With I18n, editors can navigate the interface and read API error messages in their preferred language. This is similar to [Localization](./localization), but instead of managing translations for the data itself, you are managing translations for your application's interface.
 
 By default, Nextbase CMS comes preinstalled with English, but you can easily load other languages into your own application. Languages are automatically detected based on the request. If no language is detected, or if the user's language is not yet supported by your application, English will be chosen.
 
-To add I18n to your project, you first need to install the `@payloadcms/translations` package:
+To add I18n to your project, you first need to install the `@nextbasecms/translations` package:
 
 ```bash
-pnpm install @payloadcms/translations
+pnpm install @nextbasecms/translations
 ```
 
 Once installed, it can be configured using the `i18n` key in your [Nextbase CMS Config](./overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -33,7 +33,7 @@ export default buildConfig({
 <Banner type="success">
   **Note:** If there is a language that Nextbase CMS does not yet support, we accept
   [code
-  contributions](https://github.com/payloadcms/payload/blob/main/CONTRIBUTING.md).
+  contributions](/CONTRIBUTING.md).
 </Banner>
 
 ## Config Options
@@ -41,7 +41,7 @@ export default buildConfig({
 You can easily customize and override any of the i18n settings that Nextbase CMS provides by default. Nextbase CMS will use your custom options and merge them in with its own.
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -63,14 +63,14 @@ The following options are available:
 
 ## Adding Languages
 
-You can easily add new languages to your Nextbase CMS app by providing the translations for the new language. Nextbase CMS maintains a number of built-in translations that can be imported from `@payloadcms/translations`, but you can also provide your own [Custom Translations](#custom-translations) to support any language.
+You can easily add new languages to your Nextbase CMS app by providing the translations for the new language. Nextbase CMS maintains a number of built-in translations that can be imported from `@nextbasecms/translations`, but you can also provide your own [Custom Translations](#custom-translations) to support any language.
 
 To add a new language, use the `i18n.supportedLanguages` key in your [Nextbase CMS Config](./overview):
 
 ```ts
-import { buildConfig } from 'payload'
-import { en } from '@payloadcms/translations/languages/en'
-import { de } from '@payloadcms/translations/languages/de'
+import { buildConfig } from 'nextbase'
+import { en } from '@nextbasecms/translations/languages/en'
+import { de } from '@nextbasecms/translations/languages/de'
 
 export default buildConfig({
   // ...
@@ -105,7 +105,7 @@ You can customize Nextbase CMS's built-in translations either by extending exist
 To add Custom Translations, use the `i18n.translations` key in your [Nextbase CMS Config](./overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   //...
@@ -136,7 +136,7 @@ While Nextbase CMS's built-in features come fully translated, you may also want 
 To do this, provide the translations wherever applicable, keyed to the language code:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Articles: CollectionConfig = {
   slug: 'articles',
@@ -206,8 +206,8 @@ In this example we show how to extend English, but you can do the same for any l
 ```ts
 // <rootDir>/custom-translations.ts
 
-import { enTranslations } from '@payloadcms/translations/languages/en'
-import type { NestedKeysStripped } from '@payloadcms/translations'
+import { enTranslations } from '@nextbasecms/translations/languages/en'
+import type { NestedKeysStripped } from '@nextbasecms/translations'
 
 export const customTranslations = {
   en: {
@@ -229,9 +229,9 @@ export type CustomTranslationsKeys =
 Import the shared translations object into our Nextbase CMS config so they are available for use:
 
 ```ts
-// <rootDir>/payload.config.ts
+// <rootDir>/nextbase.config.ts
 
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 import { customTranslations } from './custom-translations'
 
@@ -251,7 +251,7 @@ Import the shared translation types to use in your [Custom Component](../custom-
 
 'use client'
 import type React from 'react'
-import { useTranslation } from '@payloadcms/ui'
+import { useTranslation } from '@nextbasecms/ui'
 
 import type {
   CustomTranslationsObject,
@@ -273,8 +273,8 @@ Additionally, Nextbase CMS exposes the `t` function in various places, for examp
 ```ts
 // <rootDir>/fields/myField.ts
 
-import type { TFunction } from '@payloadcms/translations'
-import type { Field } from 'payload'
+import type { TFunction } from '@nextbasecms/translations'
+import type { Field } from 'nextbase'
 
 import { CustomTranslationsKeys } from '../custom-translations'
 

@@ -1,6 +1,6 @@
-import type { CollectionSlug, PayloadTypesShape, SelectType, TypedLocale, Where } from 'payload'
+import type { CollectionSlug, NextbaseTypesShape, SelectType, TypedLocale, Where } from 'nextbase'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 import type {
   BulkOperationResult,
   PopulateType,
@@ -11,7 +11,7 @@ import type {
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
 export type DeleteBaseOptions<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends CollectionSlug<T>,
   TSelect extends SelectFromCollectionSlug<T, TSlug>,
 > = {
@@ -20,24 +20,24 @@ export type DeleteBaseOptions<
    */
   collection: TSlug
   /**
-   * [Control auto-population](https://payloadcms.com/docs/queries/depth) of nested relationship and upload fields.
+   * [Control auto-population](/docs/queries/depth) of nested relationship and upload fields.
    */
   depth?: number
   draft?: boolean
   /**
-   * Specify a [fallback locale](https://payloadcms.com/docs/configuration/localization) to use for any returned documents.
+   * Specify a [fallback locale](/docs/configuration/localization) to use for any returned documents.
    */
   fallbackLocale?: false | TypedLocale<T>
   /**
-   * Specify [locale](https://payloadcms.com/docs/configuration/localization) for any returned documents.
+   * Specify [locale](/docs/configuration/localization) for any returned documents.
    */
   locale?: TypedLocale<T>
   /**
-   * Specify [populate](https://payloadcms.com/docs/queries/select#populate) to control which fields to include to the result from populated documents.
+   * Specify [populate](/docs/queries/select#populate) to control which fields to include to the result from populated documents.
    */
   populate?: PopulateType<T>
   /**
-   * Specify [select](https://payloadcms.com/docs/queries/select) to control which fields to include to the result.
+   * Specify [select](/docs/queries/select) to control which fields to include to the result.
    */
   select?: TSelect
   /**
@@ -48,7 +48,7 @@ export type DeleteBaseOptions<
 }
 
 export type DeleteByIDOptions<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends CollectionSlug<T>,
   TSelect extends SelectFromCollectionSlug<T, TSlug>,
 > = {
@@ -61,29 +61,29 @@ export type DeleteByIDOptions<
 } & DeleteBaseOptions<T, TSlug, TSelect>
 
 export type DeleteManyOptions<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends CollectionSlug<T>,
   TSelect extends SelectFromCollectionSlug<T, TSlug>,
 > = {
   id?: never
   /**
-   * A filter [query](https://payloadcms.com/docs/queries/overview)
+   * A filter [query](/docs/queries/overview)
    */
   where: Where
 } & DeleteBaseOptions<T, TSlug, TSelect>
 
 export type DeleteOptions<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends CollectionSlug<T>,
   TSelect extends SelectFromCollectionSlug<T, TSlug>,
 > = DeleteByIDOptions<T, TSlug, TSelect> | DeleteManyOptions<T, TSlug, TSelect>
 
 export async function deleteOperation<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends CollectionSlug<T>,
   TSelect extends SelectFromCollectionSlug<T, TSlug>,
 >(
-  sdk: PayloadSDK<T>,
+  sdk: NextbaseSDK<T>,
   options: DeleteOptions<T, TSlug, TSelect>,
   init?: RequestInit,
 ): Promise<

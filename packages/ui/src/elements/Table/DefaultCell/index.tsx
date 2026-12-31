@@ -1,8 +1,8 @@
 'use client'
-import type { DefaultCellComponentProps, UploadFieldClient } from 'payload'
+import type { DefaultCellComponentProps, UploadFieldClient } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { fieldAffectsData, fieldIsID, formatAdminURL } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { fieldAffectsData, fieldIsID, formatAdminURL } from 'nextbase/shared'
 import React from 'react' // TODO: abstract this out to support all routers
 
 import { useConfig } from '../../../providers/Config/index.js'

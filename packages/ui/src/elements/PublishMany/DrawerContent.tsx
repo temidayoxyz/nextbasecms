@@ -1,7 +1,7 @@
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { combineWhereConstraints, formatAdminURL, mergeListSearchAndWhere } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { combineWhereConstraints, formatAdminURL, mergeListSearchAndWhere } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useCallback } from 'react'
 import { toast } from 'sonner'

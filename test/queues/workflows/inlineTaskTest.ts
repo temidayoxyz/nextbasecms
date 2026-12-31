@@ -1,4 +1,4 @@
-import type { WorkflowConfig } from 'payload'
+import type { WorkflowConfig } from 'nextbase'
 
 export const inlineTaskTestWorkflow: WorkflowConfig<'inlineTaskTest'> = {
   slug: 'inlineTaskTest',
@@ -12,7 +12,7 @@ export const inlineTaskTestWorkflow: WorkflowConfig<'inlineTaskTest'> = {
   handler: async ({ job, inlineTask }) => {
     await inlineTask('1', {
       task: async ({ input, req }) => {
-        const newSimple = await req.payload.create({
+        const newSimple = await req.nextbase.create({
           collection: 'simple',
           req,
           data: {

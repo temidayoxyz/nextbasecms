@@ -1,4 +1,4 @@
-import { JobCancelledError, type WorkflowConfig } from 'payload'
+import { JobCancelledError, type WorkflowConfig } from 'nextbase'
 
 export const selfCancelWorkflow: WorkflowConfig<'selfCancel'> = {
   slug: 'selfCancel',

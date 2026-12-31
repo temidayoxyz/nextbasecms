@@ -1,4 +1,4 @@
-import type { ValueWithRelation } from 'payload'
+import type { ValueWithRelation } from 'nextbase'
 
 export type Props = {
   readonly Button?: React.ReactNode

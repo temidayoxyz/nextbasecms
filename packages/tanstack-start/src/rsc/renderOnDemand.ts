@@ -1,27 +1,27 @@
-import type { ImportMap, PayloadComponent } from 'payload'
+import type { ImportMap, NextbaseComponent } from 'nextbase'
 
-import { getFromImportMap, isReactServerComponentOrFunction } from 'payload/shared'
+import { getFromImportMap, isReactServerComponentOrFunction } from 'nextbase/shared'
 import React from 'react'
 
 /**
- * Renders a Payload server component on-demand using TanStack Start's RSC runtime.
+ * Renders a Nextbase server component on-demand using TanStack Start's RSC runtime.
  * Use this in `createServerFn` handlers when you need to render a server component
  * outside of the initial page data fetch (e.g. for drawers, dynamic widgets).
  *
  * Returns `null` if the component is not found or is not a server component.
  */
-export async function renderPayloadComponentOnServer({
+export async function renderNextbaseComponentOnServer({
   componentPath,
   importMap,
   props,
 }: {
-  componentPath: PayloadComponent
+  componentPath: NextbaseComponent
   importMap: ImportMap
   props: Record<string, unknown>
 }): Promise<null | React.ReactNode> {
   const Component = getFromImportMap<React.ComponentType>({
     importMap,
-    PayloadComponent: componentPath,
+    NextbaseComponent: componentPath,
     schemaPath: '',
   })
 

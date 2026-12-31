@@ -1,6 +1,6 @@
-import type { Collection, Endpoint } from 'payload'
+import type { Collection, Endpoint } from 'nextbase'
 
-import { APIError, generatePayloadCookie, headersWithCors } from 'payload'
+import { APIError, generateNextbaseCookie, headersWithCors } from 'nextbase'
 
 // A custom endpoint that can be reached by POST request
 // at: /api/users/external-users/login
@@ -22,7 +22,7 @@ export const externalUsersLogin: Endpoint = {
     }
 
     const fullTenant = (
-      await req.payload.find({
+      await req.nextbase.find({
         collection: 'tenants',
         where: tenantDomain
           ? {
@@ -39,7 +39,7 @@ export const externalUsersLogin: Endpoint = {
       })
     ).docs[0]
 
-    const foundUser = await req.payload.find({
+    const foundUser = await req.nextbase.find({
       collection: 'users',
       where: {
         or: [
@@ -78,7 +78,7 @@ export const externalUsersLogin: Endpoint = {
 
     if (foundUser.totalDocs > 0) {
       try {
-        const loginAttempt = await req.payload.login({
+        const loginAttempt = await req.nextbase.login({
           collection: 'users',
           data: {
             email: foundUser.docs[0].email,
@@ -89,12 +89,12 @@ export const externalUsersLogin: Endpoint = {
         })
 
         if (loginAttempt?.token) {
-          const collection: Collection = (req.payload.collections as { [key: string]: Collection })[
+          const collection: Collection = (req.nextbase.collections as { [key: string]: Collection })[
             'users'
           ]
-          const cookie = generatePayloadCookie({
+          const cookie = generateNextbaseCookie({
             collectionAuthConfig: collection.config.auth,
-            cookiePrefix: req.payload.config.cookiePrefix,
+            cookiePrefix: req.nextbase.config.cookiePrefix,
             token: loginAttempt.token,
           })
 

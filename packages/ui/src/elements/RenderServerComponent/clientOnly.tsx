@@ -1,6 +1,6 @@
-import type { ComponentRenderer } from 'payload'
+import type { ComponentRenderer } from 'nextbase'
 
-import { getFromImportMap, isPlainObject } from 'payload/shared'
+import { getFromImportMap, isPlainObject } from 'nextbase/shared'
 import React from 'react'
 
 import { removeUndefined } from '../../utilities/removeUndefined.js'
@@ -36,7 +36,7 @@ export const RenderClientComponent: ComponentRenderer = ({
   if (typeof Component === 'string' || isPlainObject(Component)) {
     const ResolvedComponent = getFromImportMap<React.ComponentType>({
       importMap,
-      PayloadComponent: Component,
+      NextbaseComponent: Component,
       schemaPath: '',
     })
 

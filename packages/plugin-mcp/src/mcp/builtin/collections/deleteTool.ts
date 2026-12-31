@@ -1,4 +1,4 @@
-import { deleteDocumentsInputSchema, parseDocumentID } from 'payload'
+import { deleteDocumentsInputSchema, parseDocumentID } from 'nextbase'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineCollectionTool } from '../../../defineTool.js'
@@ -20,8 +20,8 @@ export const deleteDocumentsTool = defineCollectionTool({
   description: DEFAULT_DESCRIPTION,
   input: deleteDocumentsInputSchema,
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const payload = req.payload
-  const logger = getLogger({ payload })
+  const nextbase = req.nextbase
+  const logger = getLogger({ nextbase })
 
   const { id, depth, fallbackLocale, locale, overrideLock, trash, where } = input
 
@@ -31,8 +31,8 @@ export const deleteDocumentsTool = defineCollectionTool({
 
   try {
     if (id !== undefined) {
-      const result = await payload.delete({
-        id: parseDocumentID({ id, collectionSlug: slug, payload }),
+      const result = await nextbase.delete({
+        id: parseDocumentID({ id, collectionSlug: slug, nextbase }),
         collection: slug,
         depth,
         overrideAccess: authorizedMCP.overrideAccess,
@@ -60,7 +60,7 @@ export const deleteDocumentsTool = defineCollectionTool({
       }
     }
 
-    const result = await payload.delete({
+    const result = await nextbase.delete({
       collection: slug,
       depth,
       overrideAccess: authorizedMCP.overrideAccess,

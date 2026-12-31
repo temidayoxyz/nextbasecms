@@ -1,5 +1,5 @@
-import type { PayloadHandler } from 'payload'
+import type { NextbaseHandler } from 'nextbase'
 
-export const customEndpointHandler: PayloadHandler = () => {
+export const customEndpointHandler: NextbaseHandler = () => {
   return Response.json({ message: 'Hello from custom endpoint' })
 }

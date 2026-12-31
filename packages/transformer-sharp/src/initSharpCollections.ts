@@ -1,6 +1,6 @@
-import type { Config, SanitizedUploadConfig, UploadVariantRegistration } from 'payload'
+import type { Config, SanitizedUploadConfig, UploadVariantRegistration } from 'nextbase'
 
-import { registerUploadVariants } from 'payload'
+import { registerUploadVariants } from 'nextbase'
 
 import type { SharpCollectionConfig } from './types.js'
 

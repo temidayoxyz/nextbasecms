@@ -1,9 +1,9 @@
 import type { Column, SQL } from 'drizzle-orm'
-import type { FlattenedField, Operator } from 'payload'
+import type { FlattenedField, Operator } from 'nextbase'
 
 import { and, not } from 'drizzle-orm'
-import { APIError } from 'payload'
-import { getDateOnlyComparison } from 'payload/shared'
+import { APIError } from 'nextbase'
+import { getDateOnlyComparison } from 'nextbase/shared'
 
 import type {
   DrizzleAdapter,
@@ -54,9 +54,9 @@ export const buildOperatorConstraint = (args: Args): SQL => {
   const { adapter, field, locale, originalOperator, path, resolvedOperator } = args
 
   const dateOnlyComparison =
-    field.type === 'date' && adapter.payload
+    field.type === 'date' && adapter.nextbase
       ? getDateOnlyComparison({
-          config: adapter.payload.config,
+          config: adapter.nextbase.config,
           field,
           operator: originalOperator,
           value: args.value,

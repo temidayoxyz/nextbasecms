@@ -1,7 +1,7 @@
-import type { EmailFieldServerProps } from 'payload'
+import type { EmailFieldServerProps } from 'nextbase'
 import type React from 'react'
 
-import { EmailField } from '@payloadcms/ui'
+import { EmailField } from '@nextbasecms/ui'
 
 export const CustomEmailFieldServer: React.FC<EmailFieldServerProps> = ({
   clientField,

@@ -10,7 +10,7 @@ permissions: {}
 
 jobs:
   dispatch-sync:
-    if: ${{ github.repository == 'payloadcms/payload' }}
+    if: ${{ github.repository == 'nextbasecms/nextbase' }}
     runs-on: ubuntu-26.04
     environment: mirror-dispatch
     steps:
@@ -28,5 +28,5 @@ jobs:
         with:
           token: ${{ secrets.MIRROR_REPO_DISPATCH_PAT }}
           repository: ${{ secrets.MIRROR_REPO }}
-          event-type: payload-repo-sync
-          client-payload: '{"branch": ${{ toJSON(github.ref_name) }}}'
+          event-type: nextbase-repo-sync
+          client-nextbase: '{"branch": ${{ toJSON(github.ref_name) }}}'

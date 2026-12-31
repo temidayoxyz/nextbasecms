@@ -1,5 +1,5 @@
 'use client'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React, { useEffect } from 'react'
 import { toast } from 'sonner'
 
@@ -33,7 +33,7 @@ export const LogoutClient: React.FC<{
    * because the admin `AuthProvider` clears any user that isn't in the admin
    * user collection (a non-admin/public user resolves to `null` via `/me`).
    * On adapters that mount this view's tree after the layout's auth effects
-   * (e.g. TanStack Start, where the RSC payload streams in after hydration),
+   * (e.g. TanStack Start, where the RSC nextbase streams in after hydration),
    * that clear races ahead of this component and `useAuth().user` is already
    * `null` at mount — so relying on it would skip the logout request entirely.
    */

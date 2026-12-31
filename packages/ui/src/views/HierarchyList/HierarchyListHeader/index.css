@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .hierarchy-list-header__root-pill {
     background-color: var(--color-bg-tertiary);
   }

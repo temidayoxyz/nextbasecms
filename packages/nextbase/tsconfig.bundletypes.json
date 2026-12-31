@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "references": [{ "path": "../translations" }],
+  "compilerOptions": {
+    // Do not include DOM and DOM.Iterable as nextbase is a server-only package.
+    // This ensures node types do not conflict with node types (e.g. fetch.dispatcher)
+    "lib": ["ES2022"],
+    "paths": {
+      "@nextbasecms/translations": ["../translations/src/exports/index.ts"],
+      "@nextbasecms/translations/utilities": ["../translations/src/exports/utilities.ts"]
+    }
+  }
+}

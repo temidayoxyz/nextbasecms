@@ -127,7 +127,7 @@ async function performUpgrade({
       (await resolveVersions({
         fetchRegistry: deps.fetchRegistry,
         hasNext: plan.project.dependencies.some(
-          ({ name }) => name === 'next' || name === '@payloadcms/next',
+          ({ name }) => name === 'next' || name === '@nextbasecms/next',
         ),
         tag: plan.targetVersion,
       }))
@@ -136,13 +136,13 @@ async function performUpgrade({
   }
   assertApprovedUpgradePlan({ plan: { ...plan, toolchain: resolved } })
   if (plan.kind === 'update' && plan.changes.length === 0 && plan.overridesRemoved.length === 0) {
-    console.log('Payload packages are already up to date.')
+    console.log('Nextbase packages are already up to date.')
     return { failed: false }
   }
   if (flags.dry) {
     console.log(`[dry] would run: ${packageManager} install`)
     if (plan.kind === 'migrate') {
-      console.log('[dry] would then run the Payload v3 -> v4 transforms.')
+      console.log('[dry] would then run the Nextbase v3 -> v4 transforms.')
     }
     return { failed: false }
   }
@@ -219,7 +219,7 @@ async function performUpgrade({
   const model: ReportModel = {
     floorsWritten,
     hasNext: plan.project.dependencies.some(
-      ({ name }) => name === 'next' || name === '@payloadcms/next',
+      ({ name }) => name === 'next' || name === '@nextbasecms/next',
     ),
     migrationGuidePath: deps.exists(migrationGuideAbsPath) ? migrationGuideAbsPath : undefined,
     nextTarget: resolved!.nextTarget,
@@ -231,7 +231,7 @@ async function performUpgrade({
   console.log(renderReport(model))
   if (failed) {
     console.error(
-      `Dependencies reached Payload ${plan.targetVersion}, but source migrations failed. After resolving the errors, rerun the idempotent transforms with \`${resolveSelfCommand()}\` (without upgrade).`,
+      `Dependencies reached Nextbase ${plan.targetVersion}, but source migrations failed. After resolving the errors, rerun the idempotent transforms with \`${resolveSelfCommand()}\` (without upgrade).`,
     )
   }
   return { failed }
@@ -246,7 +246,7 @@ function verifyResolution({
 }): VersionReportRow[] {
   const expected = new Map(plan.changes.map(({ name, to }) => [name, to]))
   // The core dependency is also verified when only independent plugins changed.
-  expected.set('payload', plan.targetVersion)
+  expected.set('nextbase', plan.targetVersion)
   return [...expected].map(([name, wrote]) => {
     const installed = readInstalledVersion({ name, projectDir: projectPath })
     return { name, ok: installed === wrote, resolved: installed, wrote }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useRowLabel } from '@payloadcms/ui'
+import { useRowLabel } from '@nextbasecms/ui'
 
 export function AccessibleRowLabel() {
   const { rowNumber } = useRowLabel()

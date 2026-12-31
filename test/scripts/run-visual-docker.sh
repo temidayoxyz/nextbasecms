@@ -23,7 +23,7 @@ set -euo pipefail
 # install.
 #
 # `prepare-run-test-against-prod:ci` also `rm -rf`s the top-level `app/` and rewrites
-# `test/package.json`/`test/pnpm-workspace.yaml` in place (to point every `@payloadcms/*` dep at
+# `test/package.json`/`test/pnpm-workspace.yaml` in place (to point every `@nextbasecms/*` dep at
 # a packed tarball — see `test/setupProd.ts`). Since the container bind-mounts the real repo, those
 # three paths are given the same volume/scratch-file treatment below so that work lands on a
 # throwaway copy instead of the host's tracked files. `test/pnpm-lock.yaml` and `test/packed` are
@@ -83,7 +83,7 @@ else
   # already have running locally (see test/dbAdapters.ts).
   MONGO_HOST="127.0.0.1"
   MONGO_PORT="27018"
-  CONTAINER_MONGODB_URL="mongodb://payload:payload@host.docker.internal:27018/payload?authSource=admin&directConnection=true&replicaSet=rs0"
+  CONTAINER_MONGODB_URL="mongodb://nextbase:nextbase@host.docker.internal:27018/nextbase?authSource=admin&directConnection=true&replicaSet=rs0"
 fi
 
 # mongodb+srv resolves its actual host(s)/port via DNS SRV lookup, so there's no single
@@ -155,7 +155,7 @@ trap restore_app EXIT
 # every package to a .tgz -> rewrite test/package.json to depend on those tarballs -> `pnpm i`
 # inside test/) rather than hand-rolling a `turbo build` filter list. That matters beyond
 # consistency: every test config (see test/buildConfigWithDefaults.ts) unconditionally imports
-# `@payloadcms/plugin-mcp`, so a filter that excludes `@payloadcms/plugin-*` (mirroring
+# `@nextbasecms/plugin-mcp`, so a filter that excludes `@nextbasecms/plugin-*` (mirroring
 # `build:core`, which is fine for the admin UI itself) leaves that package unbuilt and the prod
 # server fails to boot. `build:all` (run explicitly below, since the `:ci` pipeline itself skips
 # it — it normally assumes a separate build job already ran) has no such gap.
@@ -169,7 +169,7 @@ CONTAINER_CMD="
   apt-get update -qq && apt-get install -y -qq build-essential python3 > /dev/null &&
   npm install -g pnpm@\$(grep '^pnpm ' .tool-versions | awk '{print \$2}') &&
   pnpm install --frozen-lockfile &&
-  ( [ -d packages/payload/dist ] || pnpm run build:all ) &&
+  ( [ -d packages/nextbase/dist ] || pnpm run build:all ) &&
   pnpm prepare-run-test-against-prod:ci &&
   export \$(grep -E '^PORT=' .env 2>/dev/null) &&
   bash .github/scripts/visual/run-visual-suites.sh ${SUITE} -- ${EXTRA_ARGS}
@@ -188,7 +188,7 @@ docker run --rm $TTY_FLAGS \
   -e MONGODB_URL="$CONTAINER_MONGODB_URL" \
   -e PLAYWRIGHT_HTML_REPORT \
   -v "$REPO_ROOT":/repo \
-  -v payload_visual_node_modules:/repo/node_modules \
+  -v nextbase_visual_node_modules:/repo/node_modules \
   -v "$SCRATCH_DIR/package.json":/repo/test/package.json \
   -v "$SCRATCH_DIR/pnpm-workspace.yaml":/repo/test/pnpm-workspace.yaml \
   -w /repo \

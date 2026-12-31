@@ -1,21 +1,21 @@
-import type { SharpDependency } from '@payloadcms/transformer-sharp'
+import type { SharpDependency } from '@nextbasecms/transformer-sharp'
 import type {
   Config,
   GlobalUploadConfig,
   HandleTransformRequestResult,
-  PayloadRequest,
+  NextbaseRequest,
   TransformDefinition,
   TransformFileResult,
   TransformVariantArgs,
   TransformVariantResult,
   UploadTransformer,
-} from 'payload'
-import type { generatePayloadFileURL as generatePayloadFileURLFromShared } from 'payload/shared'
+} from 'nextbase'
+import type { generateNextbaseFileURL as generateNextbaseFileURLFromShared } from 'nextbase/shared'
 
-import { generatePayloadFileURL } from 'payload'
+import { generateNextbaseFileURL } from 'nextbase'
 import { describe, expect, test } from 'tstyche'
 
-import type { UploadTransforms } from './payload-types.js'
+import type { UploadTransforms } from './nextbase-types.js'
 
 describe('upload transformer contracts', () => {
   test('should require a file when a transformFile result is complete', () => {
@@ -36,16 +36,16 @@ describe('upload transformer contracts', () => {
     expect<{ status: 'complete' }>().type.not.toBeAssignableTo<HandleTransformRequestResult>()
   })
 
-  test('should type PayloadRequest["fileTransform"] as an optional literal true, never a boolean', () => {
-    expect<PayloadRequest['fileTransform']>().type.toBe<true | undefined>()
+  test('should type NextbaseRequest["fileTransform"] as an optional literal true, never a boolean', () => {
+    expect<NextbaseRequest['fileTransform']>().type.toBe<true | undefined>()
   })
 
   test('should type Config["upload"] as GlobalUploadConfig rather than the bare multipart options bag', () => {
     expect<Config['upload']>().type.toBe<GlobalUploadConfig | undefined>()
   })
 
-  test('should export the same generatePayloadFileURL from payload and payload/shared', () => {
-    expect(generatePayloadFileURL).type.toBe<typeof generatePayloadFileURLFromShared>()
+  test('should export the same generateNextbaseFileURL from nextbase and nextbase/shared', () => {
+    expect(generateNextbaseFileURL).type.toBe<typeof generateNextbaseFileURLFromShared>()
   })
 
   test('should accept a custom Sharp wrapper with the existing input and options signature', () => {

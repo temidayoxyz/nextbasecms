@@ -1,11 +1,11 @@
-import config from '@payload-config'
-import { type CollectionSlug, getPayload } from 'payload'
+import config from '@nextbase-config'
+import { type CollectionSlug, getNextbase } from 'nextbase'
 
 export const getDocs = async <T>(collection: CollectionSlug): Promise<T[]> => {
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
   try {
-    const { docs } = await payload.find({
+    const { docs } = await nextbase.find({
       collection,
       depth: 0,
       limit: 100,

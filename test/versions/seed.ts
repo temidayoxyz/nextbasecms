@@ -1,9 +1,9 @@
-import { buildEditorState, type DefaultNodeTypes } from '@payloadcms/richtext-lexical'
+import { buildEditorState, type DefaultNodeTypes } from '@nextbasecms/richtext-lexical'
 import path from 'path'
-import { getFileByPath, type Payload } from 'payload'
+import { getFileByPath, type Nextbase } from 'nextbase'
 import { fileURLToPath } from 'url'
 
-import type { DraftPost } from './payload-types.js'
+import type { DraftPost } from './nextbase-types.js'
 
 import { executePromises } from '../__helpers/shared/executePromises.js'
 import { getTestSuiteDir } from '../__helpers/shared/getTestSuiteDir.js'
@@ -26,7 +26,7 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const seedDir = getTestSuiteDir({ fallbackDir: dirname, suitePath: 'versions' })
 
-export async function seed(_payload: Payload, parallel: boolean = false) {
+export async function seed(_nextbase: Nextbase, parallel: boolean = false) {
   const blocksField: DraftPost['blocksField'] = [
     {
       blockType: 'block',
@@ -38,14 +38,14 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
   const imageFilePath = path.resolve(seedDir, './image.jpg')
   const imageFile = await getFileByPath(imageFilePath)
 
-  const { id: uploadedImage } = await _payload.create({
+  const { id: uploadedImage } = await _nextbase.create({
     collection: mediaCollectionSlug,
     data: {},
     file: imageFile,
     overrideAccess: true,
   })
 
-  const { id: uploadedImageMedia2 } = await _payload.create({
+  const { id: uploadedImageMedia2 } = await _nextbase.create({
     collection: media2CollectionSlug,
     data: {},
     file: imageFile,
@@ -55,21 +55,21 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
   const imageFilePath2 = path.resolve(seedDir, './image.png')
   const imageFile2 = await getFileByPath(imageFilePath2)
 
-  const { id: uploadedImage2 } = await _payload.create({
+  const { id: uploadedImage2 } = await _nextbase.create({
     collection: mediaCollectionSlug,
     data: {},
     file: imageFile2,
     overrideAccess: true,
   })
 
-  const { id: uploadedImage2Media2 } = await _payload.create({
+  const { id: uploadedImage2Media2 } = await _nextbase.create({
     collection: media2CollectionSlug,
     data: {},
     file: imageFile2,
     overrideAccess: true,
   })
 
-  const { id: devUserID } = await _payload.create({
+  const { id: devUserID } = await _nextbase.create({
     collection: 'users',
     data: {
       email: devUser.email,
@@ -79,10 +79,10 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     overrideAccess: true,
   })
 
-  const { id: otherUserID } = await _payload.create({
+  const { id: otherUserID } = await _nextbase.create({
     collection: usersCollectionSlug,
     data: {
-      email: 'editor@payloadcms.com',
+      email: 'editor@nextbasecms.com',
       password: 'test',
     },
     depth: 0,
@@ -92,7 +92,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
   await executePromises(
     [
       () =>
-        _payload.create({
+        _nextbase.create({
           collection: draftCollectionSlug,
           data: {
             blocksField,
@@ -108,7 +108,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     parallel,
   )
 
-  const { id: manyDraftsID } = await _payload.create({
+  const { id: manyDraftsID } = await _nextbase.create({
     collection: draftCollectionSlug,
     data: {
       blocksField,
@@ -122,7 +122,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
   })
 
   for (let i = 0; i < 10; i++) {
-    await _payload.update({
+    await _nextbase.update({
       id: manyDraftsID,
       collection: draftCollectionSlug,
       data: {
@@ -133,7 +133,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     })
   }
 
-  const draft2 = await _payload.create({
+  const draft2 = await _nextbase.create({
     collection: draftCollectionSlug,
     data: {
       _status: 'published',
@@ -147,7 +147,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     overrideAccess: true,
   })
 
-  const draft3 = await _payload.create({
+  const draft3 = await _nextbase.create({
     collection: draftCollectionSlug,
     data: {
       _status: 'published',
@@ -161,7 +161,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     overrideAccess: true,
   })
 
-  await _payload.create({
+  await _nextbase.create({
     collection: autosaveWithDraftValidateSlug,
     data: {
       title: 'Initial seeded title',
@@ -169,7 +169,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     overrideAccess: true,
   })
 
-  const { id: doc1ID } = await _payload.create({
+  const { id: doc1ID } = await _nextbase.create({
     collection: 'text',
     data: {
       owner: devUserID,
@@ -178,7 +178,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     overrideAccess: true,
   })
 
-  const { id: doc2ID } = await _payload.create({
+  const { id: doc2ID } = await _nextbase.create({
     collection: 'text',
     data: {
       owner: devUserID,
@@ -187,7 +187,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     overrideAccess: true,
   })
 
-  const { id: otherUserDocID } = await _payload.create({
+  const { id: otherUserDocID } = await _nextbase.create({
     collection: textCollectionSlug,
     data: {
       owner: otherUserID,
@@ -196,7 +196,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     overrideAccess: true,
   })
 
-  const diffDocDraft = await _payload.create({
+  const diffDocDraft = await _nextbase.create({
     collection: diffCollectionSlug,
     data: {
       _status: 'draft',
@@ -207,7 +207,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     overrideAccess: true,
   })
 
-  await _payload.update({
+  await _nextbase.update({
     id: diffDocDraft.id,
     collection: diffCollectionSlug,
     data: {
@@ -219,7 +219,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     overrideAccess: true,
   })
 
-  await _payload.update({
+  await _nextbase.update({
     id: diffDocDraft.id,
     collection: diffCollectionSlug,
     data: {
@@ -230,7 +230,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     locale: 'en',
     overrideAccess: true,
   })
-  await _payload.update({
+  await _nextbase.update({
     id: diffDocDraft.id,
     collection: diffCollectionSlug,
     data: {
@@ -242,7 +242,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     overrideAccess: true,
   })
 
-  const diffDoc = await _payload.update({
+  const diffDoc = await _nextbase.update({
     id: diffDocDraft.id,
     collection: diffCollectionSlug,
     data: {
@@ -359,7 +359,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     coordinates: [1, 3],
   }
 
-  await _payload.db.updateOne({
+  await _nextbase.db.updateOne({
     id: diffDoc.id,
     collection: diffCollectionSlug,
     data: {
@@ -370,7 +370,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     returning: false,
   })
 
-  const versions = await _payload.findVersions({
+  const versions = await _nextbase.findVersions({
     collection: diffCollectionSlug,
     depth: 0,
     limit: 50,
@@ -382,7 +382,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
   for (const version of versions.docs) {
     i += 1
     const date = new Date(new Date(version.createdAt).getTime() - 2 * 60 * 10000 * i).toISOString()
-    await _payload.db.updateVersion({
+    await _nextbase.db.updateVersion({
       id: version.id,
       collection: diffCollectionSlug,
       returning: false,
@@ -393,7 +393,7 @@ export async function seed(_payload: Payload, parallel: boolean = false) {
     })
   }
 
-  const updatedDiffDoc = await _payload.update({
+  const updatedDiffDoc = await _nextbase.update({
     id: diffDoc.id,
     collection: diffCollectionSlug,
     data: {

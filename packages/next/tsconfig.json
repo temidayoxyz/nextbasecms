@@ -6,7 +6,7 @@
     "noUncheckedIndexedAccess": false,
   },
   "references": [
-    { "path": "../payload" },
+    { "path": "../nextbase" },
     { "path": "../ui" },
     { "path": "../translations" },
     { "path": "../graphql" }

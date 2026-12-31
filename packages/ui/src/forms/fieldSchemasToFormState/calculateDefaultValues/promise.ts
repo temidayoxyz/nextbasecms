@@ -2,15 +2,15 @@ import type {
   Data,
   Field,
   FlattenedBlock,
-  PayloadRequest,
+  NextbaseRequest,
   SelectMode,
   SelectType,
   TabAsField,
   User,
-} from 'payload'
+} from 'nextbase'
 
-import { getBlockSelect, getDefaultValue, stripUnselectedFields } from 'payload'
-import { fieldAffectsData, tabHasName } from 'payload/shared'
+import { getBlockSelect, getDefaultValue, stripUnselectedFields } from 'nextbase'
+import { fieldAffectsData, tabHasName } from 'nextbase/shared'
 
 import { iterateFields } from './iterateFields.js'
 
@@ -19,7 +19,7 @@ type Args<T> = {
   field: Field | TabAsField
   id?: number | string
   locale: string | undefined
-  req: PayloadRequest
+  req: NextbaseRequest
   select?: SelectType
   selectMode?: SelectMode
   siblingData: Data
@@ -63,7 +63,7 @@ export const defaultValuePromise = async <T>({
           value: siblingData[field.name],
         })
       } catch (err) {
-        req.payload.logger.error({
+        req.nextbase.logger.error({
           err,
           msg: `Error calculating default value for field: ${field.name}`,
         })
@@ -111,7 +111,7 @@ export const defaultValuePromise = async <T>({
           const blockTypeToMatch: string = row.blockType
 
           const block =
-            req.payload.blocks[blockTypeToMatch] ??
+            req.nextbase.blocks[blockTypeToMatch] ??
             (field.blocks.find(
               (blockType) => typeof blockType !== 'string' && blockType.slug === blockTypeToMatch,
             ) as FlattenedBlock | undefined)

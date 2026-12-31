@@ -1,12 +1,12 @@
-import type { GlobalSlug, PayloadTypesShape, SanitizedGlobalPermission } from 'payload'
+import type { GlobalSlug, NextbaseTypesShape, SanitizedGlobalPermission } from 'nextbase'
 import type { DeepPartial } from 'ts-essentials'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 import type { DataFromGlobalSlug } from '../types.js'
 
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
-export type DocAccessGlobalOptions<T extends PayloadTypesShape, TSlug extends GlobalSlug<T>> = {
+export type DocAccessGlobalOptions<T extends NextbaseTypesShape, TSlug extends GlobalSlug<T>> = {
   /**
    * Data to evaluate access against, for access functions that read `data`.
    */
@@ -17,8 +17,8 @@ export type DocAccessGlobalOptions<T extends PayloadTypesShape, TSlug extends Gl
   slug: TSlug
 }
 
-export async function docAccessGlobal<T extends PayloadTypesShape, TSlug extends GlobalSlug<T>>(
-  sdk: PayloadSDK<T>,
+export async function docAccessGlobal<T extends NextbaseTypesShape, TSlug extends GlobalSlug<T>>(
+  sdk: NextbaseSDK<T>,
   options: DocAccessGlobalOptions<T, TSlug>,
   init?: RequestInit,
 ): Promise<SanitizedGlobalPermission> {

@@ -10,7 +10,7 @@ Hooks allow you to execute your own side effects during specific events of the D
 
 <YouTube
   id="zYhPeBi5PaU"
-  title="Payload Hooks Explained: When to Use Them, and when to pass logic to the Jobs Queue"
+  title="Nextbase Hooks Explained: When to Use Them, and when to pass logic to the Jobs Queue"
 />
 With Hooks, you can transform Nextbase CMS from a traditional CMS into a
 fully-fledged application framework. There are many use cases for Hooks,
@@ -45,7 +45,7 @@ Root Hooks are not associated with any specific Collection, Global, or Field. Th
 To add Root Hooks, use the `hooks` property in your [Nextbase CMS Config](/docs/configuration/overview):
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -64,15 +64,15 @@ The following options are available:
 | **`afterError`**     | Runs after an error occurs in the Nextbase CMS application.                                            |
 | **`afterInit`**      | Runs after Nextbase CMS initializes, right after `onInit`.                                             |
 | **`afterHotReload`** | Runs in development after the config changed and Nextbase CMS reloaded it.                             |
-| **`beforeBuild`**    | Runs during `payload build`, after the import map and types are generated, before the app builds. |
-| **`afterBuild`**     | Runs after `payload build` finishes building the app successfully.                                |
+| **`beforeBuild`**    | Runs during `nextbase build`, after the import map and types are generated, before the app builds. |
+| **`afterBuild`**     | Runs after `nextbase build` finishes building the app successfully.                                |
 
 ### afterError
 
 The `afterError` Hook is triggered when an error occurs in the Nextbase CMS application. This can be useful for logging errors to a third-party service, sending an email to the development team, logging the error to Sentry or DataDog, etc. The output can be used to transform the result object / status code.
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -93,7 +93,7 @@ The following arguments are provided to the `afterError` Hook:
 | **`error`**         | The error that occurred.                                                                                                                                                                        |
 | **`context`**       | Custom context passed between Hooks. [More details](./context).                                                                                                                                 |
 | **`graphqlResult`** | The GraphQL result object, available if the hook is executed within a GraphQL context.                                                                                                          |
-| **`req`**           | The `PayloadRequest` object that extends [Web Request](https://developer.mozilla.org/en-US/docs/Web/API/Request). Contains currently authenticated `user` and the Local API instance `payload`. |
+| **`req`**           | The `NextbaseRequest` object that extends [Web Request](https://developer.mozilla.org/en-US/docs/Web/API/Request). Contains currently authenticated `user` and the Local API instance `nextbase`. |
 | **`collection`**    | The [Collection](../configuration/collections) in which this Hook is running against. This will be `undefined` if the hook is executed from a non-collection endpoint or GraphQL.               |
 | **`result`**        | The formatted error result object, available if the hook is executed from a REST context.                                                                                                       |
 
@@ -104,13 +104,13 @@ The `afterInit` Hook runs once Nextbase CMS has initialized, right after [`onIni
 Like `onInit`, it is skipped when Nextbase CMS is initialized with `disableOnInit: true`. The migration and `generate:db-schema` commands do this, so `afterInit` does not run for them.
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
   hooks: {
     afterInit: [
-      async ({ payload }) => {
+      async ({ nextbase }) => {
         // Do something
       },
     ],
@@ -123,30 +123,30 @@ export default buildConfig({
 The `afterHotReload` Hook runs in development whenever you change your config and Nextbase CMS reloads it. It does not run on startup, so use `afterInit` as well if you need both. This is useful for keeping files that are derived from your config up to date while you work.
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
   hooks: {
     afterHotReload: [
-      async ({ payload }) => {
-        // payload.config is the reloaded config
+      async ({ nextbase }) => {
+        // nextbase.config is the reloaded config
       },
     ],
   },
 })
 ```
 
-The reload waits for this hook before it serves the next request, so keep it fast. For heavy work, start a child process with `payload.bin()` or don't await your work.
+The reload waits for this hook before it serves the next request, so keep it fast. For heavy work, start a child process with `nextbase.bin()` or don't await your work.
 
 ### beforeBuild and afterBuild
 
-The `beforeBuild` and `afterBuild` Hooks run as part of `payload build`. `beforeBuild` runs after the import map and types are generated, before your app builds, and `afterBuild` runs after the app built successfully. If a hook throws, `payload build` exits with an error.
+The `beforeBuild` and `afterBuild` Hooks run as part of `nextbase build`. `beforeBuild` runs after the import map and types are generated, before your app builds, and `afterBuild` runs after the app built successfully. If a hook throws, `nextbase build` exits with an error.
 
 They run in the CLI process without a database connection, so they receive the `config` instead of a Nextbase CMS instance.
 
 ```ts
-import { buildConfig } from 'payload'
+import { buildConfig } from 'nextbase'
 
 export default buildConfig({
   // ...
@@ -165,7 +165,7 @@ export default buildConfig({
 })
 ```
 
-These hooks only run when you build with `payload build`. They don't run if you call `next build` or `vite build` directly.
+These hooks only run when you build with `nextbase build`. They don't run if you call `next build` or `vite build` directly.
 
 ## Awaited vs. non-blocking hooks
 
@@ -212,7 +212,7 @@ Hooks are only triggered on the server and are automatically excluded from the c
 You might want to return custom error messages in the API or admin panel in your hooks, if an operation cannot be performed - e.g. if a rate limit was exceeded. For this you can leverage the `APIError` class like this:
 
 ```ts
-import { APIError, type CollectionBeforeChangeHook } from 'payload'
+import { APIError, type CollectionBeforeChangeHook } from 'nextbase'
 
 const beforeChangeHook: CollectionBeforeChangeHook = async ({ data }) => {
   ...
@@ -303,7 +303,7 @@ If your hooks perform any long-running tasks that don't directly affect the requ
     afterChange: [
       async ({ doc, req }) => {
         // Offload to job queue
-        await req.payload.jobs.queue(...)
+        await req.nextbase.jobs.queue(...)
         // ...
       },
     ],

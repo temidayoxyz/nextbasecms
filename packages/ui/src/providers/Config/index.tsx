@@ -5,7 +5,7 @@ import type {
   ClientGlobalConfig,
   CollectionSlug,
   GlobalSlug,
-} from 'payload'
+} from 'nextbase'
 
 import React, { createContext, use, useCallback, useEffect, useMemo } from 'react'
 

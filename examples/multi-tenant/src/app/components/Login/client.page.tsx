@@ -10,7 +10,7 @@ const baseClass = 'loginPage'
 
 // go to /tenant1/home
 // redirects to /tenant1/login?redirect=%2Ftenant1%2Fhome
-// login, uses slug to set payload-tenant cookie
+// login, uses slug to set nextbase-tenant cookie
 
 type Props = {
   tenantSlug?: string

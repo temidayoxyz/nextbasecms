@@ -1,7 +1,7 @@
 'use client'
-import type { BlocksFieldClientProps } from 'payload'
+import type { BlocksFieldClientProps } from 'nextbase'
 
-import { BlocksField } from '@payloadcms/ui'
+import { BlocksField } from '@nextbasecms/ui'
 import React from 'react'
 
 export const CustomBlocksFieldClient: React.FC<BlocksFieldClientProps> = (props) => {

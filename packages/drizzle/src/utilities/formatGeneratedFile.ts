@@ -1,10 +1,10 @@
-import type { Payload } from 'payload'
+import type { Nextbase } from 'nextbase'
 
 import { execFile } from 'child_process'
 import { readFile, writeFile } from 'fs/promises'
 import { createRequire } from 'module'
 import path from 'path'
-import { dynamicImport } from 'payload'
+import { dynamicImport } from 'nextbase'
 import { promisify } from 'util'
 
 /**
@@ -27,7 +27,7 @@ export async function formatGeneratedFile({
   logger,
 }: {
   filePath: string
-  logger: Payload['logger']
+  logger: Nextbase['logger']
 }): Promise<void> {
   let formatError: unknown
 

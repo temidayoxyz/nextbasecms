@@ -1,6 +1,6 @@
-import type { FieldAffectingData } from 'payload'
+import type { FieldAffectingData } from 'nextbase'
 
-import { fieldAffectsData } from 'payload/shared'
+import { fieldAffectsData } from 'nextbase/shared'
 
 export const isFieldNullable = ({
   field,

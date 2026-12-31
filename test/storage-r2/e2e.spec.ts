@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url'
 
 import { exactText, gotoAndWaitForForm, saveDocAndAssert } from '../__helpers/e2e/helpers.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../__setup/e2e/ensureCompilationIsDone.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { mediaClientSlug, mediaContainerSlug } from './shared.js'
@@ -73,7 +73,7 @@ test.describe('storage-r2 client uploads E2E', () => {
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    const { serverURL } = await initPayloadE2ENoConfig({ dirname })
+    const { serverURL } = await initNextbaseE2ENoConfig({ dirname })
 
     mediaClientURL = new AdminUrlUtil(serverURL, mediaClientSlug)
     mediaContainerURL = new AdminUrlUtil(serverURL, mediaContainerSlug)

@@ -1,6 +1,6 @@
-import type { AuthCollectionSlug, CookieOptions, ServerAdapter } from 'payload'
+import type { AuthCollectionSlug, CookieOptions, ServerAdapter } from 'nextbase'
 
-import { login } from 'payload/auth'
+import { login } from 'nextbase/auth'
 import { expect } from 'vitest'
 
 import { test } from '../../__helpers/int/vitest.js'
@@ -91,10 +91,10 @@ test.suite('Remove token from auth responses', { config: './config.ts' }, () => 
   })
 
   test('should not include token in response from /reset-password', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const token = await payload.forgotPassword({
+    const token = await nextbase.forgotPassword({
       collection: collectionSlug,
       data: { email: devUser.email },
       disableEmail: true,

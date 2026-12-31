@@ -22,7 +22,7 @@ const textSortOptions = {
 }
 
 /**
- * Payload's shared oxlint config. It runs the ESLint plugins Payload used before as oxlint JS
+ * Nextbase's shared oxlint config. It runs the ESLint plugins Nextbase used before as oxlint JS
  * plugins, so rule names and existing `eslint-disable` comments keep working.
  *
  * @satisfies {import('oxlint').OxlintConfig}
@@ -38,7 +38,7 @@ const config = {
     node: true,
   },
   jsPlugins: [
-    { name: 'payload', specifier: require.resolve('@payloadcms/oxlint-plugin') },
+    { name: 'nextbase', specifier: require.resolve('@nextbasecms/oxlint-plugin') },
     { name: 'perfectionist', specifier: require.resolve('eslint-plugin-perfectionist') },
     { name: 'playwright', specifier: require.resolve('eslint-plugin-playwright') },
     { name: 'regexp', specifier: require.resolve('eslint-plugin-regexp') },
@@ -200,7 +200,7 @@ const config = {
         curly: ['warn', 'all'],
         'no-console': 'warn',
         'object-shorthand': 'warn',
-        'payload/no-conflicting-lexical-markdown-imports': 'warn',
+        'nextbase/no-conflicting-lexical-markdown-imports': 'warn',
         'import/no-duplicates': 'warn',
         // TODO: back to 'error' once fixed. This version flags more than the ESLint one.
         'typescript/await-thenable': 'warn',
@@ -238,7 +238,7 @@ const config = {
          *
          * In this monorepo it reported 368 assertions that ESLint's version (typescript-eslint
          * 8.26.1) didn't. 10 of them were false positives: removing them with `--fix` broke the
-         * build of payload, plugin-ecommerce and richtext-lexical (9) and a tstyche type test (1).
+         * build of nextbase, plugin-ecommerce and richtext-lexical (9) and a tstyche type test (1).
          */
         'typescript/no-unnecessary-type-assertion': 'off',
         'typescript/no-unnecessary-type-constraint': 'warn',

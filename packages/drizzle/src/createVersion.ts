@@ -1,8 +1,8 @@
-import type { CreateVersionArgs, JsonObject, TypeWithVersion } from 'payload'
+import type { CreateVersionArgs, JsonObject, TypeWithVersion } from 'nextbase'
 
 import { sql } from 'drizzle-orm'
-import { buildVersionCollectionFields } from 'payload'
-import { hasDraftsEnabled } from 'payload/shared'
+import { buildVersionCollectionFields } from 'nextbase'
+import { hasDraftsEnabled } from 'nextbase/shared'
 import toSnakeCase from 'to-snake-case'
 
 import type { DrizzleAdapter } from './types.js'
@@ -27,7 +27,7 @@ export async function createVersion<T extends JsonObject = JsonObject>(
     versionData,
   }: CreateVersionArgs<T>,
 ): Promise<TypeWithVersion<T>> {
-  const collection = this.payload.collections[collectionSlug].config
+  const collection = this.nextbase.collections[collectionSlug].config
   if (collection.versions.drafts) {
     if (typeof select === 'object') {
       select.updatedAt = true
@@ -60,7 +60,7 @@ export async function createVersion<T extends JsonObject = JsonObject>(
     collectionSlug,
     data,
     db,
-    fields: buildVersionCollectionFields(this.payload.config, collection, true),
+    fields: buildVersionCollectionFields(this.nextbase.config, collection, true),
     ignoreResult: returning === false ? 'idOnly' : undefined,
     operation: 'create',
     req,

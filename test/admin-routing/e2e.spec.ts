@@ -1,11 +1,11 @@
 import { expect, type Page } from '@playwright/test'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
 import { currentFramework, test } from '../__helpers/e2e/playwright.js'
 import { AdminUrlUtil } from '../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { initPage } from '../__setup/e2e/initPage.js'
 import { TEST_TIMEOUT_LONG } from '../playwright.config.js'
 import { postsSlug } from './collections/Posts.js'
@@ -21,7 +21,7 @@ let serverURL: string
 describe('Admin routing', () => {
   beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    ;({ serverURL } = await initPayloadE2ENoConfig({ dirname }))
+    ;({ serverURL } = await initNextbaseE2ENoConfig({ dirname }))
     postsURL = new AdminUrlUtil(serverURL, postsSlug)
 
     const context = await browser.newContext()
@@ -123,8 +123,8 @@ describe('Admin routing', () => {
       { framework: 'tanstack-start' },
       async () => {
         test.skip(
-          process.env.PAYLOAD_TEST_PROD !== 'true',
-          'Production client chunks are required to suspend the next RSC payload.',
+          process.env.NEXTBASE_TEST_PROD !== 'true',
+          'Production client chunks are required to suspend the next RSC nextbase.',
         )
 
         await page.goto(postsURL.admin)
@@ -177,8 +177,8 @@ describe('Admin routing', () => {
       { framework: 'tanstack-start' },
       async () => {
         test.skip(
-          process.env.PAYLOAD_TEST_PROD !== 'true',
-          'Production client chunks are required to suspend the next RSC payload.',
+          process.env.NEXTBASE_TEST_PROD !== 'true',
+          'Production client chunks are required to suspend the next RSC nextbase.',
         )
 
         await page.goto(postsURL.admin)

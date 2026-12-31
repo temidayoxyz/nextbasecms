@@ -1,9 +1,9 @@
 'use client'
 
-import type { PayloadAdminBarProps } from '@payloadcms/admin-bar'
+import type { NextbaseAdminBarProps } from '@nextbasecms/admin-bar'
 
 import { useRouter } from 'next/navigation'
-import { PayloadAdminBar } from '@payloadcms/admin-bar'
+import { NextbaseAdminBar } from '@nextbasecms/admin-bar'
 import React, { useState } from 'react'
 
 import { Gutter } from '../Gutter'
@@ -19,7 +19,7 @@ const collectionLabels = {
 const Title: React.FC = () => <span>Dashboard</span>
 
 export const AdminBar: React.FC<{
-  adminBarProps?: PayloadAdminBarProps
+  adminBarProps?: NextbaseAdminBarProps
 }> = (props) => {
   const { adminBarProps } = props || {}
   const [show, setShow] = useState(false)
@@ -33,9 +33,9 @@ export const AdminBar: React.FC<{
   return (
     <div className={[classes.adminBar, show && classes.show].filter(Boolean).join(' ')}>
       <Gutter className={classes.container}>
-        <PayloadAdminBar
+        <NextbaseAdminBar
           {...adminBarProps}
-          className={classes.payloadAdminBar}
+          className={classes.nextbaseAdminBar}
           classNames={{
             controls: classes.controls,
             logo: classes.logo,

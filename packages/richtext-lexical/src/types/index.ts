@@ -12,14 +12,14 @@ import type {
   DefaultServerCellComponentProps,
   LabelFunction,
   MarkdownRichTextAdapter,
-  PayloadComponent,
+  NextbaseComponent,
   RichTextField,
   RichTextFieldClient,
   RichTextFieldClientProps,
   SanitizedConfig,
   ServerFieldBase,
   StaticLabel,
-} from 'payload'
+} from 'nextbase'
 
 import type { BlockComponentContextType } from '../features/blocks/client/component/BlockContent.js'
 export type { BlockComponentContextType }
@@ -95,7 +95,7 @@ export type FeaturesInput =
        */
       defaultFeatures: FeatureProviderServer<any, any, any>[]
       /**
-       * This array contains all features that are enabled in the root richText editor (the one defined in the payload.config.ts).
+       * This array contains all features that are enabled in the root richText editor (the one defined in the nextbase.config.ts).
        * If this field is the root richText editor, or if the root richText editor is not a lexical editor, this array will be empty.
        *
        * @Example
@@ -203,7 +203,7 @@ export type ViewMapBlockEditorProps<TNode extends SerializedBlockNode> = {
   /**
    * Hook to access block UI components (BlockCollapsible, EditButton, etc.).
    * Call this inside your component to get the context values.
-   * Passed as a prop so you don't need to import from @payloadcms/richtext-lexical/client.
+   * Passed as a prop so you don't need to import from @nextbasecms/richtext-lexical/client.
    */
   useBlockComponentContext: () => BlockComponentContextType
 } & SharedViewMapBlockEditorProps<TNode>
@@ -472,7 +472,7 @@ export type LexicalEditorArgs = {
    * `LexicalNodes_AC598A10`. The name doesn't change when the editor or the rest of the config
    * changes. Editors can share a name if they generate the same type.
    *
-   * @see https://payloadcms.com/docs/rich-text/overview#naming-the-generated-type
+   * @see /docs/rich-text/overview#naming-the-generated-type
    */
   interfaceName?: string
   lexical?: LexicalEditorConfig
@@ -484,7 +484,7 @@ export type LexicalEditorArgs = {
    * @experimental - This API is experimental and may change in a minor release.
    * @internal
    */
-  views?: PayloadComponent
+  views?: NextbaseComponent
 }
 
 export type LexicalRichTextAdapter = {
@@ -494,7 +494,7 @@ export type LexicalRichTextAdapter = {
 
 export type LexicalRichTextAdapterProvider =
   /**
-   * This is being called during the payload sanitization process
+   * This is being called during the nextbase sanitization process
    */
   ({
     config,

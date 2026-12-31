@@ -1,4 +1,4 @@
-import type { CollectionSlug, Payload } from 'payload'
+import type { CollectionSlug, Nextbase } from 'nextbase'
 
 import { del, list } from '@vercel/blob'
 import path from 'node:path'
@@ -16,16 +16,16 @@ export async function clearTestBlobs(): Promise<void> {
 
 export async function verifyUploads({
   collectionSlug,
-  payload,
+  nextbase,
   prefix = '',
   uploadId,
 }: {
   collectionSlug: string
-  payload: Payload
+  nextbase: Nextbase
   prefix?: string
   uploadId: number | string
 }): Promise<void> {
-  const uploadData = (await payload.db.findOne({
+  const uploadData = (await nextbase.db.findOne({
     collection: collectionSlug as CollectionSlug,
     where: { id: { equals: uploadId } },
   })) as unknown as {
@@ -36,7 +36,7 @@ export async function verifyUploads({
 
   const { blobs } = await list()
 
-  const fileKeys = getStoredUploadKeys({ collectionSlug, doc: uploadData, payload })
+  const fileKeys = getStoredUploadKeys({ collectionSlug, doc: uploadData, nextbase })
   const filenames = [
     uploadData.filename,
     uploadData.original?.filename,

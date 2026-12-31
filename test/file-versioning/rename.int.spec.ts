@@ -1,14 +1,14 @@
 /* eslint vitest/no-standalone-expect: ["error", { "additionalTestBlockFunctions": ["test", "test.options"] }] -- Tests use the shared fixture wrapper. */
-import { REST_GET } from '@payloadcms/next/routes'
+import { REST_GET } from '@nextbasecms/next/routes'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createPayloadRequest } from 'payload'
+import { createNextbaseRequest } from 'nextbase'
 import { expect } from 'vitest'
 
-/* eslint-disable payload/no-relative-monorepo-imports -- Rename is a core operation tested before API wrappers. */
-import { renameFileOperation } from '../../packages/payload/src/collections/operations/renameFile.js'
-/* eslint-enable payload/no-relative-monorepo-imports */
+/* eslint-disable nextbase/no-relative-monorepo-imports -- Rename is a core operation tested before API wrappers. */
+import { renameFileOperation } from '../../packages/nextbase/src/collections/operations/renameFile.js'
+/* eslint-enable nextbase/no-relative-monorepo-imports */
 import { test } from '../__helpers/int/vitest.js'
 import { devUser } from '../credentials.js'
 import {
@@ -38,19 +38,19 @@ test.suite('File rename', { config: './config.ts' }, () => {
     await rm(plainMediaDir, { force: true, recursive: true })
   })
 
-  test('should rename current files while retaining earlier version bytes', async ({ payload }) => {
+  test('should rename current files while retaining earlier version bytes', async ({ nextbase }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'rename' },
       file: { name: 'before.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
     const renamed = await renameFileOperation({
       id: created.id,
-      collection: payload.collections[mediaSlug],
+      collection: nextbase.collections[mediaSlug],
       filename: 'after.png',
       overrideAccess: true,
-      req: await createPayloadRequest({ payload }),
+      req: await createNextbaseRequest({ nextbase }),
     })
 
     expect(renamed.filename).toBe('after.png')
@@ -58,7 +58,7 @@ test.suite('File rename', { config: './config.ts' }, () => {
     expect(await readFile(path.join(mediaDir, 'after.png'))).toEqual(bytes)
     expect(await readFile(path.join(mediaDir, created.filename!))).toEqual(bytes)
 
-    const { docs } = await payload.db.findVersions({
+    const { docs } = await nextbase.db.findVersions({
       collection: mediaSlug,
       where: { parent: { equals: created.id } },
     })
@@ -67,15 +67,15 @@ test.suite('File rename', { config: './config.ts' }, () => {
   })
 
   test('should rename every transformed representation without changing bytes', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: transformedMediaSlug,
       data: { alt: 'transformed' },
       file: { name: 'source.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
-    const before = await payload.findByID({
+    const before = await nextbase.findByID({
       id: created.id,
       collection: transformedMediaSlug,
       showHiddenFields: true,
@@ -90,10 +90,10 @@ test.suite('File rename', { config: './config.ts' }, () => {
     const mainBytes = await readFile(path.join(transformedMediaDir, before.filename!))
     const renamed = await renameFileOperation({
       id: created.id,
-      collection: payload.collections[transformedMediaSlug],
+      collection: nextbase.collections[transformedMediaSlug],
       filename: 'renamed.png',
       overrideAccess: true,
-      req: await createPayloadRequest({ payload }),
+      req: await createNextbaseRequest({ nextbase }),
     })
 
     expect(renamed.filename).toBe('renamed.png')
@@ -102,7 +102,7 @@ test.suite('File rename', { config: './config.ts' }, () => {
       originalBytes,
     )
     expect(await readFile(path.join(transformedMediaDir, renamed.filename))).toEqual(mainBytes)
-    const stored = await payload.db.findOne({
+    const stored = await nextbase.db.findOne({
       collection: transformedMediaSlug,
       where: { id: { equals: created.id } },
     })
@@ -118,10 +118,10 @@ test.suite('File rename', { config: './config.ts' }, () => {
   })
 
   test('should keep the requested name on the main file when renaming a local crop', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: transformedMediaSlug,
       data: { alt: 'cropped' },
       file: { name: 'photo.png', data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -137,10 +137,10 @@ test.suite('File rename', { config: './config.ts' }, () => {
     })
     const renamed = await renameFileOperation({
       id: created.id,
-      collection: payload.collections[transformedMediaSlug],
+      collection: nextbase.collections[transformedMediaSlug],
       filename: 'cover.png',
       overrideAccess: true,
-      req: await createPayloadRequest({ payload }),
+      req: await createNextbaseRequest({ nextbase }),
     })
 
     expect(created.original?.filename).toBe('photo-1.png')
@@ -150,15 +150,15 @@ test.suite('File rename', { config: './config.ts' }, () => {
   })
 
   test('should keep the requested name on the main file when renaming a local crop made on update', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: transformedMediaSlug,
       data: { alt: 'cropped later' },
       file: { name: 'photo.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
-    const cropped = await payload.update({
+    const cropped = await nextbase.update({
       id: created.id,
       collection: transformedMediaSlug,
       data: {},
@@ -174,10 +174,10 @@ test.suite('File rename', { config: './config.ts' }, () => {
     })
     const renamed = await renameFileOperation({
       id: created.id,
-      collection: payload.collections[transformedMediaSlug],
+      collection: nextbase.collections[transformedMediaSlug],
       filename: 'cover.png',
       overrideAccess: true,
-      req: await createPayloadRequest({ payload }),
+      req: await createNextbaseRequest({ nextbase }),
     })
 
     expect(cropped.filename).not.toBe(cropped.original?.filename)
@@ -187,15 +187,15 @@ test.suite('File rename', { config: './config.ts' }, () => {
   })
 
   test('should reject with 400 when the main file is renamed to the name of its own original', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: transformedMediaSlug,
       data: { alt: 'cropped later' },
       file: { name: 'photo.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
-    const cropped = await payload.update({
+    const cropped = await nextbase.update({
       id: created.id,
       collection: transformedMediaSlug,
       data: {},
@@ -215,10 +215,10 @@ test.suite('File rename', { config: './config.ts' }, () => {
     await expect(
       renameFileOperation({
         id: created.id,
-        collection: payload.collections[transformedMediaSlug],
+        collection: nextbase.collections[transformedMediaSlug],
         filename: 'photo.png',
         overrideAccess: true,
-        req: await createPayloadRequest({ payload }),
+        req: await createNextbaseRequest({ nextbase }),
       }),
     ).rejects.toMatchObject({
       message: 'This upload already uses the filename photo.png.',
@@ -226,9 +226,9 @@ test.suite('File rename', { config: './config.ts' }, () => {
     })
   })
 
-  test('should rename an upload whose own name contains -original', async ({ payload }) => {
+  test('should rename an upload whose own name contains -original', async ({ nextbase }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'marker in name' },
       file: {
@@ -238,7 +238,7 @@ test.suite('File rename', { config: './config.ts' }, () => {
         size: bytes.length,
       },
     })
-    const renamed = await payload.renameFile({
+    const renamed = await nextbase.renameFile({
       id: created.id,
       collection: mediaSlug,
       filename: 'cover.png',
@@ -249,14 +249,14 @@ test.suite('File rename', { config: './config.ts' }, () => {
     expect(renamed.original?.filename).toBe('cover.png')
   })
 
-  test('should rename an upload whose own name ends with -original', async ({ payload }) => {
+  test('should rename an upload whose own name ends with -original', async ({ nextbase }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'marker at end' },
       file: { name: 'logo-original.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
-    const renamed = await payload.renameFile({
+    const renamed = await nextbase.renameFile({
       id: created.id,
       collection: mediaSlug,
       filename: 'logo.png',
@@ -268,13 +268,13 @@ test.suite('File rename', { config: './config.ts' }, () => {
   })
 
   test('should rename a beta upload whose original has the -original suffix', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
     await mkdir(mediaDir, { recursive: true })
     await writeFile(path.join(mediaDir, 'photo.png'), bytes)
     await writeFile(path.join(mediaDir, 'photo-original.png'), bytes)
-    const beta = await payload.db.create({
+    const beta = await nextbase.db.create({
       collection: mediaSlug,
       data: {
         alt: 'beta',
@@ -291,7 +291,7 @@ test.suite('File rename', { config: './config.ts' }, () => {
       },
     })
 
-    const renamed = await payload.renameFile({
+    const renamed = await nextbase.renameFile({
       id: beta.id,
       collection: mediaSlug,
       filename: 'cover.png',
@@ -303,21 +303,21 @@ test.suite('File rename', { config: './config.ts' }, () => {
     expect(await readFile(path.join(mediaDir, renamed.original!.filename!))).toEqual(bytes)
   })
 
-  test('should leave the published upload unchanged when renaming a draft', async ({ payload }) => {
+  test('should leave the published upload unchanged when renaming a draft', async ({ nextbase }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: draftMediaSlug,
       data: { _status: 'published', alt: 'published' },
       file: { name: 'published.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
-    const renamed = await payload.renameFile({
+    const renamed = await nextbase.renameFile({
       id: created.id,
       collection: draftMediaSlug,
       draft: true,
       filename: 'draft.png',
       overrideAccess: true,
     })
-    const published = await payload.db.findOne({
+    const published = await nextbase.db.findOne({
       collection: draftMediaSlug,
       where: { id: { equals: created.id } },
     })
@@ -330,24 +330,24 @@ test.suite('File rename', { config: './config.ts' }, () => {
 
   for (const draft of [false, true]) {
     test(`should preserve every locale when renaming ${draft ? 'a draft' : 'a published upload'}`, async ({
-      payload,
+      nextbase,
     }) => {
       const bytes = await readFile(imageFixture)
-      const created = await payload.create({
+      const created = await nextbase.create({
         collection: localizedMediaSlug,
         data: { _status: 'published', alt: 'English caption' },
         file: { name: 'source.png', data: bytes, mimetype: 'image/png', size: bytes.length },
         locale: 'en',
       })
 
-      await payload.update({
+      await nextbase.update({
         id: created.id,
         collection: localizedMediaSlug,
         data: { _status: 'published', alt: 'German caption' },
         locale: 'de',
       })
 
-      const before = await payload.findByID({
+      const before = await nextbase.findByID({
         id: created.id,
         collection: localizedMediaSlug,
         locale: 'all',
@@ -355,7 +355,7 @@ test.suite('File rename', { config: './config.ts' }, () => {
 
       expect(before.alt).toEqual({ en: 'English caption', de: 'German caption' })
 
-      const renamed = await payload.renameFile({
+      const renamed = await nextbase.renameFile({
         id: created.id,
         collection: localizedMediaSlug,
         draft,
@@ -363,19 +363,19 @@ test.suite('File rename', { config: './config.ts' }, () => {
         locale: 'en',
         overrideAccess: true,
       })
-      const reloaded = await payload.findByID({
+      const reloaded = await nextbase.findByID({
         id: created.id,
         collection: localizedMediaSlug,
         draft,
         locale: 'all',
       })
-      const published = await payload.findByID({
+      const published = await nextbase.findByID({
         id: created.id,
         collection: localizedMediaSlug,
         draft: false,
         locale: 'all',
       })
-      const { docs } = await payload.db.findVersions({
+      const { docs } = await nextbase.db.findVersions({
         collection: localizedMediaSlug,
         pagination: false,
         where: { parent: { equals: created.id } },
@@ -399,21 +399,21 @@ test.suite('File rename', { config: './config.ts' }, () => {
   }
 
   test('should reject unsafe names, extension changes, and destination collisions', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'rename' },
       file: { name: 'before.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
-    const req = await createPayloadRequest({ payload })
+    const req = await createNextbaseRequest({ nextbase })
 
     for (const filename of ['../escape.png', 'other.jpg']) {
       await expect(
         renameFileOperation({
           id: created.id,
-          collection: payload.collections[mediaSlug],
+          collection: nextbase.collections[mediaSlug],
           filename,
           overrideAccess: true,
           req,
@@ -421,7 +421,7 @@ test.suite('File rename', { config: './config.ts' }, () => {
       ).rejects.toThrow()
     }
 
-    await payload.create({
+    await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'collision' },
       file: { name: 'taken.png', data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -430,20 +430,20 @@ test.suite('File rename', { config: './config.ts' }, () => {
     await expect(
       renameFileOperation({
         id: created.id,
-        collection: payload.collections[mediaSlug],
+        collection: nextbase.collections[mediaSlug],
         filename: 'taken.png',
         overrideAccess: true,
-        req: await createPayloadRequest({ payload }),
+        req: await createNextbaseRequest({ nextbase }),
       }),
     ).rejects.toThrow('already exists')
     expect(await readFile(path.join(mediaDir, created.filename!))).toEqual(bytes)
   })
 
   test('should keep local sources readable during rename and remove them after success', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: plainMediaSlug,
       data: { alt: 'unversioned' },
       file: { name: 'old.png', data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -453,13 +453,13 @@ test.suite('File rename', { config: './config.ts' }, () => {
     expect(created.original?.filename).toBe(created.filename)
     expect(created.original?.url).toBe(created.url)
 
-    const hooks = payload.collections[plainMediaSlug].config.hooks
+    const hooks = nextbase.collections[plainMediaSlug].config.hooks
     const beforeChange = hooks.beforeChange
     let hasCheckedPendingRename = false
     hooks.beforeChange = [
       ...beforeChange,
       async () => {
-        const current = await payload.db.findOne({
+        const current = await nextbase.db.findOne({
           collection: plainMediaSlug,
           where: { id: { equals: created.id } },
         })
@@ -474,10 +474,10 @@ test.suite('File rename', { config: './config.ts' }, () => {
     try {
       await renameFileOperation({
         id: created.id,
-        collection: payload.collections[plainMediaSlug],
+        collection: nextbase.collections[plainMediaSlug],
         filename: 'new.png',
         overrideAccess: true,
-        req: await createPayloadRequest({ payload }),
+        req: await createNextbaseRequest({ nextbase }),
       })
     } finally {
       hooks.beforeChange = beforeChange
@@ -486,7 +486,7 @@ test.suite('File rename', { config: './config.ts' }, () => {
     expect(hasCheckedPendingRename).toBe(true)
 
     expect(await readFile(path.join(plainMediaDir, 'new.png'))).toEqual(bytes)
-    const saved = await payload.db.findOne({
+    const saved = await nextbase.db.findOne({
       collection: plainMediaSlug,
       where: { id: { equals: created.id } },
     })
@@ -499,15 +499,15 @@ test.suite('File rename', { config: './config.ts' }, () => {
   test.options(
     'should retain local sources and remove new copies when the rename commit fails',
     { db: (adapter) => ['documentdb', 'mongodb', 'mongodb-atlas'].includes(adapter) },
-    async ({ payload }) => {
+    async ({ nextbase }) => {
       const bytes = await readFile(imageFixture)
-      const created = await payload.create({
+      const created = await nextbase.create({
         collection: plainMediaSlug,
         data: { alt: 'rollback' },
         file: { name: 'source.png', data: bytes, mimetype: 'image/png', size: bytes.length },
       })
-      const commitTransaction = payload.db.commitTransaction
-      payload.db.commitTransaction = async () => {
+      const commitTransaction = nextbase.db.commitTransaction
+      nextbase.db.commitTransaction = async () => {
         expect(await readFile(path.join(plainMediaDir, created.filename!))).toEqual(bytes)
         expect(await readFile(path.join(plainMediaDir, 'uncommitted.png'))).toEqual(bytes)
         throw new Error('Local test commit failed')
@@ -515,7 +515,7 @@ test.suite('File rename', { config: './config.ts' }, () => {
 
       try {
         await expect(
-          payload.renameFile({
+          nextbase.renameFile({
             id: created.id,
             collection: plainMediaSlug,
             filename: 'uncommitted.png',
@@ -523,14 +523,14 @@ test.suite('File rename', { config: './config.ts' }, () => {
           }),
         ).rejects.toThrow('Local test commit failed')
       } finally {
-        payload.db.commitTransaction = commitTransaction
+        nextbase.db.commitTransaction = commitTransaction
       }
 
       expect(await readFile(path.join(plainMediaDir, created.filename!))).toEqual(bytes)
       await expect(readFile(path.join(plainMediaDir, 'uncommitted.png'))).rejects.toMatchObject({
         code: 'ENOENT',
       })
-      const saved = await payload.db.findOne({
+      const saved = await nextbase.db.findOne({
         collection: plainMediaSlug,
         where: { id: { equals: created.id } },
       })
@@ -539,15 +539,15 @@ test.suite('File rename', { config: './config.ts' }, () => {
   )
 
   test('should roll back staged copies when a later representation collides', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: transformedMediaSlug,
       data: { alt: 'partial failure' },
       file: { name: 'source.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
-    const stored = await payload.db.findOne<{
+    const stored = await nextbase.db.findOne<{
       filename: string
       id: number | string
       variants: { small: { filename: string } }
@@ -566,10 +566,10 @@ test.suite('File rename', { config: './config.ts' }, () => {
     await expect(
       renameFileOperation({
         id: created.id,
-        collection: payload.collections[transformedMediaSlug],
+        collection: nextbase.collections[transformedMediaSlug],
         filename: 'blocked.png',
         overrideAccess: true,
-        req: await createPayloadRequest({ payload }),
+        req: await createNextbaseRequest({ nextbase }),
       }),
     ).rejects.toThrow('already exists')
 
@@ -583,18 +583,18 @@ test.suite('File rename', { config: './config.ts' }, () => {
   })
 
   test('should expose the same rename behavior through Local, REST, and GraphQL', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     await restClient.login({ slug: 'users', credentials: devUser })
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'api' },
       file: { name: 'local.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
 
-    const local = await payload.renameFile({
+    const local = await nextbase.renameFile({
       id: created.id,
       collection: mediaSlug,
       filename: 'rest.png',
@@ -625,12 +625,12 @@ test.suite('File rename', { config: './config.ts' }, () => {
   })
 
   test('should preserve an earlier name when first renaming a legacy upload', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
     await mkdir(mediaDir, { recursive: true })
     await writeFile(path.join(mediaDir, 'legacy.png'), bytes)
-    const legacy = await payload.db.create({
+    const legacy = await nextbase.db.create({
       collection: mediaSlug,
       data: {
         alt: 'legacy',
@@ -641,13 +641,13 @@ test.suite('File rename', { config: './config.ts' }, () => {
       },
     })
 
-    const renamed = await payload.renameFile({
+    const renamed = await nextbase.renameFile({
       id: legacy.id,
       collection: mediaSlug,
       filename: 'modern.png',
       overrideAccess: true,
     })
-    const { docs } = await payload.db.findVersions({
+    const { docs } = await nextbase.db.findVersions({
       collection: mediaSlug,
       where: { parent: { equals: legacy.id } },
     })
@@ -659,12 +659,12 @@ test.suite('File rename', { config: './config.ts' }, () => {
   })
 
   test('should honor draft selection in REST and GraphQL rename', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     await restClient.login({ slug: 'users', credentials: devUser })
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: draftMediaSlug,
       data: { _status: 'published', alt: 'published' },
       file: { name: 'published.png', data: bytes, mimetype: 'image/png', size: bytes.length },
@@ -684,7 +684,7 @@ test.suite('File rename', { config: './config.ts' }, () => {
       data?: { renameFileFileVersionedDraftMedia: { filename: string } }
       errors?: { message: string }[]
     }
-    const published = await payload.db.findOne({
+    const published = await nextbase.db.findOne({
       collection: draftMediaSlug,
       where: { id: { equals: created.id } },
     })
@@ -695,23 +695,23 @@ test.suite('File rename', { config: './config.ts' }, () => {
   })
 
   test('should enforce update access through all three rename APIs', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
     await restClient.login({ slug: 'users', credentials: devUser })
     const bytes = await readFile(imageFixture)
-    const created = await payload.create({
+    const created = await nextbase.create({
       collection: mediaSlug,
       data: { alt: 'access' },
       file: { name: 'protected.png', data: bytes, mimetype: 'image/png', size: bytes.length },
     })
-    const collection = payload.collections[mediaSlug]
+    const collection = nextbase.collections[mediaSlug]
     const previousAccess = collection.config.access.update
     collection.config.access.update = () => false
 
     try {
       await expect(
-        payload.renameFile({ id: created.id, collection: mediaSlug, filename: 'denied.png' }),
+        nextbase.renameFile({ id: created.id, collection: mediaSlug, filename: 'denied.png' }),
       ).rejects.toThrow()
       const rest = await restClient.POST(`/${mediaSlug}/${created.id}/rename`, {
         body: JSON.stringify({ filename: 'denied.png' }),
@@ -732,7 +732,7 @@ test.suite('File rename', { config: './config.ts' }, () => {
   })
 
   test('should rename a folder-qualified legacy file and preserve its historical URL', async ({
-    payload,
+    nextbase,
   }) => {
     const bytes = await readFile(imageFixture)
     const filename = 'legacy-folder/shared.png'
@@ -745,14 +745,14 @@ test.suite('File rename', { config: './config.ts' }, () => {
       mimeType: 'image/png',
       url: `/api/${mediaSlug}/file/${encodeURIComponent(filename)}`,
     }
-    const created = await payload.db.create({ collection: mediaSlug, data })
-    const selected = await payload.db.createVersion({
+    const created = await nextbase.db.create({ collection: mediaSlug, data })
+    const selected = await nextbase.db.createVersion({
       collectionSlug: mediaSlug,
       parent: created.id,
       versionData: data,
     })
 
-    const renamed = await payload.renameFile({
+    const renamed = await nextbase.renameFile({
       id: created.id,
       collection: mediaSlug,
       filename: 'renamed.png',
@@ -762,7 +762,7 @@ test.suite('File rename', { config: './config.ts' }, () => {
     expect(renamed.filename).toBe('legacy-folder/renamed.png')
     expect(renamed.original?.filename).toBe(renamed.filename)
     expect(await readFile(path.join(mediaDir, renamed.filename))).toEqual(bytes)
-    const historical = await REST_GET(payload.config)(
+    const historical = await REST_GET(nextbase.config)(
       new Request(
         `http://localhost/api/${mediaSlug}/file/${encodeURIComponent(filename)}?version=${selected.id}`,
       ),

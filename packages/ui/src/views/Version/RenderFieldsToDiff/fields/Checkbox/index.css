@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .checkbox-diff__value {
     display: flex;
     align-items: center;

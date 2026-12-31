@@ -1,15 +1,15 @@
 'use client'
 
-import type { PayloadClientReactComponent, SanitizedConfig } from 'payload'
+import type { NextbaseClientReactComponent, SanitizedConfig } from 'nextbase'
 
-import { Button, useConfig, useSearchParams } from '@payloadcms/ui'
-import { formatAdminURL, getSafeRedirect } from 'payload/shared'
+import { Button, useConfig, useSearchParams } from '@nextbasecms/ui'
+import { formatAdminURL, getSafeRedirect } from 'nextbase/shared'
 import React from 'react'
 
 import { AUTH_SESSION_TEST_ROUTES, authSessionLoginButtonLabel } from '../shared.js'
 import './index.css'
 
-export const TestOAuthLogin: PayloadClientReactComponent<
+export const TestOAuthLogin: NextbaseClientReactComponent<
   SanitizedConfig['admin']['components']['beforeLogin'][0]
 > = () => {
   const {

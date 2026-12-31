@@ -3,7 +3,7 @@ import type {
   ExportBeforeHook,
   ImportAfterHook,
   ImportBeforeHook,
-} from '@payloadcms/plugin-import-export/types'
+} from '@nextbasecms/plugin-import-export/types'
 
 import type { postsWithHooksSlug } from './shared.js'
 

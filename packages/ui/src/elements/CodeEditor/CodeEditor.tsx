@@ -16,8 +16,8 @@ const Editor = 'default' in EditorImport ? EditorImport.default : EditorImport
 const baseClass = 'code-editor'
 const initializedTabFocusModes = new WeakSet<Monaco>()
 
-function definePayloadThemes(monaco: Monaco) {
-  monaco.editor.defineTheme('payload-light', {
+function defineNextbaseThemes(monaco: Monaco) {
+  monaco.editor.defineTheme('nextbase-light', {
     base: 'vs',
     colors: {
       'editor.background': '#00000000',
@@ -39,7 +39,7 @@ function definePayloadThemes(monaco: Monaco) {
       { foreground: '6a737d', token: 'comment' },
     ],
   })
-  monaco.editor.defineTheme('payload-dark', {
+  monaco.editor.defineTheme('nextbase-dark', {
     base: 'vs-dark',
     colors: {
       'editor.background': '#00000000',
@@ -156,7 +156,7 @@ const CodeEditor: React.FC<Props> = (props) => {
 
   return (
     <Editor
-      beforeMount={definePayloadThemes}
+      beforeMount={defineNextbaseThemes}
       className={classes}
       height={maxHeight ? Math.min(dynamicHeight, maxHeight) : dynamicHeight}
       loading={<ShimmerEffect height={minHeight} />}
@@ -175,7 +175,7 @@ const CodeEditor: React.FC<Props> = (props) => {
         tabSize: undefined,
         trimAutoWhitespace: undefined,
       }}
-      theme={theme === 'dark' ? 'payload-dark' : 'payload-light'}
+      theme={theme === 'dark' ? 'nextbase-dark' : 'nextbase-light'}
       value={value}
       {...rest}
       // Since we are not building an IDE and the container
@@ -202,7 +202,7 @@ const CodeEditor: React.FC<Props> = (props) => {
         // Mounting another editor must not reset the user's chosen mode.
         if (!initializedTabFocusModes.has(monaco) && options?.tabFocusMode === undefined) {
           initializedTabFocusModes.add(monaco)
-          editor.trigger('payload', 'editor.action.toggleTabFocusMode', null)
+          editor.trigger('nextbase', 'editor.action.toggleTabFocusMode', null)
         }
 
         rest.onMount?.(editor, monaco)

@@ -16,14 +16,14 @@ const BUNDLE = `nextbase-sboms-${VERSION}`
 
 const PACKAGES: SbomPackage[] = [
   {
-    dependencyNames: ['@payloadcms/translations'],
-    name: 'payload',
-    packagePath: 'packages/payload',
+    dependencyNames: ['@nextbasecms/translations'],
+    name: 'nextbase',
+    packagePath: 'packages/nextbase',
     version: VERSION,
   },
   {
-    dependencyNames: ['@payloadcms/translations'],
-    name: '@payloadcms/ui',
+    dependencyNames: ['@nextbasecms/translations'],
+    name: '@nextbasecms/ui',
     packagePath: 'packages/ui',
     version: VERSION,
   },
@@ -92,10 +92,10 @@ describe('runReleaseSbom', () => {
     expect(fs.readdirSync(outDir).sort()).toEqual([BUNDLE, `${BUNDLE}.zip`])
     expect(fs.readdirSync(bundleDir).sort()).toEqual([
       'SHA256SUMS',
-      'payload-4.0.0-beta.3.cdx.json',
-      'payload-4.0.0-beta.3.spdx.json',
-      'payloadcms-ui-4.0.0-beta.3.cdx.json',
-      'payloadcms-ui-4.0.0-beta.3.spdx.json',
+      'nextbase-4.0.0-beta.3.cdx.json',
+      'nextbase-4.0.0-beta.3.spdx.json',
+      'nextbasecms-ui-4.0.0-beta.3.cdx.json',
+      'nextbasecms-ui-4.0.0-beta.3.spdx.json',
     ])
   })
 
@@ -114,7 +114,7 @@ describe('runReleaseSbom', () => {
     await runReleaseSbom({ deps: makeDeps(), outDir })
 
     const document = JSON.parse(
-      fs.readFileSync(path.join(bundleDir, 'payloadcms-ui-4.0.0-beta.3.spdx.json'), 'utf8'),
+      fs.readFileSync(path.join(bundleDir, 'nextbasecms-ui-4.0.0-beta.3.spdx.json'), 'utf8'),
     )
 
     expect(document.packages[0].supplier).toBe(SPDX_ROOT_SUPPLIER)
@@ -159,7 +159,7 @@ describe('runReleaseSbom', () => {
     const deps = makeDeps({ runPnpm: fakePnpm({ version: '4.0.0-beta.2' }) })
 
     await expect(runReleaseSbom({ deps, outDir })).rejects.toThrow(
-      /missing: payload-4\.0\.0-beta\.3\.cdx\.json.*extra: payload-4\.0\.0-beta\.2\.cdx\.json/s,
+      /missing: nextbase-4\.0\.0-beta\.3\.cdx\.json.*extra: nextbase-4\.0\.0-beta\.2\.cdx\.json/s,
     )
   })
 
@@ -167,7 +167,7 @@ describe('runReleaseSbom', () => {
     const makeDocument = ({ format, pkg }: FakeDocumentArgs) =>
       format === 'cyclonedx'
         ? cdx({
-            components: [{ group: '@payloadcms', licenses: [], name: 'translations' }],
+            components: [{ group: '@nextbasecms', licenses: [], name: 'translations' }],
             name: pkg.name,
           })
         : validDocument({ format, pkg })
@@ -177,10 +177,10 @@ describe('runReleaseSbom', () => {
 
     expect(error).toBeInstanceOf(Error)
     expect(String(error)).toContain(
-      'payload (CycloneDX 1.6): @payloadcms/translations has no license',
+      'nextbase (CycloneDX 1.6): @nextbasecms/translations has no license',
     )
     expect(String(error)).toContain(
-      '@payloadcms/ui (CycloneDX 1.6): @payloadcms/translations has no license',
+      '@nextbasecms/ui (CycloneDX 1.6): @nextbasecms/translations has no license',
     )
     expect(fs.existsSync(path.join(outDir, `${BUNDLE}.zip`))).toBe(false)
   })

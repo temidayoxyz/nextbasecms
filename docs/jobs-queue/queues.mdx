@@ -17,7 +17,7 @@ When you go to run jobs, Nextbase CMS will query for any jobs that are added to 
 
 **But, imagine if you wanted to have some jobs that run nightly, and other jobs which should run every five minutes.**
 
-By specifying the `queue` name when you queue a new job using `payload.jobs.queue()`, you can queue certain jobs with `queue: 'nightly'`, and other jobs can be left as the default queue.
+By specifying the `queue` name when you queue a new job using `nextbase.jobs.queue()`, you can queue certain jobs with `queue: 'nightly'`, and other jobs can be left as the default queue.
 
 Then, you could configure two different runner strategies:
 
@@ -34,19 +34,19 @@ For dedicated servers, the recommended approach is to use Nextbase CMS's bin scr
 
 ```sh
 # Basic usage - run jobs from default queue
-pnpm payload jobs:run
+pnpm nextbase jobs:run
 
 # Run with custom queue and limit
-pnpm payload jobs:run --queue myQueue --limit 15
+pnpm nextbase jobs:run --queue myQueue --limit 15
 
 # Run on a cron schedule (recommended for production)
-pnpm payload jobs:run --cron "*/5 * * * *" --queue myQueue
+pnpm nextbase jobs:run --cron "*/5 * * * *" --queue myQueue
 
 # Run and also handle schedules (both queuing and running)
-pnpm payload jobs:run --cron "*/5 * * * *" --queue myQueue --handle-schedules
+pnpm nextbase jobs:run --cron "*/5 * * * *" --queue myQueue --handle-schedules
 
 # Run all jobs from all queues
-pnpm payload jobs:run --all-queues
+pnpm nextbase jobs:run --all-queues
 ```
 
 **Benefits of using bin scripts:**
@@ -67,11 +67,11 @@ services:
 
   worker-default:
     # Worker for default queue
-    command: pnpm payload jobs:run --cron "*/5 * * * *" --queue default
+    command: pnpm nextbase jobs:run --cron "*/5 * * * *" --queue default
 
   worker-nightly:
     # Worker for nightly queue
-    command: pnpm payload jobs:run --cron "* * * * *" --queue nightly --handle-schedules
+    command: pnpm nextbase jobs:run --cron "* * * * *" --queue nightly --handle-schedules
 ```
 
 This makes it easy to run multiple workers for different queues, scale them independently, and deploy them to different servers if needed.
@@ -84,7 +84,7 @@ The `jobs.autoRun` property allows you to configure cron jobs that automatically
   **Important Distinction:** `autoRun` does NOT queue new jobs—it only **runs**
   jobs that are already in the queue.
 
-- To manually queue jobs: Use `payload.jobs.queue()` in your code
+- To manually queue jobs: Use `nextbase.jobs.queue()` in your code
 - To automatically queue recurring jobs: Use the `schedule` property on
   tasks/workflows (see [Job Schedules](/docs/jobs-queue/schedules))
 - To execute queued jobs: Use `autoRun` (this section)
@@ -129,7 +129,7 @@ export default buildConfig({
     ],
 
     // autoRun processes queued jobs from specified queues
-    // autoRun can optionally be a function that receives `payload` as an argument
+    // autoRun can optionally be a function that receives `nextbase` as an argument
     autoRun: [
       {
         cron: '*/5 * * * *', // Check every 5 minutes
@@ -143,7 +143,7 @@ export default buildConfig({
       },
     ],
 
-    shouldAutoRun: async (payload) => {
+    shouldAutoRun: async (nextbase) => {
       // Tell Nextbase CMS if it should run jobs or not. This function is optional and will return true by default.
       // This function will be invoked each time Nextbase CMS goes to pick up and run jobs.
       // If this function returns false, this run is skipped and the cron checks again on its next scheduled run.
@@ -155,7 +155,7 @@ export default buildConfig({
 
 In this example:
 
-- `processPayment` jobs are queued manually (e.g., from API endpoints using `payload.jobs.queue()`)
+- `processPayment` jobs are queued manually (e.g., from API endpoints using `nextbase.jobs.queue()`)
 - `generateReport` jobs are auto-queued at midnight via the `schedule` property
 - The first `autoRun` entry processes manually-queued jobs from the 'default' queue every 5 minutes
 - The second `autoRun` entry processes scheduled jobs from the 'nightly' queue every minute
@@ -169,12 +169,12 @@ In this example:
 
 ### Endpoint
 
-You can execute jobs by making a fetch request to the `/api/payload-jobs/run` endpoint:
+You can execute jobs by making a fetch request to the `/api/nextbase-jobs/run` endpoint:
 
 ```ts
 // Here, we're saying we want to run only 100 jobs for this invocation
 // and we want to pull jobs from the `nightly` queue:
-await fetch('/api/payload-jobs/run?limit=100&queue=nightly', {
+await fetch('/api/nextbase-jobs/run?limit=100&queue=nightly', {
   method: 'GET',
   headers: {
     Authorization: `Bearer ${token}`,
@@ -200,14 +200,14 @@ Here's an example of what this file will look like:
 {
   "crons": [
     {
-      "path": "/api/payload-jobs/run",
+      "path": "/api/nextbase-jobs/run",
       "schedule": "*/5 * * * *"
     }
   ]
 }
 ```
 
-The configuration above schedules the endpoint `/api/payload-jobs/run` to be invoked every 5 minutes.
+The configuration above schedules the endpoint `/api/nextbase-jobs/run` to be invoked every 5 minutes.
 
 The last step will be to secure your `run` endpoint so that only the proper users can invoke the runner.
 
@@ -220,7 +220,7 @@ export default buildConfig({
   // Other configurations...
   jobs: {
     access: {
-      run: ({ req }: { req: PayloadRequest }): boolean => {
+      run: ({ req }: { req: NextbaseRequest }): boolean => {
         // Allow logged in users to execute this endpoint (default)
         if (req.user) return true
 
@@ -241,7 +241,7 @@ export default buildConfig({
 
 This works because Vercel automatically makes the `CRON_SECRET` environment variable available to the endpoint as the `Authorization` header when triggered by the Vercel Cron, ensuring that the jobs can be run securely.
 
-After the project is deployed to Vercel, the Vercel Cron job will automatically trigger the `/api/payload-jobs/run` endpoint in the specified schedule, running the queued jobs in the background.
+After the project is deployed to Vercel, the Vercel Cron job will automatically trigger the `/api/nextbase-jobs/run` endpoint in the specified schedule, running the queued jobs in the background.
 
 ### Local API (For Programmatic Control)
 
@@ -251,16 +251,16 @@ If you want to process jobs programmatically from your server-side code, you can
 
 ```ts
 // Run all jobs from the `default` queue - default limit is 10
-const results = await payload.jobs.run({ overrideAccess: true })
+const results = await nextbase.jobs.run({ overrideAccess: true })
 
 // You can customize the queue name and limit by passing them as arguments:
-await payload.jobs.run({ queue: 'nightly', limit: 100, overrideAccess: true })
+await nextbase.jobs.run({ queue: 'nightly', limit: 100, overrideAccess: true })
 
 // Run all jobs from all queues:
-await payload.jobs.run({ allQueues: true, overrideAccess: true })
+await nextbase.jobs.run({ allQueues: true, overrideAccess: true })
 
 // You can provide a where clause to filter the jobs that should be run:
-await payload.jobs.run({
+await nextbase.jobs.run({
   overrideAccess: true,
   where: { 'input.message': { equals: 'secret' } },
 })
@@ -269,7 +269,7 @@ await payload.jobs.run({
 **Run a single job:**
 
 ```ts
-const results = await payload.jobs.runByID({
+const results = await nextbase.jobs.runByID({
   id: myJobID,
   overrideAccess: true,
 })
@@ -311,7 +311,7 @@ By default, jobs are processed first in, first out (FIFO). This means that the f
 
 ### Jobs Configuration
 
-You can configure the order in which jobs are processed in the jobs configuration by passing the `processingOrder` property. This mimics the Nextbase CMS [sort](../queries/sort) property that's used for functionality such as `payload.find()`.
+You can configure the order in which jobs are processed in the jobs configuration by passing the `processingOrder` property. This mimics the Nextbase CMS [sort](../queries/sort) property that's used for functionality such as `nextbase.find()`.
 
 ```ts
 export default buildConfig({
@@ -366,10 +366,10 @@ export default buildConfig({
 
 ### Local API
 
-You can configure the order in which jobs are processed in the `payload.jobs.queue` method by passing the `processingOrder` property.
+You can configure the order in which jobs are processed in the `nextbase.jobs.queue` method by passing the `processingOrder` property.
 
 ```ts
-const createdJob = await payload.jobs.queue({
+const createdJob = await nextbase.jobs.queue({
   workflow: 'createPostAndUpdate',
   input: {
     title: 'my title',
@@ -416,7 +416,7 @@ Then queue jobs to appropriate queues:
 
 ```ts
 // Critical: Password resets, payment confirmations
-await payload.jobs.queue({
+await nextbase.jobs.queue({
   task: 'sendPasswordReset',
   input: { userId: '123' },
   queue: 'critical',
@@ -424,7 +424,7 @@ await payload.jobs.queue({
 })
 
 // Default: Welcome emails, notifications
-await payload.jobs.queue({
+await nextbase.jobs.queue({
   task: 'sendWelcomeEmail',
   input: { userId: '123' },
   queue: 'default',
@@ -432,7 +432,7 @@ await payload.jobs.queue({
 })
 
 // Batch: Analytics, reports, cleanups
-await payload.jobs.queue({
+await nextbase.jobs.queue({
   task: 'generateAnalytics',
   input: { date: new Date() },
   queue: 'batch',
@@ -448,7 +448,7 @@ Only run jobs on specific servers:
 export default buildConfig({
   jobs: {
     tasks: [/* ... */],
-    shouldAutoRun: async (payload) => {
+    shouldAutoRun: async (nextbase) => {
       // Only run jobs if this env var is set
       return process.env.ENABLE_JOB_WORKERS === 'true'
     },
@@ -503,7 +503,7 @@ Here's a quick guide to help you choose:
 - **Production (Dedicated Server):** Use Bin script with `--cron` flag
 - **Production (Serverless):** Use Endpoint + Vercel Cron
 - **Development:** Use Bin script or Local API
-- **Testing:** Use Local API with `payload.jobs.runByID()`
+- **Testing:** Use Local API with `nextbase.jobs.runByID()`
 
 ## Troubleshooting
 
@@ -519,7 +519,7 @@ If you configured `autoRun` but jobs aren't executing, check these common causes
 
 **Solution:** Queue jobs either:
 
-- **Manually** via `payload.jobs.queue()` in your code (e.g., in hooks, endpoints), OR
+- **Manually** via `nextbase.jobs.queue()` in your code (e.g., in hooks, endpoints), OR
 - **Automatically** via the `schedule` property on tasks/workflows
 
 **Example of the problem:**
@@ -536,7 +536,7 @@ jobs: {
 
 ```ts
 // Option A: Queue manually in your code
-await payload.jobs.queue({ task: 'myTask', overrideAccess: true })
+await nextbase.jobs.queue({ task: 'myTask', overrideAccess: true })
 
 // Option B: Add schedule property to auto-queue
 jobs: {
@@ -552,7 +552,7 @@ jobs: {
 
 #### 2. Queue name mismatch
 
-**Symptom:** Jobs appear in the `payload-jobs` collection but never execute.
+**Symptom:** Jobs appear in the `nextbase-jobs` collection but never execute.
 
 **Diagnosis:** The `queue` name in your task's `schedule` doesn't match the `queue` name in `autoRun`.
 
@@ -586,15 +586,15 @@ autoRun: [{ cron: '* * * * *', queue: 'reports' }] // Now they match!
 
 #### 4. Jobs are scheduled for the future
 
-**Symptom:** Jobs exist in the `payload-jobs` collection with `completedAt: null` but aren't running.
+**Symptom:** Jobs exist in the `nextbase-jobs` collection with `completedAt: null` but aren't running.
 
 **Diagnosis:** Jobs may have `waitUntil` set to a future date - they won't run until that time passes.
 
-**Solution:** Check the `payload-jobs` collection:
+**Solution:** Check the `nextbase-jobs` collection:
 
 ```ts
-const jobs = await payload.find({
-  collection: 'payload-jobs',
+const jobs = await nextbase.find({
+  collection: 'nextbase-jobs',
   overrideAccess: true,
   where: {
     completedAt: { exists: false },
@@ -616,7 +616,7 @@ console.log(jobs.docs[0].waitUntil) // Check if this is in the future
 
 ```ts
 jobs: {
-  shouldAutoRun: async (payload) => {
+  shouldAutoRun: async (nextbase) => {
     console.log('shouldAutoRun called') // Add logging
     return true
   },
@@ -637,7 +637,7 @@ autoRun: [{ cron: '*/5 * * * *' }]
 
 ```ts
 // Queuing to 'critical' queue
-await payload.jobs.queue({
+await nextbase.jobs.queue({
   task: 'myTask',
   queue: 'critical',
   overrideAccess: true,
@@ -661,11 +661,11 @@ Look for jobs with:
 
 ### Jobs running but failing
 
-Check the job logs in the `payload-jobs` collection:
+Check the job logs in the `nextbase-jobs` collection:
 
 ```ts
-const job = await payload.findByID({
-  collection: 'payload-jobs',
+const job = await nextbase.findByID({
+  collection: 'nextbase-jobs',
   overrideAccess: true,
   id: jobId,
 })

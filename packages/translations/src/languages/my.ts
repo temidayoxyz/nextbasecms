@@ -467,7 +467,7 @@ export const myTranslations: DefaultTranslationsObject = {
     pasteBelow: 'အောက်တွင်ထည့်ပါ',
     pasteField: 'ကွက်လပ်ကိုတင်ပါ',
     pasteRow: 'တန်းကိုတင်ပါ',
-    payloadSettings: 'ရွေးချယ်စရာများ',
+    nextbaseSettings: 'ရွေးချယ်စရာများ',
     permanentlyDelete: 'အပြီးအပိုင် ဖျက်ပါ',
     permanentlyDeletedCountSuccessfully: '{{count}} {{label}} ကို အပြီးအပိုင် အောင်မြင်စွာ ဖျက်လိုက်ပါပြီ။',
     perPage: 'စာမျက်နှာ အလိုက်: {{limit}}',

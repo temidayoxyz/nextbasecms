@@ -112,7 +112,7 @@ export const migrateFieldComponentTypes: Transform = {
       let reactBinding: ResolvedReactBinding | undefined
 
       for (const importDeclaration of [...file.getImportDeclarations()]) {
-        if (importDeclaration.getModuleSpecifierValue() !== 'payload') {
+        if (importDeclaration.getModuleSpecifierValue() !== 'nextbase') {
           continue
         }
 
@@ -266,7 +266,7 @@ export const migrateFieldComponentTypes: Transform = {
     }
   },
   description:
-    'Replace field component aliases imported from `payload` with the corresponding props types wrapped in `React.FC`. Generic arguments are preserved. Explicit class components and unsupported import forms are left unchanged with notes for manual migration.',
+    'Replace field component aliases imported from `nextbase` with the corresponding props types wrapped in `React.FC`. Generic arguments are preserved. Explicit class components and unsupported import forms are left unchanged with notes for manual migration.',
 }
 
 type ResolvePropsImportArgs = {
@@ -296,7 +296,7 @@ function materializeGenericDefaults({
   return [
     ...typeArguments,
     ...genericDefaults.slice(typeArguments.length).map((typeName) =>
-      resolvePayloadTypeImport({
+      resolveNextbaseTypeImport({
         file,
         importDeclaration,
         typeName,
@@ -305,19 +305,19 @@ function materializeGenericDefaults({
   ]
 }
 
-type ResolvePayloadTypeImportArgs = {
+type ResolveNextbaseTypeImportArgs = {
   file: SourceFile
   importDeclaration: ImportDeclaration
   typeName: string
 }
 
-function resolvePayloadTypeImport({
+function resolveNextbaseTypeImport({
   file,
   importDeclaration,
   typeName,
-}: ResolvePayloadTypeImportArgs): string {
+}: ResolveNextbaseTypeImportArgs): string {
   for (const declaration of file.getImportDeclarations()) {
-    if (declaration.getModuleSpecifierValue() !== 'payload') {
+    if (declaration.getModuleSpecifierValue() !== 'nextbase') {
       continue
     }
 
@@ -358,7 +358,7 @@ type ResolvedPropsImport = {
 
 function resolvePropsImport({ file, propsName }: ResolvePropsImportArgs): ResolvedPropsImport {
   for (const declaration of file.getImportDeclarations()) {
-    if (declaration.getModuleSpecifierValue() !== 'payload') {
+    if (declaration.getModuleSpecifierValue() !== 'nextbase') {
       continue
     }
 
@@ -761,7 +761,7 @@ type CollectUnsupportedImportNotesArgs = {
 
 function collectUnsupportedImportNotes({ file, notes }: CollectUnsupportedImportNotesArgs): void {
   for (const exportDeclaration of file.getExportDeclarations()) {
-    if (exportDeclaration.getModuleSpecifierValue() !== 'payload') {
+    if (exportDeclaration.getModuleSpecifierValue() !== 'nextbase') {
       continue
     }
 
@@ -775,7 +775,7 @@ function collectUnsupportedImportNotes({ file, notes }: CollectUnsupportedImport
   }
 
   for (const importDeclaration of file.getImportDeclarations()) {
-    if (importDeclaration.getModuleSpecifierValue() !== 'payload') {
+    if (importDeclaration.getModuleSpecifierValue() !== 'nextbase') {
       continue
     }
 
@@ -806,7 +806,7 @@ function collectUnsupportedImportNotes({ file, notes }: CollectUnsupportedImport
 
     if (
       Node.isStringLiteral(literal) &&
-      literal.getLiteralText() === 'payload' &&
+      literal.getLiteralText() === 'nextbase' &&
       qualifier &&
       COMPONENT_TO_PROPS.has(qualifier.getText())
     ) {

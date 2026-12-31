@@ -1,9 +1,9 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
-import { lexicalEditor, UploadFeature } from '@payloadcms/richtext-lexical'
+import { lexicalEditor, UploadFeature } from '@nextbasecms/richtext-lexical'
 
 /**
- * Do not change this specific CollectionConfig. Simply having this config in payload used to cause the admin panel to hang.
+ * Do not change this specific CollectionConfig. Simply having this config in nextbase used to cause the admin panel to hang.
  * Thus, simply having this config in the test suite is enough to test the bug fix and prevent regressions. In case of regression,
  * the entire admin panel will hang again and all tests will fail.
  */

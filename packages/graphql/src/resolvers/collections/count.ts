@@ -1,6 +1,6 @@
-import type { Collection, PayloadRequest, Where } from 'payload'
+import type { Collection, NextbaseRequest, Where } from 'nextbase'
 
-import { countOperation, isolateObjectProperty } from 'payload'
+import { countOperation, isolateObjectProperty } from 'nextbase'
 
 import type { Context } from '../types.js'
 
@@ -13,7 +13,7 @@ export type Resolver = (
     where?: Where
   },
   context: {
-    req: PayloadRequest
+    req: NextbaseRequest
   },
 ) => Promise<{ totalDocs: number }>
 

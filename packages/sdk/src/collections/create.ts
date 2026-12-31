@@ -1,12 +1,12 @@
 import type {
   CollectionSlug,
-  PayloadTypesShape,
+  NextbaseTypesShape,
   SelectType,
   TypedLocale,
   UploadCollectionSlug,
-} from 'payload'
+} from 'nextbase'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 import type {
   PopulateType,
   RequiredDataFromCollectionSlug,
@@ -17,7 +17,7 @@ import { encodePathSegment } from '../utilities/encodePathSegment.js'
 import { resolveFileFromOptions } from '../utilities/resolveFileFromOptions.js'
 
 export type CreateOptions<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends CollectionSlug<T>,
   TSelect extends SelectType,
 > = {
@@ -30,39 +30,39 @@ export type CreateOptions<
    */
   data: RequiredDataFromCollectionSlug<T, TSlug>
   /**
-   * [Control auto-population](https://payloadcms.com/docs/queries/depth) of nested relationship and upload fields.
+   * [Control auto-population](/docs/queries/depth) of nested relationship and upload fields.
    */
   depth?: number
   /**
-   * Create a **draft** document. [More](https://payloadcms.com/docs/versions/drafts#draft-api)
+   * Create a **draft** document. [More](/docs/versions/drafts#draft-api)
    */
   draft?: boolean
   /**
-   * Specify a [fallback locale](https://payloadcms.com/docs/configuration/localization) to use for any returned documents.
+   * Specify a [fallback locale](/docs/configuration/localization) to use for any returned documents.
    */
   fallbackLocale?: false | TypedLocale<T>
   /** File Blob object or URL to the file. Only for upload collections */
   file?: TSlug extends UploadCollectionSlug<T> ? Blob | string : never
   /**
-   * Specify [locale](https://payloadcms.com/docs/configuration/localization) for any returned documents.
+   * Specify [locale](/docs/configuration/localization) for any returned documents.
    */
   locale?: 'all' | TypedLocale<T>
   /**
-   * Specify [populate](https://payloadcms.com/docs/queries/select#populate) to control which fields to include to the result from populated documents.
+   * Specify [populate](/docs/queries/select#populate) to control which fields to include to the result from populated documents.
    */
   populate?: PopulateType<T>
   /**
-   * Specify [select](https://payloadcms.com/docs/queries/select) to control which fields to include to the result.
+   * Specify [select](/docs/queries/select) to control which fields to include to the result.
    */
   select?: TSelect
 }
 
 export async function create<
-  T extends PayloadTypesShape,
+  T extends NextbaseTypesShape,
   TSlug extends CollectionSlug<T>,
   TSelect extends SelectType,
 >(
-  sdk: PayloadSDK<T>,
+  sdk: NextbaseSDK<T>,
   options: CreateOptions<T, TSlug, TSelect>,
   init?: RequestInit,
 ): Promise<TransformCollectionWithSelect<T, TSlug, TSelect>> {

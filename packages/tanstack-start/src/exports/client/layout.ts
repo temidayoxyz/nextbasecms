@@ -1,3 +1,3 @@
 'use client'
 
-export { PayloadRootProviders } from '../../adapters/layout/RootProviders/index.js'
+export { NextbaseRootProviders } from '../../adapters/layout/RootProviders/index.js'

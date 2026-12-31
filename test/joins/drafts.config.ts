@@ -14,7 +14,7 @@ export default buildConfigWithDefaults({
     typescript: {
       autoGenerate: false,
       declare: false,
-      outputFile: fileURLToPath(new URL('./drafts-payload-types.ts', import.meta.url)),
+      outputFile: fileURLToPath(new URL('./drafts-nextbase-types.ts', import.meta.url)),
     },
   },
 })

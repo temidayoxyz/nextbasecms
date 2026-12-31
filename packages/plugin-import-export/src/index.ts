@@ -1,4 +1,4 @@
-import { deepMergeSimple, definePlugin } from 'payload'
+import { deepMergeSimple, definePlugin } from 'nextbase'
 
 import type { PluginDefaultTranslationsObject } from './translations/types.js'
 import type {
@@ -27,10 +27,10 @@ import { getPluginCollections } from './utilities/getPluginCollections.js'
  * that run the work asynchronously. Per-collection settings (batch size, limits,
  * format, lifecycle hooks, override) live on each entry of `collections`.
  *
- * @see https://payloadcms.com/docs/plugins/import-export
+ * @see /docs/plugins/import-export
  */
 export const importExportPlugin = definePlugin<ImportExportPluginConfig>({
-  slug: '@payloadcms/plugin-import-export',
+  slug: '@nextbasecms/plugin-import-export',
   plugin: async ({ config, options: pluginConfig }) => {
     // Get all export/import collections and the mappings from target collections to custom collections
     const { customExportSlugMap, customImportSlugMap, exportCollections, importCollections } =
@@ -65,7 +65,7 @@ export const importExportPlugin = definePlugin<ImportExportPluginConfig>({
     config.admin.components = config.admin.components || {}
     config.admin.components.providers = config.admin.components.providers || []
     config.admin.components.providers.push(
-      '@payloadcms/plugin-import-export/rsc#ImportExportProvider',
+      '@nextbasecms/plugin-import-export/rsc#ImportExportProvider',
     )
 
     // inject the createExport and createImport jobs into the config
@@ -124,7 +124,7 @@ export const importExportPlugin = definePlugin<ImportExportPluginConfig>({
             collectionSlug: collection.slug,
             exportCollectionSlug: exportSlugForCollection,
           },
-          path: '@payloadcms/plugin-import-export/rsc#ExportListMenuItem',
+          path: '@nextbasecms/plugin-import-export/rsc#ExportListMenuItem',
         })
       }
 
@@ -135,7 +135,7 @@ export const importExportPlugin = definePlugin<ImportExportPluginConfig>({
             collectionSlug: collection.slug,
             importCollectionSlug: importSlugForCollection,
           },
-          path: '@payloadcms/plugin-import-export/rsc#ImportListMenuItem',
+          path: '@nextbasecms/plugin-import-export/rsc#ImportListMenuItem',
         })
       }
 
@@ -232,7 +232,7 @@ export const importExportPlugin = definePlugin<ImportExportPluginConfig>({
   },
 })
 
-declare module 'payload' {
+declare module 'nextbase' {
   export interface FieldCustom {
     'plugin-import-export'?: {
       /**

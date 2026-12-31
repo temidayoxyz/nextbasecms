@@ -1,11 +1,11 @@
 import {
   type Locale,
   logError,
-  type Payload,
-  type PayloadRequest,
+  type Nextbase,
+  type NextbaseRequest,
   type TypeWithID,
   type User,
-} from 'payload'
+} from 'nextbase'
 
 import { sanitizeID } from '../utilities/sanitizeID.js'
 
@@ -14,8 +14,8 @@ type Args = {
   globalSlug?: string
   id?: number | string
   locale?: Locale
-  payload: Payload
-  req?: PayloadRequest
+  nextbase: Nextbase
+  req?: NextbaseRequest
   segments?: string[]
   user?: User
 }
@@ -25,7 +25,7 @@ export const getDocumentData = async ({
   collectionSlug,
   globalSlug,
   locale,
-  payload,
+  nextbase,
   req,
   segments,
   user,
@@ -38,7 +38,7 @@ export const getDocumentData = async ({
 
   try {
     if (collectionSlug && id) {
-      resolvedData = await payload.findByID({
+      resolvedData = await nextbase.findByID({
         id,
         collection: collectionSlug,
         depth: 0,
@@ -55,7 +55,7 @@ export const getDocumentData = async ({
     }
 
     if (globalSlug) {
-      resolvedData = await payload.findGlobal({
+      resolvedData = await nextbase.findGlobal({
         slug: globalSlug,
         depth: 0,
         draft: true,
@@ -69,7 +69,7 @@ export const getDocumentData = async ({
       })
     }
   } catch (err) {
-    logError({ err, payload })
+    logError({ err, nextbase })
   }
 
   return resolvedData

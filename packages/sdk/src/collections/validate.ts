@@ -1,17 +1,17 @@
-import type { CollectionSlug, PayloadTypesShape, TypedLocale, ValidationResult } from 'payload'
+import type { CollectionSlug, NextbaseTypesShape, TypedLocale, ValidationResult } from 'nextbase'
 import type { DeepPartial } from 'ts-essentials'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 import type { RequiredDataFromCollectionSlug } from '../types.js'
 
 import { encodePathSegment } from '../utilities/encodePathSegment.js'
 
-export type ValidationLocaleOption<T extends PayloadTypesShape> =
+export type ValidationLocaleOption<T extends NextbaseTypesShape> =
   | 'all'
   | readonly [TypedLocale<T>, ...TypedLocale<T>[]]
   | TypedLocale<T>
 
-type ValidateBaseOptions<T extends PayloadTypesShape, TSlug extends CollectionSlug<T>> = {
+type ValidateBaseOptions<T extends NextbaseTypesShape, TSlug extends CollectionSlug<T>> = {
   /**
    * the Collection slug to operate against.
    */
@@ -27,7 +27,7 @@ type ValidateBaseOptions<T extends PayloadTypesShape, TSlug extends CollectionSl
  * Without `id`, validates data for a new document. With `id`, merges `data` over the newest draft
  * of that document (or the document itself) and validates the result. Nothing is saved.
  */
-export type ValidateOptions<T extends PayloadTypesShape, TSlug extends CollectionSlug<T>> =
+export type ValidateOptions<T extends NextbaseTypesShape, TSlug extends CollectionSlug<T>> =
   | ({
       /**
        * Data for the new document. Fields may be missing or invalid, that's what the result reports.
@@ -46,8 +46,8 @@ export type ValidateOptions<T extends PayloadTypesShape, TSlug extends Collectio
       id: number | string
     } & ValidateBaseOptions<T, TSlug>)
 
-export async function validate<T extends PayloadTypesShape, TSlug extends CollectionSlug<T>>(
-  sdk: PayloadSDK<T>,
+export async function validate<T extends NextbaseTypesShape, TSlug extends CollectionSlug<T>>(
+  sdk: NextbaseSDK<T>,
   options: ValidateOptions<T, TSlug>,
   init?: RequestInit,
 ): Promise<ValidationResult> {

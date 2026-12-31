@@ -1,4 +1,4 @@
-/* oxlint-disable payload/no-relative-monorepo-imports -- Shadow roots need private component CSS, which has no public export. */
+/* oxlint-disable nextbase/no-relative-monorepo-imports -- Shadow roots need private component CSS, which has no public export. */
 import type { ReactNode } from 'react'
 import type { Locator } from 'vitest/browser'
 

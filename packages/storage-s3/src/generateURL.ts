@@ -1,6 +1,6 @@
 import type * as AWS from '@aws-sdk/client-s3'
 
-import { buildStoragePathData } from '@payloadcms/plugin-cloud-storage/utilities'
+import { buildStoragePathData } from '@nextbasecms/plugin-cloud-storage/utilities'
 import path from 'path'
 
 interface GenerateURLArgs {

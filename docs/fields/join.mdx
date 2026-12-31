@@ -21,8 +21,8 @@ The Join field is useful in scenarios including:
 - Displaying where a document or upload is used in other documents
 
 <LightDarkImage
-  srcLight="https://payloadcms.com/images/docs/fields/join.png"
-  srcDark="https://payloadcms.com/images/docs/fields/join-dark.png"
+  srcLight="https://cms.example.invalid/images/docs/fields/join.png"
+  srcDark="https://cms.example.invalid/images/docs/fields/join-dark.png"
   alt="Shows Join field in the Nextbase CMS Admin Panel"
   caption="Admin Panel screenshot of Join field"
 />
@@ -32,7 +32,7 @@ collection you are joining. This will reference the collection and path of the f
 To add a Relationship Field, set the `type` to `join` in your [Field Config](./overview):
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyJoinField: Field = {
   // highlight-start
@@ -256,7 +256,7 @@ trashed documents in its join fields.
 By adding `joins` to the Local API you can customize the request for each join field by the `name` of the field.
 
 ```js
-const result = await payload.find({
+const result = await nextbase.find({
   collection: 'categories',
   overrideAccess: true,
   where: {

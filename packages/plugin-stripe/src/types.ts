@@ -1,12 +1,12 @@
-import type { CollectionSlug, Payload, Config as PayloadConfig, PayloadRequest } from 'payload'
+import type { CollectionSlug, Nextbase, Config as NextbaseConfig, NextbaseRequest } from 'nextbase'
 import type Stripe from 'stripe'
 
 export type StripeWebhookHandler<T = any> = (args: {
-  config: PayloadConfig
+  config: NextbaseConfig
   event: T
-  payload: Payload
+  nextbase: Nextbase
   pluginConfig?: StripePluginConfig
-  req: PayloadRequest
+  req: NextbaseRequest
   stripe: Stripe
 }) => Promise<void> | void
 
@@ -26,7 +26,7 @@ export type SyncConfig = {
   stripeResourceTypeSingular: 'customer' | 'product' // TODO: there must be a better way to do this
 }
 
-export type StripeRESTAccess = (args: { req: PayloadRequest }) => boolean | Promise<boolean>
+export type StripeRESTAccess = (args: { req: NextbaseRequest }) => boolean | Promise<boolean>
 
 export type StripeRESTConfig = {
   access?: StripeRESTAccess

@@ -1,5 +1,5 @@
 'use client'
-import { useConfig, useTranslation } from '@payloadcms/ui'
+import { useConfig, useTranslation } from '@nextbasecms/ui'
 import React from 'react'
 
 import { getRelationshipGroupKey } from './getRelationshipGroupKey.js'

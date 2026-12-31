@@ -1,17 +1,17 @@
 import {
   getGlobalVirtualFieldNames,
   stripVirtualFields,
-  transformPointDataToPayload,
+  transformPointDataToNextbase,
   updateGlobalInputSchema,
   validateGlobalData,
-} from 'payload'
+} from 'nextbase'
 
 import { defaultAccess } from '../../../defaultAccess.js'
 import { defineGlobalTool } from '../../../defineTool.js'
 import { getLogger } from '../../../utils/getLogger.js'
 import { formatEntityError } from '../formatEntityError.js'
 
-const DEFAULT_DESCRIPTION = 'Update any Payload global by passing the global slug and data.'
+const DEFAULT_DESCRIPTION = 'Update any Nextbase global by passing the global slug and data.'
 
 export const updateGlobalTool = defineGlobalTool({
   access: (args) => defaultAccess(args) && Boolean(args.permissions?.globals?.[args.slug]?.update),
@@ -25,8 +25,8 @@ export const updateGlobalTool = defineGlobalTool({
   description: DEFAULT_DESCRIPTION,
   input: updateGlobalInputSchema,
 }).handler(async ({ slug, authorizedMCP, input, req }) => {
-  const payload = req.payload
-  const logger = getLogger({ payload })
+  const nextbase = req.nextbase
+  const logger = getLogger({ nextbase })
 
   const {
     data,
@@ -44,13 +44,13 @@ export const updateGlobalTool = defineGlobalTool({
   logger.info(`Updating global: ${slug}, draft: ${draft}${locale ? `, locale: ${locale}` : ''}`)
 
   try {
-    const virtualFieldNames = getGlobalVirtualFieldNames(payload.config, slug)
+    const virtualFieldNames = getGlobalVirtualFieldNames(nextbase.config, slug)
     const inputData = stripVirtualFields(data, virtualFieldNames)
     validateGlobalData({ slug, data: inputData, req })
 
-    const parsedData = transformPointDataToPayload(inputData)
+    const parsedData = transformPointDataToNextbase(inputData)
 
-    const updateOptions: Parameters<typeof payload.updateGlobal>[0] = {
+    const updateOptions: Parameters<typeof nextbase.updateGlobal>[0] = {
       slug,
       data: parsedData,
       depth,
@@ -73,7 +73,7 @@ export const updateGlobalTool = defineGlobalTool({
       updateOptions.select = select
     }
 
-    const result = await payload.updateGlobal(updateOptions)
+    const result = await nextbase.updateGlobal(updateOptions)
 
     return {
       content: [

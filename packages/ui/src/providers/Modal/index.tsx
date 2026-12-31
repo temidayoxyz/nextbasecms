@@ -15,7 +15,7 @@ export type ModalProviderProps = ComponentProps<typeof FacelessModalProvider>
 /** Provides shared modal state, background isolation, and focus restoration. */
 export function ModalProvider({
   children,
-  classPrefix = 'payload',
+  classPrefix = 'nextbase',
   transTime = 0,
   zIndex = 'var(--z-modal)',
   ...props

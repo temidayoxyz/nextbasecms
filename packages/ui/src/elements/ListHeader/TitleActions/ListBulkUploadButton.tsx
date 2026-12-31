@@ -1,5 +1,5 @@
 'use client'
-import type { CollectionSlug } from 'payload'
+import type { CollectionSlug } from 'nextbase'
 
 import React from 'react'
 

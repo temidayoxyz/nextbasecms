@@ -202,12 +202,12 @@ describe('isIgnoredFile', () => {
     expect(isIgnoredFile('.github/actions/ai-reviewer/dist/index.js')).toBe(true)
   })
 
-  it('should ignore generated payload types', () => {
-    expect(isIgnoredFile('test/fields/payload-types.ts')).toBe(true)
+  it('should ignore generated nextbase types', () => {
+    expect(isIgnoredFile('test/fields/nextbase-types.ts')).toBe(true)
   })
 
   it('should not ignore regular source files', () => {
     expect(isIgnoredFile('src/index.ts')).toBe(false)
-    expect(isIgnoredFile('packages/payload/src/collections/config/types.ts')).toBe(false)
+    expect(isIgnoredFile('packages/nextbase/src/collections/config/types.ts')).toBe(false)
   })
 })

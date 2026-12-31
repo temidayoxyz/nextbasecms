@@ -1,4 +1,4 @@
-import type { Column } from 'payload'
+import type { Column } from 'nextbase'
 
 export interface ITableColumns {
   columns: Column[]

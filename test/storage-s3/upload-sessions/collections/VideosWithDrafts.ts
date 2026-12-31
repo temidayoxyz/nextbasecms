@@ -1,6 +1,6 @@
-import type { CollectionConfig, TextFieldSingleValidation } from 'payload'
+import type { CollectionConfig, TextFieldSingleValidation } from 'nextbase'
 
-import { text } from 'payload/shared'
+import { text } from 'nextbase/shared'
 
 import { videosWithDraftsSlug } from '../../shared.js'
 import { Videos } from './Videos.js'

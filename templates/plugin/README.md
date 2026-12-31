@@ -1,6 +1,6 @@
 # Nextbase CMS plugin starter
 
-Run `pnpm install` and `pnpm dev` in the generated package. The [development app](dev/payload.config.ts) registers `myPlugin` so you can check changes in the admin panel. Replace the placeholder package name in imports and component paths if you copied the starter by hand.
+Run `pnpm install` and `pnpm dev` in the generated package. The [development app](dev/nextbase.config.ts) registers `myPlugin` so you can check changes in the admin panel. Replace the placeholder package name in imports and component paths if you copied the starter by hand.
 
 ## Configure the plugin
 

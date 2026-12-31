@@ -18,26 +18,26 @@ Nextbase CMS can be used completely outside of the framework that hosts your Adm
 
 Nextbase CMS provides a convenient way to run standalone scripts, which can be useful for tasks like seeding your database or performing one-off operations.
 
-In standalone scripts, you can simply import the Nextbase CMS Config and use it right away. If you need an initialized copy of Nextbase CMS, you can then use the `getPayload` function. This can be useful for tasks like seeding your database or performing other one-off operations.
+In standalone scripts, you can simply import the Nextbase CMS Config and use it right away. If you need an initialized copy of Nextbase CMS, you can then use the `getNextbase` function. This can be useful for tasks like seeding your database or performing other one-off operations.
 
 ```ts
-import { getPayload } from 'payload'
-import config from '@payload-config'
+import { getNextbase } from 'nextbase'
+import config from '@nextbase-config'
 
 const seed = async () => {
   // Get a local copy of Nextbase CMS by passing your config
-  const payload = await getPayload({ config })
+  const nextbase = await getNextbase({ config })
 
-  const user = await payload.create({
+  const user = await nextbase.create({
     collection: 'users',
     overrideAccess: true,
     data: {
-      email: 'dev@payloadcms.com',
+      email: 'dev@nextbasecms.com',
       password: 'some-password',
     },
   })
 
-  const page = await payload.create({
+  const page = await nextbase.create({
     collection: 'pages',
     overrideAccess: true,
     data: {
@@ -51,37 +51,37 @@ const seed = async () => {
 await seed()
 ```
 
-You can then execute the script using `payload run`. Example: if you placed this standalone script in `src/seed.ts`, you would execute it like this:
+You can then execute the script using `nextbase run`. Example: if you placed this standalone script in `src/seed.ts`, you would execute it like this:
 
 ```sh
-payload run src/seed.ts
+nextbase run src/seed.ts
 ```
 
-The `payload run` command does two things for you:
+The `nextbase run` command does two things for you:
 
-1. It loads the environment variables the same way your host framework loads them, eliminating the need for additional dependencies like `dotenv`. The usage of `dotenv` is not recommended, as host frameworks load environment variables differently from one another. By using `payload run`, you ensure consistent environment variable handling across your Nextbase CMS and app setup.
+1. It loads the environment variables the same way your host framework loads them, eliminating the need for additional dependencies like `dotenv`. The usage of `dotenv` is not recommended, as host frameworks load environment variables differently from one another. By using `nextbase run`, you ensure consistent environment variable handling across your Nextbase CMS and app setup.
 2. It initializes tsx, allowing direct execution of TypeScript files manually installing tools like tsx or ts-node.
 
 ### Troubleshooting
 
 If you encounter import-related errors, you have 2 options:
 
-#### Option 1: enable swc mode by appending `--use-swc` to the `payload` command:
+#### Option 1: enable swc mode by appending `--use-swc` to the `nextbase` command:
 
 Example:
 
 ```sh
-payload run src/seed.ts --use-swc
+nextbase run src/seed.ts --use-swc
 ```
 
 Note: Install @swc-node/register in your project first. While swc mode is faster than the default tsx mode, it might break for some imports.
 
 #### Option 2: use an alternative runtime like bun
 
-While we do not guarantee support for alternative runtimes, you are free to use them and disable Nextbase CMS's own transpilation by appending the `--disable-transpile` flag to the `payload` command:
+While we do not guarantee support for alternative runtimes, you are free to use them and disable Nextbase CMS's own transpilation by appending the `--disable-transpile` flag to the `nextbase` command:
 
 ```sh
-bunx --bun payload run src/seed.ts --disable-transpile
+bunx --bun nextbase run src/seed.ts --disable-transpile
 ```
 
 You will need to have bun installed on your system for this to work.

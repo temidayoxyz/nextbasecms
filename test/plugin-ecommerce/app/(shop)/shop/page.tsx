@@ -1,17 +1,17 @@
-import configPromise, { currenciesConfig } from '@payload-config'
+import configPromise, { currenciesConfig } from '@nextbase-config'
 import { Cart } from '@/components/Cart.js'
-import { getPayload } from 'payload'
+import { getNextbase } from 'nextbase'
 import React from 'react'
 import { Product } from '@/components/Product.js'
 import { CurrencySelector } from '@/components/CurrencySelector.js'
 import { Payments } from '@/components/Payments.js'
 
 export const Page = async () => {
-  const payload = await getPayload({
+  const nextbase = await getNextbase({
     config: configPromise,
   })
 
-  const products = await payload.find({
+  const products = await nextbase.find({
     collection: 'products',
     depth: 2,
     limit: 10,
@@ -20,7 +20,7 @@ export const Page = async () => {
 
   return (
     <div>
-      <h1>Shop Page - {payload?.config?.collections?.length} collections</h1>
+      <h1>Shop Page - {nextbase?.config?.collections?.length} collections</h1>
 
       {products?.docs?.length > 0 ? (
         <ul>

@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .edit-many-bulk-uploads__form {
     display: flex;
     flex-direction: column;

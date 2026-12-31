@@ -1,12 +1,12 @@
-import type { I18n } from '@payloadcms/translations'
+import type { I18n } from '@nextbasecms/translations'
 import type {
   ClientConfig,
   ClientField,
   ClientFieldSchemaMap,
   FieldSchemaMap,
-  Payload,
+  Nextbase,
   TextFieldClient,
-} from 'payload'
+} from 'nextbase'
 
 import { traverseFields } from './traverseFields.js'
 
@@ -31,11 +31,11 @@ export const buildClientFieldSchemaMap = (args: {
   config: ClientConfig
   globalSlug?: string
   i18n: I18n
-  payload: Payload
+  nextbase: Nextbase
   schemaMap: FieldSchemaMap
   widgetSlug?: string
 }): { clientFieldSchemaMap: ClientFieldSchemaMap } => {
-  const { collectionSlug, config, globalSlug, i18n, payload, schemaMap, widgetSlug } = args
+  const { collectionSlug, config, globalSlug, i18n, nextbase, schemaMap, widgetSlug } = args
 
   const clientSchemaMap: ClientFieldSchemaMap = new Map()
 
@@ -71,7 +71,7 @@ export const buildClientFieldSchemaMap = (args: {
         i18n,
         parentIndexPath: '',
         parentSchemaPath: collectionSlug,
-        payload,
+        nextbase,
         schemaMap,
       })
     }
@@ -90,7 +90,7 @@ export const buildClientFieldSchemaMap = (args: {
         i18n,
         parentIndexPath: '',
         parentSchemaPath: globalSlug,
-        payload,
+        nextbase,
         schemaMap,
       })
     }
@@ -111,7 +111,7 @@ export const buildClientFieldSchemaMap = (args: {
         i18n,
         parentIndexPath: '',
         parentSchemaPath: widgetSlug,
-        payload,
+        nextbase,
         schemaMap,
       })
     }

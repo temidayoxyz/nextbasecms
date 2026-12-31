@@ -3,7 +3,7 @@ import type { DOMConversionMap, EditorConfig, LexicalEditor, LexicalNode } from 
 import type { JSX } from 'react'
 
 import { $applyNodeReplacement } from 'lexical'
-import { generateObjectIdHex } from 'payload/shared'
+import { generateObjectIdHex } from 'nextbase/shared'
 import * as React from 'react'
 
 import type { Internal_UploadData, SerializedUploadNode, UploadData } from '../../server/schema.js'

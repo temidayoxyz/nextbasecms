@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import type { Address } from '@/payload-types'
+import type { Address } from '@/nextbase-types'
 import { CreateAddressModal } from '@/components/addresses/CreateAddressModal'
 
 type Props = {

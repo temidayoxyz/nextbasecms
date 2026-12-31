@@ -2,7 +2,7 @@
 import { notFound } from 'next/navigation.js'
 import React from 'react'
 
-import type { Page } from '../../../../payload-types.js'
+import type { Page } from '../../../../nextbase-types.js'
 
 import { getDoc } from '../../_api/getDoc.js'
 import { getDocs } from '../../_api/getDocs.js'
@@ -32,7 +32,7 @@ export default async function Page({ params: paramsPromise }: Args) {
 }
 
 export async function generateStaticParams() {
-  process.env.PAYLOAD_DROP_DATABASE = 'false'
+  process.env.NEXTBASE_DROP_DATABASE = 'false'
 
   try {
     const pages = await getDocs<Page>('pages')

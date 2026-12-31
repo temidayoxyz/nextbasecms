@@ -14,7 +14,6 @@ catalogs:
       version: 4.6.7
 
 overrides:
-  '@payloadcms/figma>tar': 8.2.3
   '@types/request>form-data': ^2.5.6
   amazon-cognito-identity-js>js-cookie: ^3.0.7
   copyfiles: 2.4.1
@@ -31,8 +30,6 @@ overrides:
   react-dom: 19.3.1
   typescript: npm:@typescript/typescript6@6.0.2
 
-patchedDependencies:
-  '@payloadcms/figma@1.0.0-beta.7': ffa130a9aec2ba056b33931ee61f83c379495fc9102a4b086c2bd8c9ed37da42
 
 importers:
 
@@ -59,16 +56,16 @@ importers:
       '@libsql/client':
         specifier: 0.14.0
         version: 0.14.0(bufferutil@4.2.0)
-      '@payloadcms/db-postgres':
+      '@nextbasecms/db-postgres':
         specifier: workspace:*
         version: link:packages/db-postgres
-      '@payloadcms/live-preview-react':
+      '@nextbasecms/live-preview-react':
         specifier: workspace:*
         version: link:packages/live-preview-react
-      '@payloadcms/oxlint-config':
+      '@nextbasecms/oxlint-config':
         specifier: workspace:*
         version: link:packages/oxlint-config
-      '@payloadcms/typescript-plugin':
+      '@nextbasecms/typescript-plugin':
         specifier: workspace:*
         version: link:packages/typescript-plugin
       '@playwright/test':
@@ -131,9 +128,9 @@ importers:
       copyfiles:
         specifier: 2.4.1
         version: 2.4.1
-      create-payload-app:
+      create-nextbase-app:
         specifier: workspace:*
-        version: link:packages/create-payload-app
+        version: link:packages/create-nextbase-app
       cross-env:
         specifier: 10.1.0
         version: 10.1.0
@@ -282,9 +279,9 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/codemod:
     dependencies:
@@ -317,7 +314,7 @@ importers:
         specifier: 5.0.1
         version: 5.0.1(@opentelemetry/api@1.10.0)(@types/node@24.12.3)(@vitest/browser-playwright@5.0.1)(@vitest/ui@5.0.1)(happy-dom@21.0.4(bufferutil@4.2.0))(jsdom@28.0.0(@noble/hashes@1.8.0)(supports-color@10.2.2))(vite@8.3.7(@types/node@24.12.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
-  packages/create-payload-app:
+  packages/create-nextbase-app:
     dependencies:
       '@clack/prompts':
         specifier: ^0.7.0
@@ -383,7 +380,7 @@ importers:
 
   packages/db-d1-sqlite:
     dependencies:
-      '@payloadcms/drizzle':
+      '@nextbasecms/drizzle':
         specifier: workspace:*
         version: link:../drizzle
       console-table-printer:
@@ -411,9 +408,9 @@ importers:
       '@types/to-snake-case':
         specifier: 1.0.0
         version: 1.0.0
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/db-mongodb:
     dependencies:
@@ -442,13 +439,13 @@ importers:
       mongodb-memory-server:
         specifier: 12.1.0
         version: 12.1.0(@aws-sdk/credential-providers@3.1183.0)(bare-buffer@3.7.4)(supports-color@10.2.2)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/db-postgres:
     dependencies:
-      '@payloadcms/drizzle':
+      '@nextbasecms/drizzle':
         specifier: workspace:*
         version: link:../drizzle
       '@types/pg':
@@ -485,16 +482,16 @@ importers:
       esbuild:
         specifier: 0.27.1
         version: 0.27.1
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/db-sqlite:
     dependencies:
       '@libsql/client':
         specifier: 0.14.0
         version: 0.14.0(bufferutil@4.2.0)
-      '@payloadcms/drizzle':
+      '@nextbasecms/drizzle':
         specifier: workspace:*
         version: link:../drizzle
       console-table-printer:
@@ -522,13 +519,13 @@ importers:
       '@types/to-snake-case':
         specifier: 1.0.0
         version: 1.0.0
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/db-vercel-postgres:
     dependencies:
-      '@payloadcms/drizzle':
+      '@nextbasecms/drizzle':
         specifier: workspace:*
         version: link:../drizzle
       '@vercel/postgres':
@@ -568,9 +565,9 @@ importers:
       esbuild:
         specifier: 0.27.1
         version: 0.27.1
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/drizzle:
     dependencies:
@@ -605,9 +602,9 @@ importers:
       esbuild:
         specifier: 0.27.1
         version: 0.27.1
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/email-nodemailer:
     dependencies:
@@ -615,15 +612,15 @@ importers:
         specifier: ^10.1.1
         version: 10.6.2
     devDependencies:
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/email-resend:
     devDependencies:
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/graphql:
     dependencies:
@@ -649,9 +646,9 @@ importers:
       graphql-http:
         specifier: 1.22.4
         version: 1.22.4(graphql@16.8.1)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/kv-redis:
     dependencies:
@@ -659,19 +656,19 @@ importers:
         specifier: ^5.4.1
         version: 5.11.1(supports-color@10.2.2)
     devDependencies:
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/live-preview:
     devDependencies:
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/live-preview-react:
     dependencies:
-      '@payloadcms/live-preview':
+      '@nextbasecms/live-preview':
         specifier: workspace:*
         version: link:../live-preview
       react:
@@ -687,19 +684,19 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/live-preview-vue:
     dependencies:
-      '@payloadcms/live-preview':
+      '@nextbasecms/live-preview':
         specifier: workspace:*
         version: link:../live-preview
     devDependencies:
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
       vue:
         specifier: ^3.0.0
         version: 3.5.46
@@ -715,13 +712,13 @@ importers:
       '@dnd-kit/sortable':
         specifier: 10.0.0
         version: 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      '@payloadcms/graphql':
+      '@nextbasecms/graphql':
         specifier: workspace:*
         version: link:../graphql
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../translations
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../ui
       busboy:
@@ -794,9 +791,9 @@ importers:
       esbuild-sass-plugin:
         specifier: 3.3.1
         version: 3.3.1(esbuild@0.27.1)(sass-embedded@1.108.2)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
       swc-plugin-transform-remove-imports:
         specifier: 8.3.0
         version: 8.3.0
@@ -806,7 +803,7 @@ importers:
       '@eslint-react/eslint-plugin':
         specifier: 1.53.1
         version: 1.53.1(eslint@9.39.2(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(ts-api-utils@2.5.0(@typescript/typescript6@6.0.2))(typescript@7.0.2)
-      '@payloadcms/oxlint-plugin':
+      '@nextbasecms/oxlint-plugin':
         specifier: workspace:*
         version: link:../oxlint-plugin
       '@vitest/eslint-plugin':
@@ -837,12 +834,12 @@ importers:
         specifier: 1.88.0
         version: 1.88.0(oxlint-tsgolint@7.0.2004)
 
-  packages/payload:
+  packages/nextbase:
     dependencies:
       '@next/env':
         specifier: 16.5.0
         version: 16.5.0
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../translations
       '@standard-schema/spec':
@@ -988,7 +985,7 @@ importers:
         specifier: 6.2.3
         version: 6.2.3(@typescript/typescript6@6.0.2)(rollup@4.59.0)
 
-  packages/payload-cloud:
+  packages/nextbase-cloud:
     dependencies:
       '@aws-sdk/client-cognito-identity':
         specifier: ^3.614.0
@@ -1002,7 +999,7 @@ importers:
       '@aws-sdk/lib-storage':
         specifier: ^3.614.0
         version: 3.1183.0(@aws-sdk/client-s3@3.1183.0)
-      '@payloadcms/email-nodemailer':
+      '@nextbasecms/email-nodemailer':
         specifier: workspace:*
         version: link:../email-nodemailer
       amazon-cognito-identity-js:
@@ -1012,13 +1009,13 @@ importers:
         specifier: ^10.1.1
         version: 10.6.2
     devDependencies:
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/plugin-cloud-storage:
     dependencies:
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../ui
       find-node-modules:
@@ -1043,16 +1040,16 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/plugin-ecommerce:
     dependencies:
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../translations
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../ui
       qs-esm:
@@ -1065,7 +1062,7 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@payloadcms/next':
+      '@nextbasecms/next':
         specifier: workspace:*
         version: link:../next
       '@types/json-schema':
@@ -1077,19 +1074,19 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
       stripe:
         specifier: 18.3.0
         version: 18.3.0(@types/node@24.12.3)
 
   packages/plugin-form-builder:
     dependencies:
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../translations
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../ui
       escape-html:
@@ -1117,19 +1114,19 @@ importers:
       cross-env:
         specifier: 10.1.0
         version: 10.1.0
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/plugin-import-export:
     dependencies:
       '@faceless-ui/modal':
         specifier: 3.0.2
         version: 3.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../translations
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../ui
       csv-parse:
@@ -1142,9 +1139,9 @@ importers:
         specifier: 8.0.1
         version: 8.0.1
     devDependencies:
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/plugin-mcp:
     dependencies:
@@ -1155,46 +1152,46 @@ importers:
         specifier: 4.23.15
         version: 4.23.15
     devDependencies:
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../ui
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/plugin-multi-tenant:
     devDependencies:
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../translations
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../ui
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/plugin-nested-docs:
     devDependencies:
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/plugin-redirects:
     dependencies:
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../translations
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/plugin-search:
     dependencies:
-      '@payloadcms/next':
+      '@nextbasecms/next':
         specifier: workspace:*
         version: link:../next
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../ui
       react:
@@ -1210,9 +1207,9 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/plugin-sentry:
     dependencies:
@@ -1235,16 +1232,16 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/plugin-seo:
     dependencies:
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../translations
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../ui
       react:
@@ -1254,7 +1251,7 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@payloadcms/next':
+      '@nextbasecms/next':
         specifier: workspace:*
         version: link:../next
       '@types/react':
@@ -1263,16 +1260,16 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/plugin-stripe:
     dependencies:
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../translations
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../ui
       lodash.get:
@@ -1285,7 +1282,7 @@ importers:
         specifier: 14.0.0
         version: 14.0.0
     devDependencies:
-      '@payloadcms/next':
+      '@nextbasecms/next':
         specifier: workspace:*
         version: link:../next
       '@types/lodash.get':
@@ -1297,9 +1294,9 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.3)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/richtext-lexical:
     dependencies:
@@ -1345,10 +1342,10 @@ importers:
       '@lexical/utils':
         specifier: 0.53.0
         version: 0.53.0
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../translations
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../ui
       acorn:
@@ -1442,18 +1439,18 @@ importers:
       esbuild-sass-plugin:
         specifier: 3.3.1
         version: 3.3.1(esbuild@0.27.1)(sass-embedded@1.108.2)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
       swc-plugin-transform-remove-imports:
         specifier: 8.3.0
         version: 8.3.0
 
   packages/sdk:
     dependencies:
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
       qs-esm:
         specifier: 8.0.1
         version: 8.0.1
@@ -1469,45 +1466,45 @@ importers:
       '@azure/storage-blob':
         specifier: ^12.33.0
         version: 12.34.0(supports-color@10.2.2)
-      '@payloadcms/plugin-cloud-storage':
+      '@nextbasecms/plugin-cloud-storage':
         specifier: workspace:*
         version: link:../plugin-cloud-storage
     devDependencies:
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/storage-gcs:
     dependencies:
       '@google-cloud/storage':
         specifier: 7.19.0
         version: 7.19.0(supports-color@10.2.2)
-      '@payloadcms/plugin-cloud-storage':
+      '@nextbasecms/plugin-cloud-storage':
         specifier: workspace:*
         version: link:../plugin-cloud-storage
     devDependencies:
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/storage-r2:
     dependencies:
       '@aws-sdk/client-s3':
         specifier: ^3.614.0
         version: 3.1183.0
-      '@payloadcms/plugin-cloud-storage':
+      '@nextbasecms/plugin-cloud-storage':
         specifier: workspace:*
         version: link:../plugin-cloud-storage
-      '@payloadcms/storage-s3':
+      '@nextbasecms/storage-s3':
         specifier: workspace:*
         version: link:../storage-s3
     devDependencies:
       '@cloudflare/workers-types':
         specifier: 4.20260218.0
         version: 4.20260218.0
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/storage-s3:
     dependencies:
@@ -1520,39 +1517,39 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: ^3.614.0
         version: 3.1183.0
-      '@payloadcms/plugin-cloud-storage':
+      '@nextbasecms/plugin-cloud-storage':
         specifier: workspace:*
         version: link:../plugin-cloud-storage
     devDependencies:
       '@smithy/node-http-handler':
         specifier: 4.0.3
         version: 4.0.3
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/storage-vercel-blob:
     dependencies:
-      '@payloadcms/plugin-cloud-storage':
+      '@nextbasecms/plugin-cloud-storage':
         specifier: workspace:*
         version: link:../plugin-cloud-storage
       '@vercel/blob':
         specifier: 2.3.1
         version: 2.3.1
     devDependencies:
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/tanstack-start:
     dependencies:
-      '@payloadcms/graphql':
+      '@nextbasecms/graphql':
         specifier: workspace:*
         version: link:../graphql
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../translations
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../ui
       graphql:
@@ -1586,9 +1583,9 @@ importers:
       '@vitejs/plugin-rsc':
         specifier: ^0.5.38
         version: 0.5.41(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.7(@types/node@24.12.3)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -1605,9 +1602,9 @@ importers:
         specifier: 0.35.5
         version: 0.35.5(@types/node@24.12.3)
     devDependencies:
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   packages/translations:
     dependencies:
@@ -1669,7 +1666,7 @@ importers:
       '@monaco-editor/react':
         specifier: 4.7.0
         version: 4.7.0(monaco-editor@0.57.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../translations
       '@swc/helpers':
@@ -1760,28 +1757,28 @@ importers:
       esbuild-sass-plugin:
         specifier: 3.3.1
         version: 3.3.1(esbuild@0.27.1)(sass-embedded@1.108.2)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../payload
+        version: link:../nextbase
 
   templates/blank:
     dependencies:
-      '@payloadcms/db-mongodb':
+      '@nextbasecms/db-mongodb':
         specifier: workspace:*
         version: link:../../packages/db-mongodb
-      '@payloadcms/next':
+      '@nextbasecms/next':
         specifier: workspace:*
         version: link:../../packages/next
-      '@payloadcms/plugin-mcp':
+      '@nextbasecms/plugin-mcp':
         specifier: workspace:*
         version: link:../../packages/plugin-mcp
-      '@payloadcms/richtext-lexical':
+      '@nextbasecms/richtext-lexical':
         specifier: workspace:*
         version: link:../../packages/richtext-lexical
-      '@payloadcms/transformer-sharp':
+      '@nextbasecms/transformer-sharp':
         specifier: workspace:*
         version: link:../../packages/transformer-sharp
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       cross-env:
@@ -1796,9 +1793,9 @@ importers:
       next:
         specifier: 16.5.0
         version: 16.5.0(@babel/core@7.29.16(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@24.12.3)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../../packages/payload
+        version: link:../../packages/nextbase
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -1851,22 +1848,22 @@ importers:
 
   templates/blank-tanstack:
     dependencies:
-      '@payloadcms/db-mongodb':
+      '@nextbasecms/db-mongodb':
         specifier: workspace:*
         version: link:../../packages/db-mongodb
-      '@payloadcms/graphql':
+      '@nextbasecms/graphql':
         specifier: workspace:*
         version: link:../../packages/graphql
-      '@payloadcms/plugin-mcp':
+      '@nextbasecms/plugin-mcp':
         specifier: workspace:*
         version: link:../../packages/plugin-mcp
-      '@payloadcms/richtext-lexical':
+      '@nextbasecms/richtext-lexical':
         specifier: workspace:*
         version: link:../../packages/richtext-lexical
-      '@payloadcms/tanstack-start':
+      '@nextbasecms/tanstack-start':
         specifier: workspace:*
         version: link:../../packages/tanstack-start
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@tanstack/react-router':
@@ -1884,9 +1881,9 @@ importers:
       graphql:
         specifier: 16.8.1
         version: 16.8.1
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../../packages/payload
+        version: link:../../packages/nextbase
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -1951,37 +1948,37 @@ importers:
 
   templates/ecommerce:
     dependencies:
-      '@payloadcms/admin-bar':
+      '@nextbasecms/admin-bar':
         specifier: workspace:*
         version: link:../../packages/admin-bar
-      '@payloadcms/db-mongodb':
+      '@nextbasecms/db-mongodb':
         specifier: workspace:*
         version: link:../../packages/db-mongodb
-      '@payloadcms/email-nodemailer':
+      '@nextbasecms/email-nodemailer':
         specifier: workspace:*
         version: link:../../packages/email-nodemailer
-      '@payloadcms/live-preview-react':
+      '@nextbasecms/live-preview-react':
         specifier: workspace:*
         version: link:../../packages/live-preview-react
-      '@payloadcms/next':
+      '@nextbasecms/next':
         specifier: workspace:*
         version: link:../../packages/next
-      '@payloadcms/plugin-ecommerce':
+      '@nextbasecms/plugin-ecommerce':
         specifier: workspace:*
         version: link:../../packages/plugin-ecommerce
-      '@payloadcms/plugin-form-builder':
+      '@nextbasecms/plugin-form-builder':
         specifier: workspace:*
         version: link:../../packages/plugin-form-builder
-      '@payloadcms/plugin-seo':
+      '@nextbasecms/plugin-seo':
         specifier: workspace:*
         version: link:../../packages/plugin-seo
-      '@payloadcms/richtext-lexical':
+      '@nextbasecms/richtext-lexical':
         specifier: workspace:*
         version: link:../../packages/richtext-lexical
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../../packages/translations
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@radix-ui/react-accordion':
@@ -2047,9 +2044,9 @@ importers:
       next-themes:
         specifier: 0.4.6
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../../packages/payload
+        version: link:../../packages/nextbase
       prism-react-renderer:
         specifier: ^2.3.1
         version: 2.4.1(react@19.3.1)
@@ -2162,40 +2159,40 @@ importers:
 
   templates/website:
     dependencies:
-      '@payloadcms/admin-bar':
+      '@nextbasecms/admin-bar':
         specifier: workspace:*
         version: link:../../packages/admin-bar
-      '@payloadcms/db-mongodb':
+      '@nextbasecms/db-mongodb':
         specifier: workspace:*
         version: link:../../packages/db-mongodb
-      '@payloadcms/live-preview-react':
+      '@nextbasecms/live-preview-react':
         specifier: workspace:*
         version: link:../../packages/live-preview-react
-      '@payloadcms/next':
+      '@nextbasecms/next':
         specifier: workspace:*
         version: link:../../packages/next
-      '@payloadcms/plugin-form-builder':
+      '@nextbasecms/plugin-form-builder':
         specifier: workspace:*
         version: link:../../packages/plugin-form-builder
-      '@payloadcms/plugin-nested-docs':
+      '@nextbasecms/plugin-nested-docs':
         specifier: workspace:*
         version: link:../../packages/plugin-nested-docs
-      '@payloadcms/plugin-redirects':
+      '@nextbasecms/plugin-redirects':
         specifier: workspace:*
         version: link:../../packages/plugin-redirects
-      '@payloadcms/plugin-search':
+      '@nextbasecms/plugin-search':
         specifier: workspace:*
         version: link:../../packages/plugin-search
-      '@payloadcms/plugin-seo':
+      '@nextbasecms/plugin-seo':
         specifier: workspace:*
         version: link:../../packages/plugin-seo
-      '@payloadcms/richtext-lexical':
+      '@nextbasecms/richtext-lexical':
         specifier: workspace:*
         version: link:../../packages/richtext-lexical
-      '@payloadcms/transformer-sharp':
+      '@nextbasecms/transformer-sharp':
         specifier: workspace:*
         version: link:../../packages/transformer-sharp
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       '@radix-ui/react-checkbox':
@@ -2237,9 +2234,9 @@ importers:
       next-sitemap:
         specifier: ^4.2.3
         version: 4.2.3(next@16.5.0(@babel/core@7.29.16(supports-color@10.2.2))(@opentelemetry/api@1.10.0)(@playwright/test@1.63.0)(@types/node@24.12.3)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.108.2))
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../../packages/payload
+        version: link:../../packages/nextbase
       prism-react-renderer:
         specifier: ^2.3.1
         version: 2.4.1(react@19.3.1)
@@ -2356,121 +2353,118 @@ importers:
       '@opennextjs/cloudflare':
         specifier: 1.20.2
         version: 1.20.2(next@16.5.0(@babel/core@7.29.16(supports-color@10.2.2))(@opentelemetry/api@1.9.1)(@playwright/test@1.63.0)(@types/node@24.12.3)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(supports-color@10.2.2)(wrangler@4.168.0(@cloudflare/workers-types@4.20260218.0)(@types/node@24.12.3)(bufferutil@4.2.0)(vitest@5.0.1))
-      '@payloadcms/admin-bar':
+      '@nextbasecms/admin-bar':
         specifier: workspace:*
         version: link:../packages/admin-bar
-      '@payloadcms/db-d1-sqlite':
+      '@nextbasecms/db-d1-sqlite':
         specifier: workspace:*
         version: link:../packages/db-d1-sqlite
-      '@payloadcms/db-mongodb':
+      '@nextbasecms/db-mongodb':
         specifier: workspace:*
         version: link:../packages/db-mongodb
-      '@payloadcms/db-postgres':
+      '@nextbasecms/db-postgres':
         specifier: workspace:*
         version: link:../packages/db-postgres
-      '@payloadcms/db-sqlite':
+      '@nextbasecms/db-sqlite':
         specifier: workspace:*
         version: link:../packages/db-sqlite
-      '@payloadcms/db-vercel-postgres':
+      '@nextbasecms/db-vercel-postgres':
         specifier: workspace:*
         version: link:../packages/db-vercel-postgres
-      '@payloadcms/drizzle':
+      '@nextbasecms/drizzle':
         specifier: workspace:*
         version: link:../packages/drizzle
-      '@payloadcms/email-nodemailer':
+      '@nextbasecms/email-nodemailer':
         specifier: workspace:*
         version: link:../packages/email-nodemailer
-      '@payloadcms/email-resend':
+      '@nextbasecms/email-resend':
         specifier: workspace:*
         version: link:../packages/email-resend
-      '@payloadcms/figma':
-        specifier: latest
-        version: 1.0.0-beta.7(patch_hash=ffa130a9aec2ba056b33931ee61f83c379495fc9102a4b086c2bd8c9ed37da42)(@payloadcms/plugin-cloud-storage@packages+plugin-cloud-storage)(@payloadcms/richtext-lexical@packages+richtext-lexical)(@payloadcms/translations@packages+translations)(@payloadcms/ui@packages+ui)(bare-buffer@3.7.4)(payload@packages+payload)(react@19.3.1)
-      '@payloadcms/graphql':
+      '@nextbasecms/graphql':
         specifier: workspace:*
         version: link:../packages/graphql
-      '@payloadcms/kv-redis':
+      '@nextbasecms/kv-redis':
         specifier: workspace:*
         version: link:../packages/kv-redis
-      '@payloadcms/live-preview':
+      '@nextbasecms/live-preview':
         specifier: workspace:*
         version: link:../packages/live-preview
-      '@payloadcms/live-preview-react':
+      '@nextbasecms/live-preview-react':
         specifier: workspace:*
         version: link:../packages/live-preview-react
-      '@payloadcms/next':
+      '@nextbasecms/next':
         specifier: workspace:*
         version: link:../packages/next
-      '@payloadcms/payload-cloud':
+      '@nextbasecms/nextbase-cloud':
         specifier: workspace:*
-        version: link:../packages/payload-cloud
-      '@payloadcms/plugin-cloud-storage':
+        version: link:../packages/nextbase-cloud
+      '@nextbasecms/plugin-cloud-storage':
         specifier: workspace:*
         version: link:../packages/plugin-cloud-storage
-      '@payloadcms/plugin-ecommerce':
+      '@nextbasecms/plugin-ecommerce':
         specifier: workspace:*
         version: link:../packages/plugin-ecommerce
-      '@payloadcms/plugin-form-builder':
+      '@nextbasecms/plugin-form-builder':
         specifier: workspace:*
         version: link:../packages/plugin-form-builder
-      '@payloadcms/plugin-import-export':
+      '@nextbasecms/plugin-import-export':
         specifier: workspace:*
         version: link:../packages/plugin-import-export
-      '@payloadcms/plugin-mcp':
+      '@nextbasecms/plugin-mcp':
         specifier: workspace:*
         version: link:../packages/plugin-mcp
-      '@payloadcms/plugin-multi-tenant':
+      '@nextbasecms/plugin-multi-tenant':
         specifier: workspace:*
         version: link:../packages/plugin-multi-tenant
-      '@payloadcms/plugin-nested-docs':
+      '@nextbasecms/plugin-nested-docs':
         specifier: workspace:*
         version: link:../packages/plugin-nested-docs
-      '@payloadcms/plugin-redirects':
+      '@nextbasecms/plugin-redirects':
         specifier: workspace:*
         version: link:../packages/plugin-redirects
-      '@payloadcms/plugin-search':
+      '@nextbasecms/plugin-search':
         specifier: workspace:*
         version: link:../packages/plugin-search
-      '@payloadcms/plugin-sentry':
+      '@nextbasecms/plugin-sentry':
         specifier: workspace:*
         version: link:../packages/plugin-sentry
-      '@payloadcms/plugin-seo':
+      '@nextbasecms/plugin-seo':
         specifier: workspace:*
         version: link:../packages/plugin-seo
-      '@payloadcms/plugin-stripe':
+      '@nextbasecms/plugin-stripe':
         specifier: workspace:*
         version: link:../packages/plugin-stripe
-      '@payloadcms/richtext-lexical':
+      '@nextbasecms/richtext-lexical':
         specifier: workspace:*
         version: link:../packages/richtext-lexical
-      '@payloadcms/sdk':
+      '@nextbasecms/sdk':
         specifier: workspace:*
         version: link:../packages/sdk
-      '@payloadcms/storage-azure':
+      '@nextbasecms/storage-azure':
         specifier: workspace:*
         version: link:../packages/storage-azure
-      '@payloadcms/storage-gcs':
+      '@nextbasecms/storage-gcs':
         specifier: workspace:*
         version: link:../packages/storage-gcs
-      '@payloadcms/storage-r2':
+      '@nextbasecms/storage-r2':
         specifier: workspace:*
         version: link:../packages/storage-r2
-      '@payloadcms/storage-s3':
+      '@nextbasecms/storage-s3':
         specifier: workspace:*
         version: link:../packages/storage-s3
-      '@payloadcms/storage-vercel-blob':
+      '@nextbasecms/storage-vercel-blob':
         specifier: workspace:*
         version: link:../packages/storage-vercel-blob
-      '@payloadcms/tanstack-start':
+      '@nextbasecms/tanstack-start':
         specifier: workspace:*
         version: link:../packages/tanstack-start
-      '@payloadcms/transformer-sharp':
+      '@nextbasecms/transformer-sharp':
         specifier: workspace:*
         version: link:../packages/transformer-sharp
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../packages/translations
-      '@payloadcms/ui':
+      '@nextbasecms/ui':
         specifier: workspace:*
         version: link:../packages/ui
       '@sentry/nextjs':
@@ -2518,9 +2512,9 @@ importers:
       comment-json:
         specifier: ^4.2.3
         version: 4.6.2
-      create-payload-app:
+      create-nextbase-app:
         specifier: workspace:*
-        version: link:../packages/create-payload-app
+        version: link:../packages/create-nextbase-app
       csv-parse:
         specifier: ^5.6.0
         version: 5.6.0
@@ -2566,9 +2560,9 @@ importers:
       object-to-formdata:
         specifier: 4.5.1
         version: 4.5.1
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../packages/payload
+        version: link:../packages/nextbase
       pg:
         specifier: 8.20.0
         version: 8.20.0
@@ -2683,9 +2677,9 @@ importers:
       changelogen:
         specifier: ^0.6.2
         version: 0.6.2
-      create-payload-app:
+      create-nextbase-app:
         specifier: workspace:*
-        version: link:../../packages/create-payload-app
+        version: link:../../packages/create-nextbase-app
       csv-stringify:
         specifier: ^6.5.2
         version: 6.5.2
@@ -2695,26 +2689,26 @@ importers:
       open:
         specifier: ^10.1.0
         version: 10.2.0
-      payload:
+      nextbase:
         specifier: workspace:*
-        version: link:../../packages/payload
+        version: link:../../packages/nextbase
     devDependencies:
-      '@payloadcms/plugin-ecommerce':
+      '@nextbasecms/plugin-ecommerce':
         specifier: workspace:*
         version: link:../../packages/plugin-ecommerce
-      '@payloadcms/plugin-form-builder':
+      '@nextbasecms/plugin-form-builder':
         specifier: workspace:*
         version: link:../../packages/plugin-form-builder
-      '@payloadcms/plugin-import-export':
+      '@nextbasecms/plugin-import-export':
         specifier: workspace:*
         version: link:../../packages/plugin-import-export
-      '@payloadcms/plugin-multi-tenant':
+      '@nextbasecms/plugin-multi-tenant':
         specifier: workspace:*
         version: link:../../packages/plugin-multi-tenant
-      '@payloadcms/richtext-lexical':
+      '@nextbasecms/richtext-lexical':
         specifier: workspace:*
         version: link:../../packages/richtext-lexical
-      '@payloadcms/translations':
+      '@nextbasecms/translations':
         specifier: workspace:*
         version: link:../../packages/translations
       oxfmt:
@@ -6612,22 +6606,6 @@ packages:
   '@parcel/watcher@2.6.0':
     resolution: {integrity: sha512-7FNeNl8NCE7aINx7WXiKQrPYZWC/hvrTsmk6zmxbI7LTXE7hVek/n8AfVgpe2y82zl3w0HvCHN0bVKMBoJcC0w==}
     engines: {node: '>= 10.0.0'}
-
-  '@payloadcms/figma@1.0.0-beta.7':
-    resolution: {integrity: sha512-h2GXVqpg1mBuKTcWnodARaeKtL4w6Aiuf1L1p9enzgB6wYiEQMdhM18eOtkLaMAHdYZsbS7yrgykZODDHVMlng==}
-    hasBin: true
-    peerDependencies:
-      '@payloadcms/plugin-cloud-storage': '>=4.0.0-beta.9 <4.0.0-internal'
-      '@payloadcms/richtext-lexical': '>=4.0.0-beta.9 <4.0.0-internal'
-      '@payloadcms/translations': '>=4.0.0-beta.9 <4.0.0-internal'
-      '@payloadcms/ui': '>=4.0.0-beta.9 <4.0.0-internal'
-      payload: '>=4.0.0-beta.9 <4.0.0-internal'
-      react: 19.3.1
-    peerDependenciesMeta:
-      '@payloadcms/plugin-cloud-storage':
-        optional: true
-      '@payloadcms/richtext-lexical':
-        optional: true
 
   '@pinojs/redact@0.4.0':
     resolution: {integrity: sha512-k2ENnmBugE/rzQfEcdWHcCY+/FM3VLzH9cYEsbdsoqrvzAKRhUZeRNhAZvB8OitQJ1TBed3yqWtdjzS6wJKBwg==}
@@ -19467,39 +19445,6 @@ snapshots:
       '@parcel/watcher-win32-arm64': 2.6.0
       '@parcel/watcher-win32-x64': 2.6.0
     optional: true
-
-  '@payloadcms/figma@1.0.0-beta.7(patch_hash=ffa130a9aec2ba056b33931ee61f83c379495fc9102a4b086c2bd8c9ed37da42)(@payloadcms/plugin-cloud-storage@packages+plugin-cloud-storage)(@payloadcms/richtext-lexical@packages+richtext-lexical)(@payloadcms/translations@packages+translations)(@payloadcms/ui@packages+ui)(bare-buffer@3.7.4)(payload@packages+payload)(react@19.3.1)':
-    dependencies:
-      '@clack/prompts': 0.11.0
-      '@cloudflare/workers-types': 5.20261205.1
-      '@figma/rest-api-spec': 0.45.0
-      '@payloadcms/translations': link:packages/translations
-      '@payloadcms/ui': link:packages/ui
-      archiver: 7.0.1(bare-buffer@3.7.4)
-      arg: 5.0.2
-      conf: 13.1.0
-      cross-spawn: 7.1.2
-      dotenv: 16.4.7
-      env-paths: 3.0.0
-      jose: 6.2.12
-      jsonwebtoken: 9.0.3
-      open: 10.2.0
-      openapi-fetch: 0.15.0
-      payload: link:packages/payload
-      picocolors: 1.1.1
-      qs-esm: 8.0.1
-      react: 19.3.1
-      skills: 1.4.4
-      tar: 8.2.3
-      terminal-link: 5.0.0
-      ts-morph: 27.0.2
-    optionalDependencies:
-      '@payloadcms/plugin-cloud-storage': link:packages/plugin-cloud-storage
-      '@payloadcms/richtext-lexical': link:packages/richtext-lexical
-    transitivePeerDependencies:
-      - bare-abort-controller
-      - bare-buffer
-      - react-native-b4a
 
   '@pinojs/redact@0.4.0': {}
 

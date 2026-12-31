@@ -2,12 +2,12 @@
 
 This package provides a simple way to use [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) storage with Nextbase CMS.
 
-**NOTE:** This package removes the need to use `@payloadcms/plugin-cloud-storage` as was needed in upstream v2.x.
+**NOTE:** This package removes the need to use `@nextbasecms/plugin-cloud-storage` as was needed in upstream v2.x.
 
 ## Installation
 
 ```sh
-pnpm add @payloadcms/storage-vercel-blob
+pnpm add @nextbasecms/storage-vercel-blob
 ```
 
 ## Usage
@@ -18,7 +18,7 @@ pnpm add @payloadcms/storage-vercel-blob
 - When deploying to Vercel, server uploads are limited to 4.5MB. Set `clientUploads` to `true` to use upload instructions and send files directly to Vercel Blob.
 
 ```ts
-import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
+import { vercelBlobStorage } from '@nextbasecms/storage-vercel-blob'
 import { Media } from './collections/Media'
 import { MediaWithPrefix } from './collections/MediaWithPrefix'
 

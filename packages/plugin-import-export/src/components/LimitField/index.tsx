@@ -1,8 +1,8 @@
 'use client'
 
-import type { NumberFieldClientProps } from 'payload'
+import type { NumberFieldClientProps } from 'nextbase'
 
-import { NumberField, useDocumentInfo, useField, useListQuery } from '@payloadcms/ui'
+import { NumberField, useDocumentInfo, useField, useListQuery } from '@nextbasecms/ui'
 import React, { useEffect, useRef } from 'react'
 
 export const LimitField: React.FC<NumberFieldClientProps> = (props) => {

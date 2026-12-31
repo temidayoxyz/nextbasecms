@@ -1,11 +1,11 @@
 # Nextbase CMS with Next.js and MongoDB
 
-This starter registers Users, Media, Folders and Tags in [the CMS configuration](src/payload.config.ts). Review [collection access](src/collections) before inviting editors.
+This starter registers Users, Media, Folders and Tags in [the CMS configuration](src/nextbase.config.ts). Review [collection access](src/collections) before inviting editors.
 
 ## Start locally
 
 1. Use the Node.js version supported by [package.json](package.json) and run `pnpm install` from the generated project.
-2. Copy [.env.example](.env.example) to `.env`. Set `DATABASE_URL` to a separate MongoDB development database. Set `PAYLOAD_SECRET` to a unique random value and keep it out of Git.
+2. Copy [.env.example](.env.example) to `.env`. Set `DATABASE_URL` to a separate MongoDB development database. Set `NEXTBASE_SECRET` to a unique random value and keep it out of Git.
 3. Run `pnpm dev`. Open `/admin` on the Next.js origin printed in the terminal and create the first administrator.
 4. Upload a test image to Media and check the folder and tag collections.
 

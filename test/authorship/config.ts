@@ -1,8 +1,8 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
 import { fileURLToPath } from 'node:url'
 import path from 'path'
-import { createCreatedByField, createUpdatedByField } from 'payload'
+import { createCreatedByField, createUpdatedByField } from 'nextbase'
 
 import { buildConfigWithDefaults } from '../buildConfigWithDefaults.js'
 import { devUser } from '../credentials.js'
@@ -33,8 +33,8 @@ const openAccess = {
   update: () => true,
 }
 
-export const seed: NonNullable<Config['onInit']> = async (payload) => {
-  await payload.create({
+export const seed: NonNullable<Config['onInit']> = async (nextbase) => {
+  await nextbase.create({
     collection: usersSlug,
     data: {
       email: devUser.email,
@@ -44,10 +44,10 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   })
 
   // A second user used by access-control tests; `users` read is restricted to own record.
-  await payload.create({
+  await nextbase.create({
     collection: usersSlug,
     data: {
-      email: 'other@payloadcms.com',
+      email: 'other@nextbasecms.com',
       password: devUser.password,
     },
     overrideAccess: true,
@@ -224,7 +224,7 @@ export default buildConfigWithDefaults({
       },
     ],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
   disableAutoLogin: true,

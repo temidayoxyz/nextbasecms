@@ -1,6 +1,6 @@
 'use client'
 
-import type { ClientWidget, FormState } from 'payload'
+import type { ClientWidget, FormState } from 'nextbase'
 
 import React, { useEffect, useMemo, useState } from 'react'
 import { v4 as uuid } from 'uuid'

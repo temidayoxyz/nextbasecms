@@ -1,4 +1,4 @@
-import { withPayload } from '@payloadcms/tanstack-start'
+import { withNextbase } from '@nextbasecms/tanstack-start'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import rsc from '@vitejs/plugin-rsc'
@@ -9,7 +9,7 @@ import { defineConfig } from 'vite'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig(
-  withPayload(
+  withNextbase(
     ({ pluginOptions }) => ({
       plugins: [
         rsc(pluginOptions.rsc),
@@ -26,13 +26,13 @@ export default defineConfig(
         warmup: {
           clientFiles: [
             './src/app/__root.tsx',
-            './src/app/_payload.tsx',
-            './src/app/_payload/admin.index.tsx',
-            './src/app/_payload/admin.$.tsx',
+            './src/app/_nextbase.tsx',
+            './src/app/_nextbase/admin.index.tsx',
+            './src/app/_nextbase/admin.$.tsx',
           ],
         },
       },
     }),
-    { payloadConfigPath: path.resolve(__dirname, 'src', 'payload.config.ts') },
+    { nextbaseConfigPath: path.resolve(__dirname, 'src', 'nextbase.config.ts') },
   ),
 )

@@ -2,7 +2,7 @@
  * Export-specific batch processor for processing documents in batches during export.
  * Uses the generic batch processing utilities from useBatchProcessor.
  */
-import type { PayloadRequest, SelectType, Sort, User, Where } from 'payload'
+import type { NextbaseRequest, SelectType, Sort, User, Where } from 'nextbase'
 
 import type { ExportAfterHook, ExportBeforeHook, ExportDoc } from '../types.js'
 
@@ -42,7 +42,7 @@ export interface ExportProcessOptions<TDoc = unknown> {
   collectionSlug: string
   exportDoc: ExportDoc
   /**
-   * Arguments to pass to payload.find()
+   * Arguments to pass to nextbase.find()
    */
   findArgs: ExportFindArgs
   /**
@@ -59,9 +59,9 @@ export interface ExportProcessOptions<TDoc = unknown> {
    */
   maxDocs: number
   /**
-   * The Payload request object
+   * The Nextbase request object
    */
-  req: PayloadRequest
+  req: NextbaseRequest
   /**
    * Starting page for pagination (default: 1)
    */
@@ -162,14 +162,14 @@ export function createExportBatchProcessor(options: ExportBatchProcessorOptions 
         break
       }
 
-      const result = await req.payload.find({
+      const result = await req.nextbase.find({
         ...findArgs,
         limit: Math.min(batchSize, remaining),
         page: currentPage,
       })
 
       if (debug) {
-        req.payload.logger.debug(
+        req.nextbase.logger.debug(
           `Processing export batch ${currentPage} with ${result.docs.length} documents`,
         )
       }
@@ -272,14 +272,14 @@ export function createExportBatchProcessor(options: ExportBatchProcessorOptions 
         break
       }
 
-      const result = await req.payload.find({
+      const result = await req.nextbase.find({
         ...findArgs,
         limit: Math.min(batchSize, remaining),
         page: currentPage,
       })
 
       if (debug) {
-        req.payload.logger.debug(
+        req.nextbase.logger.debug(
           `Streaming export batch ${currentPage} with ${result.docs.length} documents`,
         )
       }
@@ -358,14 +358,14 @@ export function createExportBatchProcessor(options: ExportBatchProcessorOptions 
         break
       }
 
-      const result = await req.payload.find({
+      const result = await req.nextbase.find({
         ...findArgs,
         limit: Math.min(batchSize, remaining),
         page: currentPage,
       })
 
       if (debug) {
-        req.payload.logger.debug(
+        req.nextbase.logger.debug(
           `Scanning columns from batch ${currentPage} with ${result.docs.length} documents`,
         )
       }
@@ -387,7 +387,7 @@ export function createExportBatchProcessor(options: ExportBatchProcessorOptions 
     }
 
     if (debug) {
-      req.payload.logger.debug(`Discovered ${columns.length} columns`)
+      req.nextbase.logger.debug(`Discovered ${columns.length} columns`)
     }
 
     return columns

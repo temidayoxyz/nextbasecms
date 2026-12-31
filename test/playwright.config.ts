@@ -12,7 +12,7 @@ dotenv.config({ path: path.resolve(dirname, 'test.env') })
 dotenv.config({ path: path.resolve(dirname, '..', '.env') })
 
 const CI = process.env.CI === 'true'
-const isTanStack = process.env.PAYLOAD_FRAMEWORK === 'tanstack-start'
+const isTanStack = process.env.NEXTBASE_FRAMEWORK === 'tanstack-start'
 const a11yReporters: ReporterDescription[] =
   process.env.A11Y_REPORT_PATH || process.env.A11Y_REPORT_DIR
     ? [[path.resolve(dirname, '../.github/scripts/a11y/reporter.mjs')]]

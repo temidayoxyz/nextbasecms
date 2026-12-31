@@ -34,10 +34,10 @@ function visit(name) {
 }
 const site = read(join(root, 'templates/website/package.json'))
 for (const dep of Object.keys(site.dependencies)) {
-  visit(dep === '@payloadcms/db-mongodb' ? '@payloadcms/db-' + db : dep)
+  visit(dep === '@nextbasecms/db-mongodb' ? '@nextbasecms/db-' + db : dep)
 }
 if (missing.length) throw Error('Build missing package outputs first\n' + missing.join('\n'))
-if (!selected.has('@payloadcms/db-' + db)) throw Error('Missing adapter package')
+if (!selected.has('@nextbasecms/db-' + db)) throw Error('Missing adapter package')
 if (mode === '--check') {
   console.log('Verified entry points for', selected.size, 'workspace packages')
 } else {

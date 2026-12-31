@@ -1,1 +1,1 @@
-export { withPayload } from './withPayload/index.js'
+export { withNextbase } from './withNextbase/index.js'

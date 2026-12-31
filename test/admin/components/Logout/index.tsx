@@ -1,6 +1,6 @@
 'use client'
 
-import { LogOutIcon, PopupList, useConfig } from '@payloadcms/ui'
+import { LogOutIcon, PopupList, useConfig } from '@nextbasecms/ui'
 import React from 'react'
 
 export const Logout: React.FC = () => {

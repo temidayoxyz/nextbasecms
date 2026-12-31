@@ -1,14 +1,14 @@
-import type { PayloadTypesShape, SanitizedPermissions } from 'payload'
+import type { NextbaseTypesShape, SanitizedPermissions } from 'nextbase'
 
-import type { PayloadSDK } from '../index.js'
+import type { NextbaseSDK } from '../index.js'
 
 /**
  * `access` takes no options yet. The object is there so options can be added without a breaking change.
  */
 export type AccessOptions = Record<string, never>
 
-export async function access<T extends PayloadTypesShape>(
-  sdk: PayloadSDK<T>,
+export async function access<T extends NextbaseTypesShape>(
+  sdk: NextbaseSDK<T>,
   _options: AccessOptions,
   init?: RequestInit,
 ): Promise<SanitizedPermissions> {

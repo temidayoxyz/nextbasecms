@@ -1,6 +1,6 @@
-import type { MetaConfig } from 'payload'
+import type { MetaConfig } from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
+import { getTranslation } from '@nextbasecms/translations'
 
 import type { GenerateEditViewMetadata } from '../API/generateAPIViewMetadata.js'
 
@@ -35,7 +35,7 @@ export const generateEditViewMetadata: GenerateEditViewMetadata = async ({
   const metaToUse: MetaConfig = {
     ...(config.admin.meta || {}),
     description: `${verb} - ${entityLabel}`,
-    keywords: `${entityLabel}, Payload, CMS`,
+    keywords: `${entityLabel}, Nextbase, CMS`,
     title: `${verb} - ${entityLabel}`,
   }
 

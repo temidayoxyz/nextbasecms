@@ -1,6 +1,6 @@
 /* eslint-disable perfectionist/sort-classes */
 
-import type { WidgetWidth } from 'payload'
+import type { WidgetWidth } from 'nextbase'
 
 import { expect, type Locator, type Page } from '@playwright/test'
 

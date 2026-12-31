@@ -1,9 +1,9 @@
-import type { CollectionAfterLoginHook } from 'payload'
+import type { CollectionAfterLoginHook } from 'nextbase'
 
-import { mergeHeaders, generateCookie, getCookieExpiration } from 'payload'
+import { mergeHeaders, generateCookie, getCookieExpiration } from 'nextbase'
 
 export const setCookieBasedOnDomain: CollectionAfterLoginHook = async ({ req, user }) => {
-  const relatedOrg = await req.payload.find({
+  const relatedOrg = await req.nextbase.find({
     collection: 'tenants',
     depth: 0,
     limit: 1,
@@ -15,10 +15,10 @@ export const setCookieBasedOnDomain: CollectionAfterLoginHook = async ({ req, us
     overrideAccess: true,
   })
 
-  // If a matching tenant is found, set the 'payload-tenant' cookie
+  // If a matching tenant is found, set the 'nextbase-tenant' cookie
   if (relatedOrg && relatedOrg.docs.length > 0) {
     const tenantCookie = generateCookie({
-      name: 'payload-tenant',
+      name: 'nextbase-tenant',
       expires: getCookieExpiration({ seconds: 7200 }),
       path: '/',
       returnCookieAsObject: false,

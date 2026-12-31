@@ -36,7 +36,7 @@ async function main() {
   const packageWhitelist = all
     ? undefined
     : [
-        'payload',
+        'nextbase',
         'db-mongodb',
         'db-postgres',
         'db-d1-sqlite',
@@ -46,7 +46,7 @@ async function main() {
         'graphql',
         'live-preview-react',
         'next',
-        'payload-cloud',
+        'nextbase-cloud',
         'plugin-form-builder',
         'plugin-ecommerce',
         'plugin-nested-docs',

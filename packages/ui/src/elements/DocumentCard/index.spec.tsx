@@ -1,4 +1,4 @@
-import type { LinkAdapterProps, RouterAdapterRouter } from 'payload'
+import type { LinkAdapterProps, RouterAdapterRouter } from 'nextbase'
 
 import { expect, test, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'

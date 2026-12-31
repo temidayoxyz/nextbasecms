@@ -7,7 +7,7 @@ import type { WidgetInstanceClient } from './index.client.js'
 
 import { useDashboardLayout } from './useDashboardLayout.js'
 
-vi.mock('payload/shared', () => ({ PREFERENCE_KEYS: { DASHBOARD_LAYOUT: 'dashboard-layout' } }))
+vi.mock('nextbase/shared', () => ({ PREFERENCE_KEYS: { DASHBOARD_LAYOUT: 'dashboard-layout' } }))
 vi.mock('../../../../elements/ConfirmationModal/index.js', () => ({
   ConfirmationModal: () => null,
 }))

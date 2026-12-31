@@ -8,11 +8,11 @@ import { maxIdentifierLength } from './validateIdentifierLength.js'
 const buildAdapter = (
   rawTables: DrizzleAdapter['rawTables'],
   warn: (...args: any[]) => void = () => {},
-): Pick<DrizzleAdapter, 'payload' | 'rawTables'> =>
+): Pick<DrizzleAdapter, 'nextbase' | 'rawTables'> =>
   ({
-    payload: { logger: { warn } },
+    nextbase: { logger: { warn } },
     rawTables,
-  }) as unknown as Pick<DrizzleAdapter, 'payload' | 'rawTables'>
+  }) as unknown as Pick<DrizzleAdapter, 'nextbase' | 'rawTables'>
 
 const longName = (char: string) => char.repeat(maxIdentifierLength + 1)
 

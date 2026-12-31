@@ -1,4 +1,4 @@
-import type { User } from '../../../../payload-types'
+import type { User } from '../../../../nextbase-types'
 
 export const rest = async (
   url: string,

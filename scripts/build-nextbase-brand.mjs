@@ -68,9 +68,9 @@ await writeFile(
 
 const ui = new URL('../packages/ui/src/assets/', import.meta.url)
 for (const [source, target] of [
-  ['favicon.png', 'payload-favicon-dark.png'],
-  ['favicon-inverse.png', 'payload-favicon-light.png'],
-  ['compact.svg', 'payload-favicon.svg'],
+  ['favicon.png', 'nextbase-favicon-dark.png'],
+  ['favicon-inverse.png', 'nextbase-favicon-light.png'],
+  ['compact.svg', 'nextbase-favicon.svg'],
 ]) {
   await copyFile(new URL(source, dir), new URL(target, ui))
 }

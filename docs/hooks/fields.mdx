@@ -11,7 +11,7 @@ Field Hooks are [Hooks](./overview) that run on Documents on a per-field basis. 
 To add Hooks to a Field, use the `hooks` property in your [Field Config](../fields/overview):
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const FieldWithHooks: Field = {
   // ...
@@ -37,7 +37,7 @@ All Field Hooks accept an array of synchronous or asynchronous functions. These 
 To add hooks to a Field, use the `hooks` property in your [Field Config](../fields/overview):
 
 ```ts
-import type { Field } from 'payload';
+import type { Field } from 'nextbase';
 
 const FieldWithHooks: Field = {
   name: 'name',
@@ -100,7 +100,7 @@ Please do note that this does not run before client-side validation. If you rend
 3. `validate` runs on the server
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 const usernameField: Field = {
   name: 'username',
@@ -127,7 +127,7 @@ Immediately before validation, beforeChange hooks run during `create`, `update`,
 On-demand validation runs this hook with `operation: 'validate'` but does not run `afterChange`. Use the `operation` argument to skip external calls and other side effects that should only run when data is saved.
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 const emailField: Field = {
   name: 'email',
@@ -155,7 +155,7 @@ The `afterChange` hook is executed after a field's value has been changed and sa
 for post-processing or triggering side effects based on the new value of the field.
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 const membershipStatusField: Field = {
   name: 'membershipStatus',
@@ -192,7 +192,7 @@ The `afterRead` hook is invoked after a field value is read from the database. T
 transforming the field data for output.
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 const dateField: Field = {
   name: 'createdAt',
@@ -223,7 +223,7 @@ By Default, unique and required text fields Nextbase CMS will append "- Copy" to
 Here is an example of a number field with a hook that increments the number to avoid unique constraint errors when duplicating a document:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 const numberField: Field = {
   name: 'number',
@@ -244,7 +244,7 @@ const numberField: Field = {
 Nextbase CMS exports a type for field hooks which can be accessed and used as follows:
 
 ```ts
-import type { FieldHook } from 'payload'
+import type { FieldHook } from 'nextbase'
 
 // Field hook type is a generic that takes three arguments:
 // 1: The document type
@@ -274,8 +274,8 @@ const exampleFieldHook: ExampleFieldHook = (args) => {
 Here's a real-world example using generated Nextbase CMS types:
 
 ```ts
-import type { FieldHook } from 'payload'
-import type { Post } from '@/payload-types'
+import type { FieldHook } from 'nextbase'
+import type { Post } from '@/nextbase-types'
 
 // Hook for a text field in a Post collection
 type PostTitleHook = FieldHook<Post, string, Post>

@@ -1,4 +1,4 @@
-import type { UploadFilePreviewClientProps } from 'payload'
+import type { UploadFilePreviewClientProps } from 'nextbase'
 
 import React from 'react'
 

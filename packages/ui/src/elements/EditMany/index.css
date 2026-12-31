@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .edit-many__form {
     display: flex;
     flex-direction: column;

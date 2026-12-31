@@ -1,4 +1,4 @@
-import type { AccessArgs, CollectionConfig } from 'payload'
+import type { AccessArgs, CollectionConfig } from 'nextbase'
 
 import type { TenantAccessConfig } from './addCollectionAccess.js'
 

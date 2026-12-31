@@ -1,12 +1,12 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
 import { v4 as uuid } from 'uuid'
 
 import { devUser } from '../credentials.js'
 import { apiKeysSlug } from './shared.js'
 
-export const seed: Config['onInit'] = async (payload) => {
-  await payload.create({
+export const seed: Config['onInit'] = async (nextbase) => {
+  await nextbase.create({
     collection: 'users',
     data: {
       custom: 'Hello, world!',
@@ -17,7 +17,7 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: apiKeysSlug,
     data: {
       apiKey: uuid(),
@@ -25,7 +25,7 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: apiKeysSlug,
     data: {
       apiKey: uuid(),

@@ -1,6 +1,6 @@
 'use client'
 
-import { RenderTitle } from '@payloadcms/ui'
+import { RenderTitle } from '@nextbasecms/ui'
 import React from 'react'
 
 import { Section, Variant } from '../shared.js'

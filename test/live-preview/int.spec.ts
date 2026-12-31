@@ -2,14 +2,14 @@ import {
   handleMessage as handleMessageImport,
   type LivePreviewMessageEvent,
   mergeData as mergeDataImport,
-} from '@payloadcms/live-preview'
-import { handleLivePreview, handlePreview } from '@payloadcms/ui/rsc'
+} from '@nextbasecms/live-preview'
+import { handleLivePreview, handlePreview } from '@nextbasecms/ui/rsc'
 import path from 'path'
-import { createPayloadRequest, getFileByPath } from 'payload'
+import { createNextbaseRequest, getFileByPath } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect } from 'vitest'
 
-import type { Media, Page, Post, Tenant } from './payload-types.js'
+import type { Media, Page, Post, Tenant } from './nextbase-types.js'
 
 import { conditionalURLSlug, pagesSlug, postsSlug, tenantsSlug } from './shared.js'
 
@@ -40,12 +40,12 @@ test.suite('Collections - Live Preview', suiteOptions, () => {
   ) => Promise<Record<string, any>> = mergeDataImport as any
   let createPageWithInitialData: (initialData: Partial<Page>) => Promise<Page>
 
-  test.beforeAll(async ({ payloadInstance: payload, restClientInstance: restClient }) => {
+  test.beforeAll(async ({ nextbaseInstance: nextbase, restClientInstance: restClient }) => {
     const requestHandler: CollectionPopulationRequestHandler = ({ data, endpoint }) => {
       const url = `/${endpoint}`
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
-        'X-Payload-HTTP-Method-Override': 'GET',
+        'X-Nextbase-HTTP-Method-Override': 'GET',
       }
 
       return restClient.POST(url as any, {
@@ -76,7 +76,7 @@ test.suite('Collections - Live Preview', suiteOptions, () => {
     }
 
     createPageWithInitialData = async (initialData) => {
-      await payload.db.deleteOne({
+      await nextbase.db.deleteOne({
         collection: pagesSlug,
         where: {
           slug: {
@@ -86,7 +86,7 @@ test.suite('Collections - Live Preview', suiteOptions, () => {
         returning: false,
       })
 
-      return payload.create({
+      return nextbase.create({
         collection: pagesSlug,
         depth: 0,
         data: {
@@ -97,7 +97,7 @@ test.suite('Collections - Live Preview', suiteOptions, () => {
       })
     }
 
-    tenant = await payload.create({
+    tenant = await nextbase.create({
       collection: tenantsSlug,
       data: {
         title: 'Tenant 1',
@@ -111,7 +111,7 @@ test.suite('Collections - Live Preview', suiteOptions, () => {
     const file = (await getFileByPath(filePath))!
     file.name = 'image-1.jpg'
 
-    media = await payload.create({
+    media = await nextbase.create({
       collection: 'media',
       data: {
         alt: 'Image 1',
@@ -120,7 +120,7 @@ test.suite('Collections - Live Preview', suiteOptions, () => {
       overrideAccess: true,
     })
 
-    testPost = await payload.create({
+    testPost = await nextbase.create({
       collection: postsSlug,
       data: {
         slug: 'post-1',
@@ -145,7 +145,7 @@ test.suite('Collections - Live Preview', suiteOptions, () => {
           data: {
             title: 'Test Page (Changed)',
           },
-          type: 'payload-live-preview',
+          type: 'nextbase-live-preview',
         },
       } as MessageEvent as LivePreviewMessageEvent<Page>,
       initialData: {
@@ -737,7 +737,7 @@ test.suite('Collections - Live Preview', suiteOptions, () => {
     await lexicalTest('richTextLexicalLocalized')
   })
 
-  test('— relationships - re-populates externally updated relationships', async ({ payload }) => {
+  test('— relationships - re-populates externally updated relationships', async ({ nextbase }) => {
     const initialData = await createPageWithInitialData({
       title: 'Test Page',
     })
@@ -771,7 +771,7 @@ test.suite('Collections - Live Preview', suiteOptions, () => {
     ])
 
     // Update the test post
-    const updatedTestPost = await payload.update({
+    const updatedTestPost = await nextbase.update({
       collection: postsSlug,
       id: testPost.id,
       data: {
@@ -806,8 +806,8 @@ test.suite('Collections - Live Preview', suiteOptions, () => {
     ])
   })
 
-  test('— relationships - populates localized relationships', async ({ payload }) => {
-    const post = await payload.create({
+  test('— relationships - populates localized relationships', async ({ nextbase }) => {
+    const post = await nextbase.create({
       collection: postsSlug,
       data: {
         title: 'Test Post',
@@ -822,7 +822,7 @@ test.suite('Collections - Live Preview', suiteOptions, () => {
       overrideAccess: true,
     })
 
-    await payload.update({
+    await nextbase.update({
       id: post.id,
       locale: 'en',
       collection: postsSlug,
@@ -832,7 +832,7 @@ test.suite('Collections - Live Preview', suiteOptions, () => {
       overrideAccess: true,
     })
 
-    const page = await payload.create({
+    const page = await nextbase.create({
       collection: pagesSlug,
       data: {
         title: 'Test Page',
@@ -975,18 +975,18 @@ test.suite('Collections - Live Preview', suiteOptions, () => {
   })
 
   test('should pass the frontendURL of the document to the preview functions', async ({
-    payload,
+    nextbase,
   }) => {
-    const doc = await payload.create({
+    const doc = await nextbase.create({
       collection: conditionalURLSlug,
       data: { enabled: true },
       overrideAccess: true,
     })
 
-    const req = await createPayloadRequest({ payload })
+    const req = await createNextbaseRequest({ nextbase })
     const args = {
       collectionSlug: conditionalURLSlug,
-      config: payload.config,
+      config: nextbase.config,
       data: doc,
       operation: 'update' as const,
       req,
@@ -995,18 +995,18 @@ test.suite('Collections - Live Preview', suiteOptions, () => {
     const { previewURL } = await handlePreview(args)
     const { livePreviewURL } = await handleLivePreview(args)
 
-    await payload.delete({ id: doc.id, collection: conditionalURLSlug, overrideAccess: true })
+    await nextbase.delete({ id: doc.id, collection: conditionalURLSlug, overrideAccess: true })
 
     expect(doc).not.toHaveProperty('frontendURL')
     expect(previewURL).toBe('/live-preview/static')
     expect(livePreviewURL).toBe('/live-preview/static')
   })
 
-  test('should reuse the frontendURL passed to the preview functions', async ({ payload }) => {
-    const req = await createPayloadRequest({ payload })
+  test('should reuse the frontendURL passed to the preview functions', async ({ nextbase }) => {
+    const req = await createNextbaseRequest({ nextbase })
     const args = {
       collectionSlug: conditionalURLSlug,
-      config: payload.config,
+      config: nextbase.config,
       data: { id: 'unsaved', enabled: true },
       frontendURL: '/from-form-state',
       operation: 'update' as const,

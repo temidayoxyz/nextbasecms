@@ -1,6 +1,6 @@
 'use client'
-import { useConfig } from '@payloadcms/ui'
-import { formatAdminURL } from 'payload/shared'
+import { useConfig } from '@nextbasecms/ui'
+import { formatAdminURL } from 'nextbase/shared'
 import { useEffect, useState } from 'react'
 
 export const BeforeDashboardClient = () => {

@@ -1,7 +1,7 @@
-import type { I18nClient } from '@payloadcms/translations'
+import type { I18nClient } from '@nextbasecms/translations'
 
-import { type ClientFieldSchemaMap, type FieldSchemaMap, type Payload } from 'payload'
-import { getFromImportMap } from 'payload/shared'
+import { type ClientFieldSchemaMap, type FieldSchemaMap, type Nextbase } from 'nextbase'
+import { getFromImportMap } from 'nextbase/shared'
 
 import type {
   BaseClientFeatureProps,
@@ -14,7 +14,7 @@ type Args = {
   fieldSchemaMap: FieldSchemaMap
   i18n: I18nClient
   path: string
-  payload: Payload
+  nextbase: Nextbase
   sanitizedEditorConfig: SanitizedServerEditorConfig
   schemaPath: string
 }
@@ -44,12 +44,12 @@ export function initLexicalFeatures(args: Args): {
     /**
      * Handle client features
      */
-    const ClientFeaturePayloadComponent = resolvedFeature.ClientFeature
+    const ClientFeatureNextbaseComponent = resolvedFeature.ClientFeature
 
-    if (ClientFeaturePayloadComponent) {
+    if (ClientFeatureNextbaseComponent) {
       const clientFeatureProvider = getFromImportMap<FeatureProviderProviderClient>({
-        importMap: args.payload.importMap,
-        PayloadComponent: ClientFeaturePayloadComponent,
+        importMap: args.nextbase.importMap,
+        NextbaseComponent: ClientFeatureNextbaseComponent,
         schemaPath: 'lexical-clientComponent',
         silent: true,
       })
@@ -63,10 +63,10 @@ export function initLexicalFeatures(args: Args): {
       clientFeatureProps.featureKey = resolvedFeature.key
       clientFeatureProps.order = resolvedFeature.order
       if (
-        typeof ClientFeaturePayloadComponent === 'object' &&
-        ClientFeaturePayloadComponent.clientProps
+        typeof ClientFeatureNextbaseComponent === 'object' &&
+        ClientFeatureNextbaseComponent.clientProps
       ) {
-        clientFeatureProps.clientProps = ClientFeaturePayloadComponent.clientProps
+        clientFeatureProps.clientProps = ClientFeatureNextbaseComponent.clientProps
       }
       // As clientFeatureProvider is a client function, we cannot execute it on the server here. Thus, the client will have to execute clientFeatureProvider with its props
       clientFeatures[featureKey] = { clientFeatureProps, clientFeatureProvider }
@@ -99,10 +99,10 @@ export function initLexicalFeatures(args: Args): {
       typeof resolvedFeature.componentImports === 'object' &&
       !Array.isArray(resolvedFeature.componentImports)
     ) {
-      for (const [key, payloadComponent] of Object.entries(resolvedFeature.componentImports)) {
+      for (const [key, nextbaseComponent] of Object.entries(resolvedFeature.componentImports)) {
         const resolvedComponent = getFromImportMap({
-          importMap: args.payload.importMap,
-          PayloadComponent: payloadComponent,
+          importMap: args.nextbase.importMap,
+          NextbaseComponent: nextbaseComponent,
           schemaPath: 'lexical-clientComponent',
           silent: true,
         })

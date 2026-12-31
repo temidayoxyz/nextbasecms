@@ -13,7 +13,7 @@ const server = spawn(
   {
     stdio: ['ignore', 'pipe', 'inherit'],
     windowsHide: true,
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', PAYLOAD_TELEMETRY_DISABLED: '1' },
+    env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1', NEXTBASE_TELEMETRY_DISABLED: '1' },
   },
 )
 try {

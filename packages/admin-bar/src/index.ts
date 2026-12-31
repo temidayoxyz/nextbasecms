@@ -1,2 +1,2 @@
-export { PayloadAdminBar } from './AdminBar.js'
-export type { PayloadAdminBarProps, PayloadMeUser } from './types.js'
+export { NextbaseAdminBar } from './AdminBar.js'
+export type { NextbaseAdminBarProps, NextbaseMeUser } from './types.js'

@@ -1,9 +1,9 @@
-import type { Config } from 'payload'
+import type { Config } from 'nextbase'
 
 import { devUser } from '../../credentials.js'
 
-export const seed: Config['onInit'] = async (payload) => {
-  await payload.create({
+export const seed: Config['onInit'] = async (nextbase) => {
+  await nextbase.create({
     collection: 'users',
     data: {
       email: devUser.email,
@@ -13,7 +13,7 @@ export const seed: Config['onInit'] = async (payload) => {
   })
 
   // Seed some sample posts
-  await payload.create({
+  await nextbase.create({
     collection: 'posts',
     data: {
       content: 'This is the content of the first post.',
@@ -22,7 +22,7 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'posts',
     data: {
       content: 'This is the content of the second post.',
@@ -31,7 +31,7 @@ export const seed: Config['onInit'] = async (payload) => {
     overrideAccess: true,
   })
 
-  await payload.create({
+  await nextbase.create({
     collection: 'posts',
     data: {
       content: 'This is the content of the third post.',

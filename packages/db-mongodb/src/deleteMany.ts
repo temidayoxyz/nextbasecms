@@ -1,6 +1,6 @@
 import type { DeleteOptions } from 'mongodb'
 
-import { type DeleteMany } from 'payload'
+import { type DeleteMany } from 'nextbase'
 
 import type { MongooseAdapter } from './index.js'
 

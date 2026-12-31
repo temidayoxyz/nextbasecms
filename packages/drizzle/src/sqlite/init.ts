@@ -1,4 +1,4 @@
-import type { Init } from 'payload'
+import type { Init } from 'nextbase'
 
 import type { DrizzleAdapter } from '../types.js'
 import type { BaseSQLiteAdapter } from './types.js'
@@ -17,8 +17,8 @@ export const init: Init = async function init(this: BaseSQLiteAdapter) {
   this.rawRelations = {}
   this.rawTables = {}
 
-  if (this.payload.config.localization) {
-    locales = this.payload.config.localization.locales.map(({ code }) => code)
+  if (this.nextbase.config.localization) {
+    locales = this.nextbase.config.localization.locales.map(({ code }) => code)
   }
 
   const adapter = this as unknown as DrizzleAdapter

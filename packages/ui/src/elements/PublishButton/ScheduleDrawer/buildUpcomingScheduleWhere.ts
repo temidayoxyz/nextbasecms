@@ -1,4 +1,4 @@
-import type { Where } from 'payload'
+import type { Where } from 'nextbase'
 
 type Args = {
   collectionSlug?: string

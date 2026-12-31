@@ -1,6 +1,6 @@
 import { generateEmailHTML } from './generateEmailHTML'
 
-import { sanitizeUserDataForEmail } from 'payload/shared'
+import { sanitizeUserDataForEmail } from 'nextbase/shared'
 
 type User = {
   email: string
@@ -21,7 +21,7 @@ export const generateVerificationEmail = async (
     content: `<p>Hi${user.name ? ' ' + sanitizeUserDataForEmail(user.name) : ''}! Validate your account by clicking the button below.</p>`,
     cta: {
       buttonLabel: 'Verify',
-      url: `${process.env.PAYLOAD_PUBLIC_SERVER_URL}/verify?token=${token}&email=${user.email}`,
+      url: `${process.env.NEXTBASE_PUBLIC_SERVER_URL}/verify?token=${token}&email=${user.email}`,
     },
     headline: 'Verify your account',
   })

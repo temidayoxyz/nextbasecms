@@ -1,4 +1,4 @@
-import type { GlobalConfig } from 'payload'
+import type { GlobalConfig } from 'nextbase'
 
 import { customGlobalDocumentControlsSlug } from '../slugs.js'
 

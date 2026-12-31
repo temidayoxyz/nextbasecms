@@ -3,8 +3,8 @@ import type {
   DocumentSlots,
   EditMenuItemsServerPropsOnly,
   Locale,
-  PayloadComponent,
-  PayloadRequest,
+  NextbaseComponent,
+  NextbaseRequest,
   PreviewButtonServerPropsOnly,
   PublishButtonServerPropsOnly,
   SanitizedCollectionConfig,
@@ -20,12 +20,12 @@ import type {
   UploadToolbarActionsServerPropsOnly,
   ViewDescriptionClientProps,
   ViewDescriptionServerPropsOnly,
-} from 'payload'
+} from 'nextbase'
 
-import { hasDraftsEnabled, matchMimeType } from 'payload/shared'
+import { hasDraftsEnabled, matchMimeType } from 'nextbase/shared'
 
 import { RenderServerComponent } from '../../elements/RenderServerComponent/index.js'
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- Server component must reference exports/client bundle for proper client boundary in prod builds
 import { ViewDescription } from '../../exports/client/index.js'
 import { filterLLMInstructionsMenuItems } from '../../utilities/filterLLMInstructionsMenuItems.js'
 import { getDocumentPermissions } from '../../utilities/getDocumentPermissions.js'
@@ -38,8 +38,8 @@ export const renderDocumentSlots: (args: {
   id?: number | string
   locale: Locale
   permissions: SanitizedPermissions
-  req: PayloadRequest
-  user?: PayloadRequest['user']
+  req: NextbaseRequest
+  user?: NextbaseRequest['user']
 }) => Promise<DocumentSlots> = async (args) => {
   const {
     id,
@@ -63,7 +63,7 @@ export const renderDocumentSlots: (args: {
     id,
     i18n: req.i18n,
     locale,
-    payload: req.payload,
+    nextbase: req.nextbase,
     permissions,
     server: req.server,
     user,
@@ -77,7 +77,7 @@ export const renderDocumentSlots: (args: {
   if (BeforeDocumentControls) {
     components.BeforeDocumentControls = RenderServerComponent({
       Component: BeforeDocumentControls,
-      importMap: req.payload.importMap,
+      importMap: req.nextbase.importMap,
       serverProps: serverProps satisfies BeforeDocumentControlsServerPropsOnly,
     })
   }
@@ -89,7 +89,7 @@ export const renderDocumentSlots: (args: {
   if (BeforeDocumentMeta) {
     components.BeforeDocumentMeta = RenderServerComponent({
       Component: BeforeDocumentMeta,
-      importMap: req.payload.importMap,
+      importMap: req.nextbase.importMap,
       serverProps,
     })
   }
@@ -107,7 +107,7 @@ export const renderDocumentSlots: (args: {
   if (EditMenuItems?.length) {
     components.EditMenuItems = RenderServerComponent({
       Component: EditMenuItems,
-      importMap: req.payload.importMap,
+      importMap: req.nextbase.importMap,
       serverProps: serverProps satisfies EditMenuItemsServerPropsOnly,
     })
   }
@@ -119,7 +119,7 @@ export const renderDocumentSlots: (args: {
   if (isPreviewEnabled && CustomPreviewButton) {
     components.PreviewButton = RenderServerComponent({
       Component: CustomPreviewButton,
-      importMap: req.payload.importMap,
+      importMap: req.nextbase.importMap,
       serverProps: serverProps satisfies PreviewButtonServerPropsOnly,
     })
   }
@@ -131,7 +131,7 @@ export const renderDocumentSlots: (args: {
   if (LivePreview?.Component) {
     components.LivePreview = RenderServerComponent({
       Component: LivePreview.Component,
-      importMap: req.payload.importMap,
+      importMap: req.nextbase.importMap,
       serverProps,
     })
   }
@@ -157,7 +157,7 @@ export const renderDocumentSlots: (args: {
       } satisfies ViewDescriptionClientProps,
       Component: CustomDescription,
       Fallback: ViewDescription,
-      importMap: req.payload.importMap,
+      importMap: req.nextbase.importMap,
       serverProps: serverProps satisfies ViewDescriptionServerPropsOnly,
     })
   }
@@ -170,7 +170,7 @@ export const renderDocumentSlots: (args: {
     if (CustomStatus) {
       components.Status = RenderServerComponent({
         Component: CustomStatus,
-        importMap: req.payload.importMap,
+        importMap: req.nextbase.importMap,
         serverProps,
       })
     }
@@ -185,7 +185,7 @@ export const renderDocumentSlots: (args: {
       if (CustomPublishButton) {
         components.PublishButton = RenderServerComponent({
           Component: CustomPublishButton,
-          importMap: req.payload.importMap,
+          importMap: req.nextbase.importMap,
           serverProps: serverProps satisfies PublishButtonServerPropsOnly,
         })
       }
@@ -197,7 +197,7 @@ export const renderDocumentSlots: (args: {
       if (CustomUnpublishButton) {
         components.UnpublishButton = RenderServerComponent({
           Component: CustomUnpublishButton,
-          importMap: req.payload.importMap,
+          importMap: req.nextbase.importMap,
           serverProps: serverProps satisfies UnpublishButtonServerPropsOnly,
         })
       }
@@ -211,7 +211,7 @@ export const renderDocumentSlots: (args: {
       if ((draftsEnabled || unsavedDraftWithValidations) && CustomSaveDraftButton) {
         components.SaveDraftButton = RenderServerComponent({
           Component: CustomSaveDraftButton,
-          importMap: req.payload.importMap,
+          importMap: req.nextbase.importMap,
           serverProps: serverProps satisfies SaveDraftButtonServerPropsOnly,
         })
       }
@@ -223,7 +223,7 @@ export const renderDocumentSlots: (args: {
       if (CustomSaveButton) {
         components.SaveButton = RenderServerComponent({
           Component: CustomSaveButton,
-          importMap: req.payload.importMap,
+          importMap: req.nextbase.importMap,
           serverProps: serverProps satisfies SaveButtonServerPropsOnly,
         })
       }
@@ -233,7 +233,7 @@ export const renderDocumentSlots: (args: {
   if (collectionConfig?.upload && collectionConfig?.admin?.components?.edit?.Upload) {
     components.Upload = RenderServerComponent({
       Component: collectionConfig.admin.components.edit.Upload,
-      importMap: req.payload.importMap,
+      importMap: req.nextbase.importMap,
       serverProps,
     })
   }
@@ -241,7 +241,7 @@ export const renderDocumentSlots: (args: {
   if (collectionConfig?.upload && collectionConfig.upload.admin?.components?.controls) {
     components.UploadControls = RenderServerComponent({
       Component: collectionConfig.upload.admin.components.controls,
-      importMap: req.payload.importMap,
+      importMap: req.nextbase.importMap,
       serverProps,
     })
   }
@@ -250,7 +250,7 @@ export const renderDocumentSlots: (args: {
   if (id && toolbarActions?.length) {
     components.UploadToolbarActions = RenderServerComponent({
       Component: toolbarActions,
-      importMap: req.payload.importMap,
+      importMap: req.nextbase.importMap,
       serverProps: serverProps satisfies UploadToolbarActionsServerPropsOnly,
     })
   }
@@ -258,16 +258,16 @@ export const renderDocumentSlots: (args: {
   const filePreviewConfig = collectionConfig?.upload?.admin?.components?.filePreview
   if (collectionConfig?.upload && filePreviewConfig) {
     const mimeType = (doc?.mimeType as string) ?? ''
-    let filePreviewComponent: PayloadComponent | undefined
+    let filePreviewComponent: NextbaseComponent | undefined
 
     if (
       typeof filePreviewConfig === 'string' ||
       (typeof filePreviewConfig === 'object' && 'path' in filePreviewConfig)
     ) {
-      filePreviewComponent = filePreviewConfig as PayloadComponent
+      filePreviewComponent = filePreviewConfig as NextbaseComponent
     } else {
       filePreviewComponent = matchMimeType(
-        filePreviewConfig as Record<string, PayloadComponent>,
+        filePreviewConfig as Record<string, NextbaseComponent>,
         mimeType,
       )
     }
@@ -283,7 +283,7 @@ export const renderDocumentSlots: (args: {
           width: doc?.width,
         },
         Component: filePreviewComponent,
-        importMap: req.payload.importMap,
+        importMap: req.nextbase.importMap,
         serverProps,
       })
     }
@@ -298,7 +298,7 @@ export const renderDocumentSlotsHandler: ServerFunction<{
 }> = async (args) => {
   const { id, collectionSlug, locale, permissions, req, user } = args
 
-  const collectionConfig = req.payload.collections[collectionSlug]?.config
+  const collectionConfig = req.nextbase.collections[collectionSlug]?.config
 
   if (!collectionConfig) {
     throw new Error(req.t('error:incorrectCollection'))
@@ -313,7 +313,7 @@ export const renderDocumentSlotsHandler: ServerFunction<{
 
   let doc: Record<string, unknown> | undefined
   if (id && collectionConfig.upload) {
-    const result = await req.payload.findByID({
+    const result = await req.nextbase.findByID({
       id,
       collection: collectionSlug,
       depth: 0,

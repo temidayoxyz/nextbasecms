@@ -1,4 +1,4 @@
-import type { NumberField } from 'payload'
+import type { NumberField } from 'nextbase'
 
 import type { CurrenciesConfig, Currency } from '../types/index.js'
 
@@ -16,7 +16,7 @@ export const amountField: (props: Props) => NumberField = ({
   currency,
   overrides,
 }) => {
-  // @ts-expect-error - issue with payload types
+  // @ts-expect-error - issue with nextbase types
   const field: NumberField = {
     name: 'amount',
     type: 'number',
@@ -31,14 +31,14 @@ export const amountField: (props: Props) => NumberField = ({
             currenciesConfig,
             currency,
           },
-          path: '@payloadcms/plugin-ecommerce/client#PriceCell',
+          path: '@nextbasecms/plugin-ecommerce/client#PriceCell',
         },
         Field: {
           clientProps: {
             currenciesConfig,
             currency,
           },
-          path: '@payloadcms/plugin-ecommerce/rsc#PriceInput',
+          path: '@nextbasecms/plugin-ecommerce/rsc#PriceInput',
         },
         ...overrides?.admin?.components,
       },

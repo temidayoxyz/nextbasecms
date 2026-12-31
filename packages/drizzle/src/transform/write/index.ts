@@ -1,6 +1,6 @@
-import type { FlattenedField } from 'payload'
+import type { FlattenedField } from 'nextbase'
 
-import { deepCopyObjectSimple } from 'payload'
+import { deepCopyObjectSimple } from 'nextbase'
 
 import type { DrizzleAdapter } from '../../types.js'
 import type { RowToInsert } from './types.js'

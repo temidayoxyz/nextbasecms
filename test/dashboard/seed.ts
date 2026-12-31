@@ -1,9 +1,9 @@
-import type { BasePayload } from 'payload'
+import type { BaseNextbase } from 'nextbase'
 
 import { devUser } from '../credentials.js'
 
-export const seed = async (payload: BasePayload) => {
-  await payload.create({
+export const seed = async (nextbase: BaseNextbase) => {
+  await nextbase.create({
     collection: 'users',
     data: {
       email: devUser.email,
@@ -16,7 +16,7 @@ export const seed = async (payload: BasePayload) => {
   try {
     // Create sample tickets
     for (let i = 1; i <= 35; i++) {
-      await payload.create({
+      await nextbase.create({
         collection: 'tickets',
         data: {
           description: `Sample ticket description for ticket ${i}`,
@@ -32,7 +32,7 @@ export const seed = async (payload: BasePayload) => {
     const months = ['2024-01', '2024-02', '2024-03', '2024-04', '2024-05', '2024-06']
     for (const month of months) {
       for (let i = 1; i <= Math.floor(Math.random() * 10) + 5; i++) {
-        await payload.create({
+        await nextbase.create({
           collection: 'revenue',
           data: {
             amount: Math.floor(Math.random() * 10000) + 1000,
@@ -100,7 +100,7 @@ export const seed = async (payload: BasePayload) => {
         eventDate.setMonth(currentDate.getMonth() + offset.amount)
       }
 
-      await payload.create({
+      await nextbase.create({
         collection: 'events',
         data: {
           type: 'workshop',
@@ -119,7 +119,7 @@ export const seed = async (payload: BasePayload) => {
     // produces a deterministic order (30, 20, 10, 5) the e2e test can assert.
     const nestedDemoPriorities = [10, 30, 20, 5]
     for (const [index, priority] of nestedDemoPriorities.entries()) {
-      await payload.create({
+      await nextbase.create({
         collection: 'events',
         data: {
           type: 'workshop',
@@ -141,7 +141,7 @@ export const seed = async (payload: BasePayload) => {
       const eventDate = new Date(currentDate)
       eventDate.setDate(currentDate.getDate() + Math.floor(Math.random() * 365) - 180) // Random date within ±6 months
 
-      await payload.create({
+      await nextbase.create({
         collection: 'events',
         data: {
           type: ['meeting', 'conference', 'workshop', 'webinar', 'other'][

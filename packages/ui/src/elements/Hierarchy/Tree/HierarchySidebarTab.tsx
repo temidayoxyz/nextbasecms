@@ -1,8 +1,8 @@
 'use client'
 
-import type { SidebarTabClientProps } from 'payload'
+import type { SidebarTabClientProps } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import * as qs from 'qs-esm'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 

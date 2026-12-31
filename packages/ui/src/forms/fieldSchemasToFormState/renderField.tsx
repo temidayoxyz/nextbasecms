@@ -4,16 +4,16 @@ import type {
   FieldPaths,
   FlattenedBlock,
   ServerComponentProps,
-} from 'payload'
+} from 'nextbase'
 
-import { getTranslation } from '@payloadcms/translations'
-import { createClientField, MissingEditorProp } from 'payload'
-import { fieldIsHiddenOrDisabled } from 'payload/shared'
+import { getTranslation } from '@nextbasecms/translations'
+import { createClientField, MissingEditorProp } from 'nextbase'
+import { fieldIsHiddenOrDisabled } from 'nextbase/shared'
 
 import type { RenderFieldMethod } from './types.js'
 
 import { RenderServerComponent } from '../../elements/RenderServerComponent/index.js'
-// eslint-disable-next-line payload/no-imports-from-exports-dir -- MUST reference the exports dir: https://github.com/payloadcms/payload/issues/12002#issuecomment-2791493587
+// eslint-disable-next-line nextbase/no-imports-from-exports-dir -- MUST reference the exports dir: https://example.invalid/nextbase/issues/12002#issuecomment-2791493587
 import { FieldDescription, WatchCondition } from '../../exports/client/index.js'
 
 const defaultUIFieldComponentKeys: ReadonlySet<string> = new Set([
@@ -59,10 +59,10 @@ export const renderField: RenderFieldMethod = ({
     clientFieldSchemaMap && !forceCreateClientField
       ? (clientFieldSchemaMap.get(schemaPath) as ClientField)
       : createClientField({
-          defaultIDType: req.payload.config.db.defaultIDType,
+          defaultIDType: req.nextbase.config.db.defaultIDType,
           field: fieldConfig,
           i18n: req.i18n,
-          importMap: req.payload.importMap,
+          importMap: req.nextbase.importMap,
         })
 
   const clientProps: ClientComponentProps & Partial<FieldPaths> = {
@@ -103,7 +103,7 @@ export const renderField: RenderFieldMethod = ({
     formState,
     i18n: req.i18n,
     operation,
-    payload: req.payload,
+    nextbase: req.nextbase,
     preferences,
     req,
     siblingData,
@@ -136,7 +136,7 @@ export const renderField: RenderFieldMethod = ({
             ? RenderServerComponent({
                 clientProps,
                 Component: fieldConfig.admin.components.RowLabel,
-                importMap: req.payload.importMap,
+                importMap: req.nextbase.importMap,
                 key: `${rowIndex}`,
                 serverProps: {
                   ...serverProps,
@@ -171,7 +171,7 @@ export const renderField: RenderFieldMethod = ({
         const blockTypeToMatch: string = row.blockType
 
         const blockConfig =
-          req.payload.blocks[blockTypeToMatch] ??
+          req.nextbase.blocks[blockTypeToMatch] ??
           (fieldConfig.blocks.find(
             (block) => typeof block !== 'string' && block.slug === blockTypeToMatch,
           ) as FlattenedBlock | undefined)
@@ -185,7 +185,7 @@ export const renderField: RenderFieldMethod = ({
             ? RenderServerComponent({
                 clientProps,
                 Component: blockConfig.admin.components.Label,
-                importMap: req.payload.importMap,
+                importMap: req.nextbase.importMap,
                 key: `${rowIndex}`,
                 serverProps: {
                   ...serverProps,
@@ -256,7 +256,7 @@ export const renderField: RenderFieldMethod = ({
           {RenderServerComponent({
             clientProps,
             Component: fieldConfig.editor.FieldComponent,
-            importMap: req.payload.importMap,
+            importMap: req.nextbase.importMap,
             serverProps: {
               ...serverProps,
               // Manually inject lexical-specific `sanitizedEditorConfig` server prop, in order to reduce the size of the field schema.
@@ -287,7 +287,7 @@ export const renderField: RenderFieldMethod = ({
             ? RenderServerComponent({
                 clientProps,
                 Component,
-                importMap: req.payload.importMap,
+                importMap: req.nextbase.importMap,
                 key: `field.admin.components.${key}`,
                 serverProps,
               })
@@ -326,7 +326,7 @@ export const renderField: RenderFieldMethod = ({
           ? RenderServerComponent({
               clientProps,
               Component: fieldConfig.admin.components.afterInput,
-              importMap: req.payload.importMap,
+              importMap: req.nextbase.importMap,
               key: `field.admin.components.afterInput.${path}`,
               serverProps,
             })
@@ -338,7 +338,7 @@ export const renderField: RenderFieldMethod = ({
           ? RenderServerComponent({
               clientProps,
               Component: fieldConfig.admin.components.beforeInput,
-              importMap: req.payload.importMap,
+              importMap: req.nextbase.importMap,
               key: `field.admin.components.beforeInput.${path}`,
               serverProps,
             })
@@ -350,7 +350,7 @@ export const renderField: RenderFieldMethod = ({
           ? RenderServerComponent({
               clientProps,
               Component: fieldConfig.admin.components.Description,
-              importMap: req.payload.importMap,
+              importMap: req.nextbase.importMap,
               key: 'field.admin.components.Description',
               serverProps,
             })
@@ -362,7 +362,7 @@ export const renderField: RenderFieldMethod = ({
           ? RenderServerComponent({
               clientProps,
               Component: fieldConfig.admin.components.Error,
-              importMap: req.payload.importMap,
+              importMap: req.nextbase.importMap,
               key: 'field.admin.components.Error',
               serverProps,
             })
@@ -374,7 +374,7 @@ export const renderField: RenderFieldMethod = ({
           ? RenderServerComponent({
               clientProps,
               Component: fieldConfig.admin.components.Label,
-              importMap: req.payload.importMap,
+              importMap: req.nextbase.importMap,
               key: 'field.admin.components.Label',
               serverProps,
             })
@@ -387,7 +387,7 @@ export const renderField: RenderFieldMethod = ({
             {RenderServerComponent({
               clientProps,
               Component: fieldConfig.admin.components.Field,
-              importMap: req.payload.importMap,
+              importMap: req.nextbase.importMap,
               key: 'field.admin.components.Field',
               serverProps,
             })}

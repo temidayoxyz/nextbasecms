@@ -1,4 +1,4 @@
-@layer payload-default {
+@layer nextbase-default {
   .relationship--multi-value-label {
     display: flex;
     padding-inline-start: var(--spacer-1-5);

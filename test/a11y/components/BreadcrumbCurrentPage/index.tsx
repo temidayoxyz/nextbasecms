@@ -1,7 +1,7 @@
 'use client'
 
-import { AppHeader, SetStepNav, useConfig } from '@payloadcms/ui'
-import { formatAdminURL } from 'payload/shared'
+import { AppHeader, SetStepNav, useConfig } from '@nextbasecms/ui'
+import { formatAdminURL } from 'nextbase/shared'
 import React, { useMemo } from 'react'
 
 export function BreadcrumbCurrentPage() {

@@ -26,7 +26,7 @@ const TABLE_ROW_REG_EXP = /^\|(.+)\|\s?$/
 // eslint-disable-next-line regexp/no-unused-capturing-group
 const TABLE_ROW_DIVIDER_REG_EXP = /^(\| ?:?-*:? ?)+\|\s?$/
 
-export const PAYLOAD_TABLE: (props: { allTransformers: Transformer[] }) => ElementTransformer = ({
+export const NEXTBASE_TABLE: (props: { allTransformers: Transformer[] }) => ElementTransformer = ({
   allTransformers,
 }) => ({
   type: 'element',

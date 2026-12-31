@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 import { databaseAdapterSupportsTransactions } from '../../../__helpers/shared/databaseAdapterCapabilities.js'
 
@@ -16,9 +16,9 @@ const Hooks: CollectionConfig = {
       ({ operation, req }) => {
         if (
           databaseAdapterSupportsTransactions({
-            adapter: process.env.PAYLOAD_DATABASE ?? 'mongodb',
+            adapter: process.env.NEXTBASE_DATABASE ?? 'mongodb',
           }) &&
-          typeof req.payload.db.beginTransaction === 'function' &&
+          typeof req.nextbase.db.beginTransaction === 'function' &&
           !req.transactionID &&
           ['create', 'delete', 'update'].includes(operation)
         ) {

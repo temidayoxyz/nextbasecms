@@ -1,7 +1,7 @@
-import type { CollectionRefreshHook, Payload } from 'payload'
+import type { CollectionRefreshHook, Nextbase } from 'nextbase'
 
 import { jwtDecode } from 'jwt-decode'
-import { createPayloadRequest, createPayloadRequestFromWebRequest } from 'payload'
+import { createNextbaseRequest, createNextbaseRequestFromWebRequest } from 'nextbase'
 import { v4 as uuid } from 'uuid'
 import { expect } from 'vitest'
 
@@ -11,7 +11,7 @@ import { test } from '../../__helpers/int/vitest.js'
 import { devUser } from '../../credentials.js'
 import { jwtUsersSlug, restrictedRelationshipsSlug } from '../shared.js'
 
-let payload: Payload
+let nextbase: Nextbase
 let restClient: RESTClient
 
 const { password } = devUser
@@ -19,8 +19,8 @@ test.suite(
   'JWT authentication read access',
   { config: './config.ts', resetBetweenTests: false },
   () => {
-    test.beforeAll(({ payloadInstance, restClientInstance }) => {
-      payload = payloadInstance
+    test.beforeAll(({ nextbaseInstance, restClientInstance }) => {
+      nextbase = nextbaseInstance
       restClient = restClientInstance
     })
 
@@ -29,11 +29,11 @@ test.suite(
 
     test.afterEach(async () => {
       for (const id of createdJWTUserIDs) {
-        await payload.delete({ id, collection: jwtUsersSlug as any, overrideAccess: true })
+        await nextbase.delete({ id, collection: jwtUsersSlug as any, overrideAccess: true })
       }
 
       for (const id of createdRestrictedRelationshipIDs) {
-        await payload.delete({
+        await nextbase.delete({
           id,
           collection: restrictedRelationshipsSlug as any,
           overrideAccess: true,
@@ -50,30 +50,30 @@ test.suite(
       let token: string
       let userID: number | string
 
-      test.beforeAll(async ({ payloadInstance: payload }) => {
+      test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
         const data = { email: `iframe-${uuid()}@example.com`, password }
-        const user = await payload.create({
+        const user = await nextbase.create({
           collection: jwtUsersSlug as any,
           data,
           overrideAccess: true,
         })
         userID = user.id
-        const result = await payload.login({ collection: jwtUsersSlug as any, data })
+        const result = await nextbase.login({ collection: jwtUsersSlug as any, data })
 
         token = result.token!
       })
 
-      test.afterAll(async ({ payloadInstance: payload }) => {
-        await payload.delete({ id: userID, collection: jwtUsersSlug as any, overrideAccess: true })
+      test.afterAll(async ({ nextbaseInstance: nextbase }) => {
+        await nextbase.delete({ id: userID, collection: jwtUsersSlug as any, overrideAccess: true })
       })
 
-      test.beforeEach(({ payloadInstance: payload }) => {
-        originalCSRF = payload.config.csrf
-        payload.config.csrf = [frontendOrigin]
+      test.beforeEach(({ nextbaseInstance: nextbase }) => {
+        originalCSRF = nextbase.config.csrf
+        nextbase.config.csrf = [frontendOrigin]
       })
 
-      test.afterEach(({ payloadInstance: payload }) => {
-        payload.config.csrf = originalCSRF
+      test.afterEach(({ nextbaseInstance: nextbase }) => {
+        nextbase.config.csrf = originalCSRF
       })
 
       test('should authenticate an iframe navigation from an allowed frontend', async ({
@@ -82,7 +82,7 @@ test.suite(
         const response = await restClient.GET(`/${jwtUsersSlug}/me`, {
           auth: false,
           headers: {
-            Cookie: `payload-token=${token}`,
+            Cookie: `nextbase-token=${token}`,
             Referer: `${frontendOrigin}/preview`,
             'Sec-Fetch-Dest': 'iframe',
             'Sec-Fetch-Mode': 'navigate',
@@ -97,18 +97,18 @@ test.suite(
 
       for (const method of ['HEAD', undefined]) {
         test(`should authenticate a trusted iframe when method is ${method}`, async ({
-          payload,
+          nextbase,
         }) => {
           const headers = new Headers({
-            Cookie: `payload-token=${token}`,
+            Cookie: `nextbase-token=${token}`,
             DisableAutologin: 'true',
             Referer: `${frontendOrigin}/preview`,
             'Sec-Fetch-Dest': 'iframe',
             'Sec-Fetch-Mode': 'navigate',
             'Sec-Fetch-Site': 'cross-site',
           })
-          const req = await createPayloadRequest({ payload, req: { headers, method } })
-          const { user } = await payload.auth({ headers, req })
+          const req = await createNextbaseRequest({ nextbase, req: { headers, method } })
+          const { user } = await nextbase.auth({ headers, req })
 
           expect(user?.id).toBe(userID)
         })
@@ -126,7 +126,7 @@ test.suite(
           const response = await restClient.GET(`/${jwtUsersSlug}/me`, {
             auth: false,
             headers: {
-              Cookie: `payload-token=${token}`,
+              Cookie: `nextbase-token=${token}`,
               Referer: `${frontendOrigin}/preview`,
               'Sec-Fetch-Dest': 'iframe',
               'Sec-Fetch-Mode': 'navigate',
@@ -144,7 +144,7 @@ test.suite(
         const response = await restClient.POST(`/${jwtUsersSlug}/refresh-token`, {
           auth: false,
           headers: {
-            Cookie: `payload-token=${token}`,
+            Cookie: `nextbase-token=${token}`,
             Referer: `${frontendOrigin}/preview`,
             'Sec-Fetch-Dest': 'iframe',
             'Sec-Fetch-Mode': 'navigate',
@@ -157,7 +157,7 @@ test.suite(
     })
 
     test('should return a user with read access from JWT authentication', async () => {
-      const restrictedRelationship = await payload.create({
+      const restrictedRelationship = await nextbase.create({
         collection: restrictedRelationshipsSlug as any,
         data: {
           privateField: 'private value',
@@ -167,7 +167,7 @@ test.suite(
       })
 
       const email = `jwt-user-${uuid()}@example.com`
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: jwtUsersSlug as any,
         data: {
           email,
@@ -181,7 +181,7 @@ test.suite(
       createdRestrictedRelationshipIDs.push(restrictedRelationship.id)
       createdJWTUserIDs.push(user.id)
 
-      const { token } = await payload.login({
+      const { token } = await nextbase.login({
         collection: jwtUsersSlug as any,
         data: { email, password },
         overrideAccess: true,
@@ -213,7 +213,7 @@ test.suite(
     })
 
     test('should run afterRead hooks and populate req.user at the configured auth depth', async () => {
-      const restrictedRelationship = await payload.create({
+      const restrictedRelationship = await nextbase.create({
         collection: restrictedRelationshipsSlug as any,
         data: {
           publicField: 'public relationship',
@@ -221,7 +221,7 @@ test.suite(
         overrideAccess: true,
       })
       const email = `jwt-req-user-${uuid()}@example.com`
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: jwtUsersSlug as any,
         data: {
           email,
@@ -235,21 +235,21 @@ test.suite(
       createdRestrictedRelationshipIDs.push(restrictedRelationship.id)
       createdJWTUserIDs.push(user.id)
 
-      const { token } = await payload.login({
+      const { token } = await nextbase.login({
         collection: jwtUsersSlug as any,
         data: { email, password },
         overrideAccess: true,
       })
       const headers = { Authorization: `JWT ${token}` }
-      const req = await createPayloadRequestFromWebRequest({
-        config: payload.config,
+      const req = await createNextbaseRequestFromWebRequest({
+        config: nextbase.config,
         request: new Request(
           'http://localhost/api/auth-read-hook?locale=fr&fallbackLocale=none&depth=2',
           { headers },
         ),
       })
-      const graphQLReq = await createPayloadRequestFromWebRequest({
-        config: payload.config,
+      const graphQLReq = await createNextbaseRequestFromWebRequest({
+        config: nextbase.config,
         request: new Request('http://localhost/api/graphql', { headers }),
       })
       const authenticatedUser = req.user as
@@ -287,7 +287,7 @@ test.suite(
     test('should return a user with read access from the refresh operation', async () => {
       const restrictedField = 'restricted value'
       const email = `jwt-refresh-${uuid()}@example.com`
-      const user = await payload.create({
+      const user = await nextbase.create({
         collection: jwtUsersSlug as any,
         data: {
           email,
@@ -299,12 +299,12 @@ test.suite(
 
       createdJWTUserIDs.push(user.id)
 
-      const authenticated = await payload.login({
+      const authenticated = await nextbase.login({
         collection: jwtUsersSlug as any,
         data: { email, password },
         overrideAccess: true,
       })
-      const refreshHooks = payload.collections[jwtUsersSlug]!.config.hooks.refresh
+      const refreshHooks = nextbase.collections[jwtUsersSlug]!.config.hooks.refresh
       const hookEmail = `hook-${email}`
       const refreshHook: CollectionRefreshHook = ({ args, user }) => {
         user.authRefreshHookValue = user.restrictedField

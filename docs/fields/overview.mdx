@@ -21,7 +21,7 @@ Fields can be endlessly customized in their appearance and behavior without affe
 To configure fields, use the `fields` property in your [Collection](../configuration/collections) or [Global](../configuration/globals) config:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Page: CollectionConfig = {
   // ...
@@ -39,7 +39,7 @@ Nextbase CMS provides a wide variety of built-in Field Types, each with its own 
 To configure fields, use the `fields` property in your [Collection](../configuration/collections) or [Global](../configuration/globals) config:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Page: CollectionConfig = {
   slug: 'pages',
@@ -270,7 +270,7 @@ All fields require at least the `type` property. This matches the field to its c
 To set a field's type, use the `type` property in your Field Config:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyField: Field = {
   type: 'text', // highlight-line
@@ -290,7 +290,7 @@ All [Data Fields](#data-fields) require a `name` property. This is the key that 
 To set a field's name, use the `name` property in your Field Config:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyField: Field = {
   type: 'text',
@@ -326,7 +326,7 @@ In addition to being able to define [Hooks](../hooks/overview) on a document-lev
 To define Field-level Hooks, use the `hooks` property in your Field Config:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyField: Field = {
   type: 'text',
@@ -348,7 +348,7 @@ In addition to being able to define [Access Control](../access-control/overview)
 To define Field-level Access Control, use the `access` property in your Field Config:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyField: Field = {
   type: 'text',
@@ -369,7 +369,7 @@ Fields are copied from the source document when a document is duplicated. To pre
 source value from being copied, set `disableDuplicate` to `true`:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyField: Field = {
   name: 'secret',
@@ -404,7 +404,7 @@ Fields can be optionally prefilled with initial values. This is used in both the
 To set a field's default value, use the `defaultValue` property in your Field Config:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyField: Field = {
   type: 'text',
@@ -419,12 +419,12 @@ Functions can be written to make use of the following argument properties:
 
 - `user` - the authenticated user object
 - `locale` - the currently selected locale string
-- `req` - the `PayloadRequest` object
+- `req` - the `NextbaseRequest` object
 
 Here is an example of a `defaultValue` function:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 const translation: {
   en: 'Written by'
@@ -443,7 +443,7 @@ export const myField: Field = {
 
 <Banner type="success">
   **Tip:** You can use async `defaultValue` functions to fill fields with data
-  from API requests or Local API using `req.payload`.
+  from API requests or Local API using `req.nextbase`.
 </Banner>
 
 ### Validation
@@ -453,7 +453,7 @@ Fields are automatically validated based on their [Field Type](#field-types) and
 To set a custom field validation function, use the `validate` property in your Field Config:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyField: Field = {
   type: 'text',
@@ -476,7 +476,7 @@ The following arguments are provided to the `validate` function:
 The `ctx` argument contains full document data, sibling field data, the current operation, and other useful information such as currently authenticated user:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyField: Field = {
   type: 'text',
@@ -497,7 +497,7 @@ The following additional properties are provided in the `ctx` object:
 | `operation`   | Will be `create` or `update` depending on the UI action or API call.                                                                                         |
 | `path`        | The full path to the field in the schema, represented as an array of string segments, including array indexes. I.e `['group', 'myArray', '1', 'textField']`. |
 | `id`          | The `id` of the current document being edited. `id` is `undefined` during the `create` operation.                                                            |
-| `req`         | The current HTTP request object. Contains `payload`, `user`, etc.                                                                                            |
+| `req`         | The current HTTP request object. Contains `nextbase`, `user`, etc.                                                                                            |
 | `event`       | Either `onChange` or `submit` depending on the current action. Used as a performance opt-in. [More details](#validation-performance).                        |
 
 #### Localized and Built-in Error Messages
@@ -505,7 +505,7 @@ The following additional properties are provided in the `ctx` object:
 You can return localized error messages by utilizing the translation function provided in the `req` object:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const MyField: Field = {
   type: 'text',
@@ -515,7 +515,7 @@ export const MyField: Field = {
 }
 ```
 
-This way you can use [Custom Translations](/docs/configuration/i18n#custom-translations) as well as Nextbase CMS's built in error messages (like `validation:required` used in the example above). For a full list of available translation strings, see the [english translation file](https://github.com/payloadcms/payload/blob/main/packages/translations/src/languages/en.ts) of Nextbase CMS.
+This way you can use [Custom Translations](/docs/configuration/i18n#custom-translations) as well as Nextbase CMS's built in error messages (like `validation:required` used in the example above). For a full list of available translation strings, see the [english translation file](/packages/translations/src/languages/en.ts) of Nextbase CMS.
 
 #### Reusing Default Field Validations
 
@@ -524,7 +524,7 @@ When using custom validation functions, Nextbase CMS will use yours in place of 
 To reuse default field validations, call them from within your custom validation function:
 
 ```ts
-import { text } from 'payload/shared'
+import { text } from 'nextbase/shared'
 
 const field: Field = {
   name: 'notBad',
@@ -557,7 +557,7 @@ import {
   text,
   textarea,
   upload,
-} from 'payload/shared'
+} from 'nextbase/shared'
 ```
 
 #### Validation Performance
@@ -569,7 +569,7 @@ If you need to perform expensive validations, such as querying the database, con
 To write asynchronous validation functions, use the `async` keyword to define your function:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const Orders: CollectionConfig = {
   slug: 'orders',
@@ -608,7 +608,7 @@ export const Orders: CollectionConfig = {
 You can customize the appearance and behavior of fields within the [Admin Panel](../admin/overview) through the `admin` property of any Field Config:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const CollectionConfig: CollectionConfig = {
   // ...
@@ -698,7 +698,7 @@ A description can be configured in three ways:
 To add a Custom Description to a field, use the `admin.description` property in your Field Config:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MyCollectionConfig: CollectionConfig = {
   // ...
@@ -728,7 +728,7 @@ Custom Descriptions can also be defined as a function. Description Functions are
 To add a Description Function to a field, set the `admin.description` property to a _function_ in your Field Config:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MyCollectionConfig: CollectionConfig = {
   // ...
@@ -818,7 +818,7 @@ Within the [Admin Panel](../admin/overview), fields are represented in three dis
 To swap in Field Components with your own, use the `admin.components` property in your Field Config:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const CollectionConfig: CollectionConfig = {
   // ...
@@ -858,7 +858,7 @@ The Field Component is the actual form field rendered in the Edit View. This is 
 To swap in your own Field Component, use the `admin.components.Field` property in your Field Config:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const CollectionConfig: CollectionConfig = {
   // ...
@@ -909,7 +909,7 @@ In addition to the above props, all Server Components will also receive the foll
 | **`field`**       | The Field Config.                                                             |
 | **`data`**        | The current document being edited.                                            |
 | **`i18n`**        | The [i18n](../configuration/i18n) object.                                     |
-| **`payload`**     | The [Nextbase CMS](../local-api/overview) class.                                   |
+| **`nextbase`**     | The [Nextbase CMS](../local-api/overview) class.                                   |
 | **`permissions`** | The field permissions based on the currently authenticated user.              |
 | **`siblingData`** | The data of the field's siblings.                                             |
 | **`user`**        | The currently authenticated user. [More details](../authentication/overview). |
@@ -919,11 +919,11 @@ In addition to the above props, all Server Components will also receive the foll
 
 When swapping out the `Field` component, you are responsible for sending and receiving the field's `value` from the form itself.
 
-To do so, import the [`useField`](../admin/react-hooks#usefield) hook from `@payloadcms/ui` and use it to manage the field's value:
+To do so, import the [`useField`](../admin/react-hooks#usefield) hook from `@nextbasecms/ui` and use it to manage the field's value:
 
 ```tsx
 'use client'
-import { useField } from '@payloadcms/ui'
+import { useField } from '@nextbasecms/ui'
 
 export const CustomTextField: React.FC = () => {
   const { value, setValue } = useField() // highlight-line
@@ -947,7 +947,7 @@ import type {
   TextFieldClientProps,
   TextFieldServerProps,
   // ...and so on for each Field Type
-} from 'payload'
+} from 'nextbase'
 ```
 
 See each individual Field Type for exact type imports.
@@ -959,7 +959,7 @@ The Cell Component is rendered in the table of the List View. It represents the 
 To swap in your own Cell Component, use the `admin.components.Cell` property in your Field Config:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const myField: Field = {
   name: 'myField',
@@ -976,7 +976,7 @@ export const myField: Field = {
 
 ```ts
 'use client'
-import type { DefaultCellComponentProps } from 'payload'
+import type { DefaultCellComponentProps } from 'nextbase'
 
 export const MyCustomCellComponent: React.FC<DefaultCellComponentProps> = ({
   cellData,
@@ -1044,7 +1044,7 @@ All Custom Filter Components receive the following props:
 To swap in your own Filter Component, use the `admin.components.Filter` property in your Field Config:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const myField: Field = {
   name: 'myField',
@@ -1068,7 +1068,7 @@ The Label Component is rendered anywhere a field needs to be represented by a la
 To swap in your own Label Component, use the `admin.components.Label` property in your Field Config:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const myField: Field = {
   name: 'myField',
@@ -1094,7 +1094,7 @@ import type {
   TextFieldLabelServerProps,
   TextFieldLabelClientProps,
   // ...and so on for each Field Type
-} from 'payload'
+} from 'nextbase'
 ```
 
 #### Description
@@ -1104,7 +1104,7 @@ Alternatively to the [Description Property](#field-descriptions), you can also u
 To add a Description Component to a field, use the `admin.components.Description` property in your Field Config:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MyCollectionConfig: CollectionConfig = {
   // ...
@@ -1136,7 +1136,7 @@ import type {
   TextFieldDescriptionServerProps,
   TextFieldDescriptionClientProps,
   // And so on for each Field Type
-} from 'payload'
+} from 'nextbase'
 ```
 
 #### Error
@@ -1146,7 +1146,7 @@ The Error Component is rendered when a field fails validation. It is typically d
 To swap in your own Error Component, use the `admin.components.Error` property in your Field Config:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const myField: Field = {
   name: 'myField',
@@ -1172,7 +1172,7 @@ import type {
   TextFieldErrorServerProps,
   TextFieldErrorClientProps,
   // And so on for each Field Type
-} from 'payload'
+} from 'nextbase'
 ```
 
 #### Diff
@@ -1182,7 +1182,7 @@ The Diff Component is rendered in the Version Diff view. It will only be visible
 To swap in your own Diff Component, use the `admin.components.Diff` property in your Field Config:
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 
 export const myField: Field = {
   name: 'myField',
@@ -1208,7 +1208,7 @@ import type {
   TextFieldDiffServerProps,
   TextFieldDiffClientProps,
   // And so on for each Field Type
-} from 'payload'
+} from 'nextbase'
 ```
 
 #### afterInput and beforeInput
@@ -1218,7 +1218,7 @@ With these properties you can add multiple components _before_ and _after_ the i
 To add components before and after the input element, use the `admin.components.beforeInput` and `admin.components.afterInput` properties in your Field Config:
 
 ```ts
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig } from 'nextbase'
 
 export const MyCollectionConfig: CollectionConfig = {
   // ...
@@ -1246,8 +1246,8 @@ For details on how to build Custom Components, see [Building Custom Components](
 
 ## TypeScript
 
-You can import the Nextbase CMS `Field` type as well as other common types from the `payload` package. [More details](../typescript/overview).
+You can import the Nextbase CMS `Field` type as well as other common types from the `nextbase` package. [More details](../typescript/overview).
 
 ```ts
-import type { Field } from 'payload'
+import type { Field } from 'nextbase'
 ```

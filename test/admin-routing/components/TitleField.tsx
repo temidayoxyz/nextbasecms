@@ -1,8 +1,8 @@
 'use client'
 
-import type { TextFieldClientProps } from 'payload'
+import type { TextFieldClientProps } from 'nextbase'
 
-import { TextField, useRouteTransition } from '@payloadcms/ui'
+import { TextField, useRouteTransition } from '@nextbasecms/ui'
 import React from 'react'
 
 export const TitleField: React.FC<TextFieldClientProps> = (props) => {

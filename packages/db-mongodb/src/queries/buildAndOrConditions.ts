@@ -1,4 +1,4 @@
-import type { FlattenedField, Payload, Where } from 'payload'
+import type { FlattenedField, Nextbase, Where } from 'nextbase'
 
 import { parseParams } from './parseParams.js'
 
@@ -8,7 +8,7 @@ export async function buildAndOrConditions({
   globalSlug,
   locale,
   parentIsLocalized,
-  payload,
+  nextbase,
   where,
 }: {
   collectionSlug?: string
@@ -16,7 +16,7 @@ export async function buildAndOrConditions({
   globalSlug?: string
   locale?: string
   parentIsLocalized: boolean
-  payload: Payload
+  nextbase: Nextbase
   where: Where[]
 }): Promise<Record<string, unknown>[]> {
   const completedConditions = []
@@ -32,7 +32,7 @@ export async function buildAndOrConditions({
         globalSlug,
         locale,
         parentIsLocalized,
-        payload,
+        nextbase,
         where: condition,
       })
       if (Object.keys(result).length > 0) {

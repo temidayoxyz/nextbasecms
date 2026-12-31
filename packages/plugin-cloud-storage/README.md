@@ -1,27 +1,27 @@
-# Payload Cloud Storage Plugin
+# Nextbase Cloud Storage Plugin
 
-This repository contains the officially supported Payload Cloud Storage plugin. It extends Nextbase CMS to allow you to store all uploaded media in third-party permanent storage.
+This repository contains the officially supported Nextbase Cloud Storage plugin. It extends Nextbase CMS to allow you to store all uploaded media in third-party permanent storage.
 
-**NOTE:** If you are using Payload 3.0 and one of the following storage services, you should use one of following packages instead of this one:
+**NOTE:** If you are using Nextbase 3.0 and one of the following storage services, you should use one of following packages instead of this one:
 
 | Service              | Package                                                                                                           |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Vercel Blob          | [`@payloadcms/storage-vercel-blob`](https://github.com/payloadcms/payload/tree/main/packages/storage-vercel-blob) |
-| AWS S3               | [`@payloadcms/storage-s3`](https://github.com/payloadcms/payload/tree/main/packages/storage-s3)                   |
-| Azure                | [`@payloadcms/storage-azure`](https://github.com/payloadcms/payload/tree/main/packages/storage-azure)             |
-| Google Cloud Storage | [`@payloadcms/storage-gcs`](https://github.com/payloadcms/payload/tree/main/packages/storage-gcs)                 |
+| Vercel Blob          | [`@nextbasecms/storage-vercel-blob`](/packages/storage-vercel-blob) |
+| AWS S3               | [`@nextbasecms/storage-s3`](/packages/storage-s3)                   |
+| Azure                | [`@nextbasecms/storage-azure`](/packages/storage-azure)             |
+| Google Cloud Storage | [`@nextbasecms/storage-gcs`](/packages/storage-gcs)                 |
 
-This package is now best used for implementing custom storage solutions or third-party storage services that do not have `@payloadcms/storage-*` packages.
+This package is now best used for implementing custom storage solutions or third-party storage services that do not have `@nextbasecms/storage-*` packages.
 
 ## Installation
 
-`pnpm add @payloadcms/plugin-cloud-storage`
+`pnpm add @nextbasecms/plugin-cloud-storage`
 
 ## Usage
 
 ```ts
-import { buildConfig } from 'payload'
-import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
+import { buildConfig } from 'nextbase'
+import { cloudStoragePlugin } from '@nextbasecms/plugin-cloud-storage'
 
 export default buildConfig({
   plugins: [
@@ -67,7 +67,7 @@ This plugin supports the following adapters:
 
 However, you can create your own adapter for any third-party service you would like to use.
 
-All adapters are implemented `dev` directory's [Nextbase CMS Config](https://github.com/payloadcms/plugin-cloud-storage/blob/master/dev/src/payload.config.ts). See this file for examples.
+All adapters are implemented `dev` directory's [Nextbase CMS Config](https://github.com/nextbasecms/plugin-cloud-storage/blob/master/dev/src/nextbase.config.ts). See this file for examples.
 
 ## Plugin options
 
@@ -75,18 +75,18 @@ This plugin is configurable to work across many different Nextbase CMS collectio
 
 | Option           | Type                                                                                                                                                   | Description                                                                                                                       |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `collections` \* | Record<string, [CollectionOptions](https://github.com/payloadcms/plugin-cloud-storage/blob/c4a492a62abc2f21b4cd6a7c97778acd8e831212/src/types.ts#L48)> | Object with keys set to the slug of collections you want to enable the plugin for, and values set to collection-specific options. |
+| `collections` \* | Record<string, [CollectionOptions](https://github.com/nextbasecms/plugin-cloud-storage/blob/c4a492a62abc2f21b4cd6a7c97778acd8e831212/src/types.ts#L48)> | Object with keys set to the slug of collections you want to enable the plugin for, and values set to collection-specific options. |
 | `enabled`        |                                                                                                                                                        | `boolean` to conditionally enable/disable plugin. Default: true.                                                                  |
 
 **Collection-specific options:**
 
 | Option                        | Type                                                                                               | Description                                                                                                                                                                                                   |
 | ----------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `adapter` \*                  | [Adapter](https://github.com/payloadcms/plugin-cloud-storage/blob/master/src/types.ts#L51)         | Pass in the adapter that you'd like to use for this collection. You can also set this field to `null` for local development if you'd like to bypass cloud storage in certain scenarios and use local storage. |
+| `adapter` \*                  | [Adapter](https://github.com/nextbasecms/plugin-cloud-storage/blob/master/src/types.ts#L51)         | Pass in the adapter that you'd like to use for this collection. You can also set this field to `null` for local development if you'd like to bypass cloud storage in certain scenarios and use local storage. |
 | `disableLocalStorage`         | `boolean`                                                                                          | Choose to disable local storage on this collection. Defaults to `true`.                                                                                                                                       |
-| `disablePayloadAccessControl` | `true`                                                                                             | Set to `true` to disable Nextbase CMS's access control. [More](#payload-access-control)                                                                                                                            |
+| `disableNextbaseAccessControl` | `true`                                                                                             | Set to `true` to disable Nextbase CMS's access control. [More](#nextbase-access-control)                                                                                                                            |
 | `prefix`                      | `string`                                                                                           | Set to `media/images` to upload files inside `media/images` folder in the bucket.                                                                                                                             |
-| `generateFileURL`             | [GenerateFileURL](https://github.com/payloadcms/plugin-cloud-storage/blob/master/src/types.ts#L53) | Override the generated file URL with one that you create.                                                                                                                                                     |
+| `generateFileURL`             | [GenerateFileURL](https://github.com/nextbasecms/plugin-cloud-storage/blob/master/src/types.ts#L53) | Override the generated file URL with one that you create.                                                                                                                                                     |
 
 ### Nextbase CMS Access Control
 
@@ -96,9 +96,9 @@ To preserve this feature, by default, this plugin _keeps all file URLs exactly t
 
 Instead, all uploads will still be reached from the default `/:collectionSlug/file/:filename` path. This plugin will "pass through" all files that are hosted on your third-party cloud service—with the added benefit of keeping your existing access control in place.
 
-If this does not apply to you (your upload collection has `read: () => true` or similar) you can disable this functionality by setting `disablePayloadAccessControl` to `true`. When this setting is in place, this plugin will update your file URLs to point directly to your cloud host.
+If this does not apply to you (your upload collection has `read: () => true` or similar) you can disable this functionality by setting `disableNextbaseAccessControl` to `true`. When this setting is in place, this plugin will update your file URLs to point directly to your cloud host.
 
-`disablePayloadAccessControl` does not disable safe outbound fetching. If Nextbase CMS needs to fetch files from a private or internal storage endpoint, configure the upload collection's [`skipSafeFetch`](https://payloadcms.com/docs/upload/overview#skip-safe-fetch) option with an explicit allowlist for the trusted destination. Set `skipSafeFetch: true` only when every URL accepted by the collection is trusted.
+`disableNextbaseAccessControl` does not disable safe outbound fetching. If Nextbase CMS needs to fetch files from a private or internal storage endpoint, configure the upload collection's [`skipSafeFetch`](/docs/upload/overview#skip-safe-fetch) option with an explicit allowlist for the trusted destination. Set `skipSafeFetch: true` only when every URL accepted by the collection is trusted.
 
 ## Credit
 

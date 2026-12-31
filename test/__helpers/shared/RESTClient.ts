@@ -1,4 +1,4 @@
-import type { JoinQuery, PopulateType, SanitizedConfig, SelectType, Where } from 'payload'
+import type { JoinQuery, PopulateType, SanitizedConfig, SelectType, Where } from 'nextbase'
 import type { ParsedQs } from 'qs-esm'
 
 import * as qs from 'qs-esm'
@@ -164,7 +164,7 @@ export class RESTClient {
     if (!result.token) {
       // If the token is not in the response body, then we can extract it from the cookies
       const setCookie = response.headers.get('Set-Cookie')
-      const tokenMatchResult = setCookie?.match(/payload-token=(?<token>.+?);/)
+      const tokenMatchResult = setCookie?.match(/nextbase-token=(?<token>.+?);/)
       this.token = tokenMatchResult?.groups?.token
     }
 

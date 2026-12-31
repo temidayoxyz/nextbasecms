@@ -2,7 +2,7 @@
 
 ## Provenance and environment
 
-The initial checkout at `D:/Codebase/nextbasecms` was a shallow clone on main at `e2ef403`. The only local changes were the four approved reference files. Commit `c3991bb` preserved them on `development/nextbase-transformation`. The upstream remote still names payloadcms/payload. Keep releases and pushes disabled until a project-owned destination and credentials are confirmed. Preserve the MIT attribution in [LICENSE.md](../../LICENSE.md).
+The initial checkout at `D:/Codebase/nextbasecms` was a shallow clone on main at `e2ef403`. The only local changes were the four approved reference files. Commit `c3991bb` preserved them on `development/nextbase-transformation`. The upstream remote still names nextbasecms/nextbase. Keep releases and pushes disabled until a project-owned destination and credentials are confirmed. Preserve the MIT attribution in [LICENSE.md](../../LICENSE.md).
 
 This Windows machine had Node 25.2.1, pnpm 11.28.6 and an installed dependency tree. The repository pins Node 24.22.3. Existing build output and a local SQLite file do not establish a clean install. Use isolated test data.
 

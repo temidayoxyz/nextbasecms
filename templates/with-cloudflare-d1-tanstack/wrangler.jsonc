@@ -4,7 +4,7 @@
   // TanStack Start's server entry. The Cloudflare Vite plugin builds it into a Worker.
   "main": "@tanstack/react-start/server-entry",
   // 2026-11-17 or later turns on the new module registry, which defines `import.meta.url` in the
-  // deployed Worker. Payload and the config use it. On an older date, add the `new_module_registry` flag.
+  // deployed Worker. Nextbase and the config use it. On an older date, add the `new_module_registry` flag.
   "compatibility_date": "2026-11-17",
   "compatibility_flags": [
     // Enable Node.js APIs
@@ -23,7 +23,7 @@
       "database_id": "DATABASE_ID",
       "database_name": "my-app",
       // Only applies when remote bindings are on, like `pnpm deploy:database`
-      // (`PAYLOAD_CLOUDFLARE_REMOTE=true payload migrate`). `vite dev` and the CLI use a local D1.
+      // (`NEXTBASE_CLOUDFLARE_REMOTE=true nextbase migrate`). `vite dev` and the CLI use a local D1.
       "remote": true,
     },
   ],

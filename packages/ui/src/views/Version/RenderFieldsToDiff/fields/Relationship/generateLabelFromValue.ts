@@ -1,11 +1,11 @@
-import type { PayloadRequest, RelationshipField, TypeWithID } from 'payload'
+import type { NextbaseRequest, RelationshipField, TypeWithID } from 'nextbase'
 
 import {
   fieldAffectsData,
   fieldIsPresentationalOnly,
   fieldShouldBeLocalized,
   flattenTopLevelFields,
-} from 'payload/shared'
+} from 'nextbase/shared'
 
 import type { RelationshipValue } from './index.js'
 
@@ -19,7 +19,7 @@ export const generateLabelFromValue = async ({
   field: RelationshipField
   locale: string
   parentIsLocalized: boolean
-  req: PayloadRequest
+  req: NextbaseRequest
   value: RelationshipValue
 }): Promise<string> => {
   let relatedDoc: number | string | TypeWithID
@@ -34,7 +34,7 @@ export const generateLabelFromValue = async ({
     relatedDoc = value
   }
 
-  const relatedCollection = req.payload.collections[relationTo].config
+  const relatedCollection = req.nextbase.collections[relationTo].config
 
   const useAsTitle = relatedCollection?.admin?.useAsTitle
 
@@ -56,7 +56,7 @@ export const generateLabelFromValue = async ({
   } else if (typeof relatedDoc === 'string' || typeof relatedDoc === 'number') {
     // When relatedDoc is just an ID (due to maxDepth: 0), fetch the document to get the title
     try {
-      const fetchedDoc = await req.payload.findByID({
+      const fetchedDoc = await req.nextbase.findByID({
         id: relatedDoc,
         collection: relationTo,
         depth: 0,

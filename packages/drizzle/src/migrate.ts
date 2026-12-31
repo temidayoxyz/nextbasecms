@@ -1,12 +1,12 @@
-import type { MigrationResult, Payload } from 'payload'
+import type { MigrationResult, Nextbase } from 'nextbase'
 
 import {
   commitTransaction,
-  createPayloadRequest,
+  createNextbaseRequest,
   initTransaction,
   killTransaction,
   readMigrationFiles,
-} from 'payload'
+} from 'nextbase'
 import prompts from 'prompts'
 
 import type { DrizzleAdapter, Migration } from './types.js'
@@ -19,12 +19,12 @@ export const migrate: DrizzleAdapter['migrate'] = async function migrate(
   this: DrizzleAdapter,
   args,
 ) {
-  const { payload } = this
+  const { nextbase } = this
   const { forceAcceptWarning = false, shouldPrompt = true } = args ?? {}
-  const migrationFiles = args?.migrations || (await readMigrationFiles({ payload }))
+  const migrationFiles = args?.migrations || (await readMigrationFiles({ nextbase }))
 
   if (!migrationFiles.length) {
-    payload.logger.info({ msg: 'No migrations to run.' })
+    nextbase.logger.info({ msg: 'No migrations to run.' })
     return { migrated: [], rolledBack: [] }
   }
 
@@ -38,8 +38,8 @@ export const migrate: DrizzleAdapter['migrate'] = async function migrate(
   const hasMigrationTable = await migrationTableExists(this)
 
   if (hasMigrationTable) {
-    ;({ docs: migrationsInDB } = await payload.find({
-      collection: 'payload-migrations',
+    ;({ docs: migrationsInDB } = await nextbase.find({
+      collection: 'nextbase-migrations',
       limit: 0,
       overrideAccess: true,
       sort: '-name',
@@ -56,7 +56,7 @@ export const migrate: DrizzleAdapter['migrate'] = async function migrate(
           type: 'confirm',
           initial: false,
           message:
-            "It looks like you've run Payload in dev mode, meaning you've dynamically pushed changes to your database.\n\n" +
+            "It looks like you've run Nextbase in dev mode, meaning you've dynamically pushed changes to your database.\n\n" +
             "If you'd like to run migrations, data loss will occur. Would you like to proceed?",
         })
 
@@ -85,7 +85,7 @@ export const migrate: DrizzleAdapter['migrate'] = async function migrate(
       continue
     }
 
-    await runMigrationFile(payload, migration, newBatch)
+    await runMigrationFile(nextbase, migration, newBatch)
     migrated.push(migration.name)
   }
 
@@ -96,19 +96,19 @@ export const migrate: DrizzleAdapter['migrate'] = async function migrate(
   } satisfies MigrationResult
 }
 
-async function runMigrationFile(payload: Payload, migration: Migration, batch: number) {
+async function runMigrationFile(nextbase: Nextbase, migration: Migration, batch: number) {
   const start = Date.now()
-  const req = await createPayloadRequest({ payload })
+  const req = await createNextbaseRequest({ nextbase })
 
-  payload.logger.info({ msg: `Migrating: ${migration.name}` })
+  nextbase.logger.info({ msg: `Migrating: ${migration.name}` })
 
   try {
     await initTransaction(req)
-    const db = await getTransaction(payload.db as DrizzleAdapter, req)
-    await migration.up({ db, payload, req })
-    payload.logger.info({ msg: `Migrated:  ${migration.name} (${Date.now() - start}ms)` })
-    await payload.create({
-      collection: 'payload-migrations',
+    const db = await getTransaction(nextbase.db as DrizzleAdapter, req)
+    await migration.up({ db, nextbase, req })
+    nextbase.logger.info({ msg: `Migrated:  ${migration.name} (${Date.now() - start}ms)` })
+    await nextbase.create({
+      collection: 'nextbase-migrations',
       data: {
         name: migration.name,
         batch,
@@ -119,7 +119,7 @@ async function runMigrationFile(payload: Payload, migration: Migration, batch: n
     await commitTransaction(req)
   } catch (err: unknown) {
     await killTransaction(req)
-    payload.logger.error({
+    nextbase.logger.error({
       err,
       msg: parseError(err, `Error running migration ${migration.name}`),
     })

@@ -1,4 +1,4 @@
-import type { FileData, FileSize, TypeWithID } from 'payload'
+import type { FileData, FileSize, TypeWithID } from 'nextbase'
 
 import type { SerializedUploadNode } from '../../../../../types/nodeTypes.js'
 import type { UploadData } from '../../../../upload/server/schema.js'

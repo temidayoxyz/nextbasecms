@@ -1,6 +1,6 @@
-import type { PayloadRequest, SanitizedPermissions, User } from 'payload'
+import type { NextbaseRequest, SanitizedPermissions, User } from 'nextbase'
 
-import { getAccessResults } from 'payload'
+import { getAccessResults } from 'nextbase'
 
 import type { NavGroupType } from '../../utilities/groupNavItems.js'
 
@@ -26,14 +26,14 @@ export type CollectionCardsData = {
   userId: number | string
 }
 
-export async function getCollectionCardsData(req: PayloadRequest): Promise<CollectionCardsData> {
-  const { payload, user } = req
-  const { admin: adminRoute } = payload.config.routes
+export async function getCollectionCardsData(req: NextbaseRequest): Promise<CollectionCardsData> {
+  const { nextbase, user } = req
+  const { admin: adminRoute } = nextbase.config.routes
 
   const permissions = await getAccessResults({ req })
   const visibleEntities = getVisibleEntities({ req })
   const globalData = await getGlobalData(req)
-  const navGroups = getNavGroups(permissions, visibleEntities, payload.config, req.i18n)
+  const navGroups = getNavGroups(permissions, visibleEntities, nextbase.config, req.i18n)
 
   return {
     adminRoute,

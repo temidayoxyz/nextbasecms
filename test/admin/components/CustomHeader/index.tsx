@@ -1,10 +1,10 @@
-import type { PayloadServerReactComponent, SanitizedConfig } from 'payload'
+import type { NextbaseServerReactComponent, SanitizedConfig } from 'nextbase'
 
 import React from 'react'
 
 const baseClass = 'custom-header'
 
-export const CustomHeader: PayloadServerReactComponent<
+export const CustomHeader: NextbaseServerReactComponent<
   SanitizedConfig['admin']['components']['header'][0]
 > = () => {
   return (

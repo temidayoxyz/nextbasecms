@@ -1,8 +1,8 @@
 import type { SerializedEditorState } from 'lexical'
-import type { Field, FlattenedBlock, Payload } from 'payload'
+import type { Field, FlattenedBlock, Nextbase } from 'nextbase'
 
 import { createHeadlessEditor } from '@lexical/headless'
-import { fieldAffectsData, fieldHasSubFields, fieldIsArrayType, tabHasName } from 'payload/shared'
+import { fieldAffectsData, fieldHasSubFields, fieldIsArrayType, tabHasName } from 'nextbase/shared'
 
 import type { LexicalRichTextAdapter } from '../../types/index.js'
 
@@ -13,14 +13,14 @@ type NestedRichTextFieldsArgs = {
 
   fields: Field[]
   found: number
-  payload: Payload
+  nextbase: Nextbase
 }
 
 export const upgradeDocumentFieldsRecursively = ({
   data,
   fields,
   found,
-  payload,
+  nextbase,
 }: NestedRichTextFieldsArgs): number => {
   for (const field of fields) {
     if (fieldHasSubFields(field) && !fieldIsArrayType(field)) {
@@ -29,14 +29,14 @@ export const upgradeDocumentFieldsRecursively = ({
           data: data[field.name] as Record<string, unknown>,
           fields: field.fields,
           found,
-          payload,
+          nextbase,
         })
       } else {
         found += upgradeDocumentFieldsRecursively({
           data,
           fields: field.fields,
           found,
-          payload,
+          nextbase,
         })
       }
     } else if (field.type === 'tabs') {
@@ -45,7 +45,7 @@ export const upgradeDocumentFieldsRecursively = ({
           data: (tabHasName(tab) ? data[tab.name] : data) as Record<string, unknown>,
           fields: tab.fields,
           found,
-          payload,
+          nextbase,
         })
       })
     } else if (Array.isArray(data[field.name])) {
@@ -54,7 +54,7 @@ export const upgradeDocumentFieldsRecursively = ({
           const blockTypeToMatch: string = row?.blockType as string
 
           const block =
-            payload.blocks[blockTypeToMatch] ??
+            nextbase.blocks[blockTypeToMatch] ??
             (field.blocks.find(
               (block) => typeof block !== 'string' && block.slug === blockTypeToMatch,
             ) as FlattenedBlock | undefined)
@@ -64,7 +64,7 @@ export const upgradeDocumentFieldsRecursively = ({
               data: row,
               fields: block.fields,
               found,
-              payload,
+              nextbase,
             })
           }
         })
@@ -76,7 +76,7 @@ export const upgradeDocumentFieldsRecursively = ({
             data: row,
             fields: field.fields,
             found,
-            payload,
+            nextbase,
           })
         })
       }

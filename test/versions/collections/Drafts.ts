@@ -1,4 +1,4 @@
-import type { CollectionConfig, Where } from 'payload'
+import type { CollectionConfig, Where } from 'nextbase'
 
 import { recordDraftHook } from '../draftHookCalls.js'
 import { draftCollectionSlug, secondaryAdminUserCollectionSlug } from '../slugs.js'
@@ -173,7 +173,7 @@ const DraftPosts: CollectionConfig = {
       type: 'relationship',
       filterOptions: ({ req }) => {
         // Verify validation preserves access to native Request properties.
-        return req.payloadAPI === 'REST' ? req.method === 'POST' : true
+        return req.nextbaseAPI === 'REST' ? req.method === 'POST' : true
       },
       hasMany: true,
       relationTo: draftCollectionSlug,

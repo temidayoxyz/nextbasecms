@@ -1,4 +1,4 @@
-import type { FlattenedField, Payload, PayloadRequest } from 'payload'
+import type { FlattenedField, Nextbase, NextbaseRequest } from 'nextbase'
 
 import type { BasePostgresAdapter, PostgresDB } from '../../../types.js'
 import type { DocsToResave } from '../types.js'
@@ -15,8 +15,8 @@ type Args = {
   fields: FlattenedField[]
   globalSlug?: string
   isVersions: boolean
-  payload: Payload
-  req?: Partial<PayloadRequest>
+  nextbase: Nextbase
+  req?: Partial<NextbaseRequest>
   tableName: string
 }
 
@@ -29,17 +29,17 @@ export const fetchAndResave = async ({
   fields,
   globalSlug,
   isVersions,
-  payload,
+  nextbase,
   req,
   tableName,
 }: Args) => {
   for (const [id, rows] of Object.entries(docsToResave)) {
     if (collectionSlug) {
-      const collectionConfig = payload.collections[collectionSlug].config
+      const collectionConfig = nextbase.collections[collectionSlug].config
 
       if (collectionConfig) {
         if (isVersions) {
-          const doc = await payload.findVersionByID({
+          const doc = await nextbase.findVersionByID({
             id,
             collection: collectionSlug,
             depth: 0,
@@ -51,7 +51,7 @@ export const fetchAndResave = async ({
           })
 
           if (debug) {
-            payload.logger.info(
+            nextbase.logger.info(
               `The collection "${collectionConfig.slug}" version with ID ${id} will be migrated`,
             )
           }
@@ -77,7 +77,7 @@ export const fetchAndResave = async ({
               tableName,
             })
           } catch (err) {
-            payload.logger.error(
+            nextbase.logger.error(
               `"${collectionConfig.slug}" version with ID ${doc.id} FAILED TO MIGRATE`,
             )
 
@@ -85,12 +85,12 @@ export const fetchAndResave = async ({
           }
 
           if (debug) {
-            payload.logger.info(
+            nextbase.logger.info(
               `"${collectionConfig.slug}" version with ID ${doc.id} migrated successfully!`,
             )
           }
         } else {
-          const doc = await payload.findByID({
+          const doc = await nextbase.findByID({
             id,
             collection: collectionSlug,
             depth: 0,
@@ -102,7 +102,7 @@ export const fetchAndResave = async ({
           })
 
           if (debug) {
-            payload.logger.info(
+            nextbase.logger.info(
               `The collection "${collectionConfig.slug}" with ID ${doc.id} will be migrated`,
             )
           }
@@ -128,7 +128,7 @@ export const fetchAndResave = async ({
               tableName,
             })
           } catch (err) {
-            payload.logger.error(
+            nextbase.logger.error(
               `The collection "${collectionConfig.slug}" with ID ${doc.id} has FAILED TO MIGRATE`,
             )
 
@@ -136,7 +136,7 @@ export const fetchAndResave = async ({
           }
 
           if (debug) {
-            payload.logger.info(
+            nextbase.logger.info(
               `The collection "${collectionConfig.slug}" with ID ${doc.id} has migrated successfully!`,
             )
           }
@@ -145,11 +145,11 @@ export const fetchAndResave = async ({
     }
 
     if (globalSlug) {
-      const globalConfig = payload.config.globals?.find((global) => global.slug === globalSlug)
+      const globalConfig = nextbase.config.globals?.find((global) => global.slug === globalSlug)
 
       if (globalConfig) {
         if (isVersions) {
-          const { docs } = await payload.findGlobalVersions({
+          const { docs } = await nextbase.findGlobalVersions({
             slug: globalSlug,
             depth: 0,
             fallbackLocale: null,
@@ -161,7 +161,7 @@ export const fetchAndResave = async ({
           })
 
           if (debug) {
-            payload.logger.info(`${docs.length} global "${globalSlug}" versions will be migrated`)
+            nextbase.logger.info(`${docs.length} global "${globalSlug}" versions will be migrated`)
           }
 
           for (const doc of docs) {
@@ -186,19 +186,19 @@ export const fetchAndResave = async ({
                 tableName,
               })
             } catch (err) {
-              payload.logger.error(`"${globalSlug}" version with ID ${doc.id} FAILED TO MIGRATE`)
+              nextbase.logger.error(`"${globalSlug}" version with ID ${doc.id} FAILED TO MIGRATE`)
 
               throw err
             }
 
             if (debug) {
-              payload.logger.info(
+              nextbase.logger.info(
                 `"${globalSlug}" version with ID ${doc.id} migrated successfully!`,
               )
             }
           }
         } else {
-          const doc = await payload.findGlobal({
+          const doc = await nextbase.findGlobal({
             slug: globalSlug,
             depth: 0,
             fallbackLocale: null,
@@ -228,13 +228,13 @@ export const fetchAndResave = async ({
               tableName,
             })
           } catch (err) {
-            payload.logger.error(`The global "${globalSlug}" has FAILED TO MIGRATE`)
+            nextbase.logger.error(`The global "${globalSlug}" has FAILED TO MIGRATE`)
 
             throw err
           }
 
           if (debug) {
-            payload.logger.info(`The global "${globalSlug}" has migrated successfully!`)
+            nextbase.logger.info(`The global "${globalSlug}" has migrated successfully!`)
           }
         }
       }

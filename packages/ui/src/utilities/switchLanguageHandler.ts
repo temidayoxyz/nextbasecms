@@ -1,4 +1,4 @@
-import type { ServerFunction } from 'payload'
+import type { ServerFunction } from 'nextbase'
 
 type SwitchLanguageArgs = {
   lang: string
@@ -14,7 +14,7 @@ export const switchLanguageHandler: ServerFunction<SwitchLanguageArgs, Promise<v
   lang,
   req,
 }) => {
-  const cookieName = `${req.payload.config.cookiePrefix}-lng`
+  const cookieName = `${req.nextbase.config.cookiePrefix}-lng`
 
   await req.server.setCookie(cookieName, lang, {
     maxAge: 60 * 60 * 24 * 365,

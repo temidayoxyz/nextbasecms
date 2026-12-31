@@ -1,4 +1,4 @@
-import type { TaskConfig } from 'payload'
+import type { TaskConfig } from 'nextbase'
 
 export const EverySecondTask: TaskConfig<'EverySecond'> = {
   schedule: [
@@ -16,8 +16,8 @@ export const EverySecondTask: TaskConfig<'EverySecond'> = {
           }
         },
         afterSchedule: async (args) => {
-          await args.defaultAfterSchedule(args) // Handles updating the payload-jobs-stats global
-          args.req.payload.logger.info(
+          await args.defaultAfterSchedule(args) // Handles updating the nextbase-jobs-stats global
+          args.req.nextbase.logger.info(
             'EverySecond task scheduled: ' +
               (args.status === 'success'
                 ? String(args.job.id)
@@ -38,9 +38,9 @@ export const EverySecondTask: TaskConfig<'EverySecond'> = {
     },
   ],
   handler: async ({ input, req }) => {
-    req.payload.logger.info(input.message)
+    req.nextbase.logger.info(input.message)
 
-    await req.payload.create({
+    await req.nextbase.create({
       collection: 'simple',
       data: {
         title: input.message,

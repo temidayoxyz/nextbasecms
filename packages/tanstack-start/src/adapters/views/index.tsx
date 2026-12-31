@@ -47,8 +47,8 @@ const runLoader = async ({
       signal: loadController.signal,
     })
   } finally {
-    // The returned RSC payload can still be streaming after the loader resolves.
-    // Later navigations must not abort a payload that React is already rendering.
+    // The returned RSC nextbase can still be streaming after the loader resolves.
+    // Later navigations must not abort a nextbase that React is already rendering.
     signal.removeEventListener('abort', abortLoad)
   }
   if (data?._redirect) {
@@ -64,7 +64,7 @@ const AdminPage = lazyRouteComponent(() => import('./lazy.js'), 'AdminPage')
 const AdminNotFound = lazyRouteComponent(() => import('./lazy.js'), 'AdminNotFound')
 
 const adminRouteOptions = ({
-  forwardNotFoundPayload,
+  forwardNotFoundNextbase,
   load,
   resolveSplat,
 }: {
@@ -73,7 +73,7 @@ const adminRouteOptions = ({
    * `notFoundComponent` can render it with the full admin chrome. Routes without
    * one throw bare.
    */
-  forwardNotFoundPayload: boolean
+  forwardNotFoundNextbase: boolean
   load: AdminLoad
   /** The route's splat, i.e. the path after `/admin/`. */
   resolveSplat: (params: any) => string
@@ -110,8 +110,8 @@ const adminRouteOptions = ({
       if (data?._notFound) {
         // eslint-disable-next-line @typescript-eslint/only-throw-error -- TanStack Router requires throwing notFound objects
         throw notFound(
-          forwardNotFoundPayload
-            ? { data: { routeKey: data.routeKey, rscPayload: data.rscPayload } }
+          forwardNotFoundNextbase
+            ? { data: { routeKey: data.routeKey, rscNextbase: data.rscNextbase } }
             : undefined,
         )
       }
@@ -127,26 +127,26 @@ const adminRouteOptions = ({
 })
 
 /**
- * Route options for the admin splat route (`/_payload/admin/$`). Renders Payload's
+ * Route options for the admin splat route (`/_nextbase/admin/$`). Renders Nextbase's
  * server-built NotFound page (shipped via the `notFound()` error's
- * `data.rscPayload`) for unknown/access-denied routes, falling back to the bare
+ * `data.rscNextbase`) for unknown/access-denied routes, falling back to the bare
  * client view.
  */
-export function payloadAdminSplatRoute({ load }: { load: AdminLoad }) {
+export function nextbaseAdminSplatRoute({ load }: { load: AdminLoad }) {
   return adminRouteOptions({
-    forwardNotFoundPayload: true,
+    forwardNotFoundNextbase: true,
     load,
     resolveSplat: (params) => params._splat ?? '',
   })
 }
 
 /**
- * Route options for the admin index route (`/_payload/admin/`). Not-found
- * results omit the RSC payload and fall back to `NotFoundClient`.
+ * Route options for the admin index route (`/_nextbase/admin/`). Not-found
+ * results omit the RSC nextbase and fall back to `NotFoundClient`.
  */
-export function payloadAdminIndexRoute({ load }: { load: AdminLoad }) {
+export function nextbaseAdminIndexRoute({ load }: { load: AdminLoad }) {
   return adminRouteOptions({
-    forwardNotFoundPayload: false,
+    forwardNotFoundNextbase: false,
     load,
     resolveSplat: () => '',
   })

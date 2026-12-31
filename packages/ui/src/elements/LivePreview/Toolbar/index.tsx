@@ -1,5 +1,5 @@
 'use client'
-import type { EditViewProps } from 'payload'
+import type { EditViewProps } from 'nextbase'
 
 import { useDraggable } from '@dnd-kit/core'
 import React from 'react'

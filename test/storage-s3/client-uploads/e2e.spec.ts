@@ -12,7 +12,7 @@ import {
   throttleUploads,
 } from '../../__helpers/e2e/uploadProgress.js'
 import { AdminUrlUtil } from '../../__helpers/shared/adminUrlUtil.js'
-import { initPayloadE2ENoConfig } from '../../__helpers/shared/initPayloadE2ENoConfig.js'
+import { initNextbaseE2ENoConfig } from '../../__helpers/shared/initNextbaseE2ENoConfig.js'
 import { ensureCompilationIsDone } from '../../__setup/e2e/ensureCompilationIsDone.js'
 import { POLL_TOPASS_TIMEOUT, TEST_TIMEOUT_LONG } from '../../playwright.config.js'
 import { mediaSlug } from '../shared.js'
@@ -40,13 +40,13 @@ test.describe('storage-s3 client uploads E2E', () => {
   let page: Page
   let mediaURL: AdminUrlUtil
   let mediaContainerURL: AdminUrlUtil
-  let payloadHost: string
+  let nextbaseHost: string
 
   test.beforeAll(async ({ browser }, testInfo) => {
     testInfo.setTimeout(TEST_TIMEOUT_LONG)
-    const { serverURL } = await initPayloadE2ENoConfig({ dirname })
+    const { serverURL } = await initNextbaseE2ENoConfig({ dirname })
 
-    payloadHost = new URL(serverURL).host
+    nextbaseHost = new URL(serverURL).host
     mediaURL = new AdminUrlUtil(serverURL, mediaSlug)
     mediaContainerURL = new AdminUrlUtil(serverURL, mediaContainerSlug)
 
@@ -93,7 +93,7 @@ test.describe('storage-s3 client uploads E2E', () => {
       await stopThrottling()
     }
 
-    await expect(page.locator('.payload-toast-container')).toContainText('successfully', {
+    await expect(page.locator('.nextbase-toast-container')).toContainText('successfully', {
       timeout: POLL_TOPASS_TIMEOUT,
     })
 
@@ -103,19 +103,19 @@ test.describe('storage-s3 client uploads E2E', () => {
     })
   })
 
-  test('should upload file directly to S3, not through the Payload server', async ({ browser }) => {
+  test('should upload file directly to S3, not through the Nextbase server', async ({ browser }) => {
     const context = await browser.newContext()
     const testPage = await context.newPage()
 
-    const largeRequestsToPayload: string[] = []
+    const largeRequestsToNextbase: string[] = []
     const putsToS3: string[] = []
 
     testPage.on('request', (request) => {
       const url = request.url()
       const contentLength = parseInt(request.headers()['content-length'] ?? '0', 10)
 
-      if (new URL(url).host === payloadHost && contentLength > FILE_SIZE_THRESHOLD) {
-        largeRequestsToPayload.push(`${request.method()} ${url} (${contentLength} bytes)`)
+      if (new URL(url).host === nextbaseHost && contentLength > FILE_SIZE_THRESHOLD) {
+        largeRequestsToNextbase.push(`${request.method()} ${url} (${contentLength} bytes)`)
       }
       if (new URL(url).host === s3Host && request.method() === 'PUT') {
         putsToS3.push(url)
@@ -130,8 +130,8 @@ test.describe('storage-s3 client uploads E2E', () => {
     await saveDocAndAssert(testPage)
 
     expect(
-      largeRequestsToPayload,
-      `File bytes were sent to Payload: ${largeRequestsToPayload.join(', ')}`,
+      largeRequestsToNextbase,
+      `File bytes were sent to Nextbase: ${largeRequestsToNextbase.join(', ')}`,
     ).toHaveLength(0)
 
     expect(
@@ -142,21 +142,21 @@ test.describe('storage-s3 client uploads E2E', () => {
     await context.close()
   })
 
-  test('should bulk upload multiple files directly to S3, not through Payload', async ({
+  test('should bulk upload multiple files directly to S3, not through Nextbase', async ({
     browser,
   }) => {
     const context = await browser.newContext()
     const testPage = await context.newPage()
 
-    const largeRequestsToPayload: string[] = []
+    const largeRequestsToNextbase: string[] = []
     const putsToS3: string[] = []
 
     testPage.on('request', (request) => {
       const url = request.url()
       const contentLength = parseInt(request.headers()['content-length'] ?? '0', 10)
 
-      if (new URL(url).host === payloadHost && contentLength > FILE_SIZE_THRESHOLD) {
-        largeRequestsToPayload.push(`${request.method()} ${url} (${contentLength} bytes)`)
+      if (new URL(url).host === nextbaseHost && contentLength > FILE_SIZE_THRESHOLD) {
+        largeRequestsToNextbase.push(`${request.method()} ${url} (${contentLength} bytes)`)
       }
       if (new URL(url).host === s3Host && request.method() === 'PUT') {
         putsToS3.push(url)
@@ -190,8 +190,8 @@ test.describe('storage-s3 client uploads E2E', () => {
     expect(putsToS3.length, 'Expected one PUT to S3 per uploaded file').toBeGreaterThanOrEqual(2)
 
     expect(
-      largeRequestsToPayload,
-      `File bytes were sent to Payload: ${largeRequestsToPayload.join(', ')}`,
+      largeRequestsToNextbase,
+      `File bytes were sent to Nextbase: ${largeRequestsToNextbase.join(', ')}`,
     ).toHaveLength(0)
 
     const items = testPage.locator('#field-files .upload--has-many__dragItem')
@@ -200,21 +200,21 @@ test.describe('storage-s3 client uploads E2E', () => {
     await context.close()
   })
 
-  test('should bulk upload files from the list view directly to S3, not through Payload', async ({
+  test('should bulk upload files from the list view directly to S3, not through Nextbase', async ({
     browser,
   }) => {
     const context = await browser.newContext()
     const testPage = await context.newPage()
 
-    const largeRequestsToPayload: string[] = []
+    const largeRequestsToNextbase: string[] = []
     const putsToS3: string[] = []
 
     testPage.on('request', (request) => {
       const url = request.url()
       const contentLength = parseInt(request.headers()['content-length'] ?? '0', 10)
 
-      if (new URL(url).host === payloadHost && contentLength > FILE_SIZE_THRESHOLD) {
-        largeRequestsToPayload.push(`${request.method()} ${url} (${contentLength} bytes)`)
+      if (new URL(url).host === nextbaseHost && contentLength > FILE_SIZE_THRESHOLD) {
+        largeRequestsToNextbase.push(`${request.method()} ${url} (${contentLength} bytes)`)
       }
       if (new URL(url).host === s3Host && request.method() === 'PUT') {
         putsToS3.push(url)
@@ -251,8 +251,8 @@ test.describe('storage-s3 client uploads E2E', () => {
     expect(putsToS3.length, 'Expected one PUT to S3 per uploaded file').toBeGreaterThanOrEqual(2)
 
     expect(
-      largeRequestsToPayload,
-      `File bytes were sent to Payload: ${largeRequestsToPayload.join(', ')}`,
+      largeRequestsToNextbase,
+      `File bytes were sent to Nextbase: ${largeRequestsToNextbase.join(', ')}`,
     ).toHaveLength(0)
 
     await context.close()

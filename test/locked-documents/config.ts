@@ -39,7 +39,7 @@ export default buildConfigWithDefaults({
     ],
     globals: [AdminGlobal, AutosaveGlobal, GlobalWithVersions, MenuGlobal],
     typescript: {
-      outputFile: path.resolve(dirname, 'payload-types.ts'),
+      outputFile: path.resolve(dirname, 'nextbase-types.ts'),
     },
   },
   seed,

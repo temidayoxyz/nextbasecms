@@ -17,18 +17,18 @@ export async function translateText(text: string, targetLang: string) {
     role: 'system',
     content: `Only respond with the translation of the text you receive. The original language is English and the translation language is ${targetLang}. Use formal and professional language. Only respond with the translation - do not say anything else.
 
-    Respect the meaning of the original text within the context of Payload. Here is a list of common Payload terms that carry very specific meanings:
-    - Collection: A collection is a group of documents that share a common structure and purpose. Collections are used to organize and manage content in Payload.
+    Respect the meaning of the original text within the context of Nextbase. Here is a list of common Nextbase terms that carry very specific meanings:
+    - Collection: A collection is a group of documents that share a common structure and purpose. Collections are used to organize and manage content in Nextbase.
     - Field: A field is a specific piece of data within a document in a collection. Fields define the structure and type of data that can be stored in a document.
     - Document: A document is an individual record within a collection. It contains data structured according to the fields defined in the collection.
     - Global: A global is a special type of collection that can only have 1 item and there cannot be multiple globals of the same type.
     - Locale: A locale is a specific language or regional setting that can be used to display content in different languages or formats.
-    - Tenant: A tenant is a sub group in Payload, allowing a single instance of Payload to isolate users, data and content based on specific permissions.
+    - Tenant: A tenant is a sub group in Nextbase, allowing a single instance of Nextbase to isolate users, data and content based on specific permissions.
     - SEO: SEO stands for Search Engine Optimization, which is the practice of optimizing content to improve its visibility and ranking in search engine results.
-    - Payload: Payload is the name of the headless CMS platform that this text is related to.
-    - Import and export: are terms used to describe the process of transferring data into or out of Payload, typically in a structured format like JSON or CSV.
+    - Nextbase: Nextbase is the name of the headless CMS platform that this text is related to.
+    - Import and export: are terms used to describe the process of transferring data into or out of Nextbase, typically in a structured format like JSON or CSV.
 
-    If a term is capitalized treat it as a proper noun and do not translate it. If a term is not capitalized, translate it normally. For example, do not translate the word "Payload" or "Field" but you can translate "payload" or "field".
+    If a term is capitalized treat it as a proper noun and do not translate it. If a term is not capitalized, translate it normally. For example, do not translate the word "Nextbase" or "Field" but you can translate "nextbase" or "field".
 
     Examples of translations:
     <examples>

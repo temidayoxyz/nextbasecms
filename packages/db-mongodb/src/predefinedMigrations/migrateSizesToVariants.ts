@@ -5,7 +5,7 @@ import type {
   IndexDescriptionInfo,
   IndexDirection,
 } from 'mongodb'
-import type { Payload, PayloadRequest } from 'payload'
+import type { Nextbase, NextbaseRequest } from 'nextbase'
 
 import { isDeepStrictEqual } from 'node:util'
 
@@ -34,14 +34,14 @@ const GENERATED_VARIANT_METADATA_FIELDS = new Set([
  */
 export async function migrateSizesToVariants({
   direction = 'up',
-  payload,
+  nextbase,
   req,
 }: {
   direction?: 'down' | 'up'
-  payload: Payload
-  req?: Partial<PayloadRequest>
+  nextbase: Nextbase
+  req?: Partial<NextbaseRequest>
 }): Promise<void> {
-  const adapter = payload.db as unknown as MongooseAdapter
+  const adapter = nextbase.db as unknown as MongooseAdapter
   const session = await getSession(adapter, req)
   const [from, to] = direction === 'up' ? ['sizes', 'variants'] : ['variants', 'sizes']
 
@@ -52,7 +52,7 @@ export async function migrateSizesToVariants({
     toPath: string
   }[] = []
 
-  for (const collection of payload.config.collections) {
+  for (const collection of nextbase.config.collections) {
     if (!collection.upload) {
       continue
     }
@@ -111,7 +111,7 @@ export async function migrateSizesToVariants({
       { session },
     )
 
-    payload.logger.info({
+    nextbase.logger.info({
       msg: `sizes-to-variants (${direction}): renamed ${fromPath} on ${result.modifiedCount} document(s) in "${collection.collectionName}"`,
     })
   }

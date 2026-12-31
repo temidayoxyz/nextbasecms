@@ -3,11 +3,11 @@ import type {
   OAuthTokens,
   OpenIdProviderDiscoveryMetadata,
 } from '@modelcontextprotocol/server'
-import type { Endpoint, PayloadHandler, PayloadRequest } from 'payload'
+import type { Endpoint, NextbaseHandler, NextbaseRequest } from 'nextbase'
 
 import { OAuthErrorCode } from '@modelcontextprotocol/server'
 import { createHash } from 'crypto'
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 
 import type { MCPBuiltinOAuthConfig, MCPOAuthTokens } from '../types.js'
 
@@ -54,7 +54,7 @@ const accessTokenType = 'urn:ietf:params:oauth:token-type:access_token'
 type GrantType = 'authorization_code' | 'refresh_token' | typeof tokenExchangeGrantType
 
 /**
- * Turns Payload into the OAuth authorization server for MCP clients when `oauth.type` is
+ * Turns Nextbase into the OAuth authorization server for MCP clients when `oauth.type` is
  * `'builtin'`. Clients register, the user allows them after logging in to the admin panel, and
  * the client receives the tokens `issueToken` creates. `MCPBuiltinOAuthConfig` lists the steps
  * and where each hook runs.
@@ -102,14 +102,14 @@ export const oauthServerEndpoints: Endpoint[] = [
   },
 ]
 
-/** The authorization server URL, or `undefined` when Payload isn't the authorization server. */
-const getIssuer = (req: PayloadRequest): string | undefined =>
-  getPluginConfig({ config: req.payload.config }).oauth?.type === 'builtin'
+/** The authorization server URL, or `undefined` when Nextbase isn't the authorization server. */
+const getIssuer = (req: NextbaseRequest): string | undefined =>
+  getPluginConfig({ config: req.nextbase.config }).oauth?.type === 'builtin'
     ? `${getMCPResource({ req })}/oauth`
     : undefined
 
 const withIssuer = (
-  req: PayloadRequest,
+  req: NextbaseRequest,
   handler: (issuer: string) => Promise<Response> | Response,
 ): Promise<Response> | Response => {
   const issuer = getIssuer(req)
@@ -121,10 +121,10 @@ const withIssuer = (
  * `Authorization` header can't, or an MCP client could use its access token to approve itself a
  * new, separate login.
  */
-const getBrowserUser = (req: PayloadRequest): PayloadRequest['user'] =>
+const getBrowserUser = (req: NextbaseRequest): NextbaseRequest['user'] =>
   req.headers.has('Authorization') ? null : req.user
 
-const metadataResponse = ({ issuer, req }: { issuer: string; req: PayloadRequest }): Response =>
+const metadataResponse = ({ issuer, req }: { issuer: string; req: NextbaseRequest }): Response =>
   Response.json(
     {
       authorization_endpoint: `${issuer}/authorize`,
@@ -145,7 +145,7 @@ const metadataResponse = ({ issuer, req }: { issuer: string; req: PayloadRequest
     { headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' } },
   )
 
-const register: PayloadHandler = async (req) => {
+const register: NextbaseHandler = async (req) => {
   const { client_name, redirect_uris } = await req.json!().catch(() => ({}))
 
   if (
@@ -174,7 +174,7 @@ const register: PayloadHandler = async (req) => {
   )
 }
 
-const authorize: PayloadHandler = async (req) => {
+const authorize: NextbaseHandler = async (req) => {
   const url = new URL(req.url!)
   const params = url.searchParams
   const clientID = params.get('client_id')
@@ -206,8 +206,8 @@ const authorize: PayloadHandler = async (req) => {
 
   if (!user) {
     const loginURL = formatAdminURL({
-      adminRoute: req.payload.config.routes.admin,
-      path: req.payload.config.admin.routes.login,
+      adminRoute: req.nextbase.config.routes.admin,
+      path: req.nextbase.config.admin.routes.login,
     })
 
     return new Response(null, {
@@ -243,7 +243,7 @@ const approve = async ({
   req,
 }: {
   issuer: string
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Promise<Response> => {
   // The Allow page is part of the admin panel, which other sites may be able to frame. Only
   // accepting clicks from a top-level page stops them from tricking users into clicking Allow.
@@ -309,7 +309,7 @@ const approve = async ({
   })
 }
 
-const token: PayloadHandler = async (req) => {
+const token: NextbaseHandler = async (req) => {
   const form = new URLSearchParams(await req.text!())
   const clientID = form.get('client_id')
   const grantType = getGrantTypes(req).find((type) => type === form.get('grant_type'))
@@ -359,7 +359,7 @@ const token: PayloadHandler = async (req) => {
 type GrantArgs = {
   clientID: string
   form: URLSearchParams
-  req: PayloadRequest
+  req: NextbaseRequest
 }
 
 /** The tokens a grant issued, or the OAuth error the token endpoint responds with. */
@@ -475,14 +475,14 @@ const grants: Record<
 }
 
 /** The grant types the token endpoint accepts. Token exchange needs `exchangeToken`. */
-const getGrantTypes = (req: PayloadRequest): GrantType[] =>
+const getGrantTypes = (req: NextbaseRequest): GrantType[] =>
   getTokenHooks(req).exchangeToken
     ? ['authorization_code', 'refresh_token', tokenExchangeGrantType]
     : ['authorization_code', 'refresh_token']
 
-/** The token hooks, or the defaults for Payload login tokens, which don't exchange tokens. */
-const getTokenHooks = (req: PayloadRequest) => {
-  const oauth = getPluginConfig({ config: req.payload.config }).oauth as MCPBuiltinOAuthConfig
+/** The token hooks, or the defaults for Nextbase login tokens, which don't exchange tokens. */
+const getTokenHooks = (req: NextbaseRequest) => {
+  const oauth = getPluginConfig({ config: req.nextbase.config }).oauth as MCPBuiltinOAuthConfig
 
   return oauth.issueToken
     ? {
@@ -536,10 +536,10 @@ const redirectToAuthorizeView = ({
   req,
 }: {
   params: { consent: string } | { error: AuthorizeViewError }
-  req: PayloadRequest
+  req: NextbaseRequest
 }): Response => {
   const viewURL = formatAdminURL({
-    adminRoute: req.payload.config.routes.admin,
+    adminRoute: req.nextbase.config.routes.admin,
     path: authorizeViewPath,
   })
 

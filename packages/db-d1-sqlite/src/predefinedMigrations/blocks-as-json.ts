@@ -1,7 +1,7 @@
-import type { DynamicMigrationTemplate } from 'payload'
+import type { DynamicMigrationTemplate } from 'nextbase'
 
-import { buildDynamicPredefinedBlocksToJsonMigration } from '@payloadcms/drizzle'
+import { buildDynamicPredefinedBlocksToJsonMigration } from '@nextbasecms/drizzle'
 
 export const dynamic: DynamicMigrationTemplate = buildDynamicPredefinedBlocksToJsonMigration({
-  packageName: '@payloadcms/db-d1-sqlite',
+  packageName: '@nextbasecms/db-d1-sqlite',
 })

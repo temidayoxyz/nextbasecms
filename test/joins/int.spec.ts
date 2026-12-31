@@ -1,12 +1,12 @@
-import type { MongooseAdapter } from '@payloadcms/db-mongodb'
-import type { Payload, TypeWithID } from 'payload'
+import type { MongooseAdapter } from '@nextbasecms/db-mongodb'
+import type { Nextbase, TypeWithID } from 'nextbase'
 
 import path from 'path'
-import { getFileByPath } from 'payload'
+import { getFileByPath } from 'nextbase'
 import { fileURLToPath } from 'url'
 import { expect, vi } from 'vitest'
 
-import type { Category, Config, DepthJoins1, DepthJoins3, Post, Singular } from './payload-types.js'
+import type { Category, Config, DepthJoins1, DepthJoins3, Post, Singular } from './nextbase-types.js'
 
 import { test } from '../__helpers/int/vitest.js'
 import { idToString } from '../__helpers/shared/idToString.js'
@@ -40,7 +40,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   // --__--__--__--__--__--__--__--__--__
   // Boilerplate test setup/teardown
   // --__--__--__--__--__--__--__--__--__
-  test.beforeAll(async ({ payloadInstance: payload, restClientInstance: restClient }) => {
+  test.beforeAll(async ({ nextbaseInstance: nextbase, restClientInstance: restClient }) => {
     const data = await restClient
       .POST('/users/login', {
         body: JSON.stringify({
@@ -53,7 +53,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     token = data.token
     user = data.user
 
-    category = await payload.create({
+    category = await nextbase.create({
       collection: categoriesSlug,
       data: {
         name: 'paginate example',
@@ -62,7 +62,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       overrideAccess: true,
     })
 
-    otherCategory = await payload.create({
+    otherCategory = await nextbase.create({
       collection: categoriesSlug,
       data: {
         name: 'otherCategory',
@@ -75,14 +75,14 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     const imageFilePath = path.resolve(dirname, './image.png')
     const imageFile = await getFileByPath(imageFilePath)
 
-    const { id: uploadedImage } = await payload.create({
+    const { id: uploadedImage } = await nextbase.create({
       collection: uploadsSlug,
       data: {},
       file: imageFile,
       overrideAccess: true,
     })
 
-    categoryID = idToString(category.id, payload)
+    categoryID = idToString(category.id, nextbase)
 
     for (let i = 0; i < 15; i++) {
       let categories = [category.id]
@@ -90,7 +90,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         categories = [category.id, otherCategory.id]
       }
       await createPost(
-        { payload },
+        { nextbase },
         {
           array: [{ category: category.id }],
           arrayHasMany: [{ category: [category.id] }],
@@ -130,8 +130,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     }
   })
 
-  test('should populate joins using findByID', async ({ payload }) => {
-    const categoryWithPosts = await payload.findByID({
+  test('should populate joins using findByID', async ({ nextbase }) => {
+    const categoryWithPosts = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       joins: {
@@ -148,8 +148,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(categoryWithPosts.group.relatedPosts.docs[0].title).toStrictEqual('test 9')
   })
 
-  test('should not populate joins if not selected', async ({ payload }) => {
-    const categoryWithPosts = await payload.findByID({
+  test('should not populate joins if not selected', async ({ nextbase }) => {
+    const categoryWithPosts = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       joins: {
@@ -164,8 +164,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(Object.keys(categoryWithPosts)).toStrictEqual(['id'])
   })
 
-  test('should populate joins if selected', async ({ payload }) => {
-    const categoryWithPosts = await payload.findByID({
+  test('should populate joins if selected', async ({ nextbase }) => {
+    const categoryWithPosts = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       joins: {
@@ -192,8 +192,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(categoryWithPosts.group.relatedPosts.docs[0].title).toStrictEqual('test 9')
   })
 
-  test('should count joins', async ({ payload }) => {
-    let categoryWithPosts = await payload.findByID({
+  test('should count joins', async ({ nextbase }) => {
+    let categoryWithPosts = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       joins: {
@@ -208,7 +208,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(categoryWithPosts.group.relatedPosts?.totalDocs).toBe(15)
 
     // With limit 1
-    categoryWithPosts = await payload.findByID({
+    categoryWithPosts = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       joins: {
@@ -224,8 +224,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(categoryWithPosts.group.relatedPosts?.totalDocs).toBe(15)
   })
 
-  test('should count hasMany relationship joins', async ({ payload }) => {
-    const res = await payload.findByID({
+  test('should count hasMany relationship joins', async ({ nextbase }) => {
+    const res = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       joins: {
@@ -237,8 +237,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(res.hasManyPosts?.totalDocs).toBe(15)
   })
 
-  test('should populate relationships in joins', async ({ payload }) => {
-    const { docs } = await payload.find({
+  test('should populate relationships in joins', async ({ nextbase }) => {
+    const { docs } = await nextbase.find({
       collection: postsSlug,
       depth: 2,
       limit: 1,
@@ -250,8 +250,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(docs[0].category.relatedPosts.docs).toHaveLength(5) // uses defaultLimit
   })
 
-  test('should populate relationships in joins with camelCase names', async ({ payload }) => {
-    const { docs } = await payload.find({
+  test('should populate relationships in joins with camelCase names', async ({ nextbase }) => {
+    const { docs } = await nextbase.find({
       collection: postsSlug,
       limit: 1,
       overrideAccess: true,
@@ -262,8 +262,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(docs[0].group.camelCaseCategory.group.camelCasePosts.docs).toHaveLength(10)
   })
 
-  test('should populate joins with array relationships', async ({ payload }) => {
-    const categoryWithPosts = await payload.findByID({
+  test('should populate joins with array relationships', async ({ nextbase }) => {
+    const categoryWithPosts = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       overrideAccess: true,
@@ -273,8 +273,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(categoryWithPosts.arrayPosts.docs).toHaveLength(10)
   })
 
-  test('should populate joins with array hasMany relationships', async ({ payload }) => {
-    const categoryWithPosts = await payload.findByID({
+  test('should populate joins with array hasMany relationships', async ({ nextbase }) => {
+    const categoryWithPosts = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       overrideAccess: true,
@@ -284,8 +284,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(categoryWithPosts.arrayHasManyPosts.docs).toHaveLength(10)
   })
 
-  test('should populate joins with localized array relationships', async ({ payload }) => {
-    const categoryWithPosts = await payload.findByID({
+  test('should populate joins with localized array relationships', async ({ nextbase }) => {
+    const categoryWithPosts = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       overrideAccess: true,
@@ -295,8 +295,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(categoryWithPosts.localizedArrayPosts.docs).toHaveLength(10)
   })
 
-  test('should populate joins with blocks relationships', async ({ payload }) => {
-    const categoryWithPosts = await payload.findByID({
+  test('should populate joins with blocks relationships', async ({ nextbase }) => {
+    const categoryWithPosts = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       overrideAccess: true,
@@ -305,8 +305,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(categoryWithPosts.blocksPosts.docs).toBeDefined()
   })
 
-  test('should populate uploads in joins', async ({ payload }) => {
-    const { docs } = await payload.find({
+  test('should populate uploads in joins', async ({ nextbase }) => {
+    const { docs } = await nextbase.find({
       collection: postsSlug,
       limit: 1,
       overrideAccess: true,
@@ -316,8 +316,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(docs[0].upload.relatedPosts.docs).toHaveLength(10)
   })
 
-  test('should join on polymorphic relationships', async ({ payload }) => {
-    const categoryWithPosts = await payload.findByID({
+  test('should join on polymorphic relationships', async ({ nextbase }) => {
+    const categoryWithPosts = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       overrideAccess: true,
@@ -329,9 +329,9 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   })
 
   test('should not throw a path validation error when querying joins with polymorphic relationships', async ({
-    payload,
+    nextbase,
   }) => {
-    const folderDoc = await payload.create({
+    const folderDoc = await nextbase.create({
       collection: 'folders',
       data: {
         name: 'sharedFolder',
@@ -339,7 +339,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'folderPoly1',
       data: {
         _h_folders: folderDoc.id,
@@ -349,7 +349,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'folderPoly2',
       data: {
         _h_folders: folderDoc.id,
@@ -359,7 +359,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       overrideAccess: true,
     })
 
-    const result = await payload.find({
+    const result = await nextbase.find({
       collection: 'folders',
       joins: {
         _h_contents: {
@@ -392,8 +392,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(result.docs[0]?._h_contents.docs).toHaveLength(1)
   })
 
-  test('should allow join where query on hasMany select fields', async ({ payload }) => {
-    const folderDoc = await payload.create({
+  test('should allow join where query on hasMany select fields', async ({ nextbase }) => {
+    const folderDoc = await nextbase.create({
       collection: 'folders',
       data: {
         name: 'scopedFolder',
@@ -402,7 +402,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'folders',
       data: {
         name: 'childFolder',
@@ -412,7 +412,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       overrideAccess: true,
     })
 
-    const findFolder = await payload.find({
+    const findFolder = await nextbase.find({
       collection: 'folders',
       joins: {
         _h_contents: {
@@ -445,9 +445,9 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(findFolder?.docs[0]?._h_contents?.docs).toHaveLength(1)
   })
 
-  test('should query where with exists for hasMany select fields', async ({ payload }) => {
-    await payload.delete({ collection: 'folders', overrideAccess: true, where: {} })
-    const folderDoc = await payload.create({
+  test('should query where with exists for hasMany select fields', async ({ nextbase }) => {
+    await nextbase.delete({ collection: 'folders', overrideAccess: true, where: {} })
+    const folderDoc = await nextbase.create({
       collection: 'folders',
       data: {
         name: 'scopedFolder',
@@ -456,7 +456,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       overrideAccess: true,
     })
 
-    await payload.create({
+    await nextbase.create({
       collection: 'folders',
       data: {
         name: 'childFolder',
@@ -466,7 +466,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       overrideAccess: true,
     })
 
-    const findFolder = await payload.find({
+    const findFolder = await nextbase.find({
       collection: 'folders',
       joins: {
         _h_contents: {
@@ -509,35 +509,35 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   })
 
   test('should apply relationTo conditions in polymorphic join queries per collection', async ({
-    payload,
+    nextbase,
   }) => {
-    const folder = await payload.create({
+    const folder = await nextbase.create({
       collection: 'folders',
       data: { name: 'relationToFolder' },
       overrideAccess: true,
     })
-    const matchingPage = await payload.create({
+    const matchingPage = await nextbase.create({
       collection: 'example-pages',
       data: { _h_folders: folder.id, title: 'match' },
       overrideAccess: true,
     })
-    const otherPage = await payload.create({
+    const otherPage = await nextbase.create({
       collection: 'example-pages',
       data: { _h_folders: folder.id, title: 'other' },
       overrideAccess: true,
     })
-    const post = await payload.create({
+    const post = await nextbase.create({
       collection: 'example-posts',
       data: { _h_folders: folder.id, title: 'match' },
       overrideAccess: true,
     })
-    const poly = await payload.create({
+    const poly = await nextbase.create({
       collection: 'folderPoly1',
       data: { _h_folders: folder.id },
       overrideAccess: true,
     })
 
-    const result = await payload.findByID({
+    const result = await nextbase.findByID({
       id: folder.id,
       collection: 'folders',
       depth: 0,
@@ -566,7 +566,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       ]),
     )
 
-    const noTargets = await payload.findByID({
+    const noTargets = await nextbase.findByID({
       id: folder.id,
       collection: 'folders',
       depth: 0,
@@ -579,15 +579,15 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(noTargets._h_contents?.totalDocs).toBe(0)
     expect(noTargets._h_contents?.docs).toEqual([])
 
-    await payload.delete({ collection: 'example-pages', id: matchingPage.id, overrideAccess: true })
-    await payload.delete({ collection: 'example-pages', id: otherPage.id, overrideAccess: true })
-    await payload.delete({ collection: 'example-posts', id: post.id, overrideAccess: true })
-    await payload.delete({ collection: 'folderPoly1', id: poly.id, overrideAccess: true })
-    await payload.delete({ collection: 'folders', id: folder.id, overrideAccess: true })
+    await nextbase.delete({ collection: 'example-pages', id: matchingPage.id, overrideAccess: true })
+    await nextbase.delete({ collection: 'example-pages', id: otherPage.id, overrideAccess: true })
+    await nextbase.delete({ collection: 'example-posts', id: post.id, overrideAccess: true })
+    await nextbase.delete({ collection: 'folderPoly1', id: poly.id, overrideAccess: true })
+    await nextbase.delete({ collection: 'folders', id: folder.id, overrideAccess: true })
   })
 
-  test('should filter joins using where query', async ({ payload }) => {
-    const categoryWithPosts = await payload.findByID({
+  test('should filter joins using where query', async ({ nextbase }) => {
+    const categoryWithPosts = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       joins: {
@@ -607,8 +607,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(categoryWithPosts.relatedPosts.hasNextPage).toStrictEqual(false)
   })
 
-  test('should apply defaultSort when no sort is specified in join query', async ({ payload }) => {
-    const categoryWithPosts = await payload.findByID({
+  test('should apply defaultSort when no sort is specified in join query', async ({ nextbase }) => {
+    const categoryWithPosts = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       overrideAccess: true,
@@ -619,8 +619,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect((categoryWithPosts.relatedPosts!.docs![0] as Post).title).toStrictEqual('test 9')
   })
 
-  test('should override defaultSort when sort is specified in join query', async ({ payload }) => {
-    const categoryWithPosts = await payload.findByID({
+  test('should override defaultSort when sort is specified in join query', async ({ nextbase }) => {
+    const categoryWithPosts = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       joins: {
@@ -635,8 +635,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect((categoryWithPosts.relatedPosts!.docs![0] as Post).title).toStrictEqual('test 0')
   })
 
-  test('should populate joins using find', async ({ payload }) => {
-    const result = await payload.find({
+  test('should populate joins using find', async ({ nextbase }) => {
+    const result = await nextbase.find({
       collection: categoriesSlug,
       overrideAccess: true,
       where: {
@@ -651,15 +651,15 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(categoryWithPosts.group.relatedPosts.docs[0].title).toBe('test 14')
   })
 
-  test('should populate joins using find with hasMany relationships', async ({ payload }) => {
-    const result = await payload.find({
+  test('should populate joins using find with hasMany relationships', async ({ nextbase }) => {
+    const result = await nextbase.find({
       collection: categoriesSlug,
       overrideAccess: true,
       where: {
         id: { equals: category.id },
       },
     })
-    const otherResult = await payload.find({
+    const otherResult = await nextbase.find({
       collection: categoriesSlug,
       overrideAccess: true,
       where: {
@@ -679,10 +679,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   })
 
   test('should populate joins using find with hasMany localized relationships', async ({
-    payload,
+    nextbase,
   }) => {
     const post_1 = await createPost(
-      { payload },
+      { nextbase },
       {
         categoriesLocalized: [category.id],
         group: {
@@ -695,7 +695,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     )
 
     const post_2 = await createPost(
-      { payload },
+      { nextbase },
       {
         categoriesLocalized: [otherCategory.id],
         group: {
@@ -707,14 +707,14 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       'es',
     )
 
-    const resultEn = await payload.find({
+    const resultEn = await nextbase.find({
       collection: categoriesSlug,
       overrideAccess: true,
       where: {
         id: { equals: category.id },
       },
     })
-    const otherResultEn = await payload.find({
+    const otherResultEn = await nextbase.find({
       collection: categoriesSlug,
       overrideAccess: true,
       where: {
@@ -732,7 +732,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(otherCategoryWithPostsEn.hasManyPostsLocalized.docs[0]).toHaveProperty('title')
     expect(otherCategoryWithPostsEn.hasManyPostsLocalized.docs[0].title).toBe('test 14')
 
-    const resultEs = await payload.find({
+    const resultEs = await nextbase.find({
       collection: categoriesSlug,
       locale: 'es',
       overrideAccess: true,
@@ -740,7 +740,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         id: { equals: category.id },
       },
     })
-    const otherResultEs = await payload.find({
+    const otherResultEs = await nextbase.find({
       collection: categoriesSlug,
       locale: 'es',
       overrideAccess: true,
@@ -759,7 +759,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(otherCategoryWithPostsEs.hasManyPostsLocalized.docs[0].title).toBe('test es localized 2')
 
     // clean up
-    await payload.delete({
+    await nextbase.delete({
       collection: postsSlug,
       overrideAccess: true,
       where: {
@@ -770,8 +770,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
   })
 
-  test('should not error when deleting documents with joins', async ({ payload }) => {
-    const category = await payload.create({
+  test('should not error when deleting documents with joins', async ({ nextbase }) => {
+    const category = await nextbase.create({
       collection: categoriesSlug,
       data: {
         name: 'category with post',
@@ -780,13 +780,13 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     await createPost(
-      { payload },
+      { nextbase },
       {
         category: category.id,
       },
     )
 
-    const result = await payload.delete({
+    const result = await nextbase.delete({
       collection: categoriesSlug,
       // id: category.id,
       overrideAccess: true,
@@ -800,8 +800,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
 
   test.describe('`where` filters', () => {
     let categoryWithFilteredPost
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      categoryWithFilteredPost = await payload.create({
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      categoryWithFilteredPost = await nextbase.create({
         collection: categoriesSlug,
         data: {
           name: 'category with filtered post',
@@ -810,7 +810,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       })
 
       await createPost(
-        { payload },
+        { nextbase },
         {
           category: categoryWithFilteredPost.id,
           isFiltered: true,
@@ -819,7 +819,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       )
 
       await createPost(
-        { payload },
+        { nextbase },
         {
           category: categoryWithFilteredPost.id,
           isFiltered: false,
@@ -827,7 +827,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         },
       )
 
-      categoryWithFilteredPost = await payload.findByID({
+      categoryWithFilteredPost = await nextbase.findByID({
         id: categoryWithFilteredPost.id,
         collection: categoriesSlug,
         overrideAccess: true,
@@ -839,9 +839,9 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should filter joins using where from field config and the requested filter', async ({
-      payload,
+      nextbase,
     }) => {
-      categoryWithFilteredPost = await payload.findByID({
+      categoryWithFilteredPost = await nextbase.findByID({
         id: categoryWithFilteredPost.id,
         collection: categoriesSlug,
         joins: {
@@ -861,8 +861,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   test.describe('Joins with localization', () => {
     let localizedCategory: Category
 
-    test.beforeAll(async ({ payloadInstance: payload }) => {
-      localizedCategory = await payload.create({
+    test.beforeAll(async ({ nextbaseInstance: nextbase }) => {
+      localizedCategory = await nextbase.create({
         collection: 'localized-categories',
         data: {
           name: 'localized category',
@@ -870,7 +870,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         locale: 'en',
         overrideAccess: true,
       })
-      const post1 = await payload.create({
+      const post1 = await nextbase.create({
         collection: 'localized-posts',
         data: {
           category: localizedCategory.id,
@@ -879,7 +879,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         locale: 'en',
         overrideAccess: true,
       })
-      await payload.update({
+      await nextbase.update({
         id: post1.id,
         collection: 'localized-posts',
         data: {
@@ -889,7 +889,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         locale: 'es',
         overrideAccess: true,
       })
-      await payload.create({
+      await nextbase.create({
         collection: 'localized-posts',
         data: {
           category: localizedCategory.id,
@@ -901,15 +901,15 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should populate joins using findByID with localization on the relationship', async ({
-      payload,
+      nextbase,
     }) => {
-      const enCategory = await payload.findByID({
+      const enCategory = await nextbase.findByID({
         id: localizedCategory.id,
         collection: 'localized-categories',
         locale: 'en',
         overrideAccess: true,
       })
-      const esCategory = await payload.findByID({
+      const esCategory = await nextbase.findByID({
         id: localizedCategory.id,
         collection: 'localized-categories',
         locale: 'es',
@@ -921,25 +921,25 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   })
 
   test.describe('Joins with versions', () => {
-    test.afterEach(async ({ payload }) => {
-      await payload.delete({ collection: 'versions', overrideAccess: true, where: {} })
-      await payload.delete({ collection: 'categories-versions', overrideAccess: true, where: {} })
+    test.afterEach(async ({ nextbase }) => {
+      await nextbase.delete({ collection: 'versions', overrideAccess: true, where: {} })
+      await nextbase.delete({ collection: 'categories-versions', overrideAccess: true, where: {} })
     })
 
-    test('should populate joins when versions on both sides draft false', async ({ payload }) => {
-      const category = await payload.create({
+    test('should populate joins when versions on both sides draft false', async ({ nextbase }) => {
+      const category = await nextbase.create({
         collection: 'categories-versions',
         data: {},
         overrideAccess: true,
       })
 
-      const version = await payload.create({
+      const version = await nextbase.create({
         collection: 'versions',
         data: { categoryVersion: category.id, title: 'version' },
         overrideAccess: true,
       })
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'categories-versions',
         draft: false,
         overrideAccess: true,
@@ -949,21 +949,21 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should populate joins with hasMany relationships when versions on both sides draft false', async ({
-      payload,
+      nextbase,
     }) => {
-      const category = await payload.create({
+      const category = await nextbase.create({
         collection: 'categories-versions',
         data: {},
         overrideAccess: true,
       })
 
-      const version = await payload.create({
+      const version = await nextbase.create({
         collection: 'versions',
         data: { categoryVersions: [category.id], title: 'version' },
         overrideAccess: true,
       })
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'categories-versions',
         draft: false,
         overrideAccess: true,
@@ -972,22 +972,22 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(res.docs[0].relatedVersionsMany.docs[0].id).toBe(version.id)
     })
 
-    test('should populate joins with hasMany relationships when versions on both sides draft true payload.db.queryDrafts', async ({
-      payload,
+    test('should populate joins with hasMany relationships when versions on both sides draft true nextbase.db.queryDrafts', async ({
+      nextbase,
     }) => {
-      const category = await payload.create({
+      const category = await nextbase.create({
         collection: 'categories-versions',
         data: {},
         overrideAccess: true,
       })
 
-      const version = await payload.create({
+      const version = await nextbase.create({
         collection: 'versions',
         data: { categoryVersion: category.id, title: 'version' },
         overrideAccess: true,
       })
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'categories-versions',
         draft: true,
         overrideAccess: true,
@@ -997,23 +997,23 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should populate joins with hasMany when on both sides documents are in draft', async ({
-      payload,
+      nextbase,
     }) => {
-      const category = await payload.create({
+      const category = await nextbase.create({
         collection: 'categories-versions',
         data: { _status: 'draft' },
         draft: true,
         overrideAccess: true,
       })
 
-      const version = await payload.create({
+      const version = await nextbase.create({
         collection: 'versions',
         data: { _status: 'draft', categoryVersion: category.id, title: 'original-title' },
         draft: true,
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: version.id,
         collection: 'versions',
         data: { title: 'updated-title' },
@@ -1021,7 +1021,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'categories-versions',
         draft: true,
         overrideAccess: true,
@@ -1031,22 +1031,22 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(res.docs[0].relatedVersions.docs[0].title).toBe('updated-title')
     })
 
-    test('should populate joins when versions on both sides draft true payload.db.queryDrafts', async ({
-      payload,
+    test('should populate joins when versions on both sides draft true nextbase.db.queryDrafts', async ({
+      nextbase,
     }) => {
-      const category = await payload.create({
+      const category = await nextbase.create({
         collection: 'categories-versions',
         data: {},
         overrideAccess: true,
       })
 
-      const version = await payload.create({
+      const version = await nextbase.create({
         collection: 'versions',
         data: { categoryVersions: [category.id], title: 'version' },
         overrideAccess: true,
       })
 
-      const res = await payload.find({
+      const res = await nextbase.find({
         collection: 'categories-versions',
         draft: true,
         overrideAccess: true,
@@ -1124,8 +1124,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       )
     })
 
-    test('should respect access control for join collections', async ({ payload }) => {
-      const { docs } = await payload.find({
+    test('should respect access control for join collections', async ({ nextbase }) => {
+      const { docs } = await nextbase.find({
         collection: categoriesJoinRestrictedSlug,
         overrideAccess: false,
         user,
@@ -1140,9 +1140,9 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       )
     })
 
-    test('should respect access control for join request `where` queries', async ({ payload }) => {
+    test('should respect access control for join request `where` queries', async ({ nextbase }) => {
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: category.id,
           collection: categoriesSlug,
           joins: {
@@ -1159,9 +1159,9 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should respect access control of join field configured `where` queries', async ({
-      payload,
+      nextbase,
     }) => {
-      const restrictedCategory = await payload.create({
+      const restrictedCategory = await nextbase.create({
         collection: restrictedCategoriesSlug,
         data: {
           name: 'restricted category',
@@ -1169,7 +1169,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
       await createPost(
-        { payload },
+        { nextbase },
         {
           collection: restrictedPostsSlug,
           data: {
@@ -1179,7 +1179,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         },
       )
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: category.id,
           collection: restrictedCategoriesSlug,
           overrideAccess: false,
@@ -1470,24 +1470,24 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should populate joins with hasMany when both GraphQL documents are in draft', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const category = await payload.create({
+      const category = await nextbase.create({
         collection: 'categories-versions',
         data: { _status: 'draft' },
         draft: true,
         overrideAccess: true,
       })
 
-      const version = await payload.create({
+      const version = await nextbase.create({
         collection: 'versions',
         data: { _status: 'draft', categoryVersion: category.id, title: 'original-title' },
         draft: true,
         overrideAccess: true,
       })
 
-      await payload.update({
+      await nextbase.update({
         id: version.id,
         collection: 'versions',
         data: { title: 'updated-title' },
@@ -1657,10 +1657,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   })
 
   test('should work id.in command delimited querying with joins', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const allCategories = await payload.find({
+    const allCategories = await nextbase.find({
       collection: categoriesSlug,
       overrideAccess: true,
       pagination: false,
@@ -1681,18 +1681,18 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(allCategories.totalDocs).toBe(allCategoriesByIds.totalDocs)
   })
 
-  test('should join with singular collection name', async ({ payload }) => {
+  test('should join with singular collection name', async ({ nextbase }) => {
     const {
       docs: [category],
-    } = await payload.find({ collection: categoriesSlug, depth: 0, limit: 1, overrideAccess: true })
+    } = await nextbase.find({ collection: categoriesSlug, depth: 0, limit: 1, overrideAccess: true })
 
-    const singular = await payload.create({
+    const singular = await nextbase.create({
       collection: 'singular',
       data: { category: category.id },
       overrideAccess: true,
     })
 
-    const categoryWithJoins = await payload.findByID({
+    const categoryWithJoins = await nextbase.findByID({
       id: category.id,
       collection: categoriesSlug,
       overrideAccess: true,
@@ -1702,11 +1702,11 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   })
 
   test('local API should not populate individual join by providing schemaPath=false', async ({
-    payload,
+    nextbase,
   }) => {
     const {
       docs: [res],
-    } = await payload.find({
+    } = await nextbase.find({
       collection: categoriesSlug,
       joins: {
         relatedPosts: false,
@@ -1753,23 +1753,23 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(res.group.camelCasePosts.docs).toBeDefined()
   })
 
-  test('should have correct totalDocs', async ({ payload }) => {
+  test('should have correct totalDocs', async ({ nextbase }) => {
     for (let i = 0; i < 50; i++) {
-      await payload.create({
+      await nextbase.create({
         collection: categoriesSlug,
         data: { name: 'totalDocs' },
         overrideAccess: true,
       })
     }
 
-    const count = await payload.count({
+    const count = await nextbase.count({
       collection: categoriesSlug,
       overrideAccess: true,
       where: { name: { equals: 'totalDocs' } },
     })
     expect(count.totalDocs).toBe(50)
 
-    const find = await payload.find({
+    const find = await nextbase.find({
       collection: categoriesSlug,
       limit: 5,
       overrideAccess: true,
@@ -1778,7 +1778,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(find.totalDocs).toBe(50)
     expect(find.docs).toHaveLength(5)
 
-    await payload.delete({
+    await nextbase.delete({
       collection: categoriesSlug,
       overrideAccess: true,
       where: { name: { equals: 'totalDocs' } },
@@ -1789,12 +1789,12 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   test.options(
     'should count filtered totalDocs from the matching index entries instead of reading every doc',
     { db: 'mongo' },
-    async ({ payload }) => {
-      const { collections, connection } = payload.db as unknown as MongooseAdapter
+    async ({ nextbase }) => {
+      const { collections, connection } = nextbase.db as unknown as MongooseAdapter
       const Categories = collections[categoriesSlug]!
       const db = connection.db!
 
-      // Inserted through Mongoose directly, as creating 1,000 docs through Payload would slow the test down.
+      // Inserted through Mongoose directly, as creating 1,000 docs through Nextbase would slow the test down.
       // Only the 3 docs from 2024 match the filter below.
       await Categories.insertMany([
         ...Array.from({ length: 1000 }, () => ({
@@ -1810,7 +1810,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       // Profiling level 2 records every operation, including how many index keys and docs it read
       await db.command({ profile: 2 })
 
-      const result = await payload
+      const result = await nextbase
         .find({
           collection: categoriesSlug,
           overrideAccess: true,
@@ -1845,16 +1845,16 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     },
   )
 
-  test('should self join', async ({ payload }) => {
-    const doc_1 = await payload.create({ collection: 'self-joins', data: {}, overrideAccess: true })
-    const doc_2 = await payload.create({
+  test('should self join', async ({ nextbase }) => {
+    const doc_1 = await nextbase.create({ collection: 'self-joins', data: {}, overrideAccess: true })
+    const doc_2 = await nextbase.create({
       collection: 'self-joins',
       data: { rel: doc_1 },
       depth: 0,
       overrideAccess: true,
     })
 
-    const data = await payload.findByID({
+    const data = await nextbase.findByID({
       id: doc_1.id,
       collection: 'self-joins',
       depth: 1,
@@ -1864,28 +1864,28 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect((data.joins.docs[0] as TypeWithID).id).toBe(doc_2.id)
   })
 
-  test('should populate joins on depth 2', async ({ payload }) => {
-    const depthJoin_2 = await payload.create({
+  test('should populate joins on depth 2', async ({ nextbase }) => {
+    const depthJoin_2 = await nextbase.create({
       collection: 'depth-joins-2',
       data: {},
       depth: 0,
       overrideAccess: true,
     })
-    const depthJoin_1 = await payload.create({
+    const depthJoin_1 = await nextbase.create({
       collection: 'depth-joins-1',
       data: { rel: depthJoin_2 },
       depth: 0,
       overrideAccess: true,
     })
 
-    const depthJoin_3 = await payload.create({
+    const depthJoin_3 = await nextbase.create({
       collection: 'depth-joins-3',
       data: { rel: depthJoin_1 },
       depth: 0,
       overrideAccess: true,
     })
 
-    const data = await payload.findByID({
+    const data = await nextbase.findByID({
       id: depthJoin_2.id,
       collection: 'depth-joins-2',
       depth: 2,
@@ -1902,15 +1902,15 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   })
 
   test.describe('Array of collection', () => {
-    test('should join across multiple collections', async ({ payload }) => {
-      let parent = await payload.create({
+    test('should join across multiple collections', async ({ nextbase }) => {
+      let parent = await nextbase.create({
         collection: 'multiple-collections-parents',
         data: {},
         depth: 0,
         overrideAccess: true,
       })
 
-      const child_1 = await payload.create({
+      const child_1 = await nextbase.create({
         collection: 'multiple-collections-1',
         data: {
           parent,
@@ -1920,7 +1920,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      const child_2 = await payload.create({
+      const child_2 = await nextbase.create({
         collection: 'multiple-collections-2',
         data: {
           parent,
@@ -1930,7 +1930,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      parent = await payload.findByID({
+      parent = await nextbase.findByID({
         id: parent.id,
         collection: 'multiple-collections-parents',
         depth: 0,
@@ -1947,7 +1947,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(child1Reference?.value).toBe(child_1.id)
       expect(child2Reference?.value).toBe(child_2.id)
 
-      parent = await payload.findByID({
+      parent = await nextbase.findByID({
         id: parent.id,
         collection: 'multiple-collections-parents',
         depth: 1,
@@ -1965,7 +1965,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(populatedChild2Reference?.value.id).toBe(child_2.id)
 
       // Pagination across collections
-      parent = await payload.findByID({
+      parent = await nextbase.findByID({
         id: parent.id,
         collection: 'multiple-collections-parents',
         depth: 1,
@@ -1981,7 +1981,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(parent.children.docs).toHaveLength(1)
       expect(parent.children?.hasNextPage).toBe(true)
 
-      parent = await payload.findByID({
+      parent = await nextbase.findByID({
         id: parent.id,
         collection: 'multiple-collections-parents',
         depth: 1,
@@ -1998,7 +1998,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(parent.children?.hasNextPage).toBe(false)
 
       // Sorting across collections
-      parent = await payload.findByID({
+      parent = await nextbase.findByID({
         id: parent.id,
         collection: 'multiple-collections-parents',
         depth: 1,
@@ -2013,7 +2013,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(parent.children.docs[0]?.value.title).toBe('doc-1')
       expect(parent.children.docs[1]?.value.title).toBe('doc-2')
 
-      parent = await payload.findByID({
+      parent = await nextbase.findByID({
         id: parent.id,
         collection: 'multiple-collections-parents',
         depth: 1,
@@ -2029,7 +2029,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(parent.children.docs[1]?.value.title).toBe('doc-1')
 
       // WHERE across collections
-      parent = await payload.findByID({
+      parent = await nextbase.findByID({
         id: parent.id,
         collection: 'multiple-collections-parents',
         depth: 1,
@@ -2049,7 +2049,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(parent.children.docs[0]?.value.title).toBe('doc-1')
 
       // WHERE by relationTo (join for specific collectionSlug)
-      parent = await payload.findByID({
+      parent = await nextbase.findByID({
         id: parent.id,
         collection: 'multiple-collections-parents',
         depth: 1,
@@ -2066,7 +2066,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       })
 
       // WHERE by relationTo with overrideAccess:false
-      parent = await payload.findByID({
+      parent = await nextbase.findByID({
         id: parent.id,
         collection: 'multiple-collections-parents',
         depth: 1,
@@ -2086,7 +2086,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(parent.children.docs[0]?.value.title).toBe('doc-2')
 
       // counting
-      parent = await payload.findByID({
+      parent = await nextbase.findByID({
         id: parent.id,
         collection: 'multiple-collections-parents',
         depth: 1,
@@ -2101,7 +2101,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(parent.children?.totalDocs).toBe(2)
 
       // counting filtered
-      parent = await payload.findByID({
+      parent = await nextbase.findByID({
         id: parent.id,
         collection: 'multiple-collections-parents',
         depth: 1,
@@ -2122,23 +2122,23 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should join across multiple collections on a hasMany relationship', async ({
-      payload,
+      nextbase,
     }) => {
-      const parent = await payload.create({
+      const parent = await nextbase.create({
         collection: 'multiple-collections-has-many-parents',
         data: {},
         depth: 0,
         overrideAccess: true,
       })
 
-      const otherParent = await payload.create({
+      const otherParent = await nextbase.create({
         collection: 'multiple-collections-has-many-parents',
         data: {},
         depth: 0,
         overrideAccess: true,
       })
 
-      const child_1 = await payload.create({
+      const child_1 = await nextbase.create({
         collection: 'multiple-collections-1',
         data: {
           hasManyParents: [parent.id, otherParent.id],
@@ -2148,7 +2148,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      const child_2 = await payload.create({
+      const child_2 = await nextbase.create({
         collection: 'multiple-collections-2',
         data: {
           hasManyParents: [otherParent.id, parent.id],
@@ -2158,7 +2158,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: 'multiple-collections-has-many-parents',
         depth: 0,
@@ -2178,15 +2178,15 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(result.children?.totalDocs).toBe(2)
     })
 
-    test('should return all docs across multiple collections with limit 0', async ({ payload }) => {
-      let parent = await payload.create({
+    test('should return all docs across multiple collections with limit 0', async ({ nextbase }) => {
+      let parent = await nextbase.create({
         collection: 'multiple-collections-parents',
         data: {},
         depth: 0,
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'multiple-collections-1',
         data: {
           parent,
@@ -2196,7 +2196,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      await payload.create({
+      await nextbase.create({
         collection: 'multiple-collections-2',
         data: {
           parent,
@@ -2206,7 +2206,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      parent = await payload.findByID({
+      parent = await nextbase.findByID({
         id: parent.id,
         collection: 'multiple-collections-parents',
         depth: 0,
@@ -2224,36 +2224,36 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   })
 
   test.options.describe('Constrained joins', { db: 'drizzle' }, () => {
-    test.afterEach(async ({ payload }) => {
-      await payload.delete({ collection: accessJoinArticlesSlug, overrideAccess: true, where: {} })
-      await payload.delete({ collection: accessJoinNotesSlug, overrideAccess: true, where: {} })
-      await payload.delete({ collection: accessJoinParentsSlug, overrideAccess: true, where: {} })
-      await payload.delete({
+    test.afterEach(async ({ nextbase }) => {
+      await nextbase.delete({ collection: accessJoinArticlesSlug, overrideAccess: true, where: {} })
+      await nextbase.delete({ collection: accessJoinNotesSlug, overrideAccess: true, where: {} })
+      await nextbase.delete({ collection: accessJoinParentsSlug, overrideAccess: true, where: {} })
+      await nextbase.delete({
         collection: operatorHandlerJoinArticlesSlug,
         overrideAccess: true,
         where: {},
       })
-      await payload.delete({
+      await nextbase.delete({
         collection: operatorHandlerJoinNotesSlug,
         overrideAccess: true,
         where: {},
       })
-      await payload.delete({
+      await nextbase.delete({
         collection: operatorHandlerJoinParentsSlug,
         overrideAccess: true,
         where: {},
       })
     })
 
-    const createConstrainedJoinDocuments = async (payload: Payload) => {
-      const parent = await payload.create({
+    const createConstrainedJoinDocuments = async (nextbase: Nextbase) => {
+      const parent = await nextbase.create({
         collection: accessJoinParentsSlug,
         data: {},
         depth: 0,
         overrideAccess: true,
       })
 
-      const allowedChild = await payload.create({
+      const allowedChild = await nextbase.create({
         collection: accessJoinArticlesSlug,
         data: {
           articleMeta: {
@@ -2280,7 +2280,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      const restrictedChild = await payload.create({
+      const restrictedChild = await nextbase.create({
         collection: accessJoinNotesSlug,
         data: {
           articleMeta: { status: 'reviewed' },
@@ -2302,7 +2302,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      const missingAvailabilityChild = await payload.create({
+      const missingAvailabilityChild = await nextbase.create({
         collection: accessJoinNotesSlug,
         data: {
           articleMeta: { status: 'reviewed' },
@@ -2323,7 +2323,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      const partialTagChild = await payload.create({
+      const partialTagChild = await nextbase.create({
         collection: accessJoinNotesSlug,
         data: {
           articleMeta: { status: 'reviewed' },
@@ -2354,10 +2354,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       }
     }
 
-    test('should apply all access constraints through the Local API', async ({ payload }) => {
-      const { allowedChild, parent } = await createConstrainedJoinDocuments(payload)
+    test('should apply all access constraints through the Local API', async ({ nextbase }) => {
+      const { allowedChild, parent } = await createConstrainedJoinDocuments(nextbase)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         depth: 1,
@@ -2375,8 +2375,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(result.children.totalDocs).toBe(1)
     })
 
-    test('should apply all access constraints through REST', async ({ payload, restClient }) => {
-      const { allowedChild, parent } = await createConstrainedJoinDocuments(payload)
+    test('should apply all access constraints through REST', async ({ nextbase, restClient }) => {
+      const { allowedChild, parent } = await createConstrainedJoinDocuments(nextbase)
 
       const result = await restClient
         .GET(`/${accessJoinParentsSlug}/${parent.id}`, {
@@ -2397,10 +2397,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should apply access constraints to joins nested in a group with an underscore', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const { allowedChild, parent } = await createConstrainedJoinDocuments(payload)
+      const { allowedChild, parent } = await createConstrainedJoinDocuments(nextbase)
 
       const result = await restClient
         .GET(`/${accessJoinParentsSlug}/${parent.id}`, {
@@ -2422,10 +2422,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should apply the where query of a join nested in a group with an underscore', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
       const result = await restClient
         .GET(`/${accessJoinParentsSlug}/${parent.id}`, {
@@ -2446,10 +2446,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should ignore join queries keyed on a path that is not a join field', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const { allowedChild, parent } = await createConstrainedJoinDocuments(payload)
+      const { allowedChild, parent } = await createConstrainedJoinDocuments(nextbase)
 
       // The group is named `join_group`, so `join.group.*` does not match any field
       const response = await restClient.GET(`/${accessJoinParentsSlug}/${parent.id}`, {
@@ -2473,10 +2473,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should normalize REST values for has-many select join constraints', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const { allowedChild, parent } = await createConstrainedJoinDocuments(payload)
+      const { allowedChild, parent } = await createConstrainedJoinDocuments(nextbase)
 
       const noTagsResult = await restClient
         .GET(`/${accessJoinParentsSlug}/${parent.id}`, {
@@ -2513,11 +2513,11 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should normalize REST values for absent scalar and relationTo constraints', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const { allowedChild, parent } = await createConstrainedJoinDocuments(payload)
-      const allowedNote = await payload.create({
+      const { allowedChild, parent } = await createConstrainedJoinDocuments(nextbase)
+      const allowedNote = await nextbase.create({
         collection: accessJoinNotesSlug,
         data: {
           availability: 'available',
@@ -2573,11 +2573,11 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(relationToResult.children.totalDocs).toBe(2)
     })
 
-    test('should reject an access value that cannot be normalized', async ({ payload }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+    test('should reject an access value that cannot be normalized', async ({ nextbase }) => {
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: parent.id,
           collection: accessJoinParentsSlug,
           context: { useUndefinedInAccessConstraint: true },
@@ -2589,10 +2589,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       ).rejects.toThrow('The following path cannot be queried: id.in')
     })
 
-    test('should apply all operators in Local API join constraints', async ({ payload }) => {
-      const { allowedChild, parent } = await createConstrainedJoinDocuments(payload)
+    test('should apply all operators in Local API join constraints', async ({ nextbase }) => {
+      const { allowedChild, parent } = await createConstrainedJoinDocuments(nextbase)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         depth: 1,
@@ -2613,9 +2613,9 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(result.children.docs[0]?.value.id).toBe(allowedChild.id)
     })
 
-    test('should match null values with equals join constraints', async ({ payload }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
-      const childWithoutAvailability = await payload.create({
+    test('should match null values with equals join constraints', async ({ nextbase }) => {
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
+      const childWithoutAvailability = await nextbase.create({
         collection: accessJoinNotesSlug,
         data: {
           parent,
@@ -2625,7 +2625,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         depth: 1,
@@ -2649,10 +2649,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       ])
     })
 
-    test('should include null values with not_equals join constraints', async ({ payload }) => {
+    test('should include null values with not_equals join constraints', async ({ nextbase }) => {
       const { allowedChild, missingAvailabilityChild, parent, partialTagChild } =
-        await createConstrainedJoinDocuments(payload)
-      const childWithoutAvailability = await payload.create({
+        await createConstrainedJoinDocuments(nextbase)
+      const childWithoutAvailability = await nextbase.create({
         collection: accessJoinNotesSlug,
         data: {
           parent,
@@ -2662,7 +2662,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         depth: 1,
@@ -2692,11 +2692,11 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should exclude null values with not_equals null join constraints', async ({
-      payload,
+      nextbase,
     }) => {
       const { allowedChild, missingAvailabilityChild, parent, partialTagChild, restrictedChild } =
-        await createConstrainedJoinDocuments(payload)
-      const childWithoutAvailability = await payload.create({
+        await createConstrainedJoinDocuments(nextbase)
+      const childWithoutAvailability = await nextbase.create({
         collection: accessJoinNotesSlug,
         data: {
           parent,
@@ -2706,7 +2706,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         depth: 1,
@@ -2738,9 +2738,9 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       )
     })
 
-    test('should match null values in in join constraints', async ({ payload }) => {
-      const { parent, restrictedChild } = await createConstrainedJoinDocuments(payload)
-      const childWithoutAvailability = await payload.create({
+    test('should match null values in in join constraints', async ({ nextbase }) => {
+      const { parent, restrictedChild } = await createConstrainedJoinDocuments(nextbase)
+      const childWithoutAvailability = await nextbase.create({
         collection: accessJoinNotesSlug,
         data: {
           parent,
@@ -2750,7 +2750,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         depth: 1,
@@ -2780,10 +2780,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     test.options(
       'should apply configured operator handlers to null-only in join constraints',
       { db: (adapter) => adapter === 'postgres' },
-      async ({ payload }) => {
+      async ({ nextbase }) => {
         const { allowedChild, parent, partialTagChild } =
-          await createConstrainedJoinDocuments(payload)
-        const childWithoutAvailability = await payload.create({
+          await createConstrainedJoinDocuments(nextbase)
+        const childWithoutAvailability = await nextbase.create({
           collection: accessJoinNotesSlug,
           data: {
             parent,
@@ -2793,7 +2793,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
           overrideAccess: true,
         })
 
-        const result = await payload.findByID({
+        const result = await nextbase.findByID({
           id: parent.id,
           collection: accessJoinParentsSlug,
           depth: 1,
@@ -2822,10 +2822,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       },
     )
 
-    test('should apply all operators to has-many select join constraints', async ({ payload }) => {
-      const { allowedChild, parent } = await createConstrainedJoinDocuments(payload)
+    test('should apply all operators to has-many select join constraints', async ({ nextbase }) => {
+      const { allowedChild, parent } = await createConstrainedJoinDocuments(nextbase)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         depth: 1,
@@ -2849,11 +2849,11 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     test.options(
       'should reject polymorphic join access constraints that cannot be applied',
       { db: (adapter) => adapter === 'postgres' },
-      async ({ payload }) => {
-        const { parent } = await createConstrainedJoinDocuments(payload)
+      async ({ nextbase }) => {
+        const { parent } = await createConstrainedJoinDocuments(nextbase)
 
         await expect(
-          payload.findByID({
+          nextbase.findByID({
             id: parent.id,
             collection: accessJoinParentsSlug,
             context: { useNearAccessConstraint: true },
@@ -2866,12 +2866,12 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     )
 
     test('should reject polymorphic join constraints for incompatible field shapes', async ({
-      payload,
+      nextbase,
     }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: parent.id,
           collection: accessJoinParentsSlug,
           context: { useMixedFieldShapeAccessConstraint: true },
@@ -2882,10 +2882,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       ).rejects.toThrow('The following path cannot be queried: mixedTags.equals')
     })
 
-    test('should apply nested has-many select access constraints', async ({ payload }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+    test('should apply nested has-many select access constraints', async ({ nextbase }) => {
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         context: { useNestedHasManyAccessConstraint: true },
@@ -2904,10 +2904,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should match empty nested has-many select fields with exists false', async ({
-      payload,
+      nextbase,
     }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
-      const childWithoutTags = await payload.create({
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
+      const childWithoutTags = await nextbase.create({
         collection: accessJoinNotesSlug,
         data: {
           parent,
@@ -2917,7 +2917,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         context: { useNestedHasManyAccessConstraint: true },
@@ -2940,15 +2940,15 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     test.options(
       'should preserve field-specific operator handling across polymorphic join targets',
       { db: (adapter) => adapter === 'postgres' },
-      async ({ payload }) => {
-        const parent = await payload.create({
+      async ({ nextbase }) => {
+        const parent = await nextbase.create({
           collection: operatorHandlerJoinParentsSlug,
           data: {},
           depth: 0,
           overrideAccess: true,
         })
 
-        const matchingChild = await payload.create({
+        const matchingChild = await nextbase.create({
           collection: operatorHandlerJoinArticlesSlug,
           data: {
             id: `matching-field-child-${parent.id}`,
@@ -2958,7 +2958,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
           depth: 0,
           overrideAccess: true,
         })
-        await payload.create({
+        await nextbase.create({
           collection: operatorHandlerJoinNotesSlug,
           data: {
             id: `excluded-field-child-${parent.id}`,
@@ -2969,7 +2969,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
           overrideAccess: true,
         })
 
-        const result = await payload.findByID({
+        const result = await nextbase.findByID({
           id: parent.id,
           collection: operatorHandlerJoinParentsSlug,
           context: { useFieldSpecificOperatorHandlerAccessConstraint: true },
@@ -2990,12 +2990,12 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     )
 
     test('should reject polymorphic join constraints for incompatible nested field shapes', async ({
-      payload,
+      nextbase,
     }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: parent.id,
           collection: accessJoinParentsSlug,
           context: { useNestedMixedFieldShapeAccessConstraint: true },
@@ -3007,12 +3007,12 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should use exact matching for has-many select contains access constraints', async ({
-      payload,
+      nextbase,
     }) => {
       const { allowedChild, parent, partialTagChild } =
-        await createConstrainedJoinDocuments(payload)
+        await createConstrainedJoinDocuments(nextbase)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         context: { useContainsAccessConstraint: true },
@@ -3036,12 +3036,12 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should reject polymorphic join constraints for incompatible scalar field shapes', async ({
-      payload,
+      nextbase,
     }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: parent.id,
           collection: accessJoinParentsSlug,
           context: { useMixedScalarFieldShapeAccessConstraint: true },
@@ -3053,12 +3053,12 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should filter matching scalar select fields across polymorphic join targets', async ({
-      payload,
+      nextbase,
     }) => {
       const { allowedChild, parent, restrictedChild } =
-        await createConstrainedJoinDocuments(payload)
+        await createConstrainedJoinDocuments(nextbase)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         context: { useScalarSelectAccessConstraint: true },
@@ -3085,12 +3085,12 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should reject polymorphic join constraints for localized has-many fields', async ({
-      payload,
+      nextbase,
     }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: parent.id,
           collection: accessJoinParentsSlug,
           context: { useLocalizedHasManyAccessConstraint: true },
@@ -3102,12 +3102,12 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should reject polymorphic join constraints for has-many fields in arrays', async ({
-      payload,
+      nextbase,
     }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: parent.id,
           collection: accessJoinParentsSlug,
           context: { useArrayHasManyAccessConstraint: true },
@@ -3118,11 +3118,11 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       ).rejects.toThrow('The following path cannot be queried: items.tags.exists')
     })
 
-    test('should reject unsupported has-many select access operators', async ({ payload }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+    test('should reject unsupported has-many select access operators', async ({ nextbase }) => {
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: parent.id,
           collection: accessJoinParentsSlug,
           context: { useNotEqualsAccessConstraint: true },
@@ -3132,7 +3132,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         }),
       ).rejects.toThrow('The following path cannot be queried: tags.not_equals')
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: parent.id,
           collection: accessJoinParentsSlug,
           context: { useNotInAccessConstraint: true },
@@ -3144,11 +3144,11 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should return no polymorphic join results for an empty in constraint', async ({
-      payload,
+      nextbase,
     }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         context: { useEmptyInAccessConstraint: true },
@@ -3167,11 +3167,11 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should combine multi-value has-many access constraints with sibling fields', async ({
-      payload,
+      nextbase,
     }) => {
-      const { allowedChild, parent } = await createConstrainedJoinDocuments(payload)
+      const { allowedChild, parent } = await createConstrainedJoinDocuments(nextbase)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         context: { useMultipleInAccessConstraint: true },
@@ -3191,11 +3191,11 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should support has-many fields that are absent from a joined collection', async ({
-      payload,
+      nextbase,
     }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         context: { useMissingHasManyAccessConstraint: true },
@@ -3217,11 +3217,11 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should support has-many group fields that are absent from a joined collection', async ({
-      payload,
+      nextbase,
     }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         context: { useMissingGroupHasManyAccessConstraint: true },
@@ -3243,11 +3243,11 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should support has-many tab fields that are absent from a joined collection', async ({
-      payload,
+      nextbase,
     }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         context: { useMissingTabHasManyAccessConstraint: true },
@@ -3269,9 +3269,9 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should reject access paths that are absent from every joined collection', async ({
-      payload,
+      nextbase,
     }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
       const missingPathContexts = [
         {
           context: { useMissingEverywhereAccessConstraint: true },
@@ -3289,7 +3289,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
 
       const results = await Promise.allSettled(
         missingPathContexts.map(({ context }) =>
-          payload.findByID({
+          nextbase.findByID({
             id: parent.id,
             collection: accessJoinParentsSlug,
             context,
@@ -3310,10 +3310,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       )
     })
 
-    test('should scope nested field access to its joined collection', async ({ payload }) => {
-      const { allowedChild, parent } = await createConstrainedJoinDocuments(payload)
+    test('should scope nested field access to its joined collection', async ({ nextbase }) => {
+      const { allowedChild, parent } = await createConstrainedJoinDocuments(nextbase)
 
-      await payload.create({
+      await nextbase.create({
         collection: accessJoinArticlesSlug,
         data: {
           parent: parent.id,
@@ -3323,7 +3323,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         context: { useFlattenedFieldCollisionAccessConstraint: true },
@@ -3349,16 +3349,16 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(result.children.totalDocs).toBe(4)
     })
 
-    test('should scope top-level field access to its joined collection', async ({ payload }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+    test('should scope top-level field access to its joined collection', async ({ nextbase }) => {
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
-      await payload.create({
+      await nextbase.create({
         collection: accessJoinNotesSlug,
         data: { parent: parent.id, title: 'Unavailable note', details_status: 'unavailable' },
         overrideAccess: true,
       })
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         context: { useReverseFlattenedFieldCollisionAccessConstraint: true },
@@ -3383,12 +3383,12 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should reject distinct schema paths that share a flattened field name', async ({
-      payload,
+      nextbase,
     }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: parent.id,
           collection: accessJoinParentsSlug,
           context: { useCombinedFlattenedFieldCollisionAccessConstraint: true },
@@ -3401,11 +3401,11 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       )
     })
 
-    test('should filter polymorphic joins by document id', async ({ payload }) => {
-      const { allowedChild, children, parent } = await createConstrainedJoinDocuments(payload)
+    test('should filter polymorphic joins by document id', async ({ nextbase }) => {
+      const { allowedChild, children, parent } = await createConstrainedJoinDocuments(nextbase)
       const matchingChildren = children.filter(({ id }) => id === allowedChild.id)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         context: {
@@ -3430,10 +3430,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     test.options(
       'should apply configured operator handlers to polymorphic join constraints',
       { db: (adapter) => adapter === 'postgres' },
-      async ({ payload }) => {
-        const { children, parent } = await createConstrainedJoinDocuments(payload)
+      async ({ nextbase }) => {
+        const { children, parent } = await createConstrainedJoinDocuments(nextbase)
 
-        const result = await payload.findByID({
+        const result = await nextbase.findByID({
           id: parent.id,
           collection: accessJoinParentsSlug,
           context: { useOperatorHandlerAccessConstraint: true },
@@ -3456,14 +3456,14 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     test.options(
       'should apply configured operator handlers to custom IDs in polymorphic join constraints',
       { db: (adapter) => adapter === 'postgres' },
-      async ({ payload }) => {
-        const parent = await payload.create({
+      async ({ nextbase }) => {
+        const parent = await nextbase.create({
           collection: operatorHandlerJoinParentsSlug,
           data: {},
           depth: 0,
           overrideAccess: true,
         })
-        const matchingChild = await payload.create({
+        const matchingChild = await nextbase.create({
           collection: operatorHandlerJoinArticlesSlug,
           data: {
             id: `matching-child-${parent.id}`,
@@ -3472,7 +3472,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
           depth: 0,
           overrideAccess: true,
         })
-        const excludedChild = await payload.create({
+        const excludedChild = await nextbase.create({
           collection: operatorHandlerJoinNotesSlug,
           data: {
             id: `excluded-child-niño-${parent.id}`,
@@ -3482,7 +3482,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
           overrideAccess: true,
         })
 
-        const result = await payload.findByID({
+        const result = await nextbase.findByID({
           id: parent.id,
           collection: operatorHandlerJoinParentsSlug,
           context: {
@@ -3508,10 +3508,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     test.options(
       'should apply configured operator handlers to system IDs in polymorphic join constraints',
       { db: (adapter) => adapter === 'postgres' },
-      async ({ payload }) => {
-        const { allowedChild, parent } = await createConstrainedJoinDocuments(payload)
+      async ({ nextbase }) => {
+        const { allowedChild, parent } = await createConstrainedJoinDocuments(nextbase)
 
-        const result = await payload.findByID({
+        const result = await nextbase.findByID({
           id: parent.id,
           collection: accessJoinParentsSlug,
           context: {
@@ -3533,10 +3533,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       },
     )
 
-    test('should use exact matching for number like access constraints', async ({ payload }) => {
-      const { allowedChild, parent } = await createConstrainedJoinDocuments(payload)
+    test('should use exact matching for number like access constraints', async ({ nextbase }) => {
+      const { allowedChild, parent } = await createConstrainedJoinDocuments(nextbase)
 
-      const result = await payload.findByID({
+      const result = await nextbase.findByID({
         id: parent.id,
         collection: accessJoinParentsSlug,
         context: { useNumberLikeAccessConstraint: true },
@@ -3556,12 +3556,12 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should reject nested relationship paths in polymorphic join constraints', async ({
-      payload,
+      nextbase,
     }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: parent.id,
           collection: accessJoinParentsSlug,
           context: { useNestedRelationshipAccessConstraint: true },
@@ -3572,11 +3572,11 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       ).rejects.toThrow('The following path cannot be queried: owner.email.exists')
     })
 
-    test('should reject nested JSON paths in polymorphic join constraints', async ({ payload }) => {
-      const { parent } = await createConstrainedJoinDocuments(payload)
+    test('should reject nested JSON paths in polymorphic join constraints', async ({ nextbase }) => {
+      const { parent } = await createConstrainedJoinDocuments(nextbase)
 
       await expect(
-        payload.findByID({
+        nextbase.findByID({
           id: parent.id,
           collection: accessJoinParentsSlug,
           context: { useNestedJSONAccessConstraint: true },
@@ -3588,10 +3588,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should preserve substring matching in REST join constraints', async ({
-      payload,
+      nextbase,
       restClient,
     }) => {
-      const { allowedChild, parent } = await createConstrainedJoinDocuments(payload)
+      const { allowedChild, parent } = await createConstrainedJoinDocuments(nextbase)
 
       const result = await restClient
         .GET(`/${accessJoinParentsSlug}/${parent.id}`, {
@@ -3614,9 +3614,9 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(result.children.docs[0]?.value.id).toBe(allowedChild.id)
     })
 
-    test('should apply all access constraints through GraphQL', async ({ payload, restClient }) => {
-      const { allowedChild, parent } = await createConstrainedJoinDocuments(payload)
-      await payload.create({
+    test('should apply all access constraints through GraphQL', async ({ nextbase, restClient }) => {
+      const { allowedChild, parent } = await createConstrainedJoinDocuments(nextbase)
+      await nextbase.create({
         collection: accessJoinArticlesSlug,
         data: {
           availability: 'unavailable',
@@ -3650,8 +3650,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(result.data.AccessJoinParents.docs[0].articles.totalDocs).toBe(1)
     })
 
-    test('should reject polymorphic joins through GraphQL', async ({ payload, restClient }) => {
-      await createConstrainedJoinDocuments(payload)
+    test('should reject polymorphic joins through GraphQL', async ({ nextbase, restClient }) => {
+      await createConstrainedJoinDocuments(nextbase)
 
       const query = `query {
         AccessJoinParents {
@@ -3673,10 +3673,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   })
 
   test('should only pass configured join paths to the database adapter', async ({
-    payload,
+    nextbase,
     restClient,
   }) => {
-    const findSpy = vi.spyOn(payload.db, 'find')
+    const findSpy = vi.spyOn(nextbase.db, 'find')
 
     try {
       const response = await restClient.GET(`/${accessJoinParentsSlug}`, {
@@ -3702,18 +3702,18 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     }
   })
 
-  test('should support where querying by a top level join field', async ({ payload }) => {
-    const category = await payload.create({
+  test('should support where querying by a top level join field', async ({ nextbase }) => {
+    const category = await nextbase.create({
       collection: 'categories',
       data: {},
       overrideAccess: true,
     })
-    await payload.create({
+    await nextbase.create({
       collection: 'posts',
       data: { category: category.id, title: 'my-title' },
       overrideAccess: true,
     })
-    const found = await payload.find({
+    const found = await nextbase.find({
       collection: 'categories',
       overrideAccess: true,
       where: { 'relatedPosts.title': { equals: 'my-title' } },
@@ -3723,18 +3723,18 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(found.docs[0].id).toBe(category.id)
   })
 
-  test('should support where querying by a join field as ID', async ({ payload }) => {
-    const category = await payload.create({
+  test('should support where querying by a join field as ID', async ({ nextbase }) => {
+    const category = await nextbase.create({
       collection: 'categories',
       data: {},
       overrideAccess: true,
     })
-    const post = await payload.create({
+    const post = await nextbase.create({
       collection: 'posts',
       data: { category: category.id, title: 'my-title' },
       overrideAccess: true,
     })
-    const found_1 = await payload.find({
+    const found_1 = await nextbase.find({
       collection: 'categories',
       overrideAccess: true,
       where: { 'relatedPosts.id': { equals: post.id } },
@@ -3743,7 +3743,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(found_1.docs).toHaveLength(1)
     expect(found_1.docs[0].id).toBe(category.id)
 
-    const found_2 = await payload.find({
+    const found_2 = await nextbase.find({
       collection: 'categories',
       overrideAccess: true,
       where: { relatedPosts: { equals: post.id } },
@@ -3754,20 +3754,20 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   })
 
   test('should support where querying by a join field with hasMany relationship', async ({
-    payload,
+    nextbase,
   }) => {
-    const category = await payload.create({
+    const category = await nextbase.create({
       collection: 'categories',
       data: {},
       overrideAccess: true,
     })
-    await payload.create({
+    await nextbase.create({
       collection: 'posts',
       data: { categories: [category.id], title: 'my-title' },
       overrideAccess: true,
     })
 
-    const found = await payload.find({
+    const found = await nextbase.find({
       collection: 'categories',
       overrideAccess: true,
       where: { 'hasManyPosts.title': { equals: 'my-title' } },
@@ -3777,19 +3777,19 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   })
 
   test('should support where querying by a join field with relationship nested to a group', async ({
-    payload,
+    nextbase,
   }) => {
-    const category = await payload.create({
+    const category = await nextbase.create({
       collection: 'categories',
       data: {},
       overrideAccess: true,
     })
-    await payload.create({
+    await nextbase.create({
       collection: 'posts',
       data: { group: { category: category.id }, title: 'my-category-title' },
       overrideAccess: true,
     })
-    const found = await payload.find({
+    const found = await nextbase.find({
       collection: 'categories',
       overrideAccess: true,
       where: { 'group.relatedPosts.title': { equals: 'my-category-title' } },
@@ -3800,19 +3800,19 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   })
 
   test('should support where querying by a join field with relationship nested to an array', async ({
-    payload,
+    nextbase,
   }) => {
-    const category = await payload.create({
+    const category = await nextbase.create({
       collection: 'categories',
       data: {},
       overrideAccess: true,
     })
-    const post = await payload.create({
+    const post = await nextbase.create({
       collection: 'posts',
       data: { array: [{ category: category.id }], title: 'array-join-where-test' },
       overrideAccess: true,
     })
-    const found = await payload.find({
+    const found = await nextbase.find({
       collection: 'categories',
       overrideAccess: true,
       where: { 'arrayPosts.title': { equals: 'array-join-where-test' } },
@@ -3821,23 +3821,23 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     expect(found.docs).toHaveLength(1)
     expect(found.docs[0].id).toBe(category.id)
 
-    await payload.delete({ id: post.id, collection: 'posts', overrideAccess: true })
-    await payload.delete({ id: category.id, collection: 'categories', overrideAccess: true })
+    await nextbase.delete({ id: post.id, collection: 'posts', overrideAccess: true })
+    await nextbase.delete({ id: category.id, collection: 'categories', overrideAccess: true })
   })
 
-  test('should support where querying by a join field multiple times', async ({ payload }) => {
-    const category = await payload.create({
+  test('should support where querying by a join field multiple times', async ({ nextbase }) => {
+    const category = await nextbase.create({
       collection: 'categories',
       data: {},
       overrideAccess: true,
     })
-    await payload.create({
+    await nextbase.create({
       collection: 'posts',
       data: { group: { category: category.id }, isFiltered: true, title: 'my-category-title' },
       overrideAccess: true,
     })
 
-    const found = await payload.find({
+    const found = await nextbase.find({
       collection: 'categories',
       overrideAccess: true,
       where: {
@@ -3860,20 +3860,20 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
   })
 
   test('should support where querying by a join field with hasMany relationship multiple times', async ({
-    payload,
+    nextbase,
   }) => {
-    const category = await payload.create({
+    const category = await nextbase.create({
       collection: 'categories',
       data: {},
       overrideAccess: true,
     })
-    await payload.create({
+    await nextbase.create({
       collection: 'posts',
       data: { categories: [category.id], isFiltered: true, title: 'my-title' },
       overrideAccess: true,
     })
 
-    const found = await payload.find({
+    const found = await nextbase.find({
       collection: 'categories',
       overrideAccess: true,
       where: {
@@ -3968,9 +3968,9 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(response.status).toBe(400)
     })
 
-    test('should reject hidden fields in Local API polymorphic join where', async ({ payload }) => {
+    test('should reject hidden fields in Local API polymorphic join where', async ({ nextbase }) => {
       await expect(
-        payload.find({
+        nextbase.find({
           collection: categoriesSlug,
           joins: {
             polymorphicJoin: {
@@ -3984,10 +3984,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should reject access-controlled fields in Local API polymorphic join where', async ({
-      payload,
+      nextbase,
     }) => {
       await expect(
-        payload.find({
+        nextbase.find({
           collection: categoriesSlug,
           joins: {
             polymorphicJoin: {
@@ -4001,13 +4001,13 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
 
     test('should reject unknown operators regardless of value type', async ({ restClient }) => {
-      const payloads = [
+      const nextbases = [
         { title: { bogus_operator: 'primitive' } },
         { title: { not_a_real_op: { nested: 'object' } } },
         { title: { fake: { deeply: { nested: true } } } },
       ]
 
-      for (const where of payloads) {
+      for (const where of nextbases) {
         const response = await restClient.GET('/categories', {
           query: {
             joins: {
@@ -4109,10 +4109,10 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(response.status).toBe(400)
     })
 
-    test('should reject $raw operator via Local API', async ({ payload }) => {
+    test('should reject $raw operator via Local API', async ({ nextbase }) => {
       // The Local API goes through the same validateQueryPaths pipeline.
       await expect(
-        payload.find({
+        nextbase.find({
           collection: postsSlug,
           limit: 1,
           overrideAccess: true,
@@ -4183,9 +4183,9 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
     })
   })
   test.describe('all operator', () => {
-    const createAllFixture = async ({ payload }: { payload: Payload }) => {
+    const createAllFixture = async ({ nextbase }: { nextbase: Nextbase }) => {
       const create = (data: Record<string, unknown>) =>
-        payload.create({ collection: categoriesSlug, data, overrideAccess: true })
+        nextbase.create({ collection: categoriesSlug, data, overrideAccess: true })
 
       const [news, sports] = await Promise.all([
         create({ name: 'all news' }),
@@ -4195,8 +4195,8 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       return { create, news, sports }
     }
 
-    test('should query a join field with all through one joined document', async ({ payload }) => {
-      const { create, news, sports } = await createAllFixture({ payload })
+    test('should query a join field with all through one joined document', async ({ nextbase }) => {
+      const { create, news, sports } = await createAllFixture({ nextbase })
       const [splitAcrossPosts, heldByOnePost] = await Promise.all([
         create({ name: 'all split' }),
         create({ name: 'all held' }),
@@ -4208,7 +4208,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
           { categories: [sports.id], category: splitAcrossPosts.id },
           { categories: [news.id, sports.id], category: heldByOnePost.id },
         ].map((data) =>
-          payload.create({
+          nextbase.create({
             collection: postsSlug,
             data: { ...data, title: 'all' },
             overrideAccess: true,
@@ -4218,7 +4218,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
 
       // One joined post must hold every category, as MongoDB runs `$all` inside the joined
       // collection.
-      const { docs } = await payload.find({
+      const { docs } = await nextbase.find({
         collection: categoriesSlug,
         depth: 0,
         overrideAccess: true,
@@ -4233,25 +4233,25 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       expect(docs.map(({ id }) => id)).toEqual([heldByOnePost.id])
 
       for (const { id } of posts) {
-        await payload.delete({ collection: postsSlug, id, overrideAccess: true })
+        await nextbase.delete({ collection: postsSlug, id, overrideAccess: true })
       }
 
       for (const { id } of [news, sports, splitAcrossPosts, heldByOnePost]) {
-        await payload.delete({ collection: categoriesSlug, id, overrideAccess: true })
+        await nextbase.delete({ collection: categoriesSlug, id, overrideAccess: true })
       }
     })
 
     test('should query a localized join with an explicit locale with all like with equals', async ({
-      payload,
+      nextbase,
     }) => {
-      const category = await payload.create({
+      const category = await nextbase.create({
         collection: categoriesSlug,
         data: { name: 'all localized join' },
         overrideAccess: true,
       })
 
       // `hasManyPostsLocalized` joins through the posts' localized `categoriesLocalized`.
-      const post = await payload.create({
+      const post = await nextbase.create({
         collection: postsSlug,
         data: { categoriesLocalized: [category.id], title: 'all localized join' },
         locale: 'es',
@@ -4259,7 +4259,7 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
       })
 
       const findIDs = async (operator: 'all' | 'equals') => {
-        const { docs } = await payload.find({
+        const { docs } = await nextbase.find({
           collection: categoriesSlug,
           depth: 0,
           overrideAccess: true,
@@ -4281,18 +4281,18 @@ test.suite('Joins Field', { config: './config.ts', resetBetweenTests: false }, (
 
       expect(allIDs).toEqual(await findIDs('equals'))
 
-      await payload.delete({ collection: postsSlug, id: post.id, overrideAccess: true })
-      await payload.delete({ collection: categoriesSlug, id: category.id, overrideAccess: true })
+      await nextbase.delete({ collection: postsSlug, id: post.id, overrideAccess: true })
+      await nextbase.delete({ collection: categoriesSlug, id: category.id, overrideAccess: true })
     })
   })
 })
 
 async function createPost(
-  { payload }: { payload: Payload },
+  { nextbase }: { nextbase: Nextbase },
   overrides?: Partial<Post>,
   locale?: Config['locale'],
 ) {
-  return payload.create({
+  return nextbase.create({
     collection: postsSlug,
     data: {
       title: 'test',

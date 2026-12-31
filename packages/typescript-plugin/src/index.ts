@@ -1,15 +1,15 @@
 import type tslib from 'typescript/lib/tsserverlibrary'
 
-import type { PayloadComponentContext } from './helpers.js'
+import type { NextbaseComponentContext } from './helpers.js'
 
-import { findNodeAtPosition, getPayloadComponentContext } from './helpers.js'
+import { findNodeAtPosition, getNextbaseComponentContext } from './helpers.js'
 
 function init(modules: { typescript: typeof tslib }) {
   const ts = modules.typescript
 
   function create(info: tslib.server.PluginCreateInfo): tslib.LanguageService {
     const log = (msg: string) =>
-      info.project.projectService.logger.info(`[@payloadcms/typescript-plugin] ${msg}`)
+      info.project.projectService.logger.info(`[@nextbasecms/typescript-plugin] ${msg}`)
 
     log('Plugin initializing')
 
@@ -36,11 +36,11 @@ function init(modules: { typescript: typeof tslib }) {
         return cached
       }
 
-      const detected = findPayloadConfigDir(sys, fileName)
+      const detected = findNextbaseConfigDir(sys, fileName)
       baseDirCache.set(fileName, detected)
 
       if (detected) {
-        log(`Detected baseDir: ${detected} (from payload config near ${fileName})`)
+        log(`Detected baseDir: ${detected} (from nextbase config near ${fileName})`)
       }
 
       return detected
@@ -61,7 +61,7 @@ function init(modules: { typescript: typeof tslib }) {
 
       const checker = program.getTypeChecker()
       const baseDir = getBaseDir(fileName)
-      const additional = getPayloadDiagnostics(ts, sourceFile, checker, program, baseDir)
+      const additional = getNextbaseDiagnostics(ts, sourceFile, checker, program, baseDir)
 
       return [...prior, ...additional]
     }
@@ -76,7 +76,7 @@ function init(modules: { typescript: typeof tslib }) {
 
           if (node && ts.isStringLiteral(node)) {
             const baseDir = getBaseDir(fileName)
-            const result = getPayloadCompletions(ts, node, position, checker, program, baseDir, sys)
+            const result = getNextbaseCompletions(ts, node, position, checker, program, baseDir, sys)
             if (result) {
               return result
             }
@@ -102,7 +102,7 @@ function init(modules: { typescript: typeof tslib }) {
 
           if (node && ts.isStringLiteral(node)) {
             const baseDir = getBaseDir(fileName)
-            const result = getPayloadDefinition(ts, node, checker, program, baseDir)
+            const result = getNextbaseDefinition(ts, node, checker, program, baseDir)
             if (result) {
               return result
             }
@@ -125,12 +125,12 @@ function init(modules: { typescript: typeof tslib }) {
 // -------------------------------------------------------------------
 
 /**
- * Extracts the module path and export name from any PayloadComponent context.
- * Mirrors the logic of `parsePayloadComponent` in payload core:
+ * Extracts the module path and export name from any NextbaseComponent context.
+ * Mirrors the logic of `parseNextbaseComponent` in nextbase core:
  * splits `#` for the export name, and respects sibling `exportName`/`path` overrides.
  */
-function parsePayloadComponent(
-  context: PayloadComponentContext,
+function parseNextbaseComponent(
+  context: NextbaseComponentContext,
   nodeText: string,
 ): { exportName: string; path: string } | undefined {
   let pathAndMaybeExport: string
@@ -176,7 +176,7 @@ function resolveModulePath(
   let pathToResolve = modulePath
   let resolveFrom = containingFile
 
-  // Payload convention: '/' and './' paths are relative to baseDir.
+  // Nextbase convention: '/' and './' paths are relative to baseDir.
   // Resolve from a synthetic file inside baseDir so TypeScript uses it as the base.
   if (modulePath.startsWith('/') || modulePath.startsWith('./')) {
     if (baseDir) {
@@ -216,7 +216,7 @@ function getModuleExports(
 // Diagnostics
 // -------------------------------------------------------------------
 
-function getPayloadDiagnostics(
+function getNextbaseDiagnostics(
   ts: typeof tslib,
   sourceFile: tslib.SourceFile,
   checker: tslib.TypeChecker,
@@ -227,13 +227,13 @@ function getPayloadDiagnostics(
 
   function visit(node: tslib.Node) {
     if (ts.isStringLiteral(node) && node.text.length > 0) {
-      const context = getPayloadComponentContext(ts, node, checker)
+      const context = getNextbaseComponentContext(ts, node, checker)
       if (!context) {
         ts.forEachChild(node, visit)
         return
       }
 
-      const component = parsePayloadComponent(context, node.text)
+      const component = parseNextbaseComponent(context, node.text)
       if (!component?.path) {
         ts.forEachChild(node, visit)
         return
@@ -305,7 +305,7 @@ function getPayloadDiagnostics(
 // Completions
 // -------------------------------------------------------------------
 
-function getPayloadCompletions(
+function getNextbaseCompletions(
   ts: typeof tslib,
   node: tslib.StringLiteral,
   position: number,
@@ -314,13 +314,13 @@ function getPayloadCompletions(
   baseDir: string | undefined,
   sys: tslib.System,
 ): tslib.CompletionInfo | undefined {
-  const context = getPayloadComponentContext(ts, node, checker)
+  const context = getNextbaseComponentContext(ts, node, checker)
   if (!context) {
     return undefined
   }
 
   if (context.type === 'exportName') {
-    const component = parsePayloadComponent(context, node.text)
+    const component = parseNextbaseComponent(context, node.text)
     if (!component) {
       return undefined
     }
@@ -505,19 +505,19 @@ function getPathCompletions(
 // Go-to-definition
 // -------------------------------------------------------------------
 
-function getPayloadDefinition(
+function getNextbaseDefinition(
   ts: typeof tslib,
   node: tslib.StringLiteral,
   checker: tslib.TypeChecker,
   program: tslib.Program,
   baseDir: string | undefined,
 ): tslib.DefinitionInfoAndBoundSpan | undefined {
-  const context = getPayloadComponentContext(ts, node, checker)
+  const context = getNextbaseComponentContext(ts, node, checker)
   if (!context) {
     return undefined
   }
 
-  const component = parsePayloadComponent(context, node.text)
+  const component = parseNextbaseComponent(context, node.text)
   if (!component?.path) {
     return undefined
   }
@@ -600,7 +600,7 @@ function resolveToDir(
   containingFile: string,
   compilerOptions: tslib.CompilerOptions,
 ): string | undefined {
-  const sentinel = '__payload_resolve_dir'
+  const sentinel = '__nextbase_resolve_dir'
   const result = ts.resolveModuleName(
     modulePath + '/' + sentinel,
     containingFile,
@@ -622,14 +622,14 @@ function resolveToDir(
 // baseDir detection
 // -------------------------------------------------------------------
 
-const PAYLOAD_CONFIG_NAMES = ['payload.config.ts', 'payload.config.js', 'config.ts']
+const NEXTBASE_CONFIG_NAMES = ['nextbase.config.ts', 'nextbase.config.js', 'config.ts']
 
-function findPayloadConfigDir(sys: tslib.System, fromFile: string): string | undefined {
+function findNextbaseConfigDir(sys: tslib.System, fromFile: string): string | undefined {
   let dir = fromFile.includes('/') ? fromFile.substring(0, fromFile.lastIndexOf('/')) : fromFile
   const root = dir.startsWith('/') ? '/' : ''
 
   for (let i = 0; i < 50; i++) {
-    for (const name of PAYLOAD_CONFIG_NAMES) {
+    for (const name of NEXTBASE_CONFIG_NAMES) {
       if (sys.fileExists(dir + '/' + name)) {
         return dir
       }

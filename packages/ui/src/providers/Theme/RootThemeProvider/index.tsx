@@ -1,5 +1,5 @@
 'use client'
-import { generateCookie } from 'payload/shared'
+import { generateCookie } from 'nextbase/shared'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 
 import type { Theme } from '../shared.js'

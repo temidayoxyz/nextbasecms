@@ -1,8 +1,8 @@
 'use client'
 
-import type { FormState } from 'payload'
+import type { FormState } from 'nextbase'
 
-import { formatAdminURL } from 'payload/shared'
+import { formatAdminURL } from 'nextbase/shared'
 import React from 'react'
 
 import type { FormOnSuccess } from '../../../forms/Form/types.js'

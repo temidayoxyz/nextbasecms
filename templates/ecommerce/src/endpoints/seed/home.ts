@@ -1,5 +1,5 @@
-import type { Category, Media } from '@/payload-types'
-import type { RequiredDataFromCollectionSlug } from 'payload'
+import type { Category, Media } from '@/nextbase-types'
+import type { RequiredDataFromCollectionSlug } from 'nextbase'
 
 type ProductArgs = {
   metaImage: Media
