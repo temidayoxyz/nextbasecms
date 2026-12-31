@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it, Mock, vitest } from 'vitest'
 import { resendAdapter } from './index.js'
 
 describe('email-resend', () => {
-  const defaultFromAddress = 'dev@payloadcms.com'
-  const defaultFromName = 'Payload CMS'
+  const defaultFromAddress = 'dev@nextbase.test'
+  const defaultFromName = 'Nextbase CMS'
   const apiKey = 'test-api-key'
-  const from = 'dev@payloadcms.com'
+  const from = 'dev@nextbase.test'
   const to = from
   const subject = 'This was sent on init'
   const text = 'This is my message body'

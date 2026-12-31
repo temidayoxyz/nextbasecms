@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0079](#nb-0079) · Store identity and CI checks |
+| 1 | Identity and foundations | [NB-0080](#nb-0080) · Email sender identity |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -816,3 +816,13 @@ Previous commit — 22e1494aa9c6c4b45ba75fd58d215bf3f59fdad3 docs: route plugin 
 The scanner failed on the old accessible logo name and passed across 1,143 files after replacing the vector and name and removing inherited footer claims. CI now runs the same check. Store rendering and assistive technology remain unverified.
 
 Previous commit — de06769f25c55c927b6bc1b31a430188bfe8ddb7 feat(templates): bundle nextbase logos and social artwork in site starters
+
+## NB-0080
+
+2026-12-31 · Phase 1 · Email sender identity
+
+**chore: align sender defaults and email adapter examples**
+
+Core and test transport use a reserved example sender. Configure a verified sender in production. Cloud defaults retain domain selection and explicit overrides. Resend mocks passed 24 tests. Cloud suite passed 12 with two skipped. No external delivery was tested.
+
+Previous commit — 91320e88fb9d15097608ad9aa4205169b8990a1f chore: verify nextbase branding and correct the store mark

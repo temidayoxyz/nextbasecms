@@ -4,6 +4,6 @@ export const emailDefaults: Pick<
   InitializedEmailAdapter,
   'defaultFromAddress' | 'defaultFromName'
 > = {
-  defaultFromAddress: 'info@payloadcms.com',
-  defaultFromName: 'Payload',
+  defaultFromAddress: 'no-reply@example.com',
+  defaultFromName: 'Nextbase CMS',
 }

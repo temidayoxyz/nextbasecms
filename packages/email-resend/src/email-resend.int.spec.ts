@@ -22,13 +22,13 @@ describe.skipIf(!process.env.RESEND_API_KEY)('email-resend (integration)', () =>
     resendAdapter({
       apiKey,
       defaultFromAddress: 'onboarding@resend.dev',
-      defaultFromName: 'Payload Integration Test',
+      defaultFromName: 'Nextbase CMS Integration Test',
     })({ payload: mockPayload })
 
   it('should send a real email and return a Resend id', async () => {
     const result = (await adapter(process.env.RESEND_API_KEY!).sendEmail({
-      from: 'Payload <onboarding@resend.dev>',
-      subject: 'Payload email-resend integration test',
+      from: 'Nextbase CMS <onboarding@resend.dev>',
+      subject: 'Nextbase CMS email-resend integration test',
       text: 'This message was sent by the email-resend integration test.',
       to: 'delivered@resend.dev',
     })) as { id: string }
@@ -42,7 +42,7 @@ describe.skipIf(!process.env.RESEND_API_KEY)('email-resend (integration)', () =>
     // proving the adapter surfaces the reason instead of a JSON parse error.
     await expect(() =>
       adapter('re_invalid_key_for_testing').sendEmail({
-        from: 'Payload <onboarding@resend.dev>',
+        from: 'Nextbase CMS <onboarding@resend.dev>',
         subject: 'Should fail',
         text: 'Should fail',
         to: 'delivered@resend.dev',

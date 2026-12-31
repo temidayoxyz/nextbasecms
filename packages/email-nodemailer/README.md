@@ -22,8 +22,8 @@ import nodemailer from 'nodemailer'
 
 export default buildConfig({
   email: nodemailerAdapter({
-    defaultFromAddress: 'info@payloadcms.com',
-    defaultFromName: 'Payload',
+    defaultFromAddress: 'no-reply@example.com',
+    defaultFromName: 'Nextbase CMS',
     // Any Nodemailer transport
     transport: await nodemailer.createTransport({
       host: process.env.SMTP_HOST,
@@ -44,8 +44,8 @@ import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 
 export default buildConfig({
   email: nodemailerAdapter({
-    defaultFromAddress: 'info@payloadcms.com',
-    defaultFromName: 'Payload',
+    defaultFromAddress: 'no-reply@example.com',
+    defaultFromName: 'Nextbase CMS',
     // Nodemailer transportOptions
     transportOptions: {
       host: process.env.SMTP_HOST,

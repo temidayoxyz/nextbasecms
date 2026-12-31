@@ -140,7 +140,7 @@ describe('plugin', () => {
         await plugin(configWithTransport)
 
         expect(logSpy).toHaveBeenCalledWith(
-          expect.stringContaining('Payload Cloud Email is enabled but'),
+          expect.stringContaining('An email adapter is already configured'),
         )
 
         // expect(config.email).toBeUndefined()

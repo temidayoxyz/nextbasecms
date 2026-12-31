@@ -63,8 +63,8 @@ async function buildEmail(emailConfig?: NodemailerAdapterArgs): Promise<{
     }
 
     return {
-      defaultFromAddress: 'info@payloadcms.com',
-      defaultFromName: 'Payload',
+      defaultFromAddress: 'no-reply@example.com',
+      defaultFromName: 'Nextbase CMS',
       transport,
     }
   }

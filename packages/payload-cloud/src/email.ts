@@ -13,10 +13,10 @@ export const payloadCloudEmail = async (
   }
 
   if (!args.apiKey) {
-    throw new Error('apiKey must be provided to use Payload Cloud Email')
+    throw new Error('apiKey must be provided to use cloud email')
   }
   if (!args.defaultDomain) {
-    throw new Error('defaultDomain must be provided to use Payload Cloud Email')
+    throw new Error('defaultDomain must be provided to use cloud email')
   }
 
   // Check if already has email configuration
@@ -24,7 +24,7 @@ export const payloadCloudEmail = async (
   if (args.config.email) {
     // eslint-disable-next-line no-console
     console.log(
-      'Payload Cloud Email is enabled but email configuration is already provided in Payload config. If this is intentional, set `email: false` in the Payload Cloud plugin options.',
+      'An email adapter is already configured. Set `email: false` in the cloud plugin options to disable its email service.',
     )
     return args.config.email
   }
@@ -40,11 +40,11 @@ export const payloadCloudEmail = async (
   if (customDomains.length) {
     // eslint-disable-next-line no-console
     console.log(
-      `Configuring Payload Cloud Email for ${[defaultDomain, ...(customDomains || [])].join(', ')}`,
+      `Configuring cloud email for ${[defaultDomain, ...(customDomains || [])].join(', ')}`,
     )
   }
 
-  const defaultFromName = args.defaultFromName || 'Payload CMS'
+  const defaultFromName = args.defaultFromName || 'Nextbase CMS'
   const defaultFromAddress =
     args.defaultFromAddress || `cms@${customDomains.length ? customDomains[0] : defaultDomain}`
 

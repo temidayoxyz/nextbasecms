@@ -14,7 +14,7 @@ pnpm add @payloadcms/email-resend
 - Set up a domain
 - Create an API key
 - Set API key as RESEND_API_KEY environment variable
-- Configure your Payload config
+- Configure the email adapter
 
 ```ts
 // payload.config.js
@@ -22,8 +22,8 @@ import { resendAdapter } from '@payloadcms/email-resend'
 
 export default buildConfig({
   email: resendAdapter({
-    defaultFromAddress: 'dev@payloadcms.com',
-    defaultFromName: 'Payload CMS',
+    defaultFromAddress: 'dev@nextbase.test',
+    defaultFromName: 'Nextbase CMS',
     apiKey: process.env.RESEND_API_KEY || '',
   }),
 })

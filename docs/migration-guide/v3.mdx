@@ -954,8 +954,8 @@ export default buildConfig({
 
 export default buildConfig({
   email: nodemailerAdapter({
-    defaultFromAddress: 'info@payloadcms.com',
-    defaultFromName: 'Payload',
+    defaultFromAddress: 'no-reply@example.com',
+    defaultFromName: 'Nextbase CMS',
     transport: await nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: 587,
