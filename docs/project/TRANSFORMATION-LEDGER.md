@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
-| 10 | Developer experience | [NB-0114](#nb-0114) · Template and example archive extraction |
+| 10 | Developer experience | [NB-0120](#nb-0120) · Nextbase project skill location |
 | 11 | Quality and security | [NB-0119](#nb-0119) · Provider verification and local R2 lifecycle |
 | 12 | Final polish | [NB-0117](#nb-0117) · Release identity audit |
 
@@ -1216,3 +1216,13 @@ Previous commit — 2a597fa2b1f1bbf17f23f2728a185bdbfc7a5c9f docs: distinguish l
 Ran all 166 tests across the six storage suites. A separate local R2 emulator round trip verified sliced buffers, metadata, readback, replacement and deletion. No credentials or remote buckets were used. Live cloud account verification remains outstanding.
 
 Previous commit — 11a570d2402011931a88b961f6bb2daaa7d0c83d chore: require an explicit collector for usage reporting
+
+## NB-0120
+
+2026-12-31 · Phase 10 · Nextbase project skill location
+
+**chore: migrate agent guidance and marketplace identity to nextbase**
+
+Moved all 12 skill files and updated marketplace metadata, scaffolded instructions, evaluation workspaces and migration guidance. Both agent configuration tests and two targeted local installSkill tests passed. The installed core dependency still has its original public package ID. Consumers must update skill pointers on upgrade.
+
+Previous commit — 53b73fa3fe92f8ff14d564d50309c313b65b1add chore: exercise r2 uploads against a temporary local bucket

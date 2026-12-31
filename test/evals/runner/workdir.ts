@@ -14,7 +14,7 @@ import { MCP_EVAL_DATABASE_URL_ENV } from '../mcpDatabase.js'
 // Resolve the skill source relative to this file so behavior is independent of cwd.
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const FIXTURES_DIR = path.resolve(__dirname, '../fixtures')
-const SKILL_SRC = path.resolve(__dirname, '../../../packages/payload/skills/payload')
+const SKILL_SRC = path.resolve(__dirname, '../../../packages/payload/skills/nextbase')
 const MCP_BIN = path.resolve(__dirname, '../../../packages/plugin-mcp/bin.js')
 
 export function getAuditPath(workdir: string): string {
@@ -108,8 +108,8 @@ export async function materialize({
 
 export function gitInit(workdir: string): void {
   run('git', ['init', '-q'], workdir)
-  run('git', ['config', '--local', 'user.name', 'Payload Eval Runner'], workdir)
-  run('git', ['config', '--local', 'user.email', 'eval@payloadcms.local'], workdir)
+  run('git', ['config', '--local', 'user.name', 'Nextbase Eval Runner'], workdir)
+  run('git', ['config', '--local', 'user.email', 'eval@nextbase.test'], workdir)
   run('git', ['add', '.'], workdir)
   run('git', ['commit', '-q', '--allow-empty', '-m', 'initial'], workdir)
 }
@@ -124,7 +124,7 @@ export async function installSkill({
   if (mode === 'none') {
     return
   }
-  const dest = path.join(workdir, '.claude', 'skills', 'payload')
+  const dest = path.join(workdir, '.claude', 'skills', 'nextbase')
   await mkdir(path.dirname(dest), { recursive: true })
   await cp(SKILL_SRC, dest, { recursive: true })
 }

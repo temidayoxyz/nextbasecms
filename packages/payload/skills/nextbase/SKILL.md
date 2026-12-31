@@ -1,11 +1,11 @@
 ---
-name: payload
-description: Use when working with Payload projects (payload.config.ts, collections, fields, hooks, access control, Payload API). Use when debugging validation errors, security issues, relationship queries, transactions, or hook behavior.
+name: nextbase
+description: Use when working with Nextbase CMS projects (payload.config.ts, collections, fields, hooks, access control, CMS API). Use when debugging validation errors, security issues, relationship queries, transactions, or hook behavior.
 ---
 
-# Payload Application Development
+# Nextbase CMS Application Development
 
-Payload is a Next.js native CMS with TypeScript-first architecture, providing admin panel, database management, REST/GraphQL APIs, authentication, and file storage.
+Nextbase CMS integrates with Next.js with TypeScript-first architecture, providing admin panel, database management, REST/GraphQL APIs, authentication, and file storage.
 
 ## Quick Reference
 

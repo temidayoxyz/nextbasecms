@@ -1,6 +1,6 @@
 # Evals
 
-Codegen evaluation suite for the Nextbase CMS skill (`packages/payload/skills/payload/`).
+Codegen evaluation suite for the Nextbase CMS skill (`packages/payload/skills/nextbase/`).
 
 ## Variants
 

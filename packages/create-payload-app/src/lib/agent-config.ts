@@ -1,5 +1,5 @@
 /** Where the skill ships inside a consumer's installed dependencies. */
-const SKILL_PATH = 'node_modules/payload/skills/payload'
+const SKILL_PATH = 'node_modules/payload/skills/nextbase'
 
 type AgentConfigFile = {
   content: string
@@ -14,7 +14,7 @@ type AgentConfigFile = {
 export function buildAgentConfigFiles(): AgentConfigFile[] {
   return [
     {
-      content: `# AI Agent\n\nFor any Payload-related work, reference the skill at \`${SKILL_PATH}/SKILL.md\`.\n`,
+      content: `# AI Agent\n\nFor Nextbase CMS work, reference the skill at \`${SKILL_PATH}/SKILL.md\`.\n`,
       fileName: 'AGENTS.md',
     },
   ]

@@ -13,7 +13,7 @@ describe('buildAgentConfigFiles', () => {
     const agents = buildAgentConfigFiles().find((file) => file.fileName === 'AGENTS.md')
 
     expect(agents?.content).toContain('# AI Agent')
-    expect(agents?.content).toContain('node_modules/payload/skills/payload/SKILL.md')
+    expect(agents?.content).toContain('node_modules/payload/skills/nextbase/SKILL.md')
     expect(agents?.content).not.toContain('.claude/skills')
   })
 })

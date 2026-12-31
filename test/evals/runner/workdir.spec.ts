@@ -118,7 +118,7 @@ describe('workdir helpers', () => {
     const { spawnSync } = await import('node:child_process')
     const userNameResult = spawnSync('git', ['config', '--local', 'user.name'], { cwd: workdir })
     const userName = userNameResult.stdout.toString().trim()
-    expect(userName).toBe('Payload Eval Runner')
+    expect(userName).toBe('Nextbase Eval Runner')
     const logResult = spawnSync('git', ['log', '--oneline'], { cwd: workdir })
     const log = logResult.stdout.toString()
     expect(log).toMatch(/initial/i)
@@ -129,12 +129,12 @@ describe('workdir helpers', () => {
     created.push(workdir)
     await installSkill({ mode: 'embedded', workdir })
     const skillBody = await readFile(
-      path.join(workdir, '.claude', 'skills', 'payload', 'SKILL.md'),
+      path.join(workdir, '.claude', 'skills', 'nextbase', 'SKILL.md'),
       'utf-8',
     )
     expect(skillBody.length).toBeGreaterThan(0)
     expect(
-      existsSync(path.join(workdir, '.claude', 'skills', 'payload', 'reference', 'FIELDS.md')),
+      existsSync(path.join(workdir, '.claude', 'skills', 'nextbase', 'reference', 'FIELDS.md')),
     ).toBe(true)
   })
 
