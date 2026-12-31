@@ -18,7 +18,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0121](#nb-0121) · Product documentation and heading links |
 | 11 | Quality and security | [NB-0119](#nb-0119) · Provider verification and local R2 lifecycle |
-| 12 | Final polish | [NB-0117](#nb-0117) · Release identity audit |
+| 12 | Final polish | [NB-0122](#nb-0122) · PostgreSQL and production verification |
 
 ## Recording work
 
@@ -1236,3 +1236,13 @@ Previous commit — 53b73fa3fe92f8ff14d564d50309c313b65b1add chore: exercise r2 
 Updated prose in 180 MDX guides while retaining technical identifiers and upstream service names. Adjusted links to three renamed sections and verified the target headings. The brand check passed across 1,422 files and git diff --check passed.
 
 Previous commit — 7f91701a6eec8c4125f0ba4bce51c7b9adca6246 chore: migrate agent guidance and marketplace identity to nextbase
+
+## NB-0122
+
+2026-12-31 · Phase 12 · PostgreSQL and production verification
+
+**chore: verify website behavior against disposable postgres**
+
+Node 24 passed the website checks using SQLite and PostgreSQL 17, including scheduling, access, revisions and uploads. Initial database teardown interrupted a pooled connection. Running the client as a child fixed shutdown and the rerun exited cleanly. The pg driver warned about concurrent queries. The raw workspace template failed on unresolved JS imports. After staging compiled exports, the isolated SQLite starter built all 13 pages with four tracing warnings. Production checks passed for REST, GraphQL, sitemaps, metadata, published and draft visibility and denied user and preview access. Live cloud accounts remain unverified.
+
+Previous commit — 03ba429850b01b51ed4d9d4323905c5d133b4ec9 chore: align product guides with nextbase cms terminology

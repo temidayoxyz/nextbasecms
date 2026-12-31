@@ -54,6 +54,10 @@ Open `http://localhost:3179/admin` after compilation. If no account exists, regi
 
 On Node 24.22.3 run `pnpm run check:website` from the repository root. The script loads the real starter configuration, swaps in an in-memory SQLite adapter before initialization and directs uploads to a disposable directory. It checks anonymous refusal, creation as an authenticated editor, expected record counts and refusal to overwrite an initialized site. The same run covers upload collisions, metadata updates, publication, revision restore, search taxonomy order, scoped bulk edits and paginated public reads. It never connects to the configured MongoDB service. Run the starter's integration suite separately against a disposable MongoDB instance for adapter-specific behavior.
 
+### Disposable PostgreSQL
+
+From the repository root run `node scripts/check-nextbase-postgres.mjs` with Node 24, Docker running and the `postgres:17-alpine` image already cached. The script runs the same website assertions against an empty PostgreSQL database on a random loopback port. It generates a temporary password, keeps data in memory and stops the auto-removing container after the test process exits. It does not use an existing application database.
+
 ## Website consumer types
 
 Build the website dependencies with `pnpm exec turbo build --filter "website^..."` and run `node scripts/check-nextbase-site-types.mjs` from the root. This checks the site with the declared TypeScript compiler and maps workspace exports, including wildcard UI imports, to built declarations. Rebuild before checking changed package APIs. The temporary project extends the starter configuration and retains its strictness settings.

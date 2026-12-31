@@ -13,7 +13,18 @@ process.chdir(fileURLToPath(new URL('../templates/website/', import.meta.url)))
 process.env.PAYLOAD_SECRET = randomUUID()
 process.env.DATABASE_URL = 'mongodb://127.0.0.1:27017/nb_config_only'
 const config = await (await import('../templates/website/src/payload.config.ts')).default
-config.db = sqliteAdapter({ client: { url: 'file::memory:' } })
+const port = process.env.NEXTBASE_TEST_PG_PORT
+config.db = port
+  ? (await import('../packages/db-postgres/src/index.ts')).postgresAdapter({
+      pool: {
+        host: '127.0.0.1',
+        port: Number(port),
+        database: 'nextbase_test',
+        user: 'postgres',
+        password: process.env.NEXTBASE_TEST_PG_PASSWORD,
+      },
+    })
+  : sqliteAdapter({ client: { url: 'file::memory:' } })
 config.telemetry = false
 config.typescript.autoGenerate = false
 config.admin.importMap.autoGenerate = false
