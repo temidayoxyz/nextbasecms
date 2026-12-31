@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0063](#nb-0063) · Optional recent content widgets |
 | 9 | Themes | [NB-0062](#nb-0062) · Sitemap slug validation |
 | 10 | Developer experience | [NB-0072](#nb-0072) · Contributor workflow |
-| 11 | Quality and security | [NB-0071](#nb-0071) · Private disclosure routing |
+| 11 | Quality and security | [NB-0073](#nb-0073) · Transformation history audit |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
 ## Recording work
@@ -746,3 +746,13 @@ Previous commit — 2d143915b0d693965d2b5c7872ae387af908606c test: enforce produ
 Replaced upstream issue intake and publication directions with local setup, scope, testing, security and ledger steps. Retained workspace tooling and translation guidance. All 27 local links in the two files resolved. No external tracker was configured.
 
 Previous commit — 6a7771e1cbb264837b8554ef8fefcf2784727a9b docs: separate nextbase vulnerability reporting from upstream releases
+
+## NB-0073
+
+2026-12-31 · Phase 11 · Transformation history audit
+
+**ci: detect unrecorded transformation commits and repeated ledger identifiers**
+
+The optional --audit mode checks baseline ancestry and traverses first-parent non-merge history independently of trailer matching. Verified all 72 preceding commits had 72 unique trailers. This is a traceability check only. Content review and remaining phase deliverables are separate.
+
+Previous commit — 524a1acd944828d4ae24c943c306582b1910543d docs: align contribution and verification guidance with nextbase development

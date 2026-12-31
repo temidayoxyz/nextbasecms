@@ -15,6 +15,8 @@ Run the closest relevant suite. For starter work, run `pnpm run check:website` a
 
 Keep each meaningful commit focused. Include the matching ledger entry, its phase index link and a `Ledger: NB-NNNN` trailer with the assigned number. Run `node scripts/check-nextbase-references.mjs` before committing and add `--history` after committing in a full clone. Review staged paths for generated secrets and unrelated changes.
 
+On the original transformation branch, run `node scripts/check-nextbase-references.mjs --audit` after committing. This requires the original baseline in local history. It checks first-parent non-merge commits for missing trailers and duplicate IDs, including commits that a trailer-only search would miss. A clean count does not establish the quality or completeness of a phase.
+
 The tooling below retains upstream package identifiers. The project has no independent registry release.
 
 ## AI Code Tool Compatibility

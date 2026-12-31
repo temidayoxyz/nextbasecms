@@ -56,9 +56,37 @@ for (const [, id] of log.matchAll(/^Ledger: (NB-\d+)\b/gm)) {
   recorded.add(id)
   if (!ids.has(id)) throw Error(`Commit refers to missing entry: ${id}`)
 }
-if (process.argv.includes('--history')) {
+const audit = process.argv.includes('--audit')
+if (audit || process.argv.includes('--history')) {
   const missing = [...ids].filter((id) => !recorded.has(id))
   if (missing.length) throw Error(`No local commit trailer for ${missing.join(', ')}`)
   console.log(`Matched all ${ids.size} entries to local Git history.`)
 }
 console.log(`Checked ${references.length} references, 13 phases and ${ids.size} ledger entries.`)
+
+if (audit) {
+  // Audit the transformation branch itself, excluding merge commits and inherited history.
+  const base = 'e2ef403795f40adaa150f53263b49c0adc86c5cf'
+  execFileSync('git', ['merge-base', '--is-ancestor', base, 'HEAD'])
+  const commits = execFileSync(
+    'git',
+    ['log', '--no-merges', '--first-parent', '--format=%H%n%b%x00', base + '..HEAD'],
+    { encoding: 'utf8' },
+  )
+    .split('\0')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+  const owners = new Map()
+  for (const entry of commits) {
+    const [sha] = entry.split('\n')
+    const trailers = [...entry.matchAll(/^Ledger: (NB-\d+)\s*$/gm)]
+    if (!trailers.length) throw Error('Unrecorded commit ' + sha)
+    for (const [, id] of trailers) {
+      if (owners.has(id)) throw Error(id + ' repeated in ' + owners.get(id) + ' and ' + sha)
+      owners.set(id, sha)
+    }
+  }
+  console.log(
+    `Audited ${commits.length} non-merge first-parent commits and ${owners.size} unique trailers.`,
+  )
+}
