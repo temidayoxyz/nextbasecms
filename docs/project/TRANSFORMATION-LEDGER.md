@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0095](#nb-0095) · Store title and footer defaults |
+| 1 | Identity and foundations | [NB-0098](#nb-0098) · Generated wrapper attribution |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -996,3 +996,13 @@ Previous commit — de830585f12070f212f49f7e8c53df81efaa9cd2 chore: honor store 
 Verified the two environment file names, D1 and R2 bindings, deployment order and all eight relative links. No deployment or remote database operation was attempted.
 
 Previous commit — 9682cf3be99fa99d1e877c9122539efc791e2fa7 docs: align vercel storage and database setup with starter configuration
+
+## NB-0098
+
+2026-12-31 · Phase 1 · Generated wrapper attribution
+
+**chore: align generated route and import map headers**
+
+Updated the import map generator, template sources, route wrappers and codemod fixtures. Checked all 247 one-line changes against the exact header text and ran the whitespace check. No executable statements or public import names changed.
+
+Previous commit — 1f53400b89e17d7bdca3afc418ab37bfded3ab6b docs: distinguish cloudflare local preview from remote migrations

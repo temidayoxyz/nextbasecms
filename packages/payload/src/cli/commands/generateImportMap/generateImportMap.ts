@@ -165,7 +165,7 @@ export async function writeImportMap({
     mapKeys.push(`  "${userPath}": ${identifier}`)
   }
 
-  const importMapHeader = `/* THIS FILE WAS GENERATED AUTOMATICALLY BY PAYLOAD. */
+  const importMapHeader = `/* THIS FILE WAS GENERATED AUTOMATICALLY BY NEXTBASE CMS. */
 /* DO NOT MODIFY IT BECAUSE IT COULD BE REWRITTEN AT ANY TIME. */`
 
   const importMapOutputFile = `${importMapHeader}
