@@ -1,5 +1,16 @@
 # Verification record
 
+## Storage provider verification
+
+Use Node 24 from the repository root. The provider suite uses provider doubles and local fixtures. The second command starts a temporary Wrangler R2 bucket with remote bindings and persistence disabled.
+
+```sh
+pnpm exec vitest run --project unit packages/storage-azure/src packages/storage-gcs/src packages/storage-r2/src packages/storage-s3/src packages/storage-vercel-blob/src packages/plugin-cloud-storage/src --maxWorkers=2 --testTimeout=30000
+node --import tsx scripts/check-nextbase-r2.mjs
+```
+
+On 2026-12-31 all 166 cases across 30 files passed. The R2 emulator also preserved metadata and the exact slice of a pooled buffer, replaced the object and deleted it. These checks do not establish cloud credentials, network reachability, deployed bucket policies or live provider billing behavior.
+
 ## Windows baseline
 
 Run `pnpm exec vitest run --project unit packages/payload/src --maxWorkers=3` from the root after building dependencies. On 2026-12-30 with Node 25.2.1 and pnpm 11.28.6, 144 of 149 files passed. There were 1,899 passing tests and nine failures. A second run with JSON reporting reproduced the failed cases.

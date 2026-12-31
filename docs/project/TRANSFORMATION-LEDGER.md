@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0114](#nb-0114) · Template and example archive extraction |
-| 11 | Quality and security | [NB-0118](#nb-0118) · Self-hosted telemetry destination |
+| 11 | Quality and security | [NB-0119](#nb-0119) · Provider verification and local R2 lifecycle |
 | 12 | Final polish | [NB-0117](#nb-0117) · Release identity audit |
 
 ## Recording work
@@ -1206,3 +1206,13 @@ Previous commit — e937d77ace01b16e444eb39118ddd943c4c1bb2f docs: record starte
 Removed the inherited remote destination. Added an explicit HTTPS target, no redirects and an independent opt-out while retaining the previous disable flag. The stubbed collector test failed on a default request before the change. It passed afterwards alongside the SQLite website workflow. No reporting data was sent to a provider.
 
 Previous commit — 2a597fa2b1f1bbf17f23f2728a185bdbfc7a5c9f docs: distinguish license notices from remaining migration work
+
+## NB-0119
+
+2026-12-31 · Phase 11 · Provider verification and local R2 lifecycle
+
+**chore: exercise r2 uploads against a temporary local bucket**
+
+Ran all 166 tests across the six storage suites. A separate local R2 emulator round trip verified sliced buffers, metadata, readback, replacement and deletion. No credentials or remote buckets were used. Live cloud account verification remains outstanding.
+
+Previous commit — 11a570d2402011931a88b961f6bb2daaa7d0c83d chore: require an explicit collector for usage reporting
