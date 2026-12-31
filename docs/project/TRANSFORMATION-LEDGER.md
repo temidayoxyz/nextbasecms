@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
-| 10 | Developer experience | [NB-0096](#nb-0096) · Vercel project setup |
+| 10 | Developer experience | [NB-0097](#nb-0097) · D1 and R2 starter instructions |
 | 11 | Quality and security | [NB-0093](#nb-0093) · Store type verification |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
@@ -986,3 +986,13 @@ Previous commit — 524a674c33a141a200c3ae0212e3e32063e6cccb chore: align store 
 Removed upstream cloning links, supplied the missing Blob token variable and documented separate environments, protected website samples and migration behavior. Verified six relative links, scripts and adapter environment keys. No hosted deployment was run.
 
 Previous commit — de830585f12070f212f49f7e8c53df81efaa9cd2 chore: honor store identity in page titles and footer links
+
+## NB-0097
+
+2026-12-31 · Phase 10 · D1 and R2 starter instructions
+
+**docs: distinguish cloudflare local preview from remote migrations**
+
+Verified the two environment file names, D1 and R2 bindings, deployment order and all eight relative links. No deployment or remote database operation was attempted.
+
+Previous commit — 9682cf3be99fa99d1e877c9122539efc791e2fa7 docs: align vercel storage and database setup with starter configuration

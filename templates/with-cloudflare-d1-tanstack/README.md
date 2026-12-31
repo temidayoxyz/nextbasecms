@@ -1,68 +1,16 @@
-# Payload TanStack Start Cloudflare Template
+# Nextbase CMS with TanStack Start on Cloudflare
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/payloadcms/payload/tree/main/templates/with-cloudflare-d1-tanstack)
+This starter uses D1 for records and R2 for media. Keep the binding names `D1` and `R2` in [wrangler.jsonc](wrangler.jsonc) aligned with the [CMS configuration](src/payload.config.ts). Replace the sample resource names and IDs with those for the intended environment before any remote operation.
 
-Payload on [TanStack Start](https://tanstack.com/start), running on Cloudflare Workers with a [D1](https://developers.cloudflare.com/d1/) database and an [R2](https://developers.cloudflare.com/r2/) bucket for media.
+## Local preview
 
-It uses the [Cloudflare Vite plugin](https://developers.cloudflare.com/workers/vite-plugin/), so `pnpm dev` runs your server inside `workerd`, the same runtime as production, with local D1 and R2. See [Worker limits](#worker-limits) before deploying.
+1. Run `pnpm install` in the generated project. Copy [.dev.vars.example](.dev.vars.example) to `.dev.vars` and set a private `PAYLOAD_SECRET`. Keep the local file out of source control.
+2. Leave `PAYLOAD_CLOUDFLARE_REMOTE` unset for local work. Run `pnpm generate:types` after changing bindings or schema.
+3. Run `pnpm dev` and open `/admin`. Create an account and upload a test file. Check that both the record and the file remain available after restarting.
+4. Use `pnpm preview` to build and inspect the Vite preview. Confirm the active bindings before writing data.
 
-## Local development
+## Release
 
-1. `pnpm install`
-2. `cp .dev.vars.example .dev.vars` and set `PAYLOAD_SECRET` (`openssl rand -hex 32` works)
-3. `pnpm dev`, then open `http://localhost:3000/admin` to create your first user
+Keep staging and production resources separate. Check the account, database ID, bucket, secrets and migration history before deployment. Back up D1 and test the migration on a separate database.
 
-Local data lives in `.wrangler/state`. The dev server and the Payload CLI share it, so `pnpm payload ...` commands see the same database as the app.
-
-### Bindings in your config
-
-`src/payload.config.ts` reads the D1 and R2 bindings from `cloudflare:workers`:
-
-```ts
-import { env } from 'cloudflare:workers'
-
-db: sqliteD1Adapter({ binding: env.D1 }),
-```
-
-This works in the app and in the Payload CLI. When the CLI loads your config in Node, it provides `cloudflare:workers` through wrangler's [`getPlatformProxy()`](https://developers.cloudflare.com/workers/wrangler/api/#getplatformproxy). Tests do the same through `tests/helpers/cloudflareWorkers.ts`.
-
-### Schema changes
-
-During `pnpm dev`, Payload pushes schema changes to your local D1 whenever you edit your config, like it does on any other database. Drizzle Kit needs Node, so the push runs in a Node process next to the dev server instead of inside `workerd`. Requests wait until it's done.
-
-Production doesn't push. Create a migration before you deploy:
-
-```bash
-pnpm payload migrate:create
-```
-
-## Deploying
-
-The Deploy to Cloudflare button above creates the D1 database and R2 bucket, asks for `PAYLOAD_SECRET`, then runs the migrations and deploys in Workers Builds. To deploy from your machine instead:
-
-1. Log in with `pnpm wrangler login`
-2. Create the database and bucket (`pnpm wrangler d1 create my-app`, `pnpm wrangler r2 bucket create my-app`) and put the D1 `database_id` in `wrangler.jsonc`
-3. Set the secret: `pnpm wrangler secret put PAYLOAD_SECRET`
-4. `pnpm run deploy`
-
-`deploy` builds the app, runs your migrations against the remote D1 and R2 (`PAYLOAD_CLOUDFLARE_REMOTE=true payload migrate`), and then deploys it with `wrangler deploy`, so a failed build never leaves a migrated database behind. To try the production build locally first, run `pnpm preview`.
-
-Wrangler can't read secrets back from Cloudflare, so the migrations use the `PAYLOAD_SECRET` in your shell, or the one in `.dev.vars` if it isn't set. Run them with the Worker's secret, like `PAYLOAD_SECRET=<your secret> pnpm run deploy`, so anything a migration encrypts or signs works in the app. In CI, like Workers Builds, set `PAYLOAD_SECRET` as a build variable.
-
-To deploy another environment, like the `staging` example in `wrangler.jsonc`:
-
-1. Uncomment the `env` block in `wrangler.jsonc`, create the environment's database and bucket (`pnpm wrangler d1 create my-app-staging`, `pnpm wrangler r2 bucket create my-app-staging`), and put its D1 `database_id` there
-2. Set its secret: `pnpm wrangler secret put PAYLOAD_SECRET --env staging`
-3. `CLOUDFLARE_ENV=staging pnpm run deploy`
-
-## Worker limits
-
-Workers Free and Workers Paid both have a [Worker size limit](https://developers.cloudflare.com/workers/platform/limits/#worker-size) of **64 MiB uncompressed**, and no compressed limit. This template's Worker is about 9 MiB.
-
-The Workers Free plan allows [10 ms of CPU time per HTTP request](https://developers.cloudflare.com/workers/platform/limits/#cpu-time). Logging in, rendering the Admin Panel and starting a new isolate all take longer than that, so you'll need Workers Paid to run the Admin Panel.
-
-Workers can't run `sharp`, so the `media` collection turns off image cropping and focal points.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+The [deployment scripts](package.json) can change remote data. The deploy script builds the application, applies database migrations and invokes Wrangler. A failed deployment can leave the database ahead of the application. Check migration state before retrying or restoring a previous Worker.
