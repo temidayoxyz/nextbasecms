@@ -1,7 +1,5 @@
-# Payload Import/Export Plugin
+# Nextbase CMS Import and Export
 
-A plugin for [Payload](https://github.com/payloadcms/payload) to easily import and export data.
+Move collection data between environments. Confirm field mappings and test imports against a disposable copy before modifying existing records.
 
-- [Source code](https://github.com/payloadcms/payload/tree/main/packages/plugin-import-export)
-- [Documentation](https://payloadcms.com/docs/plugins/import-export)
-- [Documentation source](https://github.com/payloadcms/payload/tree/main/docs/plugins/import-export.mdx)
+Read the [configuration guide](../../docs/plugins/import-export.mdx) and [plugin architecture](../../docs/plugin-architecture.md). The [implementation](src) is part of this workspace. Use a matching workspace build when testing changes.

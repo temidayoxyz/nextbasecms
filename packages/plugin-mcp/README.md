@@ -1,7 +1,5 @@
-# Payload MCP Plugin
+# Nextbase CMS MCP
 
-A plugin for [Payload](https://github.com/payloadcms/payload). This plugin adds [Model Context Protocol](https://modelcontextprotocol.io/docs/getting-started/intro) capabilities.
+Expose selected content operations to Model Context Protocol clients. Limit each integration to the collections and operations it needs.
 
-- [Source code](https://github.com/payloadcms/payload/tree/main/packages/plugin-mcp)
-- [Documentation](https://payloadcms.com/docs/plugins/mcp)
-- [Documentation source](https://github.com/payloadcms/payload/tree/main/docs/plugins/mcp.mdx)
+Read the [configuration guide](../../docs/plugins/mcp.mdx) and [plugin architecture](../../docs/plugin-architecture.md). The [implementation](src) is part of this workspace. Use a matching workspace build when testing changes.

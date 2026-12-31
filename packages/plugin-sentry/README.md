@@ -1,7 +1,5 @@
-# Payload Sentry Plugin
+# Nextbase CMS Sentry
 
-This plugin allows you to integrate [Sentry](https://sentry.io/) seamlessly with your [Payload](https://github.com/payloadcms/payload) application.
+Report application errors to Sentry. Configure the destination and review event data for sensitive information before enabling reporting.
 
-- [Source code](https://github.com/payloadcms/payload/tree/main/packages/plugin-sentry)
-- [Documentation](https://payloadcms.com/docs/plugins/sentry)
-- [Documentation source](https://github.com/payloadcms/payload/tree/main/docs/plugins/sentry.mdx)
+Read the [configuration guide](../../docs/plugins/sentry.mdx) and [plugin architecture](../../docs/plugin-architecture.md). The [implementation](src) is part of this workspace. Use a matching workspace build when testing changes.

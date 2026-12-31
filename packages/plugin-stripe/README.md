@@ -1,7 +1,5 @@
-# Payload Stripe Plugin
+# Nextbase CMS Stripe
 
-A plugin for [Payload](https://github.com/payloadcms/payload) to connect [Stripe](https://stripe.com) and Payload.
+Connect collection workflows with Stripe. Use test credentials and verify webhook processing in a development environment before switching to live payments.
 
-- [Source code](https://github.com/payloadcms/payload/tree/main/packages/plugin-stripe)
-- [Documentation](https://payloadcms.com/docs/plugins/stripe)
-- [Documentation source](https://github.com/payloadcms/payload/tree/main/docs/plugins/stripe.mdx)
+Read the [configuration guide](../../docs/plugins/stripe.mdx) and [plugin architecture](../../docs/plugin-architecture.md). The [implementation](src) is part of this workspace. Use a matching workspace build when testing changes.

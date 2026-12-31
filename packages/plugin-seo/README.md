@@ -1,11 +1,5 @@
-# Payload SEO Plugin
+# Nextbase CMS SEO
 
-A plugin for [Payload](https://github.com/payloadcms/payload) to manage SEO metadata from within your admin panel.
+Let editors manage page titles, descriptions and social images. Check the rendered metadata on the public site after publication.
 
-If you're using version 2.0.0 or higher of this plugin, you'll need to be using version 2.7.0 or higher of Payload.
-
-If you're still on an older payload version, please use version 1.0.15.
-
-- [Source code](https://github.com/payloadcms/payload/tree/main/packages/plugin-seo)
-- [Documentation](https://payloadcms.com/docs/plugins/seo)
-- [Documentation source](https://github.com/payloadcms/payload/tree/main/docs/plugins/seo.mdx)
+Read the [configuration guide](../../docs/plugins/seo.mdx) and [plugin architecture](../../docs/plugin-architecture.md). The [implementation](src) is part of this workspace. Use a matching workspace build when testing changes.

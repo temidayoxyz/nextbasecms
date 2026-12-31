@@ -1,7 +1,5 @@
-# Payload Search Plugin
+# Nextbase CMS Search
 
-A plugin for [Payload](https://github.com/payloadcms/payload) to generate records of your documents that are extremely fast to search on.
+Index documents in a search collection. Select the searchable fields and verify that draft content stays private.
 
-- [Source code](https://github.com/payloadcms/payload/tree/main/packages/plugin-search)
-- [Documentation](https://payloadcms.com/docs/plugins/search)
-- [Documentation source](https://github.com/payloadcms/payload/tree/main/docs/plugins/search.mdx)
+Read the [configuration guide](../../docs/plugins/search.mdx) and [plugin architecture](../../docs/plugin-architecture.md). The [implementation](src) is part of this workspace. Use a matching workspace build when testing changes.

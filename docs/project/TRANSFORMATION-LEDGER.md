@@ -14,7 +14,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 5 | Content management | [NB-0055](#nb-0055) · Scoped bulk operations |
 | 6 | WYSIWYG and editorial experience | [NB-0064](#nb-0064) · Scheduled editorial workflow |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
-| 8 | Plugins | [NB-0063](#nb-0063) · Optional recent content widgets |
+| 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0062](#nb-0062) · Sitemap slug validation |
 | 10 | Developer experience | [NB-0072](#nb-0072) · Contributor workflow |
 | 11 | Quality and security | [NB-0073](#nb-0073) · Transformation history audit |
@@ -786,3 +786,13 @@ Previous commit — 0b4b2efc16c7ea8fcc436c175c2002b9431483ff fix(translations): 
 Updated 51 manifests, removing inherited official-support claims. Parsed every edited manifest and compared it with the original after substituting only its description. Dependency names, authors, exports and versions remain unchanged. Verified whitespace and isolated the generated preview ID delta from the commit.
 
 Previous commit — a6128f70dd46c10dfb4459eb8060a180fc040d81 chore: align preview sign-in and seeded test identities with nextbase
+
+## NB-0077
+
+2026-12-31 · Phase 8 · Local plugin onboarding
+
+**docs: route plugin contributors to nextbase source and configuration guides**
+
+Replaced inherited marketing links and obsolete release assumptions in eight short plugin introductions with workflow notes and local configuration, implementation and architecture links. All 24 links resolved. Registry package identifiers are unchanged.
+
+Previous commit — 44301ed9a70ec4d47301bcf871a99eee639ea953 chore: rebrand package and starter descriptions without changing resolution

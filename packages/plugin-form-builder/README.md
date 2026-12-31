@@ -1,7 +1,5 @@
-# Payload Form Builder Plugin
+# Nextbase CMS Form Builder
 
-A plugin for [Payload](https://github.com/payloadcms/payload) to easily allow admin editors to build and manage forms within the admin panel.
+Define forms in the admin and store submissions in a separate collection. Check submission access and email delivery with a test form before publishing.
 
-- [Source code](https://github.com/payloadcms/payload/tree/main/packages/plugin-form-builder)
-- [Documentation](https://payloadcms.com/docs/plugins/form-builder)
-- [Documentation source](https://github.com/payloadcms/payload/tree/main/docs/plugins/form-builder.mdx)
+Read the [configuration guide](../../docs/plugins/form-builder.mdx) and [plugin architecture](../../docs/plugin-architecture.md). The [implementation](src) is part of this workspace. Use a matching workspace build when testing changes.

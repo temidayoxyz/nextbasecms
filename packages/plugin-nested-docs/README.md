@@ -1,7 +1,5 @@
-# Payload Nested Docs Plugin
+# Nextbase CMS Nested Documents
 
-A plugin for [Payload](https://github.com/payloadcms/payload) to easily nest the documents of your application inside of one another.
+Organize documents into parent and child relationships. Check breadcrumb labels and URLs after moving a document.
 
-- [Source code](https://github.com/payloadcms/payload/tree/main/packages/plugin-nested-docs)
-- [Documentation](https://payloadcms.com/docs/plugins/nested-docs)
-- [Documentation source](https://github.com/payloadcms/payload/tree/main/docs/plugins/nested-docs.mdx)
+Read the [configuration guide](../../docs/plugins/nested-docs.mdx) and [plugin architecture](../../docs/plugin-architecture.md). The [implementation](src) is part of this workspace. Use a matching workspace build when testing changes.
