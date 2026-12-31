@@ -32,6 +32,12 @@ The release rerun reported five high production advisories across two packages. 
 
 The production high threshold passed. The full workspace only passed at the critical threshold. A release review still needs to assess the remaining paths. These counts reflect the checked lockfile and registry response at the time of the run. Restart long-lived processes after installation to load new dependency versions.
 
+## Test tooling review
+
+The remaining high findings traced to three development paths under the test workspace. The legacy Miniflare D1 and shared packages had no source imports and were removed. The Cloudflare adapter moved to 1.20.2. The test-only Figma integration now resolves its archive dependency to tar 8.2.3. Check archive extraction and the R2 harness before relying on these changes in a release.
+
+The refreshed full workspace audit reported 28 moderate and four low findings. Production stayed at 20 moderate and four low. Both `pnpm audit --audit-level high` and `pnpm audit --prod --audit-level high` exited successfully. This does not clear the remaining advisories. The workspace peer report still includes a mismatch between Wrangler and the installed Workers types.
+
 ## Release gates
 
 - Exercise authenticated and anonymous reads, field restrictions and writes across all transports, including draft preview and relationship population.

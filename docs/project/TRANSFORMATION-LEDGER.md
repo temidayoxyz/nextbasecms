@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0101](#nb-0101) · Store and starter handbooks |
-| 11 | Quality and security | [NB-0111](#nb-0111) · Production dependency remediation |
+| 11 | Quality and security | [NB-0112](#nb-0112) · Workspace advisory remediation |
 | 12 | Final polish | [NB-0104](#nb-0104) · Nextbase release artifact names |
 
 ## Recording work
@@ -1136,3 +1136,13 @@ Previous commit — 10eb5eb3ab4943d38eff879fb35554ee066a29ee chore: check tracke
 The production audit failed with five high findings before resolution. The patched production graph has 20 moderate and four low findings, no high or critical findings. The full graph has 29 high, 48 moderate and 14 low findings. The running preview remains on the previous installation. A separate fresh checkout is being verified.
 
 Previous commit — 09046d11c0189d2b3aadbf49ece39a5e249cd0da docs: route admin and plugin guides to checked project pages
+
+## NB-0112
+
+2026-12-31 · Phase 11 · Workspace advisory remediation
+
+**chore: retire unused miniflare packages and update test dependencies**
+
+All previously high test findings traced to OpenNext, the unused Miniflare 2 packages and the test Figma archive dependency. Verified 54 project manifests against the frozen lockfile. Both high-severity audit commands passed. The full graph retains 28 moderate and four low findings. Peer warnings and runtime validation remain open.
+
+Previous commit — 816f072f8c439ce7223c9375fa676ed4d0a8fecb chore: patch websocket and yaml dependencies in the release graph
