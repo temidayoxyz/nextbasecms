@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0063](#nb-0063) · Optional recent content widgets |
 | 9 | Themes | [NB-0062](#nb-0062) · Sitemap slug validation |
-| 10 | Developer experience | [NB-0050](#nb-0050) · Isolated package staging |
+| 10 | Developer experience | [NB-0072](#nb-0072) · Contributor workflow |
 | 11 | Quality and security | [NB-0071](#nb-0071) · Private disclosure routing |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
@@ -736,3 +736,13 @@ Previous commit — 6ec41eaba45293a3e35933ebd8334e464872319e test: cover drawer 
 Replaced inherited reporting and reward claims with private routing guidance, redaction steps and separate upstream context. Verified the local assessment link. A verified Nextbase contact is still needed for public distribution. No reports were sent.
 
 Previous commit — 2d143915b0d693965d2b5c7872ae387af908606c test: enforce production setup refusal and anonymous graphql draft isolation
+
+## NB-0072
+
+2026-12-31 · Phase 10 · Contributor workflow
+
+**docs: align contribution and verification guidance with nextbase development**
+
+Replaced upstream issue intake and publication directions with local setup, scope, testing, security and ledger steps. Retained workspace tooling and translation guidance. All 27 local links in the two files resolved. No external tracker was configured.
+
+Previous commit — 6a7771e1cbb264837b8554ef8fefcf2784727a9b docs: separate nextbase vulnerability reporting from upstream releases

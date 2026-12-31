@@ -1,42 +1,21 @@
-# Contributing to Payload
+# Contributing to Nextbase CMS
 
-Below you'll find a set of guidelines for how to contribute to Payload.
+Start with the [workspace setup](README.md), [developer guide](docs/development.md) and [repository instructions](AGENTS.md). Use the Node and pnpm versions pinned by this checkout. Install dependencies from the root with `pnpm install --frozen-lockfile`. Keep preview databases separate from real content.
 
-## Opening issues
+## Before making a change
 
-Before you submit an issue, please check all existing [open and closed issues](https://github.com/payloadcms/payload/issues) to see if your issue has previously been resolved or is already known. If there is already an issue logged, feel free to upvote it by adding a :thumbsup: [reaction](https://github.com/blog/2119-add-reactions-to-pull-requests-issues-and-comments). If you would like to submit a new issue, please fill out our Issue Template to the best of your ability so we can accurately understand your report.
+1. Compare the [ledger](docs/project/TRANSFORMATION-LEDGER.md) with the current branch and working tree. Identify the relevant phase, existing work and open verification gaps.
+2. Find the owning package and public contracts in the [architecture](docs/architecture.md). Check [compatibility](docs/project/COMPATIBILITY.md) before changing a public API or package name.
+3. For an interface change, follow the [design standard](docs/design.md). Plan keyboard, responsive, theme and accessibility checks.
+4. For bug reports, include reproduction steps, the commit, adapter, browser and expected result. Use this fork's issue tracker if available. Follow the [private reporting instructions](SECURITY.md) for sensitive findings.
 
-## Security issues & vulnerabilities
+## Verification and review
 
-If you come across an issue related to security, or a potential attack vector within Payload or one of its dependencies, please DO NOT create a publicly viewable issue. Instead, please contact us directly at [`dev@payloadcms.com`](mailto:dev@payloadcms.com). We will do everything we can to respond to the issue as soon as possible.
+Run the closest relevant suite. For starter work, run `pnpm run check:website` and follow the [production verification steps](docs/testing.md). For behavioral changes, demonstrate the original failure and the corrected behavior. Document outstanding checks explicitly.
 
-If you find a vulnerability within the core Payload repository, and we determine that it is remediable and of significant nature, we will be happy to pay you a reward for your findings and diligence. [`Contact us`](mailto:dev@payloadcms.com) to find out more.
+Keep each meaningful commit focused. Include the matching ledger entry, its phase index link and a `Ledger: NB-NNNN` trailer with the assigned number. Run `node scripts/check-nextbase-references.mjs` before committing and add `--history` after committing in a full clone. Review staged paths for generated secrets and unrelated changes.
 
-## Documentation edits
-
-Payload documentation can be found directly within its codebase, and you can feel free to make changes / improvements to any of it through opening a PR. We utilize these files directly in our website and will periodically deploy documentation updates as necessary.
-
-## Building additional features
-
-If you're an incredibly awesome person and want to help us make Payload even better through new features or additions, we would be thrilled to work with you.
-
-## Design Contributions
-
-When it comes to design-related changes or additions, it's crucial for us to ensure a cohesive user experience and alignment with our broader design vision. Before embarking on any implementation that would affect the design or UI/UX, we ask that you **first share your design proposal** with us for review and approval.
-
-Our design review ensures that proposed changes fit seamlessly with other components, both existing and planned. This step is meant to prevent unintentional design inconsistencies and to save you from investing time in implementing features that might need significant design alterations later.
-
-## Before Starting
-
-To help us work on new features, you can create a new feature request post in [GitHub Discussion](https://github.com/payloadcms/payload/discussions) or discuss it in our [Discord](https://discord.com/invite/payload). New functionality often has large implications across the entire Payload repo, so it is best to discuss the architecture and approach before starting work on a pull request.
-
-## Installation & Requirements
-
-Payload is structured as a Monorepo, encompassing not only the core Payload platform but also various plugins and packages. To install all required dependencies, you have to run `pnpm install` once in the root directory. **PNPM IS REQUIRED!** Yarn or npm will not work - you will have to use pnpm to develop in the core repository. In most systems, the easiest way to install pnpm is to run `npm add -g pnpm` in your terminal.
-
-If you're coming from a very outdated version of payload, it is recommended to perform a clean install, which nukes the node_modules folder and reinstalls all dependencies. You can easily do that using the `pnpm reinstall` command.
-
-It is also recommended to use the exact Node.js and pnpm version defined in the .tool-versions file. You can check your current node version by typing `node --version` in your terminal. The Payload team uses [mise](https://mise.jdx.dev) to manage Node.js versions.
+The tooling below retains upstream package identifiers. The project has no independent registry release.
 
 ## AI Code Tool Compatibility
 
@@ -273,11 +252,7 @@ If that permission is disabled and we need to push changes to move the PR forwar
 
 ## Previewing docs
 
-This is how you can preview changes you made locally to the docs:
-
-1. Clone our [website repository](https://github.com/payloadcms/website)
-2. Run `pnpm install`
-3. Follow the instructions in the [README of the website repository](https://github.com/payloadcms/website/blob/main/README.md#documentation) to preview the docs locally.
+Preview Markdown files in your editor. Check relative links from the file's own directory and verify example commands against this checkout. Upstream website publication is separate from local documentation changes.
 
 ## Internationalization (i18n)
 

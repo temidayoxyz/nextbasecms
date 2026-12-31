@@ -45,6 +45,7 @@ The scaffold uses the local workspace. Registry packages with the inherited name
 | Add a plugin | [Plugin contracts](docs/plugin-architecture.md) |
 | Run or extend the CLI | [CLI reference](docs/configuration/cli.mdx) |
 | Maintain an existing installation | [Compatibility](docs/project/COMPATIBILITY.md) |
+| Submit a change | [Contributor workflow](CONTRIBUTING.md) and [private security reporting](SECURITY.md) |
 | Review a contribution | [Design](docs/design.md), [architecture](docs/architecture.md), [tests](docs/testing.md) and [delivery gates](docs/roadmap.md) |
 
 ## Attribution
