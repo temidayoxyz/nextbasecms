@@ -6,18 +6,22 @@ import './index.css'
 const baseClass = 'getting-started'
 
 const GettingStarted: React.FC = () => {
+  const allowSamples =
+    process.env.NODE_ENV !== 'production' && process.env.NEXTBASE_ENABLE_SEED === 'true'
   return (
     <section className={`card ${baseClass}`}>
       <h2 className={`${baseClass}__heading`}>Get started with your new site</h2>
       <ol className={`${baseClass}__instructions`}>
-        <li>
-          <SeedButton />
-          {' with a few pages, posts, and projects to jump-start your new site, then '}
-          <a href="/" target="_blank">
-            visit your website
-          </a>
-          {' to see the results.'}
-        </li>
+        {allowSamples && (
+          <li>
+            <SeedButton />
+            {' with a few pages, posts, and projects to jump-start your new site, then '}
+            <a href="/" target="_blank">
+              visit your website
+            </a>
+            {' to see the results.'}
+          </li>
+        )}
         <li>
           Review the fields in <code>src/collections</code> before adding your own content.
         </li>

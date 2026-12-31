@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0087](#nb-0087) · Store checkout configuration |
-| 11 | Quality and security | [NB-0086](#nb-0086) · Offline starter documentation |
+| 11 | Quality and security | [NB-0091](#nb-0091) · Vercel starter data protection |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
 ## Recording work
@@ -926,3 +926,13 @@ Previous commit — 163b649f453c8e2bbcd489c230b26200fcb19268 chore: remove inher
 Replaced upstream repository and marketing links with the shop, sign-in, posts and search routes verified against the two app trees. Aligned static and seeded metadata. Existing records remain unchanged. Remote image loading requires separate review.
 
 Previous commit — 6ba3d0aabac8f11f4c558c485fb1c2ef1dccb1b1 chore: remove inherited sender addresses from contact form seeds
+
+## NB-0091
+
+2026-12-31 · Phase 11 · Vercel starter data protection
+
+**chore: protect vercel sample setup and use bundled media**
+
+Aligned setup with the primary website after comparing seed modules and media. Removed destructive clears, the fixed author login and remote image downloads. UI and route require explicit development opt-in. The main SQLite build passed with four tracing warnings, including draft isolation and private user smoke checks. This standalone starter is outside the workspace install and lacks local TypeScript dependencies.
+
+Previous commit — c8662f8f08c61bdf43e73c328c0dcb7a3f83bac6 chore: connect sample homepages and footers to local routes
