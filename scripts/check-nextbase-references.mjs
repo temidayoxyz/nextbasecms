@@ -65,12 +65,10 @@ if (audit || process.argv.includes('--history')) {
 console.log(`Checked ${references.length} references, 13 phases and ${ids.size} ledger entries.`)
 
 if (audit) {
-  // Audit the transformation branch itself, excluding merge commits and inherited history.
-  const base = 'e2ef403795f40adaa150f53263b49c0adc86c5cf'
-  execFileSync('git', ['merge-base', '--is-ancestor', base, 'HEAD'])
+  // The independent main branch starts with the first transformation commit.
   const commits = execFileSync(
     'git',
-    ['log', '--no-merges', '--first-parent', '--format=%H%n%b%x00', base + '..HEAD'],
+    ['log', '--no-merges', '--first-parent', '--format=%H%n%b%x00', 'HEAD'],
     { encoding: 'utf8' },
   )
     .split('\0')

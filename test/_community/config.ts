@@ -17,6 +17,7 @@ export default buildConfigWithDefaults({
   config: {
     // ...extend config here
     admin: {
+      custom: { publishingWorkspace: true },
       importMap: {
         baseDir: path.resolve(dirname),
       },
@@ -47,7 +48,8 @@ export default buildConfigWithDefaults({
     await nextbase.create({
       collection: postsSlug,
       data: {
-        title: 'example post',
+        title: 'Welcome to Nextbase CMS',
+        _status: 'published',
       },
       overrideAccess: true,
     })

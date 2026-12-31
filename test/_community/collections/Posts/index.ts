@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'nextbase'
 
-import { lexicalEditor } from '@nextbasecms/richtext-lexical'
+import { nextbaseEditor } from '@nextbasecms/richtext-lexical'
 
 export const postsSlug = 'posts'
 
@@ -17,10 +17,28 @@ export const PostsCollection: CollectionConfig = {
     {
       name: 'content',
       type: 'richText',
-      editor: lexicalEditor({
-        features: ({ defaultFeatures }) => [...defaultFeatures],
+      editor: nextbaseEditor({
+        blocks: [{ slug: 'note', fields: [{ name: 'text', type: 'textarea', required: true }] }],
       }),
     },
+    { name: 'slug', type: 'slug', useAsSlug: 'title', admin: { position: 'sidebar' } },
+    {
+      name: 'author',
+      type: 'relationship',
+      relationTo: 'users',
+      admin: { position: 'sidebar' },
+      defaultValue: ({ user }) => user?.id,
+    },
+    { name: 'excerpt', type: 'textarea', admin: { position: 'sidebar' } },
+    {
+      name: 'seo',
+      type: 'group',
+      admin: { position: 'sidebar' },
+      fields: [
+        { name: 'title', type: 'text' },
+        { name: 'description', type: 'textarea' },
+      ],
+    },
   ],
-  versions: false,
+  versions: { drafts: { autosave: { interval: 1200 }, schedulePublish: true }, maxPerDoc: 50 },
 }

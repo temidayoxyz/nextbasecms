@@ -12,13 +12,13 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0132](#nb-0132) · Publishing dashboard and responsive navigation |
 | 5 | Content management | [NB-0055](#nb-0055) · Scoped bulk operations |
-| 6 | WYSIWYG and editorial experience | [NB-0064](#nb-0064) · Scheduled editorial workflow |
+| 6 | WYSIWYG and editorial experience | [NB-0133](#nb-0133) · Nextbase Editor on Lexical |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0131](#nb-0131) · PostgreSQL starter defaults and workspace direction |
 | 11 | Quality and security | [NB-0130](#nb-0130) · Live storage verification preflight |
-| 12 | Final polish | [NB-0129](#nb-0129) · Warning-free production rebuild |
+| 12 | Final polish | [NB-0134](#nb-0134) · Independent main branch |
 
 ## Recording work
 
@@ -1346,3 +1346,25 @@ Previous commit — 7a03201725795f3379bbb788fa1bfbbfe5b760d7 chore: add credenti
 Added the opt-in publishing workspace, responsive navigation and shared editorial labels. Non-English locales currently use English for the new controls. Verified expanded and collapsed navigation at 1280px and a 390px dashboard. Quick Draft saved real content and opened its document. Activity measures latest edits for up to 100 posts. The UI and translations declaration build passed.
 
 Previous commit — 0a3305ad1d2706dfe46bdac9f7bc92dfc7bc72c6 chore: default new sites to postgres and define the publishing workspace
+
+## NB-0133
+
+2026-12-31 · Phase 6 · Nextbase Editor on Lexical
+
+**chore: integrate nextbase editor with posts and versioned drafts**
+
+Added a reusable article preset, outline, writing controls, focus mode and guarded Markdown editing. Enabled the starter and preview, regenerated preview types and extended the editorial workflow guide. Declaration checks passed. Verified Quick Draft, formatting, autosave, reload and Markdown changes in Chromium. Fixed mobile overflow and rechecked at 390px. Website checks passed on SQLite and isolated PostgreSQL. No existing database was migrated. Hosted providers and a fresh production build remain unverified for this change.
+
+Previous commit — 7d33acf0d4529a31512c21984c2a4121d433483d chore: add a collection-aware publishing dashboard and compact navigation
+
+## NB-0134
+
+2027-01-01 · Phase 12 · Independent main branch
+
+**chore: establish nextbase cms main branch**
+
+Import the project snapshot from 397037e8c4ab01692f0b9536f952078e040c6a59 with licenses and notices intact. Earlier ledger hashes refer to the original local history. GitHub associated the configured email with temidayoxyz. All 133 transformation commits used that email. Verify that only this ledger differs and check the new default branch on GitHub.
+
+### History restoration · 2027-01-01
+
+Replaced the single import d600e3a0 with the 133 transformation commits. The first snapshot includes the inherited project files and license notices. Prior hashes identify the local archive. Match each entry to the restored commit by its Ledger trailer. The final commit includes this entry and adapts the history audit to start at the independent root. Verify with `node scripts/check-nextbase-references.mjs --audit` and compare GitHub author and committer accounts across all pages.

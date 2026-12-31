@@ -3,6 +3,7 @@ import type { CustomGroups } from '../../types.js'
 import { createServerFeature } from '../../../../utilities/createServerFeature.js'
 
 export type FixedToolbarFeatureProps = {
+  writingWorkspace?: boolean
   /**
    * @default false
    *
@@ -35,6 +36,7 @@ export const FixedToolbarFeature = createServerFeature<
 >({
   feature: ({ props }) => {
     const sanitizedProps: FixedToolbarFeatureProps = {
+      writingWorkspace: props?.writingWorkspace,
       applyToFocusedEditor:
         props?.applyToFocusedEditor === undefined ? false : props.applyToFocusedEditor,
       customGroups: props?.customGroups,

@@ -24,6 +24,30 @@ import { getGenerateSchemaMap } from './utilities/generateSchemaMap.js'
 import { getDefaultSanitizedEditorConfig } from './utilities/getDefaultSanitizedEditorConfig.js'
 import { richTextValidateHOC } from './validate/index.js'
 
+import type { BlocksFeatureProps } from './features/blocks/server/index.js'
+import { BlocksFeature } from './features/blocks/server/index.js'
+import { TableFeature } from './features/table/server/index.js'
+import { FixedToolbarFeature } from './features/toolbars/fixed/server/index.js'
+
+/** Article preset. Keep the standard Lexical document format and opt in per field. */
+export function nextbaseEditor({
+  blocks,
+}: Pick<BlocksFeatureProps, 'blocks'> = {}): LexicalRichTextAdapterProvider {
+  return lexicalEditor({
+    features: ({ defaultFeatures, rootFeatures }) => [
+      ...defaultFeatures.filter(
+        (feature) => !rootFeatures.some((root) => root.key === feature.key),
+      ),
+      ...rootFeatures.filter(
+        (feature) => !['toolbarFixed', 'table', 'blocks'].includes(feature.key),
+      ),
+      TableFeature(),
+      ...(blocks?.length ? [BlocksFeature({ blocks })] : []),
+      FixedToolbarFeature({ writingWorkspace: true }),
+    ],
+  })
+}
+
 let checkedDependencies = false
 
 export const lexicalTargetVersion = '0.53.0'

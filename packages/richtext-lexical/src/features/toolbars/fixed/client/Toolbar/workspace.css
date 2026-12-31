@@ -1,0 +1,139 @@
+@layer nextbase-default {
+  .writer-tools {
+    margin-block-end: var(--spacer-2);
+  }
+  .writer-actions {
+    display: flex;
+    gap: var(--spacer-1);
+    flex-wrap: wrap;
+  }
+  .writer-tools button {
+    background: var(--color-bg);
+    color: var(--color-text);
+    border: var(--stroke-width-small) solid var(--color-border);
+    padding: var(--spacer-1-5) var(--spacer-2);
+    border-radius: var(--radius-medium);
+    font: inherit;
+    cursor: pointer;
+    text-align: start;
+  }
+  .writer-tools button:is(:hover, [aria-pressed='true']) {
+    background: var(--color-bg-tertiary);
+  }
+  .writer-tools dialog {
+    border: var(--stroke-width-small) solid var(--color-border);
+    color: var(--color-text);
+    background: var(--color-bg);
+    border-radius: var(--radius-large);
+    inline-size: min(90vi, 70ch);
+    padding: var(--spacer-4);
+  }
+  .writer-tools dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+  .writer-tools textarea {
+    inline-size: 100%;
+    display: block;
+    margin-block: var(--spacer-3);
+    min-block-size: 45dvh;
+    resize: vertical;
+    font-family: monospace;
+    background: var(--color-bg-secondary);
+    color: inherit;
+    padding: var(--spacer-3);
+  }
+  .writer-outline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacer-2);
+    margin-block: var(--spacer-3);
+    padding: var(--spacer-3);
+    background: var(--color-bg-secondary);
+  }
+  .writer-outline strong {
+    margin-block-start: var(--spacer-2-5);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    font-size: var(--text-body-medium-font-size);
+    letter-spacing: 0.04em;
+  }
+  .writer-outline button {
+    overflow-wrap: anywhere;
+  }
+  .writer-outline output {
+    padding-block-start: var(--spacer-3);
+    border-block-start: var(--stroke-width-small) solid var(--color-border);
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .pub-shell .collection-edit--posts:has(.writer-tools) .document-fields__edit {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: min(100%, calc(var(--spacer-6) * 20));
+    margin-inline: auto;
+  }
+  .pub-shell .collection-edit--posts:has(.writer-tools) input[name='title'] {
+    font-size: clamp(1.5rem, 3vi, 2.25rem);
+    font-weight: 650;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+    block-size: auto;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    padding-inline: 0;
+  }
+  .pub-shell .collection-edit--posts:has(.writer-tools) input[name='title']:focus-visible {
+    outline: var(--accessibility-outline);
+  }
+  .rich-text-lexical:has(.writer-tools) .ContentEditable__root {
+    font-size: var(--text-body-xl-font-size);
+    line-height: 1.7;
+    min-block-size: 45vh;
+    padding: var(--spacer-3);
+  }
+  .rich-text-lexical:has(.writer-tools) .fixed-toolbar {
+    border-radius: var(--radius-medium);
+    background: var(--color-bg);
+  }
+  @media (min-width: 1024px) {
+    .pub-shell.template-default:has(.collection-edit--posts .writer-tools) {
+      display: block;
+      background: var(--color-bg);
+      padding: 0;
+    }
+    .pub-shell:has(.collection-edit--posts .writer-tools) > .nav {
+      display: none;
+    }
+    .pub-shell .collection-edit--posts:has(.writer-tools) .document-fields {
+      --gutter-h: var(--spacer-4);
+      --doc-sidebar-width: calc(var(--spacer-6)*7);
+      --sidebar-wrap-width: 26%;
+      --main-width: 74%;
+    }
+    .pub-shell .collection-edit--posts:has(.writer-outline) .document-fields {
+      padding-inline-start: clamp(11rem, 18vi, 15rem);
+    }
+    .pub-shell .collection-edit--posts .writer-outline {
+      position: fixed;
+      inset-inline-start: 0;
+      inset-block: calc(var(--spacer-6) * 4) 0;
+      inline-size: clamp(11rem, 18vi, 15rem);
+      margin: 0;
+      border-inline-end: var(--stroke-width-small) solid var(--color-border);
+      overflow: auto;
+    }
+    .writer-outline output {
+      margin-block-start: auto;
+    }
+    .pub-shell
+      .collection-edit--posts:has(.writer-tools[data-focus='true'])
+      .document-fields__sidebar-wrap {
+      display: none;
+    }
+    .pub-shell .collection-edit--posts:has(.writer-tools[data-focus='true']) .document-fields {
+      --main-width: 100%;
+      --main-border: none;
+    }
+  }
+}

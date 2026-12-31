@@ -1,21 +1,6 @@
 import type { CollectionConfig } from 'nextbase'
 
-import {
-  AlignFeature,
-  BlockquoteFeature,
-  BlocksFeature,
-  FixedToolbarFeature,
-  HeadingFeature,
-  HorizontalRuleFeature,
-  IndentFeature,
-  InlineCodeFeature,
-  InlineToolbarFeature,
-  lexicalEditor,
-  OrderedListFeature,
-  StrikethroughFeature,
-  TableFeature,
-  UnorderedListFeature,
-} from '@nextbasecms/richtext-lexical'
+import { nextbaseEditor } from '@nextbasecms/richtext-lexical'
 
 import { authenticated } from '../../access/authenticated'
 import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
@@ -97,26 +82,7 @@ export const Posts: CollectionConfig = {
             {
               name: 'content',
               type: 'richText',
-              editor: lexicalEditor({
-                features: ({ rootFeatures }) => {
-                  return [
-                    ...rootFeatures,
-                    StrikethroughFeature(),
-                    InlineCodeFeature(),
-                    BlockquoteFeature(),
-                    OrderedListFeature(),
-                    UnorderedListFeature(),
-                    IndentFeature(),
-                    AlignFeature(),
-                    TableFeature(),
-                    HeadingFeature({ enabledHeadingSizes: ['h1', 'h2', 'h3', 'h4'] }),
-                    BlocksFeature({ blocks: [Banner, Code, MediaBlock] }),
-                    FixedToolbarFeature(),
-                    InlineToolbarFeature(),
-                    HorizontalRuleFeature(),
-                  ]
-                },
-              }),
+              editor: nextbaseEditor({ blocks: [Banner, Code, MediaBlock] }),
               label: false,
               required: true,
             },

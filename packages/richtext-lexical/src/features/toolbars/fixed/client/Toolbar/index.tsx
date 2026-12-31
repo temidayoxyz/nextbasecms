@@ -21,6 +21,7 @@ import { ToolbarDropdown } from '../../../shared/ToolbarDropdown/index.js'
 import { useToolbarKeyboardNavigation } from '../../../shared/useToolbarKeyboardNavigation.js'
 import { useToolbarStates } from '../../../shared/useToolbarStates.js'
 import { useRedirectVerticalWheelToHorizontalScroll } from './horizontalWheelScroll.js'
+import { WritingTools } from './WritingTools.js'
 import './index.css'
 
 function ButtonGroupItem({
@@ -315,12 +316,17 @@ export const FixedToolbarPlugin: PluginComponent<FixedToolbarFeatureProps> = ({ 
   }
 
   return (
-    <FixedToolbar
-      anchorElem={document.body}
-      clientProps={clientProps}
-      editor={editor}
-      editorConfig={editorConfig}
-      parentWithFixedToolbar={parentWithFixedToolbar}
-    />
+    <>
+      {clientProps.writingWorkspace && !parentWithFixedToolbar && (
+        <WritingTools editor={currentEditor} />
+      )}
+      <FixedToolbar
+        anchorElem={document.body}
+        clientProps={clientProps}
+        editor={editor}
+        editorConfig={editorConfig}
+        parentWithFixedToolbar={parentWithFixedToolbar}
+      />
+    </>
   )
 }

@@ -139,24 +139,34 @@ export type SupportedTimezones =
   | 'Pacific/Fiji';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_0691B1E3".
+ * via the `definition` "LexicalNodes_4F642187".
  */
-export type LexicalNodes_0691B1E3 =
+export type LexicalNodes_4F642187 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_0691B1E3>
+  | SerializedParagraphNode<LexicalNodes_4F642187>
+  | SerializedBlockNode<Note>
+  | SerializedTableNode<LexicalNodes_4F642187>
+  | SerializedTableCellNode<LexicalNodes_4F642187>
+  | SerializedTableRowNode<LexicalNodes_4F642187>
   | SerializedHorizontalRuleNode
   | SerializedUploadNode<'media'>
-  | SerializedQuoteNode<LexicalNodes_0691B1E3>
+  | SerializedQuoteNode<LexicalNodes_4F642187>
   | SerializedRelationshipNode<
-      'posts' | 'nextbase-kv' | 'users' | 'nextbase-locked-documents' | 'nextbase-preferences' | 'nextbase-migrations'
+      | 'posts'
+      | 'nextbase-kv'
+      | 'users'
+      | 'nextbase-jobs'
+      | 'nextbase-locked-documents'
+      | 'nextbase-preferences'
+      | 'nextbase-migrations'
     >
-  | SerializedAutoLinkNode<LexicalNodes_0691B1E3, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_0691B1E3, LexicalLinkFields>
-  | SerializedListNode<LexicalNodes_0691B1E3>
-  | SerializedListItemNode<LexicalNodes_0691B1E3>
-  | SerializedHeadingNode<LexicalNodes_0691B1E3>;
+  | SerializedAutoLinkNode<LexicalNodes_4F642187, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_4F642187, LexicalLinkFields>
+  | SerializedListNode<LexicalNodes_4F642187>
+  | SerializedListItemNode<LexicalNodes_4F642187>
+  | SerializedHeadingNode<LexicalNodes_4F642187>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_3DE324E4".
@@ -180,6 +190,7 @@ export interface Config {
     media: Media;
     'nextbase-kv': NextbaseKv;
     users: User;
+    'nextbase-jobs': NextbaseJob;
     'nextbase-locked-documents': NextbaseLockedDocument;
     'nextbase-preferences': NextbasePreference;
     'nextbase-migrations': NextbaseMigration;
@@ -191,6 +202,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     'nextbase-kv': NextbaseKvSelect<false> | NextbaseKvSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'nextbase-jobs': NextbaseJobsSelect<false> | NextbaseJobsSelect<true>;
     'nextbase-locked-documents': NextbaseLockedDocumentsSelect<false> | NextbaseLockedDocumentsSelect<true>;
     'nextbase-preferences': NextbasePreferencesSelect<false> | NextbasePreferencesSelect<true>;
     'nextbase-migrations': NextbaseMigrationsSelect<false> | NextbaseMigrationsSelect<true>;
@@ -202,9 +214,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     menu: Menu;
+    'nextbase-jobs-stats': NextbaseJobsStat;
   };
   globalsSelect: {
     menu: MenuSelect<false> | MenuSelect<true>;
+    'nextbase-jobs-stats': NextbaseJobsStatsSelect<false> | NextbaseJobsStatsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -216,7 +230,13 @@ export interface Config {
   };
   user: User;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      schedulePublish: TaskSchedulePublish;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -245,7 +265,14 @@ export interface UserAuthOperations {
 export interface Post {
   id: string;
   title?: string | null;
-  content?: LexicalRichText<LexicalNodes_0691B1E3> | null;
+  content?: LexicalRichText<LexicalNodes_4F642187> | null;
+  slug: string;
+  author?: (string | null) | User;
+  excerpt?: string | null;
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+  };
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -256,6 +283,7 @@ export interface Post {
   } | null;
   updatedAt: string;
   createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -391,6 +419,116 @@ export interface NextbaseKv {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nextbase-jobs".
+ */
+export interface NextbaseJob {
+  id: string;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  meta?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'schedulePublish';
+        taskID: string;
+        input:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        parent?: {
+          taskSlug?: ('inline' | 'schedulePublish') | null;
+          taskID?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'schedulePublish') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processingUntil?: string | null;
+  processingToken?: string | null;
+  /**
+   * Used for concurrency control. Jobs with the same key are subject to exclusive/supersedes rules.
+   */
+  concurrencyKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "nextbase-locked-documents".
  */
 export interface NextbaseLockedDocument {
@@ -479,10 +617,20 @@ export interface NextbaseLlmInstruction {
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
   content?: T;
+  slug?: T;
+  author?: T;
+  excerpt?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -601,6 +749,46 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nextbase-jobs_select".
+ */
+export interface NextbaseJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  meta?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        parent?:
+          | T
+          | {
+              taskSlug?: T;
+              taskID?: T;
+            };
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processingUntil?: T;
+  processingToken?: T;
+  concurrencyKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "nextbase-locked-documents_select".
  */
 export interface NextbaseLockedDocumentsSelect<T extends boolean = true> {
@@ -667,12 +855,40 @@ export interface Menu {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nextbase-jobs-stats".
+ */
+export interface NextbaseJobsStat {
+  id: string;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "menu_select".
  */
 export interface MenuSelect<T extends boolean = true> {
   globalText?: T;
   createdBy?: T;
   updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "nextbase-jobs-stats_select".
+ */
+export interface NextbaseJobsStatsSelect<T extends boolean = true> {
+  stats?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -742,6 +958,36 @@ export interface UploadDropzoneWidget {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSchedulePublish".
+ */
+export interface TaskSchedulePublish {
+  input: {
+    type?: ('publish' | 'unpublish') | null;
+    locale?: string | null;
+    doc?: {
+      relationTo: 'posts';
+      value: string | Post;
+    } | null;
+    global?: string | null;
+    user?: {
+      relationTo: 'users';
+      value: string | User;
+    } | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Note".
+ */
+export interface Note {
+  id: string;
+  blockType: 'note';
+  text: string;
+  blockName?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "auth".
  */
 export interface Auth {
@@ -797,6 +1043,41 @@ export interface SerializedParagraphNode<TChildren> extends SerializedLexicalEle
   type: 'paragraph';
   textFormat: number;
   textStyle: string;
+}
+
+export type SerializedBlockNode<TFields extends { blockType: string }> = TFields extends unknown ? {
+  type: 'block';
+  format: LexicalElementFormat;
+  /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
+  version: number;
+  fields: { id: string; blockName?: string | null } & Omit<TFields, 'id' | 'blockName'>;
+} : never;
+export type SerializedInlineBlockNode<TFields extends { blockType: string }> = TFields extends unknown ? {
+  type: 'inlineBlock';
+  /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
+  version: number;
+  fields: { id: string } & Omit<TFields, 'id'>;
+} : never;
+
+export interface SerializedTableNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
+  type: 'table';
+  colWidths?: number[];
+  frozenColumnCount?: number;
+  frozenRowCount?: number;
+  rowStriping?: boolean;
+}
+export interface SerializedTableRowNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
+  type: 'tablerow';
+  height?: number;
+}
+export interface SerializedTableCellNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
+  type: 'tablecell';
+  backgroundColor?: string | null;
+  colSpan?: number;
+  headerState: number;
+  rowSpan?: number;
+  verticalAlign?: string;
+  width?: number;
 }
 
 export interface SerializedHorizontalRuleNode {
