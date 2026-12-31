@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0101](#nb-0101) · Store and starter handbooks |
-| 11 | Quality and security | [NB-0108](#nb-0108) · Commerce and query documentation |
+| 11 | Quality and security | [NB-0109](#nb-0109) · Repository-wide product name check |
 | 12 | Final polish | [NB-0104](#nb-0104) · Nextbase release artifact names |
 
 ## Recording work
@@ -1106,3 +1106,13 @@ Previous commit — a0a13bc0ac3b1bfaeda2ea609f9a7989ade93eeb chore: update edito
 Replaced duplicate page descriptions, upstream onboarding and a branded query video with links to the local commerce guide and a manual query check. All three commerce page targets exist. No documentation build was run.
 
 Previous commit — c4800deedc265ad2e36e88ec88137ca54fbeb38c chore: align reviewer and evaluation context with nextbase
+
+## NB-0109
+
+2026-12-31 · Phase 11 · Repository-wide product name check
+
+**chore: check tracked text for inherited product names outside licenses**
+
+The new full-name scan caught the final non-license comment. Updated its heading to describe the inherited collation changes and retained the original source link. The scan passes, with 44 license files preserving original copyright. Separate targeted rules cover 1,420 files. The shorter name remains in package contracts and other text.
+
+Previous commit — a88b4363f0aa82bba58808776033b776ee6f6e68 docs: link commerce guides and explain populated query checks

@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
 const files = execFileSync(
@@ -21,7 +21,15 @@ const files = execFileSync(
   .split('\0')
   .filter(Boolean)
 
-const violations = []
+// Keep original copyright attribution in distributed license files.
+const scan = spawnSync('git', ['grep', '-Iliz', '-E', 'payload[[:space:]]+cms\\b', '--', '.'], {
+  encoding: 'utf8',
+})
+if (scan.error) throw scan.error
+if (scan.status !== 0 && scan.status !== 1) throw Error(scan.stderr || 'Brand scan failed')
+const violations = scan.stdout
+  .split('\0')
+  .filter((file) => file && !/(^|\/)LICENSE(?:\.md)?$/i.test(file))
 for (const file of files) {
   const text = readFileSync(file, 'utf8')
   if (file.endsWith('/package.json')) {
