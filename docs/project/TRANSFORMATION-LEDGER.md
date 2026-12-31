@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0089](#nb-0089) · Contact form sender defaults |
+| 1 | Identity and foundations | [NB-0094](#nb-0094) · Starter browser icons |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -956,3 +956,13 @@ Previous commit — 75d8104a3450d58cce77a441b84ca00d14e2dcf6 chore: protect verc
 The checker accepts an explicit starter. Built the store plugin declarations and resolved six implicit callback types and a Next configuration dependency mismatch. The strict ecommerce check passed with generated nullable cart types. Vercel requires a separate dependency install.
 
 Previous commit — e9f537261597a0c1681f0cfb453f2b42390076b2 chore: guard store setup and remove destructive sample resets
+
+## NB-0094
+
+2026-12-31 · Phase 1 · Starter browser icons
+
+**chore: align store and vercel favicons with nextbase artwork**
+
+The store referenced an absent SVG and three icons differed from the brand masters. Verified every replacement against the corresponding SHA-256 digest. Browser caching still needs a fresh profile check.
+
+Previous commit — 7ced8d4434508c270bb11e1c7663fb753cc6bd9a chore: check the store against generated cart and framework contracts
