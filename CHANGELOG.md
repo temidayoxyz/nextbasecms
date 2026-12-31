@@ -19,6 +19,13 @@ This branch is derived from the inherited 4.0.0-beta.15 workspace. It has no ind
 - Studio and Journal use the same content model. Set the public site identity and select an optional draft preview theme using the [theme guide](docs/themes.md).
 - The [website verification command](docs/testing.md) exercises disposable SQLite storage, access controls, sample content, publication and revision restore.
 
+### Starter and release changes
+
+- The dashboard sidebar supports keyboard navigation and restores focus after closing the mobile drawer. The development sign-in uses `dev@nextbase.test`. Existing accounts in other databases retain their addresses.
+- The website, Vercel website and store require `NEXTBASE_ENABLE_SEED=true` in development for sample setup. The store also requires an administrator. Setup refuses populated collections and navigation. It no longer clears data or supplies a shared demo password.
+- Starter marks, social artwork, help links and sample media are bundled locally. The default email sender uses an example domain. Configure a verified sender before enabling delivery.
+- Local CLI scaffolding skips installed dependencies and build output. Downloaded projects use the selected archive folder. The release inventory archive name is now `nextbase-sboms-<version>.zip`. Update any external artifact consumers before the first release.
+
 ### Upgrade notes
 
 Starter changes apply to newly generated sites. Merge relevant source changes into existing sites deliberately. Back up persistent content and uploads before changing adapters. Review the [compatibility guide](docs/project/COMPATIBILITY.md).
@@ -27,4 +34,4 @@ Sample setup now requires explicit development opt-in and an empty site. Existin
 
 Core usage reporting now requires explicit opt-in. Set `PAYLOAD_TELEMETRY_DISABLED=true` to disable it across environments even when configuration opts in.
 
-Production dependency audit results improved, with outstanding development advisories and integration checks documented in the [security report](docs/security.md). No production release is declared.
+The production and workspace dependency audits pass the high threshold. See the [security report](docs/security.md) for remaining advisories and integration checks. This preview has no independent registry release.

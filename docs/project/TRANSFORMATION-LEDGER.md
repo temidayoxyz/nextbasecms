@@ -18,7 +18,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0114](#nb-0114) · Template and example archive extraction |
 | 11 | Quality and security | [NB-0115](#nb-0115) · Test adapter archive compatibility |
-| 12 | Final polish | [NB-0104](#nb-0104) · Nextbase release artifact names |
+| 12 | Final polish | [NB-0116](#nb-0116) · Preview release notes and migration steps |
 
 ## Recording work
 
@@ -1176,3 +1176,13 @@ Previous commit — bcf3e47e3c271de5032e940ae9446249460fb605 chore: align setup 
 Applied the version-specific patch through a frozen install. Verified the installed downloader against a local compressed archive and mocked response using the checkout tar dependency. The temporary installation lost its package links, so a full adapter login or remote import was not tested.
 
 Previous commit — 852c630363371d0d2c75d3238b0b8413e7fe7fd9 chore: use web streams for scaffold archive extraction
+
+## NB-0116
+
+2026-12-31 · Phase 12 · Preview release notes and migration steps
+
+**docs: record starter migration steps and release artifact changes**
+
+Added release notes and a migration sequence covering account preservation, stored site identity, sample opt-in, sender setup, inventory naming and rollback. Checked all eight local links. This is a development preview, with no registry publication.
+
+Previous commit — 80d24ecaa9ab8ccd9a9809a9143ef651f66dc0c8 chore: adapt the figma test downloader to the patched archive api
