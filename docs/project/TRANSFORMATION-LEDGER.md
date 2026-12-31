@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0098](#nb-0098) · Generated wrapper attribution |
+| 1 | Identity and foundations | [NB-0099](#nb-0099) · Schema and type generator notices |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -1006,3 +1006,13 @@ Previous commit — 9682cf3be99fa99d1e877c9122539efc791e2fa7 docs: align vercel 
 Updated the import map generator, template sources, route wrappers and codemod fixtures. Checked all 247 one-line changes against the exact header text and ran the whitespace check. No executable statements or public import names changed.
 
 Previous commit — 1f53400b89e17d7bdca3afc418ab37bfded3ab6b docs: distinguish cloudflare local preview from remote migrations
+
+## NB-0099
+
+2026-12-31 · Phase 1 · Schema and type generator notices
+
+**chore: synchronize generated type and database schema banners**
+
+Updated the two generator banners and generated examples. Verified 142 files changed only the generation notice or configuration instructions. Excluded the preview's automatic ID type substitutions.
+
+Previous commit — 67fabc9f778096dbd71e83a7c29188256b200906 chore: align generated route and import map headers
