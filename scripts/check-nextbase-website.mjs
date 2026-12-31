@@ -21,6 +21,46 @@ await using uploads = await fs.mkdtempDisposable(path.join(tmpdir(), 'nb-upload-
 config.collections.find(({ slug }) => slug === 'media').upload.staticDir = uploads.path
 const payload = await getPayload({ config })
 try {
+  const { sendTelemetryEvent } =
+    await import('../packages/payload/src/utilities/telemetry/index.ts')
+  const originalFetch = globalThis.fetch
+  const originalEnv = process.env
+  const calls = []
+  try {
+    process.env = { ...originalEnv }
+    for (const key of [
+      'NEXTBASE_TELEMETRY_ENDPOINT',
+      'NEXTBASE_TELEMETRY_DISABLED',
+      'PAYLOAD_TELEMETRY_DISABLED',
+      'PAYLOAD_TELEMETRY_DEBUG',
+    ])
+      delete process.env[key]
+    globalThis.fetch = async (url, init) => {
+      calls.push([String(url), init.redirect])
+      return new Response(null, { status: 204 })
+    }
+    const report = () => sendTelemetryEvent({ payload, event: { type: 'verification' } })
+    payload.config.telemetry = true
+    await report()
+    assert.equal(calls.length, 0, 'no default reporting destination')
+    process.env.NEXTBASE_TELEMETRY_ENDPOINT = 'http://collector.example.test/events'
+    await report()
+    assert.equal(calls.length, 0)
+    process.env.NEXTBASE_TELEMETRY_ENDPOINT = 'https://collector.example.test/events'
+    await report()
+    assert.deepEqual(calls, [['https://collector.example.test/events', 'error']])
+    process.env.NEXTBASE_TELEMETRY_DISABLED = '1'
+    await report()
+    delete process.env.NEXTBASE_TELEMETRY_DISABLED
+    process.env.PAYLOAD_TELEMETRY_DISABLED = 'true'
+    await report()
+    assert.equal(calls.length, 1)
+    console.log('Telemetry destination and opt-out checks passed')
+  } finally {
+    payload.config.telemetry = false
+    process.env = originalEnv
+    globalThis.fetch = originalFetch
+  }
   const { seed, SiteAlreadyInitialized } =
     await import('../templates/website/src/endpoints/seed/index.ts')
   const actor = await payload.create({

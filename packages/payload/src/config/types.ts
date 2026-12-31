@@ -1812,7 +1812,7 @@ export type Config = {
    * @see https://payloadcms.com/docs/uploads/storage-adapters
    */
   storage?: StorageAdapter[]
-  /** Opt in to upstream usage reporting. Disabled by default. */
+  /** Opt in to usage reporting to NEXTBASE_TELEMETRY_ENDPOINT. Disabled by default. */
   telemetry?: boolean
   /** Control how typescript interfaces are generated from your collections. */
   typescript?: RootTypeScriptConfig

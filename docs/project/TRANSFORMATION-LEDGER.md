@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0114](#nb-0114) · Template and example archive extraction |
-| 11 | Quality and security | [NB-0115](#nb-0115) · Test adapter archive compatibility |
+| 11 | Quality and security | [NB-0118](#nb-0118) · Self-hosted telemetry destination |
 | 12 | Final polish | [NB-0117](#nb-0117) · Release identity audit |
 
 ## Recording work
@@ -1196,3 +1196,13 @@ Previous commit — 80d24ecaa9ab8ccd9a9809a9143ef651f66dc0c8 chore: adapt the fi
 At e937d77 all 116 commits matched ledger trailers. Production smoke tests passed on the staged website build before dependency refresh. The refreshed workspace passed frozen installation with scripts disabled. Windows blocked one file symlink test. A direct check on Ubuntu confirmed the link disappeared and target content was unchanged. The Ubuntu Vitest install failed. Full identity migration, provider verification and a production rebuild with the final dependencies remain open.
 
 Previous commit — e937d77ace01b16e444eb39118ddd943c4c1bb2f docs: record starter migration steps and release artifact changes
+
+## NB-0118
+
+2026-12-31 · Phase 11 · Self-hosted telemetry destination
+
+**chore: require an explicit collector for usage reporting**
+
+Removed the inherited remote destination. Added an explicit HTTPS target, no redirects and an independent opt-out while retaining the previous disable flag. The stubbed collector test failed on a default request before the change. It passed afterwards alongside the SQLite website workflow. No reporting data was sent to a provider.
+
+Previous commit — 2a597fa2b1f1bbf17f23f2728a185bdbfc7a5c9f docs: distinguish license notices from remaining migration work

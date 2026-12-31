@@ -60,8 +60,20 @@ export const sendTelemetryEvent = async <TEvent extends { type: string }>({
   payload,
 }: Args<TEvent>): Promise<void> => {
   try {
-    const disabled = process.env.PAYLOAD_TELEMETRY_DISABLED
-    if (payload.config.telemetry === true && disabled !== 'true' && disabled !== '1') {
+    const disabled = [
+      process.env.NEXTBASE_TELEMETRY_DISABLED,
+      process.env.PAYLOAD_TELEMETRY_DISABLED,
+    ].some((flag) => flag === '1' || flag === 'true')
+    if (payload.config.telemetry === true && !disabled) {
+      const endpoint = process.env.NEXTBASE_TELEMETRY_ENDPOINT
+      const debug = process.env.PAYLOAD_TELEMETRY_DEBUG
+      if (!endpoint && !debug) return
+      const destination = endpoint ? new URL(endpoint) : undefined
+      if (
+        destination &&
+        (destination.protocol !== 'https:' || destination.username || destination.password)
+      )
+        return
       const { packageJSON, packageJSONPath } = await getPackageJSON()
 
       // Only generate the base event once
@@ -94,7 +106,7 @@ export const sendTelemetryEvent = async <TEvent extends { type: string }>({
         }
       }
 
-      if (process.env.PAYLOAD_TELEMETRY_DEBUG) {
+      if (debug || !destination) {
         payload.logger.info({
           event: { ...baseEvent, ...event, packageJSONPath },
           msg: 'Telemetry Event',
@@ -102,7 +114,8 @@ export const sendTelemetryEvent = async <TEvent extends { type: string }>({
         return
       }
 
-      await fetch('https://telemetry.payloadcms.com/events', {
+      await fetch(destination, {
+        redirect: 'error',
         body: JSON.stringify({ ...baseEvent, ...event }),
         headers: {
           'Content-Type': 'application/json',
