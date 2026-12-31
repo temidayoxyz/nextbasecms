@@ -10,7 +10,7 @@ export const getConfigInfoTool = defineTool({
     readOnlyHint: true,
     title: 'Config Info',
   },
-  description: 'List the Payload collection and global slugs visible to this MCP client.',
+  description: 'List the CMS collection and global slugs visible to this MCP client.',
   input: getConfigInfoInputSchema,
 }).handler(async ({ authorizedMCP, req }) => {
   const user = req.user

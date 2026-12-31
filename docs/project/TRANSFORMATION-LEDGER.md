@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0082](#nb-0082) · CLI installation and upgrade messages |
+| 1 | Identity and foundations | [NB-0083](#nb-0083) · Admin bar and protocol identity |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -846,3 +846,13 @@ Previous commit — b151e8cc5aba623e4418830cd51d9ae6daf10b07 chore: align sender
 Updated status output and matching upgrade expectations without changing dependency names or version resolution. CLI suites passed 51 of 58 checks. Local project creation hit symlink errors and timeouts. Follow-up will isolate local copies from installed dependencies.
 
 Previous commit — 67ee224a7e4324dd06a7397d29016e2992f590f8 docs: explain local database setup for next and tanstack starters
+
+## NB-0083
+
+2026-12-31 · Phase 1 · Admin bar and protocol identity
+
+**chore: update the default admin bar and mcp server identity**
+
+Extended the scanner across package TSX and the MCP server. It caught the admin bar fallback and passed on 1,420 files after the fix. Reviewed custom logo and serverInfo precedence. The UI, core and translations build passed three tasks. Live protocol negotiation and admin bar rendering still need checks.
+
+Previous commit — 68eb9e4377aedc3935bd5ab79005d4e84c4c84d7 chore: clarify cms installation and upgrade messages

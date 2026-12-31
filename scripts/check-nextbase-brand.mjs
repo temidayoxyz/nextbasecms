@@ -8,8 +8,8 @@ const files = execFileSync(
     '-z',
     '--',
     'templates/*/src/*.tsx',
-    'packages/ui/src/*.tsx',
-    'packages/next/src/*.tsx',
+    'packages/*/src/*.tsx',
+    'packages/plugin-mcp/src/mcp/buildMcpServer.ts',
     'packages/translations/src/languages/*.ts',
     'templates/*/package.json',
     'packages/*/package.json',
@@ -32,7 +32,7 @@ for (const file of files) {
   for (const [index, line] of text.split('\n').entries()) {
     if (/^\s*(?:\/\/|\*)/.test(line)) continue
     if (
-      /payloadSettings:.*(?:Payload|পেলোড)|(?:dev|user)@payloadcms\.com|Welcome to Payload|Payload (?:CMS|Admin Panel|Settings|Logo|Website Template|Ecommerce Template|Blank Template|TanStack Blank Template)\b|raw\.githubusercontent\.com\/payloadcms\/.*\.svg/i.test(
+      /payloadSettings:.*(?:Payload|পেলোড)|(?:dev|user)@payloadcms\.com|Welcome to Payload|Payload (?:CMS|MCP Server|Admin Panel|Settings|Logo|Website Template|Ecommerce Template|Blank Template|TanStack Blank Template)\b|raw\.githubusercontent\.com\/payloadcms\/.*\.svg/i.test(
         line,
       )
     ) {

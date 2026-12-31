@@ -42,7 +42,7 @@ export const buildMcpServer = ({
 
   const serverOptions = pluginConfig.mcp?.serverOptions || {}
   const server = new McpServer(
-    { name: 'Payload MCP Server', version: '1.0.0', ...serverOptions.serverInfo },
+    { name: 'Nextbase CMS MCP Server', version: '1.0.0', ...serverOptions.serverInfo },
     {
       // Send SDK diagnostics, such as tool name warnings, to Payload's logger. The SDK default is
       // `console`, whose `debug` writes to stdout and would corrupt the stdio transport.

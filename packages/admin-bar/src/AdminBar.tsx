@@ -126,7 +126,7 @@ export const PayloadAdminBar: React.FC<PayloadAdminBarProps> = (props) => {
               : {}),
           }}
         >
-          {logo || 'Payload CMS'}
+          {logo || 'Nextbase CMS'}
         </a>
         <a
           className={classNames?.user}

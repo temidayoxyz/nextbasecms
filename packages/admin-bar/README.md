@@ -1,6 +1,6 @@
-# Payload Admin Bar
+# Nextbase CMS admin bar
 
-An admin bar for React apps using [Payload](https://github.com/payloadcms/payload).
+Add editing controls to a React site. The default link shows Nextbase CMS. Pass `logo` to supply your own mark.
 
 ### Installation
 
@@ -18,7 +18,7 @@ export const App = () => {
 }
 ```
 
-Checks for authentication with Payload CMS by hitting the [`/me`](https://payloadcms.com/docs/authentication/operations#me) route. If authenticated, renders an admin bar with simple controls to do the following:
+The bar checks the current session through the `/me` endpoint of the auth collection. Signed-in users can use these controls.
 
 - Navigate to the admin dashboard
 - Navigate to the currently logged-in user's account
@@ -95,9 +95,9 @@ export const App = (appProps) => {
 
 | Property           | Type                                                                                                                     | Required | Default                 | Description                                                                                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------ | -------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| cmsURL             | `string`                                                                                                                 | true     | `http://localhost:8000` | `serverURL` as defined in your [Payload config](https://payloadcms.com/docs/configuration/overview#options)                                                |
-| adminPath          | `string`                                                                                                                 | false    | /admin                  | `routes` as defined in your [Payload config](https://payloadcms.com/docs/configuration/overview#options)                                                   |
-| apiPath            | `string`                                                                                                                 | false    | /api                    | `routes` as defined in your [Payload config](https://payloadcms.com/docs/configuration/overview#options)                                                   |
+| cmsURL             | `string`                                                                                                                 | true     | `http://localhost:8000` | `serverURL` as defined in your CMS configuration                                                |
+| adminPath          | `string`                                                                                                                 | false    | /admin                  | `routes` as defined in your CMS configuration                                                   |
+| apiPath            | `string`                                                                                                                 | false    | /api                    | `routes` as defined in your CMS configuration                                                   |
 | authCollectionSlug | `string`                                                                                                                 | false    | 'users'                 | Slug of your [auth collection](https://payloadcms.com/docs/configuration/collections)                                                                      |
 | collectionSlug     | `string`                                                                                                                 | true     | undefined               | Slug of your [collection](https://payloadcms.com/docs/configuration/collections)                                                                           |
 | collectionLabels   | `{ singular?: string, plural?: string }`                                                                                 | false    | undefined               | Labels of your [collection](https://payloadcms.com/docs/configuration/collections)                                                                         |
