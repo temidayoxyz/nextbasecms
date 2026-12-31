@@ -2,11 +2,11 @@
 title: Text Inputs
 label: Text Inputs
 order: 280
-desc: Build custom text controls with Payload's TextInput and TextareaInput components.
+desc: Build custom text controls with Nextbase CMS's TextInput and TextareaInput components.
 keywords: ui, components, text input, textarea, custom field, form
 ---
 
-`TextInput` and `TextareaInput` combine native text controls with Payload's label, description, validation, and read-only field presentation. Use them when building a Custom Field that manages its own value.
+`TextInput` and `TextareaInput` combine native text controls with Nextbase CMS's label, description, validation, and read-only field presentation. Use them when building a Custom Field that manages its own value.
 
 ## Import
 
@@ -20,7 +20,7 @@ import { TextareaInput, TextInput } from '@payloadcms/ui'
 
 `TextInput` is controlled. Pass the current string through `value` and update it from the native change event.
 
-Set `hasMany` to render Payload's sortable multi-value text control instead of a native input.
+Set `hasMany` to render Nextbase CMS's sortable multi-value text control instead of a native input.
 
 ## TextareaInput
 
@@ -38,7 +38,7 @@ These props are shared by both inputs unless noted otherwise.
 | `id`          | `string`                  | —       | Overrides the generated control and label ID.  |
 | `value`       | `string`                  | `''`    | Supplies the controlled value.                 |
 | `onChange`    | `ChangeEventHandler`      | —       | Receives native input changes.                 |
-| `label`       | `StaticLabel`             | —       | Displays Payload's field label.                |
+| `label`       | `StaticLabel`             | —       | Displays Nextbase CMS's field label.                |
 | `description` | `StaticDescription`       | —       | Displays helper text beneath the input.        |
 | `placeholder` | `string \| LabelFunction` | —       | Displays translated placeholder text.          |
 | `required`    | `boolean`                 | `false` | Displays the required marker.                  |
@@ -53,7 +53,7 @@ _\* An asterisk denotes that a prop is required._
 
 ## Custom field usage
 
-Inside a Custom Field, connect the input to Payload's form state with `useField`:
+Inside a Custom Field, connect the input to Nextbase CMS's form state with `useField`:
 
 ```tsx
 'use client'
@@ -78,4 +78,4 @@ export function CustomTextField({ field, path }) {
 
 ## Provider requirements
 
-The Admin Panel supplies the translation and form contexts used by the built-in label, description, and validation components. Use these inputs inside a Payload Custom Field, or provide equivalent contexts when rendering them elsewhere.
+The Admin Panel supplies the translation and form contexts used by the built-in label, description, and validation components. Use these inputs inside a Nextbase CMS Custom Field, or provide equivalent contexts when rendering them elsewhere.

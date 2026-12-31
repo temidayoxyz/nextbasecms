@@ -2,11 +2,11 @@
 title: Document Actions
 label: Document Actions
 order: 100
-desc: Use Payload's context-aware save, publish, and bulk document actions in Admin Panel Custom Components.
+desc: Use Nextbase CMS's context-aware save, publish, and bulk document actions in Admin Panel Custom Components.
 keywords: ui, components, document, actions, save, draft, publish, unpublish, bulk, delete, edit
 ---
 
-Payload's document action components connect standard Admin controls to the current form, document, permissions, and selection state. Use them inside the corresponding Edit or List View rather than as general-purpose buttons.
+Nextbase CMS's document action components connect standard Admin controls to the current form, document, permissions, and selection state. Use them inside the corresponding Edit or List View rather than as general-purpose buttons.
 
 ## Import
 
@@ -34,7 +34,7 @@ Pass `label` to `SaveButton` when a replacement component needs a more specific 
 
 ## Draft and publish actions
 
-When drafts are enabled, Payload uses `PublishButton` instead of `SaveButton`. `SaveDraftButton` is shown by default when autosave is disabled. When autosave is enabled, set `versions.drafts.autosave.showSaveDraftButton` to `true` to keep the manual draft action visible. Payload also shows it for a new Collection document when draft validation is enabled. Saving a draft skips validation; publishing submits the document with a published status.
+When drafts are enabled, Nextbase CMS uses `PublishButton` instead of `SaveButton`. `SaveDraftButton` is shown by default when autosave is disabled. When autosave is enabled, set `versions.drafts.autosave.showSaveDraftButton` to `true` to keep the manual draft action visible. Nextbase CMS also shows it for a new Collection document when draft validation is enabled. Saving a draft skips validation; publishing submits the document with a published status.
 
 <ComponentPreview component="DocumentActions" example="editView" />
 
@@ -89,9 +89,9 @@ These controls are intended for List View composition. They do not create select
 
 - Keep replacement labels action-oriented and specific to the operation.
 - Preserve the built-in confirmation step for destructive or difficult-to-reverse actions.
-- Do not force an action to remain visible when Payload hides it because of permissions or document state.
+- Do not force an action to remain visible when Nextbase CMS hides it because of permissions or document state.
 - Keep custom action order consistent with the surrounding Edit or List View.
 
 ## Provider requirements
 
-These components depend on providers supplied by the Payload Admin Panel. Edit actions require the current form and document contexts. Bulk actions require the current Collection, selection, authentication, and List View contexts. Use [`Button`](/docs/ui-components/button) for actions that do not need this behavior.
+These components depend on providers supplied by the Nextbase CMS Admin Panel. Edit actions require the current form and document contexts. Bulk actions require the current Collection, selection, authentication, and List View contexts. Use [`Button`](/docs/ui-components/button) for actions that do not need this behavior.

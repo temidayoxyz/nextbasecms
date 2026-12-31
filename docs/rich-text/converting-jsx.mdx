@@ -46,13 +46,13 @@ export const Posts: CollectionConfig = {
 }
 ```
 
-When the link is populated, Payload adds the URL to `fields.doc.frontendURL`, and the JSX, HTML and Markdown converters use it as the `href` as is, so paths stay relative and full URLs stay absolute. The default `depth` of 1 already populates links, so you don't need to raise it. Raising `depth` populates every relationship in the document and can get expensive. To keep links cheap, set [`defaultPopulate`](../queries/select#defaultpopulate-collection-config-property) on the linked collection to only the fields your URL needs, like `{ slug: true }`, or pass [`populate`](../queries/select#populate) per query.
+When the link is populated, Nextbase CMS adds the URL to `fields.doc.frontendURL`, and the JSX, HTML and Markdown converters use it as the `href` as is, so paths stay relative and full URLs stay absolute. The default `depth` of 1 already populates links, so you don't need to raise it. Raising `depth` populates every relationship in the document and can get expensive. To keep links cheap, set [`defaultPopulate`](../queries/select#defaultpopulate-collection-config-property) on the linked collection to only the fields your URL needs, like `{ slug: true }`, or pass [`populate`](../queries/select#populate) per query.
 
 Without a frontend URL, the converters log an error and fall back to `#` (or an empty href in Markdown).
 
 ### Lexical Blocks
 
-If your rich text includes custom Blocks or Inline Blocks, you must supply custom converters that match each block's slug. This converter is not included by default, as Payload doesn't know how to render your custom blocks.
+If your rich text includes custom Blocks or Inline Blocks, you must supply custom converters that match each block's slug. This converter is not included by default, as Nextbase CMS doesn't know how to render your custom blocks.
 
 For example:
 

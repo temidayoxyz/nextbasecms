@@ -2,11 +2,11 @@
 title: Custom Admin Panel Location
 label: Custom Admin Panel Location
 order: 35
-desc: Learn how to move and customize the location of your Payload Admin Panel, including nested routes and custom folder structures.
+desc: Learn how to move and customize the location of your Nextbase CMS Admin Panel, including nested routes and custom folder structures.
 keywords: admin, customization, routes, folder structure, import map, configuration
 ---
 
-Payload is flexible about where your Admin Panel lives within your application. You can customize routes, move folders, and organize your project structure to match your application's needs.
+Nextbase CMS is flexible about where your Admin Panel lives within your application. You can customize routes, move folders, and organize your project structure to match your application's needs.
 
 <Banner type="info">
   This guide applies to Next.js. TanStack Start does not yet support customizing
@@ -18,15 +18,15 @@ Payload is flexible about where your Admin Panel lives within your application. 
 ## Common Use Cases
 
 - **Custom admin routes** - Change `/admin` to `/dashboard`, `/cms`, etc.
-- **Nested admin panels** - Place Payload at `/admin/content` alongside custom admin routes
-- **Multiple admin interfaces** - Organize Payload and custom dashboards together
+- **Nested admin panels** - Place Nextbase CMS at `/admin/content` alongside custom admin routes
+- **Multiple admin interfaces** - Organize Nextbase CMS and custom dashboards together
 - **Organizational preferences** - Match your team's folder structure conventions
 
 ## Scenario 1: Simple Route Change
 
 To change the admin route from `/admin` to `/dashboard`:
 
-**1. Update your Payload Config:**
+**1. Update your Nextbase CMS Config:**
 
 ```ts
 import { buildConfig } from 'payload'
@@ -67,11 +67,11 @@ import { importMap } from './dashboard/importMap.js'
 
 **4. Restart your dev server**
 
-Payload will now be available at `/dashboard`.
+Nextbase CMS will now be available at `/dashboard`.
 
-## Scenario 2: Moving the Entire Payload Folder (Admin Panel and API)
+## Scenario 2: Moving the Entire Nextbase CMS Folder (Admin Panel and API)
 
-To move both the Payload Admin Panel and API under a custom path, you move the entire `(payload)` folder. This example places everything under `/admin/content`.
+To move both the Nextbase CMS Admin Panel and API under a custom path, you move the entire `(payload)` folder. This example places everything under `/admin/content`.
 
 <Banner type="info">
   Because the `admin/` subfolder inside `(payload)` is a Next.js route segment,
@@ -80,7 +80,7 @@ To move both the Payload Admin Panel and API under a custom path, you move the e
   mind when choosing your target path and setting `routes.admin`.
 </Banner>
 
-**1. Update your Payload Config with all routes and import map settings:**
+**1. Update your Nextbase CMS Config with all routes and import map settings:**
 
 ```ts
 import { buildConfig } from 'payload'
@@ -137,11 +137,11 @@ The import path should be relative from `layout.tsx` to `importMap.js`. In this 
 pnpm payload generate:importmap
 ```
 
-Your Payload admin is now at `/admin/content/admin` and the API at `/admin/content/api`.
+Your Nextbase CMS admin is now at `/admin/content/admin` and the API at `/admin/content/api`.
 
 ## Scenario 3: Multiple Admin Dashboards
 
-If you want both Payload and custom admin routes under `/admin`:
+If you want both Nextbase CMS and custom admin routes under `/admin`:
 
 **Folder Structure:**
 
@@ -197,7 +197,7 @@ Not all files in the `(payload)` folder are auto-generated. Here's what you need
 
 ## Editing layout.tsx Safely
 
-When you move the Payload folder, you'll need to update the import path in `layout.tsx`:
+When you move the Nextbase CMS folder, you'll need to update the import path in `layout.tsx`:
 
 ```tsx
 // app/admin/content/(payload)/layout.tsx
@@ -213,8 +213,8 @@ import { importMap } from './admin/importMap.js' // Update this path as needed
 
 **What you should NOT edit:**
 
-- The core `RootLayout` usage (required for Payload)
-- The `serverFunction` pattern (required for Payload to work)
+- The core `RootLayout` usage (required for Nextbase CMS)
+- The `serverFunction` pattern (required for Nextbase CMS to work)
 - The import map prop to `RootLayout`
 
 ## Import Map Regeneration
@@ -232,7 +232,7 @@ The import map is **never regenerated** during:
 
 <Banner type="warning">
   **Important:** Never manually edit the `importMap.js` file. Configure
-  component paths in your Payload config and let Payload regenerate the import
+  component paths in your Nextbase CMS config and let Nextbase CMS regenerate the import
   map automatically.
 </Banner>
 
@@ -243,7 +243,7 @@ then runs `next build`. Because the Import Map is statically imported at compile
 time, generating it _before_ `next build` ensures your production build always
 bundles an up-to-date Import Map.
 
-The Payload templates seed this for you:
+The Nextbase CMS templates seed this for you:
 
 ```json
 {

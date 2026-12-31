@@ -2,11 +2,11 @@
 title: React Hooks
 label: React Hooks
 order: 50
-desc: Make use of all of the powerful React hooks that Payload provides.
+desc: Make use of all of the powerful React hooks that Nextbase CMS provides.
 keywords: admin, components, custom, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-Payload provides a variety of powerful [React Hooks](https://react.dev/reference/react-dom/hooks) that can be used within your own [Custom Components](../custom-components/overview), such as [Custom Fields](../fields/overview#custom-components). With them, you can interface with Payload itself to build just about any type of complex customization you can think of.
+Nextbase CMS provides a variety of powerful [React Hooks](https://react.dev/reference/react-dom/hooks) that can be used within your own [Custom Components](../custom-components/overview), such as [Custom Fields](../fields/overview#custom-components). With them, you can interface with Nextbase CMS itself to build just about any type of complex customization you can think of.
 
 <Banner type="warning">
   **Reminder:** All Custom Components are [React Server
@@ -1005,7 +1005,7 @@ const Greeting: React.FC = () => {
 
 ## useConfig
 
-Used to retrieve the Payload [Client Config](../custom-components/overview#accessing-the-payload-config).
+Used to retrieve the Nextbase CMS [Client Config](../custom-components/overview#accessing-the-nextbase-cms-config).
 
 ```tsx
 'use client'
@@ -1209,7 +1209,7 @@ export const MySetStepNavComponent: React.FC<{
 
 ## usePayloadAPI
 
-The `usePayloadAPI` hook is a useful tool for making REST API requests to your Payload instance and handling responses reactively. It allows you to fetch and interact with data while automatically updating when parameters change.
+The `usePayloadAPI` hook is a useful tool for making REST API requests to your Nextbase CMS instance and handling responses reactively. It allows you to fetch and interact with data while automatically updating when parameters change.
 
 This hook returns an array with two elements:
 
@@ -1249,7 +1249,7 @@ const MyComponent: React.FC = () => {
 
 | Property      | Description                                                                                     |
 | ------------- | ----------------------------------------------------------------------------------------------- |
-| **`url`**     | The API endpoint to fetch data from. Relative URLs will be prefixed with the Payload API route. |
+| **`url`**     | The API endpoint to fetch data from. Relative URLs will be prefixed with the Nextbase CMS API route. |
 | **`options`** | An object containing initial request parameters and initial state configuration.                |
 
 The `options` argument accepts the following properties:

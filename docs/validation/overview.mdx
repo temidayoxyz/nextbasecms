@@ -92,14 +92,14 @@ internal calls that must skip access control.
 
 ### Database uniqueness checks
 
-Payload manually checks fields and compound indexes configured with `unique: true` during collection
+Nextbase CMS manually checks fields and compound indexes configured with `unique: true` during collection
 validation. These checks can identify conflicts before a write, but the database remains
 authoritative for uniqueness constraints.
 
 ## REST API
 
 Validation endpoints use `POST`. Send candidate data as a JSON object. Provide a `locale` query
-parameter otherwise Payload uses the request locale or configured default locale.
+parameter otherwise Nextbase CMS uses the request locale or configured default locale.
 
 ```ts
 // Collection create candidate
@@ -181,7 +181,7 @@ use the Local or REST API for that. GraphQL validation always enforces access co
 
 ## Locale semantics
 
-When validating multiple locales, Payload validates the same `data` against each selected locale
+When validating multiple locales, Nextbase CMS validates the same `data` against each selected locale
 and combines the results.
 
 Fallback locale values are disabled during on-demand validation. Missing data must pass validation
@@ -224,13 +224,13 @@ export const SiteSettings: GlobalConfig = {
 ```
 
 Collection, global, and field access functions receive `req.operation === 'validate'`. Field
-validators and `beforeValidate` and `beforeChange` hooks receive `operation: 'validate'`. Payload
+validators and `beforeValidate` and `beforeChange` hooks receive `operation: 'validate'`. Nextbase CMS
 does not report the operation as `create` or `update`.
 
 `where` access constraints apply when validating stored documents. Collection create validation
 requires boolean access because there is no stored document to evaluate against a constraint.
 
-Validation does not persist the candidate, but hooks can still cause side effects through Payload
+Validation does not persist the candidate, but hooks can still cause side effects through Nextbase CMS
 APIs or external services. You must check the operation before running side-effecting hooks:
 
 ```ts

@@ -6,7 +6,7 @@ desc: Enable drafts on collection documents or globals and build true preview en
 keywords: version history, drafts, preview, draft, restore, publish, autosave, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-Payload's Draft functionality builds on top of the Versions functionality to allow you to make changes to your collection documents and globals, but publish only when you're ready. This functionality allows you to build powerful Preview environments for your data, where you can make sure your changes look good before publishing documents.
+Nextbase CMS's Draft functionality builds on top of the Versions functionality to allow you to make changes to your collection documents and globals, but publish only when you're ready. This functionality allows you to build powerful Preview environments for your data, where you can make sure your changes look good before publishing documents.
 
 <Banner type="warning">
   Drafts rely on Versions being enabled in order to function.
@@ -29,7 +29,7 @@ Collections and Globals both support the same options for configuring drafts. Yo
 
 ## Database changes
 
-By enabling drafts on a collection or a global, Payload will **automatically inject a new field into your schema** called `_status`. The `_status` field is used internally by Payload to store if a document is set to `draft` or `published`.
+By enabling drafts on a collection or a global, Nextbase CMS will **automatically inject a new field into your schema** called `_status`. The `_status` field is used internally by Nextbase CMS to store if a document is set to `draft` or `published`.
 
 **Admin UI status indication**
 
@@ -134,7 +134,7 @@ Setting `_status: "draft"` will not bypass required field validation. You need t
 
 In addition to the `draft` argument within `create` and `update` operations, a `draft` argument is also exposed for `find` and `findByID` operations.
 
-When `draft` is set to `true` while reading a document, **Payload will return the most recent version from the versions table**, regardless of whether it's a draft or published document.
+When `draft` is set to `true` while reading a document, **Nextbase CMS will return the most recent version from the versions table**, regardless of whether it's a draft or published document.
 
 **Example scenario:**
 
@@ -146,7 +146,7 @@ At this point, your published document remains unchanged in the main collection,
 
 When you fetch the document with a standard `find` or `findByID` operation, the published document from the main collection is returned and draft versions are ignored.
 
-However, if you pass `draft: true` to the read operation, Payload will return the most recent version from the versions table. In the scenario above with two draft versions, you'll get the latest (second) draft.
+However, if you pass `draft: true` to the read operation, Nextbase CMS will return the most recent version from the versions table. In the scenario above with two draft versions, you'll get the latest (second) draft.
 
 **Note:** If there are no newer drafts (e.g., you published a document and haven't made draft changes since), querying with `draft: true` will still return the latest version from the versions table, which would be the same published content as in the main collection.
 
@@ -163,7 +163,7 @@ However, if you pass `draft: true` to the read operation, Payload will return th
 <Banner type="warning">
   If you're using the **drafts** feature, it's important for you to consider who
   can view your drafts, and who can view only published documents. Luckily,
-  Payload makes this extremely simple and puts the power completely in your
+  Nextbase CMS makes this extremely simple and puts the power completely in your
   hands.
 </Banner>
 
@@ -283,13 +283,13 @@ export const Posts: CollectionConfig = {
 }
 ```
 
-The `update` function returns a query constraint instead of a boolean. Payload appends this constraint to the update query, so only documents where `_status` is not `published` can be updated by editors. This also blocks scheduled publish jobs from executing for those users.
+The `update` function returns a query constraint instead of a boolean. Nextbase CMS appends this constraint to the update query, so only documents where `_status` is not `published` can be updated by editors. This also blocks scheduled publish jobs from executing for those users.
 
 The `create` function uses a `data` check instead since there is no existing document to query against.
 
 ## Scheduled publish
 
-Payload provides for an ability to schedule publishing / unpublishing events in the future, which can be helpful if you need to set certain documents to "go live" at a given date in the future, or, vice versa, revert to a draft state after a certain time has passed.
+Nextbase CMS provides for an ability to schedule publishing / unpublishing events in the future, which can be helpful if you need to set certain documents to "go live" at a given date in the future, or, vice versa, revert to a draft state after a certain time has passed.
 
 You can enable this functionality on both collections and globals via the `versions.drafts.schedulePublish: true` property.
 
@@ -299,7 +299,7 @@ The Admin Panel rejects duplicate pending events for the same document or global
 
 <Banner type="warning">
   **Important:** if you are going to enable scheduled publish / unpublish, you
-  need to make sure your Payload app is set up to process
+  need to make sure your Nextbase CMS app is set up to process
   [Jobs](/docs/jobs-queue/overview). This feature works by creating a Job in the
   background, which will be picked up after the job becomes available. If you do
   not have any mechanism in place to run jobs, your scheduled publish /
@@ -308,8 +308,8 @@ The Admin Panel rejects duplicate pending events for the same document or global
 
 ## Unpublishing drafts
 
-If a document is published, the Payload Admin UI will be updated to show an "unpublish" button at the top of the sidebar, which will "unpublish" the currently published document. Consider this as a way to "revert" a document back to a draft state. On the API side, this is done by simply setting `_status: 'draft'` on any document.
+If a document is published, the Nextbase CMS Admin UI will be updated to show an "unpublish" button at the top of the sidebar, which will "unpublish" the currently published document. Consider this as a way to "revert" a document back to a draft state. On the API side, this is done by simply setting `_status: 'draft'` on any document.
 
 ## Reverting to published
 
-If a document is published, and you have made further changes which are saved as a draft, Payload will show a "revert to published" button at the top of the sidebar which will allow you to reject your draft changes and "revert" back to the published state of the document. Your drafts will still be saved, but a new version will be created that will reflect the last published state of the document.
+If a document is published, and you have made further changes which are saved as a draft, Nextbase CMS will show a "revert to published" button at the top of the sidebar which will allow you to reject your draft changes and "revert" back to the published state of the document. Your drafts will still be saved, but a new version will be created that will reflect the last published state of the document.

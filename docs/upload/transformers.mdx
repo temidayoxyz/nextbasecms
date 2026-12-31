@@ -2,20 +2,20 @@
 title: File Transformers
 label: File Transformers
 order: 30
-desc: Payload's file-transformer boundary lets you process uploaded files and serve dynamically-transformed variants of them, without changing where or how files are stored.
+desc: Nextbase CMS's file-transformer boundary lets you process uploaded files and serve dynamically-transformed variants of them, without changing where or how files are stored.
 keywords: uploads, images, media, transformers, sharp, resize, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-A file transformer is a small, ordered stage in Payload's upload pipeline. Transformers can:
+A file transformer is a small, ordered stage in Nextbase CMS's upload pipeline. Transformers can:
 
 - Process a file's bytes at upload time (resizing an image, converting a format, and so on)
 - Build a file at request time from saved crop and focal point edits, request parameters, or both
 
-Payload core owns transformer configuration, ordering, access control, and storage retrieval. Transformer packages own the actual byte manipulation. `@payloadcms/transformer-sharp` is Payload's official transformer, and covers the image-resizing behavior that shipped as part of core in Payload 3.x.
+Nextbase CMS core owns transformer configuration, ordering, access control, and storage retrieval. Transformer packages own the actual byte manipulation. `@payloadcms/transformer-sharp` is Nextbase CMS's official transformer, and covers the image-resizing behavior that shipped as part of core in Payload 3.x.
 
 <Banner type="info">
   **Note:** If you only need Sharp-based image resizing at upload time — the
-  same behavior Payload has always provided — see
+  same behavior Nextbase CMS has always provided — see
   [Variants](./overview#variants) and [`@payloadcms/transformer-sharp`
   configuration](#payloadcmstransformer-sharp) below. You do not need to write a
   custom transformer for that.
@@ -23,7 +23,7 @@ Payload core owns transformer configuration, ordering, access control, and stora
 
 ## Configuring transformers
 
-Transformers are configured once, globally, under `upload.transformers` in your Payload Config:
+Transformers are configured once, globally, under `upload.transformers` in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -39,7 +39,7 @@ export default buildConfig({
 
 `upload.transformers` is the only transformer configuration surface — there is no per-collection or per-field transformer list. Each transformer decides, per request or per upload, which collections and MIME types it applies to.
 
-Every transformer must declare a unique, non-empty `slug`. Payload throws a startup error if two transformers share a slug, if a transformer's `mimeTypes` array is empty or contains a malformed pattern, or if a declared capability (`init`, `canTransform`, `transformFile`, `handleRequest`, `transformVariant`) isn't a function.
+Every transformer must declare a unique, non-empty `slug`. Nextbase CMS throws a startup error if two transformers share a slug, if a transformer's `mimeTypes` array is empty or contains a malformed pattern, or if a declared capability (`init`, `canTransform`, `transformFile`, `handleRequest`, `transformVariant`) isn't a function.
 
 ### Registering a transformer changes the file endpoint
 
@@ -47,7 +47,7 @@ As soon as `upload.transformers` contains any transformer, every request to a co
 
 - The requested file must belong to an upload document. A file that exists on disk but has no matching document returns `404`, where Payload 3.x would have served it.
 - For a file whose MIME type any transformer declares (every image, with `sharpTransformer()` registered), `access.read` is called up to twice per request — see [Access control](#access-control).
-- A response produced by a transformer always carries Payload's CORS headers, which `modifyResponseHeaders` can't override. When no transformer applies, the original file is served with the usual headers.
+- A response produced by a transformer always carries Nextbase CMS's CORS headers, which `modifyResponseHeaders` can't override. When no transformer applies, the original file is served with the usual headers.
 
 ### MIME patterns
 
@@ -59,7 +59,7 @@ A transformer's `mimeTypes` array accepts:
 
 ## How the pipeline runs
 
-For both upload-time and request-time processing, Payload builds a fixed, ordered list of eligible transformers before running any of them:
+For both upload-time and request-time processing, Nextbase CMS builds a fixed, ordered list of eligible transformers before running any of them:
 
 1. Filter to transformers that declare the capability being used (`transformFile` for uploads, `handleRequest` for dynamic requests).
 2. Filter to transformers whose `mimeTypes` match the file's MIME type.
@@ -71,11 +71,11 @@ The result is a plan — a fixed list — computed before any transformer actual
 - **`complete`** — stop the pipeline here and use this result. No later transformer runs. At upload, if a later stage claims a saved built-in key such as `crop`, a `complete` on the main file fails the upload with a validation error for `_transforms.<key>`, because that key would be saved but not applied. A `complete` on a variant does not.
 - **Throwing** — aborts the pipeline immediately. For dynamic requests, the error is logged and rethrown: an `APIError` keeps its own status, anything else becomes a `500`. For uploads, the error fails the upload with a `FileUploadError`, no document is committed, and no partial file is written. A `canTransform` that throws aborts planning the same way, before any stage runs.
 
-Payload only ever keeps the current accumulator, never a history of every stage's output.
+Nextbase CMS only ever keeps the current accumulator, never a history of every stage's output.
 
 ### Main file and variants
 
-At upload, Payload makes the main file first, then the stored variants:
+At upload, Nextbase CMS makes the main file first, then the stored variants:
 
 - **Main file.** Every planned stage's `transformFile` runs once, in `upload.transformers` order.
 - **Each variant.** The variant's owner makes it first, with [`transformVariant`](#the-transformvariant-capability-uploads-experimental). Then the `transformFile` stages planned for the variant's file type finish it, in `upload.transformers` order. The owner's own `transformFile` does not run on its variant.
@@ -115,11 +115,11 @@ canTransform: (args: {
 
 `doc` is the current document. For an upload, it is the document as the operation would save it: the incoming data, merged with the stored document on an update. `originalDoc` is a snapshot of that document, taken before the pipeline runs. This is not the `originalDoc` that hooks receive: on an update, it already includes the incoming data. Both are frozen, so `canTransform` cannot change them. For a dynamic request, both are the stored document.
 
-`purpose` is set when planning `handleRequest` stages, including the eligibility check made while saving a file. It tells which phase Payload is planning (see [Request phases](#request-phases)).
+`purpose` is set when planning `handleRequest` stages, including the eligibility check made while saving a file. It tells which phase Nextbase CMS is planning (see [Request phases](#request-phases)).
 
-`variantName` is experimental, and can change in a minor release. At upload, Payload plans the stages again for each variant that an owner made with [`transformVariant`](#the-transformvariant-capability-uploads-experimental) (see [Main file and variants](#main-file-and-variants)). In that plan, `variantName` is the variant's name, the same value that `transformFile` gets. It is `undefined` for the main file, and it is not set for a dynamic request. A stage that applies only main-file keys, such as one that applies the saved crop, returns `false` when `variantName` is set, so it does not run on variants or claim keys for them. `sharpTransformer` does this. A stage that runs on a variant and claims a key makes the variant again when that key changes, also when Payload would otherwise keep the variant (see [Using saved keys in variants](#using-saved-keys-in-variants)).
+`variantName` is experimental, and can change in a minor release. At upload, Nextbase CMS plans the stages again for each variant that an owner made with [`transformVariant`](#the-transformvariant-capability-uploads-experimental) (see [Main file and variants](#main-file-and-variants)). In that plan, `variantName` is the variant's name, the same value that `transformFile` gets. It is `undefined` for the main file, and it is not set for a dynamic request. A stage that applies only main-file keys, such as one that applies the saved crop, returns `false` when `variantName` is set, so it does not run on variants or claim keys for them. `sharpTransformer` does this. A stage that runs on a variant and claims a key makes the variant again when that key changes, also when Nextbase CMS would otherwise keep the variant (see [Using saved keys in variants](#using-saved-keys-in-variants)).
 
-To give the stage data that it found while it decided, return it as `options` in the object form. Payload passes it unchanged as `options` to the same stage's `transformFile` or `handleRequest`. When `canTransform` returns `true`, `options` is `undefined`. A transformer that runs in both request phases gets the options of each phase's own `canTransform` call, so it can tell the phases apart:
+To give the stage data that it found while it decided, return it as `options` in the object form. Nextbase CMS passes it unchanged as `options` to the same stage's `transformFile` or `handleRequest`. When `canTransform` returns `true`, `options` is `undefined`. A transformer that runs in both request phases gets the options of each phase's own `canTransform` call, so it can tell the phases apart:
 
 ```ts
 canTransform: ({ purpose, req }) => {
@@ -148,23 +148,23 @@ canTransform: ({ mimeType }) =>
 
 A transformer that returns `true` runs, but applies no saved keys.
 
-In `transformFile`, a stage can change the `doc._transforms` keys that it claims. It cannot change a key that another stage claims, because that stage may have read the value already, and the saved value would then not match the file. Such a change throws a `TransformerContractError`. After the last stage, Payload checks the final `_transforms` value again with the rules below, so a built-in key that a stage adds also needs a stage that claims it. In both cases, nothing is saved.
+In `transformFile`, a stage can change the `doc._transforms` keys that it claims. It cannot change a key that another stage claims, because that stage may have read the value already, and the saved value would then not match the file. Such a change throws a `TransformerContractError`. After the last stage, Nextbase CMS checks the final `_transforms` value again with the rules below, so a built-in key that a stage adds also needs a stage that claims it. In both cases, nothing is saved.
 
-Whenever Payload processes a file (a new upload, a duplicate, or a change to `_transforms`), it checks the saved keys after `canTransform` and before it reads the stored file or runs any stage:
+Whenever Nextbase CMS processes a file (a new upload, a duplicate, or a change to `_transforms`), it checks the saved keys after `canTransform` and before it reads the stored file or runs any stage:
 
-- A built-in key, such as `crop` or `rotate`, must be claimed by a stage that runs. If upload stages cannot cover the saved keys, Payload can use request-time stages instead; see [Files with no stored default](#files-with-no-stored-default).
-- A `focalPoint` or a custom key that no stage claims is allowed. It is saved and does nothing, so something outside Payload can apply a custom key. Changing only such keys processes the file again only when a stage that runs on the file or on a stored variant claims one of them, or a variant lists one in its [`usesTransformKeys`](#using-saved-keys-in-variants).
+- A built-in key, such as `crop` or `rotate`, must be claimed by a stage that runs. If upload stages cannot cover the saved keys, Nextbase CMS can use request-time stages instead; see [Files with no stored default](#files-with-no-stored-default).
+- A `focalPoint` or a custom key that no stage claims is allowed. It is saved and does nothing, so something outside Nextbase CMS can apply a custom key. Changing only such keys processes the file again only when a stage that runs on the file or on a stored variant claims one of them, or a variant lists one in its [`usesTransformKeys`](#using-saved-keys-in-variants).
 - No key can be claimed by more than one stage.
 
 A key that breaks these rules fails the operation with a validation error for `_transforms.<key>`, and nothing is saved.
 
 An update that does not process the file, such as a change to another field, keeps the saved `_transforms` value without this check. A key whose transformer was removed stays readable and survives such updates. For a built-in key, changing `_transforms` on that document fails until a configured transformer claims the key again, or until the key is removed. A custom key is then saved and does nothing.
 
-An older upload with no retained `original` is processed from its current main file the first time. Payload then keeps that file as its `original`, and later changes start from it.
+An older upload with no retained `original` is processed from its current main file the first time. Nextbase CMS then keeps that file as its `original`, and later changes start from it.
 
 ### Declaring custom `_transforms` keys
 
-A transformer can declare the custom keys that it reads, with `transformDefinitions`. Payload adds each key to the `_transforms` schema and to the generated `UploadTransforms` type. The schema's `description` becomes the JSDoc of the key. A definition does not decide which stage applies the key: a stage still claims it with `handledTransformKeys`.
+A transformer can declare the custom keys that it reads, with `transformDefinitions`. Nextbase CMS adds each key to the `_transforms` schema and to the generated `UploadTransforms` type. The schema's `description` becomes the JSDoc of the key. A definition does not decide which stage applies the key: a stage still claims it with `handledTransformKeys`.
 
 ```ts
 const watermarkTransformer: UploadTransformer = {
@@ -193,16 +193,16 @@ const watermarkTransformer: UploadTransformer = {
 }
 ```
 
-Write the schema in JSON Schema draft 2020-12, the draft that Payload checks values with. Payload does not check rules from older drafts, such as draft 4's `required: true` on a property. Use a `required` array on the object instead. The `TransformValueSchema` type allows only draft 2020-12 rules.
+Write the schema in JSON Schema draft 2020-12, the draft that Nextbase CMS checks values with. Nextbase CMS does not check rules from older drafts, such as draft 4's `required: true` on a property. Use a `required` array on the object instead. The `TransformValueSchema` type allows only draft 2020-12 rules.
 
-The definitions of all configured transformers apply to every upload collection. Payload checks them at startup, and fails if a key is a built-in key, if two transformers define the same key, or if a schema is not a usable JSON Schema.
+The definitions of all configured transformers apply to every upload collection. Nextbase CMS checks them at startup, and fails if a key is a built-in key, if two transformers define the same key, or if a schema is not a usable JSON Schema.
 
-Payload checks a declared key with its schema, then with its `validate`:
+Nextbase CMS checks a declared key with its schema, then with its `validate`:
 
-- When a write supplies `_transforms`, Payload checks every declared key in it, changed or not, because the supplied value replaces the saved one.
-- When a stage changes a declared key, Payload checks that key again on the final value.
+- When a write supplies `_transforms`, Nextbase CMS checks every declared key in it, changed or not, because the supplied value replaces the saved one.
+- When a stage changes a declared key, Nextbase CMS checks that key again on the final value.
 - An update that does not supply `_transforms` keeps the saved value and checks nothing.
-- A restore writes the version's `_transforms` again, so Payload checks it with the current definitions before any file changes. A rule can change after the version was saved.
+- A restore writes the version's `_transforms` again, so Nextbase CMS checks it with the current definitions before any file changes. A rule can change after the version was saved.
 
 `validate` gets the value, and a context with the document as the operation would save it (`doc`), the frozen document at the start of the pipeline (`originalDoc`, as transformers get it; not the stored document), the complete proposed `_transforms` value (`transforms`), `collectionSlug` and `req`. It returns `true`, or an error message. A failed check fails the operation with a validation error for `_transforms.<key>`, and nothing is saved. These checks run in upload processing, so they also run on draft saves.
 
@@ -227,7 +227,7 @@ transformFile: (args: {
   >
 ```
 
-`transformFile` is a one-file-in, one-file-out primitive — it never writes to storage itself. Payload's upload pipeline calls every eligible transformer's `transformFile` in declaration order, threading the result of one into the next, then persists whatever the pipeline produces. `options` is what this stage's `canTransform` returned as `options`, or `undefined`.
+`transformFile` is a one-file-in, one-file-out primitive — it never writes to storage itself. Nextbase CMS's upload pipeline calls every eligible transformer's `transformFile` in declaration order, threading the result of one into the next, then persists whatever the pipeline produces. `options` is what this stage's `canTransform` returned as `options`, or `undefined`.
 
 | Argument         | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -264,7 +264,7 @@ transformFile: async ({ doc, source }) => {
 }
 ```
 
-Payload processes the file before the `beforeValidate` and `beforeChange` hooks and field validation, so those run on the final `_transforms` value. If validation fails, the operation fails and the stored document and files stay unchanged.
+Nextbase CMS processes the file before the `beforeValidate` and `beforeChange` hooks and field validation, so those run on the final `_transforms` value. If validation fails, the operation fails and the stored document and files stay unchanged.
 
 The pipeline runs once for the main file and once for each stored variant (see [Main file and variants](#main-file-and-variants)). Only the main-file run can change `doc`. The variant runs get a frozen copy of the result of the main-file run. A variant run that changes its copy throws a `TypeError`, the upload fails, and nothing is saved. To skip variant runs, decline them in `canTransform` when `variantName` is set, as in the example above.
 
@@ -290,7 +290,7 @@ type FileSource = {
 }
 ```
 
-- `readFileBytes` loads one small byte range into memory, for example a file header. Payload does not limit how many bytes one read loads, so keep the range small.
+- `readFileBytes` loads one small byte range into memory, for example a file header. Nextbase CMS does not limit how many bytes one read loads, so keep the range small.
 - `streamFile` streams a byte range, or the whole file when called with no arguments.
 - A range starts at `startByte` (0 or more) and has `numberOfBytes` bytes (1 or more). A range that runs past the end of the file returns only the bytes up to the end, so check the length of what you get back. A `startByte` past `sizeInBytes` rejects with a `TransformerContractError`.
 - When `signal` aborts, the stream from `streamFile` stops. `readFileBytes` checks `signal` only before and after it reads, so it does not stop a read that has started.
@@ -307,7 +307,7 @@ There is no whole-file read. A transformer that needs the whole file in memory m
   `variantName` is set. `sharpTransformer` does this.
 </Banner>
 
-Transformers only run on uploads whose full bytes are available. When a client uploads directly to cloud storage (`clientUploads`) on a collection with `disableLocalStorage`, Payload first reads only what it needs: the whole file when `upload.mimeTypes` restricts the allowed types and the file is not a video or ISO base media audio, the request carries a crop or resize edit, the file is an animated image, or the collection has Sharp `variants` or image adjustments (`resizeOptions`, `formatOptions`, and so on); otherwise only a header or nothing. Payload then plans the pipeline with the real `doc`. If a transformer accepts the upload (its `mimeTypes` match and its `canTransform`, if any, returns `true` or an object), Payload downloads the whole file before that transformer runs. `sharpTransformer` declines an upload when it has nothing to do: no saved crop, no `variants`, no image adjustments, and not an animated type. So a saved `focalPoint` alone does not cause a download. A transformer with [`transformVariant`](#the-transformvariant-capability-uploads-experimental) reads a video or ISO base media audio file by byte ranges from storage when no other transformer runs on the upload; otherwise Payload downloads the whole file before it runs. For a video or ISO base media audio file, Payload checks `upload.mimeTypes` and the file contents by byte ranges too: it finds the type from the first 4,100 bytes and checks the top-level ISO base media boxes. It downloads the whole file when these checks are not enough, for example when the bytes are another type or the box check needs more than 32 box-header reads beyond the first 4,100 bytes. A transformer that declines never causes a download, and a built-in key that neither upload nor request-time stages can apply fails validation. When request-time stages cover the saved keys, Payload retains the original and skips upload-time transformation; it does not download the whole file just to apply those keys.
+Transformers only run on uploads whose full bytes are available. When a client uploads directly to cloud storage (`clientUploads`) on a collection with `disableLocalStorage`, Nextbase CMS first reads only what it needs: the whole file when `upload.mimeTypes` restricts the allowed types and the file is not a video or ISO base media audio, the request carries a crop or resize edit, the file is an animated image, or the collection has Sharp `variants` or image adjustments (`resizeOptions`, `formatOptions`, and so on); otherwise only a header or nothing. Nextbase CMS then plans the pipeline with the real `doc`. If a transformer accepts the upload (its `mimeTypes` match and its `canTransform`, if any, returns `true` or an object), Nextbase CMS downloads the whole file before that transformer runs. `sharpTransformer` declines an upload when it has nothing to do: no saved crop, no `variants`, no image adjustments, and not an animated type. So a saved `focalPoint` alone does not cause a download. A transformer with [`transformVariant`](#the-transformvariant-capability-uploads-experimental) reads a video or ISO base media audio file by byte ranges from storage when no other transformer runs on the upload; otherwise Nextbase CMS downloads the whole file before it runs. For a video or ISO base media audio file, Nextbase CMS checks `upload.mimeTypes` and the file contents by byte ranges too: it finds the type from the first 4,100 bytes and checks the top-level ISO base media boxes. It downloads the whole file when these checks are not enough, for example when the bytes are another type or the box check needs more than 32 box-header reads beyond the first 4,100 bytes. A transformer that declines never causes a download, and a built-in key that neither upload nor request-time stages can apply fails validation. When request-time stages cover the saved keys, Nextbase CMS retains the original and skips upload-time transformation; it does not download the whole file just to apply those keys.
 
 The stored `filename` is based on the returned `File`'s `name`. Its `mimeType` and extension come from the output bytes when their format can be detected, such as an image converted to WebP. Otherwise, as for text-like output like CSV or JSON, they come from the returned `File`'s `type` and `name`. Set both on the `File` you return when your transformer changes the format.
 
@@ -341,13 +341,13 @@ handleRequest: (args: {
 
 `variantName` is the name of the requested size in `variants`, or `undefined` for the main file and the original.
 
-`getOriginalFile` returns the retained original file (or the main file, for an older upload with no `original`). Like `getSourceFile`, each stage gets its own getter, which can be called only once. Payload closes the original's response when the stage does not return it, or when the pipeline fails.
+`getOriginalFile` returns the retained original file (or the main file, for an older upload with no `original`). Like `getSourceFile`, each stage gets its own getter, which can be called only once. Nextbase CMS closes the original's response when the stage does not return it, or when the pipeline fails.
 
 Dynamic requests never write anything back to storage, and never trigger a document's own upload/delete hooks. A dynamic-transform request is a read-only view over an already-uploaded file. For the same reason, `doc` and `originalDoc` are the same frozen snapshot of the stored document.
 
 ### Request phases
 
-A request can run in two phases. Payload plans both phases with separate `canTransform` calls before running either phase:
+A request can run in two phases. Nextbase CMS plans both phases with separate `canTransform` calls before running either phase:
 
 ```
 GET /api/<collection>/file/<filename>?width=500
@@ -361,27 +361,27 @@ Phase 1 runs only when the requested main file or size has no stored object (`_s
 
 #### Files with no stored default
 
-When upload stages leave required saved keys unclaimed, Payload checks whether request-time stages cover the saved state in `purpose: 'persisted-default'`. If they do, and Payload can retain the original, it stores the original without a separate default file. No upload stage runs, including stages that only change `_transforms`. Each request then builds the default file in phase 1. If upload stages already cover the saved state, they take precedence and Payload stores their output. Duplicate claims still fail validation.
+When upload stages leave required saved keys unclaimed, Nextbase CMS checks whether request-time stages cover the saved state in `purpose: 'persisted-default'`. If they do, and Nextbase CMS can retain the original, it stores the original without a separate default file. No upload stage runs, including stages that only change `_transforms`. Each request then builds the default file in phase 1. If upload stages already cover the saved state, they take precedence and Nextbase CMS stores their output. Duplicate claims still fail validation.
 
 For such a document:
 
-- The main entry has the original's `filename`, and `_stored: false`. The plain URL runs phase 1. Use `original.url` to read the retained source; when it uses Payload's file route, `?original=true` distinguishes it from the main file.
+- The main entry has the original's `filename`, and `_stored: false`. The plain URL runs phase 1. Use `original.url` to read the retained source; when it uses Nextbase CMS's file route, `?original=true` distinguishes it from the main file.
 - `width` and `height` are the saved crop's size, or the original's size when there is no crop. `mimeType` is the original's. `filesize` is `null`, because the file exists only when it is requested. These values describe the plain URL. A request with its own parameters, such as `?width=500`, is not recorded.
-- The main `url` is always the Payload file route, also with `disablePayloadAccessControl`, because there is no stored object to serve directly.
+- The main `url` is always the Nextbase CMS file route, also with `disablePayloadAccessControl`, because there is no stored object to serve directly.
 - Building the saved default requires ordinary read access. A `request-override` stage additionally requires transform access; see [Access control](#access-control).
-- A duplicate keeps the saved keys and copies the original. When the saved keys no longer need a request-time stage, for example after the crop is removed, Payload stores the default file again.
+- A duplicate keeps the saved keys and copies the original. When the saved keys no longer need a request-time stage, for example after the crop is removed, Nextbase CMS stores the default file again.
 
-In phase 1, the [rules for saved keys](#applying-saved-_transforms-keys) apply to the stages that return `handledTransformKeys`. If a built-in key has no stage, or a key has two, the request fails with a `500`, and Payload logs an error that names the key. This happens before Payload reads a file or runs a stage. Phase 1 must produce a response; if no stage builds the file, Payload returns a `500` instead of serving the untransformed original.
+In phase 1, the [rules for saved keys](#applying-saved-_transforms-keys) apply to the stages that return `handledTransformKeys`. If a built-in key has no stage, or a key has two, the request fails with a `500`, and Nextbase CMS logs an error that names the key. This happens before Nextbase CMS reads a file or runs a stage. Phase 1 must produce a response; if no stage builds the file, Nextbase CMS returns a `500` instead of serving the untransformed original.
 
 #### Sizes with no stored file
 
-Register sizes from the transformer's `init` with `registerUploadVariants`. Each collection must have uploads enabled, and each size needs a unique name that does not conflict with a built-in upload field or contain path separators. A transformer registers sizes on a collection once, and several transformers can register sizes on one collection (see [Several variants owners](#several-variants-owners)). Pass its configured `slug` as `transformerSlug`; Payload uses this to identify the owner when planning request-time sizes.
+Register sizes from the transformer's `init` with `registerUploadVariants`. Each collection must have uploads enabled, and each size needs a unique name that does not conflict with a built-in upload field or contain path separators. A transformer registers sizes on a collection once, and several transformers can register sizes on one collection (see [Several variants owners](#several-variants-owners)). Pass its configured `slug` as `transformerSlug`; Nextbase CMS uses this to identify the owner when planning request-time sizes.
 
-The transformer that registers a collection's sizes owns those sizes. Payload saves each owner on the collection's sanitized config as `upload.variantOwners`, a list of `{ slug, mimeTypes, variantNames }`. An owner with no `transformVariant` builds its variants at request time. For a MIME type that such an owner makes variants for, the first `sharpTransformer` steps aside on collections that no Sharp instance lists, when the owner can build the file at request time: its request-time stages build the file from the original and apply every saved key. The owner then builds each size when it is requested. The main file is built at request time only when a saved key that needs a stage, such as a crop, can be applied only by request-time stages. Then Payload stores only the original, and the owner also builds the main file when it is requested, so the main file and the sizes match. An owner that can build the file does not cause this alone: with no such key, for example with no saved crop, Payload stores the uploaded file as the main file. When the owner cannot build the file, for example because its `canTransform` declines it, Sharp applies the saved crop at upload. Uploads of other MIME types are not affected, and a Sharp instance that lists the collection still runs. When no upload stage applies a saved crop, the validation error for `_transforms.crop` names the owner and the reason, for example: `No configured transformer applies this key at upload. "cdn" builds the image/png variants of "media" on request, and the original file is not stored.` To fix it, store originals for the collection, or list the collection in `sharpTransformer({ collections })` so that Sharp applies the crop at upload.
+The transformer that registers a collection's sizes owns those sizes. Nextbase CMS saves each owner on the collection's sanitized config as `upload.variantOwners`, a list of `{ slug, mimeTypes, variantNames }`. An owner with no `transformVariant` builds its variants at request time. For a MIME type that such an owner makes variants for, the first `sharpTransformer` steps aside on collections that no Sharp instance lists, when the owner can build the file at request time: its request-time stages build the file from the original and apply every saved key. The owner then builds each size when it is requested. The main file is built at request time only when a saved key that needs a stage, such as a crop, can be applied only by request-time stages. Then Nextbase CMS stores only the original, and the owner also builds the main file when it is requested, so the main file and the sizes match. An owner that can build the file does not cause this alone: with no such key, for example with no saved crop, Nextbase CMS stores the uploaded file as the main file. When the owner cannot build the file, for example because its `canTransform` declines it, Sharp applies the saved crop at upload. Uploads of other MIME types are not affected, and a Sharp instance that lists the collection still runs. When no upload stage applies a saved crop, the validation error for `_transforms.crop` names the owner and the reason, for example: `No configured transformer applies this key at upload. "cdn" builds the image/png variants of "media" on request, and the original file is not stored.` To fix it, store originals for the collection, or list the collection in `sharpTransformer({ collections })` so that Sharp applies the crop at upload.
 
 <Banner type="warning">
   When the saved crop is applied at request time, the stored main file is the
-  uncropped original. Use the document's `url`, which points to the Payload file
+  uncropped original. Use the document's `url`, which points to the Nextbase CMS file
   URL and serves the file that the owner builds. Do not build a bucket or
   `staticDir` path from `filename`: that path serves the original, without the
   saved crop.
@@ -409,11 +409,11 @@ const cdnTransformer: UploadTransformer = {
 
 Registration adds the size names and admin options to the sanitized collection config. Keep image-service presets, such as dimensions and output formats, in your transformer configuration. In `handleRequest`, use `variantName` to select the preset and combine it with the saved edits and request parameters.
 
-When upload processing does not store the sizes, their owner must participate in the `persisted-default` plan. Payload then writes an entry for each registered size with no stored file:
+When upload processing does not store the sizes, their owner must participate in the `persisted-default` plan. Nextbase CMS then writes an entry for each registered size with no stored file:
 
 - `filename` is the main file's name with the size name added and the original's extension, for example `photo-card.png`, changed when another file already uses that name. `generateImageName` is not used, because the size's dimensions are not known.
 - `_stored` is `false`. `width`, `height`, `filesize`, and `mimeType` are `null`.
-- The size's URL uses Payload's file route and runs phase 1 from the original, even when the main file is stored or the storage adapter normally returns direct URLs. `handleRequest` gets the size's name as `variantName`.
+- The size's URL uses Nextbase CMS's file route and runs phase 1 from the original, even when the main file is stored or the storage adapter normally returns direct URLs. `handleRequest` gets the size's name as `variantName`.
 
 Each save of a new file writes these entries again. A client upload (`clientUploads`) is not downloaded in full only because such sizes are declared.
 
@@ -431,9 +431,9 @@ More than one transformer can register variants on a collection. For example, Sh
 - Two owners of one name must give it the same `admin` and `generateImageName` options.
 - A transformer registers variants on a collection once.
 
-Payload throws a startup error when a rule is broken.
+Nextbase CMS throws a startup error when a rule is broken.
 
-When a new file is uploaded and a `transformVariant` owner, such as `sharpTransformer`, makes variants for the file's MIME type, Payload saves every collection variant that no hook made for that file as `null`, so an entry from an earlier file does not stay. This is also true when that owner is the only variants owner. It includes the variants of an owner whose `canTransform` fails, and variants that a hook skipped, such as a Sharp size larger than the original. Otherwise, Payload does not write the variants that no owner made.
+When a new file is uploaded and a `transformVariant` owner, such as `sharpTransformer`, makes variants for the file's MIME type, Nextbase CMS saves every collection variant that no hook made for that file as `null`, so an entry from an earlier file does not stay. This is also true when that owner is the only variants owner. It includes the variants of an owner whose `canTransform` fails, and variants that a hook skipped, such as a Sharp size larger than the original. Otherwise, Nextbase CMS does not write the variants that no owner made.
 
 An owner that builds its variants at request time can write a request-time entry instead of `null`. See [Sizes with no stored file](#sizes-with-no-stored-file).
 
@@ -441,7 +441,7 @@ When a size is requested, its phase 1 runs its own owner and leaves out the othe
 
 #### Handing off to an image service
 
-A handler that returns a signed URL or redirect with `complete` must combine saved edits and request overrides in that one response. It cannot rely on a later `request-override` handler to run. Its `canTransform` must still accept the supported query parameters in the `request-override` phase, so Payload checks transform access before the signing handler runs.
+A handler that returns a signed URL or redirect with `complete` must combine saved edits and request overrides in that one response. It cannot rely on a later `request-override` handler to run. Its `canTransform` must still accept the supported query parameters in the `request-override` phase, so Nextbase CMS checks transform access before the signing handler runs.
 
 Read saved edits from `doc._transforms`: `crop` uses integer pixels on the original, and `focalPoint` uses percentages from 0 to 100 on the original. Use `doc.original` for source identity and dimensions; the main entry's dimensions may already describe the crop. A handler can build its plan from this metadata and `req.searchParams` without calling either file getter. It is responsible for validating the parameters it accepts.
 
@@ -517,9 +517,9 @@ transformVariant: (args: {
   >
 ```
 
-Payload calls `transformVariant` once for each variant your transformer registered with [`registerUploadVariants`](#sizes-with-no-stored-file) for the file's MIME type. Return the variant's file. Payload then stores it. Never write to storage.
+Nextbase CMS calls `transformVariant` once for each variant your transformer registered with [`registerUploadVariants`](#sizes-with-no-stored-file) for the file's MIME type. Return the variant's file. Nextbase CMS then stores it. Never write to storage.
 
-| Result                                          | What Payload does                                  |
+| Result                                          | What Nextbase CMS does                                  |
 | ----------------------------------------------- | -------------------------------------------------- |
 | `{ status: 'complete', file, width?, height? }` | Stores the variant                                 |
 | `{ status: 'skip' }`                            | Saves the variant as `null`. The upload succeeds   |
@@ -528,23 +528,23 @@ Payload calls `transformVariant` once for each variant your transformer register
 
 Any other result, such as `complete` with no `file` or a `file` with no `type`, breaks the contract. The error names the transformer and the variant.
 
-Payload measures common image types, such as PNG, JPEG and WebP, itself. Pass `width` and `height` when the file is a type that Payload cannot measure. Otherwise Payload saves the variant with no size and names its file without one, for example `video-thumbnail.pdf`. Payload does not use `generateImageName` for a variant with no size, as for [sizes with no stored file](#sizes-with-no-stored-file). The file name is `<name>-<variantName>.<ext>`.
+Nextbase CMS measures common image types, such as PNG, JPEG and WebP, itself. Pass `width` and `height` when the file is a type that Nextbase CMS cannot measure. Otherwise Nextbase CMS saves the variant with no size and names its file without one, for example `video-thumbnail.pdf`. Nextbase CMS does not use `generateImageName` for a variant with no size, as for [sizes with no stored file](#sizes-with-no-stored-file). The file name is `<name>-<variantName>.<ext>`.
 
-Payload takes the variant's extension from its bytes. A text-like file, such as an SVG, has no signature to detect, so Payload then uses the extension of the returned `File`'s name, then the extension for its `type`, and only then the upload's extension.
+Nextbase CMS takes the variant's extension from its bytes. A text-like file, such as an SVG, has no signature to detect, so Nextbase CMS then uses the extension of the returned `File`'s name, then the extension for its `type`, and only then the upload's extension.
 
 How the hook runs:
 
-- The transformer takes part in an upload only when its `canTransform` passes. A transformer with no `canTransform` always passes. Payload calls `canTransform` when it plans the upload, and passes the `options` from the last call to every `transformVariant` call. Payload can plan an upload again, for example when a client upload that it downloads has a different MIME type, so `canTransform` can run more than once for one upload.
-- Payload runs up to 4 `transformVariant` calls of one owner at once. When one call throws, Payload starts no new call, and the upload fails after the running calls finish. Every call gets the same `signal`.
+- The transformer takes part in an upload only when its `canTransform` passes. A transformer with no `canTransform` always passes. Nextbase CMS calls `canTransform` when it plans the upload, and passes the `options` from the last call to every `transformVariant` call. Nextbase CMS can plan an upload again, for example when a client upload that it downloads has a different MIME type, so `canTransform` can run more than once for one upload.
+- Nextbase CMS runs up to 4 `transformVariant` calls of one owner at once. When one call throws, Nextbase CMS starts no new call, and the upload fails after the running calls finish. Every call gets the same `signal`.
 - The hook runs even when no `transformFile` stage matches the file. A transformer can have only `transformVariant`.
 - `source` is the main file after the pipeline. `originalSource` is the retained original. Read the saved crop and focal point from `doc._transforms`. A change to `focalPoint` or a custom key alone calls the hook again only when a stage claims the key or the variant lists it in `usesTransformKeys`. See [Using saved keys in variants](#using-saved-keys-in-variants).
-- After the hook returns a file, Payload plans the `transformFile` stages for the returned file's type, and runs them on that file in `upload.transformers` order (see [Main file and variants](#main-file-and-variants)). A stage runs when its `mimeTypes` match that type and its `canTransform`, called with that type, passes. It gets the `options` from that call. For example, a stage for `image/*` runs on the JPEG poster of a video. The variant's owner does not run on its own variant. `sharpTransformer` runs, but leaves another owner's variant as it is. Set `type` on the `File` you return. In these runs, `source` is the variant, but `originalSource` is still the upload's original, for example the MP4 for the JPEG poster of a video.
+- After the hook returns a file, Nextbase CMS plans the `transformFile` stages for the returned file's type, and runs them on that file in `upload.transformers` order (see [Main file and variants](#main-file-and-variants)). A stage runs when its `mimeTypes` match that type and its `canTransform`, called with that type, passes. It gets the `options` from that call. For example, a stage for `image/*` runs on the JPEG poster of a video. The variant's owner does not run on its own variant. `sharpTransformer` runs, but leaves another owner's variant as it is. Set `type` on the `File` you return. In these runs, `source` is the variant, but `originalSource` is still the upload's original, for example the MP4 for the JPEG poster of a video.
 - Build the variant from `originalSource`, so that each later stage is applied to it once, as for Sharp's sizes. The stages already ran on `source`. A variant built from `source` gets those stages again when its type matches them. For example, an `image/*` watermark stage is applied twice to a variant of an image upload, and a `*/*` stage is applied twice to every variant.
 - `doc` is read-only, and the later stages that run on the variant get the same read-only `doc`. A stage that changes `doc._transforms` in a variant run throws a `TypeError`, and the upload fails. Change `doc` only in the main-file run.
 - `signal` is `req.signal`, when the request has one. Stop the work when it aborts. When the request has no signal, such as a Local API call without `req.signal`, the hook gets a signal that is never aborted.
 - A thrown error is logged on the server and fails the upload. Use `skip` for an expected failure, such as a codec the transformer cannot read.
-- When the file's MIME type has a `transformVariant` owner on the collection, Payload saves `null` for every variant that no hook made for the upload, so an entry from an earlier file does not stay. This is also true when that owner is the only variants owner. See [Several variants owners](#several-variants-owners).
-- For a client upload (`clientUploads`) of a video or ISO base media audio file, `source` and `originalSource` read the stored object by byte ranges when no `transformFile` stage runs on the upload. Each `readFileBytes` or `streamFile` call is one storage request, so read a few large ranges, not many small ones. For other files, or when a `transformFile` stage also runs, Payload downloads the whole file before the hook runs.
+- When the file's MIME type has a `transformVariant` owner on the collection, Nextbase CMS saves `null` for every variant that no hook made for the upload, so an entry from an earlier file does not stay. This is also true when that owner is the only variants owner. See [Several variants owners](#several-variants-owners).
+- For a client upload (`clientUploads`) of a video or ISO base media audio file, `source` and `originalSource` read the stored object by byte ranges when no `transformFile` stage runs on the upload. Each `readFileBytes` or `streamFile` call is one storage request, so read a few large ranges, not many small ones. For other files, or when a `transformFile` stage also runs, Nextbase CMS downloads the whole file before the hook runs.
 
 ```ts
 import type { UploadTransformer } from 'payload'
@@ -590,19 +590,19 @@ const posterTransformer: UploadTransformer = {
   `usesTransformKeys` is experimental. It can change in a minor release.
 </Banner>
 
-By default, Payload makes a hook variant again each time it rebuilds the file, and a change to `focalPoint` or to a custom key does not rebuild the file unless a stage claims the key. To change this for a variant, list the saved `_transforms` keys that it is built from in `usesTransformKeys` when you register it:
+By default, Nextbase CMS makes a hook variant again each time it rebuilds the file, and a change to `focalPoint` or to a custom key does not rebuild the file unless a stage claims the key. To change this for a variant, list the saved `_transforms` keys that it is built from in `usesTransformKeys` when you register it:
 
 - A change to a listed key rebuilds the file, also for `focalPoint` or a custom key, which do not change the main file.
-- When an update with no new file rebuilds the file from its retained original, and none of the listed keys changed, Payload keeps the stored variant. It keeps the same file name and entry, and does not call the hook for it. For example, a variant that lists only `focalPoint` is kept when an editor changes or resets the crop. The main file and the other variants are still built again.
+- When an update with no new file rebuilds the file from its retained original, and none of the listed keys changed, Nextbase CMS keeps the stored variant. It keeps the same file name and entry, and does not call the hook for it. For example, a variant that lists only `focalPoint` is kept when an editor changes or resets the crop. The main file and the other variants are still built again.
 - No stage runs on a kept variant. So a change to a key that a stage claims when it runs on the variant makes the variant again, also when the variant does not list the key. A stage that declines variant runs in `canTransform`, such as `sharpTransformer`, does not count. When a stage claims `focalPoint` or a custom key only when it runs on the variant, a change to that key alone also rebuilds the file.
 - A crop or resize sent through the `uploadEdits` query counts as a `crop` change, and a new focal point sent through `uploadEdits`, `focalX` or `focalY` counts as a `focalPoint` change.
 - A variant with no stored file or no stored MIME type, such as one saved as `null`, is made again.
 
-List every key that the variant reads. Payload keeps the variant on the assumption that nothing else changes it, so do not list keys for a variant that also depends on other document fields or on the `options` from `canTransform`.
+List every key that the variant reads. Nextbase CMS keeps the variant on the assumption that nothing else changes it, so do not list keys for a variant that also depends on other document fields or on the `options` from `canTransform`.
 
-This is not a claim, as for a [stage](#applying-saved-_transforms-keys). Two variants can list the same key, and a stage can also claim it. A listed key does not count as applied: a built-in key that changes the file, such as `crop`, still needs a stage that claims it. Payload checks at startup that `usesTransformKeys` is an array of non-empty strings.
+This is not a claim, as for a [stage](#applying-saved-_transforms-keys). Two variants can list the same key, and a stage can also claim it. A listed key does not count as applied: a built-in key that changes the file, such as `crop`, still needs a stage that claims it. Nextbase CMS checks at startup that `usesTransformKeys` is an array of non-empty strings.
 
-This example makes a square poster for a video, cropped around the saved focal point. When an editor moves the focal point, Payload calls the hook again. When an editor changes only the crop, Payload keeps the stored poster:
+This example makes a square poster for a video, cropped around the saved focal point. When an editor moves the focal point, Nextbase CMS calls the hook again. When an editor changes only the crop, Nextbase CMS keeps the stored poster:
 
 ```ts
 const squarePosterTransformer: UploadTransformer = {
@@ -640,7 +640,7 @@ const squarePosterTransformer: UploadTransformer = {
 
 Ordinary file reads are unaffected by transformers: they use the same collection `read` access control that governs every other file request.
 
-Explicit original-file requests use ordinary read access and bypass transformations. For other requests through the transformer pipeline, Payload first checks `access.read` with `req.fileTransform: true` when any `handleRequest` transformer matches the file's MIME type. This initial check happens before `canTransform`, so it also happens when dynamic resizing is disabled. Once the pipeline is planned, the required access mode depends on whether a `request-override` stage applies. Applying only the saved state in `persisted-default` is an ordinary read. This lets a collection allow public reads of saved files while restricting request-time overrides:
+Explicit original-file requests use ordinary read access and bypass transformations. For other requests through the transformer pipeline, Nextbase CMS first checks `access.read` with `req.fileTransform: true` when any `handleRequest` transformer matches the file's MIME type. This initial check happens before `canTransform`, so it also happens when dynamic resizing is disabled. Once the pipeline is planned, the required access mode depends on whether a `request-override` stage applies. Applying only the saved state in `persisted-default` is an ordinary read. This lets a collection allow public reads of saved files while restricting request-time overrides:
 
 ```ts
 import type { CollectionConfig } from 'payload'
@@ -659,20 +659,20 @@ export const Media: CollectionConfig = {
 
 `access.read` may run a second time with `req.fileTransform` unset: when the transform-aware call is denied, or when no `request-override` stage applies. If the transform-aware call is denied but the ordinary read is allowed, `canTransform` then runs to decide the request: the saved file is served or built when only ordinary read access is needed, and the request is denied with `403` when a `request-override` stage applies. The access mode required by the planned pipeline must be allowed, even if an earlier handler would return `complete`. Keep `access.read` cheap, since it can run twice per file request.
 
-This access check runs before any transformer executes, and before Payload resolves which storage adapter or external provider would serve the source bytes. A denied request never reaches storage.
+This access check runs before any transformer executes, and before Nextbase CMS resolves which storage adapter or external provider would serve the source bytes. A denied request never reaches storage.
 
 <Banner type="warning">
   **Note:** This access-control lifecycle only applies to requests that go
-  through Payload's file endpoint. A direct storage/CDN URL (for example, an S3
+  through Nextbase CMS's file endpoint. A direct storage/CDN URL (for example, an S3
   bucket URL or a CDN-fronted URL returned by a storage adapter's
-  `generateFileURL`) bypasses Payload entirely, including this access check. If
-  you need every access to a file to be gated by Payload's access control, do
+  `generateFileURL`) bypasses Nextbase CMS entirely, including this access check. If
+  you need every access to a file to be gated by Nextbase CMS's access control, do
   not expose direct storage/CDN URLs for that collection.
 </Banner>
 
 ## `@payloadcms/transformer-sharp`
 
-`@payloadcms/transformer-sharp` is Payload's official Sharp-based transformer. Install it and register it once:
+`@payloadcms/transformer-sharp` is Nextbase CMS's official Sharp-based transformer. Install it and register it once:
 
 ```sh
 pnpm add @payloadcms/transformer-sharp
@@ -840,16 +840,16 @@ Every dynamic-resize request decodes the full source image and encodes a new one
 
 3. **Lower the limits to what you serve.** Set `maxWidth`, `maxHeight`, and `maxPixels` to your largest real rendition, and set `withoutEnlargement: true` so requests can't upscale small images. `maxWidth` and `maxHeight` apply per frame, while `maxPixels` counts every frame: animated GIF, WebP, and AVIF images are resized frame by frame, so a 44-frame image at 1000x1000 counts as 44,000,000 pixels.
 
-4. **Cache the output in front of Payload.** Dynamic-resize responses don't set `Cache-Control`. Add one with the collection's [`modifyResponseHeaders`](./overview#modifying-response-headers), which also applies to dynamic-resize responses, and serve the endpoint through a CDN or reverse proxy that caches by full URL. A fixed set of allowed sizes (step 2) keeps the cache effective. Only mark responses `public` for collections whose files are publicly readable, or a shared cache will serve access-controlled files to anyone.
+4. **Cache the output in front of Nextbase CMS.** Dynamic-resize responses don't set `Cache-Control`. Add one with the collection's [`modifyResponseHeaders`](./overview#modifying-response-headers), which also applies to dynamic-resize responses, and serve the endpoint through a CDN or reverse proxy that caches by full URL. A fixed set of allowed sizes (step 2) keeps the cache effective. Only mark responses `public` for collections whose files are publicly readable, or a shared cache will serve access-controlled files to anyone.
 
-5. **Rate-limit at the edge.** Payload doesn't rate-limit file requests. If the endpoint is public, apply rate limits in your CDN, load balancer, or reverse proxy.
+5. **Rate-limit at the edge.** Nextbase CMS doesn't rate-limit file requests. If the endpoint is public, apply rate limits in your CDN, load balancer, or reverse proxy.
 
 ## Non-goals
 
 The transformer boundary intentionally does not include:
 
 - **Caching.** Every dynamic-transform request re-runs the pipeline. A future version may introduce a cache-key insertion point ahead of `handleRequest` (derived from the collection, filename, and the recognized transform parameters), but no caching exists today.
-- **CDN integration.** Transformers don't know about, and don't configure, any CDN in front of Payload. Serving transformed output through a CDN is entirely up to your own infrastructure.
+- **CDN integration.** Transformers don't know about, and don't configure, any CDN in front of Nextbase CMS. Serving transformed output through a CDN is entirely up to your own infrastructure.
 - **A background jobs queue.** All transformation happens synchronously, in the request/upload path. A future version may accept a job-shaped input for expensive, queueable transforms, but no such queue exists today.
 
 None of the above is implemented as a stub or a partial feature — they are simply not built yet.

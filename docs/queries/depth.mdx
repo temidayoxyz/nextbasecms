@@ -2,11 +2,11 @@
 title: Depth
 label: Depth
 order: 30
-desc: Payload depth determines how many levels down related documents should be automatically populated when retrieved.
+desc: Nextbase CMS depth determines how many levels down related documents should be automatically populated when retrieved.
 keywords: query, documents, pagination, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-Documents in Payload can have relationships to other Documents. This is true for both [Collections](../configuration/collections) as well as [Globals](../configuration/globals). When you query a Document, you can specify the depth at which to populate any of its related Documents either as full objects, or only their IDs.
+Documents in Nextbase CMS can have relationships to other Documents. This is true for both [Collections](../configuration/collections) as well as [Globals](../configuration/globals). When you query a Document, you can specify the depth at which to populate any of its related Documents either as full objects, or only their IDs.
 
 Since Documents can be infinitely nested or recursively related, it's important to be able to control how deep your API populates. Depth can impact the performance of your queries by affecting the load on the database and the size of the response.
 
@@ -82,9 +82,9 @@ fetch('https://localhost:3000/api/posts?depth=2')
 
 ## Default Depth
 
-If no depth is specified in the request, Payload will use its default depth for all requests. By default, this is set to `1`.
+If no depth is specified in the request, Nextbase CMS will use its default depth for all requests. By default, this is set to `1`.
 
-To change the default depth on the application level, you can use the `defaultDepth` option in your root Payload config:
+To change the default depth on the application level, you can use the `defaultDepth` option in your root Nextbase CMS config:
 
 ```ts
 import { buildConfig } from 'payload/config'

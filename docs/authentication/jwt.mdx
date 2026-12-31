@@ -2,11 +2,11 @@
 title: JWT Strategy
 label: JWT Strategy
 order: 40
-desc: Enable JSON Web Token based authentication to interface with Payload.
+desc: Enable JSON Web Token based authentication to interface with Nextbase CMS.
 keywords: authentication, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-Payload offers the ability to [Authenticate](./overview) via JSON Web Tokens (JWT). These can be read from the responses of `login`, `logout`, `refresh`, and `me` auth operations.
+Nextbase CMS offers the ability to [Authenticate](./overview) via JSON Web Tokens (JWT). These can be read from the responses of `login`, `logout`, `refresh`, and `me` auth operations.
 
 <Banner type="success">
   **Tip:** You can access the logged-in user from within [Access
@@ -69,7 +69,7 @@ const secret = crypto
 ```
 
 <Banner type="info">
-  **Note:** Payload processes your secret using SHA-256 hash and takes the first
+  **Note:** Nextbase CMS processes your secret using SHA-256 hash and takes the first
   32 characters. This processed value is what's used for JWT operations, not
   your original secret.
 </Banner>

@@ -1,5 +1,5 @@
 ---
-description: Manage SEO metadata from your Payload admin
+description: Manage SEO metadata from your Nextbase CMS admin
 keywords: plugins, seo, meta, search, engine, ranking, google
 label: SEO
 order: 100
@@ -43,7 +43,7 @@ Install the plugin using any JavaScript package manager like [pnpm](https://pnpm
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload Config](../configuration/overview), call the plugin with [options](#options):
+In the `plugins` array of your [Nextbase CMS Config](../configuration/overview), call the plugin with [options](#options):
 
 ```ts
 import { buildConfig } from 'payload';
@@ -114,7 +114,7 @@ Set the `uploadsCollection` to your application's upload-enabled collection slug
 
 ##### `tabbedUI`
 
-When the `tabbedUI` property is `true`, it appends an `SEO` tab onto your config using Payload's [Tabs Field](../fields/tabs). If your collection is not already tab-enabled, meaning the first field in your config is not of type `tabs`, then one will be created for you called `Content`. Defaults to `false`.
+When the `tabbedUI` property is `true`, it appends an `SEO` tab onto your config using Nextbase CMS's [Tabs Field](../fields/tabs). If your collection is not already tab-enabled, meaning the first field in your config is not of type `tabs`, then one will be created for you called `Content`. Defaults to `false`.
 Note that the order of plugins or fields in your config may affect whether or not the plugin can smartly merge tabs with your existing fields. If you have a complex structure we recommend you [make use of the fields directly](#direct-use-of-fields) instead of relying on this config option.
 
 <Banner type="info">
@@ -156,7 +156,7 @@ All "generate" functions receive the following arguments:
 | **`locale`**               | The locale of the document.                                           |
 | **`preferencesKey`**       | The preferences key of the document.                                  |
 | **`publishedDoc`**         | The published document.                                               |
-| **`req`**                  | The Payload request object containing `user`, `payload`, `i18n`, etc. |
+| **`req`**                  | The Nextbase CMS request object containing `user`, `payload`, `i18n`, etc. |
 | **`title`**                | The title of the document.                                            |
 | **`versionsCount`**        | The number of versions of the document.                               |
 
@@ -211,7 +211,7 @@ Rename the meta group interface name that is generated for TypeScript and GraphQ
 There is the option to directly import any of the fields from the plugin so that you can include them anywhere as needed.
 
 <Banner type="info">
-  You will still need to configure the plugin in the Payload Config in order to
+  You will still need to configure the plugin in the Nextbase CMS Config in order to
   configure the generation functions. Since these fields are imported and used
   directly, they don't have access to the plugin config so they may need
   additional arguments to work the same way.
@@ -277,7 +277,7 @@ import type {
 } from '@payloadcms/plugin-seo/types'
 ```
 
-You can then pass the collections from your generated Payload types into the generation types, for example:
+You can then pass the collections from your generated Nextbase CMS types into the generation types, for example:
 
 ```ts
 import type { Page } from './payload-types.ts'
@@ -291,7 +291,7 @@ const generateTitle: GenerateTitle<Page> = async ({ doc, locale }) => {
 
 ## Examples
 
-The [Templates Directory](https://github.com/payloadcms/payload/tree/main/templates) contains an official [Website Template](https://github.com/payloadcms/payload/tree/main/templates/website) and [E-commerce Template](https://github.com/payloadcms/payload/tree/main/templates/ecommerce) which demonstrates exactly how to configure this plugin in Payload and implement it on your front-end.
+The [Templates Directory](https://github.com/payloadcms/payload/tree/main/templates) contains an official [Website Template](https://github.com/payloadcms/payload/tree/main/templates/website) and [E-commerce Template](https://github.com/payloadcms/payload/tree/main/templates/ecommerce) which demonstrates exactly how to configure this plugin in Nextbase CMS and implement it on your front-end.
 
 ## Screenshots
 

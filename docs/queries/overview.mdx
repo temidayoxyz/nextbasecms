@@ -2,19 +2,19 @@
 title: Querying your Documents
 label: Overview
 order: 10
-desc: Payload provides a querying language through all APIs, allowing you to filter or search through documents within a Collection.
+desc: Nextbase CMS provides a querying language through all APIs, allowing you to filter or search through documents within a Collection.
 keywords: query, documents, overview, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-In Payload, "querying" means filtering or searching through Documents within a [Collection](../configuration/collections). The querying language in Payload is designed to be simple and powerful, allowing you to filter Documents with extreme precision through an intuitive and standardized structure.
+In Nextbase CMS, "querying" means filtering or searching through Documents within a [Collection](../configuration/collections). The querying language in Nextbase CMS is designed to be simple and powerful, allowing you to filter Documents with extreme precision through an intuitive and standardized structure.
 
-Payload provides three common APIs for querying your data:
+Nextbase CMS provides three common APIs for querying your data:
 
 - [Local API](/docs/local-api/overview) - Extremely fast, direct-to-database access
 - [REST API](/docs/rest-api/overview) - Standard HTTP endpoints for querying and mutating data
 - [GraphQL](/docs/graphql/overview) - A full GraphQL API with a GraphQL Playground
 
-Each of these APIs share the same underlying querying language, and fully support all of the same features. This means that you can learn Payload's querying language once, and use it across any of the APIs that you might use.
+Each of these APIs share the same underlying querying language, and fully support all of the same features. This means that you can learn Nextbase CMS's querying language once, and use it across any of the APIs that you might use.
 
 To query your Documents, you can send any number of [Operators](#operators) through your request:
 
@@ -193,8 +193,8 @@ const hasOnlyHealthyIngredients: Where = {
 | `not_equals` | No related document may match the nested query.            |
 | `equals`     | Every related document must match the nested query.        |
 
-The value passed to the relationship operator is a normal Payload `where` query. It supports field
-operators, deeper relationship queries, and the same `and` and `or` groups as any other Payload
+The value passed to the relationship operator is a normal Nextbase CMS `where` query. It supports field
+operators, deeper relationship queries, and the same `and` and `or` groups as any other Nextbase CMS
 query. All conditions inside one operator are evaluated against the same related document:
 
 ```ts
@@ -227,7 +227,7 @@ An empty relationship does not match a nested `contains` query, but it does matc
 
 ## Writing Queries
 
-Writing queries in Payload is simple and consistent across all APIs, with only minor differences in syntax between them.
+Writing queries in Nextbase CMS is simple and consistent across all APIs, with only minor differences in syntax between them.
 
 ### Local API
 
@@ -268,7 +268,7 @@ query {
 
 ### REST API
 
-With the [REST API](../rest-api/overview), you can use the full power of Payload queries, but they are written as query strings instead:
+With the [REST API](../rest-api/overview), you can use the full power of Nextbase CMS queries, but they are written as query strings instead:
 
 **`https://localhost:3000/api/posts?where[color][equals]=mint`**
 

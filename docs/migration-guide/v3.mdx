@@ -2,17 +2,17 @@
 title: 2.0 to 3.0 Migration Guide
 label: 2.0 to 3.0
 order: 15
-desc: Upgrade guide for Payload 2.x projects migrating to 3.0.
+desc: Upgrade guide for Nextbase CMS 2.x projects migrating to 3.0.
 keywords: local api, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react
 ---
 
-Payload 3.0 completely replatforms the Admin Panel from a React Router single-page application onto the Next.js App Router with full support for React Server Components. This change completely separates Payload "core" from its rendering and HTTP layers, making it truly Node-safe and portable.
+Payload 3.0 completely replatforms the Admin Panel from a React Router single-page application onto the Next.js App Router with full support for React Server Components. This change completely separates Nextbase CMS "core" from its rendering and HTTP layers, making it truly Node-safe and portable.
 
 If you are upgrading from a _previous beta_, please see the [Upgrade From Previous Beta](#upgrade-from-previous-beta) section.
 
 ## What has changed?
 
-The core logic and principles of Payload remain the same from 2.0 to 3.0, with the majority of changes affecting specifically the HTTP layer and the Admin Panel, which is now built upon Next.js. With this change, your entire application can be served within a single repo, with Payload endpoints are now opened within your own Next.js application, directly alongside your frontend. Payload is still headless, you will still be able to leverage it completely headlessly just as you do now with Sveltekit, etc. All Payload APIs remain exactly the same (with a few new features), and the Payload Config is generally the same, with the breaking changes detailed below.
+The core logic and principles of Nextbase CMS remain the same from 2.0 to 3.0, with the majority of changes affecting specifically the HTTP layer and the Admin Panel, which is now built upon Next.js. With this change, your entire application can be served within a single repo, with Nextbase CMS endpoints are now opened within your own Next.js application, directly alongside your frontend. Nextbase CMS is still headless, you will still be able to leverage it completely headlessly just as you do now with Sveltekit, etc. All Nextbase CMS APIs remain exactly the same (with a few new features), and the Nextbase CMS Config is generally the same, with the breaking changes detailed below.
 
 ### Table of Contents
 
@@ -30,7 +30,7 @@ All breaking changes are listed below. If you encounter changes that are not exp
 
 ## Installation
 
-Payload 3.0 requires a set of auto-generated files that you will need to bring into your existing project. The easiest way of acquiring these is by initializing a new project via `create-payload-app`, then replace the provided Payload Config with your own.
+Payload 3.0 requires a set of auto-generated files that you will need to bring into your existing project. The easiest way of acquiring these is by initializing a new project via `create-payload-app`, then replace the provided Nextbase CMS Config with your own.
 
 ```bash
   npx create-payload-app
@@ -38,9 +38,9 @@ Payload 3.0 requires a set of auto-generated files that you will need to bring i
 
 For more details, see the [Documentation](/docs/getting-started/installation).
 
-1. **Install new dependencies of Payload, Next.js and React**:
+1. **Install new dependencies of Nextbase CMS, Next.js and React**:
 
-   Refer to the package.json file made in the create-payload-app, including peerDependencies, devDependencies, and dependencies. The core package and plugins require all versions to be synced. Previously, on 2.x it was possible to be running the latest version of Payload 2.x with an older version of db-mongodb for example. This is no longer the case.
+   Refer to the package.json file made in the create-payload-app, including peerDependencies, devDependencies, and dependencies. The core package and plugins require all versions to be synced. Previously, on 2.x it was possible to be running the latest version of Nextbase CMS 2.x with an older version of db-mongodb for example. This is no longer the case.
 
    ```bash
      pnpm i next react react-dom payload @payloadcms/ui @payloadcms/next
@@ -121,7 +121,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
 ## Breaking Changes
 
-1.  Delete the `admin.bundler` property from your Payload Config. Payload no longer bundles the Admin Panel. Instead, we rely directly on Next.js for bundling.
+1.  Delete the `admin.bundler` property from your Nextbase CMS Config. Nextbase CMS no longer bundles the Admin Panel. Instead, we rely directly on Next.js for bundling.
 
     ```diff
     // payload.config.ts
@@ -138,7 +138,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
     This also means that the `@payloadcms/bundler-webpack` and `@payloadcms/bundler-vite` packages have been deprecated. You can completely uninstall those from your project by removing them from your `package.json` file and re-running your package manager’s installation process, i.e. `pnpm i`.
 
-1.  Add the `secret` property to your Payload Config. This used to be set in the `payload.init()` function of your `server.ts` file. Instead, move it to `payload.config.ts`:
+1.  Add the `secret` property to your Nextbase CMS Config. This used to be set in the `payload.init()` function of your `server.ts` file. Instead, move it to `payload.config.ts`:
 
     ```diff
     // payload.config.ts
@@ -166,7 +166,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
     + req.headers.get('content-type')
     ```
 
-1.  The `admin.css` and `admin.scss` properties in the Payload Config have been removed.
+1.  The `admin.css` and `admin.scss` properties in the Nextbase CMS Config have been removed.
 
     ```diff
     // payload.config.ts
@@ -214,7 +214,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
        }
        ```
 
-1.  The `admin.indexHTML` property has been removed. Delete this from your Payload Config.
+1.  The `admin.indexHTML` property has been removed. Delete this from your Nextbase CMS Config.
 
     ```diff
     // payload.config.ts
@@ -262,7 +262,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
 1.  Fields with `unique: true` now automatically be appended with “- Copy” through the new `admin.beforeDuplicate` field hooks (see previous bullet).
 
-1.  The `upload.staticDir` property must now be an absolute path. Before it would attempt to use the location of the Payload Config and merge the relative path set for staticDir.
+1.  The `upload.staticDir` property must now be an absolute path. Before it would attempt to use the location of the Nextbase CMS Config and merge the relative path set for staticDir.
 
     ```diff
     // collections/Media.ts
@@ -375,7 +375,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
     })
     ```
 
-1.  The `custom` property in the Payload Config, i.e. Collections, Globals, and Fields is now **server only** and will **not** appear in the client-side bundle. To add custom properties to the client bundle, use the new `admin.custom` property, which will be available on _both_ the server and the client.
+1.  The `custom` property in the Nextbase CMS Config, i.e. Collections, Globals, and Fields is now **server only** and will **not** appear in the client-side bundle. To add custom properties to the client bundle, use the new `admin.custom` property, which will be available on _both_ the server and the client.
 
     ```diff
     // payload.config.ts
@@ -413,7 +413,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
 1.  The `./src/public` directory is now located directly at root level `./public` [see Next.js docs for details](https://nextjs.org/docs/pages/building-your-application/optimizing/static-assets)
 
-1.  Payload now automatically removes `localized: true` property from sub-fields if a parent is localized, as it's redundant and unnecessary. If you have some existing data in this structure and you want to disable that behavior, you need to enable `allowLocalizedWithinLocalized` flag in your payload.config [read more in documentation](/docs/configuration/overview#compatibility-flags), or create a migration script that aligns your data.
+1.  Nextbase CMS now automatically removes `localized: true` property from sub-fields if a parent is localized, as it's redundant and unnecessary. If you have some existing data in this structure and you want to disable that behavior, you need to enable `allowLocalizedWithinLocalized` flag in your payload.config [read more in documentation](/docs/configuration/overview#compatibility-flags), or create a migration script that aligns your data.
     Mongodb example for a link in a page layout.
 
         ```diff
@@ -423,7 +423,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
 ## Custom Components
 
-1. All Payload React components have been moved from the `payload` package to `@payloadcms/ui`. If you were previously importing components into your app from the `payload` package, for example to create Custom Components, you will need to change your import paths:
+1. All Nextbase CMS React components have been moved from the `payload` package to `@payloadcms/ui`. If you were previously importing components into your app from the `payload` package, for example to create Custom Components, you will need to change your import paths:
 
    ```diff
    - import { TextField, useField, etc. } from 'payload'
@@ -432,7 +432,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
 
    _Note: for brevity, not *all* modules are listed here_
 
-1. All Custom Components are now defined as _file paths_ instead of direct imports. If you are using Custom Components in your Payload Config, remove the imported module and point to the file's path instead:
+1. All Custom Components are now defined as _file paths_ instead of direct imports. If you are using Custom Components in your Nextbase CMS Config, remove the imported module and point to the file's path instead:
 
    ```diff
    import { buildConfig } from 'payload'
@@ -862,7 +862,7 @@ For more details, see the [Documentation](/docs/getting-started/installation).
    }
    ```
 
-   For more details, see the [Documentation](/docs/custom-components/overview#accessing-the-payload-config).
+   For more details, see the [Documentation](/docs/custom-components/overview#accessing-the-nextbase-cms-config).
 
 1. The `useCollapsible` hook has had slight changes to its property names. `collapsed` is now `isCollapsed` and `withinCollapsible` is now `isWithinCollapsible`.
 
@@ -1114,7 +1114,7 @@ If you have custom features for `@payloadcms/richtext-lexical` you will need to 
 
 ## Reserved Field names
 
-Payload reserves certain field names for internal use. Using any of the following names in your collections or globals will result in those fields being sanitized from the config, which can cause deployment errors. Ensure that any conflicting fields are renamed before migrating.
+Nextbase CMS reserves certain field names for internal use. Using any of the following names in your collections or globals will result in those fields being sanitized from the config, which can cause deployment errors. Ensure that any conflicting fields are renamed before migrating.
 
 ### General Reserved Names
 
@@ -1122,7 +1122,7 @@ Payload reserves certain field names for internal use. Using any of the followin
 - `_id` (MongoDB only)
 - `__v` (MongoDB only)
 
-**Important Note**: It is recommended to avoid using field names with an underscore (`_`) prefix unless explicitly required by a plugin. Payload uses this prefix for internal columns, which can lead to conflicts in certain SQL conditions. The following are examples of reserved internal columns (this list is not exhaustive and other internal fields may also apply):
+**Important Note**: It is recommended to avoid using field names with an underscore (`_`) prefix unless explicitly required by a plugin. Nextbase CMS uses this prefix for internal columns, which can lead to conflicts in certain SQL conditions. The following are examples of reserved internal columns (this list is not exhaustive and other internal fields may also apply):
 
 - `_order`
 - `_path`

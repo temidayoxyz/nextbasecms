@@ -2,11 +2,11 @@
 title: Field Labels and Messages
 label: Field Labels and Messages
 order: 150
-desc: Add Payload field labels, descriptions, and validation messages to Custom Components.
+desc: Add Nextbase CMS field labels, descriptions, and validation messages to Custom Components.
 keywords: ui, components, field label, field description, field error, validation, custom field
 ---
 
-`FieldLabel`, `FieldDescription`, and `FieldError` provide the supporting text and validation treatment used around inputs in the Payload Admin Panel. Use them when a Custom Field needs to match Payload's field structure without rendering one of the complete field components.
+`FieldLabel`, `FieldDescription`, and `FieldError` provide the supporting text and validation treatment used around inputs in the Nextbase CMS Admin Panel. Use them when a Custom Field needs to match Nextbase CMS's field structure without rendering one of the complete field components.
 
 ## Import
 
@@ -18,13 +18,13 @@ import { FieldDescription, FieldError, FieldLabel } from '@payloadcms/ui'
 
 <ComponentPreview component="FieldChrome" example="labels" />
 
-This example places `FieldLabel` above a native input to show how it fits into a complete Custom Field. Connect the label to its input with `htmlFor`. When `htmlFor` is omitted, `FieldLabel` can derive the matching field ID from `path` inside Payload's form context.
+This example places `FieldLabel` above a native input to show how it fits into a complete Custom Field. Connect the label to its input with `htmlFor`. When `htmlFor` is omitted, `FieldLabel` can derive the matching field ID from `path` inside Nextbase CMS's form context.
 
 ## Descriptions and errors
 
 <ComponentPreview component="FieldChrome" example="messages" />
 
-`FieldDescription` renders helper text below the control, while `FieldError` positions validation feedback against the same field. `FieldError` can receive `message` and `showError` directly, or read the current message and submitted state from Payload's form context.
+`FieldDescription` renders helper text below the control, while `FieldError` positions validation feedback against the same field. `FieldError` can receive `message` and `showError` directly, or read the current message and submitted state from Nextbase CMS's form context.
 
 ## Common props
 
@@ -35,11 +35,11 @@ This example places `FieldLabel` above a native input to show how it fits into a
 | `label`      | `StaticLabel`               | —         | Supplies the translated visible label.            |
 | `htmlFor`    | `string`                    | Generated | Associates the label with an input.               |
 | `path`       | `string`                    | —         | Generates the input ID when `htmlFor` is omitted. |
-| `required`   | `boolean`                   | `false`   | Displays Payload's required marker.               |
+| `required`   | `boolean`                   | `false`   | Displays Nextbase CMS's required marker.               |
 | `localized`  | `boolean`                   | `false`   | Displays the active locale beside the label.      |
 | `hideLocale` | `boolean`                   | `false`   | Hides the active locale label.                    |
 | `as`         | `'h3' \| 'label' \| 'span'` | `'label'` | Changes the rendered element.                     |
-| `unstyled`   | `boolean`                   | `false`   | Removes Payload's label presentation.             |
+| `unstyled`   | `boolean`                   | `false`   | Removes Nextbase CMS's label presentation.             |
 
 ### FieldDescription
 
@@ -48,7 +48,7 @@ This example places `FieldLabel` above a native input to show how it fits into a
 | `description`     | `StaticDescription` | —       | Supplies translated helper content.           |
 | `path` \*         | `string`            | —       | Adds the field-specific description class.    |
 | `className`       | `string`            | —       | Adds a custom class.                          |
-| `marginPlacement` | `'bottom' \| 'top'` | —       | Applies Payload's standard description space. |
+| `marginPlacement` | `'bottom' \| 'top'` | —       | Applies Nextbase CMS's standard description space. |
 
 ### FieldError
 
@@ -70,4 +70,4 @@ _\* An asterisk denotes that a prop is required._
 
 ## Provider requirements
 
-These components use Payload's translation context. `FieldLabel` can also read form, locale, and edit-depth context, while `FieldError` reads form validation state when explicit values are not supplied. Those providers are already present inside Admin Panel Custom Components.
+These components use Nextbase CMS's translation context. `FieldLabel` can also read form, locale, and edit-depth context, while `FieldError` reads form validation state when explicit values are not supplied. Those providers are already present inside Admin Panel Custom Components.

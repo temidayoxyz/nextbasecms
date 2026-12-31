@@ -137,7 +137,7 @@ The following arguments are provided to the `beforeValidate` hook:
 
 ### beforeChange
 
-Immediately before validation, beforeChange hooks run during `create`, `update`, and `validate` operations. At this stage, treat the data as unvalidated user input. Required fields can be missing, and fields can have an incorrect format. You can modify the data before Payload validates it.
+Immediately before validation, beforeChange hooks run during `create`, `update`, and `validate` operations. At this stage, treat the data as unvalidated user input. Required fields can be missing, and fields can have an incorrect format. You can modify the data before Nextbase CMS validates it.
 
 On-demand validation runs this hook with `operation: 'validate'` but does not run `afterChange`. Use the `operation` argument to skip external calls and other side effects that should only run when data is saved.
 
@@ -335,7 +335,7 @@ The following arguments are provided to the `afterOperation` hook:
 
 ### afterError
 
-The `afterError` Hook is triggered when an error occurs in the Payload application. This can be useful for logging errors to a third-party service, sending an email to the development team, logging the error to Sentry or DataDog, etc. The output can be used to transform the result object / status code.
+The `afterError` Hook is triggered when an error occurs in the Nextbase CMS application. This can be useful for logging errors to a third-party service, sending an email to the development team, logging the error to Sentry or DataDog, etc. The output can be used to transform the result object / status code.
 
 ```ts
 import type { CollectionAfterErrorHook } from 'payload';
@@ -530,7 +530,7 @@ The following arguments are provided to the `me` hook:
 
 ## TypeScript
 
-Payload exports a type for each Collection hook which can be accessed as follows:
+Nextbase CMS exports a type for each Collection hook which can be accessed as follows:
 
 ```ts
 import type {

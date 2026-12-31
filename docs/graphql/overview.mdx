@@ -2,31 +2,31 @@
 title: GraphQL Overview
 label: Overview
 order: 10
-desc: Payload ships with a fully featured and extensible GraphQL API, which can be used in addition to the REST and Local APIs to give you more flexibility.
+desc: Nextbase CMS ships with a fully featured and extensible GraphQL API, which can be used in addition to the REST and Local APIs to give you more flexibility.
 keywords: graphql, resolvers, mutations, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-In addition to its REST and Local APIs, Payload ships with a fully featured and extensible GraphQL API.
+In addition to its REST and Local APIs, Nextbase CMS ships with a fully featured and extensible GraphQL API.
 
-By default, the GraphQL API is exposed via `/api/graphql`, but you can customize this URL via specifying your `routes` within the main Payload Config.
+By default, the GraphQL API is exposed via `/api/graphql`, but you can customize this URL via specifying your `routes` within the main Nextbase CMS Config.
 
 The labels you provide for your Collections and Globals are used to name the GraphQL types that are created to correspond to your config. Special characters and spaces are removed.
 
 ## GraphQL Clients
 
-You can use any GraphQL client with Payload's GraphQL endpoint. Here are a few popular packages:
+You can use any GraphQL client with Nextbase CMS's GraphQL endpoint. Here are a few popular packages:
 
 - [`graphql-request`](https://www.npmjs.com/package/graphql-request) - a very lightweight GraphQL client
 - [`@apollo/client`](https://www.apollographql.com/docs/react/api/core/ApolloClient/) - an industry-standard GraphQL client with lots of nice features
 
 ## GraphQL Options
 
-At the top of your Payload Config you can define all the options to manage GraphQL.
+At the top of your Nextbase CMS Config you can define all the options to manage GraphQL.
 
 | Option                             | Description                                                                                                                                                |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mutations`                        | Any custom Mutations to be added in addition to what Payload provides. [More](/docs/graphql/extending)                                                     |
-| `queries`                          | Any custom Queries to be added in addition to what Payload provides. [More](/docs/graphql/extending)                                                       |
+| `mutations`                        | Any custom Mutations to be added in addition to what Nextbase CMS provides. [More](/docs/graphql/extending)                                                     |
+| `queries`                          | Any custom Queries to be added in addition to what Nextbase CMS provides. [More](/docs/graphql/extending)                                                       |
 | `maxComplexity`                    | A number used to set the maximum allowed complexity allowed by requests [More](/docs/graphql/overview#query-complexity-limits)                             |
 | `disablePlaygroundInProduction`    | A boolean that if false will enable the GraphQL playground in production environments, defaults to true. [More](/docs/graphql/overview#graphql-playground) |
 | `disableIntrospectionInProduction` | A boolean that if false will enable the GraphQL introspection in production environments, defaults to true.                                                |
@@ -49,7 +49,7 @@ export const PublicUser: CollectionConfig = {
 }
 ```
 
-**Payload will automatically open up the following queries:**
+**Nextbase CMS will automatically open up the following queries:**
 
 | Query Name         | Operation           |
 | ------------------ | ------------------- |
@@ -88,7 +88,7 @@ const Header: GlobalConfig = {
 }
 ```
 
-**Payload will open the following query:**
+**Nextbase CMS will open the following query:**
 
 | Query Name | Operation |
 | ---------- | --------- |
@@ -104,7 +104,7 @@ const Header: GlobalConfig = {
 
 User [preferences](../admin/preferences) for the [Admin Panel](../admin/overview) are also available to GraphQL the same way as other collection schemas are generated. To query preferences you must supply an authorization token in the header and only the preferences of that user will be accessible.
 
-**Payload will open the following query:**
+**Nextbase CMS will open the following query:**
 
 | Query Name   | Operation |
 | ------------ | --------- |
@@ -119,7 +119,7 @@ User [preferences](../admin/preferences) for the [Admin Panel](../admin/overview
 
 ## Select
 
-Collection and global GraphQL queries accept an optional boolean `select` argument. When `select` is `true`, Payload maps your GraphQL selection set to the [Select API](../queries/select) and only queries those fields from the database. This can significantly reduce database load and response size for large documents.
+Collection and global GraphQL queries accept an optional boolean `select` argument. When `select` is `true`, Nextbase CMS maps your GraphQL selection set to the [Select API](../queries/select) and only queries those fields from the database. This can significantly reduce database load and response size for large documents.
 
 ```graphql
 query {
@@ -133,13 +133,13 @@ query {
 }
 ```
 
-Without `select: true`, GraphQL clients still receive only the fields they request, but Payload may still load the full document from the database. Enable `select` when you want database-level field projection.
+Without `select: true`, GraphQL clients still receive only the fields they request, but Nextbase CMS may still load the full document from the database. Enable `select` when you want database-level field projection.
 
 To learn more, including how this interacts with hooks and access control, see the [Select documentation](../queries/select#graphql-api).
 
 ## GraphQL Playground
 
-GraphQL Playground is enabled by default for development purposes, but disabled in production. You can enable it in production by passing `graphQL.disablePlaygroundInProduction` a `false` setting in the main Payload Config.
+GraphQL Playground is enabled by default for development purposes, but disabled in production. You can enable it in production by passing `graphQL.disablePlaygroundInProduction` a `false` setting in the main Nextbase CMS Config.
 
 You can even log in using the `login[collection-singular-label-here]` mutation to use the Playground as an authenticated user.
 
@@ -150,13 +150,13 @@ To see more regarding how the above queries and mutations are used, visit your G
 (by default at
 [`${SERVER_URL}/api/graphql-playground`](http://localhost:3000/api/graphql-playground))
 while your server is running. There, you can use the "Schema" and "Docs" buttons on the right to
-see a ton of detail about how GraphQL operates within Payload.
+see a ton of detail about how GraphQL operates within Nextbase CMS.
 
 </Banner>
 
 ## Custom Validation Rules
 
-You can add custom validation rules to your GraphQL API by defining a `validationRules` function in your Payload Config. This function should return an array of [Validation Rules](https://graphql.org/graphql-js/validation/#validation-rules) that will be applied to all incoming queries and mutations.
+You can add custom validation rules to your GraphQL API by defining a `validationRules` function in your Nextbase CMS Config. This function should return an array of [Validation Rules](https://graphql.org/graphql-js/validation/#validation-rules) that will be applied to all incoming queries and mutations.
 
 ```ts
 import { GraphQL } from '@payloadcms/graphql/types'
@@ -188,7 +188,7 @@ const NoProductionIntrospection: GraphQL.ValidationRule = (context) => ({
 
 ## Query complexity limits
 
-Payload comes with a built-in query complexity limiter to prevent bad people from trying to slow down your server by running massive queries. To learn more, [click here](/docs/production/preventing-abuse#limiting-graphql-complexity).
+Nextbase CMS comes with a built-in query complexity limiter to prevent bad people from trying to slow down your server by running massive queries. To learn more, [click here](/docs/production/preventing-abuse#limiting-graphql-complexity).
 
 ## Field complexity
 

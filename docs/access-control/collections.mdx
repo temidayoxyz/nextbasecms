@@ -215,10 +215,10 @@ export const canUpdateUser: Access<User> = ({ req: { user } }) => {
 ```
 
 <Banner type="warning">
-  **Important:** Payload only passes `id` when a single document is being
+  **Important:** Nextbase CMS only passes `id` when a single document is being
   updated. Bulk updates and collection-level permission checks call this
   function without an `id`, so don't compare `id` to restrict access. Return a
-  [Query](../queries/overview) instead, which Payload applies in both cases.
+  [Query](../queries/overview) instead, which Nextbase CMS applies in both cases.
 </Banner>
 
 The following arguments are provided to the `update` function:
@@ -361,7 +361,7 @@ The following arguments are provided to the `unlock` function:
 
 If the Collection has [Versions](../versions/overview) enabled, the `readVersions` Access Control function determines whether or not the currently logged in user can access the version history of a Document.
 
-If `readVersions` is not configured, Payload uses the Collection's `read` Access Control. Boolean results are preserved, and query constraints are automatically adjusted to target fields within the stored version document.
+If `readVersions` is not configured, Nextbase CMS uses the Collection's `read` Access Control. Boolean results are preserved, and query constraints are automatically adjusted to target fields within the stored version document.
 
 For `findVersionByID`, the inherited `read` function receives the parent Document's `id`, not the version record's `id`.
 

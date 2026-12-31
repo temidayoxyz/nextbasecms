@@ -12,10 +12,10 @@ The default sidebar shows your dashboard, available collections and globals, and
 
 The Admin Panel is designed to [white-label your brand](https://payloadcms.com/blog/white-label-admin-ui). You can endlessly customize and extend the Admin Panel UI by swapping in your own [Custom Components](../custom-components/overview)—everything from simple field labels to entire views can be modified or replaced to perfectly tailor the interface for your editors.
 
-The Admin Panel is written in [TypeScript](https://www.typescriptlang.org) and built with [React](https://react.dev) with your choice of [Next.js App Router](https://nextjs.org/docs/app) or [TanStack Start](https://tanstack.com/start/latest). It supports [React Server Components](https://react.dev/reference/rsc/server-components), enabling the use of the [Local API](/docs/local-api/overview) on the front-end. You can install Payload into your [existing app in just one line](../getting-started/installation) and [deploy it anywhere](../production/deployment).
+The Admin Panel is written in [TypeScript](https://www.typescriptlang.org) and built with [React](https://react.dev) with your choice of [Next.js App Router](https://nextjs.org/docs/app) or [TanStack Start](https://tanstack.com/start/latest). It supports [React Server Components](https://react.dev/reference/rsc/server-components), enabling the use of the [Local API](/docs/local-api/overview) on the front-end. You can install Nextbase CMS into your [existing app in just one line](../getting-started/installation) and [deploy it anywhere](../production/deployment).
 
 <Banner type="success">
-  The Payload Admin Panel is designed to be as minimal and straightforward as
+  The Nextbase CMS Admin Panel is designed to be as minimal and straightforward as
   possible to allow easy customization and control. [Learn
   more](../custom-components/overview).
 </Banner>
@@ -29,9 +29,9 @@ The Admin Panel is written in [TypeScript](https://www.typescriptlang.org) and b
 
 ## Project Structure
 
-The Admin Panel serves as the entire HTTP layer for Payload, providing a full CRUD interface for your app. This means that both the [REST](../rest-api/overview) and [GraphQL](../graphql/overview) APIs are routes that exist directly alongside your front-end application.
+The Admin Panel serves as the entire HTTP layer for Nextbase CMS, providing a full CRUD interface for your app. This means that both the [REST](../rest-api/overview) and [GraphQL](../graphql/overview) APIs are routes that exist directly alongside your front-end application.
 
-Once you [install Payload](../getting-started/installation), the following files and directories will be created in your app:
+Once you [install Nextbase CMS](../getting-started/installation), the following files and directories will be created in your app:
 
 ### Next.js
 
@@ -58,9 +58,9 @@ app
   about it here](https://nextjs.org/docs/getting-started/project-structure).
 </Banner>
 
-Payload integrates with Next.js through a small set of helpers exported from `@payloadcms/next`. The `(payload)` [route group](https://nextjs.org/docs/app/building-your-application/routing/route-groups) creates a boundary that scopes all Admin Panel layouts and styles.
+Nextbase CMS integrates with Next.js through a small set of helpers exported from `@payloadcms/next`. The `(payload)` [route group](https://nextjs.org/docs/app/building-your-application/routing/route-groups) creates a boundary that scopes all Admin Panel layouts and styles.
 
-The `layout.tsx` file within this directory, for example, is where Payload manages the `html` tag of the document to set proper [`lang`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang) and [`dir`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir) attributes, etc.
+The `layout.tsx` file within this directory, for example, is where Nextbase CMS manages the `html` tag of the document to set proper [`lang`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/lang) and [`dir`](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/dir) attributes, etc.
 
 The `admin` directory contains all the _pages_ related to the interface itself, whereas the `api` and `graphql` directories contain all the _routes_ related to the [REST API](../rest-api/overview) and [GraphQL API](../graphql/overview). All admin routes are [easily configurable](#customizing-routes) to meet your application's exact requirements.
 
@@ -95,7 +95,7 @@ src
   here](https://tanstack.com/start/latest/docs/framework/react/build-from-scratch).
 </Banner>
 
-Payload integrates with TanStack Start through a small set of helpers exported from `@payloadcms/tanstack-start`. Rather than a Next.js route group, the `_payload` [pathless layout route](https://tanstack.com/router/latest/docs/framework/react/routing/routing-concepts#pathless-layout-routes) creates the boundary that scopes all Admin Panel layouts and styles.
+Nextbase CMS integrates with TanStack Start through a small set of helpers exported from `@payloadcms/tanstack-start`. Rather than a Next.js route group, the `_payload` [pathless layout route](https://tanstack.com/router/latest/docs/framework/react/routing/routing-concepts#pathless-layout-routes) creates the boundary that scopes all Admin Panel layouts and styles.
 
 The `_payload` directory contains the routes that power the Admin Panel: `admin.$.tsx` and `admin.index.tsx` are the _pages_ of the interface itself, `api.$.ts` serves the [REST API](../rest-api/overview) and [GraphQL API](../graphql/overview), and `server.functions.ts` contains the server functions used by the Admin Panel.
 
@@ -105,7 +105,7 @@ The `_payload` directory contains the routes that power the Admin Panel: `admin.
 
 `custom.css` is where you can add or override globally-oriented styles in the Admin Panel, such as modify the color palette. Customizing the look and feel through CSS alone is a powerful feature of the Admin Panel, [more on that here](./customizing-css).
 
-If you don't intend to use the Admin Panel or [REST](../rest-api/overview)/[GraphQL](../graphql/overview) APIs, you can opt out by deleting their corresponding directories or route files. The overhead is completely constrained to these routes and will not slow down or affect Payload when not in use.
+If you don't intend to use the Admin Panel or [REST](../rest-api/overview)/[GraphQL](../graphql/overview) APIs, you can opt out by deleting their corresponding directories or route files. The overhead is completely constrained to these routes and will not slow down or affect Nextbase CMS when not in use.
 
 <Banner type="info">
   **TanStack Start:** `api.$.ts` serves both REST and GraphQL, so deleting it
@@ -122,7 +122,7 @@ The auto-generated `importMap.js` is the only one of these files that is also re
 
 ## Admin Options
 
-All root-level options for the Admin Panel are defined in your [Payload Config](../configuration/overview) under the `admin` property:
+All root-level options for the Admin Panel are defined in your [Nextbase CMS Config](../configuration/overview) under the `admin` property:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -187,7 +187,7 @@ The Admin Panel can only be used by a single auth-enabled Collection. To enable 
 
 </Banner>
 
-By default, if you have not specified a Collection, Payload will automatically provide a `User` Collection with access to the Admin Panel. You can customize or override the fields and settings of the default `User` Collection by adding your own Collection with `slug: 'users'`. Doing this will force Payload to use your provided `User` Collection instead of its default version.
+By default, if you have not specified a Collection, Nextbase CMS will automatically provide a `User` Collection with access to the Admin Panel. You can customize or override the fields and settings of the default `User` Collection by adding your own Collection with `slug: 'users'`. Doing this will force Nextbase CMS to use your provided `User` Collection instead of its default version.
 
 You can use whatever Collection you'd like to access the Admin Panel as long as the Collection supports [Authentication](/docs/authentication/overview). It doesn't need to be called `users`. For example, you may wish to have two Collections that both support authentication:
 
@@ -207,13 +207,13 @@ To do this, add a `roles` or similar field to your auth-enabled Collection, then
 
 ## Customizing Routes
 
-You have full control over the routes that Payload binds itself to. This includes both [Root-level Routes](#root-level-routes) such as the [REST API](../rest-api/overview), and [Admin-level Routes](#admin-level-routes) such as the user's account page. You can customize these routes to meet the needs of your application simply by specifying the desired paths in your config.
+You have full control over the routes that Nextbase CMS binds itself to. This includes both [Root-level Routes](#root-level-routes) such as the [REST API](../rest-api/overview), and [Admin-level Routes](#admin-level-routes) such as the user's account page. You can customize these routes to meet the needs of your application simply by specifying the desired paths in your config.
 
 ### Root-level Routes
 
 Root-level routes are those that are not behind the `/admin` path, such as the [REST API](../rest-api/overview) and [GraphQL API](../graphql/overview), or the root path of the Admin Panel itself.
 
-To customize root-level routes, use the `routes` property in your [Payload Config](../configuration/overview):
+To customize root-level routes, use the `routes` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -292,7 +292,7 @@ app
 
 Admin-level routes are those behind the `/admin` path. These are the routes that are part of the Admin Panel itself, such as the user's account page, the login page, etc.
 
-To customize admin-level routes, use the `admin.routes` property in your [Payload Config](../configuration/overview):
+To customize admin-level routes, use the `admin.routes` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -322,13 +322,13 @@ The following options are available:
 
 <Banner type="success">
   **Note:** You can also swap out entire _views_ out for your own, using the
-  `admin.views` property of the Payload Config. See [Custom
+  `admin.views` property of the Nextbase CMS Config. See [Custom
   Views](../custom-components/custom-views) for more information.
 </Banner>
 
 ## I18n
 
-The Payload Admin Panel is translated in over [30 languages and counting](https://github.com/payloadcms/payload/tree/main/packages/translations). Languages are automatically detected based on the user's browser and used by the Admin Panel to display all text in that language. If no language was detected, or if the user's language is not yet supported, English will be chosen. Users can easily specify their language by selecting one from their account page. See [I18n](../configuration/i18n) for more information.
+The Nextbase CMS Admin Panel is translated in over [30 languages and counting](https://github.com/payloadcms/payload/tree/main/packages/translations). Languages are automatically detected based on the user's browser and used by the Admin Panel to display all text in that language. If no language was detected, or if the user's language is not yet supported, English will be chosen. Users can easily specify their language by selecting one from their account page. See [I18n](../configuration/i18n) for more information.
 
 ## Light and Dark Modes
 
@@ -338,7 +338,7 @@ Users in the Admin Panel have the ability to choose between light mode and dark 
 
 The `admin.timezones` configuration allows you to configure timezone settings for the Admin Panel. You can customise the available list of timezones and in the future configure the default timezone for the Admin Panel and for all users.
 
-Dates in Payload are always stored in UTC in the database. The timezone settings in the Admin Panel affect only how dates are displayed to editors to help ensure consistency for multi-region editorial teams.
+Dates in Nextbase CMS are always stored in UTC in the database. The timezone settings in the Admin Panel affect only how dates are displayed to editors to help ensure consistency for multi-region editorial teams.
 
 The following options are available:
 
@@ -460,9 +460,9 @@ The following options are available for the `admin.toast` configuration:
 
 ## Frequently Asked Questions
 
-### Can I move the Payload admin panel to a custom location?
+### Can I move the Nextbase CMS admin panel to a custom location?
 
-Yes! Payload is flexible about where the admin panel lives. You can move it to custom routes like `/dashboard`, `/cms`, or nested paths like `/admin/content`. See [Customizing Admin Panel Location](./admin-panel-location) for step-by-step instructions.
+Yes! Nextbase CMS is flexible about where the admin panel lives. You can move it to custom routes like `/dashboard`, `/cms`, or nested paths like `/admin/content`. See [Customizing Admin Panel Location](./admin-panel-location) for step-by-step instructions.
 
 ### Which auto-generated files can I safely modify?
 
@@ -470,4 +470,4 @@ Most files in the `(payload)` folder are only created once and can be safely mod
 
 ### What happens if I edit the import map file directly?
 
-Don't do this - it will be overwritten on the next startup or HMR. Instead, configure component paths in your Payload config and let Payload regenerate the import map automatically.
+Don't do this - it will be overwritten on the next startup or HMR. Instead, configure component paths in your Nextbase CMS config and let Nextbase CMS regenerate the import map automatically.

@@ -52,7 +52,7 @@ The `options` object contains the following properties:
 | Path              | Description                                                                                                                                         |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`frontendURL`** | The URL returned by the [`generateFrontendURL`](../configuration/collections#frontend-url) of the Collection or Global, or `null` if there is none. |
-| **`req`**         | The Payload Request object.                                                                                                                         |
+| **`req`**         | The Nextbase CMS Request object.                                                                                                                         |
 | **`token`**       | The JWT token of the currently authenticated user.                                                                                                  |
 
 If the Collection or Global has `generateFrontendURL`, build the preview URL from `frontendURL`, so the URL is defined in one place. Return `null` to hide the preview button:
@@ -70,7 +70,7 @@ preview: (doc, { frontendURL, req }) =>
 
 ## Draft Preview
 
-The Preview feature can be used to achieve "Draft Preview". After clicking the preview button from the Admin Panel, you can enter into "draft mode" within your front-end application. This will allow you to adjust your page queries to include the `draft: true` param. When this param is present on the request, Payload will send back a draft document as opposed to a published one based on the document's `_status` field.
+The Preview feature can be used to achieve "Draft Preview". After clicking the preview button from the Admin Panel, you can enter into "draft mode" within your front-end application. This will allow you to adjust your page queries to include the `draft: true` param. When this param is present on the request, Nextbase CMS will send back a draft document as opposed to a published one based on the document's `_status` field.
 
 To enter draft mode, the URL provided to the `preview` function can point to a custom endpoint in your front-end application that sets a cookie or session variable to indicate that draft mode is enabled. This is framework specific, so the mechanisms here vary from framework to framework although the underlying concept is the same.
 

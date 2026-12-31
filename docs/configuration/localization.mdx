@@ -2,17 +2,17 @@
 title: Localization
 label: Localization
 order: 50
-desc: Add and maintain as many locales as you need by adding Localization to your Payload Config, set options for default locale, fallbacks, fields and more.
+desc: Add and maintain as many locales as you need by adding Localization to your Nextbase CMS Config, set options for default locale, fallbacks, fields and more.
 keywords: localization, internationalization, i18n, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
 Localization is one of the most important features of a modern CMS. It allows you to manage content in multiple languages, then serve it to your users based on their requested language. This is similar to [I18n](./i18n), but instead of managing translations for your application's interface, you are managing translations for the data itself.
 
-With Localization, you can begin to serve personalized content to your users based on their specific language preferences, such as a multilingual website or multi-site application. There are no limits to the number of locales you can add to your Payload project.
+With Localization, you can begin to serve personalized content to your users based on their specific language preferences, such as a multilingual website or multi-site application. There are no limits to the number of locales you can add to your Nextbase CMS project.
 
 You can also [validate one or more locales without saving](../validation/overview).
 
-To configure Localization, use the `localization` key in your [Payload Config](./overview):
+To configure Localization, use the `localization` key in your [Nextbase CMS Config](./overview):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -28,9 +28,9 @@ export default buildConfig({
 
 ## Config Options
 
-Add the `localization` property to your Payload Config to enable Localization project-wide. You'll need to provide a list of all locales that you'd like to support as well as set a few other options.
+Add the `localization` property to your Nextbase CMS Config to enable Localization project-wide. You'll need to provide a list of all locales that you'd like to support as well as set a few other options.
 
-To configure locales, use the `localization.locales` property in your [Payload Config](./overview):
+To configure locales, use the `localization.locales` property in your [Nextbase CMS Config](./overview):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -106,7 +106,7 @@ _\* An asterisk denotes that a property is required._
 
 #### Filter Available Options
 
-In some projects you may want to filter the available locales shown in the admin UI selector. You can do this by providing a `filterAvailableLocales` function in your Payload Config. This is called on the server side and is passed the array of locales. This means that you can determine what locales are visible in the localizer selection menu at the top of the admin panel. You could do this per user, or implement a function that scopes these to tenants and more. Here is an example using request headers in a multi-tenant application:
+In some projects you may want to filter the available locales shown in the admin UI selector. You can do this by providing a `filterAvailableLocales` function in your Nextbase CMS Config. This is called on the server side and is passed the array of locales. This means that you can determine what locales are visible in the localizer selection menu at the top of the admin panel. You could do this per user, or implement a function that scopes these to tenants and more. Here is an example using request headers in a multi-tenant application:
 
 ```ts
 // ... rest of Payload config
@@ -136,7 +136,7 @@ Since the filtering happens at the root level of the application and its result 
 
 ## Field Localization
 
-Payload Localization works on a **field** level—not a document level. In addition to configuring the base Payload Config to support Localization, you need to specify each field that you would like to localize.
+Nextbase CMS Localization works on a **field** level—not a document level. In addition to configuring the base Nextbase CMS Config to support Localization, you need to specify each field that you would like to localize.
 
 **Here is an example of how to enable Localization for a field:**
 
@@ -172,7 +172,7 @@ All field types with a `name` property support the `localized` property—even t
 
 ## Status Localization
 
-When [Localization](/docs/configuration/localization) is enabled and a collection or global has **drafts enabled** and contains at least one localized field, Payload automatically localizes the `_status` field. This means publication status is tracked independently per locale, so you can publish in English while keeping Spanish as a draft.
+When [Localization](/docs/configuration/localization) is enabled and a collection or global has **drafts enabled** and contains at least one localized field, Nextbase CMS automatically localizes the `_status` field. This means publication status is tracked independently per locale, so you can publish in English while keeping Spanish as a draft.
 
 When the status field is localized, it is stored as an object keyed by locale:
 
@@ -249,7 +249,7 @@ Specify your desired locale by providing the `locale` query parameter directly i
 **`?fallback-locale=`**
 
 Specify fallback locale to be used by providing the `fallback-locale` query parameter. This can be provided as either a
-valid locale as provided to your base Payload Config, or `'null'`, `'false'`, or `'none'` to disable falling back.
+valid locale as provided to your base Nextbase CMS Config, or `'null'`, `'false'`, or `'none'` to disable falling back.
 
 **Example:**
 

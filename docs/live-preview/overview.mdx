@@ -10,7 +10,7 @@ With Live Preview you can render your front-end application directly within the 
 
 Live Preview works by rendering an iframe on the page that loads your front-end application. The Admin Panel communicates with your app through [`window.postMessage`](https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage) events. These events are emitted every time a change is made to the Document. Your app then listens for these events and re-renders itself with the data it receives.
 
-To add Live Preview, use the `admin.livePreview` property in your [Payload Config](../configuration/overview):
+To add Live Preview, use the `admin.livePreview` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -54,7 +54,7 @@ The following options are available:
 
 The `url` property resolves to a string that points to your front-end application. This value is used as the `src` attribute of the iframe rendering your front-end. Once loaded, the Admin Panel will communicate directly with your app through `window.postMessage` events.
 
-To set the URL, use the `admin.livePreview.url` property in your [Payload Config](../configuration/overview):
+To set the URL, use the `admin.livePreview.url` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -77,7 +77,7 @@ You can also pass a function in order to dynamically format URLs. This is useful
 
 This is also useful for conditionally rendering Live Preview, similar to access control. See [Conditional Rendering](./overview#conditional-rendering) for more details.
 
-To set dynamic URLs, set the `admin.livePreview.url` property in your [Payload Config](../configuration/overview) to a function:
+To set dynamic URLs, set the `admin.livePreview.url` property in your [Nextbase CMS Config](../configuration/overview) to a function:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -114,11 +114,11 @@ The following arguments are provided to the `url` function:
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **`data`**             | The data of the Document being edited. This includes changes that have not yet been saved.                                                          |
 | **`frontendURL`**      | The URL returned by the [`generateFrontendURL`](../configuration/collections#frontend-url) of the Collection or Global, or `null` if there is none. |
-| **`req`**              | The Payload Request object.                                                                                                                         |
+| **`req`**              | The Nextbase CMS Request object.                                                                                                                         |
 | **`collectionConfig`** | The Collection Admin Config of the Document being edited. [More details](../configuration/collections#admin-options).                               |
 | **`globalConfig`**     | The Global Admin Config of the Document being edited. [More details](../configuration/globals#admin-options).                                       |
 
-You can return either an absolute URL or relative URL from this function. If you don't know the URL of your frontend at build-time, you can return a relative URL, and in that case, Payload will automatically construct an absolute URL by injecting the protocol, domain, and port from your browser window. Returning a relative URL is helpful for platforms like Vercel where you may have preview deployment URLs that are unknown at build time.
+You can return either an absolute URL or relative URL from this function. If you don't know the URL of your frontend at build-time, you can return a relative URL, and in that case, Nextbase CMS will automatically construct an absolute URL by injecting the protocol, domain, and port from your browser window. Returning a relative URL is helpful for platforms like Vercel where you may have preview deployment URLs that are unknown at build time.
 
 If your application requires a fully qualified URL, or you are attempting to preview with a frontend on a different domain, you can use the `req` property to build this URL:
 
@@ -140,7 +140,7 @@ url: ({ req }) => (req.user?.role === 'admin' ? '/hello-world' : null)
 
 The breakpoints property is an array of objects which are used as “device sizes” in the preview window. Each item will render as an option in the toolbar. When selected, the preview window will resize to the exact dimensions specified in that breakpoint.
 
-To set breakpoints, use the `admin.livePreview.breakpoints` property in your [Payload Config](../configuration/overview):
+To set breakpoints, use the `admin.livePreview.breakpoints` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
 import { buildConfig } from 'payload'

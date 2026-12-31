@@ -44,7 +44,7 @@ pnpm add @payloadcms/plugin-form-builder
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload Config](/docs/configuration/overview), call the plugin with [options](#options):
+In the `plugins` array of your [Nextbase CMS Config](/docs/configuration/overview), call the plugin with [options](#options):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -71,7 +71,7 @@ export default config
 
 ### `fields` (option)
 
-The `fields` property is an object of field types to allow your admin editors to build forms with. To override default settings, pass either a boolean value or a partial [Payload Block](/docs/fields/blocks#block-config-options) _keyed to the block's slug_. See [Fields](#fields) for more details.
+The `fields` property is an object of field types to allow your admin editors to build forms with. To override default settings, pass either a boolean value or a partial [Nextbase CMS Block](/docs/fields/blocks#block-config-options) _keyed to the block's slug_. See [Fields](#fields) for more details.
 
 ```ts
 // payload.config.ts
@@ -161,7 +161,7 @@ formBuilderPlugin({
 
 ### `formOverrides`
 
-Override anything on the `forms` collection by sending a [Payload Collection Config](/docs/configuration/collections) to the `formOverrides` property.
+Override anything on the `forms` collection by sending a [Nextbase CMS Collection Config](/docs/configuration/collections) to the `formOverrides` property.
 
 Note that the `fields` property is a function that receives the default fields and returns an array of fields. This is because the `fields` property is a special case that is merged with the default fields, rather than replacing them. This allows you to map over default fields and modify them as needed.
 
@@ -198,10 +198,10 @@ formBuilderPlugin({
 
 ### `formSubmissionOverrides`
 
-Override anything on the `form-submissions` collection by sending a [Payload Collection Config](/docs/configuration/collections) to the `formSubmissionOverrides` property.
+Override anything on the `form-submissions` collection by sending a [Nextbase CMS Collection Config](/docs/configuration/collections) to the `formSubmissionOverrides` property.
 
 <Banner type="warning">
-  By default, this plugin relies on [Payload access
+  By default, this plugin relies on [Nextbase CMS access
   control](/docs/access-control/collections) to restrict
   the `update` and `read` operations on the `form-submissions` collection. This
   is because _anyone_ should be able to create a form submission, even from a
@@ -263,7 +263,7 @@ formBuilderPlugin({
 
 ## Fields
 
-Each field represents a form input. To override default settings pass either a boolean value or a partial [Payload Block](/docs/fields/blocks) _keyed to the block's slug_. See [Field Overrides](#field-overrides) for more details on how to do this.
+Each field represents a form input. To override default settings pass either a boolean value or a partial [Nextbase CMS Block](/docs/fields/blocks) _keyed to the block's slug_. See [Field Overrides](#field-overrides) for more details on how to do this.
 
 <Banner type="info">
   **Note:** "Fields" here is in reference to the _fields to build forms with_,
@@ -574,7 +574,7 @@ async function submitFormWithFileIds(
 
 #### Using Upload Instructions for Large Files
 
-If your upload collection uses a storage adapter with `clientUploads` enabled (e.g., S3, Azure, GCS), the browser can upload files directly to cloud storage instead of through Payload. The upload instructions endpoint returns the URL and headers needed for the direct upload:
+If your upload collection uses a storage adapter with `clientUploads` enabled (e.g., S3, Azure, GCS), the browser can upload files directly to cloud storage instead of through Nextbase CMS. The upload instructions endpoint returns the URL and headers needed for the direct upload:
 
 ```ts
 async function uploadWithInstructions(file: File, collectionSlug: string) {
@@ -628,7 +628,7 @@ Other adapters may return a named instruction for their own browser helper inste
 
 ### Field Overrides
 
-You can provide your own custom fields by passing a new [Payload Block](/docs/fields/blocks#block-config-options) object into `fields`. You can override or extend any existing fields by first importing the `fields` from the plugin:
+You can provide your own custom fields by passing a new [Nextbase CMS Block](/docs/fields/blocks#block-config-options) object into `fields`. You can override or extend any existing fields by first importing the `fields` from the plugin:
 
 ```ts
 import { fields } from '@payloadcms/plugin-form-builder'
@@ -655,7 +655,7 @@ formBuilderPlugin({
 ### Customizing the date field default value
 
 You can custommise the default value of the date field and any other aspects of the date block in this way.
-Note that the end submission source will be responsible for the timezone of the date. Payload only stores the date in UTC format.
+Note that the end submission source will be responsible for the timezone of the date. Nextbase CMS only stores the date in UTC format.
 
 ```ts
 import { fields as formFields } from '@payloadcms/plugin-form-builder'
@@ -715,7 +715,7 @@ formBuilderPlugin({
 
 ## Email
 
-This plugin relies on the [email configuration](../email/overview) defined in your Payload configuration. It will read from your config and attempt to send your emails using the credentials provided.
+This plugin relies on the [email configuration](../email/overview) defined in your Nextbase CMS configuration. It will read from your config and attempt to send your emails using the credentials provided.
 
 ### Email formatting
 
@@ -749,7 +749,7 @@ import type {
 
 ## Examples
 
-The [Examples Directory](https://github.com/payloadcms/payload/tree/main/examples) contains an official [Form Builder Plugin Example](https://github.com/payloadcms/payload/tree/main/examples/form-builder) which demonstrates exactly how to configure this plugin in Payload and implement it on your front-end. We've also included an in-depth walk-through of how to build a form from scratch in our [Form Builder Plugin Blog Post](https://payloadcms.com/blog/create-custom-forms-with-the-official-form-builder-plugin).
+The [Examples Directory](https://github.com/payloadcms/payload/tree/main/examples) contains an official [Form Builder Plugin Example](https://github.com/payloadcms/payload/tree/main/examples/form-builder) which demonstrates exactly how to configure this plugin in Nextbase CMS and implement it on your front-end. We've also included an in-depth walk-through of how to build a form from scratch in our [Form Builder Plugin Blog Post](https://payloadcms.com/blog/create-custom-forms-with-the-official-form-builder-plugin).
 
 ## Troubleshooting
 

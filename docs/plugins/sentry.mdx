@@ -2,13 +2,13 @@
 title: Sentry Plugin
 label: Sentry
 order: 90
-desc: Integrate Sentry error tracking into your Payload application
+desc: Integrate Sentry error tracking into your Nextbase CMS application
 keywords: plugins, sentry, error, tracking, monitoring, logging, bug, reporting, performance
 ---
 
 ![https://www.npmjs.com/package/@payloadcms/plugin-sentry](https://img.shields.io/npm/v/@payloadcms/plugin-sentry)
 
-This plugin allows you to integrate [Sentry](https://sentry.io/) seamlessly with your [Payload](https://github.com/payloadcms/payload) application.
+This plugin allows you to integrate [Sentry](https://sentry.io/) seamlessly with your [Nextbase CMS](https://github.com/payloadcms/payload) application.
 
 ## What is Sentry?
 
@@ -61,11 +61,11 @@ npx @sentry/wizard@latest -i nextjs
 
 Or the [Manual Setup](https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/)
 
-If you're running the admin panel on TanStack Start instead of Next.js, follow Sentry's [Vite / React setup guide](https://docs.sentry.io/platforms/javascript/guides/react/) before configuring the Payload `sentryPlugin`. The Payload plugin configuration itself is identical regardless of framework.
+If you're running the admin panel on TanStack Start instead of Next.js, follow Sentry's [Vite / React setup guide](https://docs.sentry.io/platforms/javascript/guides/react/) before configuring the Nextbase CMS `sentryPlugin`. The Nextbase CMS plugin configuration itself is identical regardless of framework.
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload Config](/docs/configuration/overview), call the plugin and pass in your Sentry DSN as an option.
+In the `plugins` array of your [Nextbase CMS Config](/docs/configuration/overview), call the plugin and pass in your Sentry DSN as an option.
 
 ```ts
 import { buildConfig } from 'payload'

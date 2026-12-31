@@ -2,7 +2,7 @@
 title: Multi-Tenant Plugin
 label: Multi-Tenant
 order: 50
-desc: Scaffolds multi-tenancy for your Payload application
+desc: Scaffolds multi-tenancy for your Nextbase CMS application
 keywords: plugins, multi-tenant, multi-tenancy, plugin, payload, cms, seo, indexing, search, search engine
 ---
 
@@ -21,7 +21,7 @@ This plugin sets up multi-tenancy for your application from within your [Admin P
 </Banner>
 <YouTube
   id="oX7ZHWuin-I"
-  title="One Payload instance—endless possibilities: Payload Multi-Tenant Plugin"
+  title="One Nextbase CMS instance—endless possibilities: Nextbase CMS Multi-Tenant Plugin"
 />
 
 ## Core features
@@ -283,7 +283,7 @@ type MultiTenantPluginConfig<ConfigTypes = unknown> = {
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload Config](/docs/configuration/overview), call the plugin with [options](#options):
+In the `plugins` array of your [Nextbase CMS Config](/docs/configuration/overview), call the plugin with [options](#options):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -339,7 +339,7 @@ Every create and update to a tenant-enabled collection is checked. If the reques
 
 This applies to the tenant a document starts in and the tenant it moves to. A user cannot create a new document in another tenant or move an existing document to another tenant.
 
-The check runs on drafts and autosave saves as well as ordinary saves. Payload skips field validation for those operations, so the plugin also enforces membership in a collection `beforeValidate` hook.
+The check runs on drafts and autosave saves as well as ordinary saves. Nextbase CMS skips field validation for those operations, so the plugin also enforces membership in a collection `beforeValidate` hook.
 
 ### What is checked
 

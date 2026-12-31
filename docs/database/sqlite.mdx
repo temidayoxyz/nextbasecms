@@ -2,15 +2,15 @@
 title: SQLite
 label: SQLite
 order: 70
-desc: Payload supports SQLite through an officially supported Drizzle Database Adapter.
+desc: Nextbase CMS supports SQLite through an officially supported Drizzle Database Adapter.
 keywords: SQLite, documentation, typescript, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-To use Payload with SQLite, install the package `@payloadcms/db-sqlite`. It leverages Drizzle ORM and `libSQL` to interact with a SQLite database that you provide.
+To use Nextbase CMS with SQLite, install the package `@payloadcms/db-sqlite`. It leverages Drizzle ORM and `libSQL` to interact with a SQLite database that you provide.
 
 It automatically manages changes to your database for you in development mode, and exposes a full suite of migration controls for you to leverage in order to keep other database environments in sync with your schema. DDL transformations are automatically generated.
 
-To configure Payload to use SQLite, pass the `sqliteAdapter` to your Payload Config as follows:
+To configure Nextbase CMS to use SQLite, pass the `sqliteAdapter` to your Nextbase CMS Config as follows:
 
 ```ts
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
@@ -36,7 +36,7 @@ export default buildConfig({
 
 Transactions are disabled by default (`transactionOptions: false`). Leave `transactionOptions` unset or set to `false`. Transactions with the SQLite adapter are not fully supported or recommended because enabling them can cause database locking issues.
 
-Continue to pass `req` to nested Payload operations to preserve request context. With transactions disabled, these operations do not share an atomic commit or rollback: if a later operation fails, earlier writes can persist. Passing `req` does not enable transactions. See [Transactions](./transactions) for details.
+Continue to pass `req` to nested Nextbase CMS operations to preserve request context. With transactions disabled, these operations do not share an atomic commit or rollback: if a later operation fails, earlier writes can persist. Passing `req` does not enable transactions. See [Transactions](./transactions) for details.
 
 ## Options
 
@@ -45,7 +45,7 @@ Continue to pass `req` to nested Payload operations to preserve request context.
 | `client` \*                | [Client connection options](https://orm.drizzle.team/docs/get-started-sqlite#turso) that will be passed to `createClient` from `@libsql/client`.                                                       |
 | `push`                     | Disable Drizzle's [`db push`](https://orm.drizzle.team/kit-docs/overview#prototyping-with-db-push) in development mode. By default, `push` is enabled for development mode only.                       |
 | `migrationDir`             | Customize the directory that migrations are stored.                                                                                                                                                    |
-| `logger`                   | The instance of the logger to be passed to drizzle. By default Payload's will be used.                                                                                                                 |
+| `logger`                   | The instance of the logger to be passed to drizzle. By default Nextbase CMS's will be used.                                                                                                                 |
 | `idType`                   | A string of 'number', or 'uuid' that is used for the data type given to id columns.                                                                                                                    |
 | `transactionOptions`       | Defaults to `false`, which disables transactions. Leave unset or set to `false`; enabling transactions is not recommended because it can cause database locking issues. [More details](./transactions) |
 | `localesSuffix`            | A string appended to the end of table names for storing localized fields. Default is '\_locales'.                                                                                                      |
@@ -62,7 +62,7 @@ Continue to pass `req` to nested Payload operations to preserve request context.
 
 ## Access to Drizzle
 
-After Payload is initialized, this adapter will expose the full power of Drizzle to you for use if you need it.
+After Nextbase CMS is initialized, this adapter will expose the full power of Drizzle to you for use if you need it.
 
 To ensure type-safety, you need to generate Drizzle schema first with:
 
@@ -100,23 +100,23 @@ In addition to exposing Drizzle directly, all of the tables and Drizzle relation
 
 Drizzle exposes two ways to work locally in development mode.
 
-The first is [`db push`](https://orm.drizzle.team/kit-docs/overview#prototyping-with-db-push), which automatically pushes changes you make to your Payload Config (and therefore, Drizzle schema) to your database so you don't have to manually migrate every time you change your Payload Config. This only works in development mode, and should not be mixed with manually running [`migrate`](/docs/database/migrations) commands.
+The first is [`db push`](https://orm.drizzle.team/kit-docs/overview#prototyping-with-db-push), which automatically pushes changes you make to your Nextbase CMS Config (and therefore, Drizzle schema) to your database so you don't have to manually migrate every time you change your Nextbase CMS Config. This only works in development mode, and should not be mixed with manually running [`migrate`](/docs/database/migrations) commands.
 
 You will be warned if any changes that you make will entail data loss while in development mode. Push is enabled by default, but you can opt out if you'd like.
 
-Alternatively, you can disable `push` and rely solely on migrations to keep your local database in sync with your Payload Config.
+Alternatively, you can disable `push` and rely solely on migrations to keep your local database in sync with your Nextbase CMS Config.
 
 ## Renamed array and select tables
 
-Payload stores some data in extra tables named after the collection or global: `_locales` for localized fields, `_rels` for relationships, `_texts` for `hasMany` text fields and `_numbers` for `hasMany` number fields. An `array` field or `hasMany` `select` field with the same name, such as an array called `numbers`, gets a `_field` suffix instead. For example, the table is `posts_numbers_field` rather than `posts_numbers`.
+Nextbase CMS stores some data in extra tables named after the collection or global: `_locales` for localized fields, `_rels` for relationships, `_texts` for `hasMany` text fields and `_numbers` for `hasMany` number fields. An `array` field or `hasMany` `select` field with the same name, such as an array called `numbers`, gets a `_field` suffix instead. For example, the table is `posts_numbers_field` rather than `posts_numbers`.
 
-This can also happen after a field is added. If a `posts` collection already has a `numbers` array and you add a `hasMany` number field, the array table moves from `posts_numbers` to `posts_numbers_field`. Tables nested in the array move with it, for example `posts_numbers_items` to `posts_numbers_field_items` and `posts_numbers_locales` to `posts_numbers_field_locales`. Payload logs a warning in development that lists each renamed table.
+This can also happen after a field is added. If a `posts` collection already has a `numbers` array and you add a `hasMany` number field, the array table moves from `posts_numbers` to `posts_numbers_field`. Tables nested in the array move with it, for example `posts_numbers_items` to `posts_numbers_field_items` and `posts_numbers_locales` to `posts_numbers_field_locales`. Nextbase CMS logs a warning in development that lists each renamed table.
 
 To keep the existing rows, rename the array table and its nested tables in your migration before the new `posts_numbers` table is created. Setting `dbName` on the array chooses its new table name instead of `posts_numbers_field`, but the existing rows still have to be moved there.
 
 ## Migration workflows
 
-In SQLite, migrations are a fundamental aspect of working with Payload and you should become familiar with how they work.
+In SQLite, migrations are a fundamental aspect of working with Nextbase CMS and you should become familiar with how they work.
 
 For more information about migrations, [click here](./migrations#when-to-run-migrations).
 
@@ -124,7 +124,7 @@ For more information about migrations, [click here](./migrations#when-to-run-mig
 
 ### beforeSchemaInit
 
-Runs before the schema is built. You can use this hook to extend your database structure with tables that won't be managed by Payload.
+Runs before the schema is built. You can use this hook to extend your database structure with tables that won't be managed by Nextbase CMS.
 
 ```ts
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
@@ -147,7 +147,7 @@ sqliteAdapter({
 })
 ```
 
-One use case is preserving your existing database structure when migrating to Payload. By default, Payload drops the current database schema, which may not be desirable in this scenario.
+One use case is preserving your existing database structure when migrating to Nextbase CMS. By default, Nextbase CMS drops the current database schema, which may not be desirable in this scenario.
 To quickly generate the Drizzle schema from your database you can use [Drizzle Introspection](https://orm.drizzle.team/kit-docs/commands#introspect--pull)
 You should get the `schema.ts` file which may look like this:
 
@@ -201,12 +201,12 @@ sqliteAdapter({
 })
 ```
 
-Make sure Payload doesn't overlap table names with its collections. For example, if you already have a collection with slug "users", you should either change the slug or `dbName` to change the table name for this collection.
+Make sure Nextbase CMS doesn't overlap table names with its collections. For example, if you already have a collection with slug "users", you should either change the slug or `dbName` to change the table name for this collection.
 
 ### afterSchemaInit
 
-Runs after the Drizzle schema is built. You can use this hook to modify the schema with features that aren't supported by Payload, or if you want to add a column that you don't want to be in the Payload config.
-To extend a table, Payload exposes `extendTable` utility to the args. You can refer to the [Drizzle documentation](https://orm.drizzle.team/docs/sql-schema-declaration).
+Runs after the Drizzle schema is built. You can use this hook to modify the schema with features that aren't supported by Nextbase CMS, or if you want to add a column that you don't want to be in the Nextbase CMS config.
+To extend a table, Nextbase CMS exposes `extendTable` utility to the args. You can refer to the [Drizzle documentation](https://orm.drizzle.team/docs/sql-schema-declaration).
 The following example adds the `extra_integer_column` column and a composite index on `country` and `city` columns.
 
 ```ts
@@ -255,7 +255,7 @@ export default buildConfig({
 ### Note for generated schema:
 
 Columns and tables, added in schema hooks won't be added to the generated via `payload generate:db-schema` Drizzle schema.
-If you want them to be there, you either have to edit this file manually or mutate the internal Payload "raw" SQL schema in the `beforeSchemaInit`:
+If you want them to be there, you either have to edit this file manually or mutate the internal Nextbase CMS "raw" SQL schema in the `beforeSchemaInit`:
 
 ```ts
 import { sqliteAdapter } from '@payloadcms/db-sqlite'

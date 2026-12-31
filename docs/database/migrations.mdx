@@ -3,10 +3,10 @@ title: Migrations
 label: Migrations
 order: 20
 keywords: database, migrations, ddl, sql, mongodb, postgres, documentation, Content Management System, cms, headless, typescript, node, react, nextjs
-desc: Payload features first-party database migrations all done in TypeScript.
+desc: Nextbase CMS features first-party database migrations all done in TypeScript.
 ---
 
-Payload exposes a full suite of migration controls available for your use. Migration commands are accessible via
+Nextbase CMS exposes a full suite of migration controls available for your use. Migration commands are accessible via
 the `npm run payload` command in your project directory.
 
 Ensure you have an npm script called "payload" in your `package.json` file.
@@ -20,14 +20,14 @@ Ensure you have an npm script called "payload" in your `package.json` file.
 ```
 
 <Banner>
-  Note that you need to run Payload migrations through the package manager that
-  you are using, because Payload should not be globally installed on your
+  Note that you need to run Nextbase CMS migrations through the package manager that
+  you are using, because Nextbase CMS should not be globally installed on your
   system.
 </Banner>
 
 ## Migration file contents
 
-Payload stores all created migrations in a folder that you can specify. By default, migrations are stored
+Nextbase CMS stores all created migrations in a folder that you can specify. By default, migrations are stored
 in `./src/migrations`.
 
 A migration file has two exports - an `up` function, which is called when a migration is executed, and a `down` function
@@ -58,7 +58,7 @@ With transactions disabled, migration changes are not automatically rolled back 
 
 ### Using database directly with the transaction
 
-Additionally, you can bypass Payload's layer entirely and perform operations directly on your underlying database within the active transaction:
+Additionally, you can bypass Nextbase CMS's layer entirely and perform operations directly on your underlying database within the active transaction:
 
 ### MongoDB:
 
@@ -101,7 +101,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
 ## Migrations Directory
 
 Each DB adapter has an optional property `migrationDir` where you can override where you want your migrations to be
-stored/read. If this is not specified, Payload will check the default and possibly make a best effort to find your
+stored/read. If this is not specified, Nextbase CMS will check the default and possibly make a best effort to find your
 migrations directory by searching in common locations ie. `./src/migrations`, `./dist/migrations`, `./migrations`, etc.
 
 All database adapters should implement similar migration patterns, but there will be small differences based on the
@@ -189,46 +189,46 @@ In this case, you can create a migration by running `pnpm payload migrate:create
 
 #### Postgres#postgres-migrations
 
-In relational databases like Postgres, migrations are a bit more important, because each time you add a new field or a new collection, you'll need to update the shape of your database to match your Payload Config (otherwise you'll see errors upon trying to read / write your data).
+In relational databases like Postgres, migrations are a bit more important, because each time you add a new field or a new collection, you'll need to update the shape of your database to match your Nextbase CMS Config (otherwise you'll see errors upon trying to read / write your data).
 
-That means that Postgres users of Payload should become familiar with the entire migration workflow from top to bottom.
+That means that Postgres users of Nextbase CMS should become familiar with the entire migration workflow from top to bottom.
 
 Here is an overview of a common workflow for working locally against a development database, creating migrations, and then running migrations against your production database before deploying.
 
 **1 - work locally using push mode**
 
-Payload uses Drizzle ORM's powerful `push` mode to automatically sync data changes to your database for you while in development mode. By default, this is enabled and is the suggested workflow to using Postgres and Payload while doing local development.
+Nextbase CMS uses Drizzle ORM's powerful `push` mode to automatically sync data changes to your database for you while in development mode. By default, this is enabled and is the suggested workflow to using Postgres and Nextbase CMS while doing local development.
 
-You can disable this setting and solely use migrations to manage your local development database (pass `push: false` to your Postgres adapter), but if you do disable it, you may see frequent errors while running development mode. This is because Payload will have updated to your new data shape, but your local database will not have updated.
+You can disable this setting and solely use migrations to manage your local development database (pass `push: false` to your Postgres adapter), but if you do disable it, you may see frequent errors while running development mode. This is because Nextbase CMS will have updated to your new data shape, but your local database will not have updated.
 
 For this reason, we suggest that you leave `push` as its default setting and treat your local dev database as a sandbox.
 
 For more information about push mode and prototyping in development, [click here](./postgres#prototyping-in-development-mode).
 
-The typical workflow in Payload is to build out your Payload configs, install plugins, and make progress in development mode - allowing Drizzle to push your changes to your local database for you. Once you're finished, you can create a migration.
+The typical workflow in Nextbase CMS is to build out your Nextbase CMS configs, install plugins, and make progress in development mode - allowing Drizzle to push your changes to your local database for you. Once you're finished, you can create a migration.
 
 But importantly, you do not need to run migrations against your development database, because Drizzle will have already pushed your changes to your database for you.
 
 <Banner type="warning">
   Warning: do not mix "push" and migrations with your local development
-  database. If you use "push" locally, and then try to migrate, Payload will
+  database. If you use "push" locally, and then try to migrate, Nextbase CMS will
   throw a warning, telling you that these two methods are not meant to be used
   interchangeably.
 </Banner>
 
 **2 - create a migration**
 
-Once you're done with working in your Payload Config, you can create a migration. It's best practice to try and complete a specific task or fully build out a feature before you create a migration.
+Once you're done with working in your Nextbase CMS Config, you can create a migration. It's best practice to try and complete a specific task or fully build out a feature before you create a migration.
 
 But once you're ready, you can run `pnpm payload migrate:create`, which will perform the following steps for you:
 
-- We will look for any existing migrations, and automatically generate SQL changes necessary to convert your schema from its prior state to the new state of your Payload Config
+- We will look for any existing migrations, and automatically generate SQL changes necessary to convert your schema from its prior state to the new state of your Nextbase CMS Config
 - We will then create a new migration file in your `/migrations` folder that contains all the SQL necessary to be run
 
 We won't immediately run this migration for you, however.
 
 <Banner type="success">
-  Tip: migrations created by Payload are relatively programmatic in nature, so
+  Tip: migrations created by Nextbase CMS are relatively programmatic in nature, so
   there should not be any surprises, but before you check in the created
   migration it's a good idea to always double-check the contents of the
   migration files.
@@ -236,7 +236,7 @@ We won't immediately run this migration for you, however.
 
 **3 - set up your build process to run migrations**
 
-Generally, you want to run migrations before you build Payload for production. This typically happens in your CI pipeline and can usually be configured on platforms like Payload Cloud, Vercel, or Netlify by specifying your build script.
+Generally, you want to run migrations before you build Nextbase CMS for production. This typically happens in your CI pipeline and can usually be configured on platforms like Payload Cloud, Vercel, or Netlify by specifying your build script.
 
 A common set of scripts in a `package.json`, set up to run migrations in CI, might look like this:
 
@@ -262,9 +262,9 @@ A common set of scripts in a `package.json`, set up to run migrations in CI, mig
 
 In the example above, we've specified a `ci` script which we can use as our "build script" in the platform that we are deploying to production with.
 
-This will require that your build pipeline can connect to your database, and it will simply run the `payload migrate` command prior to starting the build process. By calling `payload migrate`, Payload will automatically execute any migrations in your `/migrations` folder that have not yet been executed against your production database, in the order that they were created.
+This will require that your build pipeline can connect to your database, and it will simply run the `payload migrate` command prior to starting the build process. By calling `payload migrate`, Nextbase CMS will automatically execute any migrations in your `/migrations` folder that have not yet been executed against your production database, in the order that they were created.
 
-If it fails, the deployment will be rejected. But now, with your build script set up to run your migrations, you will be all set! Next time you deploy, your CI will execute the required migrations for you, and your database will be caught up with the shape that your Payload Config requires.
+If it fails, the deployment will be rejected. But now, with your build script set up to run your migrations, you will be all set! Next time you deploy, your CI will execute the required migrations for you, and your database will be caught up with the shape that your Nextbase CMS Config requires.
 
 ## Running migrations in production
 
@@ -289,17 +289,17 @@ export default buildConfig({
 })
 ```
 
-Passing your migrations as shown above will tell Payload, in production only, to execute any migrations that need to be run prior to completing the initialization of Payload. This is ideal for long-running services where Payload will only be initialized at startup.
+Passing your migrations as shown above will tell Nextbase CMS, in production only, to execute any migrations that need to be run prior to completing the initialization of Nextbase CMS. This is ideal for long-running services where Nextbase CMS will only be initialized at startup.
 
 <Banner type="warning">
-  **Warning:** if Payload is instructed to run migrations in production, this
+  **Warning:** if Nextbase CMS is instructed to run migrations in production, this
   may slow down serverless cold starts on platforms such as Vercel. Generally,
   this option should only be used for long-running servers / containers.
 </Banner>
 
 ## Environment-Specific Configurations and Migrations
 
-Your configuration may include environment-specific settings (e.g., enabling a plugin only in production). If you generate migrations without considering the environment, it can lead to discrepancies and issues. When running migrations locally, Payload uses the development environment, which might miss production-specific configurations. Similarly, running migrations in production could miss development-specific entities.
+Your configuration may include environment-specific settings (e.g., enabling a plugin only in production). If you generate migrations without considering the environment, it can lead to discrepancies and issues. When running migrations locally, Nextbase CMS uses the development environment, which might miss production-specific configurations. Similarly, running migrations in production could miss development-specific entities.
 
 This is an easy oversight, so be mindful of any environment-specific logic in your config when handling migrations.
 
@@ -311,10 +311,10 @@ This is an easy oversight, so be mindful of any environment-specific logic in yo
 
 ## Custom database schema
 
-You may run into a scenario where you want to add additional database schema beyond what Payload builds from the config. When extending a Payload-managed SQL database, define custom tables, columns, and foreign keys through the adapter's `beforeSchemaInit` or `afterSchemaInit` hooks. These additions become part of the Drizzle schema used by development schema push and generated migration snapshots. Use `afterSchemaInit` when referencing Payload-generated tables. See the [Postgres](/docs/database/postgres#drizzle-schema-hooks) and [SQLite](/docs/database/sqlite#drizzle-schema-hooks) schema hook documentation.
+You may run into a scenario where you want to add additional database schema beyond what Nextbase CMS builds from the config. When extending a Payload-managed SQL database, define custom tables, columns, and foreign keys through the adapter's `beforeSchemaInit` or `afterSchemaInit` hooks. These additions become part of the Drizzle schema used by development schema push and generated migration snapshots. Use `afterSchemaInit` when referencing Payload-generated tables. See the [Postgres](/docs/database/postgres#drizzle-schema-hooks) and [SQLite](/docs/database/sqlite#drizzle-schema-hooks) schema hook documentation.
 
-Generated migrations require the previous migration snapshot to match the database being migrated. Changing the schema from a hook will not update an earlier snapshot. Establish a matching baseline with the previous Payload version before generating an upgrade migration.
+Generated migrations require the previous migration snapshot to match the database being migrated. Changing the schema from a hook will not update an earlier snapshot. Establish a matching baseline with the previous Nextbase CMS version before generating an upgrade migration.
 
-Direct SQL queries and custom migrations are supported. You are responsible for preserving database objects and dependencies that are not represented in Payload's schema and migration history.
+Direct SQL queries and custom migrations are supported. You are responsible for preserving database objects and dependencies that are not represented in Nextbase CMS's schema and migration history.
 
 Development schema push can make destructive changes, including to tables defined through schema hooks. Review the prompt warnings when developing, and use reviewed migrations with `push: false` for production databases.

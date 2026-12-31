@@ -2,16 +2,16 @@
 title: Production Deployment
 label: Deployment
 order: 10
-desc: When your Payload based app is ready, tested, looking great, it is time to deploy. Learn how to deploy your app and what to consider before deployment.
+desc: When your Nextbase CMS based app is ready, tested, looking great, it is time to deploy. Learn how to deploy your app and what to consider before deployment.
 keywords: deployment, production, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
 <Banner type="success">
-  So you've developed a Payload app, it's fully tested, and running great
+  So you've developed a Nextbase CMS app, it's fully tested, and running great
   locally. Now it's time to launch. **Awesome! Great work!** Now, what's next?
 </Banner>
 
-There are many ways to deploy Payload to a production environment. When evaluating how you will deploy Payload, you need
+There are many ways to deploy Nextbase CMS to a production environment. When evaluating how you will deploy Nextbase CMS, you need
 to consider these main aspects:
 
 1. [Basics](#basics)
@@ -20,38 +20,38 @@ to consider these main aspects:
 1. [Permanent File Storage](#file-storage)
 1. [Docker](#docker)
 
-Payload can be deployed _anywhere that its host framework can run_ — anywhere Next.js or TanStack Start runs, including Vercel, Netlify, SST, DigitalOcean, AWS, and more. Because it's open source, you can self-host it.
+Nextbase CMS can be deployed _anywhere that its host framework can run_ — anywhere Next.js or TanStack Start runs, including Vercel, Netlify, SST, DigitalOcean, AWS, and more. Because it's open source, you can self-host it.
 
 <VideoDrawer
   id="8jPNsLX7XGg"
-  label="Deploy Payload on Cloudflare Workers"
-  drawerTitle="Deploy Payload on Cloudflare Workers"
+  label="Deploy Nextbase CMS on Cloudflare Workers"
+  drawerTitle="Deploy Nextbase CMS on Cloudflare Workers"
 />
 <VideoDrawer
   id="Teug6mTdRsg"
-  label="Deploy Payload with Cloudflare Workers (Full Guide)"
-  drawerTitle="Deploy Payload with Cloudflare Workers (Full Guide)"
+  label="Deploy Nextbase CMS with Cloudflare Workers (Full Guide)"
+  drawerTitle="Deploy Nextbase CMS with Cloudflare Workers (Full Guide)"
 />
 <VideoDrawer
   id="7jAYKaRaI30"
-  label="Deploy Payload on Vercel"
-  drawerTitle="Deploy Payload on Vercel in minutes with our one click templates"
+  label="Deploy Nextbase CMS on Vercel"
+  drawerTitle="Deploy Nextbase CMS on Vercel in minutes with our one click templates"
 />
 
-But it's important to remember that most Payload projects will also need a database, file storage, an email provider, and a CDN. Make sure you have all of the requirements that your project needs, no matter what deployment platform you choose.
+But it's important to remember that most Nextbase CMS projects will also need a database, file storage, an email provider, and a CDN. Make sure you have all of the requirements that your project needs, no matter what deployment platform you choose.
 
 ## Basics
 
-Payload's build is driven by whichever framework hosts the Admin Panel. On Next.js it uses the [Next.js build process](https://nextjs.org/docs/app/building-your-application/deploying); on TanStack Start it uses the [Vite](https://vite.dev) build. Either way, if you've used `create-payload-app` to create your project, executing the `build` npm script will build Payload for production. The Next.js-specific `next.config` and `standalone` details below apply only to Next.js deployments.
+Nextbase CMS's build is driven by whichever framework hosts the Admin Panel. On Next.js it uses the [Next.js build process](https://nextjs.org/docs/app/building-your-application/deploying); on TanStack Start it uses the [Vite](https://vite.dev) build. Either way, if you've used `create-payload-app` to create your project, executing the `build` npm script will build Nextbase CMS for production. The Next.js-specific `next.config` and `standalone` details below apply only to Next.js deployments.
 
 ## Security
 
-Payload features a suite of security features that you can rely on to strengthen your application's security. When
+Nextbase CMS features a suite of security features that you can rely on to strengthen your application's security. When
 deploying to Production, it's a good idea to double-check that you are making proper use of each of them.
 
 ### The Secret Key
 
-When you initialize Payload, you provide it with a `secret` property. This property should be impossible to guess and
+When you initialize Nextbase CMS, you provide it with a `secret` property. This property should be impossible to guess and
 extremely difficult for brute-force attacks to crack. Make sure your Production `secret` is a long, complex string.
 
 ### Double-check and thoroughly test all Access Control
@@ -60,7 +60,7 @@ Because _**you**_ are in complete control of who can do what with your data, you
 wield that power responsibly before deploying to Production.
 
 <Banner type="error">
-**By default, all Access Control functions require that a user is successfully logged in to Payload to create, read, update, or delete data.**
+**By default, all Access Control functions require that a user is successfully logged in to Nextbase CMS to create, read, update, or delete data.**
 
 But, if you allow public user registration, for example, you will want to make sure that your access control functions are more strict - permitting **only appropriate users** to perform appropriate actions.
 
@@ -68,18 +68,18 @@ But, if you allow public user registration, for example, you will want to make s
 
 ### Running in Production
 
-Depending on where you deploy Payload, you may need to provide a start script to your deployment platform in order to start up Payload in production mode.
+Depending on where you deploy Nextbase CMS, you may need to provide a start script to your deployment platform in order to start up Nextbase CMS in production mode.
 
 Note that this is different than running your framework's dev server. Generally, Next.js apps come configured with a `start` script which runs `next start`, while TanStack Start apps come configured with a `start` script that serves the built server bundle.
 
 ### Secure Cookie Settings
 
-You should be using an SSL certificate for production Payload instances, which means you
+You should be using an SSL certificate for production Nextbase CMS instances, which means you
 can [enable secure cookies](/docs/authentication/overview) in your Authentication-enabled Collection configs.
 
 ### HTTP Security Headers
 
-Payload does not automatically configure application-specific HTTP security headers because the appropriate values depend on your customizations, embedding requirements, domains, and deployment environment. Before deploying to production, evaluate headers such as `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, and `Strict-Transport-Security` for your application.
+Nextbase CMS does not automatically configure application-specific HTTP security headers because the appropriate values depend on your customizations, embedding requirements, domains, and deployment environment. Before deploying to production, evaluate headers such as `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, and `Strict-Transport-Security` for your application.
 
 For implementation guidance, see the official [Next.js headers](https://nextjs.org/docs/app/api-reference/config/next-config-js/headers) and [Content Security Policy](https://nextjs.org/docs/app/guides/content-security-policy) documentation. TanStack Start users can configure response headers with [middleware](https://tanstack.com/start/latest/docs/framework/react/guide/middleware) or [server function utilities](https://tanstack.com/start/latest/docs/framework/react/guide/server-functions).
 
@@ -97,15 +97,15 @@ Here, `'self'` allows the CMS origin and `https://preview.vercel.app` allows the
 
 ### Preventing API Abuse
 
-Payload comes with a robust set of built-in anti-abuse measures, such as locking out users after X amount of failed
+Nextbase CMS comes with a robust set of built-in anti-abuse measures, such as locking out users after X amount of failed
 login attempts, GraphQL query complexity limits, max `depth` settings, and
 more. [Click here to learn more](/docs/production/preventing-abuse).
 
 ## Database
 
-Payload can be used with any Postgres database or MongoDB-compatible database including AWS DocumentDB or Azure Cosmos DB. Make sure your production environment has access to the database that Payload uses.
+Nextbase CMS can be used with any Postgres database or MongoDB-compatible database including AWS DocumentDB or Azure Cosmos DB. Make sure your production environment has access to the database that Nextbase CMS uses.
 
-Out of the box, Payload templates pass the `process.env.DATABASE_URL` environment variable to its database adapters, so make sure you've got that environment variable (and all others that you use) assigned in your deployment platform.
+Out of the box, Nextbase CMS templates pass the `process.env.DATABASE_URL` environment variable to its database adapters, so make sure you've got that environment variable (and all others that you use) assigned in your deployment platform.
 
 ### DocumentDB
 
@@ -150,8 +150,8 @@ You can also add [`indexSortableFields`](/docs/configuration/overview) to index 
 
 ## File storage
 
-If you are using Payload to [manage file uploads](/docs/upload/overview), you need to consider where your uploaded files
-will be permanently stored. If you do not use Payload for file uploads, then this section does not impact your app
+If you are using Nextbase CMS to [manage file uploads](/docs/upload/overview), you need to consider where your uploaded files
+will be permanently stored. If you do not use Nextbase CMS for file uploads, then this section does not impact your app
 whatsoever.
 
 ### Persistent vs Ephemeral Filesystems
@@ -179,18 +179,18 @@ perpetually.
 <Banner type="error">
   **Warning:**
 
-If you rely on Payload's **Upload** functionality, make sure you either use a host
+If you rely on Nextbase CMS's **Upload** functionality, make sure you either use a host
 with a persistent filesystem or have an integration with a third-party file host like Amazon S3.
 
 </Banner>
 
 ### Using cloud storage providers
 
-If you don't use Payload's `upload` functionality, you can completely disregard this section.
+If you don't use Nextbase CMS's `upload` functionality, you can completely disregard this section.
 
-But, if you do, and you still want to use an ephemeral filesystem provider, you can use one of Payload's official cloud storage plugins or write your own to save the files your users upload to a more permanent storage solution like Amazon S3 or DigitalOcean Spaces.
+But, if you do, and you still want to use an ephemeral filesystem provider, you can use one of Nextbase CMS's official cloud storage plugins or write your own to save the files your users upload to a more permanent storage solution like Amazon S3 or DigitalOcean Spaces.
 
-Payload provides a list of official cloud storage adapters for you to use:
+Nextbase CMS provides a list of official cloud storage adapters for you to use:
 
 - [Azure Blob Storage](https://github.com/payloadcms/payload/tree/main/packages/storage-azure)
 - [Google Cloud Storage](https://github.com/payloadcms/payload/tree/main/packages/storage-gcs)
@@ -201,12 +201,12 @@ Follow the docs to configure any one of these storage providers. For local devel
 
 ## Docker
 
-This is an example of a multi-stage docker build of Payload for production. Ensure you are setting your environment
+This is an example of a multi-stage docker build of Nextbase CMS for production. Ensure you are setting your environment
 variables on deployment, like `PAYLOAD_SECRET`, `PAYLOAD_CONFIG_PATH`, and `DATABASE_URL` if needed. If you don't want to have a DB connection and your build requires that, learn [here](./building-without-a-db-connection) how to prevent that.
 
 ### Next.js
 
-Pass `output: 'standalone'` to `withPayload` so Next.js includes the dependencies Payload uses to detect file types for uploads stored on disk.
+Pass `output: 'standalone'` to `withPayload` so Next.js includes the dependencies Nextbase CMS uses to detect file types for uploads stored on disk.
 
 ```js
 // next.config.js
@@ -400,7 +400,7 @@ volumes:
 
 ## Cloudflare Workers
 
-Payload runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/) with a [D1](https://developers.cloudflare.com/d1/) database (`@payloadcms/db-d1-sqlite`) and [R2](https://developers.cloudflare.com/r2/) storage (`@payloadcms/storage-r2`). Workers can't run `sharp`, so turn off `crop` and `focalPoint` on upload collections.
+Nextbase CMS runs on [Cloudflare Workers](https://developers.cloudflare.com/workers/) with a [D1](https://developers.cloudflare.com/d1/) database (`@payloadcms/db-d1-sqlite`) and [R2](https://developers.cloudflare.com/r2/) storage (`@payloadcms/storage-r2`). Workers can't run `sharp`, so turn off `crop` and `focalPoint` on upload collections.
 
 The Workers Free plan allows 10 ms of CPU time per request, which logging in and rendering the Admin Panel exceed. Plan on [Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/) to run the Admin Panel.
 
@@ -434,16 +434,16 @@ export default withPayload(
 )
 ```
 
-`withPayload` detects the Worker environments and bundles all of Payload into them, since `workerd` can't load packages from `node_modules` at runtime.
+`withPayload` detects the Worker environments and bundles all of Nextbase CMS into them, since `workerd` can't load packages from `node_modules` at runtime.
 
 Your `wrangler.jsonc` needs these compatibility flags:
 
-- `nodejs_compat`, for the Node.js APIs Payload uses
+- `nodejs_compat`, for the Node.js APIs Nextbase CMS uses
 - `disable_nodejs_console_module`, because React's development build calls `console.createTask`, which `workerd`'s native `node:console` throws on
 
-Use a `compatibility_date` of `2026-11-17` or later, which turns on the new module registry. It defines `import.meta.url` in the deployed Worker, which Payload and the usual `dirname` lines in your config read when they load. On an older date, add the `new_module_registry` flag.
+Use a `compatibility_date` of `2026-11-17` or later, which turns on the new module registry. It defines `import.meta.url` in the deployed Worker, which Nextbase CMS and the usual `dirname` lines in your config read when they load. On an older date, add the `new_module_registry` flag.
 
-Read bindings in your Payload config from `cloudflare:workers`:
+Read bindings in your Nextbase CMS config from `cloudflare:workers`:
 
 ```ts
 import { env } from 'cloudflare:workers'
@@ -454,6 +454,6 @@ export default buildConfig({
 })
 ```
 
-The Payload CLI provides `cloudflare:workers` through wrangler's [`getPlatformProxy()`](https://developers.cloudflare.com/workers/wrangler/api/#getplatformproxy), so commands like `payload migrate` use the same local bindings as `vite dev`. Set `PAYLOAD_CLOUDFLARE_REMOTE=true` to use the bindings marked `"remote": true` in your wrangler config instead, for example to migrate your deployed D1 database. Secrets still come from `.dev.vars`, since wrangler can't read them back from Cloudflare. If a migration encrypts or signs anything, run it with the Worker's `PAYLOAD_SECRET`, for example by reading `process.env.PAYLOAD_SECRET` first in your config like the template does. If you set `persistState: { path }` in the Cloudflare Vite plugin, set `PAYLOAD_CLOUDFLARE_PERSIST_TO` to the same path so the CLI opens the same local data. The CLI waits for promises passed to `waitUntil` before it exits.
+The Nextbase CMS CLI provides `cloudflare:workers` through wrangler's [`getPlatformProxy()`](https://developers.cloudflare.com/workers/wrangler/api/#getplatformproxy), so commands like `payload migrate` use the same local bindings as `vite dev`. Set `PAYLOAD_CLOUDFLARE_REMOTE=true` to use the bindings marked `"remote": true` in your wrangler config instead, for example to migrate your deployed D1 database. Secrets still come from `.dev.vars`, since wrangler can't read them back from Cloudflare. If a migration encrypts or signs anything, run it with the Worker's `PAYLOAD_SECRET`, for example by reading `process.env.PAYLOAD_SECRET` first in your config like the template does. If you set `persistState: { path }` in the Cloudflare Vite plugin, set `PAYLOAD_CLOUDFLARE_PERSIST_TO` to the same path so the CLI opens the same local data. The CLI waits for promises passed to `waitUntil` before it exits.
 
-Drizzle Kit needs Node, so Payload can't push schema changes from inside `workerd`. During `vite dev`, `@payloadcms/tanstack-start` pushes them from a Node process when the dev server starts and whenever your config changes, and requests wait until it's done. Production doesn't push, so create migrations with `payload migrate:create` before you deploy.
+Drizzle Kit needs Node, so Nextbase CMS can't push schema changes from inside `workerd`. During `vite dev`, `@payloadcms/tanstack-start` pushes them from a Node process when the dev server starts and whenever your config changes, and requests wait until it's done. Production doesn't push, so create migrations with `payload migrate:create` before you deploy.

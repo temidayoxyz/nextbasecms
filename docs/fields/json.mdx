@@ -12,7 +12,7 @@ The JSON Field saves raw JSON to the database and provides the [Admin Panel](../
 <LightDarkImage
   srcLight="https://payloadcms.com/images/docs/fields/json.png"
   srcDark="https://payloadcms.com/images/docs/fields/json-dark.png"
-  alt="Shows a JSON field in the Payload Admin Panel"
+  alt="Shows a JSON field in the Nextbase CMS Admin Panel"
   caption="This field is using the `monaco-react` editor syntax highlighting."
 />
 
@@ -93,9 +93,9 @@ export const ExampleCollection: CollectionConfig = {
 
 ## JSON Schema Validation
 
-Payload JSON fields fully support the [JSON schema](https://json-schema.org/) standard. By providing a schema in your field config, the editor will be guided in the admin UI, getting typeahead for properties and their formats automatically. When the document is saved, the default validation will prevent saving any invalid data in the field according to the schema in your config.
+Nextbase CMS JSON fields fully support the [JSON schema](https://json-schema.org/) standard. By providing a schema in your field config, the editor will be guided in the admin UI, getting typeahead for properties and their formats automatically. When the document is saved, the default validation will prevent saving any invalid data in the field according to the schema in your config.
 
-If you only provide a URL to a schema, Payload will fetch the desired schema if it is publicly available. If not, it is recommended to add the schema directly to your config or import it from another file so that it can be implemented consistently in your project.
+If you only provide a URL to a schema, Nextbase CMS will fetch the desired schema if it is publicly available. If not, it is recommended to add the schema directly to your config or import it from another file so that it can be implemented consistently in your project.
 
 ### Local JSON Schema
 

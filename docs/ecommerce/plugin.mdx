@@ -8,7 +8,7 @@ keywords: plugins, ecommerce, stripe, plugin, nextbase, cms, shop, payments
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload Config](/docs/configuration/overview), call the plugin with:
+In the `plugins` array of your [Nextbase CMS Config](/docs/configuration/overview), call the plugin with:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -49,7 +49,7 @@ export default config
 | `carts`        | `object`           | Configuration for carts collection. [More](#carts)                                                                       |
 | `currencies`   | `object`           | Supported currencies by the store. [More](#currencies)                                                                   |
 | `customers`    | `object`           | Used to provide the customers slug. [More](#customers)                                                                   |
-| `inventory`    | `boolean` `object` | Enable inventory tracking within Payload. Defaults to `true`. [More](#inventory)                                         |
+| `inventory`    | `boolean` `object` | Enable inventory tracking within Nextbase CMS. Defaults to `true`. [More](#inventory)                                         |
 | `payments`     | `object`           | Configuring payments and supported payment methods. [More](#payments)                                                    |
 | `products`     | `object`           | Configuration for products, variants collections and more. [More](#products)                                             |
 | `orders`       | `object`           | Configuration for orders collection. [More](#orders)                                                                     |
@@ -612,7 +612,7 @@ import { EUR } from '@payloadcms/plugin-ecommerce'
 
 ## Inventory
 
-The `inventory` option is used to enable or disable inventory tracking within Payload. It defaults to `true`. It also takes an object:
+The `inventory` option is used to enable or disable inventory tracking within Nextbase CMS. It defaults to `true`. It also takes an object:
 
 | Option      | Type     | Description                                                               |
 | ----------- | -------- | ------------------------------------------------------------------------- |
@@ -683,7 +683,7 @@ payments: {
 The Stripe adapter is used to integrate with the Stripe payment gateway. It requires a secret key, publishable key, and optionally webhook secret.
 
 <Banner type="info">
-  Note that Payload will not install the Stripe SDK package for you
+  Note that Nextbase CMS will not install the Stripe SDK package for you
   automatically, so you will need to install it yourself:
 
 ```
@@ -697,7 +697,7 @@ pnpm add stripe
 | `secretKey`      | `string`           | Required for communicating with the Stripe API in the backend.                                                                                                                       |
 | `publishableKey` | `string`           | Required for communicating with the Stripe API in the client side.                                                                                                                   |
 | `webhookSecret`  | `string`           | The webhook secret used to verify incoming webhook requests from Stripe.                                                                                                             |
-| `webhooks`       | `WebhookHandler[]` | An array of webhook handlers to register within Payload's REST API for Stripe to callback.                                                                                           |
+| `webhooks`       | `WebhookHandler[]` | An array of webhook handlers to register within Nextbase CMS's REST API for Stripe to callback.                                                                                           |
 | `apiVersion`     | `string`           | The Stripe API version to use. See [docs](https://stripe.com/docs/api/versioning). This will be deprecated soon by Stripe's SDK, configure the API version in your Stripe Dashboard. |
 | `appInfo`        | `object`           | The application info to pass to Stripe. See [docs](https://stripe.com/docs/api/app_info).                                                                                            |
 
@@ -933,11 +933,11 @@ transactions: {
 
 ## Translations
 
-The plugin includes translations for admin UI labels and messages under the `plugin-ecommerce` namespace. To add the plugin's translations to your Payload config, use the `i18n.translations` key.
+The plugin includes translations for admin UI labels and messages under the `plugin-ecommerce` namespace. To add the plugin's translations to your Nextbase CMS config, use the `i18n.translations` key.
 
 ### Adding translations
 
-Import the plugin translations and add them to your Payload config:
+Import the plugin translations and add them to your Nextbase CMS config:
 
 ```ts
 import { buildConfig } from 'payload'

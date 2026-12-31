@@ -66,7 +66,7 @@ export function MyCustomClientListView(props: ListViewClientProps) {
 
 ### Props
 
-Custom List Views receive a different set of props than other views because Payload pre-fetches data and pre-renders components before passing the results to your component. The exact props available depend on whether you are building a Server or Client Component.
+Custom List Views receive a different set of props than other views because Nextbase CMS pre-fetches data and pre-renders components before passing the results to your component. The exact props available depend on whether you are building a Server or Client Component.
 
 #### Server Component Props (`ListViewServerProps`)
 
@@ -82,7 +82,7 @@ Server components receive all [client props](#client-component-props-listviewcli
 | `i18n`                 | The [i18n](../configuration/i18n) object.                                             |
 | `locale`               | The active locale, if localization is enabled.                                        |
 | `params`               | Route parameters from the framework's dynamic route.                                  |
-| `payload`              | The [Payload](../local-api/overview) class.                                           |
+| `payload`              | The [Nextbase CMS](../local-api/overview) class.                                           |
 | `permissions`          | The current user's permissions.                                                       |
 | `searchParams`         | URL search parameters (page, sort, where, limit, etc.).                               |
 | `user`                 | The currently authenticated user.                                                     |
@@ -121,7 +121,7 @@ Server components receive all [client props](#client-component-props-listviewcli
 
 ### Using DefaultListView
 
-If you want to keep Payload's built-in table and controls but add your own layout around them, import and render `DefaultListView` from `@payloadcms/ui`:
+If you want to keep Nextbase CMS's built-in table and controls but add your own layout around them, import and render `DefaultListView` from `@payloadcms/ui`:
 
 ```tsx
 'use client'
@@ -169,7 +169,7 @@ All slot components (`beforeList`, `beforeListTable`, `afterList`, `afterListTab
 | `listPreferences`      | Saved user preferences for this list (columns, sort, etc.).                           |
 | `listSearchableFields` | The fields configured as searchable in the collection's admin options.                |
 | `i18n`                 | The [i18n](../configuration/i18n) object.                                             |
-| `payload`              | The [Payload](../local-api/overview) class.                                           |
+| `payload`              | The [Nextbase CMS](../local-api/overview) class.                                           |
 | `permissions`          | The current user's permissions.                                                       |
 | `user`                 | The currently authenticated user.                                                     |
 

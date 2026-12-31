@@ -2,11 +2,11 @@
 title: Select
 label: Select
 order: 30
-desc: Payload select determines which fields are selected to the result.
+desc: Nextbase CMS select determines which fields are selected to the result.
 keywords: query, documents, pagination, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-By default, Payload's APIs will return _all fields_ for a given collection or global. But, you may not need all of that data for all of your queries. Sometimes, you might want just a few fields from the response.
+By default, Nextbase CMS's APIs will return _all fields_ for a given collection or global. But, you may not need all of that data for all of your queries. Sometimes, you might want just a few fields from the response.
 
 With the Select API, you can define exactly which fields you'd like to retrieve. This can impact the performance of your queries by affecting the load on the database and the size of the response.
 
@@ -74,7 +74,7 @@ console.log(post) // { id: '1' }
 ```
 
 <Banner type="warning">
-  **Important:** To perform querying with `select` efficiently, Payload
+  **Important:** To perform querying with `select` efficiently, Nextbase CMS
   implements your `select` query on the database level. Because of that, your
   `beforeRead` and `afterRead` hooks may not receive the full `doc`. To ensure
   that some fields are always selected for your hooks / access control,
@@ -160,7 +160,7 @@ const getPosts = async () => {
 
 ## GraphQL API
 
-In the [GraphQL API](../graphql/overview), `select` is a **boolean** argument on collection and global queries (including version queries). When set to `true`, Payload builds a [Select](./select) projection from your GraphQL selection set and only loads those fields from the database.
+In the [GraphQL API](../graphql/overview), `select` is a **boolean** argument on collection and global queries (including version queries). When set to `true`, Nextbase CMS builds a [Select](./select) projection from your GraphQL selection set and only loads those fields from the database.
 
 Unlike the Local and REST APIs, you do not pass a field map. The fields you request in the GraphQL query become the select projection:
 
@@ -197,7 +197,7 @@ query {
 }
 ```
 
-Without `select: true`, GraphQL still returns only the fields in your selection set over the wire, but Payload may load the full document from the database. Passing `select: true` applies the Select API at the database level for better performance.
+Without `select: true`, GraphQL still returns only the fields in your selection set over the wire, but Nextbase CMS may load the full document from the database. Passing `select: true` applies the Select API at the database level for better performance.
 
 <Banner type="warning">
   **Important:** Because `select` is applied on the database level, your
@@ -216,7 +216,7 @@ With this feature, you can dramatically reduce the amount of JSON that is popula
 
 For example, in your content model, you might have a `Link` field which links out to a different page. When you go to retrieve these links, you really only need the `slug` of the page.
 
-Loading all of the page content, its related links, and everything else is going to be overkill and will bog down your Payload APIs. Instead, you can define the `defaultPopulate` property on your `Pages` collection, so that when Payload "populates" a related Page, it only selects the `slug` field and therefore returns significantly less JSON:
+Loading all of the page content, its related links, and everything else is going to be overkill and will bog down your Nextbase CMS APIs. Instead, you can define the `defaultPopulate` property on your `Pages` collection, so that when Nextbase CMS "populates" a related Page, it only selects the `slug` field and therefore returns significantly less JSON:
 
 ```ts
 import type { CollectionConfig } from 'payload'
@@ -244,13 +244,13 @@ To check the effect of `defaultPopulate`, fetch a record with a populated relati
 <Banner type="warning">
   **Important:** When using `defaultPopulate` on a collection with
   [Uploads](/docs/fields/upload) enabled and you want to select the `url` field,
-  it is important to specify `filename: true` as well, otherwise Payload will
+  it is important to specify `filename: true` as well, otherwise Nextbase CMS will
   not be able to construct the correct file URL, instead returning `url: null`.
 </Banner>
 
 ## Populate
 
-Setting `defaultPopulate` will enforce that each time Payload performs a "population" of a related document, only the fields specified will be queried and returned. However, you can override `defaultPopulate` with the `populate` property in the Local and REST API:
+Setting `defaultPopulate` will enforce that each time Nextbase CMS performs a "population" of a related document, only the fields specified will be queried and returned. However, you can override `defaultPopulate` with the `populate` property in the Local and REST API:
 
 **Local API:**
 

@@ -12,7 +12,7 @@ This plugin adds features that give admin users the ability to download or creat
 
 <YouTube
   id="lyAOXO5TcZw"
-  title="A simple, powerful way to manage your data in Payload: Import/Export Plugin"
+  title="A simple, powerful way to manage your data in Nextbase CMS: Import/Export Plugin"
 />
 ## Core Features
 
@@ -35,7 +35,7 @@ pnpm add @payloadcms/plugin-import-export
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload Config](/docs/configuration/overview), call the plugin with [options](#options):
+In the `plugins` array of your [Nextbase CMS Config](/docs/configuration/overview), call the plugin with [options](#options):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -56,9 +56,9 @@ export default config
 
 ## Jobs Queue Requirements
 
-By default, the plugin uses Payload's [Jobs Queue](/docs/jobs-queue/overview) for import and export operations. Queued jobs require a runner to be configured, otherwise imports and exports will stay in "pending" status and never complete.
+By default, the plugin uses Nextbase CMS's [Jobs Queue](/docs/jobs-queue/overview) for import and export operations. Queued jobs require a runner to be configured, otherwise imports and exports will stay in "pending" status and never complete.
 
-Configure `jobs.autoRun` in your Payload config so that queued jobs are processed:
+Configure `jobs.autoRun` in your Nextbase CMS config so that queued jobs are processed:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -542,7 +542,7 @@ export: {
 
 ### Column name mapping for foreign systems
 
-When importing from or exporting to a foreign system, column names rarely match your Payload field names. Use the batch `before` hooks to rename keys on the way in or out.
+When importing from or exporting to a foreign system, column names rarely match your Nextbase CMS field names. Use the batch `before` hooks to rename keys on the way in or out.
 
 #### Exporting with renamed CSV columns
 
@@ -582,7 +582,7 @@ JSON exports work the same way — the hook receives the fully-transformed batch
 
 #### Importing from foreign CSV columns
 
-Use `import.hooks.before` to rewrite incoming keys back to Payload field names. The hook receives already-unflattened documents, so foreign top-level keys like `Post Title` are still present and can be remapped to `title` before the DB write. Keys you don't include in the returned object are dropped.
+Use `import.hooks.before` to rewrite incoming keys back to Nextbase CMS field names. The hook receives already-unflattened documents, so foreign top-level keys like `Post Title` are still present and can be remapped to `title` before the DB write. Keys you don't include in the returned object are dropped.
 
 ```ts
 const importRenameMap: Record<string, string> = {
@@ -616,7 +616,7 @@ importExportPlugin({
 })
 ```
 
-CSV cell values arrive as strings. Payload coerces basic scalar types automatically on write, but if a target field has stricter validation you can coerce inside the hook (`renamed.count = Number(value)`).
+CSV cell values arrive as strings. Nextbase CMS coerces basic scalar types automatically on write, but if a target field has stricter validation you can coerce inside the hook (`renamed.count = Number(value)`).
 
 #### Field-level export rename for shared fields
 
@@ -641,7 +641,7 @@ const sharedNameField = {
 }
 ```
 
-This pattern is export-only. Field-level `hooks.beforeImport` does **not** fire for foreign columns — it's keyed by the incoming column name, so it can't pick up a column whose name doesn't already match a Payload field. For the reverse direction, use the collection-level `import.hooks.before` recipe above.
+This pattern is export-only. Field-level `hooks.beforeImport` does **not** fire for foreign columns — it's keyed by the incoming column name, so it can't pick up a column whose name doesn't already match a Nextbase CMS field. For the reverse direction, use the collection-level `import.hooks.before` recipe above.
 
 ## Field Options
 

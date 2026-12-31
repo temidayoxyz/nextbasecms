@@ -26,7 +26,7 @@ For a field with its own editor, use the converters on that field's initialized 
 
 ## Richtext to Markdown
 
-If you have access to the Payload Config and the [lexical editor config](/docs/rich-text/converters#retrieving-the-editor-config), you can convert the lexical editor state to Markdown with the following:
+If you have access to the Nextbase CMS Config and the [lexical editor config](/docs/rich-text/converters#retrieving-the-editor-config), you can convert the lexical editor state to Markdown with the following:
 
 ```ts
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
@@ -111,7 +111,7 @@ const Pages: CollectionConfig = {
 
 ## Markdown to Richtext
 
-If you have access to the Payload Config and the [lexical editor config](/docs/rich-text/converters#retrieving-the-editor-config), you can convert Markdown to the lexical editor state with the following:
+If you have access to the Nextbase CMS Config and the [lexical editor config](/docs/rich-text/converters#retrieving-the-editor-config), you can convert Markdown to the lexical editor state with the following:
 
 ```ts
 import {
@@ -129,7 +129,7 @@ const lexicalJSON = convertMarkdownToLexical({
 
 ## Converting Uploads
 
-When converting Markdown to Lexical, standard image syntax `![alt] (url)` is **not** automatically converted to Upload nodes, because Payload has no way to look up a Media document from a URL alone.
+When converting Markdown to Lexical, standard image syntax `![alt] (url)` is **not** automatically converted to Upload nodes, because Nextbase CMS has no way to look up a Media document from a URL alone.
 
 The `UploadFeature` includes a built-in transformer that recognizes a special placeholder format:
 
@@ -151,7 +151,7 @@ If you're migrating content that contains standard `![alt] (url)` image referenc
 
 ## Converting MDX
 
-Payload supports serializing and deserializing MDX content. While Markdown converters are stored on the features, MDX converters are stored on the blocks that you pass to the `BlocksFeature`.
+Nextbase CMS supports serializing and deserializing MDX content. While Markdown converters are stored on the features, MDX converters are stored on the blocks that you pass to the `BlocksFeature`.
 
 ### Defining a Custom Block
 

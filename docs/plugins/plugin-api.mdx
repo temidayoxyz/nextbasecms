@@ -6,12 +6,12 @@ desc: Use definePlugin and RegisteredPlugins to build powerful, interoperable pl
 keywords: plugins, definePlugin, RegisteredPlugins, order, cross-plugin, configuration, extensions, typescript, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-Payload's plugin system is built around a simple contract: a plugin is a function that receives a config and returns a modified config. That simplicity is intentional and permanent — the basics will never change.
+Nextbase CMS's plugin system is built around a simple contract: a plugin is a function that receives a config and returns a modified config. That simplicity is intentional and permanent — the basics will never change.
 
 This page covers the advanced plugin API that makes plugins more powerful: execution ordering via `order`, typed cross-plugin communication via `RegisteredPlugins`, and the `definePlugin` helper that ties it all together.
 
 <Banner type="warning">
-  The API on this page is **experimental**. It is safe to use across Payload's
+  The API on this page is **experimental**. It is safe to use across Nextbase CMS's
   own plugins, but the surface may change before being declared stable.
 </Banner>
 

@@ -2,7 +2,7 @@
 title: Pagination
 label: Pagination
 order: 40
-desc: Payload queries are equipped with automatic pagination so you create paginated lists of documents within your app.
+desc: Nextbase CMS queries are equipped with automatic pagination so you create paginated lists of documents within your app.
 keywords: query, documents, pagination, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
@@ -16,7 +16,7 @@ All paginated responses include documents nested within a `docs` array, and retu
 
 ## Options
 
-All Payload APIs support the pagination controls below. With them, you can create paginated lists of documents within your application:
+All Nextbase CMS APIs support the pagination controls below. With them, you can create paginated lists of documents within your application:
 
 | Control      | Default                         | Description                                                                                                      |
 | ------------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
@@ -140,7 +140,7 @@ await payload.find({
 
 Disabling pagination can improve performance by reducing the overhead of pagination calculations and improve query speed.
 
-For `find` operations within the Local API, you can disable pagination calculations and document count queries by passing `pagination: false` to the `find` local operation. If you do not specify a `limit`, Payload returns all matching documents. If you specify a positive `limit`, Payload still applies that limit.
+For `find` operations within the Local API, you can disable pagination calculations and document count queries by passing `pagination: false` to the `find` local operation. If you do not specify a `limit`, Nextbase CMS returns all matching documents. If you specify a positive `limit`, Nextbase CMS still applies that limit.
 
 You can also set `limit: 0` to return all matching documents and disable pagination automatically.
 

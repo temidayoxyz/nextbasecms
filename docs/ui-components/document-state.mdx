@@ -2,11 +2,11 @@
 title: Document State
 label: Document State
 order: 110
-desc: Communicate document locks, editing takeovers, and unsaved changes in the Payload Admin Panel.
+desc: Communicate document locks, editing takeovers, and unsaved changes in the Nextbase CMS Admin Panel.
 keywords: ui, components, document, state, locked, takeover, unsaved, leave without saving
 ---
 
-Payload's document state components communicate editing conflicts and protect users from losing work. The Admin Panel renders these states automatically during its standard document workflow; use the exports when composing or replacing an Edit View experience.
+Nextbase CMS's document state components communicate editing conflicts and protect users from losing work. The Admin Panel renders these states automatically during its standard document workflow; use the exports when composing or replacing an Edit View experience.
 
 ## Import
 
@@ -31,7 +31,7 @@ import {
 
 <ComponentPreview component="DocumentState" example="lockedDocument" />
 
-The component opens while `isActive` is true. Supply callbacks for each navigation or takeover outcome; the component coordinates its own modal visibility and clears Payload's route cache when required.
+The component opens while `isActive` is true. Supply callbacks for each navigation or takeover outcome; the component coordinates its own modal visibility and clears Nextbase CMS's route cache when required.
 
 ## Editing taken over
 
@@ -94,4 +94,4 @@ _\* An asterisk denotes that a prop is required._
 
 ## Provider requirements
 
-These components depend on the document, form, authentication, translation, modal, route-cache, and route-transition contexts supplied by the Admin Panel. They are intended for Custom Components rendered within Payload's document workflow, not standalone application status messages.
+These components depend on the document, form, authentication, translation, modal, route-cache, and route-transition contexts supplied by the Admin Panel. They are intended for Custom Components rendered within Nextbase CMS's document workflow, not standalone application status messages.

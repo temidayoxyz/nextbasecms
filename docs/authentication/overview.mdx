@@ -2,7 +2,7 @@
 title: Authentication Overview
 label: Overview
 order: 10
-desc: Payload provides highly secure user Authentication out of the box, and you can fully customize, override, or remove the default Authentication support.
+desc: Nextbase CMS provides highly secure user Authentication out of the box, and you can fully customize, override, or remove the default Authentication support.
 keywords: authentication, config, configuration, overview, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
@@ -11,7 +11,7 @@ keywords: authentication, config, configuration, overview, documentation, Conten
   title="Simplified Authentication for Headless CMS: Unlocking Reusability in One Line"
 />
 
-Authentication is a critical part of any application. Payload provides a secure, portable way to manage user accounts out of the box. Payload Authentication is designed to be used in both the [Admin Panel](../admin/overview), as well as your own external applications, completely eliminating the need for paid, third-party platforms and services.
+Authentication is a critical part of any application. Nextbase CMS provides a secure, portable way to manage user accounts out of the box. Nextbase CMS Authentication is designed to be used in both the [Admin Panel](../admin/overview), as well as your own external applications, completely eliminating the need for paid, third-party platforms and services.
 
 Here are some common use cases of Authentication in your own applications:
 
@@ -20,7 +20,7 @@ Here are some common use cases of Authentication in your own applications:
 - P2P apps or social sites where users need to log in and manage their profiles
 - Online games where players need to track their progress over time
 
-When Authentication is enabled on a [Collection](../configuration/collections), Payload injects all necessary functionality to support the entire user flow. This includes all [auth-related operations](./operations) like account creation, logging in and out, and resetting passwords, all [auth-related emails](./email) like email verification and password reset, as well as any necessary UI to manage users from the Admin Panel.
+When Authentication is enabled on a [Collection](../configuration/collections), Nextbase CMS injects all necessary functionality to support the entire user flow. This includes all [auth-related operations](./operations) like account creation, logging in and out, and resetting passwords, all [auth-related emails](./email) like email verification and password reset, as well as any necessary UI to manage users from the Admin Panel.
 
 To enable Authentication on a Collection, use the `auth` property in the [Collection Config](../configuration/collections#config-options):
 
@@ -41,7 +41,7 @@ _Admin Panel screenshot depicting an Admins Collection with Auth enabled_
 Any [Collection](../configuration/collections) can opt-in to supporting Authentication. Once enabled, each Document that is created within the Collection can be thought of as a "user". This enables a complete authentication workflow on your Collection, such as logging in and out, resetting their password, and more.
 
 <Banner type="warning">
-  **Note:** By default, Payload provides an auth-enabled `User` Collection which
+  **Note:** By default, Nextbase CMS provides an auth-enabled `User` Collection which
   is used to access the Admin Panel. [More
   details](../admin/overview#the-admin-user-collection).
 </Banner>
@@ -79,12 +79,12 @@ export const Admins: CollectionConfig = {
 The `hash` field stores a PBKDF2-SHA256 derived key prefixed with the scheme it was created with,
 for example `pbkdf2-sha256-v1:<derived-key>`. Values stored before that prefix was introduced stay
 valid and are rewritten to the current scheme after the next successful login, which also assigns a
-new `salt`. Treat the stored format as internal and read these fields through Payload rather than
+new `salt`. Treat the stored format as internal and read these fields through Nextbase CMS rather than
 deriving them yourself.
 
 New hashes use 600,000 iterations by default. Some environments, such as Cloudflare Workers, do not
 support more than 100,000 iterations. To support them, set `auth.passwordHashIterations` in your
-Payload Config:
+Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -124,7 +124,7 @@ The following options are available:
 | **`removeTokenFromResponses`** | Set to true if you want to remove the token from the returned authentication API responses such as login or refresh.                                                                                                        |
 | **`strategies`**               | Advanced - an array of custom authentication strategies to extend this collection's authentication with. [More details](./custom-strategies).                                                                               |
 | **`tokenExpiration`**          | How long (in seconds) to keep the user logged in. JWTs and HTTP-only cookies will both expire at the same time.                                                                                                             |
-| **`useAPIKey`**                | Payload Authentication provides for API keys to be set on each user within an Authentication-enabled Collection. [More details](./api-keys).                                                                                |
+| **`useAPIKey`**                | Nextbase CMS Authentication provides for API keys to be set on each user within an Authentication-enabled Collection. [More details](./api-keys).                                                                                |
 | **`useSessions`**              | True by default. Set to `false` to use stateless JWTs for authentication instead of sessions. Stateless JWTs cannot be revoked, so they stay valid until `tokenExpiration` even after a password change.                    |
 | **`verify`**                   | Set to `true` or pass an object with verification options to require users to verify by email before they are allowed to log into your app. [More details](./email#email-verification).                                     |
 
@@ -190,7 +190,7 @@ If set to `true`, an email address is required when creating a new user. If set 
 
 For testing and demo purposes you may want to skip forcing the user to login in order to access your application. Typically, all users should be required to login, however, you can speed up local development time by enabling auto-login.
 
-To enable auto-login, set the `autoLogin` property in the [Payload Config](../admin/overview#admin-options):
+To enable auto-login, set the `autoLogin` property in the [Nextbase CMS Config](../admin/overview#admin-options):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -232,7 +232,7 @@ The following options are available:
 
 Turning this property on will allow users to stay logged in indefinitely while their browser is open and on the admin panel, by automatically refreshing their authentication token before it expires.
 
-To enable auto-refresh for user tokens, set `autoRefresh: true` in the [Payload Config](../admin/overview#admin-options) to:
+To enable auto-refresh for user tokens, set `autoRefresh: true` in the [Nextbase CMS Config](../admin/overview#admin-options) to:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -281,11 +281,11 @@ const { refreshedToken, refreshToken: nextRefreshToken } = await res.json()
 
 Refresh tokens don't expire on their own. They work as long as their session, which lasts `expiration` from the last refresh instead of `tokenExpiration`. The token itself still expires after `tokenExpiration`.
 
-Each refresh token is meant to be used once, so store the new one after every refresh. For 30 seconds after a refresh, the refresh token from right before it still works, so clients that refresh twice at once stay logged in. If a used refresh token comes back otherwise, Payload treats it as copied and logs out its session. Logging out ends refresh tokens too. They require `useSessions`, and aren't returned with `removeTokenFromResponses`.
+Each refresh token is meant to be used once, so store the new one after every refresh. For 30 seconds after a refresh, the refresh token from right before it still works, so clients that refresh twice at once stay logged in. If a used refresh token comes back otherwise, Nextbase CMS treats it as copied and logs out its session. Logging out ends refresh tokens too. They require `useSessions`, and aren't returned with `removeTokenFromResponses`.
 
 ## Sessions
 
-By default, Payload saves each login as a session on the user, and logging out ends it. Besides when it was created and when it expires, each session can say what it is:
+By default, Nextbase CMS saves each login as a session on the user, and logging out ends it. Besides when it was created and when it expires, each session can say what it is:
 
 - `label`: for people to read, e.g. "Chrome on macOS".
 - `type`: how the session was created. Logins use `'login'`. Plugins can use their own values, e.g. `'mcp'`.
@@ -309,11 +309,11 @@ const { token } = await createAuthToken({
 
 ## Operations
 
-All auth-related operations are available via Payload's REST, Local, and GraphQL APIs. These operations are automatically added to your Collection when you enable Authentication. [More details](./operations).
+All auth-related operations are available via Nextbase CMS's REST, Local, and GraphQL APIs. These operations are automatically added to your Collection when you enable Authentication. [More details](./operations).
 
 ## Strategies
 
-Out of the box Payload ships with three powerful Authentication strategies:
+Out of the box Nextbase CMS ships with three powerful Authentication strategies:
 
 - [HTTP-Only Cookies](./cookies)
 - [JSON Web Tokens (JWT)](./jwt)
@@ -323,7 +323,7 @@ Each of these strategies can work together or independently. You can also create
 
 ### HTTP-Only Cookies
 
-[HTTP-only cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies) are a highly secure method of storing identifiable data on a user's device so that Payload can automatically recognize a returning user until their cookie expires. They are totally protected from common XSS attacks and **cannot be read by JavaScript in the browser**, unlike JWT's. [More details](./cookies).
+[HTTP-only cookies](https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies) are a highly secure method of storing identifiable data on a user's device so that Nextbase CMS can automatically recognize a returning user until their cookie expires. They are totally protected from common XSS attacks and **cannot be read by JavaScript in the browser**, unlike JWT's. [More details](./cookies).
 
 ### JSON Web Tokens
 
@@ -331,11 +331,11 @@ JWT (JSON Web Tokens) can also be utilized to perform authentication. Tokens are
 
 ### API Keys
 
-API Keys can be enabled on auth collections. These are particularly useful when you want to authenticate against Payload from a third party service. [More details](./api-keys).
+API Keys can be enabled on auth collections. These are particularly useful when you want to authenticate against Nextbase CMS from a third party service. [More details](./api-keys).
 
 ### Custom Strategies
 
-There are cases where these may not be enough for your application. Payload is extendable by design so you can wire up your own strategy when you need to. [More details](./custom-strategies).
+There are cases where these may not be enough for your application. Nextbase CMS is extendable by design so you can wire up your own strategy when you need to. [More details](./custom-strategies).
 
 ### Access Control
 

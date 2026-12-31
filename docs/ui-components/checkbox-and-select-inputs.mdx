@@ -2,11 +2,11 @@
 title: Checkbox and Select Inputs
 label: Checkbox and Select Inputs
 order: 60
-desc: Build custom boolean and option controls with Payload's CheckboxInput and SelectInput components.
+desc: Build custom boolean and option controls with Nextbase CMS's CheckboxInput and SelectInput components.
 keywords: ui, components, checkbox input, select input, options, custom field
 ---
 
-`CheckboxInput` and `SelectInput` provide the input-level controls used by Payload's Checkbox and Select fields. They are useful when a Custom Field needs standard Admin styling while controlling its own state.
+`CheckboxInput` and `SelectInput` provide the input-level controls used by Nextbase CMS's Checkbox and Select fields. They are useful when a Custom Field needs standard Admin styling while controlling its own state.
 
 ## Import
 
@@ -24,7 +24,7 @@ Use `checked` and `onToggle` to control the value. Set `partialChecked` to displ
 
 <ComponentPreview component="ChoiceInputs" example="select" />
 
-`SelectInput` wraps [`ReactSelect`](/docs/ui-components/react-select) with Payload's field label, description, and validation structure. Its controlled `value` contains the stored option value rather than the complete option object.
+`SelectInput` wraps [`ReactSelect`](/docs/ui-components/react-select) with Nextbase CMS's field label, description, and validation structure. Its controlled `value` contains the stored option value rather than the complete option object.
 
 ## CheckboxInput props
 
@@ -56,4 +56,4 @@ _\* An asterisk denotes that a prop is required._
 
 ## Provider requirements
 
-Both inputs use Payload's translation context. `SelectInput` also composes the standard field label, description, and error components, which can read the surrounding form context in a Custom Field.
+Both inputs use Nextbase CMS's translation context. `SelectInput` also composes the standard field label, description, and error components, which can read the surrounding form context in a Custom Field.

@@ -64,8 +64,8 @@ The `api` prop is used to configure the API settings for the internal fetches of
 
 | Property          | Type     | Description                                                       |
 | ----------------- | -------- | ----------------------------------------------------------------- |
-| `apiRoute`        | `string` | The base route for accessing the Payload API. Defaults to `/api`. |
-| `serverURL`       | `string` | The full URL of your Payload server.                              |
+| `apiRoute`        | `string` | The base route for accessing the Nextbase CMS API. Defaults to `/api`. |
+| `serverURL`       | `string` | The full URL of your Nextbase CMS server.                              |
 | `cartsFetchQuery` | `object` | Additional query parameters to include when fetching the cart.    |
 
 #### cartsFetchQuery
@@ -236,7 +236,7 @@ try {
 }
 ```
 
-This function will hit the Payload API endpoint for `/stripe/initiate` and return the payment data required to complete the payment on the client side, which by default will include a `client_secret` to complete the payment with Stripe.js. The next step is to call the `confirmOrder` once payment is confirmed on the client side by Stripe.
+This function will hit the Nextbase CMS API endpoint for `/stripe/initiate` and return the payment data required to complete the payment on the client side, which by default will include a `client_secret` to complete the payment with Stripe.js. The next step is to call the `confirmOrder` once payment is confirmed on the client side by Stripe.
 
 <Banner type="info">
   At this step the cart is verified and a transaction is created in the backend

@@ -6,12 +6,12 @@ desc: The Relationship field provides the ability to relate documents together. 
 keywords: relationship, fields, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-The Relationship Field is one of the most powerful fields Payload features. It provides the ability to easily relate documents together.
+The Relationship Field is one of the most powerful fields Nextbase CMS features. It provides the ability to easily relate documents together.
 
 <LightDarkImage
   srcLight="https://payloadcms.com/images/docs/fields/relationship.png"
   srcDark="https://payloadcms.com/images/docs/fields/relationship-dark.png"
-  alt="Shows a relationship field in the Payload Admin Panel"
+  alt="Shows a relationship field in the Nextbase CMS Admin Panel"
   caption="Admin Panel screenshot of a Relationship field"
 />
 
@@ -149,7 +149,7 @@ The `filterOptions` property can either be a `Where` query, or a function return
 | `data`        | An object containing the full collection or global document currently being edited. Will be an empty object when called on a `Filter` component within the list view.                    |
 | `id`          | The `id` of the current document being edited. Will be `undefined` during the `create` operation or when called on a `Filter` component within the list view.                            |
 | `relationTo`  | The collection `slug` to filter against, limited to this field's `relationTo` property.                                                                                                  |
-| `req`         | The Payload Request, which contains references to `payload`, `user`, `locale`, and more.                                                                                                 |
+| `req`         | The Nextbase CMS Request, which contains references to `payload`, `user`, `locale`, and more.                                                                                                 |
 | `siblingData` | An object containing document data that is scoped to only fields within the same parent of this field. Will be an empty object when called on a `Filter` component within the list view. |
 | `user`        | An object containing the currently authenticated user.                                                                                                                                   |
 
@@ -243,7 +243,7 @@ When querying documents in this collection via REST API, you could query as foll
 ### Has One - Polymorphic
 
 Also known as **dynamic references**, in this configuration, the `relationTo` field is an array of Collection slugs that
-tells Payload which Collections are valid to reference.
+tells Nextbase CMS which Collections are valid to reference.
 
 ```ts
 {
@@ -282,7 +282,7 @@ This query would return only documents that have an owner relationship to organi
 
 ### Has Many
 
-The `hasMany` tells Payload that there may be more than one collection saved to the field.
+The `hasMany` tells Nextbase CMS that there may be more than one collection saved to the field.
 
 ```ts
 {

@@ -2,8 +2,8 @@
 title: Using Local API Operations with Server Functions
 label: Server Functions
 order: 30
-desc: Learn to use Local API operations with Server Functions in Payload to manage server-side logic, data interactions, and custom workflows directly within your CMS.
-keywords: server functions, local API, Payload, CMS, server-side logic, custom workflows, data management, headless CMS, TypeScript, Node.js, backend
+desc: Learn to use Local API operations with Server Functions in Nextbase CMS to manage server-side logic, data interactions, and custom workflows directly within your CMS.
+keywords: server functions, local API, Nextbase CMS, CMS, server-side logic, custom workflows, data management, headless CMS, TypeScript, Node.js, backend
 ---
 
 **Server functions** are special functions that run exclusively on the server, enabling secure backend logic execution while being callable from the frontend. These functions bridge the gap between client and server, allowing frontend components to perform backend operations without exposing sensitive logic.
@@ -23,7 +23,7 @@ Use server functions whenever you need to call Local API operations from the fro
 
 ## Examples
 
-All Local API operations can be used within server functions, allowing you to interact with Payload's backend securely.
+All Local API operations can be used within server functions, allowing you to interact with Nextbase CMS's backend securely.
 
 For a full list of available operations, see the [Local API](/docs/local-api/overview) overview.
 
@@ -166,7 +166,7 @@ export const UpdatePostForm: React.FC = () => {
 
 ### Authenticating a User
 
-In this example, we will check if a user is authenticated using Payload's authentication system. Here's how it works:
+In this example, we will check if a user is authenticated using Nextbase CMS's authentication system. Here's how it works:
 
 - First, we use the headers function from `next/headers` to retrieve the request headers. On TanStack Start, get them from the request instead: `const headers = new Headers(getRequest().headers)`, where `getRequest` is imported from `@tanstack/react-start/server`.
 - Next, we pass these headers to `payload.auth()` to fetch the user's authentication details.
@@ -323,7 +323,7 @@ export const PostForm: React.FC = () => {
 ```
 
 <Banner type="info">
-  Payload also provides reusable server functions for authentication. See
+  Nextbase CMS also provides reusable server functions for authentication. See
   [Authentication Server Functions](../authentication/server-functions) for
   Next.js and TanStack Start examples.
 </Banner>

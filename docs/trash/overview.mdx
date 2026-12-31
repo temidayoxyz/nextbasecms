@@ -30,7 +30,7 @@ export const Posts: CollectionConfig = {
 }
 ```
 
-When enabled, Payload automatically injects a deletedAt field into the collection's schema. This timestamp is set when a document is soft-deleted, and cleared when the document is restored.
+When enabled, Nextbase CMS automatically injects a deletedAt field into the collection's schema. This timestamp is set when a document is soft-deleted, and cleared when the document is restored.
 
 ## Admin Panel behavior
 
@@ -53,11 +53,11 @@ From the Trash view, you can:
   - The available actions are **Restore** and **Permanently Delete**.
   - Access to the **API**, **Versions**, and **Preview** views is preserved.
 
-When deleting a document from the main collection List View, Payload will soft-delete the document by default. A checkbox in the delete confirmation modal allows users to skip the trash and permanently delete instead. The hierarchy list uses the same behavior when all selected collections support Trash. Bulk delete actions are hidden when the user lacks delete permission for any selected collection.
+When deleting a document from the main collection List View, Nextbase CMS will soft-delete the document by default. A checkbox in the delete confirmation modal allows users to skip the trash and permanently delete instead. The hierarchy list uses the same behavior when all selected collections support Trash. Bulk delete actions are hidden when the user lacks delete permission for any selected collection.
 
 ## API Support
 
-Soft deletes are fully supported across all Payload APIs: **Local**, **REST**, and **GraphQL**.
+Soft deletes are fully supported across all Nextbase CMS APIs: **Local**, **REST**, and **GraphQL**.
 
 The following operations respect and support the `trash` functionality:
 

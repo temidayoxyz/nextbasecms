@@ -10,7 +10,7 @@ Root Components are those that affect the [Admin Panel](../admin/overview) at a 
 
 When combined with [Custom CSS](../admin/customizing-css), you can create a truly unique experience for your users, such as white-labeling the Admin Panel to match your brand.
 
-To override Root Components, use the `admin.components` property at the root of your [Payload Config](../configuration/overview):
+To override Root Components, use the `admin.components` property at the root of your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -42,7 +42,7 @@ The following options are available:
 | `beforeNavLinks`  | An array of Custom Components to inject into the built-in Nav, _before_ the links themselves. [More details](#beforenavlinks).                                           |
 | `graphics.Icon`   | The simplified logo used in contexts like the `Nav` component. [More details](#graphicsicon).                                                                            |
 | `graphics.Logo`   | The full logo used in contexts like the `Login` view. [More details](#graphicslogo).                                                                                     |
-| `header`          | An array of Custom Components to be injected above the Payload header. [More details](#header).                                                                          |
+| `header`          | An array of Custom Components to be injected above the Nextbase CMS header. [More details](#header).                                                                          |
 | `logout.Button`   | The button displayed in the sidebar that logs the user out. [More details](#logoutbutton).                                                                               |
 | `Nav`             | Contains the sidebar / mobile menu in its entirety. [More details](#nav).                                                                                                |
 | `settingsMenu`    | An array of Custom Components to inject into a popup menu accessible via a gear icon above the logout button. [More details](#settingsmenu).                             |
@@ -103,7 +103,7 @@ export default function MyCustomAction() {
 
 The `beforeDashboard` property allows you to inject Custom Components into the built-in Dashboard, before the default dashboard contents.
 
-To add `beforeDashboard` components, use the `admin.components.beforeDashboard` property in your Payload Config:
+To add `beforeDashboard` components, use the `admin.components.beforeDashboard` property in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -138,7 +138,7 @@ export default function MyBeforeDashboardComponent() {
 
 Similar to `beforeDashboard`, the `afterDashboard` property allows you to inject Custom Components into the built-in Dashboard, _after_ the default dashboard contents.
 
-To add `afterDashboard` components, use the `admin.components.afterDashboard` property in your Payload Config:
+To add `afterDashboard` components, use the `admin.components.afterDashboard` property in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -173,7 +173,7 @@ export default function MyAfterDashboardComponent() {
 
 The `beforeLogin` property allows you to inject Custom Components into the built-in Login view, _before_ the default login form.
 
-To add `beforeLogin` components, use the `admin.components.beforeLogin` property in your Payload Config:
+To add `beforeLogin` components, use the `admin.components.beforeLogin` property in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -202,7 +202,7 @@ export default function MyBeforeLoginComponent() {
 
 Similar to `beforeLogin`, the `afterLogin` property allows you to inject Custom Components into the built-in Login view, _after_ the default login form.
 
-To add `afterLogin` components, use the `admin.components.afterLogin` property in your Payload Config:
+To add `afterLogin` components, use the `admin.components.afterLogin` property in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -231,7 +231,7 @@ export default function MyAfterLoginComponent() {
 
 The `beforeNavLinks` property allows you to inject Custom Components into the built-in [Nav Component](#nav), _before_ the nav links themselves.
 
-To add `beforeNavLinks` components, use the `admin.components.beforeNavLinks` property in your Payload Config:
+To add `beforeNavLinks` components, use the `admin.components.beforeNavLinks` property in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -260,7 +260,7 @@ export default function MyBeforeNavLinksComponent() {
 
 Similar to `beforeNavLinks`, the `afterNavLinks` property allows you to inject Custom Components into the built-in Nav, _after_ the nav links.
 
-To add `afterNavLinks` components, use the `admin.components.afterNavLinks` property in your Payload Config:
+To add `afterNavLinks` components, use the `admin.components.afterNavLinks` property in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -289,7 +289,7 @@ export default function MyAfterNavLinksComponent() {
 
 The `settingsMenu` property allows you to inject Custom Components into a popup menu accessible via a gear icon in the navigation controls, positioned above the logout button. This is ideal for adding custom actions, utilities, or settings that are relevant at the admin level.
 
-To add `settingsMenu` components, use the `admin.components.settingsMenu` property in your Payload Config:
+To add `settingsMenu` components, use the `admin.components.settingsMenu` property in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -348,7 +348,7 @@ export default buildConfig({
 
 The `Nav` property contains the sidebar / mobile menu in its entirety. Use this property to completely replace the built-in Nav with your own custom navigation.
 
-To add a custom nav, use the `admin.components.Nav` property in your Payload Config:
+To add a custom nav, use the `admin.components.Nav` property in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -387,7 +387,7 @@ export default function MyCustomNav() {
 
 The `sidebar.tabs` property adds tabs to the sidebar of the built-in Nav, and sets the order of the tabs. The sidebar always has a built-in Collections tab, with the slug `nav`. [Hierarchy](../hierarchy/overview) collections also add a tab each, with the slug `hierarchy-<collection-slug>`.
 
-To add tabs or change their order, use the `admin.components.sidebar.tabs` property in your Payload Config:
+To add tabs or change their order, use the `admin.components.sidebar.tabs` property in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -423,9 +423,9 @@ The following options are available:
 | Option  | Description                                                                                                                                                                    |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `items` | The tabs to add. Each tab needs a `slug` and `components.Content` and `components.Icon`. You can also set a `label` and `disabled`. The slug `nav` is reserved.                |
-| `order` | Tab slugs in the order to show them. Tabs that are not in the list come after the listed tabs, in their default order. Payload throws an error for a slug that matches no tab. |
+| `order` | Tab slugs in the order to show them. Tabs that are not in the list come after the listed tabs, in their default order. Nextbase CMS throws an error for a slug that matches no tab. |
 
-The first tab is active until the user selects a different tab. Payload saves the user's selection in their preferences.
+The first tab is active until the user selects a different tab. Nextbase CMS saves the user's selection in their preferences.
 
 To replace a tab that a hierarchy collection adds, add a tab to `items` with the same slug.
 
@@ -433,7 +433,7 @@ To replace a tab that a hierarchy collection adds, add a tab to `items` with the
 
 The `Icon` property is the simplified logo used in contexts like the `Nav` component. This is typically a small, square icon that represents your brand.
 
-To add a custom icon, use the `admin.components.graphics.Icon` property in your Payload Config:
+To add a custom icon, use the `admin.components.graphics.Icon` property in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -464,7 +464,7 @@ export default function MyCustomIcon() {
 
 The `Logo` property is the full logo used in contexts like the `Login` view. This is typically a larger, more detailed representation of your brand.
 
-To add a custom logo, use the `admin.components.graphics.Logo` property in your Payload Config:
+To add a custom logo, use the `admin.components.graphics.Logo` property in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -493,11 +493,11 @@ export default function MyCustomLogo() {
 
 ### header
 
-The `header` property allows you to inject Custom Components above the Payload header.
+The `header` property allows you to inject Custom Components above the Nextbase CMS header.
 
 Examples of a custom header components might include an announcements banner, a notifications bar, or anything else you'd like to display at the top of the Admin Panel in a prominent location.
 
-To add `header` components, use the `admin.components.header` property in your Payload Config:
+To add `header` components, use the `admin.components.header` property in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -530,7 +530,7 @@ export default function MyCustomHeader() {
 
 The `logout.Button` property is the button displayed in the sidebar that should log the user out when clicked.
 
-To add a custom logout button, use the `admin.components.logout.Button` property in your Payload Config:
+To add a custom logout button, use the `admin.components.logout.Button` property in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'

@@ -14,9 +14,9 @@ Now that we have covered Tasks and Workflows, we can tie them together with a co
   contains many tasks.
 </Banner>
 
-For example, let's say we have a Workflow or Task that describes the logic to sync information from Payload to a third-party system. This is how you'd declare how to sync that info, but it wouldn't do anything on its own. In order to run that task or workflow, you'd create a Job that references the corresponding Task or Workflow.
+For example, let's say we have a Workflow or Task that describes the logic to sync information from Nextbase CMS to a third-party system. This is how you'd declare how to sync that info, but it wouldn't do anything on its own. In order to run that task or workflow, you'd create a Job that references the corresponding Task or Workflow.
 
-Jobs are stored in the Payload database in the `payload-jobs` collection, and you can decide to keep a running list of all jobs, or configure Payload to delete the job when it has been successfully executed.
+Jobs are stored in the Nextbase CMS database in the `payload-jobs` collection, and you can decide to keep a running list of all jobs, or configure Nextbase CMS to delete the job when it has been successfully executed.
 
 #### Queuing a new job
 
@@ -248,11 +248,11 @@ Each job document contains:
 }
 ```
 
-Payload increments `totalTried` after each completed attempt. While the handler runs, Payload automatically renews `processingUntil`. The claim also gets a `processingToken`, and worker updates only start while that token still matches and enough lease time remains for the configured safety buffer. If the worker disappears, the lease expires and a later jobs runner call can claim the job again. A crashed worker does not increment `totalTried` or consume a handler retry.
+Nextbase CMS increments `totalTried` after each completed attempt. While the handler runs, Nextbase CMS automatically renews `processingUntil`. The claim also gets a `processingToken`, and worker updates only start while that token still matches and enough lease time remains for the configured safety buffer. If the worker disappears, the lease expires and a later jobs runner call can claim the job again. A crashed worker does not increment `totalTried` or consume a handler retry.
 
 #### Access Control
 
-Use Payload's dedicated Jobs APIs and endpoints, such as `payload.jobs.*`, `/run`, and `/handle-schedules`. Calling generic Local API, REST, or GraphQL CRUD directly on `payload-jobs` is not recommended because it bypasses the job operations and does not run `jobs.access.*`.
+Use Nextbase CMS's dedicated Jobs APIs and endpoints, such as `payload.jobs.*`, `/run`, and `/handle-schedules`. Calling generic Local API, REST, or GraphQL CRUD directly on `payload-jobs` is not recommended because it bypasses the job operations and does not run `jobs.access.*`.
 
 Raw collection create, read, update, and delete access is denied by default. You can adjust these rules through `jobsCollectionOverrides`. REST, GraphQL, and Local API CRUD run these access rules by default. Set `overrideAccess: true` only for trusted server-side operations that should bypass them.
 
@@ -301,7 +301,7 @@ await payload.jobs.queue({
 
 #### Cancelling Jobs
 
-Payload allows you to cancel jobs that are either queued or currently running. When cancelling a running job, the current task will finish executing, but no subsequent tasks will run. This happens because the job checks its cancellation status between tasks.
+Nextbase CMS allows you to cancel jobs that are either queued or currently running. When cancelling a running job, the current task will finish executing, but no subsequent tasks will run. This happens because the job checks its cancellation status between tasks.
 
 To cancel a specific job, use the `payload.jobs.cancelByID` method with the job's ID:
 

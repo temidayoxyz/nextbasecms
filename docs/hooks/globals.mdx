@@ -122,7 +122,7 @@ The following arguments are provided to the `beforeValidate` hook:
 
 ### beforeChange
 
-Immediately before field validation, `beforeChange` hooks run during the `update` and `validate` operations. At this stage, treat the data as unvalidated user input. Required fields can be missing, and fields can have an incorrect format. You can modify the data before Payload validates it.
+Immediately before field validation, `beforeChange` hooks run during the `update` and `validate` operations. At this stage, treat the data as unvalidated user input. Required fields can be missing, and fields can have an incorrect format. You can modify the data before Nextbase CMS validates it.
 
 On-demand validation runs this hook with `operation: 'validate'` but does not run `afterChange`. Use the `operation` argument to skip external calls and other side effects that should only run when data is saved.
 
@@ -240,7 +240,7 @@ The following arguments are provided to the `afterRead` hook:
 
 ## TypeScript
 
-Payload exports a type for each Global hook which can be accessed as follows:
+Nextbase CMS exports a type for each Global hook which can be accessed as follows:
 
 ```ts
 import type {

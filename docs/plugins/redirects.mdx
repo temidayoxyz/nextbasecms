@@ -2,7 +2,7 @@
 title: Redirects Plugin
 label: Redirects
 order: 70
-desc: Automatically create redirects for your Payload application
+desc: Automatically create redirects for your Nextbase CMS application
 keywords: plugins, redirects, redirect, plugin, payload, cms, seo, indexing, search, search engine
 ---
 
@@ -40,7 +40,7 @@ Install the plugin using any JavaScript package manager like [pnpm](https://pnpm
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload Config](/docs/configuration/overview), call the plugin with [options](#options):
+In the `plugins` array of your [Nextbase CMS Config](/docs/configuration/overview), call the plugin with [options](#options):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -97,7 +97,7 @@ redirectsPlugin({
 
 ## Frontend Integration
 
-It's important to note that this plugin only manages the redirects within the Payload Admin Panel and database. It does not handle the redirect itself.
+It's important to note that this plugin only manages the redirects within the Nextbase CMS Admin Panel and database. It does not handle the redirect itself.
 
 You will need to implement the actual redirect logic in your front-end application by querying the `redirects` collection and handling the redirects based on your application's routing logic.
 

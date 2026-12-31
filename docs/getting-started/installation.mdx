@@ -2,13 +2,13 @@
 title: Installation
 label: Installation
 order: 30
-desc: To quickly get started with Payload, simply run npx create-payload-app or install from scratch.
+desc: To quickly get started with Nextbase CMS, simply run npx create-payload-app or install from scratch.
 keywords: documentation, getting started, guide, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
 ## Software Requirements
 
-Payload requires the following software:
+Nextbase CMS requires the following software:
 
 - Any JavaScript package manager (pnpm, npm, or yarn 2+ - pnpm is preferred, yarn 1.x is not supported)
 - Node.js version `^24.22.3 || >=26.13.1`
@@ -25,22 +25,22 @@ Payload requires the following software:
 
 ## Quickstart with create-payload-app
 
-To quickly scaffold a new Payload app in the fastest way possible, you can use [create-payload-app](https://npmjs.com/package/create-payload-app). To do so, run the following command:
+To quickly scaffold a new Nextbase CMS app in the fastest way possible, you can use [create-payload-app](https://npmjs.com/package/create-payload-app). To do so, run the following command:
 
 ```bash
 npx create-payload-app@beta
 ```
 
-Then just follow the prompts! You'll get set up with a new folder and a functioning Payload app inside. You can then start [configuring your application](../configuration/overview).
+Then just follow the prompts! You'll get set up with a new folder and a functioning Nextbase CMS app inside. You can then start [configuring your application](../configuration/overview).
 
 ## Adding to an existing app
 
-Adding Payload to an existing Next.js app is super straightforward. You can either run the `npx create-payload-app` command inside your Next.js project's folder, or manually install Payload by following the steps below.
+Adding Nextbase CMS to an existing Next.js app is super straightforward. You can either run the `npx create-payload-app` command inside your Next.js project's folder, or manually install Nextbase CMS by following the steps below.
 
-If you don't have a Next.js app already, but you still want to start a project from a blank Next.js app, you can create a new Next.js app using `npx create-next-app` - and then just follow the steps below to install Payload.
+If you don't have a Next.js app already, but you still want to start a project from a blank Next.js app, you can create a new Next.js app using `npx create-next-app` - and then just follow the steps below to install Nextbase CMS.
 
 <Banner type="info">
-  The steps below target the **Next.js App Router**. Payload's Admin Panel also
+  The steps below target the **Next.js App Router**. Nextbase CMS's Admin Panel also
   runs on [TanStack Start](https://tanstack.com/start/latest) via the
   `@payloadcms/tanstack-start` package — the differences are called out inline
   where they apply. See [Project Structure](../admin/overview#project-structure)
@@ -49,7 +49,7 @@ If you don't have a Next.js app already, but you still want to start a project f
 
 #### 1. Install the relevant packages
 
-First, you'll want to add the required Payload packages to your project:
+First, you'll want to add the required Nextbase CMS packages to your project:
 
 ```bash
 pnpm i payload @payloadcms/next
@@ -80,7 +80,7 @@ pnpm i @payloadcms/richtext-lexical sharp graphql
   `--force`; doing so can leave vulnerable framework versions installed.
 </Banner>
 
-Next, install a [Database Adapter](/docs/database/overview). Payload requires a Database Adapter to establish a database connection. Payload works with all types of databases, but the most common are MongoDB and Postgres.
+Next, install a [Database Adapter](/docs/database/overview). Nextbase CMS requires a Database Adapter to establish a database connection. Nextbase CMS works with all types of databases, but the most common are MongoDB and Postgres.
 
 To install a Database Adapter, you can run **one** of the following commands:
 
@@ -107,9 +107,9 @@ To install a Database Adapter, you can run **one** of the following commands:
   available.
 </Banner>
 
-#### 2. Copy Payload files into your app
+#### 2. Copy Nextbase CMS files into your app
 
-For Next.js, Payload installs directly in your `/app` folder, and you'll need to place some files into that folder for Payload to run. You can copy these files from the [Blank Template](https://github.com/payloadcms/payload/tree/main/templates/blank/src/app/%28payload%29) on GitHub. Once you have the required Payload files in place in your `/app` folder, you should have something like this:
+For Next.js, Nextbase CMS installs directly in your `/app` folder, and you'll need to place some files into that folder for Nextbase CMS to run. You can copy these files from the [Blank Template](https://github.com/payloadcms/payload/tree/main/templates/blank/src/app/%28payload%29) on GitHub. Once you have the required Nextbase CMS files in place in your `/app` folder, you should have something like this:
 
 ```plaintext
 app/
@@ -139,9 +139,9 @@ src/
   └─ _payload/
 ```
 
-The Next.js files that Payload needs in your `/app` folder do not regenerate and
+The Next.js files that Nextbase CMS needs in your `/app` folder do not regenerate and
 will never change. Once you slot them in, you never have to revisit them. They
-are not meant to be edited and simply import Payload dependencies from
+are not meant to be edited and simply import Nextbase CMS dependencies from
 `@payloadcms/next` for the REST / GraphQL API and Admin Panel.
 
 The corresponding TanStack Start files import from `@payloadcms/tanstack-start`
@@ -149,11 +149,11 @@ and `@payloadcms/tanstack-start/client`.
 
 You can name the `(my-app)` folder anything you want. The name does not matter and will just be used to clarify your directory structure for yourself. Common names might be `(frontend)`, `(app)`, or similar. [More details](../admin/overview).
 
-#### 3. Add the Payload Plugin to your Next.js config
+#### 3. Add the Nextbase CMS Plugin to your Next.js config
 
-Payload has a Next.js plugin that it uses to ensure compatibility with some of the packages Payload relies on, like `mongodb` or `drizzle-kit`.
+Nextbase CMS has a Next.js plugin that it uses to ensure compatibility with some of the packages Nextbase CMS relies on, like `mongodb` or `drizzle-kit`.
 
-To add the Payload Plugin, use `withPayload` in your `next.config.js`:
+To add the Nextbase CMS Plugin, use `withPayload` in your `next.config.js`:
 
 ```js
 import { withPayload } from '@payloadcms/next/withPayload'
@@ -169,11 +169,11 @@ export default withPayload(nextConfig) // highlight-line
 ```
 
 <Banner type="warning">
-  **Important:** Payload is a fully ESM project, and that means the
+  **Important:** Nextbase CMS is a fully ESM project, and that means the
   `withPayload` function is an ECMAScript module.
 </Banner>
 
-To import the Payload Plugin, you need to make sure your `next.config` file is set up to use ESM.
+To import the Nextbase CMS Plugin, you need to make sure your `next.config` file is set up to use ESM.
 
 You can do this in one of two ways:
 
@@ -192,11 +192,11 @@ In either case, all `require`s and `export`s in your `next.config` file will nee
   for a complete example.
 </Banner>
 
-#### 4. Create a Payload Config and add it to your TypeScript config
+#### 4. Create a Nextbase CMS Config and add it to your TypeScript config
 
-Finally, you need to create a [Payload Config](../configuration/overview). Generally the Payload Config is located at the root of your repository, or next to your `/app` folder, and is named `payload.config.ts`.
+Finally, you need to create a [Nextbase CMS Config](../configuration/overview). Generally the Nextbase CMS Config is located at the root of your repository, or next to your `/app` folder, and is named `payload.config.ts`.
 
-Here's what Payload needs at a bare minimum:
+Here's what Nextbase CMS needs at a bare minimum:
 
 ```ts
 import sharp from 'sharp'
@@ -228,7 +228,7 @@ export default buildConfig({
 
 Although this is just the bare minimum config, there are _many_ more options that you can control here. To reference the full config and all of its options, [click here](/docs/configuration/overview).
 
-Once you have a Payload Config, update your `tsconfig` to include a `path` that points to it:
+Once you have a Nextbase CMS Config, update your `tsconfig` to include a `path` that points to it:
 
 ```json
 {
@@ -246,6 +246,6 @@ TypeScript alias.
 
 #### 5. Fire it up!
 
-After you've reached this point, it's time to boot up Payload. Start your project in your application's folder to get going. By default, the Next.js dev script is `pnpm dev` (or `npm run dev` if using npm).
+After you've reached this point, it's time to boot up Nextbase CMS. Start your project in your application's folder to get going. By default, the Next.js dev script is `pnpm dev` (or `npm run dev` if using npm).
 
-After it starts, you can go to `http://localhost:3000/admin` to create your first Payload user!
+After it starts, you can go to `http://localhost:3000/admin` to create your first Nextbase CMS user!

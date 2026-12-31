@@ -1,12 +1,12 @@
 ---
-description: The Payload editor, based on Lexical, allows for great customization with unparalleled ease.
+description: The Nextbase CMS editor, based on Lexical, allows for great customization with unparalleled ease.
 keywords: lexical, rich text, editor, headless cms
 label: Overview
 order: 10
 title: Rich Text Editor
 ---
 
-Payload's rich text editor powers the [rich text field](/docs/fields/rich-text). It is built on top of [Lexical](https://lexical.dev/), Meta's rich text framework, which provides the underlying foundation we extend with Payload-specific features.
+Nextbase CMS's rich text editor powers the [rich text field](/docs/fields/rich-text). It is built on top of [Lexical](https://lexical.dev/), Meta's rich text framework, which provides the underlying foundation we extend with Payload-specific features.
 
 We aim to offer the best editing experience you can imagine: healthy defaults out of the box, paired with the flexibility to customize every detail — from the “/” menu and toolbars (inline or fixed) to inserting any component or subfield you need.
 
@@ -16,7 +16,7 @@ To use the rich text editor, first install it:
 pnpm install @payloadcms/richtext-lexical
 ```
 
-Once you have it installed, you can pass it to your top-level Payload Config as follows:
+Once you have it installed, you can pass it to your top-level Nextbase CMS Config as follows:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -387,7 +387,7 @@ When you first type into a rich text field and subsequently delete everything th
 
 If needed, you can reset the field value to `null` programmatically - for example, by using a custom hook to detect when the editor is empty.
 
-This also applies to fields like `text` and `textArea`, which could be stored as either `null` or an empty value in the database. Since the empty value for richText is a JSON object, checking for emptiness is a bit more involved - so Payload provides a utility for it:
+This also applies to fields like `text` and `textArea`, which could be stored as either `null` or an empty value in the database. Since the empty value for richText is a JSON object, checking for emptiness is a bit more involved - so Nextbase CMS provides a utility for it:
 
 ```ts
 import { hasText } from '@payloadcms/richtext-lexical/shared'

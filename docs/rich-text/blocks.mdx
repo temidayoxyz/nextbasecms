@@ -6,10 +6,10 @@ desc: Using the BlocksFeature to add custom blocks and inline blocks to the Lexi
 keywords: lexical, rich text, editor, blocks, inline blocks, custom blocks
 ---
 
-The `BlocksFeature` allows you to embed Payload's [Blocks Field](/docs/fields/blocks) directly inside your Lexical rich text editor. This provides a powerful way to create structured, reusable content components within your rich text content.
+The `BlocksFeature` allows you to embed Nextbase CMS's [Blocks Field](/docs/fields/blocks) directly inside your Lexical rich text editor. This provides a powerful way to create structured, reusable content components within your rich text content.
 
 <Banner type="success">
-  Blocks within Lexical support the same features as standard Payload
+  Blocks within Lexical support the same features as standard Nextbase CMS
   blocks—including all field types, hooks, validation, access control, and
   conditional logic. The only difference is that the data is stored within the
   rich text JSON structure rather than as separate fields.
@@ -69,7 +69,7 @@ import { lexicalEditor, BlocksFeature } from '@payloadcms/richtext-lexical'
 }
 ```
 
-Blocks use the same configuration schema as Blocks within Payload's [Blocks Field](/docs/fields/blocks).
+Blocks use the same configuration schema as Blocks within Nextbase CMS's [Blocks Field](/docs/fields/blocks).
 
 ## Blocks vs Inline Blocks
 
@@ -377,7 +377,7 @@ export const MyInlineBlockLabel: React.FC<
 
 ### Example: Pre-made CodeBlock
 
-For a real-world example of a custom block component, see the [source code for Payload's pre-made CodeBlock](https://github.com/payloadcms/payload/blob/main/packages/richtext-lexical/src/features/blocks/premade/CodeBlock/index.ts). It's a standard block with a custom `admin.components.Block` component that uses the same APIs documented above—including `useFormFields`, `BlockCollapsible`, and the helper buttons.
+For a real-world example of a custom block component, see the [source code for Nextbase CMS's pre-made CodeBlock](https://github.com/payloadcms/payload/blob/main/packages/richtext-lexical/src/features/blocks/premade/CodeBlock/index.ts). It's a standard block with a custom `admin.components.Block` component that uses the same APIs documented above—including `useFormFields`, `BlockCollapsible`, and the helper buttons.
 
 ### TypeScript
 
@@ -428,7 +428,7 @@ Each converter allows you to define custom renderers for your block types, givin
 
 <PayloadMedia mediaID="69448939caf2c46e92a857a9" />
 
-Payload provides a pre-built `CodeBlock` that you can use directly in your projects. It includes syntax highlighting, language selection, and optional TypeScript type definitions support:
+Nextbase CMS provides a pre-built `CodeBlock` that you can use directly in your projects. It includes syntax highlighting, language selection, and optional TypeScript type definitions support:
 
 ```ts
 import { BlocksFeature, CodeBlock } from '@payloadcms/richtext-lexical'

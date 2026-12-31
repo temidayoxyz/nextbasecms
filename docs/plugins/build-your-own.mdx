@@ -2,11 +2,11 @@
 title: Building Your Own Plugin
 label: Build Your Own
 order: 20
-desc: Starting to build your own plugin? Find everything you need and learn best practices with the Payload plugin template.
+desc: Starting to build your own plugin? Find everything you need and learn best practices with the Nextbase CMS plugin template.
 keywords: plugins, template, config, configuration, extensions, custom, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-Building your own [Payload Plugin](./overview) is easy, and if you're already familiar with Payload then you'll have everything you need to get started. You can either start from scratch or use the [Plugin Template](#plugin-template) to get up and running quickly.
+Building your own [Nextbase CMS Plugin](./overview) is easy, and if you're already familiar with Nextbase CMS then you'll have everything you need to get started. You can either start from scratch or use the [Plugin Template](#plugin-template) to get up and running quickly.
 
 <Banner type="success">
   To use the template, run `npx create-payload-app@latest --template plugin`
@@ -15,7 +15,7 @@ Building your own [Payload Plugin](./overview) is easy, and if you're already fa
 
 Our plugin template includes everything you need to build a full life-cycle plugin:
 
-- Example files and functions for extending the Payload Config
+- Example files and functions for extending the Nextbase CMS Config
 - A local dev environment to develop the plugin
 - Test suite with integrated GitHub workflow
 
@@ -23,11 +23,11 @@ By abstracting your code into a plugin, you'll be able to reuse your feature acr
 
 ## Plugins Recap
 
-Here is a brief recap of how to integrate plugins with Payload, to learn more head back to the [plugin overview page](/docs/plugins/overview).
+Here is a brief recap of how to integrate plugins with Nextbase CMS, to learn more head back to the [plugin overview page](/docs/plugins/overview).
 
 ### How to install a plugin
 
-To install any plugin, simply add it to your Payload Config in the plugins array.
+To install any plugin, simply add it to your Nextbase CMS Config in the plugins array.
 
 ```
 import samplePlugin from 'sample-plugin';
@@ -56,7 +56,7 @@ The initialization process goes in the following order:
 
 ## Plugin Template
 
-In the [Payload Plugin Template](https://github.com/payloadcms/payload/tree/main/templates/plugin), you will see a common file structure that is used across plugins:
+In the [Nextbase CMS Plugin Template](https://github.com/payloadcms/payload/tree/main/templates/plugin), you will see a common file structure that is used across plugins:
 
 1. `/` root folder - general configuration
 2. `/src` folder - everything related to the plugin
@@ -64,14 +64,14 @@ In the [Payload Plugin Template](https://github.com/payloadcms/payload/tree/main
 
 ### The root folder
 
-In the root folder, you will see various files related to the configuration of the plugin. We set up our environment in a similar manner in Payload core and across other projects. The only two files you need to modify are:
+In the root folder, you will see various files related to the configuration of the plugin. We set up our environment in a similar manner in Nextbase CMS core and across other projects. The only two files you need to modify are:
 
 - **README**.md - This contains instructions on how to use the template. When you are ready, update this to contain instructions on how to use your Plugin.
 - **package**.json - Contains necessary scripts and dependencies. Overwrite the metadata in this file to describe your Plugin.
 
 ### The dev folder
 
-The purpose of the **dev** folder is to provide a sanitized local Payload project so you can run and test your plugin while you are actively developing it.
+The purpose of the **dev** folder is to provide a sanitized local Nextbase CMS project so you can run and test your plugin while you are actively developing it.
 
 Do **not** store any of the plugin functionality in this folder - it is purely an environment to _assist_ you with developing the plugin.
 
@@ -104,7 +104,7 @@ And then start the project with `pnpm dev` and pull up `http://localhost:3000` i
 
 Another benefit of the dev folder is that you have the perfect environment established for testing.
 
-A good test suite is essential to ensure quality and stability in your plugin. Payload typically uses [Jest](https://jestjs.io/); a popular testing framework, widely used for testing JavaScript and particularly for applications built with React.
+A good test suite is essential to ensure quality and stability in your plugin. Nextbase CMS typically uses [Jest](https://jestjs.io/); a popular testing framework, widely used for testing JavaScript and particularly for applications built with React.
 
 Jest organizes tests into test suites and cases. We recommend creating tests based on the expected behavior of your plugin from start to finish. Read more about tests in the [Jest documentation.](https://jestjs.io/)
 
@@ -209,13 +209,13 @@ export const samplePlugin =
  }
 ```
 
-To reiterate, the essence of a [Payload Plugin](./overview) is simply to extend the [Payload Config](../configuration/overview) - and that is exactly what we are doing in this file.
+To reiterate, the essence of a [Nextbase CMS Plugin](./overview) is simply to extend the [Nextbase CMS Config](../configuration/overview) - and that is exactly what we are doing in this file.
 
 ### Spread syntax
 
 [Spread syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax) (or the spread operator) is a feature in JavaScript that uses the dot notation **(...)** to spread elements from arrays, strings, or objects into various contexts.
 
-We are going to use spread syntax to allow us to add data to existing arrays without losing the existing data. It is crucial to spread the existing data correctly, else this can cause adverse behavior and conflicts with Payload Config and other plugins.
+We are going to use spread syntax to allow us to add data to existing arrays without losing the existing data. It is crucial to spread the existing data correctly, else this can cause adverse behavior and conflicts with Nextbase CMS Config and other plugins.
 
 Let's say you want to build a plugin that adds a new collection:
 
@@ -227,7 +227,7 @@ config.collections = [
 ]
 ```
 
-First, you need to spread the `config.collections` to ensure that we don't lose the existing collections. Then you can add any additional collections, just as you would in a regular Payload Config.
+First, you need to spread the `config.collections` to ensure that we don't lose the existing collections. Then you can add any additional collections, just as you would in a regular Nextbase CMS Config.
 
 This same logic is applied to other array and object like properties such as admin, globals and hooks:
 
@@ -293,8 +293,8 @@ The best way to share and allow others to use your plugin once it is complete is
 
 ### Add payload-plugin topic tag
 
-Apply the tag **payload-plugin** to your GitHub repository. This will boost the visibility of your plugin and ensure it gets listed with [existing Payload plugins](https://github.com/topics/payload-plugin).
+Apply the tag **payload-plugin** to your GitHub repository. This will boost the visibility of your plugin and ensure it gets listed with [existing Nextbase CMS plugins](https://github.com/topics/payload-plugin).
 
 ### Use Semantic Versioning (SemVer)
 
-With the [Semantic Versioning](https://semver.org/) (SemVer) system you release version numbers that reflect the nature of changes (major, minor, patch). Ensure all major versions reference their Payload compatibility.
+With the [Semantic Versioning](https://semver.org/) (SemVer) system you release version numbers that reflect the nature of changes (major, minor, patch). Ensure all major versions reference their Nextbase CMS compatibility.

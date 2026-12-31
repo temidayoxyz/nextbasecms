@@ -2,11 +2,11 @@
 title: Vercel Content Link
 label: Vercel Content Link
 order: 10
-desc: Payload + Vercel Content Link allows your editors to navigate directly from the content rendered on your front-end to the fields in Payload that control it.
+desc: Nextbase CMS + Vercel Content Link allows your editors to navigate directly from the content rendered on your front-end to the fields in Nextbase CMS that control it.
 keywords: vercel, vercel content link, content link, visual editing, content source maps, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-[Vercel Content Link](https://vercel.com/docs/workflow-collaboration/edit-mode#content-link) will allow your editors to navigate directly from the content rendered on your front-end to the fields in Payload that control it. This requires no changes to your front-end code and very few changes to your Payload Config.
+[Vercel Content Link](https://vercel.com/docs/workflow-collaboration/edit-mode#content-link) will allow your editors to navigate directly from the content rendered on your front-end to the fields in Nextbase CMS that control it. This requires no changes to your front-end code and very few changes to your Nextbase CMS Config.
 
 ![Versions](/images/docs/vercel-visual-editing.jpg)
 
@@ -19,19 +19,19 @@ keywords: vercel, vercel content link, content link, visual editing, content sou
 
 ## How it works
 
-To power Vercel Content Link, Payload embeds Content Source Maps into its API responses. Content Source Maps are invisible, encoded JSON values that include a link back to the field in the CMS that generated the content. When rendered on the page, Vercel detects and decodes these values to display the Content Link interface.
+To power Vercel Content Link, Nextbase CMS embeds Content Source Maps into its API responses. Content Source Maps are invisible, encoded JSON values that include a link back to the field in the CMS that generated the content. When rendered on the page, Vercel detects and decodes these values to display the Content Link interface.
 
 For full details on how the encoding and decoding algorithm works, check out [`@vercel/stega`](https://www.npmjs.com/package/@vercel/stega).
 
 ## Getting Started
 
-Setting up Payload with Vercel Content Link is easy. First, install the `@payloadcms/plugin-csm` plugin into your project. This plugin requires an API key to install, [contact our sales team](https://payloadcms.com/for-enterprise) if you don't already have one.
+Setting up Nextbase CMS with Vercel Content Link is easy. First, install the `@payloadcms/plugin-csm` plugin into your project. This plugin requires an API key to install, [contact our sales team](https://payloadcms.com/for-enterprise) if you don't already have one.
 
 ```bash
 npm i @payloadcms/plugin-csm
 ```
 
-Then in the `plugins` array of your Payload Config, call the plugin and enable any collections that require Content Source Maps.
+Then in the `plugins` array of your Nextbase CMS Config, call the plugin and enable any collections that require Content Source Maps.
 
 ```ts
 import { buildConfig } from 'payload/config'
@@ -65,7 +65,7 @@ export default config
 
 ## Enabling Content Source Maps
 
-Now in your front-end app, you need to add the `encodeSourceMaps` query parameter to your API requests. This will tell Payload to include the Content Source Maps in the API response.
+Now in your front-end app, you need to add the `encodeSourceMaps` query parameter to your API requests. This will tell Nextbase CMS to include the Content Source Maps in the API response.
 
 <Banner type="warning">
   **Note:** For performance reasons, this should only be done when in draft mode

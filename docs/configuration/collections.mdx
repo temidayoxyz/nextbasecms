@@ -8,11 +8,11 @@ keywords: collections, config, configuration, documentation, Content Management 
 
 A Collection is a group of records, called Documents, that all share a common schema. You can define as many Collections as your application needs. Each Document in a Collection is stored in the [Database](../database/overview) based on the [Fields](../fields/overview) that you define, and automatically generates a [Local API](../local-api/overview), [REST API](../rest-api/overview), and [GraphQL API](../graphql/overview) used to manage your Documents.
 
-Collections are also used to achieve [Authentication](../authentication/overview) in Payload. By defining a Collection with `auth` options, that Collection receives additional operations to support user authentication.
+Collections are also used to achieve [Authentication](../authentication/overview) in Nextbase CMS. By defining a Collection with `auth` options, that Collection receives additional operations to support user authentication.
 
 Collections are the primary way to structure recurring data in your application, such as users, products, pages, posts, and other types of content that you might want to manage. Each Collection can have its own unique [Access Control](../access-control/overview), [Hooks](../hooks/overview), [Admin Options](#admin-options), and more.
 
-To define a Collection Config, use the `collections` property in your [Payload Config](./overview):
+To define a Collection Config, use the `collections` property in your [Nextbase CMS Config](./overview):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -33,7 +33,7 @@ export default buildConfig({
 
 ## Config Options
 
-It's often best practice to write your Collections in separate files and then import them into the main [Payload Config](./overview).
+It's often best practice to write your Collections in separate files and then import them into the main [Nextbase CMS Config](./overview).
 
 Here is what a simple Collection Config might look like:
 
@@ -77,7 +77,7 @@ The following options are available:
 | `hooks`               | Entry point for Hooks. [More details](../hooks/collections).                                                                                                                                                                                                                       |
 | `hierarchy`           | Enable hierarchical tree structure with automatic parent-child relationships and path generation. [More details](../hierarchy/overview).                                                                                                                                           |
 | `orderable`           | If true, enables custom ordering for the collection, and documents can be reordered via drag and drop. Uses [orderable](#orderable) for efficient reordering.                                                                                                                      |
-| `labels`              | Singular and plural labels for use in identifying this Collection throughout Payload. Auto-generated from slug if not defined.                                                                                                                                                     |
+| `labels`              | Singular and plural labels for use in identifying this Collection throughout Nextbase CMS. Auto-generated from slug if not defined.                                                                                                                                                     |
 | `enableQueryPresets`  | Enable query presets for this Collection. [More details](../query-presets/overview).                                                                                                                                                                                               |
 | `lockDocuments`       | Enables or disables document locking. By default, document locking is enabled. Set to an object to configure, or set to `false` to disable locking. [More details](../admin/locked-documents).                                                                                     |
 | `slug` \*             | Unique, URL-friendly string that will act as an identifier for this Collection.                                                                                                                                                                                                    |
@@ -108,9 +108,9 @@ Fields define the schema of the Documents within a Collection. To learn more, go
 
 ### Frontend URL
 
-Use `generateFrontendURL` to tell Payload where each document lives on your frontend. It returns the URL of the document, or `null` / `undefined` when the document has no page. Define it once, and Payload and plugins can reuse it wherever they need a link to the document.
+Use `generateFrontendURL` to tell Nextbase CMS where each document lives on your frontend. It returns the URL of the document, or `null` / `undefined` when the document has no page. Define it once, and Nextbase CMS and plugins can reuse it wherever they need a link to the document.
 
-It can return either a path, like `/posts/hello`, or a full URL, like `https://my-website.com/posts/hello`. Return a path when your frontend shares a domain with Payload, and a full URL when it doesn't, for example when it's on another domain or each tenant has its own. Where Payload needs a full URL, like in emails, it resolves paths against your `serverURL`, or the origin of the request when `serverURL` isn't set and that origin is listed in your `cors` or `csrf` config. Without a trusted origin, paths stay relative. The SEO preview resolves them against your `serverURL`, or the origin of the Admin Panel.
+It can return either a path, like `/posts/hello`, or a full URL, like `https://my-website.com/posts/hello`. Return a path when your frontend shares a domain with Nextbase CMS, and a full URL when it doesn't, for example when it's on another domain or each tenant has its own. Where Nextbase CMS needs a full URL, like in emails, it resolves paths against your `serverURL`, or the origin of the request when `serverURL` isn't set and that origin is listed in your `cors` or `csrf` config. Without a trusted origin, paths stay relative. The SEO preview resolves them against your `serverURL`, or the origin of the Admin Panel.
 
 ```ts
 import type { CollectionConfig } from 'payload'
@@ -138,7 +138,7 @@ The following arguments are provided to `generateFrontendURL`:
 | ---------------- | ----------------------------------------------------------------------------------------------------------------- |
 | **`collection`** | The sanitized config of the Collection the document belongs to.                                                   |
 | **`doc`**        | The document. It may not include every field, see below. In previews, it includes changes that are not saved yet. |
-| **`req`**        | The Payload Request object, with the current `locale`, `user` and transaction.                                    |
+| **`req`**        | The Nextbase CMS Request object, with the current `locale`, `user` and transaction.                                    |
 
 The `doc` may not include every field. For example, populated documents only include the fields selected by [`defaultPopulate`](../queries/select#defaultpopulate-collection-config-property), so make sure it selects the fields your URL needs. If a URL is missing, add those fields to `defaultPopulate` or [`populate`](../queries/select#populate) instead of raising `depth`, which populates every relationship in the document and can get expensive.
 
@@ -169,7 +169,7 @@ const fullURL = url && origin ? new URL(url, origin).href : url
 
 ### Orderable
 
-When `orderable` is enabled, Payload uses [fractional indexing](https://observablehq.com/@dgreensp/implementing-fractional-indexing) to efficiently manage document order. When enabled on collections, this allows you to manually drag and drop documents in the Admin Panel to reorder them, as well as programmatically set the order of documents via the Local API, REST API, or GraphQL API.
+When `orderable` is enabled, Nextbase CMS uses [fractional indexing](https://observablehq.com/@dgreensp/implementing-fractional-indexing) to efficiently manage document order. When enabled on collections, this allows you to manually drag and drop documents in the Admin Panel to reorder them, as well as programmatically set the order of documents via the Local API, REST API, or GraphQL API.
 
 Orderable can also be added to [joins fields](../fields/join).
 
@@ -197,7 +197,7 @@ These utilities are useful when you need fine-grained control over document orde
 
 ## Authorship
 
-Payload automatically tracks the user that created and last updated each document through two polymorphic relationship fields, `createdBy` and `updatedBy`. This is the authorship equivalent of the `createdAt` / `updatedAt` [timestamps](#config-options).
+Nextbase CMS automatically tracks the user that created and last updated each document through two polymorphic relationship fields, `createdBy` and `updatedBy`. This is the authorship equivalent of the `createdAt` / `updatedAt` [timestamps](#config-options).
 
 Both fields relate to every authentication-enabled collection in your config, so setups with multiple user collections are supported out of the box. Their value is stored as `{ relationTo, value }`:
 
@@ -242,7 +242,7 @@ How the values are set:
 
 ### Customizing the authorship fields
 
-To change how `createdBy` / `updatedBy` are rendered — for example to make them visible, relabel them, or move them into the sidebar — add the exported `createCreatedByField` / `createUpdatedByField` builders to your collection's `fields`. Fields you add this way are used as-is (Payload won't re-inject its own), and the stamping hooks are preserved:
+To change how `createdBy` / `updatedBy` are rendered — for example to make them visible, relabel them, or move them into the sidebar — add the exported `createCreatedByField` / `createUpdatedByField` builders to your collection's `fields`. Fields you add this way are used as-is (Nextbase CMS won't re-inject its own), and the stamping hooks are preserved:
 
 ```ts
 import { createCreatedByField, createUpdatedByField } from 'payload'
@@ -265,7 +265,7 @@ export const Posts: CollectionConfig = {
 
 `overrides` win for `label`, `relationTo`, and other top-level props; `admin` and `access` are merged onto the secure defaults, and the stamping hooks are always kept (any hooks you pass are appended). The polymorphic `relationTo` is filled in automatically with your auth-enabled collections during sanitization, so you don't need to enumerate them.
 
-If instead you define your own raw `createdBy` / `updatedBy` field (not via these builders), Payload accepts it wholesale and does **not** attach the stamping hooks — you're responsible for setting the value.
+If instead you define your own raw `createdBy` / `updatedBy` field (not via these builders), Nextbase CMS accepts it wholesale and does **not** attach the stamping hooks — you're responsible for setting the value.
 
 ## Admin Options
 
@@ -310,7 +310,7 @@ The following options are available:
 | `baseFilter`                 | Defines a default base filter which will be applied to the List View (along with any other filters applied by the user) and internal links in Lexical Editor,                                                                                                                                          |
 
 <Banner type="warning">
-  **Using a relationship or join field as `useAsTitle`:** Payload will display
+  **Using a relationship or join field as `useAsTitle`:** Nextbase CMS will display
   only the ID of the related document. To show a specific field from the related
   document instead, define a relationship-path virtual field (e.g. `virtual:
   'author.name'`) and point `useAsTitle` to that field. Note that this is the
@@ -420,7 +420,7 @@ For example, use `admin.components.edit.Status`, not `admin.components.Status`.
 
 ### Pagination
 
-All Collections receive their own List View which displays a paginated list of documents that can be sorted and filtered. The pagination behavior of the List View can be customized on a per-Collection basis, and uses the same [Pagination](../queries/pagination) API that Payload provides.
+All Collections receive their own List View which displays a paginated list of documents that can be sorted and filtered. The pagination behavior of the List View can be customized on a per-Collection basis, and uses the same [Pagination](../queries/pagination) API that Nextbase CMS provides.
 
 To configure pagination options, use the `admin.pagination` property in your Collection Config:
 
@@ -548,7 +548,7 @@ The `formatDocURL` function receives the following arguments:
 | Argument         | Description                                                                                                                            |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `doc`            | The document data for the current row                                                                                                  |
-| `defaultURL`     | The default URL that Payload would normally generate for this document. You can return this as-is, modify it, or replace it entirely.  |
+| `defaultURL`     | The default URL that Nextbase CMS would normally generate for this document. You can return this as-is, modify it, or replace it entirely.  |
 | `req`            | The full [PayloadRequest](../types/payload-request) object, providing access to user context, payload instance, and other request data |
 | `collectionSlug` | The slug of the current collection                                                                                                     |
 | `viewType`       | The current view context (`'list'`, `'trash'`, etc.) where the link is being generated                                                 |
@@ -557,7 +557,7 @@ The function should return:
 
 - `null` to disable the link entirely (no link will be rendered)
 - A `string` containing the custom URL to use for the link
-- The `defaultURL` parameter to use Payload's default linking behavior
+- The `defaultURL` parameter to use Nextbase CMS's default linking behavior
 
 <Banner type="success">
   **Tip:** The `defaultURL` parameter saves you from having to reconstruct URLs
@@ -593,9 +593,9 @@ You can also pass an object to the collection's `graphQL` property, which allows
 
 ## TypeScript
 
-You can import types from Payload to help make writing your Collection configs easier and type-safe. There are two main types that represent the Collection Config, `CollectionConfig` and `SanitizedCollectionConfig`.
+You can import types from Nextbase CMS to help make writing your Collection configs easier and type-safe. There are two main types that represent the Collection Config, `CollectionConfig` and `SanitizedCollectionConfig`.
 
-The `CollectionConfig` type represents a raw Collection Config in its full form, where only the bare minimum properties are marked as required. The `SanitizedCollectionConfig` type represents a Collection Config after it has been fully sanitized. Generally, this is only used internally by Payload.
+The `CollectionConfig` type represents a raw Collection Config in its full form, where only the bare minimum properties are marked as required. The `SanitizedCollectionConfig` type represents a Collection Config after it has been fully sanitized. Generally, this is only used internally by Nextbase CMS.
 
 ```ts
 import type { CollectionConfig, SanitizedCollectionConfig } from 'payload'

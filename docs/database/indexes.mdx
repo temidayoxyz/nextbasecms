@@ -83,7 +83,7 @@ This allows multiple documents in the same tenant to omit `slug`, while still re
 - Paths use the same dot notation as `fields`, such as `metadata.code`. A filter path can also refer to a field outside the index keys. Every path must identify a configured field.
 - Unique indexes with `requireExists` cannot use index keys nested inside arrays or blocks, because uniqueness validation does not support matching compound keys across their rows. Existence filter paths may still traverse arrays.
 - **An explicit `null` counts as present.** Documents with `slug: null` participate in the unique index. Only missing fields are excluded.
-- When an index key or existence filter is localized, Payload creates a separate partial index for each locale. A document can participate in one locale's index without supplying the field in every locale.
+- When an index key or existence filter is localized, Nextbase CMS creates a separate partial index for each locale. A document can participate in one locale's index without supplying the field in every locale.
 - The option also works on non-unique compound indexes. Version indexes retain the filter and remain non-unique.
 - `requireExists` is **MongoDB only**. SQL adapters ignore it and retain their existing index and `NULL` behavior.
 
@@ -100,7 +100,7 @@ Setting `unique: true` on a field creates a **collection-wide** database unique 
   — it prevents *any two documents* from having the same value at that path.
 
 Additionally, on **MongoDB**, if the nested field also has `required: true`,
-Payload creates a non-sparse unique index. Documents that do not contain the
+Nextbase CMS creates a non-sparse unique index. Documents that do not contain the
 array will share a `null` value at that path, causing a duplicate key error
 when saving a second document without the array. Removing `required: true`
 restores the sparse index and avoids this collision.

@@ -6,20 +6,20 @@ desc: Fully customize your Admin Panel by swapping in your own React components.
 keywords: admin, components, custom, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-The Payload [Admin Panel](../admin/overview) is designed to be as minimal and straightforward as possible to allow for easy customization and full control over the UI. In order for Payload to support this level of customization, Payload provides a pattern for you to supply your own React components through your [Payload Config](../configuration/overview).
+The Nextbase CMS [Admin Panel](../admin/overview) is designed to be as minimal and straightforward as possible to allow for easy customization and full control over the UI. In order for Nextbase CMS to support this level of customization, Nextbase CMS provides a pattern for you to supply your own React components through your [Nextbase CMS Config](../configuration/overview).
 
-All Custom Components in Payload are [React Server Components](https://react.dev/reference/rsc/server-components) by default. This enables the use of the [Local API](../local-api/overview) directly on the front-end. Custom Components are available for nearly every part of the Admin Panel for extreme granularity and control.
+All Custom Components in Nextbase CMS are [React Server Components](https://react.dev/reference/rsc/server-components) by default. This enables the use of the [Local API](../local-api/overview) directly on the front-end. Custom Components are available for nearly every part of the Admin Panel for extreme granularity and control.
 
 <Banner type="success">
   **Note:** Client Components continue to be fully supported. To use Client
-  Components in your app, simply include the `'use client'` directive. Payload
+  Components in your app, simply include the `'use client'` directive. Nextbase CMS
   will automatically detect and remove all
   [non-serializable](https://react.dev/reference/rsc/use-client#serializable-types)
   default props before rendering your component. [More
   details](#client-components).
 </Banner>
 
-There are four main types of Custom Components in Payload:
+There are four main types of Custom Components in Nextbase CMS:
 
 - [Root Components](./root-components)
 - [Collection Components](../configuration/collections#custom-components)
@@ -30,9 +30,9 @@ To swap in your own Custom Component, first determine the scope that corresponds
 
 ## Defining Custom Components
 
-As Payload compiles the Admin Panel, it checks your config for Custom Components. When detected, Payload either replaces its own default component with yours, or if none exists by default, renders yours outright. While there are many places where Custom Components are supported in Payload, each is defined in the same way using [Component Paths](#component-paths).
+As Nextbase CMS compiles the Admin Panel, it checks your config for Custom Components. When detected, Nextbase CMS either replaces its own default component with yours, or if none exists by default, renders yours outright. While there are many places where Custom Components are supported in Nextbase CMS, each is defined in the same way using [Component Paths](#component-paths).
 
-To add a Custom Component, point to its file path in your Payload Config:
+To add a Custom Component, point to its file path in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -57,7 +57,7 @@ const config = buildConfig({
 
 ### Component Paths
 
-In order to ensure the Payload Config is fully Node.js compatible and as lightweight as possible, components are not directly imported into your config. Instead, they are identified by their file path for the Admin Panel to resolve on its own.
+In order to ensure the Nextbase CMS Config is fully Node.js compatible and as lightweight as possible, components are not directly imported into your config. Instead, they are identified by their file path for the Admin Panel to resolve on its own.
 
 Component Paths, by default, are relative to your project's base directory. This is either your current working directory, or the directory specified in `config.admin.importMap.baseDir`.
 
@@ -142,7 +142,7 @@ For details on how to build Custom Components, see [Building Custom Components](
 
 ### Import Map
 
-In order for Payload to make use of [Component Paths](#component-paths), an "Import Map" is automatically generated at either `src/app/(payload)/admin/importMap.js` or `app/(payload)/admin/importMap.js`. This file contains every Custom Component in your config, keyed to their respective paths. When Payload needs to lookup a component, it uses this file to find the correct import.
+In order for Nextbase CMS to make use of [Component Paths](#component-paths), an "Import Map" is automatically generated at either `src/app/(payload)/admin/importMap.js` or `app/(payload)/admin/importMap.js`. This file contains every Custom Component in your config, keyed to their respective paths. When Nextbase CMS needs to lookup a component, it uses this file to find the correct import.
 
 The Import Map is automatically regenerated at startup and whenever Hot Module Replacement (HMR) runs, or you can run `payload generate:importmap` to manually regenerate it.
 
@@ -197,7 +197,7 @@ const config = buildConfig({
 
 If needed, custom items can be appended onto the Import Map. This is mostly only relevant for plugin authors who need to add a custom import that is not referenced in a known location.
 
-To add a custom import to the Import Map, use the `admin.dependencies` property in your [Payload Config](../configuration/overview):
+To add a custom import to the Import Map, use the `admin.dependencies` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -222,11 +222,11 @@ export default buildConfig({
 
 ## Building Custom Components
 
-All Custom Components in Payload are [React Server Components](https://react.dev/reference/rsc/server-components) by default. This enables the use of the [Local API](../local-api/overview) directly on the front-end, among other things.
+All Custom Components in Nextbase CMS are [React Server Components](https://react.dev/reference/rsc/server-components) by default. This enables the use of the [Local API](../local-api/overview) directly on the front-end, among other things.
 
 ### Default Props
 
-To make building Custom Components as easy as possible, Payload automatically provides common props, such as the [`payload`](../local-api/overview) class and the [`i18n`](../configuration/i18n) object. This means that when building Custom Components within the Admin Panel, you do not have to get these yourself.
+To make building Custom Components as easy as possible, Nextbase CMS automatically provides common props, such as the [`payload`](../local-api/overview) class and the [`i18n`](../configuration/i18n) object. This means that when building Custom Components within the Admin Panel, you do not have to get these yourself.
 
 Here is an example:
 
@@ -253,7 +253,7 @@ Each Custom Component receives the following props by default:
 
 | Prop      | Description                                                                                 |
 | --------- | ------------------------------------------------------------------------------------------- |
-| `payload` | The [Payload](../local-api/overview) class.                                                 |
+| `payload` | The [Nextbase CMS](../local-api/overview) class.                                                 |
 | `i18n`    | The [i18n](../configuration/i18n) object.                                                   |
 | `user`    | The current user with [field read access](#server-principal-vs-read-filtered-user) applied. |
 
@@ -318,7 +318,7 @@ export function MyComponent({ myCustomProp }: { myCustomProp: string }) {
 
 ### Client Components
 
-All Custom Components in Payload are [React Server Components](https://react.dev/reference/rsc/server-components) by default, however, it is possible to use [Client Components](https://react.dev/reference/rsc/use-client) by simply adding the `'use client'` directive at the top of your file. Payload will automatically detect and remove all [non-serializable](https://react.dev/reference/rsc/use-client#serializable-types) default props before rendering your component.
+All Custom Components in Nextbase CMS are [React Server Components](https://react.dev/reference/rsc/server-components) by default, however, it is possible to use [Client Components](https://react.dev/reference/rsc/use-client) by simply adding the `'use client'` directive at the top of your file. Nextbase CMS will automatically detect and remove all [non-serializable](https://react.dev/reference/rsc/use-client#serializable-types) default props before rendering your component.
 
 ```tsx
 // highlight-start
@@ -342,9 +342,9 @@ export function MyClientComponent() {
   that its props are serializable.
 </Banner>
 
-### Accessing the Payload Config
+### Accessing the Nextbase CMS Config
 
-From any Server Component, the [Payload Config](../configuration/overview) can be accessed directly from the `payload` prop:
+From any Server Component, the [Nextbase CMS Config](../configuration/overview) can be accessed directly from the `payload` prop:
 
 ```tsx
 import React from 'react'
@@ -358,9 +358,9 @@ export default async function MyServerComponent({
 }
 ```
 
-But, the Payload Config is [non-serializable](https://react.dev/reference/rsc/use-client#serializable-types) by design. It is full of custom validation functions and more. This means that the Payload Config, in its entirety, cannot be passed directly to Client Components.
+But, the Nextbase CMS Config is [non-serializable](https://react.dev/reference/rsc/use-client#serializable-types) by design. It is full of custom validation functions and more. This means that the Nextbase CMS Config, in its entirety, cannot be passed directly to Client Components.
 
-For this reason, Payload creates a Client Config and passes it into the Config Provider. This is a serializable version of the Payload Config that can be accessed from any Client Component via the [`useConfig`](../admin/react-hooks#useconfig) hook:
+For this reason, Nextbase CMS creates a Client Config and passes it into the Config Provider. This is a serializable version of the Nextbase CMS Config that can be accessed from any Client Component via the [`useConfig`](../admin/react-hooks#useconfig) hook:
 
 ```tsx
 'use client'
@@ -413,7 +413,7 @@ export const MyClientFieldComponent: React.FC<TextFieldClientProps> = ({
 
 ### Getting the Current Language
 
-All Custom Components can support language translations to be consistent with Payload's [I18n](../configuration/i18n). This will allow your Custom Components to display the correct language based on the user's preferences.
+All Custom Components can support language translations to be consistent with Nextbase CMS's [I18n](../configuration/i18n). This will allow your Custom Components to display the correct language based on the user's preferences.
 
 To do this, first add your translation resources to the [I18n Config](../configuration/i18n). Then from any Server Component, you can translate resources using the `getTranslation` function from `@payloadcms/translations`.
 
@@ -457,7 +457,7 @@ export function MyClientComponent() {
 
 ### Getting the Current Locale
 
-All [Custom Views](./custom-views) can support multiple locales to be consistent with Payload's [Localization](../configuration/localization) feature. This can be used to scope API requests, etc.
+All [Custom Views](./custom-views) can support multiple locales to be consistent with Nextbase CMS's [Localization](../configuration/localization) feature. This can be used to scope API requests, etc.
 
 All Server Components automatically receive the `locale` object as a prop by default:
 
@@ -507,7 +507,7 @@ function Greeting() {
 
 ### Using Hooks
 
-To make it easier to [build your Custom Components](#building-custom-components), you can use [Payload's built-in React Hooks](../admin/react-hooks) in any Client Component. For example, you might want to interact with one of Payload's many React Contexts. To do this, you can use one of the many hooks available depending on your needs.
+To make it easier to [build your Custom Components](#building-custom-components), you can use [Nextbase CMS's built-in React Hooks](../admin/react-hooks) in any Client Component. For example, you might want to interact with one of Nextbase CMS's many React Contexts. To do this, you can use one of the many hooks available depending on your needs.
 
 ```tsx
 'use client'
@@ -528,7 +528,7 @@ export function MyClientComponent() {
 
 ### Adding Styles
 
-Payload has a robust [CSS Library](../admin/customizing-css) that you can use to style your Custom Components to match to Payload's built-in styling. This will ensure that your Custom Components integrate well into the existing design system. This will make it so they automatically adapt to any theme changes that might occur.
+Nextbase CMS has a robust [CSS Library](../admin/customizing-css) that you can use to style your Custom Components to match to Nextbase CMS's built-in styling. This will ensure that your Custom Components integrate well into the existing design system. This will make it so they automatically adapt to any theme changes that might occur.
 
 To apply custom styles, simply import your own `.css` or `.scss` file into your Custom Component:
 
@@ -548,7 +548,7 @@ Then to colorize your Custom Component's background, for example, you can use th
 }
 ```
 
-Payload exposes its design tokens as global [CSS Variables](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties), so you can consume them directly without importing anything. For example, using a breakpoint:
+Nextbase CMS exposes its design tokens as global [CSS Variables](https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties), so you can consume them directly without importing anything. For example, using a breakpoint:
 
 ```scss
 .my-component {
@@ -559,7 +559,7 @@ Payload exposes its design tokens as global [CSS Variables](https://developer.mo
 ```
 
 <Banner type="success">
-  **Note:** You can also drill into Payload's own component styles, or easily
+  **Note:** You can also drill into Nextbase CMS's own component styles, or easily
   apply global, app-wide CSS. More on that [here](../admin/customizing-css).
 </Banner>
 
@@ -580,7 +580,7 @@ All Custom Components are built using [React](https://react.dev). For this reaso
 
 To learn more, see the [React documentation](https://react.dev/learn).
 
-The Admin Panel itself is a [Next.js](https://nextjs.org) or [TanStack Start](https://tanstack.com/start/latest) application, depending on how you installed Payload. For this reason, it is _also_ important to follow your host framework's best practices. This includes bundling, when to use layouts vs pages, where to place the server/client boundary, and more.
+The Admin Panel itself is a [Next.js](https://nextjs.org) or [TanStack Start](https://tanstack.com/start/latest) application, depending on how you installed Nextbase CMS. For this reason, it is _also_ important to follow your host framework's best practices. This includes bundling, when to use layouts vs pages, where to place the server/client boundary, and more.
 
 To learn more, see the [Next.js documentation](https://nextjs.org/docs) or the [TanStack Start documentation](https://tanstack.com/start/latest/docs).
 
@@ -631,12 +631,12 @@ The most common issue is importing from our `@payloadcms/ui` package in the wron
 
 #### 'Assignment cannot be destructured' or 'value ... of useConfig is undefined'
 
-There's a few variations of this error that hint at the same problem, sometimes it will error on `useConfig` hook or any other Payload UI hook like `useAuth`, `useLocale` with the error message that the value being destructured is `undefined`.
+There's a few variations of this error that hint at the same problem, sometimes it will error on `useConfig` hook or any other Nextbase CMS UI hook like `useAuth`, `useLocale` with the error message that the value being destructured is `undefined`.
 
-See [Troubleshooting Common Issues in Payload](../troubleshooting/troubleshooting#dependency-mismatches) for more details on resolving dependency mismatches.
+See [Troubleshooting Common Issues in Nextbase CMS](../troubleshooting/troubleshooting#dependency-mismatches) for more details on resolving dependency mismatches.
 
 <Banner type="info">
-  Generally we recommend pinning Payload packages to the exact same version in
+  Generally we recommend pinning Nextbase CMS packages to the exact same version in
   order to ensure that your package manager installs the same versions across
-  all Payload packages.
+  all Nextbase CMS packages.
 </Banner>

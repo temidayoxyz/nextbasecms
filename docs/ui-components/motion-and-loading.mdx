@@ -2,15 +2,15 @@
 title: Motion and Loading
 label: Motion and Loading
 order: 200
-desc: Communicate loading and layout changes with Payload's motion and loading components.
+desc: Communicate loading and layout changes with Nextbase CMS's motion and loading components.
 keywords: ui, components, loading, overlay, shimmer, progress, animation
 ---
 
-Payload's loading components communicate that work is in progress, while its motion helpers make layout changes easier to follow.
+Nextbase CMS's loading components communicate that work is in progress, while its motion helpers make layout changes easier to follow.
 
 ## Import
 
-Inside a Payload Admin Panel Custom Component:
+Inside a Nextbase CMS Admin Panel Custom Component:
 
 ```tsx
 import {
@@ -28,9 +28,9 @@ import {
 
 <ComponentPreview component="MotionAndLoading" example="overlay" />
 
-`LoadingOverlay` renders a spinner and backdrop directly. Use `LoadingOverlayToggle` inside the Admin Panel to update Payload's shared loading overlay instead.
+`LoadingOverlay` renders a spinner and backdrop directly. Use `LoadingOverlayToggle` inside the Admin Panel to update Nextbase CMS's shared loading overlay instead.
 
-`FormLoadingOverlayToggle` connects that shared overlay to a Payload form's loading and processing states. It must be rendered inside the Admin Panel's form and loading providers.
+`FormLoadingOverlayToggle` connects that shared overlay to a Nextbase CMS form's loading and processing states. It must be rendered inside the Admin Panel's form and loading providers.
 
 ## Staggered shimmers
 
@@ -42,7 +42,7 @@ Use `ShimmerEffect` for one placeholder or `StaggeredShimmers` for a repeated se
 
 <ComponentPreview component="MotionAndLoading" example="progress" />
 
-`ProgressBar` displays progress for transitions started within `RouteTransitionProvider`. Payload's `Link` component starts this transition automatically. Use `startRouteTransition` from `useRouteTransition` when navigation begins from another control.
+`ProgressBar` displays progress for transitions started within `RouteTransitionProvider`. Nextbase CMS's `Link` component starts this transition automatically. Use `startRouteTransition` from `useRouteTransition` when navigation begins from another control.
 
 The preview simulates a brief route transition so the delayed progress indicator remains visible long enough to inspect.
 

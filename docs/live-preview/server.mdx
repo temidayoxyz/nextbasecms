@@ -23,11 +23,11 @@ Server-side Live Preview works by making a roundtrip to the server every time yo
   Live Preview to make the experience feel more responsive.
 </Banner>
 
-If your front-end application is built with [React](#react), you can use the `RefreshRouteOnChange` function that Payload provides. In the future, all other major frameworks like Vue and Svelte will be officially supported. If you are using any of these frameworks today, you can still integrate with Live Preview yourself using the underlying tooling that Payload provides. See [building your own router refresh component](#building-your-own-router-refresh-component) for more information.
+If your front-end application is built with [React](#react), you can use the `RefreshRouteOnChange` function that Nextbase CMS provides. In the future, all other major frameworks like Vue and Svelte will be officially supported. If you are using any of these frameworks today, you can still integrate with Live Preview yourself using the underlying tooling that Nextbase CMS provides. See [building your own router refresh component](#building-your-own-router-refresh-component) for more information.
 
 ## React
 
-If your front-end application is built with server-side [React](https://react.dev) like the [Next.js App Router](https://nextjs.org/docs/app) or [TanStack Start](https://tanstack.com/start/latest), you can use the `RefreshRouteOnSave` component that Payload provides.
+If your front-end application is built with server-side [React](https://react.dev) like the [Next.js App Router](https://nextjs.org/docs/app) or [TanStack Start](https://tanstack.com/start/latest), you can use the `RefreshRouteOnSave` component that Nextbase CMS provides.
 
 First, install the `@payloadcms/live-preview-react` package:
 
@@ -109,7 +109,7 @@ export const RefreshRouteOnSave: React.FC = () => {
 
 ## Building your own router refresh component
 
-No matter what front-end framework you are using, you can build your own component using the same underlying tooling that Payload provides.
+No matter what front-end framework you are using, you can build your own component using the same underlying tooling that Nextbase CMS provides.
 
 First, install the base `@payloadcms/live-preview` package:
 

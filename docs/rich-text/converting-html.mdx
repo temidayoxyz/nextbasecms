@@ -11,7 +11,7 @@ keywords: lexical, richtext, html
 There are two main approaches to convert your Lexical-based rich text to HTML:
 
 1. **Generate HTML on-demand (Recommended)**: Convert JSON to HTML wherever you need it, on-demand.
-2. **Generate HTML within your Collection**: Create a new field that automatically converts your saved JSON content to HTML. This is not recommended because it adds overhead to the Payload API.
+2. **Generate HTML within your Collection**: Create a new field that automatically converts your saved JSON content to HTML. This is not recommended because it adds overhead to the Nextbase CMS API.
 
 ### On-demand
 
@@ -249,11 +249,11 @@ const lexicalJSON = convertHTMLToLexical({
 
 ## Converting HTML with Images
 
-When converting HTML to Lexical, `<img>` tags require special handling because Payload does not automatically upload images to prevent unintended database modifications. Here are three approaches to handle images during HTML-to-Lexical conversion:
+When converting HTML to Lexical, `<img>` tags require special handling because Nextbase CMS does not automatically upload images to prevent unintended database modifications. Here are three approaches to handle images during HTML-to-Lexical conversion:
 
 ### Approach 1: Pre-upload Images and Use Data Attributes (Recommended)
 
-The most reliable approach is to upload images to Payload first, then reference them in your HTML using special data attributes before conversion.
+The most reliable approach is to upload images to Nextbase CMS first, then reference them in your HTML using special data attributes before conversion.
 
 ```ts
 import {

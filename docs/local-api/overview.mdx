@@ -2,34 +2,34 @@
 title: Local API
 label: Overview
 order: 10
-desc: The Payload Local API allows you to interact with your database and execute the same operations that are available through REST and GraphQL within Node, directly on your server.
+desc: The Nextbase CMS Local API allows you to interact with your database and execute the same operations that are available through REST and GraphQL within Node, directly on your server.
 keywords: local api, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-The Payload Local API gives you the ability to execute the same operations that are available through REST and GraphQL within Node, directly on your server. Here, you don't need to deal with server latency or network speed whatsoever and can interact directly with your database.
+The Nextbase CMS Local API gives you the ability to execute the same operations that are available through REST and GraphQL within Node, directly on your server. Here, you don't need to deal with server latency or network speed whatsoever and can interact directly with your database.
 
 <Banner type="success">
   **Tip:**
 
-The Local API is incredibly powerful when used in React Server Components and other similar server-side contexts. With other headless CMS, you need to request your data from third-party servers via an HTTP layer, which can add significant loading time to your server-rendered pages. With Payload, you don't have to leave your server to gather the data you need. It can be incredibly fast and is definitely a game changer.
+The Local API is incredibly powerful when used in React Server Components and other similar server-side contexts. With other headless CMS, you need to request your data from third-party servers via an HTTP layer, which can add significant loading time to your server-rendered pages. With Nextbase CMS, you don't have to leave your server to gather the data you need. It can be incredibly fast and is definitely a game changer.
 
 </Banner>
 
 Here are some common examples of how you can use the Local API:
 
-- Fetching Payload data within React Server Components
+- Fetching Nextbase CMS data within React Server Components
 - Seeding data via Node seed scripts that you write and maintain
-- Building custom server-side functionality that still relies on Payload
+- Building custom server-side functionality that still relies on Nextbase CMS
 - Within [Access Control](../access-control/overview) and [Hooks](../hooks/overview)
 - [Validating document candidates without saving them](../validation/overview#local-api)
 
-## Accessing Payload
+## Accessing Nextbase CMS
 
 You can gain access to the currently running `payload` object via two ways:
 
 #### Accessing from args or `req`
 
-In most places within Payload itself, you can access `payload` directly from the arguments of [Hooks](../hooks/overview), [Access Control](../access-control/overview), [Validation](../fields/overview#validation) functions, and similar. This is the simplest way to access Payload in most cases. Most config functions take the `req` (Request) object, which has Payload bound to it (`req.payload`).
+In most places within Nextbase CMS itself, you can access `payload` directly from the arguments of [Hooks](../hooks/overview), [Access Control](../access-control/overview), [Validation](../fields/overview#validation) functions, and similar. This is the simplest way to access Nextbase CMS in most cases. Most config functions take the `req` (Request) object, which has Nextbase CMS bound to it (`req.payload`).
 
 Example:
 
@@ -46,7 +46,7 @@ const afterChangeHook: CollectionAfterChangeHook = async ({
 
 #### Importing it
 
-If you want to import Payload in places where you don't have the option to access it from function arguments or `req`, you can import it and initialize it.
+If you want to import Nextbase CMS in places where you don't have the option to access it from function arguments or `req`, you can import it and initialize it.
 
 ```ts
 import { getPayload } from 'payload'
@@ -55,15 +55,15 @@ import config from '@payload-config'
 const payload = await getPayload({ config })
 ```
 
-If you're working in your framework's development mode, Payload will work with Hot Module Replacement (HMR), and as you make changes to your Payload Config, your usage of Payload will always be in sync with your changes. In production, `getPayload` simply disables all HMR functionality so you don't need to write your code any differently. We handle optimization for you in production mode.
+If you're working in your framework's development mode, Nextbase CMS will work with Hot Module Replacement (HMR), and as you make changes to your Nextbase CMS Config, your usage of Nextbase CMS will always be in sync with your changes. In production, `getPayload` simply disables all HMR functionality so you don't need to write your code any differently. We handle optimization for you in production mode.
 
-If you are accessing Payload via function arguments or `req.payload`, HMR is automatically supported.
+If you are accessing Nextbase CMS via function arguments or `req.payload`, HMR is automatically supported.
 
-For more information about using Payload outside of your host framework, [click here](./outside-frameworks).
+For more information about using Nextbase CMS outside of your host framework, [click here](./outside-frameworks).
 
 ## Custom methods
 
-Use `localAPI` in your [Payload Config](../configuration/overview) to add methods you can call directly on `payload` or `req.payload`. For example, an app can register a method that lists its collection slugs:
+Use `localAPI` in your [Nextbase CMS Config](../configuration/overview) to add methods you can call directly on `payload` or `req.payload`. For example, an app can register a method that lists its collection slugs:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -87,9 +87,9 @@ export default buildConfig({
 })
 ```
 
-Payload awaits each function in array order after setting the config, collections, globals, and blocks, before initializing the database. Attach database-backed methods here and perform queries when those methods are called. Registration also runs with `disableOnInit: true`, so callers such as MCP over stdio get the same methods.
+Nextbase CMS awaits each function in array order after setting the config, collections, globals, and blocks, before initializing the database. Attach database-backed methods here and perform queries when those methods are called. Registration also runs with `disableOnInit: true`, so callers such as MCP over stdio get the same methods.
 
-In development, Payload reapplies the functions to the same instance on config reload. Assigning a method again updates it. Restart the dev server after removing or renaming a method to clear the old property.
+In development, Nextbase CMS reapplies the functions to the same instance on config reload. Assigning a method again updates it. Restart the dev server after removing or renaming a method to clear the old property.
 
 ## Local options available
 
@@ -108,7 +108,7 @@ You can specify more options within the Local API vs. REST or GraphQL due to the
 | `overrideLock`       | By default, document locks are ignored (`true`). Set to `false` to enforce locks and prevent operations when a document is locked by another user. [More details](../admin/locked-documents).                                                                                                                                                                         |
 | `user`               | The user to run access control checks against. Pass the authenticated user when the operation acts on their behalf; omit it to evaluate access as an anonymous request.                                                                                                                                                                                               |
 | `showHiddenFields`   | Opt-in to receiving hidden fields. By default, they are hidden from returned documents in accordance to your config.                                                                                                                                                                                                                                                  |
-| `pagination`         | Set to `false` to disable pagination calculations and document count queries. Payload still applies any positive `limit`.                                                                                                                                                                                                                                             |
+| `pagination`         | Set to `false` to disable pagination calculations and document count queries. Nextbase CMS still applies any positive `limit`.                                                                                                                                                                                                                                             |
 | `context`            | [Context](/docs/hooks/context), which will then be passed to `context` and `req.context`, which can be read by hooks. Useful if you want to pass additional information to the hooks which shouldn't be necessarily part of the document, for example a `triggerBeforeChange` option which can be read by the BeforeChange hook to determine if it should run or not. |
 | `disableErrors`      | When set to `true`, errors will not be thrown. Instead, the `findByID` and `findOne` operations will return `null`, and the `find` operation will return an empty documents array.                                                                                                                                                                                    |
 | `disableTransaction` | When set to `true`, a [database transactions](../database/transactions) will not be initialized.                                                                                                                                                                                                                                                                      |

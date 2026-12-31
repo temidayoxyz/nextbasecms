@@ -21,7 +21,7 @@ To swap in your own Custom View, first determine the scope that corresponds to w
 
 ### Replacing Views
 
-To customize views, use the `admin.components.views` property in your [Payload Config](../configuration/overview). This is an object with keys for each view you want to customize. Each key corresponds to the view you want to customize.
+To customize views, use the `admin.components.views` property in your [Nextbase CMS Config](../configuration/overview). This is an object with keys for each view you want to customize. Each key corresponds to the view you want to customize.
 
 The exact list of available keys depends on the scope of the view you are customizing, depending on whether it's a [Root View](#root-views), [Collection View](#collection-views), or [Global View](#global-views). Regardless of the scope, the principles are the same.
 
@@ -51,7 +51,7 @@ const config = buildConfig({
   default view, [you can add widgets modularly](../custom-components/dashboard).
 </Banner>
 
-For more granular control, pass a configuration object instead. Payload exposes the following properties for each view:
+For more granular control, pass a configuration object instead. Nextbase CMS exposes the following properties for each view:
 
 | Property       | Description                                                                                                                                                                         |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -129,13 +129,13 @@ Your Custom Views will be provided with the following props:
 | Prop             | Description                                                                                                                        |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | `initPageResult` | An object containing `req`, `payload`, `permissions`, etc.                                                                         |
-| `clientConfig`   | The Client Config object. [More details](./overview#accessing-the-payload-config).                                                 |
+| `clientConfig`   | The Client Config object. [More details](./overview#accessing-the-nextbase-cms-config).                                                 |
 | `importMap`      | The import map object.                                                                                                             |
 | `params`         | An object containing the [Dynamic Route Parameters](https://nextjs.org/docs/app/building-your-application/routing/dynamic-routes). |
 | `searchParams`   | An object containing the [Search Parameters](https://developer.mozilla.org/docs/Learn/Common_questions/What_is_a_URL#parameters).  |
 | `doc`            | The document being edited. Only available in Document Views. [More details](./document-views).                                     |
 | `i18n`           | The [i18n](../configuration/i18n) object.                                                                                          |
-| `payload`        | The [Payload](../local-api/overview) class.                                                                                        |
+| `payload`        | The [Nextbase CMS](../local-api/overview) class.                                                                                        |
 
 <Banner type="warning">
   **Note:** The props above apply to **Root Views** and any view added at the
@@ -170,7 +170,7 @@ export function MyCustomView(props: AdminViewServerProps) {
 
 ### View Templates
 
-Your Custom Root Views can optionally use one of the templates that Payload provides. The most common of these is the Default Template which provides the basic layout and navigation.
+Your Custom Root Views can optionally use one of the templates that Nextbase CMS provides. The most common of these is the Default Template which provides the basic layout and navigation.
 
 Here is an example of how to use the Default Template in your Custom View:
 
@@ -243,7 +243,7 @@ export function MyCustomView({ initPageResult }: AdminViewServerProps) {
 
 Root Views are the main views of the [Admin Panel](../admin/overview). These are views that are scoped directly under the `/admin` route, such as the Dashboard or Account views.
 
-To [swap out](#replacing-views) Root Views with your own, or to [create entirely new ones](#adding-new-views), use the `admin.components.views` property at the root of your [Payload Config](../configuration/overview):
+To [swap out](#replacing-views) Root Views with your own, or to [create entirely new ones](#adding-new-views), use the `admin.components.views` property at the root of your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
 import { buildConfig } from 'payload'

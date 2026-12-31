@@ -12,7 +12,7 @@ This plugin generates records of your documents that are extremely fast to searc
 
 For example, if you have a posts collection that is extremely large and complex, this would allow you to sync just the title, excerpt, and slug of each post so you can query on _that_ instead of the original post directly. Search records are static, so querying them also has the significant advantage of bypassing any hooks that may be present on the original documents. You define exactly what data is synced, and you can even modify or fallback this data before it is saved on a per-document basis.
 
-To query search results, use all the existing Payload APIs that you are already familiar with. You can also prioritize search results by setting a custom priority for each collection. For example, you may want to list blog posts before pages. Or you may want one specific post to always appear first. Search records are given a `priority` field that can be used as the `?sort=` parameter in your queries.
+To query search results, use all the existing Nextbase CMS APIs that you are already familiar with. You can also prioritize search results by setting a custom priority for each collection. For example, you may want to list blog posts before pages. Or you may want one specific post to always appear first. Search records are given a `priority` field that can be used as the `?sort=` parameter in your queries.
 
 This plugin is a great way to implement a fast, immersive search experience such as a search bar in a front-end application. Many applications may not need the power and complexity of a third-party service like Algolia or ElasticSearch. This plugin provides a first-party alternative that is easy to set up and runs entirely on your own database.
 
@@ -31,7 +31,7 @@ This plugin is a great way to implement a fast, immersive search experience such
 - Automatically adds an indexed `search` collection to your database
 - Automatically creates, syncs, and deletes search records as you manage your documents
 - Saves only search-critical data that you define (e.g. title, excerpt, etc.)
-- Allows you to query search results using first-party Payload APIs
+- Allows you to query search results using first-party Nextbase CMS APIs
 - Allows you to query documents without triggering any of their underlying hooks
 - Allows you to easily prioritize search results by collection or document
 - Allows you to reindex search results by collection on demand
@@ -46,7 +46,7 @@ Install the plugin using any JavaScript package manager like [pnpm](https://pnpm
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload Config](/docs/configuration/overview), call the plugin with [options](#options):
+In the `plugins` array of your [Nextbase CMS Config](/docs/configuration/overview), call the plugin with [options](#options):
 
 ```js
 import { buildConfig } from 'payload'
@@ -108,7 +108,7 @@ The `defaultPriorities` property is used to set a fallback `priority` on search 
 
 #### `searchOverrides`
 
-This plugin automatically creates the `search` collection, but you can override anything on this collection via the `searchOverrides` property. It accepts anything from the [Payload Collection Config](/docs/configuration/collections) and merges it in with the default `search` collection config provided by the plugin.
+This plugin automatically creates the `search` collection, but you can override anything on this collection via the `searchOverrides` property. It accepts anything from the [Nextbase CMS Collection Config](/docs/configuration/collections) and merges it in with the default `search` collection config provided by the plugin.
 
 Note that the `fields` property is a function that receives an object with a `defaultFields` key. This is an array of fields that are automatically added to the `search` collection. You can modify this array or add new fields to it.
 
@@ -183,11 +183,11 @@ Before creating or updating a search record, the `beforeSync` function runs. Thi
 
 #### `syncDrafts`
 
-When `syncDrafts` is true, draft documents will be synced to search. This is false by default. You must have [Payload Drafts](/docs/versions/drafts) enabled for this to apply.
+When `syncDrafts` is true, draft documents will be synced to search. This is false by default. You must have [Nextbase CMS Drafts](/docs/versions/drafts) enabled for this to apply.
 
 #### `deleteDrafts`
 
-If true, will delete documents from search whose status changes to draft. This is true by default. You must have [Payload Drafts](/docs/versions/drafts) enabled for this to apply.
+If true, will delete documents from search whose status changes to draft. This is true by default. You must have [Nextbase CMS Drafts](/docs/versions/drafts) enabled for this to apply.
 
 #### `skipSync`
 
@@ -223,7 +223,7 @@ This function is called once per locale per document and should return `true` to
 - `locale`: The locale being synced (e.g., `'en'`, `'es'`), or `undefined`
 - `doc`: The document being synced
 - `collectionSlug`: The slug of the collection being synced
-- `req`: The Payload request object
+- `req`: The Nextbase CMS request object
 
 **Common use cases:**
 

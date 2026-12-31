@@ -12,7 +12,7 @@ The Edit View can be swapped out in its entirety for a Custom View, or it can be
 
 <Banner type="warning">
   **Note:** The Edit View is one of many [Document Views](./document-views) in
-  the Payload Admin Panel. Each Document View is responsible for a different
+  the Nextbase CMS Admin Panel. Each Document View is responsible for a different
   aspect of interacting with a single Document.
 </Banner>
 
@@ -365,7 +365,7 @@ export const EditMenuItems = (props: EditMenuItemsClientProps) => {
 ```
 
 <Banner type="info">
-  **Styling:** Use Payload's built-in `PopupList.Button` to ensure your menu
+  **Styling:** Use Nextbase CMS's built-in `PopupList.Button` to ensure your menu
   items automatically match the default dropdown styles. If you want a different
   look, you can customize the appearance by passing your own `className` to
   `PopupList.Button`, or use a completely custom button built with a standard
@@ -786,9 +786,9 @@ export const Media: CollectionConfig = {
 ```
 
 <Banner type="warning">
-  **Important:** Custom upload components must integrate with Payload's form
+  **Important:** Custom upload components must integrate with Nextbase CMS's form
   system to work correctly. You cannot use a simple `<input type="file" />` as
-  it won't connect to Payload's upload API. Instead, use Payload's built-in
+  it won't connect to Nextbase CMS's upload API. Instead, use Nextbase CMS's built-in
   `<Upload>` component from `@payloadcms/ui` or properly integrate with form
   hooks like `useDocumentInfo()`.
 </Banner>

@@ -6,7 +6,7 @@ desc: The Blocks Field is a great layout builder and can be used to construct an
 keywords: blocks, fields, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-The Blocks Field is one of the most flexible tools in Payload. It stores an array of objects, where each object is a “block” with its own schema. Unlike a simple array (where every item looks the same), blocks let you mix and match different content types in any order.
+The Blocks Field is one of the most flexible tools in Nextbase CMS. It stores an array of objects, where each object is a “block” with its own schema. Unlike a simple array (where every item looks the same), blocks let you mix and match different content types in any order.
 
 This makes Blocks perfect for building dynamic, editor-friendly experiences, such as:
 
@@ -166,9 +166,9 @@ The **Duplicate** action creates an immediate in-place copy of a block, inserted
 Copied data is written to `localStorage` under the key `_payloadClipboard`. This means:
 
 - The clipboard persists across browser tabs (same origin)
-- It is not shared between different Payload origins
+- It is not shared between different Nextbase CMS origins
 
-When pasting, Payload validates that the copied block type exists in the target field's `blocks` config. If the schemas are incompatible, the paste action will not be available. All block and nested array IDs are automatically regenerated on paste to prevent duplicate key errors.
+When pasting, Nextbase CMS validates that the copied block type exists in the target field's `blocks` config. If the schemas are incompatible, the paste action will not be available. All block and nested array IDs are automatically regenerated on paste to prevent duplicate key errors.
 
 <Banner type="warning">
   **"Paste Fields" replaces all blocks, even when a single row is on the clipboard.**
@@ -470,9 +470,9 @@ export const ExampleCollection: CollectionConfig = {
 
 ## Block References
 
-If you have multiple blocks used in multiple places, your Payload Config can grow in size, potentially sending more data to the client and requiring more processing on the server. However, you can optimize performance by defining each block **once** in your Payload Config and then referencing its slug wherever it's used instead of passing the entire block config.
+If you have multiple blocks used in multiple places, your Nextbase CMS Config can grow in size, potentially sending more data to the client and requiring more processing on the server. However, you can optimize performance by defining each block **once** in your Nextbase CMS Config and then referencing its slug wherever it's used instead of passing the entire block config.
 
-To do this, define the block in the `blocks` array of the Payload Config. Then, in the Blocks Field, pass the block slug to the field's `blocks` array.
+To do this, define the block in the `blocks` array of the Nextbase CMS Config. Then, in the Blocks Field, pass the block slug to the field's `blocks` array.
 
 ```ts
 import { buildConfig } from 'payload'
@@ -535,7 +535,7 @@ const config = buildConfig({
 
 ## TypeScript
 
-As you build your own Block configs, you might want to store them in separate files but retain typing accordingly. To do so, you can import and use Payload's `Block` type:
+As you build your own Block configs, you might want to store them in separate files but retain typing accordingly. To do so, you can import and use Nextbase CMS's `Block` type:
 
 ```ts
 import type { Block } from 'payload'

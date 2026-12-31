@@ -2,13 +2,13 @@
 title: Table Cells
 label: Table Cells
 order: 270
-desc: Render Payload field values and create custom cells for Admin Panel tables.
+desc: Render Nextbase CMS field values and create custom cells for Admin Panel tables.
 keywords: ui, components, table, cells, columns, default cell, custom cell, date cell
 ---
 
-Payload's table-cell components format field values inside Admin Panel tables. Use `DefaultCell` when a custom table should follow Payload's built-in field formatting, or register a custom Cell Component when a column needs purpose-specific output.
+Nextbase CMS's table-cell components format field values inside Admin Panel tables. Use `DefaultCell` when a custom table should follow Nextbase CMS's built-in field formatting, or register a custom Cell Component when a column needs purpose-specific output.
 
-This guide covers the table-cell primitives exported from `@payloadcms/ui`. The Field Config shown below is the registration point for a custom cell, not a general guide to Payload fields.
+This guide covers the table-cell primitives exported from `@payloadcms/ui`. The Field Config shown below is the registration point for a custom cell, not a general guide to Nextbase CMS fields.
 
 ## Import
 
@@ -31,7 +31,7 @@ A custom Cell Component receives the current value as `cellData` and the complet
 
 <ComponentPreview component="TableCells" example="custom" />
 
-This example derives a stable `custom-cell--{value}` modifier from an allowlist. A shared CSS rule defines the cell treatment, while each modifier supplies its background, text, and border colors. Unexpected values fall back to the neutral Payload theme colors.
+This example derives a stable `custom-cell--{value}` modifier from an allowlist. A shared CSS rule defines the cell treatment, while each modifier supplies its background, text, and border colors. Unexpected values fall back to the neutral Nextbase CMS theme colors.
 
 Register the component through `admin.components.Cell` on the field whose column it replaces:
 
@@ -54,7 +54,7 @@ Use `DefaultCellComponentProps` for a Client Component and `DefaultServerCellCom
 
 ## Default field rendering
 
-`DefaultCell` selects Payload's standard renderer for the supplied field type. For types without a specialized renderer, it displays the value directly.
+`DefaultCell` selects Nextbase CMS's standard renderer for the supplied field type. For types without a specialized renderer, it displays the value directly.
 
 <ComponentPreview component="TableCells" example="defaults" />
 
@@ -64,9 +64,9 @@ Pass the same field configuration and row data used to build the surrounding col
 
 ## Advanced cell composition
 
-`RenderDefaultCell` is the lower-level wrapper used by Payload's List View. In addition to rendering `DefaultCell`, it coordinates linked cells with `TableColumnsProvider` and a List Drawer.
+`RenderDefaultCell` is the lower-level wrapper used by Nextbase CMS's List View. In addition to rendering `DefaultCell`, it coordinates linked cells with `TableColumnsProvider` and a List Drawer.
 
-`useCellProps` reads the current `DefaultCellComponentProps` from that wrapper. It is useful when replacing Payload's linked-cell output, but it returns `null` outside `RenderDefaultCell`.
+`useCellProps` reads the current `DefaultCellComponentProps` from that wrapper. It is useful when replacing Nextbase CMS's linked-cell output, but it returns `null` outside `RenderDefaultCell`.
 
 For an ordinary custom Cell Component, use the props passed directly to the component instead of adding either API.
 
@@ -78,7 +78,7 @@ These are the props most commonly used with `DefaultCell`. See `DefaultCellCompo
 | ----------------- | ------------- | -------------------------------------------------------- |
 | `cellData*`       | `unknown`     | Supplies the value for the current field and row.        |
 | `collectionSlug*` | `string`      | Identifies the Collection represented by the table.      |
-| `field*`          | `ClientField` | Selects Payload's renderer and formatting configuration. |
+| `field*`          | `ClientField` | Selects Nextbase CMS's renderer and formatting configuration. |
 | `rowData*`        | `RowData`     | Supplies the complete document represented by the row.   |
 | `link`            | `boolean`     | Wraps the displayed value in a document link.            |
 | `linkURL`         | `string`      | Overrides the URL generated for a linked cell.           |
@@ -96,6 +96,6 @@ _\* An asterisk denotes that a prop is required._
 
 ## Provider requirements
 
-`DefaultCell` and `DateCell` use the Config and Translation providers supplied by the Payload Admin Panel. `RenderDefaultCell` additionally expects Table Columns and List Drawer context. Custom Cell Components registered through a Field Config receive their props from Payload automatically.
+`DefaultCell` and `DateCell` use the Config and Translation providers supplied by the Nextbase CMS Admin Panel. `RenderDefaultCell` additionally expects Table Columns and List Drawer context. Custom Cell Components registered through a Field Config receive their props from Nextbase CMS automatically.
 
 See [Fields](/docs/fields/overview#cell) for the complete Cell Component extension point. Use the exported `Table` component to compose rows and columns around these cells.

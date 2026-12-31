@@ -2,17 +2,17 @@
 title: Jobs Queue
 label: Overview
 order: 10
-desc: Payload provides all you need to run job queues, which are helpful to offload long-running processes into separate workers.
+desc: Nextbase CMS provides all you need to run job queues, which are helpful to offload long-running processes into separate workers.
 keywords: jobs queue, application framework, typescript, node, react, nextjs, tanstack start
 ---
 
-Payload's Jobs Queue gives you a simple, yet powerful way to offload large or future tasks to separate compute resources which is a very powerful feature of many application frameworks.
+Nextbase CMS's Jobs Queue gives you a simple, yet powerful way to offload large or future tasks to separate compute resources which is a very powerful feature of many application frameworks.
 
 ### Example use cases
 
 #### Non-blocking workloads
 
-You might need to perform some complex, slow-running logic in a Payload [Hook](/docs/hooks/overview) but you don't want that hook to "block" or slow down the response returned from the Payload API. Instead of running this logic directly in a hook, which would block your API response from returning until the expensive work is completed, you can queue a new Job and let it run at a later date.
+You might need to perform some complex, slow-running logic in a Nextbase CMS [Hook](/docs/hooks/overview) but you don't want that hook to "block" or slow down the response returned from the Nextbase CMS API. Instead of running this logic directly in a hook, which would block your API response from returning until the expensive work is completed, you can queue a new Job and let it run at a later date.
 
 Examples:
 
@@ -42,7 +42,7 @@ Examples:
 
 #### Offloading complex operations
 
-You may run into the need to perform computationally expensive functions which might slow down your main Payload API server(s). The Jobs Queue allows you to offload these tasks to a separate compute resource rather than slowing down the server(s) that run your Payload APIs. With Payload Task definitions, you can even keep large dependencies out of your main application bundle by dynamically importing them only when they are used. This keeps your Payload compilation fast and ensures large dependencies do not get bundled into your production build.
+You may run into the need to perform computationally expensive functions which might slow down your main Nextbase CMS API server(s). The Jobs Queue allows you to offload these tasks to a separate compute resource rather than slowing down the server(s) that run your Nextbase CMS APIs. With Nextbase CMS Task definitions, you can even keep large dependencies out of your main application bundle by dynamically importing them only when they are used. This keeps your Nextbase CMS compilation fast and ensures large dependencies do not get bundled into your production build.
 
 Examples:
 
@@ -53,7 +53,7 @@ Examples:
 
 ### How it works
 
-There are a few concepts that you should become familiarized with before using Payload's Jobs Queue. We recommend learning what each of these does in order to fully understand how to leverage the power of Payload's Jobs Queue.
+There are a few concepts that you should become familiarized with before using Nextbase CMS's Jobs Queue. We recommend learning what each of these does in order to fully understand how to leverage the power of Nextbase CMS's Jobs Queue.
 
 1. [Tasks](/docs/jobs-queue/tasks)
 1. [Workflows](/docs/jobs-queue/workflows)

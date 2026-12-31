@@ -1,27 +1,27 @@
 ---
-title: Payload Concepts
+title: Nextbase CMS Concepts
 label: Concepts
 order: 20
-desc: Payload is based around a small and intuitive set of concepts. Key concepts include collections, globals, fields and more.
+desc: Nextbase CMS is based around a small and intuitive set of concepts. Key concepts include collections, globals, fields and more.
 keywords: documentation, getting started, guide, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-Payload is based around a small and intuitive set of high-level concepts. Before starting to work with Payload, it's a good idea to familiarize yourself with these concepts in order to establish a common language and understanding when discussing Payload.
+Nextbase CMS is based around a small and intuitive set of high-level concepts. Before starting to work with Nextbase CMS, it's a good idea to familiarize yourself with these concepts in order to establish a common language and understanding when discussing Nextbase CMS.
 
 <CardGroup>
   <Card
     title="Config"
-    description="A deeply typed JavaScript object that drives everything Payload does — the central piece of every project."
+    description="A deeply typed JavaScript object that drives everything Nextbase CMS does — the central piece of every project."
     link="/docs/configuration/overview"
   />
   <Card
     title="Database"
-    description="Plug in Postgres, MongoDB, or SQLite behind Payload's APIs via a Database Adapter — Payload is database agnostic."
+    description="Plug in Postgres, MongoDB, or SQLite behind Nextbase CMS's APIs via a Database Adapter — Nextbase CMS is database agnostic."
     link="/docs/database/overview"
   />
   <Card
     title="Collections"
-    description="A group of records (Documents) that share a schema. The most common way you'll model data in Payload."
+    description="A group of records (Documents) that share a schema. The most common way you'll model data in Nextbase CMS."
     link="/docs/configuration/collections"
   />
   <Card
@@ -31,7 +31,7 @@ Payload is based around a small and intuitive set of high-level concepts. Before
   />
   <Card
     title="Fields"
-    description="The building blocks of Payload — they define your schema and auto-generate the matching Admin UI."
+    description="The building blocks of Nextbase CMS — they define your schema and auto-generate the matching Admin UI."
     link="/docs/fields/overview"
   />
   <Card
@@ -58,7 +58,7 @@ Payload is based around a small and intuitive set of high-level concepts. Before
 
 ## Retrieving Data
 
-Everything Payload does (create, read, update, delete, login, logout, etc.) is exposed to you via three APIs:
+Everything Nextbase CMS does (create, read, update, delete, login, logout, etc.) is exposed to you via three APIs:
 
 <CardGroup>
   <Card
@@ -85,23 +85,23 @@ Everything Payload does (create, read, update, delete, login, logout, etc.) is e
 
 ## Package Structure
 
-Payload is abstracted into a set of dedicated packages to keep the core `payload` package as lightweight as possible. This allows you to only install the parts of Payload based on your unique project requirements.
+Nextbase CMS is abstracted into a set of dedicated packages to keep the core `payload` package as lightweight as possible. This allows you to only install the parts of Nextbase CMS based on your unique project requirements.
 
 <Banner type="warning">
-  **Important:** Version numbers of all official Payload packages are always
+  **Important:** Version numbers of all official Nextbase CMS packages are always
   published in sync. You should make sure that you always use matching versions
-  for all official Payload packages.
+  for all official Nextbase CMS packages.
 </Banner>
 
 `payload`
 
-The `payload` package is where core business logic for Payload lives. You can think of Payload as an ORM with superpowers—it contains the logic for all Payload "operations" like `find`, `create`, `update`, and `delete` and exposes a [Local API](../local-api/overview). It executes [Access Control](../access-control/overview), [Hooks](../hooks/overview), [Validation](../fields/overview#validation), and more.
+The `payload` package is where core business logic for Nextbase CMS lives. You can think of Nextbase CMS as an ORM with superpowers—it contains the logic for all Nextbase CMS "operations" like `find`, `create`, `update`, and `delete` and exposes a [Local API](../local-api/overview). It executes [Access Control](../access-control/overview), [Hooks](../hooks/overview), [Validation](../fields/overview#validation), and more.
 
-Payload itself is extremely compact, and can be used in any Node environment. As long as you have `payload` installed and you have access to your Payload Config, you can query and mutate your database directly without going through an unnecessary HTTP layer.
+Nextbase CMS itself is extremely compact, and can be used in any Node environment. As long as you have `payload` installed and you have access to your Nextbase CMS Config, you can query and mutate your database directly without going through an unnecessary HTTP layer.
 
-Payload also contains all TypeScript definitions, which can be imported from `payload` directly.
+Nextbase CMS also contains all TypeScript definitions, which can be imported from `payload` directly.
 
-Here's how to import some common Payload types:
+Here's how to import some common Nextbase CMS types:
 
 ```ts
 import { Config, CollectionConfig, GlobalConfig, Field } from 'payload'
@@ -109,23 +109,23 @@ import { Config, CollectionConfig, GlobalConfig, Field } from 'payload'
 
 `@payloadcms/next`
 
-Whereas Payload itself is responsible for direct database access, and control over Payload business logic, the `@payloadcms/next` package is responsible for the Admin Panel and the entire HTTP layer that Payload exposes, including the [REST API](../rest-api/overview) and [GraphQL API](../graphql/overview). The `@payloadcms/tanstack-start` package provides that same Admin Panel and HTTP layer for apps built on TanStack Start.
+Whereas Nextbase CMS itself is responsible for direct database access, and control over Nextbase CMS business logic, the `@payloadcms/next` package is responsible for the Admin Panel and the entire HTTP layer that Nextbase CMS exposes, including the [REST API](../rest-api/overview) and [GraphQL API](../graphql/overview). The `@payloadcms/tanstack-start` package provides that same Admin Panel and HTTP layer for apps built on TanStack Start.
 
 `@payloadcms/graphql`
 
-All of Payload's GraphQL functionality is abstracted into a separate package. Payload, its Admin UI, and REST API have absolutely no overlap with GraphQL, and you will incur no performance overhead from GraphQL if you are not using it. However, it's installed within the `@payloadcms/next` package so you don't have to install it manually. You do, however, need to have GraphQL installed separately in your `package.json` if you are using GraphQL.
+All of Nextbase CMS's GraphQL functionality is abstracted into a separate package. Nextbase CMS, its Admin UI, and REST API have absolutely no overlap with GraphQL, and you will incur no performance overhead from GraphQL if you are not using it. However, it's installed within the `@payloadcms/next` package so you don't have to install it manually. You do, however, need to have GraphQL installed separately in your `package.json` if you are using GraphQL.
 
 `@payloadcms/ui`
 
-This is the UI library that Payload's Admin Panel uses. All components are exported from this package and can be re-used as you build extensions to the Payload admin UI, or want to use Payload components in your own React apps. Some exports are server components and some are client components.
+This is the UI library that Nextbase CMS's Admin Panel uses. All components are exported from this package and can be re-used as you build extensions to the Nextbase CMS admin UI, or want to use Nextbase CMS components in your own React apps. Some exports are server components and some are client components.
 
 `@payloadcms/db-postgres`, `@payloadcms/db-vercel-postgres`, `@payloadcms/db-mongodb`, `@payloadcms/db-sqlite`
 
-You can choose which Database Adapter you'd like to use for your project, and no matter which you choose, the entire data layer for Payload is contained within these packages. You can only use one at a time for any given project.
+You can choose which Database Adapter you'd like to use for your project, and no matter which you choose, the entire data layer for Nextbase CMS is contained within these packages. You can only use one at a time for any given project.
 
 `@payloadcms/richtext-lexical`
 
-Payload's Rich Text functionality is abstracted into a separate package. If you want to enable Rich Text in your project, you'll need to install this package.
+Nextbase CMS's Rich Text functionality is abstracted into a separate package. If you want to enable Rich Text in your project, you'll need to install this package.
 
 <Banner type="info">
   **Note:** Rich Text is entirely optional and you may not need it for your

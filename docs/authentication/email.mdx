@@ -2,11 +2,11 @@
 title: Authentication Emails
 label: Email Verification
 order: 30
-desc: Email Verification allows users to verify their email address before their account is fully activated. Email Verification ties directly into the Email functionality that Payload provides.
+desc: Email Verification allows users to verify their email address before their account is fully activated. Email Verification ties directly into the Email functionality that Nextbase CMS provides.
 keywords: authentication, email, config, configuration, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-[Authentication](./overview) ties directly into the [Email](../email/overview) functionality that Payload provides. This allows you to send emails to users for verification, password resets, and more. While Payload provides default email templates for these actions, you can customize them to fit your brand.
+[Authentication](./overview) ties directly into the [Email](../email/overview) functionality that Nextbase CMS provides. This allows you to send emails to users for verification, password resets, and more. While Nextbase CMS provides default email templates for these actions, you can customize them to fit your brand.
 
 ## Email Verification
 
@@ -64,7 +64,7 @@ export const Customers: CollectionConfig = {
 <Banner type="warning">
   **Important:** If you specify a different URL to send your users to for email
   verification, such as a page on the frontend of your app or similar, you need
-  to handle making the call to the Payload REST or GraphQL verification
+  to handle making the call to the Nextbase CMS REST or GraphQL verification
   operation yourself on your frontend, using the token that was provided for
   you. Above, it was passed via query parameter.
 </Banner>
@@ -118,7 +118,7 @@ The following options are available:
 | **`minRequestInterval`**   | Minimum time between reset emails for the same user, in milliseconds. Defaults to `15000` (15 seconds). Set to `0` to disable.                  |
 
 <Banner type="success">
-  **Tip:** Payload provides a built-in password reset page. If you don't need a
+  **Tip:** Nextbase CMS provides a built-in password reset page. If you don't need a
   custom frontend, you can link directly to `${serverURL}/admin/reset/${token}`.
   The admin and reset routes are configurable via `config.routes.admin` and
   `config.admin.routes.reset` respectively.
@@ -163,7 +163,7 @@ export const Customers: CollectionConfig = {
 <Banner type="warning">
   **Important:** If you specify a different URL to send your users to for
   resetting their password, such as a page on the frontend of your app or
-  similar, you need to handle making the call to the Payload REST or GraphQL
+  similar, you need to handle making the call to the Nextbase CMS REST or GraphQL
   reset-password operation yourself on your frontend, using the token that was
   provided for you. Above, it was passed via query parameter.
 </Banner>
@@ -171,8 +171,8 @@ export const Customers: CollectionConfig = {
 <Banner type="success">
   **Tip:** HTML templating can be used to create custom email templates, inline
   CSS automatically, and more. You can make a reusable function that
-  standardizes all email sent from Payload, which makes sending custom emails
-  more DRY. Payload doesn't ship with an HTML templating engine, so you are free
+  standardizes all email sent from Nextbase CMS, which makes sending custom emails
+  more DRY. Nextbase CMS doesn't ship with an HTML templating engine, so you are free
   to choose your own.
 </Banner>
 

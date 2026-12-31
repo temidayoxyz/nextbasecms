@@ -2,17 +2,17 @@
 title: Postgres
 label: Postgres
 order: 60
-desc: Payload supports Postgres through an officially supported Drizzle Database Adapter.
+desc: Nextbase CMS supports Postgres through an officially supported Drizzle Database Adapter.
 keywords: Postgres, documentation, typescript, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-To use Payload with Postgres, install the package `@payloadcms/db-postgres`. It leverages Drizzle ORM and `node-postgres` to interact with a Postgres database that you provide.
+To use Nextbase CMS with Postgres, install the package `@payloadcms/db-postgres`. It leverages Drizzle ORM and `node-postgres` to interact with a Postgres database that you provide.
 
 Alternatively, the `@payloadcms/db-vercel-postgres` package is also available and is optimized for use with Vercel.
 
 It automatically manages changes to your database for you in development mode, and exposes a full suite of migration controls for you to leverage in order to keep other database environments in sync with your schema. DDL transformations are automatically generated.
 
-To configure Payload to use Postgres, pass the `postgresAdapter` to your Payload Config as follows:
+To configure Nextbase CMS to use Postgres, pass the `postgresAdapter` to your Nextbase CMS Config as follows:
 
 ### Usage
 
@@ -68,8 +68,8 @@ export default buildConfig({
 | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pool` \*                        | [Pool connection options](https://orm.drizzle.team/docs/quick-postgresql/node-postgres) that will be passed to Drizzle and `node-postgres` or to `@vercel/postgres`                                                                                                                                                                                       |
 | `push`                           | Disable Drizzle's [`db push`](https://orm.drizzle.team/kit-docs/overview#prototyping-with-db-push) in development mode. By default, `push` is enabled for development mode only.                                                                                                                                                                          |
-| `extensions`                     | An array of Postgres extension names to install (for example `['unaccent']`). Installing an extension only makes its functions available in the database - it does not, by itself, change how Payload builds queries. To use an extension's function in query generation, pair it with `query.operatorHandlers`. [More details](#custom-query-operators). |
-| `query.operatorHandlers`         | Customize how Payload's `contains`, `like`, `not_like`, and `not_equals` query operators are built, for example to make text matching accent-insensitive. [More details](#custom-query-operators).                                                                                                                                                        |
+| `extensions`                     | An array of Postgres extension names to install (for example `['unaccent']`). Installing an extension only makes its functions available in the database - it does not, by itself, change how Nextbase CMS builds queries. To use an extension's function in query generation, pair it with `query.operatorHandlers`. [More details](#custom-query-operators). |
+| `query.operatorHandlers`         | Customize how Nextbase CMS's `contains`, `like`, `not_like`, and `not_equals` query operators are built, for example to make text matching accent-insensitive. [More details](#custom-query-operators).                                                                                                                                                        |
 | `migrationDir`                   | Customize the directory that migrations are stored.                                                                                                                                                                                                                                                                                                       |
 | `schemaName` (experimental)      | A string for the postgres schema to use, defaults to 'public'.                                                                                                                                                                                                                                                                                            |
 | `idType`                         | A string of 'serial', or 'uuid' that is used for the data type given to id columns.                                                                                                                                                                                                                                                                       |
@@ -88,9 +88,9 @@ export default buildConfig({
 
 ## Custom query operators
 
-Payload maps the `contains` and `like` query operators to Postgres's `ILIKE`, and `not_like` to `NOT ILIKE`. This is case-insensitive, but not accent-insensitive: `contains: 'acido'` does not match a stored value of `Ácido`.
+Nextbase CMS maps the `contains` and `like` query operators to Postgres's `ILIKE`, and `not_like` to `NOT ILIKE`. This is case-insensitive, but not accent-insensitive: `contains: 'acido'` does not match a stored value of `Ácido`.
 
-Installing a Postgres extension with `extensions` makes its functions available in the database, but does not by itself change how Payload builds queries - `extensions: ['unaccent']` alone does not make any query accent-insensitive. To use an installed extension's function while building a query, configure `query.operatorHandlers`.
+Installing a Postgres extension with `extensions` makes its functions available in the database, but does not by itself change how Nextbase CMS builds queries - `extensions: ['unaccent']` alone does not make any query accent-insensitive. To use an installed extension's function while building a query, configure `query.operatorHandlers`.
 
 ### `postgresUnaccent()`
 
@@ -112,11 +112,11 @@ export default buildConfig({
 })
 ```
 
-Configuring `postgresUnaccent()` without the `unaccent` extension installed in the database will fail at initialization with a clear error. Listing `extensions: ['unaccent']` is the easiest way to have Payload install it for you; an extension installed by hand also satisfies the check.
+Configuring `postgresUnaccent()` without the `unaccent` extension installed in the database will fail at initialization with a clear error. Listing `extensions: ['unaccent']` is the easiest way to have Nextbase CMS install it for you; an extension installed by hand also satisfies the check.
 
 The same import is available from `@payloadcms/db-vercel-postgres` for the Vercel Postgres adapter.
 
-A default or custom `id` field stored as a native `uuid` column is left unaffected, even though Payload reports its field type as `text`. A genuine custom `text` or `varchar` `id` field still receives accent-insensitive matching like any other text field. Relationship, upload, and `number` fields are never affected, regardless of the target collection's ID type.
+A default or custom `id` field stored as a native `uuid` column is left unaffected, even though Nextbase CMS reports its field type as `text`. A genuine custom `text` or `varchar` `id` field still receives accent-insensitive matching like any other text field. Relationship, upload, and `number` fields are never affected, regardless of the target collection's ID type.
 
 ### Custom operand transform
 
@@ -171,13 +171,13 @@ postgresAdapter({
 })
 ```
 
-An operator replacement changes matching semantics only - it does not add relevance sorting or expose a new Payload query operator. Only one replacement handler may match a given resolved operator and field type; a conflicting configuration fails at initialization, naming both handlers and the operator.
+An operator replacement changes matching semantics only - it does not add relevance sorting or expose a new Nextbase CMS query operator. Only one replacement handler may match a given resolved operator and field type; a conflicting configuration fails at initialization, naming both handlers and the operator.
 
 ### Limitations
 
 - JSON, rich text, and `blocksAsJSON` queries do not go through `query.operatorHandlers` in the current release. A handler like `postgresUnaccent()` does not apply to those fields.
 - `near`, `within`, and `intersects` queries on `point` fields build PostGIS-specific SQL directly and do not go through `query.operatorHandlers`.
-- A `not_equals` handler customizes only the non-null comparison. Payload always additionally matches documents where the field is `null`, regardless of any handler.
+- A `not_equals` handler customizes only the non-null comparison. Nextbase CMS always additionally matches documents where the field is `null`, regardless of any handler.
 - `hasMany` `contains` queries on `text` or `textarea` fields, localized text columns, and text stored in relational array/block tables are all supported.
 
 ### Indexing
@@ -192,7 +192,7 @@ Handlers run server-side SQL construction code. Always build SQL with Drizzle's 
 
 ## Access to Drizzle
 
-After Payload is initialized, this adapter will expose the full power of Drizzle to you for use if you need it.
+After Nextbase CMS is initialized, this adapter will expose the full power of Drizzle to you for use if you need it.
 
 To ensure type-safety, you need to generate Drizzle schema first with:
 
@@ -230,23 +230,23 @@ In addition to exposing Drizzle directly, all of the tables, Drizzle relations, 
 
 Drizzle exposes two ways to work locally in development mode.
 
-The first is [`db push`](https://orm.drizzle.team/kit-docs/overview#prototyping-with-db-push), which automatically pushes changes you make to your Payload Config (and therefore, Drizzle schema) to your database so you don't have to manually migrate every time you change your Payload Config. This only works in development mode, and should not be mixed with manually running [`migrate`](/docs/database/migrations) commands.
+The first is [`db push`](https://orm.drizzle.team/kit-docs/overview#prototyping-with-db-push), which automatically pushes changes you make to your Nextbase CMS Config (and therefore, Drizzle schema) to your database so you don't have to manually migrate every time you change your Nextbase CMS Config. This only works in development mode, and should not be mixed with manually running [`migrate`](/docs/database/migrations) commands.
 
 You will be warned if any changes that you make will entail data loss while in development mode. Push is enabled by default, but you can opt out if you'd like.
 
-Alternatively, you can disable `push` and rely solely on migrations to keep your local database in sync with your Payload Config.
+Alternatively, you can disable `push` and rely solely on migrations to keep your local database in sync with your Nextbase CMS Config.
 
 ## Renamed array and select tables
 
-Payload stores some data in extra tables named after the collection or global: `_locales` for localized fields, `_rels` for relationships, `_texts` for `hasMany` text fields and `_numbers` for `hasMany` number fields. An `array` field or `hasMany` `select` field with the same name, such as an array called `numbers`, gets a `_field` suffix instead. For example, the table is `posts_numbers_field` rather than `posts_numbers`.
+Nextbase CMS stores some data in extra tables named after the collection or global: `_locales` for localized fields, `_rels` for relationships, `_texts` for `hasMany` text fields and `_numbers` for `hasMany` number fields. An `array` field or `hasMany` `select` field with the same name, such as an array called `numbers`, gets a `_field` suffix instead. For example, the table is `posts_numbers_field` rather than `posts_numbers`.
 
-This can also happen after a field is added. If a `posts` collection already has a `numbers` array and you add a `hasMany` number field, the array table moves from `posts_numbers` to `posts_numbers_field`. Tables nested in the array move with it, for example `posts_numbers_items` to `posts_numbers_field_items` and `posts_numbers_locales` to `posts_numbers_field_locales`. Payload logs a warning in development that lists each renamed table.
+This can also happen after a field is added. If a `posts` collection already has a `numbers` array and you add a `hasMany` number field, the array table moves from `posts_numbers` to `posts_numbers_field`. Tables nested in the array move with it, for example `posts_numbers_items` to `posts_numbers_field_items` and `posts_numbers_locales` to `posts_numbers_field_locales`. Nextbase CMS logs a warning in development that lists each renamed table.
 
 To keep the existing rows, rename the array table and its nested tables in your migration before the new `posts_numbers` table is created. Setting `dbName` on the array chooses its new table name instead of `posts_numbers_field`, but the existing rows still have to be moved there.
 
 ## Migration workflows
 
-In Postgres, migrations are a fundamental aspect of working with Payload and you should become familiar with how they work.
+In Postgres, migrations are a fundamental aspect of working with Nextbase CMS and you should become familiar with how they work.
 
 For more information about migrations, [click here](./migrations#when-to-run-migrations).
 
@@ -254,7 +254,7 @@ For more information about migrations, [click here](./migrations#when-to-run-mig
 
 ### beforeSchemaInit
 
-Runs before the schema is built. You can use this hook to extend your database structure with tables that won't be managed by Payload.
+Runs before the schema is built. You can use this hook to extend your database structure with tables that won't be managed by Nextbase CMS.
 
 ```ts
 import { postgresAdapter } from '@payloadcms/db-postgres'
@@ -281,7 +281,7 @@ postgresAdapter({
 })
 ```
 
-One use case is preserving your existing database structure when migrating to Payload. By default, Payload drops the current database schema, which may not be desirable in this scenario.
+One use case is preserving your existing database structure when migrating to Nextbase CMS. By default, Nextbase CMS drops the current database schema, which may not be desirable in this scenario.
 To quickly generate the Drizzle schema from your database you can use [Drizzle Introspection](https://orm.drizzle.team/kit-docs/commands#introspect--pull)
 You should get the `schema.ts` file which may look like this:
 
@@ -336,12 +336,12 @@ postgresAdapter({
 })
 ```
 
-Make sure Payload doesn't overlap table names with its collections. For example, if you already have a collection with slug "users", you should either change the slug or `dbName` to change the table name for this collection.
+Make sure Nextbase CMS doesn't overlap table names with its collections. For example, if you already have a collection with slug "users", you should either change the slug or `dbName` to change the table name for this collection.
 
 ### afterSchemaInit
 
-Runs after the Drizzle schema is built. You can use this hook to modify the schema with features that aren't supported by Payload, or if you want to add a column that you don't want to be in the Payload config.
-To extend a table, Payload exposes `extendTable` utility to the args. You can refer to the [Drizzle documentation](https://orm.drizzle.team/docs/sql-schema-declaration).
+Runs after the Drizzle schema is built. You can use this hook to modify the schema with features that aren't supported by Nextbase CMS, or if you want to add a column that you don't want to be in the Nextbase CMS config.
+To extend a table, Nextbase CMS exposes `extendTable` utility to the args. You can refer to the [Drizzle documentation](https://orm.drizzle.team/docs/sql-schema-declaration).
 The following example adds the `extra_integer_column` column and a composite index on `country` and `city` columns.
 
 ```ts
@@ -390,7 +390,7 @@ export default buildConfig({
 ### Note for generated schema:
 
 Columns and tables, added in schema hooks won't be added to the generated via `payload generate:db-schema` Drizzle schema.
-If you want them to be there, you either have to edit this file manually or mutate the internal Payload "raw" SQL schema in the `beforeSchemaInit`:
+If you want them to be there, you either have to edit this file manually or mutate the internal Nextbase CMS "raw" SQL schema in the `beforeSchemaInit`:
 
 ```ts
 import { postgresAdapter } from '@payloadcms/db-postgres'

@@ -78,7 +78,7 @@ The following arguments are provided to all Field Hooks:
 | **`siblingFields`**         | The sibling fields of the field which the hook is running against.                                                                                    |
 | **`value`**                 | The value of the [Field](../fields/overview).                                                                                                         |
 
-For `beforeValidate`, `beforeChange`, and `afterChange`, `draft` reports whether the operation saves a draft version. Payload calculates it from the write options and publication status, so `_status: 'draft'` alone does not make it `true`. On-demand validation passes `undefined` because it does not save. During normal reads, `afterRead` uses `draft` to indicate whether draft data was requested. The final `afterRead` during version restore receives `undefined`, even when restoring with `draft: true`; use `afterChange` to determine the save destination.
+For `beforeValidate`, `beforeChange`, and `afterChange`, `draft` reports whether the operation saves a draft version. Nextbase CMS calculates it from the write options and publication status, so `_status: 'draft'` alone does not make it `true`. On-demand validation passes `undefined` because it does not save. During normal reads, `afterRead` uses `draft` to indicate whether draft data was requested. The final `afterRead` during version restore receives `undefined`, even when restoring with `draft: true`; use `afterChange` to determine the save destination.
 
 <Banner type="success">
   **Tip:** It's a good idea to conditionally scope your logic based on which
@@ -122,7 +122,7 @@ stored in a consistent format in the database.
 
 ### beforeChange
 
-Immediately before validation, beforeChange hooks run during `create`, `update`, and `validate` operations. At this stage, treat the data as unvalidated user input. Required fields can be missing, and fields can have an incorrect format. You can modify the value before Payload validates it.
+Immediately before validation, beforeChange hooks run during `create`, `update`, and `validate` operations. At this stage, treat the data as unvalidated user input. Required fields can be missing, and fields can have an incorrect format. You can modify the value before Nextbase CMS validates it.
 
 On-demand validation runs this hook with `operation: 'validate'` but does not run `afterChange`. Use the `operation` argument to skip external calls and other side effects that should only run when data is saved.
 
@@ -219,7 +219,7 @@ exact same properties may cause issue. This gives you a way to avoid duplicate n
 
 This hook gets called before the `beforeValidate` and `beforeChange` hooks are called.
 
-By Default, unique and required text fields Payload will append "- Copy" to the original document value. The default is not added if your field has its own, you must return non-unique values from your beforeDuplicate hook to avoid errors or enable the `disableDuplicate` option on the collection.
+By Default, unique and required text fields Nextbase CMS will append "- Copy" to the original document value. The default is not added if your field has its own, you must return non-unique values from your beforeDuplicate hook to avoid errors or enable the `disableDuplicate` option on the collection.
 Here is an example of a number field with a hook that increments the number to avoid unique constraint errors when duplicating a document:
 
 ```ts
@@ -241,7 +241,7 @@ const numberField: Field = {
 
 ## TypeScript
 
-Payload exports a type for field hooks which can be accessed and used as follows:
+Nextbase CMS exports a type for field hooks which can be accessed and used as follows:
 
 ```ts
 import type { FieldHook } from 'payload'
@@ -271,7 +271,7 @@ const exampleFieldHook: ExampleFieldHook = (args) => {
 
 ### Practical Example with Generated Types
 
-Here's a real-world example using generated Payload types:
+Here's a real-world example using generated Nextbase CMS types:
 
 ```ts
 import type { FieldHook } from 'payload'

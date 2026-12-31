@@ -2,13 +2,13 @@
 title: Performance
 label: Overview
 order: 10
-desc: Ensure your Payload app runs as quickly and efficiently as possible.
+desc: Ensure your Nextbase CMS app runs as quickly and efficiently as possible.
 keywords: performance, optimization, indexes, depth, select, block references, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
-Payload is designed with performance in mind, but its customizability means that there are many ways to configure your app that can impact performance.
+Nextbase CMS is designed with performance in mind, but its customizability means that there are many ways to configure your app that can impact performance.
 
-With this in mind, Payload provides several options and best practices to help you optimize your app's specific performance needs. This includes the database, APIs, and Admin Panel.
+With this in mind, Nextbase CMS provides several options and best practices to help you optimize your app's specific performance needs. This includes the database, APIs, and Admin Panel.
 
 Whether you're building an app or troubleshooting an existing one, follow these guidelines to ensure that it runs as quickly and efficiently as possible.
 
@@ -32,13 +32,13 @@ There are several ways to optimize your [Queries](../queries/overview). Many of 
 
 When building queries, combine as many of these options together as possible. This will ensure your queries are as efficient as they can be.
 
-A particularly effective option is the [Select API](../queries/select), which limits which fields are loaded from the database. Use it with the Local and REST APIs via a field map, or pass `select: true` on GraphQL queries so Payload projects only the fields in your selection set.
+A particularly effective option is the [Select API](../queries/select), which limits which fields are loaded from the database. Use it with the Local and REST APIs via a field map, or pass `select: true` on GraphQL queries so Nextbase CMS projects only the fields in your selection set.
 
 To learn more, see the [Query Performance](../queries/overview#performance) docs.
 
 ### Optimizing your APIs
 
-When querying data through Payload APIs, the request lifecycle includes running hooks, access control, validations, and other operations that can add significant overhead to the request.
+When querying data through Nextbase CMS APIs, the request lifecycle includes running hooks, access control, validations, and other operations that can add significant overhead to the request.
 
 To optimize your APIs, any custom logic should be as efficient as possible. This includes writing lightweight hooks, preventing memory leaks, offloading long-running tasks, and optimizing custom validations.
 
@@ -111,11 +111,11 @@ const config = buildConfig({
 })
 ```
 
-### Using the cached Payload instance
+### Using the cached Nextbase CMS instance
 
-Ensure that you do not instantiate Payload unnecessarily. Instead, Payload provides a caching mechanism to reuse the same instance across your app.
+Ensure that you do not instantiate Nextbase CMS unnecessarily. Instead, Nextbase CMS provides a caching mechanism to reuse the same instance across your app.
 
-To do this, use the `getPayload` function to get the cached instance of Payload:
+To do this, use the `getPayload` function to get the cached instance of Nextbase CMS:
 
 ```ts
 import { getPayload } from 'payload'
@@ -136,9 +136,9 @@ const myFunction = async () => {
   require any of these features.
 </Banner>
 
-Making direct database calls can significantly improve performance by bypassing much of the request lifecycle such as hooks, validations, and other overhead associated with Payload APIs.
+Making direct database calls can significantly improve performance by bypassing much of the request lifecycle such as hooks, validations, and other overhead associated with Nextbase CMS APIs.
 
-For example, this can be especially useful for the `update` operation, where Payload would otherwise need to make multiple API calls to fetch, update, and fetch again. Making a direct database call can reduce this to a single operation.
+For example, this can be especially useful for the `update` operation, where Nextbase CMS would otherwise need to make multiple API calls to fetch, update, and fetch again. Making a direct database call can reduce this to a single operation.
 
 To do this, use the `payload.db` methods:
 
@@ -224,7 +224,7 @@ On TanStack Start there is no equivalent flag — it builds with [Vite](https://
 
 Both Next.js and TanStack Start support the `devBundleServerPackages` option in `withPayload`. It defaults to `false`, allowing Node.js to load installed server-only packages directly instead of passing them through the framework's development transforms.
 
-Payload has thousands of modules. Skipping unnecessary bundling and transforms reduces the number of files the dev server needs to process, improving initial load times.
+Nextbase CMS has thousands of modules. Skipping unnecessary bundling and transforms reduces the number of files the dev server needs to process, improving initial load times.
 
 For Next.js, configure the option in your `next.config.js` file:
 
@@ -250,4 +250,4 @@ export default withPayload(undefined, {
 })
 ```
 
-When linking Payload source in a TanStack Start app, set `devBundleServerPackages: true` so Vite can transform the source files. This option does not change production build behavior.
+When linking Nextbase CMS source in a TanStack Start app, set `devBundleServerPackages: true` so Vite can transform the source files. This option does not change production build behavior.

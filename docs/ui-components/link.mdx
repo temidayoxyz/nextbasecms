@@ -2,15 +2,15 @@
 title: Link
 label: Link
 order: 180
-desc: Navigate within the Payload Admin Panel using Payload's router-aware Link component.
+desc: Navigate within the Nextbase CMS Admin Panel using Nextbase CMS's router-aware Link component.
 keywords: ui, component, link, navigation, router
 ---
 
-The `Link` component uses Payload's router adapter and route-transition state. Use it for links between Admin Panel routes.
+The `Link` component uses Nextbase CMS's router adapter and route-transition state. Use it for links between Admin Panel routes.
 
 ## Import
 
-Inside a Payload Admin Panel Custom Component:
+Inside a Nextbase CMS Admin Panel Custom Component:
 
 ```tsx
 import { Link } from '@payloadcms/ui'
@@ -36,11 +36,11 @@ These are the props most commonly used with this component. See its exported typ
 
 | Prop             | Type                | Default | Description                                                |
 | ---------------- | ------------------- | ------- | ---------------------------------------------------------- |
-| `href` \*        | `string`            | —       | Destination passed to Payload's router adapter.            |
+| `href` \*        | `string`            | —       | Destination passed to Nextbase CMS's router adapter.            |
 | `replace`        | `boolean`           | `false` | Replaces the current history entry instead of adding one.  |
 | `scroll`         | `boolean`           | `true`  | Controls whether navigation scrolls to the new page.       |
 | `prefetch`       | `boolean`           | —       | Controls route prefetching when the adapter supports it.   |
-| `preventDefault` | `boolean`           | `true`  | Lets Payload manage navigation and route-transition state. |
+| `preventDefault` | `boolean`           | `true`  | Lets Nextbase CMS manage navigation and route-transition state. |
 | `forceReload`    | `boolean`           | `false` | Uses a hard browser navigation instead of client routing.  |
 | `onClick`        | `MouseEventHandler` | —       | Runs before navigation begins.                             |
 

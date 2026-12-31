@@ -3,18 +3,18 @@ title: Database
 label: Overview
 order: 10
 keywords: database, mongodb, postgres, documentation, Content Management System, cms, headless, typescript, node, react, nextjs
-desc: With Payload, you bring your own database and own your data. You have full control.
+desc: With Nextbase CMS, you bring your own database and own your data. You have full control.
 ---
 
-Payload is database agnostic, meaning you can use any type of database behind Payload's familiar APIs. Payload is designed to interact with your database through a Database Adapter, which is a thin layer that translates Payload's internal data structures into your database's native data structures.
+Nextbase CMS is database agnostic, meaning you can use any type of database behind Nextbase CMS's familiar APIs. Nextbase CMS is designed to interact with your database through a Database Adapter, which is a thin layer that translates Nextbase CMS's internal data structures into your database's native data structures.
 
-Currently, Payload officially supports the following Database Adapters:
+Currently, Nextbase CMS officially supports the following Database Adapters:
 
 - [MongoDB](/docs/database/mongodb) with [Mongoose](https://mongoosejs.com/)
 - [Postgres](/docs/database/postgres) with [Drizzle](https://drizzle.team/)
 - [SQLite](/docs/database/sqlite) with [Drizzle](https://drizzle.team/)
 
-To configure a Database Adapter, use the `db` property in your [Payload Config](../configuration/overview):
+To configure a Database Adapter, use the `db` property in your [Nextbase CMS Config](../configuration/overview):
 
 ```ts
 import { buildConfig } from 'payload'
@@ -32,14 +32,14 @@ export default buildConfig({
 
 <Banner type="warning">
   **Reminder:** The Database Adapter is an external dependency and must be
-  installed in your project separately from Payload. You can find the
+  installed in your project separately from Nextbase CMS. You can find the
   installation instructions for each Database Adapter in their respective
   documentation.
 </Banner>
 
 ## Selecting a Database
 
-There are several factors to consider when choosing which database technology and hosting option is right for your project and workload. Payload can theoretically support any database, but it's up to you to decide which database to use.
+There are several factors to consider when choosing which database technology and hosting option is right for your project and workload. Nextbase CMS can theoretically support any database, but it's up to you to decide which database to use.
 
 There are two main categories of databases to choose from:
 
@@ -48,7 +48,7 @@ There are two main categories of databases to choose from:
 
 ### Non-Relational Databases
 
-If your project has a lot of dynamic fields, and you are comfortable with allowing Payload to enforce data integrity across your documents, MongoDB is a great choice. With it, your Payload documents are stored as _one_ document in your database—no matter if you have localization enabled, how many block or array fields you have, etc. This means that the shape of your data in your database will very closely reflect your field schema, and there is minimal complexity involved in storing or retrieving your data.
+If your project has a lot of dynamic fields, and you are comfortable with allowing Nextbase CMS to enforce data integrity across your documents, MongoDB is a great choice. With it, your Nextbase CMS documents are stored as _one_ document in your database—no matter if you have localization enabled, how many block or array fields you have, etc. This means that the shape of your data in your database will very closely reflect your field schema, and there is minimal complexity involved in storing or retrieving your data.
 
 You should prefer MongoDB if:
 
@@ -93,15 +93,15 @@ This is a low-level database method. Its operations do not run Local API access 
 
 The default implementation uses existing adapter methods. Custom adapters created with `createDatabaseAdapter` receive this implementation automatically.
 
-## Payload Differences
+## Nextbase CMS Differences
 
-It's important to note that nearly every Payload feature is available in all of our officially supported Database Adapters, including [Localization](../configuration/localization), [Arrays](../fields/array), [Blocks](../fields/blocks), etc. The only thing that is not supported in SQLite yet is the [Point Field](/docs/fields/point), but that should be added soon.
+It's important to note that nearly every Nextbase CMS feature is available in all of our officially supported Database Adapters, including [Localization](../configuration/localization), [Arrays](../fields/array), [Blocks](../fields/blocks), etc. The only thing that is not supported in SQLite yet is the [Point Field](/docs/fields/point), but that should be added soon.
 
-It's up to you to choose which database you would like to use based on the requirements of your project. Payload has no opinion on which database you should ultimately choose.
+It's up to you to choose which database you would like to use based on the requirements of your project. Nextbase CMS has no opinion on which database you should ultimately choose.
 
 ## Copying a stored document
 
-Use `payload.db.copy` to copy one stored collection document. The method selects the source with a `where` query and creates a new database record. Use `data` to replace top-level source values. Payload also assigns new IDs to copied array and block rows.
+Use `payload.db.copy` to copy one stored collection document. The method selects the source with a `where` query and creates a new database record. Use `data` to replace top-level source values. Nextbase CMS also assigns new IDs to copied array and block rows.
 
 ```ts
 const copiedPost = await payload.db.copy({

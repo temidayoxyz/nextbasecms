@@ -2,13 +2,13 @@
 title: Custom Strategies
 label: Custom Strategies
 order: 60
-desc: Create custom authentication strategies to handle everything auth in Payload.
+desc: Create custom authentication strategies to handle everything auth in Nextbase CMS.
 keywords: authentication, config, configuration, overview, documentation, Content Management System, cms, headless, javascript, node, react, nextjs
 ---
 
 <Banner type="warning">
   This is an advanced feature, so only attempt this if you are an experienced
-  developer. Otherwise, just let Payload's built-in authentication handle user
+  developer. Otherwise, just let Nextbase CMS's built-in authentication handle user
   auth for you.
 
 **Development Note:** Changes to custom authentication strategies require a full server restart to take effect. Auth strategies are not hot-reloaded during development. Consider using tools like `nodemon` for auto-restart functionality.
@@ -32,17 +32,17 @@ The `authenticate` function is passed the following arguments:
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | **`canSetHeaders`** \* | Whether or not the strategy is being executed from a context where response headers can be set. Default is `false`. |
 | **`headers`** \*       | The headers on the incoming request. Useful for retrieving identifiable information on a request.                   |
-| **`payload`** \*       | The Payload class. Useful for authenticating the identifiable information against Payload.                          |
+| **`payload`** \*       | The Nextbase CMS class. Useful for authenticating the identifiable information against Nextbase CMS.                          |
 | **`isGraphQL`**        | Whether or not the strategy is being executed within the GraphQL endpoint. Default is `false`.                      |
 | **`req`**              | The request that initiated authentication, when available.                                                          |
 
 ### Example Strategy
 
-At its core a strategy simply takes information from the incoming request and returns a user. This is exactly how Payload's built-in strategies function.
+At its core a strategy simply takes information from the incoming request and returns a user. This is exactly how Nextbase CMS's built-in strategies function.
 
 The example below sets `disableLocalStrategy` to `true` because the custom strategy replaces local authentication. Set it to `false` or omit it to keep email and password authentication enabled alongside your custom strategy.
 
-Your `authenticate` method should return an object containing a Payload user document and any optional headers that you'd like Payload to set for you when we return a response.
+Your `authenticate` method should return an object containing a Nextbase CMS user document and any optional headers that you'd like Nextbase CMS to set for you when we return a response.
 
 ```ts
 import type { CollectionConfig } from 'payload'
