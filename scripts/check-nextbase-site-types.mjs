@@ -5,7 +5,11 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
-const site = join(root, 'templates/website')
+const starter = process.argv[2] ?? 'website'
+if (!['website', 'with-vercel-website', 'ecommerce'].includes(starter)) {
+  throw new Error('Unsupported site starter')
+}
+const site = join(root, 'templates', starter)
 const base = join(site, 'tsconfig.json')
 const source = JSON.parse(readFileSync(base, 'utf8'))
 const paths = {}

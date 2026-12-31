@@ -20,10 +20,10 @@ import { DeleteItemButton } from './DeleteItemButton'
 import { EditItemQuantityButton } from './EditItemQuantityButton'
 import { OpenCartButton } from './OpenCart'
 import { Button } from '@/components/ui/button'
-import { Product } from '@/payload-types'
+import type { Cart, Product } from '@/payload-types'
 
 export function CartModal() {
-  const { cart } = useCart()
+  const { cart }: { cart?: Cart | null } = useCart()
   const [isOpen, setIsOpen] = useState(false)
 
   const pathname = usePathname()

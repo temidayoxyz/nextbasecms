@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0087](#nb-0087) · Store checkout configuration |
-| 11 | Quality and security | [NB-0092](#nb-0092) · Store sample setup protection |
+| 11 | Quality and security | [NB-0093](#nb-0093) · Store type verification |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
 ## Recording work
@@ -946,3 +946,13 @@ Previous commit — c8662f8f08c61bdf43e73c328c0dcb7a3f83bac6 chore: connect samp
 Added a development opt-in, role check and empty-data preflight. Server operations use the acting user and access checks. Removed clear operations and remote downloads. The sample customer receives a random password. Inspected setup for bypasses and existing files. Database integration, concurrent setup and failure recovery are still unverified.
 
 Previous commit — 75d8104a3450d58cce77a441b84ca00d14e2dcf6 chore: protect vercel sample setup and use bundled media
+
+## NB-0093
+
+2026-12-31 · Phase 11 · Store type verification
+
+**chore: check the store against generated cart and framework contracts**
+
+The checker accepts an explicit starter. Built the store plugin declarations and resolved six implicit callback types and a Next configuration dependency mismatch. The strict ecommerce check passed with generated nullable cart types. Vercel requires a separate dependency install.
+
+Previous commit — e9f537261597a0c1681f0cfb453f2b42390076b2 chore: guard store setup and remove destructive sample resets
