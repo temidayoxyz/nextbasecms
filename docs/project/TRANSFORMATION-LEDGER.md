@@ -18,7 +18,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0126](#nb-0126) · Local package resolution |
 | 11 | Quality and security | [NB-0127](#nb-0127) · Repository-wide identity guard |
-| 12 | Final polish | [NB-0128](#nb-0128) · Renamed production release checks |
+| 12 | Final polish | [NB-0129](#nb-0129) · Warning-free production rebuild |
 
 ## Recording work
 
@@ -1306,3 +1306,13 @@ Previous commit — ba94e4b3ecf712de6e56d331825eb110db9c7ab6 chore: use workspac
 Frozen installs passed. All 20 build tasks and 17 dependency entry checks passed. The isolated SQLite production site generated 13 pages with four Turbopack file tracing warnings. After an anonymous fixture write correctly failed, trusted setup created two records. Anonymous REST, GraphQL, sitemap, canonical URL, draft and permission checks passed. Both database suites, 166 storage tests and the R2 emulator exited successfully. Live cloud credentials were unavailable. The signed-in dashboard passed five viewport sizes, Shadow DOM, dark mode and command palette checks. All 45 files containing the inherited identifier were license notices and no tracked path matched. No registry publication or existing data migration was performed.
 
 Previous commit — 4517fbff1a6d0c90a457e9a10bf920e58ada7c39 chore: check tracked paths and binary files for inherited identifiers
+
+## NB-0129
+
+2026-12-31 · Phase 12 · Warning-free production rebuild
+
+**chore: narrow filesystem tracing in config migration and telemetry lookups**
+
+Removed redundant working-directory arguments and mutable path selection. No warnings were suppressed. Both incremental and cold builds generated 13 pages without warnings and passed the populated production checks. The compiled runtime passed relative and absolute config lookup, migration precedence and missing-file checks. Both telemetry suites passed all eight tests. The preview remained on port 3179.
+
+Previous commit — de5c4e0483bc433abd69c9294c64f88c91a872f7 chore: record production and provider verification after namespace migration

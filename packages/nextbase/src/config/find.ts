@@ -61,7 +61,7 @@ export const findConfig = (): string => {
       return process.env.NEXTBASE_CONFIG_PATH
     }
 
-    return path.resolve(process.cwd(), process.env.NEXTBASE_CONFIG_PATH)
+    return path.resolve(process.env.NEXTBASE_CONFIG_PATH)
   }
 
   const { configPath, outPath, rootPath, srcPath } = getTSConfigPaths()

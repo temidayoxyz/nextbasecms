@@ -183,18 +183,14 @@ const getPackageJSON = async (): Promise<{
   packageJSON?: PackageJSON
   packageJSONPath: string
 }> => {
-  let packageJSONPath = path.resolve(process.cwd(), 'package.json')
-
-  if (!fs.existsSync(packageJSONPath)) {
-    // Old logic
-    const filename = fileURLToPath(import.meta.url)
-    const dirname = path.dirname(filename)
-    packageJSONPath = (await findUp({
-      dir: dirname,
-      fileNames: ['package.json'],
-    }))!
-  }
-
+  const projectManifest = path.resolve('package.json')
+  const packageJSONPath = fs.existsSync(projectManifest)
+    ? projectManifest
+    : await findUp({
+        dir: path.dirname(fileURLToPath(import.meta.url)),
+        fileNames: ['package.json'],
+      })
+  if (!packageJSONPath) throw new Error('No package.json found')
   const jsonContentString = await fs.promises.readFile(packageJSONPath, 'utf-8')
   const jsonContent: PackageJSON = JSON.parse(jsonContentString)
   return { packageJSON: jsonContent, packageJSONPath }

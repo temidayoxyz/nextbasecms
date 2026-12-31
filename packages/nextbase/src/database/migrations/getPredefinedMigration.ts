@@ -32,24 +32,21 @@ export const getPredefinedMigration = async ({
   // These don't need package.json exports; files are resolved relative to adapter's dirname
   if (importPath?.startsWith('@nextbasecms/db-')) {
     const migrationName = importPath.split('/').slice(2).join('/')
-    let cleanPath = path.join(dirname, `./predefinedMigrations/${migrationName}`)
-    if (fs.existsSync(`${cleanPath}.mjs`)) {
-      cleanPath = `${cleanPath}.mjs`
-    } else if (fs.existsSync(`${cleanPath}.js`)) {
-      cleanPath = `${cleanPath}.js`
-    } else if (fs.existsSync(`${cleanPath}.ts`)) {
-      // Support .ts in development when running from source
-      cleanPath = `${cleanPath}.ts`
-    } else {
+    const base = path.join(dirname, 'predefinedMigrations', migrationName)
+    // Prefer compiled migrations and allow TypeScript in source checkouts.
+    const cleanPath = ['.mjs', '.js', '.ts']
+      .map((ext) => base + ext)
+      .find((file) => fs.existsSync(file))
+    if (!cleanPath) {
       nextbase.logger.error({
         msg: `Canned migration ${migrationName} not found.`,
       })
       throw new Error(`Canned migration ${migrationName} not found.`)
     }
-    cleanPath = cleanPath.replaceAll('\\', '/')
     try {
-      const { downSQL, dynamic, imports, upSQL } =
-        await dynamicImport<MigrationTemplateArgs>(cleanPath)
+      const { downSQL, dynamic, imports, upSQL } = await dynamicImport<MigrationTemplateArgs>(
+        cleanPath.replaceAll('\\', '/'),
+      )
       return {
         downSQL,
         dynamic,

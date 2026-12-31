@@ -2,7 +2,7 @@
 
 ## Namespace release check
 
-The renamed workspace passed the frozen install and the SQLite and PostgreSQL website suites. The production run built 20 tasks, verified 17 dependency entry points and generated 13 pages. Turbopack emitted four file tracing warnings. Check deployment bundle size before distributing a standalone build.
+The renamed workspace passed the frozen install and the SQLite and PostgreSQL website suites. The production run built 20 tasks, verified 17 dependency entry points and generated 13 pages. The follow-up cold build generated all 13 pages without warnings after the config, migration and telemetry path fixes. Check the build log for tracing warnings on future releases.
 
 The populated production check verified that visitors could read the published page through REST and GraphQL. The draft returned 404 and was absent from the sitemap. Anonymous requests for users and preview access returned 403. The dashboard passed automatic sign-in, keyboard navigation and responsive checks at 320, 400, 768, 1024 and 1440 pixels.
 
