@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0099](#nb-0099) · Schema and type generator notices |
+| 1 | Identity and foundations | [NB-0106](#nb-0106) · Admin and editor sample identity |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -1076,3 +1076,13 @@ Previous commit — 1ecd08d7b66207567fe6385bdecfc66ce19a559e chore: support nati
 Replaced remote referrals with actionable email and storage diagnostics. Blocked uploads recommend a public URL or direct upload. No network policy changed. Website checks passed setup, repeat refusal, media and variant cleanup, restore, relationships, bulk edits, scheduling, private access and search.
 
 Previous commit — 575e1faca1495a9cb21bbeb43b7baba97e296edf chore: align nextbase inventory archive names across release jobs
+
+## NB-0106
+
+2026-12-31 · Phase 1 · Admin and editor sample identity
+
+**chore: update editor examples and email fixture sender**
+
+Updated sample headings, navigation examples, metadata and the email adapter sender. No other test referenced the old slug. Regenerated email-resend types successfully with no schema diff. Rechecked the live preview in a fresh browser across five widths. Dashboard identity, palette and shadow styling passed. One help tooltip preference request was canceled.
+
+Previous commit — 3216247019c46f9b629b10000d77b3115f119e83 chore: clarify email storage and blocked upload diagnostics

@@ -1069,7 +1069,7 @@ export const codeContent = {
             fields: {
               linkType: 'custom',
               newTab: false,
-              url: 'https://payloadcms.com',
+              url: 'https://example.com',
             },
             children: [
               {
@@ -1329,7 +1329,7 @@ export function getUpdatedTypographyContent(formattedUserID?: number | string) {
                 fields: {
                   linkType: 'custom',
                   newTab: false,
-                  url: 'https://payloadcms.com',
+                  url: 'https://example.com',
                 },
                 children: [
                   {

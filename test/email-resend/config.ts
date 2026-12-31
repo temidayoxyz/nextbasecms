@@ -22,7 +22,7 @@ export default buildConfigWithDefaults({
     email: resendAdapter({
       apiKey: process.env.RESEND_API_KEY || '',
       defaultFromAddress: 'dev@nextbase.test',
-      defaultFromName: 'Payload CMS',
+      defaultFromName: 'Nextbase CMS',
     }),
     typescript: {
       outputFile: path.resolve(dirname, 'payload-types.ts'),

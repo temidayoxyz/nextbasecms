@@ -8,9 +8,9 @@ export const blocksSeedData = {
     {
       blockType: 'content-block' as const,
       blockName: 'Tall Content Block',
-      heading: 'Welcome to Payload CMS',
+      heading: 'Welcome to Nextbase CMS',
       body: 'This block has significantly more content to make it taller. It demonstrates how blocks of different heights interact during drag and drop reordering.',
-      link: 'https://payloadcms.com',
+      link: 'https://example.com',
       footnote: 'This is a footnote for additional context.',
     },
     {

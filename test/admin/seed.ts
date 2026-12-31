@@ -138,8 +138,8 @@ export const seed = async (_payload: Payload) => {
         _payload.create({
           collection: fullyFeaturedCollectionSlug,
           data: {
-            title: 'Welcome to Payload',
-            slug: 'welcome-to-payload',
+            title: 'Welcome to Nextbase CMS',
+            slug: 'welcome-to-nextbase',
             content: {
               root: {
                 type: 'root',
@@ -207,16 +207,16 @@ export const seed = async (_payload: Payload) => {
               {
                 blockType: 'ctaBlock',
                 heading: 'Get Started',
-                description: 'Learn how to build with Payload CMS.',
+                description: 'Learn how to build with Nextbase CMS.',
                 links: [
                   {
                     label: 'Documentation',
-                    url: 'https://payloadcms.com/docs',
+                    url: 'https://example.com/docs',
                     style: 'primary',
                   },
                   {
                     label: 'GitHub',
-                    url: 'https://github.com/payloadcms/payload',
+                    url: 'https://github.com/',
                     style: 'secondary',
                   },
                 ],
@@ -242,13 +242,13 @@ export const seed = async (_payload: Payload) => {
                 ],
               },
             ],
-            tags: [{ tag: 'payload' }, { tag: 'cms' }, { tag: 'testing' }],
+            tags: [{ tag: 'nextbase' }, { tag: 'cms' }, { tag: 'testing' }],
             category: 'tutorial',
             priority: 8,
             status: 'published',
             isFeatured: true,
             seo: {
-              metaTitle: 'Welcome to Payload - Fully Featured Test',
+              metaTitle: 'Welcome to Nextbase CMS - Fully Featured Test',
               metaDescription:
                 'A comprehensive test document showcasing rich text, blocks, arrays, and localization.',
               noIndex: false,
