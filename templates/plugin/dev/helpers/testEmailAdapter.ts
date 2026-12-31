@@ -5,8 +5,8 @@ import type { EmailAdapter, SendEmailOptions } from 'payload'
  */
 export const testEmailAdapter: EmailAdapter<void> = ({ payload }) => ({
   name: 'test-email-adapter',
-  defaultFromAddress: 'dev@payloadcms.com',
-  defaultFromName: 'Payload Test',
+  defaultFromAddress: 'dev@nextbase.test',
+  defaultFromName: 'Nextbase Test',
   sendEmail: async (message) => {
     const stringifiedTo = getStringifiedToAddress(message)
     const res = `Test email to: '${stringifiedTo}', Subject: '${message.subject}'`

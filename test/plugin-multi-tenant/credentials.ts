@@ -1,6 +1,6 @@
 export const credentials = {
   admin: {
-    email: 'dev@payloadcms.com',
+    email: 'dev@nextbase.test',
     password: 'test',
   },
   blueDog: {

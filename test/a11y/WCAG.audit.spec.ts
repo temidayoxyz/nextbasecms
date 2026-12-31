@@ -7618,7 +7618,7 @@ test.describe('WCAG 2.2 Level AA', () => {
               await formPage.goto(
                 formatAdminURL({ adminRoute: '/admin', path: '/login', serverURL }),
               )
-              await formPage.locator('input[name="email"]').fill('dev@payloadcms.com')
+              await formPage.locator('input[name="email"]').fill('dev@nextbase.test')
               const password = formPage.locator('input[name="password"]')
 
               await expectRequiredState({ input: password })
@@ -8495,7 +8495,7 @@ test.describe('WCAG 2.2 Level AA', () => {
 
       await trigger.focus()
       await expect(trigger).toBeFocused()
-      await expect.soft(trigger).toHaveAccessibleName('Account: dev@payloadcms.com')
+      await expect.soft(trigger).toHaveAccessibleName('Account: dev@nextbase.test')
       await trigger.press('Enter')
       const profile = page.locator('.user-menu__profile')
 
@@ -13012,7 +13012,7 @@ test.describe('WCAG 2.2 Level AA', () => {
         try {
           await captureToastNotifications({ page: loginPage })
           await loginPage.goto(formatAdminURL({ adminRoute: '/admin', path: '/login', serverURL }))
-          await loginPage.locator('#field-email').fill('dev@payloadcms.com')
+          await loginPage.locator('#field-email').fill('dev@nextbase.test')
           const password = loginPage.locator('#field-password')
           const error = loginPage.locator('.field-error')
           const announcement = loginPage.locator('.password [role="alert"]')

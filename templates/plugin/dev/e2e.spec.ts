@@ -5,7 +5,7 @@ test('should render admin panel logo', async ({ page }) => {
   await page.goto('/admin')
 
   // login
-  await page.fill('#field-email', 'dev@payloadcms.com')
+  await page.fill('#field-email', 'dev@nextbase.test')
   await page.fill('#field-password', 'test')
   await page.click('.form-submit button')
 

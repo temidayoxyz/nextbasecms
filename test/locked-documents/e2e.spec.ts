@@ -928,7 +928,7 @@ describe('Locked Documents', () => {
         'email' in lockedDoc.docs[0].user.value &&
         lockedDoc.docs[0].user.value.email
 
-      expect(userEmail).toEqual('dev@payloadcms.com')
+      expect(userEmail).toEqual('dev@nextbase.test')
     })
 
     test('should render server rendered fields as editable on take over from document modal', async () => {
@@ -1043,7 +1043,7 @@ describe('Locked Documents', () => {
         'email' in lockedDoc.docs[0].user.value &&
         lockedDoc.docs[0].user.value.email
 
-      expect(userEmail).toEqual('dev@payloadcms.com')
+      expect(userEmail).toEqual('dev@nextbase.test')
     })
 
     test('should render server rendered fields as editable after incoming user takes over from within document', async () => {

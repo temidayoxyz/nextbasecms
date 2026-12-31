@@ -182,7 +182,7 @@ export async function buildConfigWithDefaults({
       process.env.PAYLOAD_PUBLIC_DISABLE_AUTO_LOGIN === 'true' || disableAutoLogin
         ? false
         : {
-            email: 'dev@payloadcms.com',
+            email: 'dev@nextbase.test',
           }
   }
 

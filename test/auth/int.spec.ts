@@ -2567,7 +2567,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
       const forgot = await payload.forgotPassword({
         collection: 'users',
         data: {
-          email: 'dev@payloadcms.com',
+          email: 'dev@nextbase.test',
         },
         overrideAccess: true,
       })
@@ -2581,7 +2581,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         overrideAccess: true,
       })
 
-      expect(reset.user.email).toStrictEqual('dev@payloadcms.com')
+      expect(reset.user.email).toStrictEqual('dev@nextbase.test')
     })
 
     test('should not allow reset password if forgotPassword expiration token is expired', async ({
@@ -2603,7 +2603,7 @@ test.suite('Auth', { config: './config.ts', resetBetweenTests: false }, () => {
         forgot = await payload.forgotPassword({
           collection: 'users',
           data: {
-            email: 'dev@payloadcms.com',
+            email: 'dev@nextbase.test',
           },
           overrideAccess: true,
         })

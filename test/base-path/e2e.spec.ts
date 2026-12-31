@@ -48,7 +48,7 @@ test.describe('Base Path', () => {
     }).toPass()
 
     // Fill in the email field and submit
-    await page.locator('#field-email').fill('dev@payloadcms.com')
+    await page.locator('#field-email').fill('dev@nextbase.test')
     await page.locator('button[type="submit"]').click()
 
     // Verify success state renders — proves the POST went to the correct URL
@@ -62,7 +62,7 @@ test.describe('Base Path', () => {
       JSON.parse(window.sessionStorage.getItem('payload-forgot-password:users') || 'null'),
     )
     expect(storedRequest).toEqual({
-      identifier: 'dev@payloadcms.com',
+      identifier: 'dev@nextbase.test',
       resendAvailableAt: expect.any(Number),
     })
 
@@ -141,6 +141,6 @@ test.describe('Base Path', () => {
     await profileLink.press('Enter')
 
     await expect(page).toHaveURL(url.account)
-    await expect(page.locator('#field-email')).toHaveValue('dev@payloadcms.com')
+    await expect(page.locator('#field-email')).toHaveValue('dev@nextbase.test')
   })
 })

@@ -2223,7 +2223,7 @@ describe('List View', () => {
       await expect(noLinkTitleCell.locator('a')).toHaveCount(0)
 
       // Find the row with "normal" title - it should have a link with admin=true query param
-      // (because we're logged in as dev@payloadcms.com)
+      // (because we're logged in as dev@nextbase.test)
       const normalRow = page.locator(tableRowLocator).filter({ hasText: 'normal' })
       const normalTitleCell = normalRow.locator('td').nth(1)
       const normalLink = normalTitleCell.locator('a')
@@ -2252,7 +2252,7 @@ describe('List View', () => {
       await expect(customLink).toHaveAttribute('href', '/custom-destination')
     })
 
-    test('should add admin query param for dev@payloadcms.com user', async () => {
+    test('should add admin query param for dev@nextbase.test user', async () => {
       // This test verifies the user-based URL modification
       const adminDoc = await payload.create({
         collection: formatDocURLCollectionSlug,
@@ -2263,7 +2263,7 @@ describe('List View', () => {
       await page.goto(formatDocURLUrl.list)
       await expect(page.locator(tableRowLocator)).toHaveCount(1)
 
-      // Since we're logged in as dev@payloadcms.com, links should have ?admin=true
+      // Since we're logged in as dev@nextbase.test, links should have ?admin=true
       const adminRow = page.locator(tableRowLocator).filter({ hasText: 'admin-test' })
       const adminTitleCell = adminRow.locator('td').nth(1)
       const adminLink = adminTitleCell.locator('a')

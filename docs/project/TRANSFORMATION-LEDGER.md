@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0074](#nb-0074) · Localized settings branding |
+| 1 | Identity and foundations | [NB-0075](#nb-0075) · Demo identity migration |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -766,3 +766,13 @@ Previous commit — 524a1acd944828d4ae24c943c306582b1910543d docs: align contrib
 Updated 38 settings labels including both Bengali variants. Existing translation keys remain stable. Checked for inherited names on the settings lines and preserved generic localized labels.
 
 Previous commit — 3cd81abd06a521cff5ed7c3678fb355e2c3bfd77 ci: detect unrecorded transformation commits and repeated ledger identifiers
+
+## NB-0075
+
+2026-12-31 · Phase 1 · Demo identity migration
+
+**chore: align preview sign-in and seeded test identities with nextbase**
+
+Changed development fixture addresses to the reserved nextbase.test domain and aligned local auto-login, email test adapters, test expectations and setup instructions. Migrated only the dedicated loopback preview account with its existing credentials. Verified its ID after login and checked visible dashboard text for inherited branding. Playwright passed the welcome heading, responsive, palette and theme checks. Existing databases elsewhere need a matching fixture account. The full test matrix remains open.
+
+Previous commit — 0b4b2efc16c7ea8fcc436c175c2002b9431483ff fix(translations): use nextbase in localized settings labels

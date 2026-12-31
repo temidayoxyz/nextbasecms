@@ -17,7 +17,7 @@ Flag missing or conflicting guidance before making a dependent decision. Documen
 
 ## Commands
 
-- `pnpm run dev <dir>` runs the dev server with `test/<dir>/config.ts` (default `_community`, MongoDB from `pnpm docker:start`, `PAYLOAD_DATABASE=postgres` or `sqlite` to switch). It auto-logs in as `dev@payloadcms.com` / `test`.
+- `pnpm run dev <dir>` runs the dev server with `test/<dir>/config.ts` (default `_community`, MongoDB from `pnpm docker:start`, `PAYLOAD_DATABASE=postgres` or `sqlite` to switch). It auto-logs in as `dev@nextbase.test` / `test`.
 - `pnpm payload <dir> <command>` runs the Payload CLI against `test/<dir>/config.ts`.
 - `pnpm run test:e2e <dir>` runs one suite. `pnpm run test:int <dir>` filters by path, so `fields` also runs `fields-relationship`.
 - After changing a test config, run `pnpm run dev:generate-types <dir>` and include the regenerated types in the same PR.

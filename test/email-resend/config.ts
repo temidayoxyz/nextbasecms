@@ -21,7 +21,7 @@ export default buildConfigWithDefaults({
     // See email-resend README for more information
     email: resendAdapter({
       apiKey: process.env.RESEND_API_KEY || '',
-      defaultFromAddress: 'dev@payloadcms.com',
+      defaultFromAddress: 'dev@nextbase.test',
       defaultFromName: 'Payload CMS',
     }),
     typescript: {
@@ -41,7 +41,7 @@ export default buildConfigWithDefaults({
     const email = await payload.sendEmail({
       subject: 'This was sent on init',
       text: 'This is my message body',
-      to: 'dev@payloadcms.com',
+      to: 'dev@nextbase.test',
     })
 
     payload.logger.info({ email, msg: 'Email sent' })

@@ -42,7 +42,7 @@ const payloadTest = base.extend<'mcpSetup', McpSetup>(
     const limitedUser = await payload.create({
       collection: 'users',
       data: {
-        email: 'limited-mcp-user@payloadcms.com',
+        email: 'limited-mcp-user@nextbase.test',
         password: randomUUID(),
         rbac: {
           globals: {

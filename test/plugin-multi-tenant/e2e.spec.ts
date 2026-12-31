@@ -618,7 +618,7 @@ test.describe('Multi Tenant', () => {
         ).toBeVisible()
         await expect(
           page.locator('.collection-list .table .cell-email', {
-            hasText: 'dev@payloadcms.com',
+            hasText: 'dev@nextbase.test',
           }),
         ).toBeVisible()
       })
@@ -648,7 +648,7 @@ test.describe('Multi Tenant', () => {
         ).toBeHidden()
         await expect(
           page.locator('.collection-list .table .cell-email', {
-            hasText: 'dev@payloadcms.com',
+            hasText: 'dev@nextbase.test',
           }),
         ).toBeHidden()
       })

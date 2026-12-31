@@ -1455,7 +1455,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   await payload.updateGlobal({
     slug: userRestrictedGlobalSlug,
     data: {
-      name: 'dev@payloadcms.com',
+      name: 'dev@nextbase.test',
     },
     overrideAccess: true,
   })

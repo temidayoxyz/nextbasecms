@@ -268,7 +268,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
       test.describe('lexical serializer', () => {
         test('specific field names', async () => {
           const mockName = 'Test Submission'
-          const mockEmail = 'dev@payloadcms.com'
+          const mockEmail = 'dev@nextbase.test'
 
           const serializedEmail = await serializeLexical(
             {
@@ -325,7 +325,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         test('wildcard "{{*}}"', async () => {
           const mockName = 'Test Submission'
-          const mockEmail = 'dev@payloadcms.com'
+          const mockEmail = 'dev@nextbase.test'
 
           const serializedEmail = await serializeLexical(
             {
@@ -369,7 +369,7 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
 
         test('wildcard with table formatting "{{*:table}}"', async () => {
           const mockName = 'Test Submission'
-          const mockEmail = 'dev@payloadcms.com'
+          const mockEmail = 'dev@nextbase.test'
 
           const serializedEmail = await serializeLexical(
             {
@@ -535,8 +535,8 @@ test.suite('@payloadcms/plugin-form-builder', suiteOptions, () => {
               confirmationMessage: form.confirmationMessage,
               emails: [
                 {
-                  emailFrom: 'dev@payloadcms.com',
-                  emailTo: 'dev@payloadcms.com',
+                  emailFrom: 'dev@nextbase.test',
+                  emailTo: 'dev@nextbase.test',
                   message: {
                     root: {
                       type: 'root',

@@ -4405,7 +4405,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         forgot = await payload.forgotPassword({
           collection: 'users',
           data: {
-            email: 'dev@payloadcms.com',
+            email: 'dev@nextbase.test',
           },
           overrideAccess: true,
         })
@@ -4577,7 +4577,7 @@ test.suite('Access Control', { config: './config.ts', resetBetweenTests: false }
         collection: 'users',
         limit: 1,
         overrideAccess: true,
-        where: { email: { equals: 'dev@payloadcms.com' } },
+        where: { email: { equals: 'dev@nextbase.test' } },
       })
       adminUser = { ...adminDocs[0], collection: 'users' }
 

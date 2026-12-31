@@ -1643,7 +1643,7 @@ test.describe('Import Export Plugin', () => {
       // Update the dev user's limit to 7
       const devUsers = await payload.find({
         collection: 'users',
-        where: { email: { equals: 'dev@payloadcms.com' } },
+        where: { email: { equals: 'dev@nextbase.test' } },
         overrideAccess: true,
       })
 
@@ -1668,7 +1668,7 @@ test.describe('Import Export Plugin', () => {
       // Reset the dev user's limit
       const devUsers = await payload.find({
         collection: 'users',
-        where: { email: { equals: 'dev@payloadcms.com' } },
+        where: { email: { equals: 'dev@nextbase.test' } },
         overrideAccess: true,
       })
 

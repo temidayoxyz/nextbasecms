@@ -215,4 +215,4 @@ In addition to the setup, here are other best practices aim we follow:
 
 # Questions
 
-Please contact [Payload](mailto:dev@payloadcms.com) with any questions about using this plugin template.
+Please contact [Payload](mailto:dev@nextbase.test) with any questions about using this plugin template.

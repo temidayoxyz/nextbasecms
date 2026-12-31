@@ -404,7 +404,7 @@ export default buildConfigWithDefaults({
       {
         handler: async ({ payload }) => {
           await payload.sendEmail({
-            from: 'dev@payloadcms.com',
+            from: 'dev@nextbase.test',
             html: 'This is a test email.',
             subject: 'Test Email',
             to: devUser.email,

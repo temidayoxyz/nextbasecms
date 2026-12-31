@@ -1,4 +1,4 @@
 export const devUser = {
-  email: 'dev@payloadcms.com',
+  email: 'dev@nextbase.test',
   password: 'test',
 }

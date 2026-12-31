@@ -603,7 +603,7 @@ describe('Access Control', () => {
         await addDocButton.click()
         const documentDrawer2 = page.locator('[id^=doc-drawer_user-restricted-collection_1_]')
         await expect(documentDrawer2).toBeVisible()
-        await documentDrawer2.locator('input[name="name"]').fill('dev@payloadcms.com')
+        await documentDrawer2.locator('input[name="name"]').fill('dev@nextbase.test')
         await documentDrawer2.locator('#action-save').click()
         await expect(page.locator('.payload-toast-container')).toContainText('successfully')
         await expect(documentDrawer2.locator('input[name="name"]')).toBeEnabled()
@@ -615,7 +615,7 @@ describe('Access Control', () => {
         await payload.updateGlobal({
           slug: userRestrictedGlobalSlug,
           data: {
-            name: 'dev@payloadcms.com',
+            name: 'dev@nextbase.test',
           },
           overrideAccess: true,
         })

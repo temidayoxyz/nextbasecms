@@ -99,7 +99,7 @@ The following command will start Payload with your config: `pnpm dev my-test-dir
 
 By default, payload will [automatically log you in](https://payloadcms.com/docs/authentication/overview#auto-login) with the default credentials. To disable that, you can either pass in the --no-auto-login flag (example: `pnpm dev my-test-dir --no-auto-login`) or set the `PAYLOAD_PUBLIC_DISABLE_AUTO_LOGIN` environment variable to `false`.
 
-The default credentials are `dev@payloadcms.com` as E-Mail and `test` as password. These are used in the auto-login.
+The default credentials are `dev@nextbase.test` as E-Mail and `test` as password. These are used in the auto-login.
 
 ### Database Setup
 

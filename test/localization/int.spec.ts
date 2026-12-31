@@ -1424,7 +1424,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
 
       test.beforeAll(async ({ restClientInstance: restClient }) => {
         const query = `mutation {
-          loginUser(email: "dev@payloadcms.com", password: "test") {
+          loginUser(email: "dev@nextbase.test", password: "test") {
             token
           }
         }`
@@ -1443,7 +1443,7 @@ test.suite('Localization', { config: './config.ts', resetBetweenTests: false }, 
         restClient,
       }) => {
         const query = `mutation {
-        loginUser(email: "dev@payloadcms.com", password: "test") {
+        loginUser(email: "dev@nextbase.test", password: "test") {
           token
           user {
             relation {

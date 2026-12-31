@@ -25,7 +25,7 @@ export const FormatDocURL: CollectionConfig = {
 
       // Example: Add query params based on user email (fallback for normal cases)
       if (
-        req.user?.email === 'dev@payloadcms.com' &&
+        req.user?.email === 'dev@nextbase.test' &&
         viewType !== 'trash' &&
         doc._status === 'draft'
       ) {

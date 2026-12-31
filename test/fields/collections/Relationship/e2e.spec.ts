@@ -197,13 +197,13 @@ describe('relationship', () => {
 
     const locator1 = page
       .locator('#field-relationWithAllowEditToFalse')
-      .getByLabel('Edit dev@payloadcms.com')
+      .getByLabel('Edit dev@nextbase.test')
 
     await expect(locator1).toHaveCount(0)
 
     const locator2 = page
       .locator('#field-relationWithAllowCreateToFalse')
-      .getByLabel('Edit dev@payloadcms.com')
+      .getByLabel('Edit dev@nextbase.test')
 
     await expect(locator2).toHaveCount(1)
 
@@ -304,10 +304,10 @@ describe('relationship', () => {
 
     await expect(
       page.locator('#field-relationWithDynamicDefault .relationship--single-value__text'),
-    ).toContainText('dev@payloadcms.com')
+    ).toContainText('dev@nextbase.test')
     await expect(
       page.locator('#field-relationHasManyWithDynamicDefault .relationship--single-value__text'),
-    ).toContainText('dev@payloadcms.com')
+    ).toContainText('dev@nextbase.test')
   })
 
   test('should filter relationship options', async () => {

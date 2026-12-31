@@ -30,7 +30,7 @@ export const inheritedReadVersionsVirtualRelatedSlug = 'inherited-read-versions-
 export const disabledSlug = 'disabled'
 
 export const nonAdminEmail = 'no-admin-access@payloadcms.com'
-export const publicUserEmail = 'public-user@payloadcms.com'
+export const publicUserEmail = 'public-user@nextbase.test'
 export const publicUsersSlug = 'public-users'
 
 export const authSlug = 'auth-collection'
@@ -47,6 +47,6 @@ export const selfReferentialSlug = 'self-referential'
 // Trash access control slugs
 export const differentiatedTrashSlug = 'differentiated-trash'
 export const restrictedTrashSlug = 'restricted-trash'
-export const regularUserEmail = 'regular-user@payloadcms.com'
+export const regularUserEmail = 'regular-user@nextbase.test'
 export const ownedDocumentsSlug = 'owned-documents'
 export const ownerOnlyTextPrefix = 'Owner only:'

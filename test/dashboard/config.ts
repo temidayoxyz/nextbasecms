@@ -63,7 +63,7 @@ export default buildConfigWithDefaults({
             },
           ]
 
-          if (user?.email === 'dev@payloadcms.com') {
+          if (user?.email === 'dev@nextbase.test') {
             baseWidgets.push({
               widgetSlug: 'private',
               width: 'full',

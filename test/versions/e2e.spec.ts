@@ -3728,7 +3728,7 @@ describe('Versions', () => {
       await expect(zeroDepthRelationship.locator('.diff-no-value')).toHaveText('No value')
       await expect(
         zeroDepthRelationship.locator('.html-diff__diff-new .relationship-diff__info'),
-      ).toHaveText('dev@payloadcms.com')
+      ).toHaveText('dev@nextbase.test')
     })
 
     test('should respect read access for relationship labels', async () => {

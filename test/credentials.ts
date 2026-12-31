@@ -1,10 +1,10 @@
 export const devUser = {
-  email: 'dev@payloadcms.com',
+  email: 'dev@nextbase.test',
   password: 'test',
   roles: ['admin'],
 }
 export const regularUser = {
-  email: 'user@payloadcms.com',
+  email: 'user@nextbase.test',
   password: 'test2',
   roles: ['user'],
 }

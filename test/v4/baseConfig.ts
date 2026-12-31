@@ -213,7 +213,7 @@ export const seed: NonNullable<Config['onInit']> = async (payload) => {
   await payload.create({
     collection: 'users',
     data: {
-      email: 'user@payloadcms.com',
+      email: 'user@nextbase.test',
       password: 'test',
       roles: ['user'],
     },

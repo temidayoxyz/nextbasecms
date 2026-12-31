@@ -2074,7 +2074,7 @@ describe('Types testing', () => {
       expect(_sdk.create).type.toBeCallableWith({
         collection: 'users',
         data: {
-          email: 'dev@payloadcms.com',
+          email: 'dev@nextbase.test',
           password: 'test',
         },
       })

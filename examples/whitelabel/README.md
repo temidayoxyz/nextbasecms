@@ -14,7 +14,7 @@ To spin up this example locally, follow these steps:
 3. Ensure MongoDB is running and `DATABASE_URL` points to it (for example `mongodb://127.0.0.1/payload-example-whitelabel`)
 4. `pnpm install && pnpm dev` to install dependencies and start the dev server
 5. `open http://localhost:3000/admin` to access the admin panel
-6. Login with email `dev@payloadcms.com` and password `test`
+6. Login with email `dev@nextbase.test` and password `test`
 
 ## Re-branding walkthrough
 
