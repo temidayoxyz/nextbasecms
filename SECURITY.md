@@ -1,10 +1,12 @@
-# Security Policy
+# Nextbase CMS security reporting
 
-## Reporting a Vulnerability
+## Private reports
 
-Please report any security issues or concerns to [security@payloadcms.com](mailto:security@payloadcms.com).
+This checkout does not specify a dedicated Nextbase security mailbox. Use private vulnerability reporting on the repository hosting this fork if enabled. Otherwise contact the maintainer or operator who provided your copy through an established private channel. If no channel is available, request a private contact without describing the issue publicly.
 
-Each report should contain only one finding. If you have more than one finding, email each one separately as its own standalone report.
+Include the affected commit, deployment mode, database adapter, impact and a minimal reproduction using synthetic data. Remove tokens, personal data, environment files and database dumps. Send reports about an independently confirmed upstream issue through [Payload's own policy](https://github.com/payloadcms/payload/security/policy).
+
+See the [local security assessment](docs/security.md) for outstanding checks. A verified reporting contact is still needed before public distribution.
 
 ## Development Environments
 
@@ -12,11 +14,9 @@ Development mode enables framework debugging features that can expose source cod
 
 Run production builds for deployed applications, and restrict development-server access to trusted developers.
 
-Reports limited to expected development diagnostics, without production impact or a demonstrated security-boundary bypass, are generally considered informational. Reports involving production disclosure or bypasses of development-server origin, host, or access protections remain welcome.
+## Upstream release artifacts
 
-## Rewards and Recognition
-
-Any report that is validated and addressed is greatly appreciated. When a validated report requires a published advisory (for example, a GitHub Security Advisory / GHSA), the original reporter will be credited in that advisory. When submitting reports, be sure to include your GitHub username to receive credit. We do not offer monetary rewards or bug bounties for security reports.
+The following instructions describe Payload releases. This branch has no separate Nextbase registry release, advisory service or published SBOM. Generate an inventory from your deployment lockfile.
 
 ## Software Bill of Materials (SBOM)
 

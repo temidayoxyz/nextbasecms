@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0063](#nb-0063) · Optional recent content widgets |
 | 9 | Themes | [NB-0062](#nb-0062) · Sitemap slug validation |
 | 10 | Developer experience | [NB-0050](#nb-0050) · Isolated package staging |
-| 11 | Quality and security | [NB-0070](#nb-0070) · Production editorial access |
+| 11 | Quality and security | [NB-0071](#nb-0071) · Private disclosure routing |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
 ## Recording work
@@ -726,3 +726,13 @@ Previous commit — c3a5aaa8b58ce4e220e343492f5363917b3ee1ff fix(ui): contain ke
 The staged production website rejected unauthenticated sample setup with 404. An explicit draft query in the populated fixture returned only verify-published. The full production smoke run passed against the prior staged build. Local-only checks do not cover deployed providers.
 
 Previous commit — 6ec41eaba45293a3e35933ebd8334e464872319e test: cover drawer focus wrapping dismissal and reopening at 320px
+
+## NB-0071
+
+2026-12-31 · Phase 11 · Private disclosure routing
+
+**docs: separate nextbase vulnerability reporting from upstream releases**
+
+Replaced inherited reporting and reward claims with private routing guidance, redaction steps and separate upstream context. Verified the local assessment link. A verified Nextbase contact is still needed for public distribution. No reports were sent.
+
+Previous commit — 2d143915b0d693965d2b5c7872ae387af908606c test: enforce production setup refusal and anonymous graphql draft isolation
