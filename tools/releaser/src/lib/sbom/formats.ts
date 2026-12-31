@@ -1,5 +1,7 @@
 import path from 'path'
 
+import { projectSupplier } from './supplier.js'
+
 export type SbomFormat = {
   /** File extension, including the leading dot */
   extension: '.cdx.json' | '.spdx.json'
@@ -42,7 +44,7 @@ const COMMON_FLAGS = [
   '--sbom-type',
   'library',
   '--sbom-supplier',
-  'Payload CMS, LLC',
+  projectSupplier,
 ]
 
 /** Same shape as pnpm's `%s-%v` output name: `@a/b` -> `a-b`. */

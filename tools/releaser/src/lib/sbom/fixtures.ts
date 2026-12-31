@@ -9,7 +9,7 @@ type FixtureOptions = {
   version?: string
 }
 
-const AUTHOR_SUPPLIER = 'Person: Payload <dev@payloadcms.com> (https://payloadcms.com)'
+const AUTHOR_SUPPLIER = 'Person: Example Author <author@example.com> (https://example.com)'
 
 export const cdx = ({
   components,

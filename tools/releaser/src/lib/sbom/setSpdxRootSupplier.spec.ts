@@ -8,10 +8,10 @@ describe('setSpdxRootSupplier', () => {
     const result = setSpdxRootSupplier({ document: spdxDoc() })
 
     expect(result.packages.find((p) => p.SPDXID === 'SPDXRef-RootPackage')?.supplier).toBe(
-      'Organization: Payload CMS, LLC',
+      'Organization: Nextbase CMS',
     )
     expect(result.packages.find((p) => p.name === '@payloadcms/ui')?.supplier).toBe(
-      'Person: Payload <dev@payloadcms.com> (https://payloadcms.com)',
+      'Person: Example Author <author@example.com> (https://example.com)',
     )
   })
 

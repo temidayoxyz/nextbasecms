@@ -18,7 +18,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0101](#nb-0101) · Store and starter handbooks |
 | 11 | Quality and security | [NB-0100](#nb-0100) · Starter sample regression checks |
-| 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
+| 12 | Final polish | [NB-0102](#nb-0102) · Release inventory supplier |
 
 ## Recording work
 
@@ -1036,3 +1036,13 @@ Previous commit — 3533ed95e2d77070cf40f925dab4ea75ec3a0fff chore: synchronize 
 Documented MongoDB setup, payment test mode, publishing, sample safety and checks for account isolation. Verified 11 local link targets and confirmed no upstream product web domain in starter READMEs. Hosted payment and email checks remain open.
 
 Previous commit — eacab8053c7f95bbbe3c68dae29fb8f6c1ca6799 chore: verify starter setup guards and bundled images in ci
+
+## NB-0102
+
+2026-12-31 · Phase 12 · Release inventory supplier
+
+**chore: use one nextbase supplier for spdx and cyclonedx**
+
+Both formats now name the distributing project without claiming the upstream legal entity. License attribution remains unchanged. Aligned path expectations with the host platform. Supplier and format tests passed in the 42-case release run with the Windows archive fix.
+
+Previous commit — 14d7f49dde75b18c1db593f579de9001c2821b4c docs: ground store and starter setup in local project files

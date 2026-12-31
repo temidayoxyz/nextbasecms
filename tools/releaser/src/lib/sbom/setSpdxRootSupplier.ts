@@ -1,8 +1,9 @@
 import type { SpdxDocument } from './validateSbom.js'
 
+import { projectSupplier } from './supplier.js'
 import { findSpdxRoot, isSpdxDocument } from './validateSbom.js'
 
-export const SPDX_ROOT_SUPPLIER = 'Organization: Payload CMS, LLC'
+export const SPDX_ROOT_SUPPLIER = `Organization: ${projectSupplier}`
 
 /**
  * pnpm ignores `--sbom-supplier` for SPDX and fills the root supplier from the

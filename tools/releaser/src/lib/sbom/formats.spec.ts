@@ -1,5 +1,6 @@
 import type { SbomFormat, SbomPackage } from './formats.js'
 
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { buildSbomArgs, SBOM_FORMATS, toSbomFileName } from './formats.js'
@@ -61,14 +62,14 @@ describe('buildSbomArgs', () => {
       '--sbom-type',
       'library',
       '--sbom-supplier',
-      'Payload CMS, LLC',
+      'Nextbase CMS',
       '--sbom-format',
       'cyclonedx',
       '--sbom-spec-version',
       '1.6',
       '--split',
       '--out',
-      '/out/%s-%v.cdx.json',
+      path.join('/out', '%s-%v.cdx.json'),
     ])
   })
 
@@ -77,6 +78,6 @@ describe('buildSbomArgs', () => {
 
     expect(args).toContain('spdx')
     expect(args).not.toContain('--sbom-spec-version')
-    expect(args.at(-1)).toBe('/out/%s-%v.spdx.json')
+    expect(args.at(-1)).toBe(path.join('/out', '%s-%v.spdx.json'))
   })
 })
