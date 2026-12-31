@@ -1,3 +1,4 @@
+import { sourceRepository } from './starter-source.js'
 import * as p from '@clack/prompts'
 import slugify from '@sindresorhus/slugify'
 import chalk from 'chalk'
@@ -169,6 +170,19 @@ export async function createProject(
       cliArgs['--local-template'],
     )
     await fse.copy(localTemplate, projectDir, localCopyOptions)
+  } else if (
+    !sourceRepository() &&
+    !cliArgs['--branch'] &&
+    (('template' in args && 'url' in args.template) || ('example' in args && 'url' in args.example))
+  ) {
+    const directory = 'template' in args ? 'templates' : 'examples'
+    const name = 'template' in args ? args.template.name : args.example.name
+    if (!/^[\w-]+$/.test(name)) throw new Error('Invalid starter name')
+    await fse.copy(
+      path.resolve(dirname, '../../../../', directory, name),
+      projectDir,
+      localCopyOptions,
+    )
   } else if ('template' in args && 'url' in args.template) {
     const { template } = args
     if (cliArgs['--branch']) {

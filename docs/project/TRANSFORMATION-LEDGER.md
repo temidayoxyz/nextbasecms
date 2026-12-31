@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
-| 10 | Developer experience | [NB-0124](#nb-0124) · Workspace namespace |
+| 10 | Developer experience | [NB-0125](#nb-0125) · Local starter sources |
 | 11 | Quality and security | [NB-0119](#nb-0119) · Provider verification and local R2 lifecycle |
 | 12 | Final polish | [NB-0122](#nb-0122) · PostgreSQL and production verification |
 
@@ -1266,3 +1266,13 @@ Previous commit — 6b25303da28404fd467a1004b53dc81ee3a35026 chore: verify websi
 The owner authorized the breaking namespace transition. See the [migration decision](../adr/nextbase-namespace.md). Renamed the core, scope, paths, imports, environment keys, types and fixtures as one contract change. Retained the distributed copyright notices byte for byte. The frozen graph passed the supply-chain policy check. Use a clean database for verification. Public distribution and existing database migration remain separate work. Historical paths in this ledger now use current terminology. Commit hashes remain authoritative.
 
 Previous commit — a25d2dbea9794f16562e7d875808bdaf747fbe57 chore: update nextbase examples and package guides
+
+## NB-0125
+
+2026-12-31 · Phase 10 · Local starter sources
+
+**chore: resolve nextbase starters locally by default**
+
+Removed unverified download destinations. Template and example selection now uses local files unless a GitHub repository is configured. Local discovery returned 13 example directories. Updated the existing example creation case to exercise default discovery. Full tests follow workspace relinking.
+
+Previous commit — 8f2add775f70edde0610e8ae2ea667dd1a3faa6b refactor!: migrate the workspace and public contracts to nextbase

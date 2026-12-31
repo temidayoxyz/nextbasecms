@@ -90,7 +90,7 @@ describe('createProject', () => {
         name: 'plugin',
         type: 'plugin',
         description: 'Template for creating a Nextbase plugin',
-        url: 'https://example.invalid/nextbase/templates/plugin',
+        url: 'templates/plugin',
       }
 
       await createProject({
@@ -114,7 +114,7 @@ describe('createProject', () => {
         name: 'plugin',
         type: 'plugin',
         description: 'Template for creating a Nextbase plugin',
-        url: 'https://example.invalid/nextbase/templates/plugin',
+        url: 'templates/plugin',
       }
 
       await createProject({
@@ -132,18 +132,18 @@ describe('createProject', () => {
       expect(importMapFile).toContain('my-custom-plugin')
     })
 
-    it('creates example', async () => {
+    it('creates an example from the workspace without a remote repository', async () => {
       const projectName = 'custom-server-example'
       const example: ProjectExample = {
         name: 'custom-server',
-        url: 'https://example.invalid/nextbase/examples/custom-server#main',
+        url: 'examples/custom-server#main',
       }
 
       await createProject({
         cliArgs: {
           ...args,
           '--local-template': undefined,
-          '--local-example': 'custom-server',
+          '--local-example': undefined,
         } as CliArgs,
         packageManager,
         projectDir,

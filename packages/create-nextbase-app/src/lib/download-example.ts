@@ -1,3 +1,4 @@
+import { sourceArchive } from './starter-source.js'
 import type { ProjectExample } from '../types.js'
 
 import { debug as debugLog } from '../utils/log.js'
@@ -13,8 +14,8 @@ export async function downloadExample({
   projectDir: string
 }) {
   const branchOrTag = example.url.split('#')?.[1] || 'latest'
-  const url = `https://codeload.github.com/nextbasecms/nextbase/tar.gz/${branchOrTag}`
-  const filter = `nextbase-${branchOrTag.replace(/^v/, '')}/examples/${example.name}/`
+  const { root, url } = sourceArchive({ branch: branchOrTag })
+  const filter = `${root}/examples/${example.name}/`
 
   if (debug) {
     debugLog(`Using example url: ${example.url}`)

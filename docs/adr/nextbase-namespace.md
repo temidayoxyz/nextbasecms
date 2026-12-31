@@ -2,6 +2,8 @@
 
 The project owner approved a breaking migration of the entire workspace. Core is now `nextbase`. Extensions use `@nextbasecms/*`. The CLI, configuration, generated types, request property, local API and environment variables use the new root name. Keep this dependency graph local until ownership and release provenance are verified. Distribution under a public namespace is a separate action.
 
+The CLI copies examples and templates from this checkout by default. For remote downloads set `NEXTBASE_STARTER_REPOSITORY` to a trusted GitHub owner/repository and select a revision with `--branch`. A packaged CLI outside the workspace needs that source configured.
+
 ## Upgrade
 
 1. Pin the previous revision and back up application configuration, databases and media. Use an isolated copy for verification.
