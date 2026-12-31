@@ -1,7 +1,7 @@
 {
   "name": "@payloadcms/storage-azure",
   "version": "4.0.0-beta.15",
-  "description": "Payload storage adapter for Azure Blob Storage",
+  "description": "Nextbase CMS storage adapter for Azure Blob Storage",
   "homepage": "https://payloadcms.com",
   "license": "MIT",
   "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",

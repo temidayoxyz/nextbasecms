@@ -1,7 +1,7 @@
 {
   "name": "@payloadcms/db-vercel-postgres",
   "version": "4.0.0-beta.15",
-  "description": "Vercel Postgres adapter for Payload",
+  "description": "Vercel Postgres adapter for Nextbase CMS",
   "homepage": "https://payloadcms.com",
   "license": "MIT",
   "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",

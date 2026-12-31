@@ -1,7 +1,7 @@
 {
   "name": "@payloadcms/drizzle",
   "version": "4.0.0-beta.15",
-  "description": "A library of shared functions used by different payload database adapters",
+  "description": "A library of shared functions used by different Nextbase CMS database adapters",
   "homepage": "https://payloadcms.com",
   "license": "MIT",
   "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",

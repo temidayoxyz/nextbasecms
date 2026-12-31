@@ -1,7 +1,7 @@
 {
   "name": "ecommerce",
   "version": "1.0.0",
-  "description": "Ecommerce template for Payload",
+  "description": "Ecommerce template for Nextbase CMS",
   "license": "MIT",
   "type": "module",
   "scripts": {

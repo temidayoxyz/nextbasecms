@@ -1,7 +1,7 @@
 {
   "name": "@payloadcms/storage-r2",
   "version": "4.0.0-beta.15",
-  "description": "Payload storage adapter for Cloudflare R2",
+  "description": "Nextbase CMS storage adapter for Cloudflare R2",
   "homepage": "https://payloadcms.com",
   "license": "MIT",
   "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",

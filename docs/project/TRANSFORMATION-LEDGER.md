@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0075](#nb-0075) · Demo identity migration |
+| 1 | Identity and foundations | [NB-0076](#nb-0076) · Workspace package descriptions |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -776,3 +776,13 @@ Previous commit — 3cd81abd06a521cff5ed7c3678fb355e2c3bfd77 ci: detect unrecord
 Changed development fixture addresses to the reserved nextbase.test domain and aligned local auto-login, email test adapters, test expectations and setup instructions. Migrated only the dedicated loopback preview account with its existing credentials. Verified its ID after login and checked visible dashboard text for inherited branding. Playwright passed the welcome heading, responsive, palette and theme checks. Existing databases elsewhere need a matching fixture account. The full test matrix remains open.
 
 Previous commit — 0b4b2efc16c7ea8fcc436c175c2002b9431483ff fix(translations): use nextbase in localized settings labels
+
+## NB-0076
+
+2026-12-31 · Phase 1 · Workspace package descriptions
+
+**chore: rebrand package and starter descriptions without changing resolution**
+
+Updated 51 manifests, removing inherited official-support claims. Parsed every edited manifest and compared it with the original after substituting only its description. Dependency names, authors, exports and versions remain unchanged. Verified whitespace and isolated the generated preview ID delta from the commit.
+
+Previous commit — a6128f70dd46c10dfb4459eb8060a180fc040d81 chore: align preview sign-in and seeded test identities with nextbase

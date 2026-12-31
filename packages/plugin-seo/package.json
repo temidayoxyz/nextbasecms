@@ -1,7 +1,7 @@
 {
   "name": "@payloadcms/plugin-seo",
   "version": "4.0.0-beta.15",
-  "description": "SEO plugin for Payload",
+  "description": "SEO plugin for Nextbase CMS",
   "keywords": [
     "cms",
     "payload",

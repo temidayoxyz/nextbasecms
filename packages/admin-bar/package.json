@@ -1,7 +1,7 @@
 {
   "name": "@payloadcms/admin-bar",
   "version": "4.0.0-beta.15",
-  "description": "An admin bar for React apps using Payload",
+  "description": "An admin bar for React apps using Nextbase CMS",
   "homepage": "https://payloadcms.com",
   "license": "MIT",
   "author": "Payload <dev@payloadcms.com> (https://payloadcms.com)",

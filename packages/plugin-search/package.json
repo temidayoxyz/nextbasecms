@@ -1,7 +1,7 @@
 {
   "name": "@payloadcms/plugin-search",
   "version": "4.0.0-beta.15",
-  "description": "Search plugin for Payload",
+  "description": "Search plugin for Nextbase CMS",
   "keywords": [
     "algolia",
     "cms",

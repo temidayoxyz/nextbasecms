@@ -1,7 +1,7 @@
 {
   "name": "@payloadcms/plugin-redirects",
   "version": "4.0.0-beta.15",
-  "description": "Redirects plugin for Payload",
+  "description": "Redirects plugin for Nextbase CMS",
   "keywords": [
     "cms",
     "nextjs",

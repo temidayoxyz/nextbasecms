@@ -1,7 +1,7 @@
 {
   "name": "@payloadcms/oxlint-config",
   "version": "3.28.0",
-  "description": "Payload config for oxlint",
+  "description": "Nextbase CMS config for oxlint",
   "keywords": [],
   "homepage": "https://payloadcms.com",
   "license": "MIT",
