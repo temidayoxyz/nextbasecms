@@ -30,11 +30,11 @@ export const GettingStarted: React.FC = () => {
             '. Create a new account if needed, then copy them into your environment variables and restart your server. See the '
           }
           <a
-            href="https://github.com/payloadcms/payload/blob/main/templates/ecommerce/README.md#stripe"
+            href="/stripe-setup.txt"
             rel="noopener noreferrer"
             target="_blank"
           >
-            README
+            Stripe setup guide
           </a>
           {' for more details.'}
         </li>

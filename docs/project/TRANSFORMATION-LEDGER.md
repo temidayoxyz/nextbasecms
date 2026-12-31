@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0062](#nb-0062) · Sitemap slug validation |
-| 10 | Developer experience | [NB-0072](#nb-0072) · Contributor workflow |
+| 10 | Developer experience | [NB-0087](#nb-0087) · Store checkout configuration |
 | 11 | Quality and security | [NB-0086](#nb-0086) · Offline starter documentation |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
@@ -886,3 +886,13 @@ Previous commit — c2559e62d48e3a15e3f4e0748aedaeea76172a61 docs: link license 
 Replaced remote documentation targets with local guides. Checked the source paths, configuration, collections and type generation scripts in all seven packages. Runtime checks for each hosting provider remain open.
 
 Previous commit — 9dcb9e42dc1bb1fc1f72e7868f7e2ac193da3c0b chore: isolate local examples from remote downloads and installed dependencies
+
+## NB-0087
+
+2026-12-31 · Phase 10 · Store checkout configuration
+
+**chore: bundle stripe test checkout guidance with the store**
+
+Checkout and the onboarding widget link to the same local Stripe guide. Verified all three variable names against the starter environment template. No live payment or webhook was sent.
+
+Previous commit — 0f406bbc210d8ed37feb5fdfc428f74bbbb00823 chore: ship local welcome guides with seven starters

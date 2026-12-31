@@ -21,11 +21,11 @@ export default function Checkout() {
             </a>
             {' then set them as environment variables. See the '}
             <a
-              href="https://github.com/payloadcms/payload/blob/main/templates/ecommerce/README.md#stripe"
+              href="/stripe-setup.txt"
               rel="noopener noreferrer"
               target="_blank"
             >
-              README
+              Stripe setup guide
             </a>
             {' for more details.'}
           </Fragment>

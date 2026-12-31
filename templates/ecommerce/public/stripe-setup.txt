@@ -1,0 +1,12 @@
+Nextbase CMS | Test checkout
+
+1. Open the Stripe dashboard in test mode and select the test account for this store.
+2. In your local environment, set NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY to the test
+   publishable key. Set STRIPE_SECRET_KEY only on the server.
+3. Configure event delivery to your store's webhook endpoint. Set
+   STRIPE_WEBHOOKS_SIGNING_SECRET on the server to the signing secret for that
+   endpoint. Use a separate signing secret for events forwarded by the Stripe CLI.
+4. Restart the development server and reopen checkout. For production builds,
+   rebuild after changing the public key.
+5. Place a test order and verify the payment and order status before switching
+   environments. Never put secret values in this file or commit them to Git.
