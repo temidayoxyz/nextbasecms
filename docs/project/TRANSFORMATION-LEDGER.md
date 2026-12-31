@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0094](#nb-0094) · Starter browser icons |
+| 1 | Identity and foundations | [NB-0095](#nb-0095) · Store title and footer defaults |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -966,3 +966,13 @@ Previous commit — e9f537261597a0c1681f0cfb453f2b42390076b2 chore: guard store 
 The store referenced an absent SVG and three icons differed from the brand masters. Verified every replacement against the corresponding SHA-256 digest. Browser caching still needs a fresh profile check.
 
 Previous commit — 7ced8d4434508c270bb11e1c7663fb753cc6bd9a chore: check the store against generated cart and framework contracts
+
+## NB-0095
+
+2026-12-31 · Phase 1 · Store title and footer defaults
+
+**chore: honor store identity in page titles and footer links**
+
+Replaced inherited company, site and social defaults. The store title uses the configured site name and the footer has one accessible link name with a fallback. Store and main website strict type checks passed. Screen reader output still needs verification.
+
+Previous commit — 524a674c33a141a200c3ae0212e3e32063e6cccb chore: align store and vercel favicons with nextbase artwork
