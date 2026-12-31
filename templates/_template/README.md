@@ -1,42 +1,12 @@
-# Payload Blank Template
+# Nextbase CMS starter source
 
-A blank template for [Payload](https://github.com/payloadcms/payload) to help you get up and running quickly. This repo may have been created by running `npx create-payload-app@latest` and selecting the "blank" template.
+Use this directory as the starting point for a new Next.js template. The [CMS configuration](src/payload.config.ts) registers [Users and Media](src/collections) and connects to MongoDB.
 
-See the official [Examples Directory](https://github.com/payloadcms/payload/tree/main/examples) for details on how to use Payload in a variety of different ways.
+## Prepare a new starter
 
-## Development
+1. Copy the source without installed packages, environment files or build caches. Choose a project name and review [package scripts](package.json).
+2. Install dependencies with `pnpm install`. Copy [.env.example](.env.example) to `.env`. Set a unique `PAYLOAD_SECRET` and point `DATABASE_URL` at a development database.
+3. Start `pnpm dev`, open `/admin` and create the first user. Verify a file upload before customizing the Media collection.
+4. Regenerate types and the import map after changing schema and components. Update the [tests](tests) and replace this guide with instructions for the finished starter.
 
-To spin up the project locally, follow these steps:
-
-1. First clone the repo
-1. Then `cd YOUR_PROJECT_REPO && cp .env.example .env`
-1. Next `beta && beta dev` (or `docker-compose up`, see [Docker](#docker))
-1. Now `open http://localhost:3000/admin` to access the admin panel
-1. Create your first admin user using the form on the page
-
-That's it! Changes made in `./src` will be reflected in your app.
-
-### Docker
-
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this project locally. To do so, follow these steps:
-
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
-
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
-
-## Production
-
-To run Payload in production, you need to build and start the Admin panel. To do so, follow these steps:
-
-1. First invoke the `payload build` script by running `beta build` or `npm run build` in your project root. This creates a `./build` directory with a production-ready admin bundle.
-1. Then run `beta start` or `npm run start` to run Node in production and start Payload from the `./build` directory.
-
-### Deployment
-
-Check out the [deployment documentation](https://payloadcms.com/docs/production/deployment) for details on how to deploy your project.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+Before sharing, check that no credentials or uploaded files are included and that installation works in a fresh directory.

@@ -1,6 +1,6 @@
 # Nextbase CMS website
 
-Build a publication with a Next.js frontend, a configurable dashboard and a shared content API. This starter is maintained in the Nextbase CMS workspace and derives from the MIT-licensed Payload website template. Its dependencies use the workspace's compatible package names.
+Build a publication with a Next.js frontend, a configurable dashboard and a shared content API. This starter is maintained in the Nextbase CMS workspace. See the project license for attribution.
 
 ## Quick start
 
