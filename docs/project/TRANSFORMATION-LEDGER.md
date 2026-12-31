@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0076](#nb-0076) · Workspace package descriptions |
+| 1 | Identity and foundations | [NB-0078](#nb-0078) · Starter identity assets |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -796,3 +796,13 @@ Previous commit — a6128f70dd46c10dfb4459eb8060a180fc040d81 chore: align previe
 Replaced inherited marketing links and obsolete release assumptions in eight short plugin introductions with workflow notes and local configuration, implementation and architecture links. All 24 links resolved. Registry package identifiers are unchanged.
 
 Previous commit — 44301ed9a70ec4d47301bcf871a99eee639ea953 chore: rebrand package and starter descriptions without changing resolution
+
+## NB-0078
+
+2026-12-31 · Phase 1 · Starter identity assets
+
+**feat(templates): bundle nextbase logos and social artwork in site starters**
+
+Replaced nine external logo references with local artwork, updated starter metadata, removed inherited social creator defaults and changed sample product and website titles. Verified local logo copies byte-for-byte against the brand masters and checked the diff. Existing seeded sites are untouched. The additional framework starters still need individual runtime checks.
+
+Previous commit — 22e1494aa9c6c4b45ba75fd58d215bf3f59fdad3 docs: route plugin contributors to nextbase source and configuration guides

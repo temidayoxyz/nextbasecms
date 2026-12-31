@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 export const Route = createFileRoute('/_frontend/')({
   component: HomePage,
   head: () => ({
-    meta: [{ title: 'Payload TanStack Blank Template' }],
+    meta: [{ title: 'Nextbase CMS' }],
   }),
 })
 
@@ -12,11 +12,11 @@ function HomePage() {
     <div className="home" data-test="payload-ui-barrel-sentinel">
       <div className="content">
         <picture>
-          <source srcSet="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-favicon.svg" />
+          <source srcSet="/nextbase-app.png" />
           <img
-            alt="Payload Logo"
+            alt="Nextbase CMS"
             height={65}
-            src="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-favicon.svg"
+            src="/nextbase-app.png"
             width={65}
           />
         </picture>

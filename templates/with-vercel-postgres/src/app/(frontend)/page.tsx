@@ -19,11 +19,11 @@ export default async function HomePage() {
     <div className="home">
       <div className="content">
         <picture>
-          <source srcSet="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-favicon.svg" />
+          <source srcSet="/nextbase-app.png" />
           <Image
-            alt="Payload Logo"
+            alt="Nextbase CMS"
             height={65}
-            src="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-favicon.svg"
+            src="/nextbase-app.png"
             width={65}
           />
         </picture>
