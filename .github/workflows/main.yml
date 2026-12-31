@@ -235,6 +235,8 @@ jobs:
         run: node scripts/check-nextbase-references.mjs
       - name: Check Nextbase branding
         run: node scripts/check-nextbase-brand.mjs
+      - name: Check sample setup guards
+        run: node scripts/check-nextbase-samples.mjs
 
       - name: Lint TypeScript/JavaScript
         run: pnpm lint --quiet

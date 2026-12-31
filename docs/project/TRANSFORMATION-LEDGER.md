@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0097](#nb-0097) · D1 and R2 starter instructions |
-| 11 | Quality and security | [NB-0093](#nb-0093) · Store type verification |
+| 11 | Quality and security | [NB-0100](#nb-0100) · Starter sample regression checks |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
 ## Recording work
@@ -1016,3 +1016,13 @@ Previous commit — 1f53400b89e17d7bdca3afc418ab37bfded3ab6b docs: distinguish c
 Updated the two generator banners and generated examples. Verified 142 files changed only the generation notice or configuration instructions. Excluded the preview's automatic ID type substitutions.
 
 Previous commit — 67fabc9f778096dbd71e83a7c29188256b200906 chore: align generated route and import map headers
+
+## NB-0100
+
+2026-12-31 · Phase 11 · Starter sample regression checks
+
+**chore: verify starter setup guards and bundled images in ci**
+
+Regression check failed against the archived Vercel starter from c8662f8 and passed on current code for all three starters and 12 media references. These static assertions supplement runtime coverage. The populated website production check passed public, private, preview, sitemap and GraphQL checks. Store and Vercel live setup tests remain open.
+
+Previous commit — 3533ed95e2d77070cf40f925dab4ea75ec3a0fff chore: synchronize generated type and database schema banners
