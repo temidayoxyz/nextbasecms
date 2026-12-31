@@ -18,7 +18,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0114](#nb-0114) · Template and example archive extraction |
 | 11 | Quality and security | [NB-0115](#nb-0115) · Test adapter archive compatibility |
-| 12 | Final polish | [NB-0116](#nb-0116) · Preview release notes and migration steps |
+| 12 | Final polish | [NB-0117](#nb-0117) · Release identity audit |
 
 ## Recording work
 
@@ -1186,3 +1186,13 @@ Previous commit — 852c630363371d0d2c75d3238b0b8413e7fe7fd9 chore: use web stre
 Added release notes and a migration sequence covering account preservation, stored site identity, sample opt-in, sender setup, inventory naming and rollback. Checked all eight local links. This is a development preview, with no registry publication.
 
 Previous commit — 80d24ecaa9ab8ccd9a9809a9143ef651f66dc0c8 chore: adapt the figma test downloader to the patched archive api
+
+## NB-0117
+
+2026-12-31 · Phase 12 · Release identity audit
+
+**docs: distinguish license notices from remaining migration work**
+
+At e937d77 all 116 commits matched ledger trailers. Production smoke tests passed on the staged website build before dependency refresh. The refreshed workspace passed frozen installation with scripts disabled. Windows blocked one file symlink test. A direct check on Ubuntu confirmed the link disappeared and target content was unchanged. The Ubuntu Vitest install failed. Full identity migration, provider verification and a production rebuild with the final dependencies remain open.
+
+Previous commit — e937d77ace01b16e444eb39118ddd943c4c1bb2f docs: record starter migration steps and release artifact changes
