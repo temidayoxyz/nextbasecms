@@ -51,10 +51,10 @@ export async function upgradeProject({
 }): Promise<void> {
   const isInteractive = Boolean(process.stdin.isTTY && process.stdout.isTTY)
   if (isInteractive) {
-    p.log.warn('Payload installation detected in current project.')
+    p.log.warn('CMS installation detected in current project.')
     const shouldUpdate = await p.confirm({
       initialValue: false,
-      message: 'Upgrade Payload in this project?',
+      message: 'Upgrade the CMS in this project?',
     })
     if (p.isCancel(shouldUpdate) || !shouldUpdate) {
       return
@@ -62,7 +62,7 @@ export async function upgradeProject({
   }
   const project = readProject({ projectDir })
   const fetchRegistry = createRegistryClient({ projectDir })
-  p.log.info(`Payload v${project.currentVersion} detected.`)
+  p.log.info(`CMS v${project.currentVersion} detected.`)
   const targets = await resolveTargets({
     defaultTag: DEFAULT_PAYLOAD_VERSION_TAG,
     explicitTarget: cliArgs['--payload-version'],
@@ -70,7 +70,7 @@ export async function upgradeProject({
     project,
   })
   if (!targets.length) {
-    throw new Error('No supported Payload upgrade targets found.')
+    throw new Error('No supported CMS upgrade targets found.')
   }
   if (!isInteractive && !cliArgs['--payload-version']) {
     p.log.info(
@@ -83,7 +83,7 @@ export async function upgradeProject({
     ({ version }) => semver.major(version) > semver.major(project.currentVersion),
   )
   if (isInteractive && !cliArgs['--payload-version'] && targets.length > 1 && newerMajor) {
-    p.log.info('A newer major version of Payload is available.')
+    p.log.info('A newer major version of the CMS is available.')
   }
   const target =
     cliArgs['--payload-version'] || targets.length === 1
@@ -129,7 +129,7 @@ export async function upgradeProject({
     return
   }
   if (!plan.changes.length && !plan.overridesRemoved.length && plan.kind === 'update') {
-    p.log.success('Payload packages are already up to date.')
+    p.log.success('CMS packages are already up to date.')
     return
   }
   if (!isInteractive) {

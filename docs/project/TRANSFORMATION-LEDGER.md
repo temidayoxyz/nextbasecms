@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0080](#nb-0080) · Email sender identity |
+| 1 | Identity and foundations | [NB-0082](#nb-0082) · CLI installation and upgrade messages |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -836,3 +836,13 @@ Previous commit — 91320e88fb9d15097608ad9aa4205169b8990a1f chore: verify nextb
 Checked the three guides against adapter selection, environment templates, registered collections and scripts. All 12 relative links resolve. Fresh installs remain untested.
 
 Previous commit — b151e8cc5aba623e4418830cd51d9ae6daf10b07 chore: align sender defaults and email adapter examples
+
+## NB-0082
+
+2026-12-31 · Phase 1 · CLI installation and upgrade messages
+
+**chore: clarify cms installation and upgrade messages**
+
+Updated status output and matching upgrade expectations without changing dependency names or version resolution. CLI suites passed 51 of 58 checks. Local project creation hit symlink errors and timeouts. Follow-up will isolate local copies from installed dependencies.
+
+Previous commit — 67ee224a7e4324dd06a7397d29016e2992f590f8 docs: explain local database setup for next and tanstack starters

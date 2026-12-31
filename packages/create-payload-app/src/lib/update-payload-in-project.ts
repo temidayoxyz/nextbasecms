@@ -49,7 +49,7 @@ export async function updatePayloadPackages({
 }
 
 /**
- * Upgrade Payload packages and refresh Next.js wrappers at the configured admin route.
+ * Upgrade CMS packages and refresh Next.js wrappers at the configured admin route.
  * Validate the route only when an upgrade is needed, before installing packages.
  */
 export async function updatePayloadInNextProject({
@@ -73,7 +73,7 @@ export async function updatePayloadInNextProject({
     beforeInstall: () => {
       if (appDetails.isSupportedNextVersion === false) {
         throw new Error(
-          `Next.js ${appDetails.nextVersion} is unsupported. Update Next.js before applying a same-major Payload update.`,
+          `Next.js ${appDetails.nextVersion} is unsupported. Update Next.js before applying a same-major CMS update.`,
         )
       }
       adminRoute = getAdminRoute({ projectDir })
@@ -88,7 +88,7 @@ export async function updatePayloadInNextProject({
     return { message: packageUpdate.message, success: packageUpdate.success }
   }
 
-  info(`Updating Payload Next.js files...`)
+  info(`Updating CMS Next.js files...`)
 
   const templateFilesPath =
     process.env.JEST_WORKER_ID !== undefined
@@ -159,7 +159,7 @@ export async function updatePayloadInTanStackProject({
     return { message: packageUpdate.message, success: packageUpdate.success }
   }
 
-  info(`Updating Payload TanStack files...`)
+  info(`Updating CMS TanStack files...`)
   const hasPackedTemplateLayout = fse.existsSync(path.join(templateRoot, 'routes'))
 
   for (const { destination, relativePath, sourcePath } of TANSTACK_TEMPLATE_FILES) {
@@ -226,7 +226,7 @@ async function performPayloadPackageUpdate({
       })
     )[0]?.version
   if (!target) {
-    throw new Error('No Payload update target found.')
+    throw new Error('No CMS update target found.')
   }
   const plan =
     preparedPlan ??
@@ -248,7 +248,7 @@ async function performPayloadPackageUpdate({
   if (!plan.changes.length && !plan.overridesRemoved.length) {
     return {
       isUpdated: false,
-      message: `Payload v${project.currentVersion} is already up to date.`,
+      message: `CMS v${project.currentVersion} is already up to date.`,
       success: true,
       targetVersion: target,
     }
@@ -282,7 +282,7 @@ async function performPayloadPackageUpdate({
       targetVersion: target,
     }
   }
-  info(`Installing Payload v${target} with ${packageManager}...`)
+  info(`Installing CMS v${target} with ${packageManager}...`)
   try {
     const { exitCode } = await execa(packageManager, ['install'], {
       cwd: projectDir,
@@ -315,7 +315,7 @@ async function performPayloadPackageUpdate({
   }
   return {
     isUpdated: true,
-    message: 'Payload updated successfully.',
+    message: 'CMS updated successfully.',
     success: true,
     targetVersion: target,
   }

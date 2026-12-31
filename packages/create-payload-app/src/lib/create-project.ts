@@ -191,14 +191,14 @@ export async function createProject(
   const versionOrTag = cliArgs['--payload-version'] ?? DEFAULT_PAYLOAD_VERSION_TAG
 
   const spinner = p.spinner()
-  spinner.start(`Resolving Payload version (${versionOrTag})...`)
+  spinner.start(`Resolving CMS version (${versionOrTag})...`)
 
   const payloadVersion = await resolvePackageVersion({
     packageName: 'payload',
     versionOrTag,
   })
 
-  spinner.stop(`Using Payload version ${payloadVersion}`)
+  spinner.stop(`Using CMS version ${payloadVersion}`)
 
   await updatePackageJSON({ latestVersion: payloadVersion, projectDir, projectName })
   await updateWranglerConfig({ projectDir })
@@ -208,7 +208,7 @@ export async function createProject(
       spinner.message('Configuring Plugin...')
       configurePluginProject({ projectDirPath: projectDir, projectName })
     } else {
-      spinner.message('Configuring Payload...')
+      spinner.message('Configuring the CMS...')
       await configurePayloadConfig({
         // A template that pins its database, like the Cloudflare D1 ones, is already configured for it
         dbType: dbDetails?.type === args.template.dbType ? undefined : dbDetails?.type,
@@ -237,7 +237,7 @@ export async function createProject(
     spinner.message('Installing dependencies...')
     const result = await installDeps({ cliArgs, packageManager, projectDir })
     if (result) {
-      spinner.stop('Successfully installed Payload and dependencies')
+      spinner.stop('Successfully installed the CMS and dependencies')
 
       await runProjectCodegen({ packageManager, projectDir, spinner })
     } else {
@@ -260,7 +260,7 @@ export async function createProject(
  */
 export async function updatePackageJSON(args: {
   /**
-   * The latest version of Payload to use in the package.json.
+   * The latest version of CMS to use in the package.json.
    */
   latestVersion: string
   projectDir: string

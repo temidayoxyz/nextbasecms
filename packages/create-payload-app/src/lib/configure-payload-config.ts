@@ -49,7 +49,7 @@ export async function configurePayloadConfig(args: {
         storageAdapter: args.storageAdapter,
       })
     } catch (err: unknown) {
-      warning(`Unable to configure Payload in package.json`)
+      warning(`Unable to configure the CMS in package.json`)
       warning(err instanceof Error ? err.message : '')
     }
   }

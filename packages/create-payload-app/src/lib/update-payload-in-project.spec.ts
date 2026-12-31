@@ -32,7 +32,7 @@ vi.mock('./get-package-manager.js', () => ({
 
 vi.mock('execa', () => ({ default: mocks.execa }))
 
-describe('Payload project updates', () => {
+describe('CMS project updates', () => {
   let projectDir: string
   let templateRoot: string
 
@@ -67,7 +67,7 @@ describe('Payload project updates', () => {
     fse.removeSync(templateRoot)
   })
 
-  it('should skip config analysis when Payload is already up to date', async () => {
+  it('should skip config analysis when CMS is already up to date', async () => {
     fse.writeJsonSync(path.join(projectDir, 'package.json'), {
       dependencies: { payload: '4.2.0', '@payloadcms/ui': '4.2.0' },
     })
@@ -85,12 +85,12 @@ describe('Payload project updates', () => {
       appDetails: nextDetails({ projectDir, appDir: 'src/app' }),
     })
 
-    expect(result).toEqual({ message: 'Payload v4.2.0 is already up to date.', success: true })
+    expect(result).toEqual({ message: 'CMS v4.2.0 is already up to date.', success: true })
     expect(mocks.execa).not.toHaveBeenCalled()
     expect(fse.existsSync(path.join(projectDir, 'src/app'))).toBe(false)
   })
 
-  it('should update core dependencies within their Payload major without a Next config', async () => {
+  it('should update core dependencies within their CMS major without a Next config', async () => {
     fse.writeJsonSync(path.join(projectDir, 'package.json'), {
       dependencies: {
         '@payloadcms/db-mongodb': '^4.0.0',
@@ -102,7 +102,7 @@ describe('Payload project updates', () => {
 
     const result = await updatePayloadPackages({ projectDir, versionOrTag: 'beta' })
 
-    expect(result).toEqual({ message: 'Payload updated successfully.', success: true })
+    expect(result).toEqual({ message: 'CMS updated successfully.', success: true })
     expect(mocks.fetchRegistry).toHaveBeenCalledWith('payload')
     expect(mocks.execa).toHaveBeenCalledWith(
       'pnpm',
@@ -117,7 +117,7 @@ describe('Payload project updates', () => {
     })
   })
 
-  it('should update a stale Payload package when payload is already at the target version', async () => {
+  it('should update a stale CMS package when payload is already at the target version', async () => {
     fse.writeJsonSync(path.join(projectDir, 'package.json'), {
       dependencies: {
         '@payloadcms/ui': '4.1.0',
@@ -127,7 +127,7 @@ describe('Payload project updates', () => {
 
     const result = await updatePayloadPackages({ projectDir, versionOrTag: 'beta' })
 
-    expect(result).toEqual({ message: 'Payload updated successfully.', success: true })
+    expect(result).toEqual({ message: 'CMS updated successfully.', success: true })
     expect(mocks.execa).toHaveBeenCalledOnce()
     expect(fse.readJsonSync(path.join(projectDir, 'package.json')).dependencies).toEqual({
       '@payloadcms/ui': '4.2.0',
@@ -135,7 +135,7 @@ describe('Payload project updates', () => {
     })
   })
 
-  it('should update Payload packages installed as development dependencies', async () => {
+  it('should update CMS packages installed as development dependencies', async () => {
     fse.writeJsonSync(path.join(projectDir, 'package.json'), {
       dependencies: {
         '@payloadcms/ui': '4.1.0',
@@ -149,7 +149,7 @@ describe('Payload project updates', () => {
 
     const result = await updatePayloadPackages({ projectDir, versionOrTag: 'beta' })
 
-    expect(result).toEqual({ message: 'Payload updated successfully.', success: true })
+    expect(result).toEqual({ message: 'CMS updated successfully.', success: true })
     expect(mocks.execa).toHaveBeenCalledOnce()
     expect(fse.readJsonSync(path.join(projectDir, 'package.json'))).toEqual({
       dependencies: { '@payloadcms/ui': '4.2.0', payload: '4.2.0' },
@@ -157,7 +157,7 @@ describe('Payload project updates', () => {
     })
   })
 
-  it('should refresh Next Payload routes without overwriting custom CSS', async () => {
+  it('should refresh Next CMS routes without overwriting custom CSS', async () => {
     writeProjectPackage(projectDir)
     const nextConfigPath = path.join(projectDir, 'next.config.ts')
     const payloadDir = path.join(projectDir, 'src/app/(payload)')
@@ -181,7 +181,7 @@ describe('Payload project updates', () => {
 
     const result = await updatePayloadInNextProject({ appDetails, versionOrTag: 'beta' })
 
-    expect(result).toEqual({ message: 'Payload updated successfully.', success: true })
+    expect(result).toEqual({ message: 'CMS updated successfully.', success: true })
     expect(fse.readFileSync(importMapPath, 'utf8')).toBe(
       fse.readFileSync(sourceImportMapPath, 'utf8'),
     )
@@ -641,7 +641,7 @@ describe('Payload project updates', () => {
         'routes/_payload/custom.css': '',
         'routes/_payload/importMap.js': 'fresh import map\n',
         'routes/_payload/server.functions.ts': 'fresh server functions\n',
-        'src/payload.config.ts': 'template Payload config\n',
+        'src/payload.config.ts': 'template CMS config\n',
       },
       root: templateRoot,
     })
@@ -655,7 +655,7 @@ describe('Payload project updates', () => {
         'src/routes/_payload/admin.$.tsx': 'stale admin splat\n',
         'src/routes/_payload/admin.index.tsx': 'stale admin index\n',
         'src/routes/_payload/api.$.ts': 'stale API route\n',
-        'src/routes/_payload/custom.css': 'custom Payload CSS\n',
+        'src/routes/_payload/custom.css': 'custom CMS CSS\n',
         'src/routes/_payload/importMap.js': 'stale import map\n',
         'src/routes/_payload/server.functions.ts': 'stale server functions\n',
         'src/styles.css': 'custom frontend CSS\n',
@@ -694,7 +694,7 @@ describe('Payload project updates', () => {
       versionOrTag: 'beta',
     })
 
-    expect(result).toEqual({ message: 'Payload updated successfully.', success: true })
+    expect(result).toEqual({ message: 'CMS updated successfully.', success: true })
     expect(fse.readFileSync(path.join(appDetails.routesDir, '_payload.tsx'), 'utf8')).toBe(
       'fresh payload layout\n',
     )
