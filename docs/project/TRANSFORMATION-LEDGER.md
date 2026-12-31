@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
-| 10 | Developer experience | [NB-0126](#nb-0126) · Local package resolution |
+| 10 | Developer experience | [NB-0131](#nb-0131) · PostgreSQL starter defaults and workspace direction |
 | 11 | Quality and security | [NB-0130](#nb-0130) · Live storage verification preflight |
 | 12 | Final polish | [NB-0129](#nb-0129) · Warning-free production rebuild |
 
@@ -1326,3 +1326,13 @@ Previous commit — de5c4e0483bc433abd69c9294c64f88c91a872f7 chore: record produ
 Added an ignored local settings file pattern, a blank template and opt-in provider checks for AWS S3, R2 over S3, Azure, Google Cloud Storage and public Vercel Blob. Tested the preflight with the environment and the empty template. All five destinations lack settings, so no live reads, writes or deletes ran. Existing local results do not establish remote access.
 
 Previous commit — 8f9f9af2bd86ecf72f318d5d4ddaac29efa58c7a chore: narrow filesystem tracing in config migration and telemetry lookups
+
+## NB-0131
+
+2026-12-31 · Phase 10 · PostgreSQL starter defaults and workspace direction
+
+**chore: default new sites to postgres and define the publishing workspace**
+
+Adopted the three approved mockups and documented the [editor decision](../adr/editor-workspace.md). Changed generator defaults and the interactive database selection. Generated a disposable site with no database argument and verified the PostgreSQL dependency, adapter and DATABASE_URL. Explicit choices and existing databases are unchanged.
+
+Previous commit — 7a03201725795f3379bbb788fa1bfbbfe5b760d7 chore: add credential checks and scoped live storage verification

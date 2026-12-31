@@ -13,7 +13,7 @@ const databases = {
   postgres: 'postgresql://127.0.0.1:5432/nextbase_' + name?.replaceAll('-', '_'),
   sqlite: 'file:./nextbase.db',
 }
-const database = option === undefined ? 'mongodb' : option.slice('--db='.length)
+const database = option === undefined ? 'postgres' : option.slice('--db='.length)
 
 async function createSite() {
   if (name === '--help' || name === '-h') {

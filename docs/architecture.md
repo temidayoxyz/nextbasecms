@@ -16,6 +16,12 @@ Apply this standard to every feature. The paths describe the current repository.
 
 Dependencies point from integrations and extensions toward shared contracts. Use public named exports across packages. Keep database clients, secrets and privileged operations on the server. Import client components through the designated client entry point. Avoid circular dependencies, process-wide request state and duplicate types.
 
+## Editorial workspace
+
+The website generator defaults to PostgreSQL. Existing installations and explicitly selected adapters keep their configuration. Supply the database connection through `DATABASE_URL` in the site environment. Never reuse a live database for fixture checks.
+
+Nextbase Editor is a preset of the Lexical integration. Keep its document JSON canonical and use the existing field, version, media and publishing APIs. The dashboard must respect the signed-in editor's access and query only enabled collections. See the [workspace decision](adr/editor-workspace.md).
+
 ## Feature review
 
 1. Identify the owning operation, existing utilities, callers and affected public contracts. For consequential changes such as replacing an editor or changing a plugin contract, document the decision, alternatives, compatibility and rollback in `docs/adr/` and link it in the ledger.

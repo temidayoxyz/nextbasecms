@@ -4,7 +4,7 @@ Apply this standard to every new or changed interface. These are design targets.
 
 ## Identity and hierarchy
 
-Nextbase CMS is a workspace for editors. Make the current location, content and next action easy to find. Follow the travel CRM reference's compact dark navigation, aligned records and contextual actions. Use original CMS content and artwork. Omit presentation frames, decorative charts and background gradients.
+Nextbase CMS is a workspace for editors. Make the current location, content and next action easy to find. Follow the approved Nextbase dashboard and writing mockups. Use grouped graphite navigation, a rounded workspace, aligned records and contextual actions. Use original CMS content and artwork. Omit presentation frames, decorative charts and background gradients.
 
 Use the Nextbase CMS name in text until approved assets exist. Use the full wordmark in expanded navigation and the standalone mark in compact spaces. Preserve proportions and clear space. Choose a contrasting monochrome variant and give linked marks accessible names.
 
@@ -14,7 +14,7 @@ Use shared [UI tokens](../packages/ui/src/css/tokens.css). These palette targets
 
 | Role | Light default | Dark |
 | --- | --- | --- |
-| Navigation | `#202523` | `#111111` |
+| Navigation | `#151517` | `#111111` |
 | Reading surface | `#FFFFFF` | `#171717` |
 | Secondary surface | `#F7F7F7` | `#232323` |
 | Main text | `#171717` | `#F7F7F7` |
@@ -28,6 +28,8 @@ Use light labels on dark navigation. Mark the active destination with a contrast
 - Separate rows with subtle strokes. Use cards for distinct groups and elevation for floating elements. Keep forms, tables and writing surfaces opaque. Limit optional blur to overlays with a solid fallback.
 
 ## Layout
+
+Use a 252px expanded desktop sidebar or a 76px icon rail. Reflow the dashboard as the available space changes. Display actual editorial counts, recent work and quick draft actions. Omit unsupported metrics. In writing mode, use a document outline, a central title and rich text canvas and a collapsible publishing inspector. Keep formatting visible while typing. Use Markdown only when the content can round-trip safely.
 
 Target a 56px header with breadcrumbs, contextual actions and account controls. Allow wrapping under zoom. Give lists the available width and limit prose to about 70 characters per line.
 

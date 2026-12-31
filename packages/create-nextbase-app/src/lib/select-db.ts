@@ -58,7 +58,7 @@ export async function selectDb(
     dbType = template.dbType
   } else {
     dbType = await p.select<{ label: string; value: DbType }[], DbType>({
-      initialValue: 'mongodb',
+      initialValue: 'postgres',
       message: `Select a database`,
       options: Object.values(dbChoiceRecord).map((dbChoice) => ({
         label: dbChoice.title,

@@ -22,7 +22,7 @@ The check uses temporary SQLite storage. For an interactive tour without MongoDB
 
 ## Create a website
 
-Start a local MongoDB service, then run the following commands.
+New websites default to PostgreSQL. Create an empty PostgreSQL database named `nextbase_press` or supply your provider's PostgreSQL connection string in the generated site's `DATABASE_URL`. Use `--db=sqlite` for a local file or `--db=mongodb` for MongoDB. Existing sites keep their configured adapter.
 
 ```sh
 pnpm run create:nextbase press
