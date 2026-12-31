@@ -29,54 +29,17 @@ export const GettingStarted: React.FC = () => {
           {
             '. Create a new account if needed, then copy them into your environment variables and restart your server. See the '
           }
-          <a
-            href="/stripe-setup.txt"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
+          <a href="/stripe-setup.txt" rel="noopener noreferrer" target="_blank">
             Stripe setup guide
           </a>
           {' for more details.'}
         </li>
         <li>
-          {'Modify your '}
-          <a
-            href="https://payloadcms.com/docs/configuration/collections"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            collections
-          </a>
-          {' and add more '}
-          <a
-            href="https://payloadcms.com/docs/fields/overview"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            fields
-          </a>
-          {' as needed. If you are new to Payload, we also recommend you check out the '}
-          <a
-            href="https://payloadcms.com/docs/getting-started/what-is-payload"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Getting Started
-          </a>
-          {' docs.'}
+          Review the fields in <code>src/collections</code> before adding your own content.
         </li>
       </ol>
       <p className={`${baseClass}__tip`}>
-        {'Pro Tip: This block is a '}
-        <a
-          href="https://payloadcms.com/docs/custom-components/dashboard"
-          rel="noopener noreferrer"
-          target="_blank"
-        >
-          dashboard widget
-        </a>
-        . Remove it with <strong>Edit Dashboard</strong>, or delete it from the{' '}
-        <strong>payload.config</strong>.
+        Remove this widget with <strong>Edit Dashboard</strong>.
       </p>
     </section>
   )

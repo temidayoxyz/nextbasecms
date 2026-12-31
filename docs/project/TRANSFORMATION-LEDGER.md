@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0083](#nb-0083) · Admin bar and protocol identity |
+| 1 | Identity and foundations | [NB-0088](#nb-0088) · Dashboard starter onboarding |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -896,3 +896,13 @@ Previous commit — 9dcb9e42dc1bb1fc1f72e7868f7e2ac193da3c0b chore: isolate loca
 Checkout and the onboarding widget link to the same local Stripe guide. Verified all three variable names against the starter environment template. No live payment or webhook was sent.
 
 Previous commit — 0f406bbc210d8ed37feb5fdfc428f74bbbb00823 chore: ship local welcome guides with seven starters
+
+## NB-0088
+
+2026-12-31 · Phase 1 · Dashboard starter onboarding
+
+**chore: remove inherited dashboard referrals and guard template links**
+
+Three onboarding panels now point to local collection definitions. Kept seed controls and site navigation. A source search found no inherited domains in starter TSX and the 1,420-file CI check passes. Browser verification of the three panels is outstanding.
+
+Previous commit — f5f615292ac7702a374e20e34e5a0646ec196fae chore: bundle stripe test checkout guidance with the store

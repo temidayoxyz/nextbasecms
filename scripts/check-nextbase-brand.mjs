@@ -32,6 +32,14 @@ for (const file of files) {
   for (const [index, line] of text.split('\n').entries()) {
     if (/^\s*(?:\/\/|\*)/.test(line)) continue
     if (
+      file.startsWith('templates/') &&
+      file.endsWith('.tsx') &&
+      /(?:payloadcms\.com|github\.com\/payloadcms)/i.test(line)
+    ) {
+      violations.push(file + ':' + (index + 1))
+      continue
+    }
+    if (
       /payloadSettings:.*(?:Payload|পেলোড)|(?:dev|user)@payloadcms\.com|Welcome to Payload|Payload (?:CMS|MCP Server|Admin Panel|Settings|Logo|Website Template|Ecommerce Template|Blank Template|TanStack Blank Template)\b|raw\.githubusercontent\.com\/payloadcms\/.*\.svg/i.test(
         line,
       )
