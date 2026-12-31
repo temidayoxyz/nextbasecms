@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0101](#nb-0101) · Store and starter handbooks |
-| 11 | Quality and security | [NB-0107](#nb-0107) · Reviewer and evaluation context |
+| 11 | Quality and security | [NB-0108](#nb-0108) · Commerce and query documentation |
 | 12 | Final polish | [NB-0104](#nb-0104) · Nextbase release artifact names |
 
 ## Recording work
@@ -1096,3 +1096,13 @@ Previous commit — 3216247019c46f9b629b10000d77b3115f119e83 chore: clarify emai
 Removed a fixed v3 instruction from the generation evaluator and synchronized product names in reviewer and scoring prompts. The installed type and skill import paths remain unchanged. A case-insensitive full product phrase search found no matches in tracked TypeScript or TSX. No remote evaluations were submitted.
 
 Previous commit — a0a13bc0ac3b1bfaeda2ea609f9a7989ade93eeb chore: update editor examples and email fixture sender
+
+## NB-0108
+
+2026-12-31 · Phase 11 · Commerce and query documentation
+
+**docs: link commerce guides and explain populated query checks**
+
+Replaced duplicate page descriptions, upstream onboarding and a branded query video with links to the local commerce guide and a manual query check. All three commerce page targets exist. No documentation build was run.
+
+Previous commit — c4800deedc265ad2e36e88ec88137ca54fbeb38c chore: align reviewer and evaluation context with nextbase

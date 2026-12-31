@@ -2,40 +2,24 @@
 title: Ecommerce Overview
 label: Overview
 order: 10
-desc: Add ecommerce functionality to your Payload CMS application with this plugin.
-keywords: plugins, ecommerce, stripe, plugin, payload, cms, shop, payments
+desc: Explore products, carts, orders and payment adapters in Nextbase CMS.
+keywords: plugins, ecommerce, stripe, plugin, nextbase, cms, shop, payments
 ---
 
-![https://www.npmjs.com/package/@payloadcms/plugin-ecommerce](https://img.shields.io/npm/v/@payloadcms/plugin-ecommerce)
+The Nextbase CMS ecommerce plugin adds product, cart, order and transaction collections. The store starter connects these records to a storefront and Stripe test checkout.
 
 <Banner type="warning">
-  This plugin is currently in Beta and may have breaking changes in future
-  releases.
+  The plugin is in beta. Check schema changes and adapter compatibility before upgrading.
 </Banner>
 
-Payload provides an Ecommerce Plugin that allows you to add ecommerce functionality to your app. It comes with a set of utilities and collections to manage products, orders, and payments. It also integrates with popular payment gateways like Stripe to handle transactions.
-
-<Banner type="info">
-  This plugin is completely open-source and the [source code can be found
-  here](https://github.com/payloadcms/payload/tree/main/packages/plugin-ecommerce).
-  If you need help, check out our [Community
-  Help](https://payloadcms.com/community-help). If you think you've found a bug,
-  please [open a new
-  issue](https://github.com/payloadcms/payload/issues/new?assignees=&labels=plugin%3A%redirects&template=bug_report.md&title=plugin-ecommerce%3A)
-  with as much detail as possible.
-</Banner>
-
-<YouTube
-  id="7IaAAqRy7U4"
-  title="Build a production ready online store with the Payload ecommerce template"
-/>
+Start with the [plugin options](/docs/ecommerce/plugin), connect the [storefront](/docs/ecommerce/frontend) and configure [payments](/docs/ecommerce/payments). The working example lives in `templates/ecommerce` in the project repository.
 
 ## Core features
 
 The plugin ships with a wide range of features to help you get started with ecommerce:
 
 - Products with Variants are supported by default
-- Carts are tracked in Payload
+- Carts persist in the store database
 - Orders and Transactions
 - Addresses linked to your Customers
 - Payments adapter pattern to create your own integrations (Stripe currently supported)
@@ -54,7 +38,7 @@ Install the plugin using any JavaScript package manager like [pnpm](https://pnpm
 
 ## Basic Usage
 
-In the `plugins` array of your [Payload Config](https://payloadcms.com/docs/configuration/overview), call the plugin with:
+In the `plugins` array of your [CMS configuration](/docs/configuration/overview), call the plugin with:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -125,7 +109,7 @@ The package can also be used piece-meal if you only want to re-use certain parts
 
 ## TypeScript
 
-The plugin will inherit the types from your generated Payload types where possible. We also export the following types:
+The plugin will inherit the types from your generated CMS types where possible. We also export the following types:
 
 - `Cart` - The cart type as stored in the React state and local storage and on the client side.
 - `CollectionOverride` - Type for overriding collections.
