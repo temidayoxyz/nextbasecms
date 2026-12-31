@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0088](#nb-0088) · Dashboard starter onboarding |
+| 1 | Identity and foundations | [NB-0089](#nb-0089) · Contact form sender defaults |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -906,3 +906,13 @@ Previous commit — 0f406bbc210d8ed37feb5fdfc428f74bbbb00823 chore: ship local w
 Three onboarding panels now point to local collection definitions. Kept seed controls and site navigation. A source search found no inherited domains in starter TSX and the 1,420-file CI check passes. Browser verification of the three panels is outstanding.
 
 Previous commit — f5f615292ac7702a374e20e34e5a0646ec196fae chore: bundle stripe test checkout guidance with the store
+
+## NB-0089
+
+2026-12-31 · Phase 1 · Contact form sender defaults
+
+**chore: remove inherited sender addresses from contact form seeds**
+
+Verified all three contact form fixtures use the same reserved example address and a type-only schema import. Existing saved forms are unchanged. Replace the example with a verified address before sending mail.
+
+Previous commit — 163b649f453c8e2bbcd489c230b26200fcb19268 chore: remove inherited dashboard referrals and guard template links
