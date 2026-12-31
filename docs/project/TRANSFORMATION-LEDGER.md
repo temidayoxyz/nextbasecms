@@ -10,7 +10,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 1 | Identity and foundations | [NB-0008](#nb-0008) · Windows test baseline |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
-| 4 | Administration shell | [NB-0065](#nb-0065) · Visible create actions |
+| 4 | Administration shell | [NB-0066](#nb-0066) · Sidebar theme and selection |
 | 5 | Content management | [NB-0055](#nb-0055) · Scoped bulk operations |
 | 6 | WYSIWYG and editorial experience | [NB-0064](#nb-0064) · Scheduled editorial workflow |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
@@ -676,3 +676,13 @@ Previous commit — 90255c810c343c4e8c2132604391dd604efa8fd8 feat(templates): su
 Updated the existing dashboard expectation. Playwright reproduced opacity zero before the CSS change. Collection create links now remain visible with a 32px target and focus after the collection link. Checked 320, 400, 768, 1024 and 1440px without horizontal overflow, including dark RTL with enhanced contrast and reduced motion. On localhost the palette opened after reopening the collapsed menu and Escape restored focus. Stylelint passed. Local evidence in D:/Temp/nb-collections-before.png, nb-collections-after.png and nb-collections-dark-1440.png. Full dashboard suite and assistive technology checks remain open. Use localhost because the numeric loopback URL failed the development socket handshake.
 
 Previous commit — 19695015677e3170b5cecd865da76934accb3e27 test: exercise scheduled publication deferral and unpublication with sqlite
+
+## NB-0066
+
+2026-12-31 · Phase 4 · Sidebar theme and selection
+
+**feat(ui): distinguish navigation surfaces and emphasize the current destination**
+
+Applied the design palette in colors.css and the sidebar. Increased targets to 40px, allowed wrapping and sized the wordmark above its minimum. Stylelint and Playwright passed. Verified both navigation surfaces in document and Shadow DOM, RTL with enhanced contrast, five widths from 320 to 1440px, palette opening and Escape focus return. Local screenshots in D:/Temp/nb-sidebar-light.png and nb-sidebar-dark-1440.png. No release build of the new UI yet.
+
+Previous commit — e711c9294df93afb91b3de77446fd1cacca1a829 fix(ui): keep dashboard create links visible and reserve space for long titles

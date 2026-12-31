@@ -2,7 +2,7 @@
   .nav {
     display: flex;
     flex-direction: column;
-    background: var(--color-bg);
+    background: var(--color-nav-surface);
     color: var(--color-text);
     color-scheme: dark;
     overflow: hidden;
@@ -25,7 +25,7 @@
     }
 
     & .graphic-logo {
-      inline-size: calc(var(--spacer-5) * 4);
+      inline-size: calc(var(--spacer-6) * 3 + var(--spacer-3));
     }
   }
 
@@ -100,8 +100,8 @@
     width: 100%;
     min-block-size: calc(var(--spacer-6) + var(--spacer-3));
     padding: var(--spacer-2);
-    background-color: var(--color-bg);
-    border-bottom: var(--stroke-width-small) solid var(--color-border);
+    background-color: var(--color-nav-surface);
+    border-block-end: var(--stroke-width-small) solid var(--color-border);
   }
 
   .nav__shortcuts {
@@ -149,7 +149,9 @@
   }
 
   .nav__link {
-    gap: var(--spacer-2);
+    gap: var(--spacer-2-5);
+    min-block-size: var(--spacer-6);
+    overflow-wrap: anywhere;
     display: flex;
     align-items: center;
     position: relative;
@@ -186,11 +188,16 @@
   }
 
   .nav__link--selected {
-    font-weight: 600;
+    color: var(--color-nav-on-current);
+    font-weight: var(--text-body-medium-bold-font-weight);
+
+    & > span[aria-hidden] {
+      color: inherit;
+    }
 
     &::before {
-      background: var(--color-bg-secondary);
-      border-inline-start: var(--stroke-width-medium) solid var(--color-text);
+      background: var(--color-nav-current);
+      border-inline-start: var(--stroke-width-medium) solid currentColor;
     }
   }
 

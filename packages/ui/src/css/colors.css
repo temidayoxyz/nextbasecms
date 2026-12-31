@@ -1,4 +1,18 @@
 @layer payload-default {
+  /* Follow the workspace theme even though the navigation itself uses dark controls. */
+  :root,
+  :host {
+    --color-nav-surface: #202523;
+    --color-nav-current: #f7f7f7;
+    --color-nav-on-current: #171717;
+  }
+
+  :root[data-theme='dark'],
+  :host([data-theme='dark']) {
+    --color-nav-surface: #111111;
+    --color-nav-current: #e7e7e7;
+  }
+
   /* ——————————————————————————————————————————————
      Non-themed Tokens
      ————————————————————————————————————————————— */
