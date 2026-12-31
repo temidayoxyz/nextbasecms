@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0062](#nb-0062) · Sitemap slug validation |
 | 10 | Developer experience | [NB-0072](#nb-0072) · Contributor workflow |
-| 11 | Quality and security | [NB-0081](#nb-0081) · Starter setup guides |
+| 11 | Quality and security | [NB-0084](#nb-0084) · Project attribution and plugin onboarding |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
 ## Recording work
@@ -856,3 +856,13 @@ Previous commit — 67ee224a7e4324dd06a7397d29016e2992f590f8 docs: explain local
 Extended the scanner across package TSX and the MCP server. It caught the admin bar fallback and passed on 1,420 files after the fix. Reviewed custom logo and serverInfo precedence. The UI, core and translations build passed three tasks. Live protocol negotiation and admin bar rendering still need checks.
 
 Previous commit — 68eb9e4377aedc3935bd5ab79005d4e84c4c84d7 chore: clarify cms installation and upgrade messages
+
+## NB-0084
+
+2026-12-31 · Phase 11 · Project attribution and plugin onboarding
+
+**docs: link license terms and explain plugin lifecycle**
+
+Kept original notices in the MIT license and linked them directly from the project overview. Replaced the generic plugin introduction with the actual starter field, collection and disabled behavior. Verified all 19 local links and inspected the implementation.
+
+Previous commit — 10fd8ea465aa732bb7c0b80fa99848f29764b33f chore: update the default admin bar and mcp server identity

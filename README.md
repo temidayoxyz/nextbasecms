@@ -50,4 +50,4 @@ The scaffold uses the local workspace. Registry packages with the inherited name
 
 ## Attribution
 
-Nextbase CMS is derived from [Payload CMS](https://github.com/payloadcms/payload). Copyright (c) 2018-2026 Payload CMS, LLC and contributors. The original [MIT license](LICENSE.md) is retained. The implementation keeps the `payload` and `@payloadcms/*` import paths for compatibility. Upstream services, packages and support channels are maintained separately.
+This project builds on independently maintained open-source software. Keep the [original copyright and MIT license](LICENSE.md) with redistributed copies. See the [compatibility guide](docs/project/COMPATIBILITY.md) for inherited package names and service boundaries.
