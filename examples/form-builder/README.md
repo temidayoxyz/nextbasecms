@@ -1,8 +1,8 @@
-# Payload Form Builder Example
+# Nextbase CMS Form Builder Example
 
-The [Payload Form Builder Example](https://github.com/payloadcms/payload/tree/main/examples/form-builder/payload) demonstrates how to implement the official [Form Builder Plugin](https://payloadcms.com/docs/plugins/form-builder) in [Payload](https://github.com/payloadcms/payload).
+The Nextbase CMS Form Builder Example demonstrates how to implement the official [Form Builder Plugin](https://payloadcms.com/docs/plugins/form-builder) in Nextbase CMS.
 
-**IMPORTANT—This example includes a fully integrated Next.js App Router front-end that runs on the same server as Payload.**
+**IMPORTANT—This example includes a fully integrated Next.js App Router front-end that runs on the same server as Nextbase CMS.**
 
 ## Quick Start
 
@@ -39,14 +39,14 @@ On boot, a seed script is included to scaffold a basic database for you to use a
 
 ## Production
 
-To run Payload in production, you need to build and serve the Admin panel. To do so, follow these steps:
+To run Nextbase CMS in production, you need to build and serve the Admin panel. To do so, follow these steps:
 
 1. Invoke the `next build` script by running `pnpm build` or `npm run build` in your project root. This creates a `.next` directory with a production-ready admin bundle.
-1. Finally run `pnpm start` or `npm run start` to run Node in production and serve Payload from the `.build` directory.
+1. Finally run `pnpm start` or `npm run start` to run Node in production and serve Nextbase CMS from the `.build` directory.
 
 ### Deployment
 
-The easiest way to deploy your project is to use [Payload Cloud](https://payloadcms.com/new/import), a one-click hosting solution to deploy production-ready instances of your Payload apps directly from your GitHub repo. You can also choose to self-host your app, check out the [Deployment](https://payloadcms.com/docs/production/deployment) docs for more details.
+The easiest way to deploy your project is to use [Payload Cloud](https://payloadcms.com/new/import), a one-click hosting solution to deploy production-ready instances of your Nextbase CMS apps directly from your GitHub repo. You can also choose to self-host your app, check out the [Deployment](https://payloadcms.com/docs/production/deployment) docs for more details.
 
 ## Questions
 

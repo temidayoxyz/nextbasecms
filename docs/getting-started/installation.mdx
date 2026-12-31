@@ -114,7 +114,7 @@ For Next.js, Nextbase CMS installs directly in your `/app` folder, and you'll ne
 ```plaintext
 app/
 ├─ (payload)/
-├── // Payload files
+├── // Nextbase CMS files
 ├─ (my-app)/
 ├── // Your app files
 ```
@@ -211,7 +211,7 @@ export default buildConfig({
   // Define and configure your collections in this array
   collections: [],
 
-  // Your Payload secret - should be a complex and secure string, unguessable
+  // Your Nextbase CMS secret - should be a complex and secure string, unguessable
   secret: process.env.PAYLOAD_SECRET || '',
   // Whichever Database Adapter you're using should go here
   // Mongoose is shown as an example, but you can also use Postgres

@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
-| 10 | Developer experience | [NB-0121](#nb-0121) · Product documentation and heading links |
+| 10 | Developer experience | [NB-0123](#nb-0123) · Examples and package guides |
 | 11 | Quality and security | [NB-0119](#nb-0119) · Provider verification and local R2 lifecycle |
 | 12 | Final polish | [NB-0122](#nb-0122) · PostgreSQL and production verification |
 
@@ -1246,3 +1246,13 @@ Previous commit — 7f91701a6eec8c4125f0ba4bce51c7b9adca6246 chore: migrate agen
 Node 24 passed the website checks using SQLite and PostgreSQL 17, including scheduling, access, revisions and uploads. Initial database teardown interrupted a pooled connection. Running the client as a child fixed shutdown and the rerun exited cleanly. The pg driver warned about concurrent queries. The raw workspace template failed on unresolved JS imports. After staging compiled exports, the isolated SQLite starter built all 13 pages with four tracing warnings. Production checks passed for REST, GraphQL, sitemaps, metadata, published and draft visibility and denied user and preview access. Live cloud accounts remain unverified.
 
 Previous commit — 03ba429850b01b51ed4d9d4323905c5d133b4ec9 chore: align product guides with nextbase cms terminology
+
+## NB-0123
+
+2026-12-31 · Phase 10 · Examples and package guides
+
+**chore: update nextbase examples and package guides**
+
+Updated documentation examples, code comments and guide titles across 90 files. Repaired the upload options anchor and distinguished upstream versions. Verified the target heading, git diff --check and the 1,422-file brand scan. Registry IDs, configuration contracts and links to external services are still in use.
+
+Previous commit — 6b25303da28404fd467a1004b53dc81ee3a35026 chore: verify website behavior against disposable postgres

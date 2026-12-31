@@ -1,6 +1,6 @@
 # Payload SDK
 
-Package to allow querying Payload REST API in a fully type safe way. Has support for all necessary operations, including auth, type safe `select`, `populate`, `joins` properties and simplified file uploading. Its interface is _very_ similar to the Local API.
+Package to allow querying Nextbase CMS REST API in a fully type safe way. Has support for all necessary operations, including auth, type safe `select`, `populate`, `joins` properties and simplified file uploading. Its interface is _very_ similar to the Local API.
 
 ```ts
 import { PayloadSDK } from '@payloadcms/sdk'

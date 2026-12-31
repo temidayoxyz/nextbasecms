@@ -1,10 +1,10 @@
-# Payload Plugin Development
+# Nextbase CMS Plugin Development
 
-Complete guide to creating Payload plugins with TypeScript patterns, package structure, and best practices from the official Payload plugin template.
+Complete guide to creating Nextbase CMS plugins with TypeScript patterns, package structure, and best practices from the official Nextbase CMS plugin template.
 
 ## Plugin Architecture
 
-Plugins are functions that receive configuration options and return a function that transforms the Payload config:
+Plugins are functions that receive configuration options and return a function that transforms the Nextbase CMS config:
 
 ```ts
 import type { Config, Plugin } from 'payload'
@@ -25,7 +25,7 @@ export const myPlugin =
 **Key Pattern:** Double arrow function (currying)
 
 - First function: Accepts plugin options, returns plugin function
-- Second function: Accepts Payload config, returns modified config
+- Second function: Accepts Nextbase CMS config, returns modified config
 
 ## Plugin Package Structure
 
@@ -83,7 +83,7 @@ plugin-<name>/
 
 **Key additions from official template:**
 
-- **dev/** directory with complete Payload project for local testing
+- **dev/** directory with complete Nextbase CMS project for local testing
 - **src/exports/rsc.ts** for React Server Component exports
 - **src/components/** for organizing React components
 - **src/endpoints/** for custom API endpoint handlers
@@ -170,7 +170,7 @@ plugin-<name>/
 
 - `type: "module"` for ESM
 - Compiled output in `./dist`, source in `./src`
-- Payload as peer dependency (user installs it)
+- Nextbase CMS as peer dependency (user installs it)
 - Multiple export entry points: main, `/types`, `/client`, `/rsc`
 - `/client` for client components, `/rsc` for React Server Components
 - SWC for fast compilation
@@ -756,7 +756,7 @@ hooks: {
 
 ### Type Safety
 
-Use Payload's exported types:
+Use Nextbase CMS's exported types:
 
 ```ts
 import type { Config, Plugin, CollectionConfig, Field, CollectionSlug, GlobalSlug } from 'payload'
@@ -780,7 +780,7 @@ Always call existing `onInit` before your initialization. See [onInit Hook](#oni
 
 ## Advanced Patterns
 
-These patterns are extracted from official Payload plugins and represent production-ready techniques for complex plugin development.
+These patterns are extracted from official Nextbase CMS plugins and represent production-ready techniques for complex plugin development.
 
 ### Advanced Configuration
 
@@ -947,7 +947,7 @@ incomingConfig.typescript.schema.push((args) => {
 
 #### Module Declaration Augmentation
 
-Extend Payload types for plugin-specific field properties:
+Extend Nextbase CMS types for plugin-specific field properties:
 
 ```ts
 // In plugin types file
@@ -1292,7 +1292,7 @@ export const stripePlugin =
           slug: 'syncStripeProducts',
           handler: async ({ req }) => {
             const products = await stripe.products.list()
-            // Sync to Payload
+            // Sync to Nextbase CMS
             return { output: { synced: products.data.length } }
           },
         },
@@ -1305,7 +1305,7 @@ export const stripePlugin =
 
 ### Local Development with dev/ Directory (optional)
 
-Include a `dev/` directory with a complete Payload project for local development:
+Include a `dev/` directory with a complete Nextbase CMS project for local development:
 
 1. Create `dev/.env` from `.env.example`:
 

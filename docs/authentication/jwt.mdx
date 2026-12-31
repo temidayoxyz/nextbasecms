@@ -56,7 +56,7 @@ export const UsersWithoutJWTs: CollectionConfig = {
 
 ## External JWT Validation
 
-When validating Payload-generated JWT tokens in external services, use the processed secret rather than your original secret key:
+When validating Nextbase CMS-generated JWT tokens in external services, use the processed secret rather than your original secret key:
 
 ```ts
 import crypto from 'node:crypto'

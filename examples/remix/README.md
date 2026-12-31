@@ -1,10 +1,10 @@
-# Payload Payload + Remix Example
+# Nextbase CMS Nextbase CMS + Remix Example
 
 This example is built based on an old version of the website template.
 
 The objective is to show to use the Local API with Remix framework.
 This is achieved through monorepo with 2 apps:
-[payload](./payload) - Next.js admin panel and definition of the Payload config.
+[payload](./payload) - Next.js admin panel and definition of the Nextbase CMS config.
 [website](./payload) - Remix website, imports the payload config from [payload](./payload)
 
 ## Setup

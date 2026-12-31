@@ -1,4 +1,4 @@
-# Payload Collections Reference
+# Nextbase CMS Collections Reference
 
 Complete reference for collection configurations and patterns.
 
@@ -47,7 +47,7 @@ export const Posts: CollectionConfig = {
 ## `useAsTitle`
 
 Set `admin.useAsTitle` to a stored top-level field. Do not use a computed field configured with `virtual: true`: it is not queryable, and
-Payload rejects it as `useAsTitle`.
+Nextbase CMS rejects it as `useAsTitle`.
 
 A relationship-path virtual field is supported when the title must come from a
 related document:
@@ -203,7 +203,7 @@ export const Pages: CollectionConfig = {
 
 ## Versioning & Drafts
 
-Payload maintains version history and supports draft/publish workflows.
+Nextbase CMS maintains version history and supports draft/publish workflows.
 
 ```ts
 import type { CollectionConfig } from 'payload'

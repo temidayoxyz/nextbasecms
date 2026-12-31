@@ -1,6 +1,6 @@
 # create-payload-app
 
-Package for creating new Payload projects with custom configurations.
+Package for creating new Nextbase CMS projects with custom configurations.
 
 ## Architecture
 
@@ -37,9 +37,9 @@ src/lib/ast/
 **Public commands API (`create-payload-app/commands`):**
 
 - `getNextAppDetails(projectDir)` - Detect a compatible existing Next.js project
-- `initNext(options)` - Initialize Payload in a detected Next.js project
+- `initNext(options)` - Initialize Nextbase CMS in a detected Next.js project
 - `getTanStackAppDetails({ projectDir })` - Detect a compatible existing TanStack Start or conventional Router-only project
-- `initTanStack(options)` - Initialize Payload in a detected TanStack project
+- `initTanStack(options)` - Initialize Nextbase CMS in a detected TanStack project
 
 **Transformations:**
 
@@ -152,9 +152,9 @@ sequenceDiagram
 - **Package removal**: AST removes imports and updates package.json (orphaned packages cleaned up on next install)
 - No explicit package-manager remove command - package.json modifications only
 
-### Existing Payload Upgrades
+### Existing Nextbase CMS Upgrades
 
-When Payload is already installed in a detected Next.js or TanStack project, the CLI offers to upgrade it instead of initializing it again. The upgrade aligns every existing `payload` and `@payloadcms/*` entry in dependencies and devDependencies to the requested version. TanStack upgrades also refresh only Payload-owned `_payload` route files from the current template.
+When Nextbase CMS is already installed in a detected Next.js or TanStack project, the CLI offers to upgrade it instead of initializing it again. The upgrade aligns every existing `payload` and `@payloadcms/*` entry in dependencies and devDependencies to the requested version. TanStack upgrades also refresh only Nextbase CMS-owned `_payload` route files from the current template.
 
 ### Testing
 

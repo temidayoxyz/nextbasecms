@@ -1,8 +1,8 @@
-# Vercel Blob Storage for Payload
+# Vercel Blob Storage for Nextbase CMS
 
-This package provides a simple way to use [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) storage with Payload.
+This package provides a simple way to use [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) storage with Nextbase CMS.
 
-**NOTE:** This package removes the need to use `@payloadcms/plugin-cloud-storage` as was needed in Payload 2.x.
+**NOTE:** This package removes the need to use `@payloadcms/plugin-cloud-storage` as was needed in upstream v2.x.
 
 ## Installation
 
@@ -48,6 +48,6 @@ export default buildConfig({
 | `addRandomSuffix`    | Must be `false` or omitted; enabled adapters with configured collections reject `true`. | `false`                       |
 | `cacheControlMaxAge` | Cache-Control max-age in seconds                                                        | `365 * 24 * 60 * 60` (1 Year) |
 | `token`              | Vercel Blob storage read/write token                                                    | `''`                          |
-| `clientUploads`      | Upload directly to Vercel Blob instead of through Payload.                              |                               |
+| `clientUploads`      | Upload directly to Vercel Blob instead of through Nextbase CMS.                              |                               |
 
-Set `addRandomSuffix` to `false` or omit it. Payload requires exact storage paths for reads, rollback, and deletion, and already allocates unique `_objectKey` folders for managed uploads. Enabled adapters with configured collections reject `true` during initialization. Disabled adapters retain their existing behavior. Changing this option does not rename existing blobs; migrate any mismatched stored paths and saved metadata together.
+Set `addRandomSuffix` to `false` or omit it. Nextbase CMS requires exact storage paths for reads, rollback, and deletion, and already allocates unique `_objectKey` folders for managed uploads. Enabled adapters with configured collections reject `true` during initialization. Disabled adapters retain their existing behavior. Changing this option does not rename existing blobs; migrate any mismatched stored paths and saved metadata together.

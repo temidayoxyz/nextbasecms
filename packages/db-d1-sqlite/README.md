@@ -1,9 +1,9 @@
-# Payload D1 SQLite Adapter
+# Nextbase CMS D1 SQLite Adapter
 
-Official D1 SQLite adapter for [Payload](https://payloadcms.com).
+Official D1 SQLite adapter for Nextbase CMS.
 
 - [Main Repository](https://github.com/payloadcms/payload)
-- [Payload Docs](https://payloadcms.com/docs)
+- Nextbase CMS Docs
 
 ## Installation
 
@@ -30,4 +30,4 @@ export default buildConfig({
 })
 ```
 
-More detailed usage can be found in the [Payload Docs](https://payloadcms.com/docs/database/sqlite).
+More detailed usage can be found in the Nextbase CMS Docs.

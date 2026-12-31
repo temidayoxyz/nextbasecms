@@ -42,7 +42,7 @@ const data: SerializedEditorState = {}
 const markdown = convertLexicalToMarkdown({
   data,
   editorConfig: editorConfigFactory.default({
-    config, // <= make sure you have access to your Payload Config
+    config, // <= make sure you have access to your Nextbase CMS Config
   }),
 })
 ```
@@ -121,7 +121,7 @@ import {
 
 const lexicalJSON = convertMarkdownToLexical({
   editorConfig: editorConfigFactory.default({
-    config, // <= make sure you have access to your Payload Config
+    config, // <= make sure you have access to your Nextbase CMS Config
   }),
   markdown: '# Hello world\n\nThis is a **test**.',
 })

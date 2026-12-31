@@ -1,4 +1,4 @@
-# Payload Field Type Guards Reference
+# Nextbase CMS Field Type Guards Reference
 
 Complete reference with detailed examples and patterns. See [FIELDS.md](FIELDS.md#field-type-guards) for quick reference table of all guards.
 

@@ -1,6 +1,6 @@
-# Payload Email Example
+# Nextbase CMS Email Example
 
-This example demonstrates how to integrate email functionality into Payload.
+This example demonstrates how to integrate email functionality into Nextbase CMS.
 
 ## Quick Start
 
@@ -18,11 +18,11 @@ To spin up this example locally, follow these steps:
 
 ## How it works
 
-Email functionality in Payload is configured using adapters. The recommended adapter for most use cases is the [@payloadcms/email-nodemailer](https://www.npmjs.com/package/@payloadcms/email-nodemailer) package.
+Email functionality in Nextbase CMS is configured using adapters. The recommended adapter for most use cases is the [@payloadcms/email-nodemailer](https://www.npmjs.com/package/@payloadcms/email-nodemailer) package.
 
-To enable email, pass your adapter configuration to the `email` property in the Payload Config. This allows Payload to send auth-related emails for password resets, new user verifications, and other email needs.
+To enable email, pass your adapter configuration to the `email` property in the Nextbase CMS Config. This allows Nextbase CMS to send auth-related emails for password resets, new user verifications, and other email needs.
 
-1. In the Payload Config file, add your email adapter to the `email` property. For example, the `@payloadcms/email-nodemailer` adapter can be configured for SMTP, SendGrid, or other supported transports. During development, if no configuration is provided, Payload will use a mock service via [ethereal.email](ethereal.email).
+1. In the Nextbase CMS Config file, add your email adapter to the `email` property. For example, the `@payloadcms/email-nodemailer` adapter can be configured for SMTP, SendGrid, or other supported transports. During development, if no configuration is provided, Nextbase CMS will use a mock service via [ethereal.email](ethereal.email).
 
 Now we can start sending email!
 
@@ -44,14 +44,14 @@ To spin up this example locally, follow the [Quick Start](#quick-start).
 
 ## Production
 
-To run Payload in production, you need to build and start the Admin panel. To do so, follow these steps:
+To run Nextbase CMS in production, you need to build and start the Admin panel. To do so, follow these steps:
 
 1. Invoke the `next build` script by running `pnpm build` or `npm run build` in your project root. This creates a `.next` directory with a production-ready admin bundle.
-1. Finally run `pnpm start` or `npm run start` to run Node in production and serve Payload from the `.build` directory.
+1. Finally run `pnpm start` or `npm run start` to run Node in production and serve Nextbase CMS from the `.build` directory.
 
 ### Deployment
 
-The easiest way to deploy your project is to use [Payload Cloud](https://payloadcms.com/new/import), a one-click hosting solution to deploy production-ready instances of your Payload apps directly from your GitHub repo. You can also deploy your app manually, check out the [deployment documentation](https://payloadcms.com/docs/production/deployment) for full details.
+The easiest way to deploy your project is to use [Payload Cloud](https://payloadcms.com/new/import), a one-click hosting solution to deploy production-ready instances of your Nextbase CMS apps directly from your GitHub repo. You can also deploy your app manually, check out the [deployment documentation](https://payloadcms.com/docs/production/deployment) for full details.
 
 ## Resources
 

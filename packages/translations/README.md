@@ -1,4 +1,4 @@
-# Payload Translations
+# Nextbase CMS Translations
 
 The home of Payloads API and Admin Panel translations.
 

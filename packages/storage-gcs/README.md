@@ -1,8 +1,8 @@
-# Google Cloud Storage for Payload
+# Google Cloud Storage for Nextbase CMS
 
-This package provides a simple way to use [Google Cloud Storage](https://cloud.google.com/storage) with Payload.
+This package provides a simple way to use [Google Cloud Storage](https://cloud.google.com/storage) with Nextbase CMS.
 
-**NOTE:** This package removes the need to use `@payloadcms/plugin-cloud-storage` as was needed in Payload 2.x.
+**NOTE:** This package removes the need to use `@payloadcms/plugin-cloud-storage` as was needed in upstream v2.x.
 
 ## Installation
 

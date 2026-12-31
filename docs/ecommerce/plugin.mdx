@@ -719,7 +719,7 @@ The `webhooks` option allows you to register custom webhook handlers for [Stripe
 stripeAdapter({
   webhooks: {
     'payment_intent.succeeded': ({ event, req }) => {
-      // Access to Payload's req object and event data
+      // Access to Nextbase CMS's req object and event data
     },
   },
 }),

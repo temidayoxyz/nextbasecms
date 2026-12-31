@@ -92,7 +92,7 @@ import payload from 'payload'
 import config from './payload.config'
 
 const standalonePayloadScript = async () => {
-  // initialize Payload
+  // initialize Nextbase CMS
   await payload.init({ config })
 
   const transactionID = await payload.db.beginTransaction()

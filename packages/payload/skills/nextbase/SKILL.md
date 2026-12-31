@@ -101,7 +101,7 @@ Apply these defaults when modeling content unless there's a clear reason not to:
   document area.
 - **Use a stored top-level field for `admin.useAsTitle`.** Never set
   `admin.useAsTitle` to a computed field configured with `virtual: true`; these
-  fields are not queryable and Payload rejects the configuration. A
+  fields are not queryable and Nextbase CMS rejects the configuration. A
   relationship-path virtual such as `virtual: 'author.name'` is supported, but
   use it only when the title must come from a related document.
 
@@ -261,7 +261,7 @@ const post = await payload.findByID({
 
 For all query operators and REST/GraphQL examples, see [QUERIES.md](reference/QUERIES.md).
 
-### Getting Payload Instance
+### Getting Nextbase CMS Instance
 
 ```ts
 // In API routes (Next.js)
@@ -432,7 +432,7 @@ src/
 
 ## Building & Type Generation
 
-Payload generates `payload-types.ts` for you — you rarely need to run `generate:types` by hand.
+Nextbase CMS generates `payload-types.ts` for you — you rarely need to run `generate:types` by hand.
 
 - **During development:** `typescript.autoGenerate` defaults to `true`, so the dev
   server regenerates types automatically whenever your config changes. Don't run
@@ -467,7 +467,7 @@ import type { Post, User } from '@/payload-types'
 6. **Draft status** — `_status` field is auto-injected when drafts are enabled
 7. **Types regenerate automatically** in dev (`autoGenerate`) and during `payload build` — avoid running `generate:types` manually
 8. **MongoDB transactions** require replica set configuration
-9. **SQLite transactions** default to `transactionOptions: false`. Keep this default: transactions are not fully supported or recommended in Payload and can cause locking issues. Do not add `transactionOptions: {}` as a setup step or a fix for hook atomicity.
+9. **SQLite transactions** default to `transactionOptions: false`. Keep this default: transactions are not fully supported or recommended in Nextbase CMS and can cause locking issues. Do not add `transactionOptions: {}` as a setup step or a fix for hook atomicity.
 10. **Point fields** are not fully supported in SQLite. Geospatial indexes are not created and the query operators `near`, `within`, and `intersects` will not work.
 11. **Computed virtual titles** — fields configured with `virtual: true` cannot be used in `admin.useAsTitle`; use a stored top-level field
 
@@ -514,7 +514,7 @@ import type { Post, User } from '@/payload-types'
 - Import types from generated `payload-types.ts`
 - Type your user object: `import type { User } from '@/payload-types'`
 - Use field type guards for runtime type checking
-- When extracting any Payload value into a named constant — a collection, field, hook, access function, plugin, etc. — annotate it with the matching Payload type (`CollectionConfig`, `Field`, `CollectionBeforeChangeHook`, `Access`, `Plugin`, …) or use `satisfies <Type>`. Without an annotation, string properties like `type: 'text'` widen to `string` and discriminated unions (`Field`, `CollectionConfig`) fail to resolve. Inline literals get this for free via contextual typing; extracted constants do not.
+- When extracting any Nextbase CMS value into a named constant — a collection, field, hook, access function, plugin, etc. — annotate it with the matching Nextbase CMS type (`CollectionConfig`, `Field`, `CollectionBeforeChangeHook`, `Access`, `Plugin`, …) or use `satisfies <Type>`. Without an annotation, string properties like `type: 'text'` widen to `string` and discriminated unions (`Field`, `CollectionConfig`) fail to resolve. Inline literals get this for free via contextual typing; extracted constants do not.
 
 ### Organization
 

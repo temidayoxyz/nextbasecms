@@ -1,6 +1,6 @@
-# Payload Multi-Tenant Example
+# Nextbase CMS Multi-Tenant Example
 
-This example demonstrates how to achieve a multi-tenancy in [Payload](https://github.com/payloadcms/payload). Tenants are separated by a `Tenants` collection.
+This example demonstrates how to achieve a multi-tenancy in Nextbase CMS. Tenants are separated by a `Tenants` collection.
 
 ## Quick Start
 
@@ -24,7 +24,7 @@ Login with email `demo@payloadcms.com` and password `demo`
 
 ## How it works
 
-A multi-tenant Payload application is a single server that hosts multiple "tenants". Examples of tenants may be your agency's clients, your business conglomerate's organizations, or your SaaS customers.
+A multi-tenant Nextbase CMS application is a single server that hosts multiple "tenants". Examples of tenants may be your agency's clients, your business conglomerate's organizations, or your SaaS customers.
 
 Each tenant has its own set of users, pages, and other data that is scoped to that tenant. This means that your application will be shared across tenants but the data will be scoped to each tenant.
 
@@ -42,7 +42,7 @@ See the [Collections](https://payloadcms.com/docs/configuration/collections) doc
 
   A `tenants` collection is used to achieve tenant-based access control. Each user is assigned an array of `tenants` which includes a relationship to a `tenant` and their `roles` within that tenant. You can then scope any document within your application to any of your tenants using a simple [relationship](https://payloadcms.com/docs/fields/relationship) field on the `users` or `pages` collections, or any other collection that your application needs. The value of this field is used to filter documents in the admin panel and API to ensure that users can only access documents that belong to their tenant and are within their role. See [Access Control](#access-control) for more details.
 
-  For more details on how to extend this functionality, see the [Payload Access Control](https://payloadcms.com/docs/access-control/overview) docs.
+  For more details on how to extend this functionality, see the Nextbase CMS Access Control docs.
 
   **Domain-based Tenant Setting**:
 
@@ -62,8 +62,8 @@ For the domain portion of the example to function properly, you will need to add
 
 Basic role-based access control is set up to determine what users can and cannot do based on their roles, which are:
 
-- `super-admin`: They can access the Payload admin panel to manage your multi-tenant application. They can see all tenants and make all operations.
-- `user`: They can only access the Payload admin panel if they are a tenant-admin, in which case they have a limited access to operations based on their tenant (see below).
+- `super-admin`: They can access the Nextbase CMS admin panel to manage your multi-tenant application. They can see all tenants and make all operations.
+- `user`: They can only access the Nextbase CMS admin panel if they are a tenant-admin, in which case they have a limited access to operations based on their tenant (see below).
 
 This applies to each collection in the following ways:
 
@@ -73,7 +73,7 @@ This applies to each collection in the following ways:
 
 > If you have versions and drafts enabled on your pages, you will need to add additional read access control condition to check the user's tenants that prevents them from accessing draft documents of other tenants.
 
-For more details on how to extend this functionality, see the [Payload Access Control](https://payloadcms.com/docs/access-control/overview#access-control) docs.
+For more details on how to extend this functionality, see the Nextbase CMS Access Control docs.
 
 ## CORS
 

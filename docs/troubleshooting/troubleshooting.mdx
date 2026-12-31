@@ -16,7 +16,7 @@ When two copies—or two different versions—of any of these packages (or of `r
 TypeError: Cannot destructure property 'config' of...
 ```
 
-This happens because one package imports a hook (most commonly `useConfig`) from _version A_ while the context provider comes from _version B_. The fix is always the same: make sure every Payload-related and React package resolves to the same module.
+This happens because one package imports a hook (most commonly `useConfig`) from _version A_ while the context provider comes from _version B_. The fix is always the same: make sure every Nextbase CMS-related and React package resolves to the same module.
 
 ### Confirm whether duplicates exist
 

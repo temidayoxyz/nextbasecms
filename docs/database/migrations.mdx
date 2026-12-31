@@ -245,10 +245,10 @@ A common set of scripts in a `package.json`, set up to run migrations in CI, mig
     // For running in dev mode
     "dev": "next dev",
 
-    // To build your Next + Payload app for production
+    // To build your Next + Nextbase CMS app for production
     "build": "next build",
 
-    // A "tie-in" to Payload's CLI for convenience
+    // A "tie-in" to Nextbase CMS's CLI for convenience
     // this helps you run `pnpm payload migrate:create` and similar
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
 
@@ -276,7 +276,7 @@ In order to run migrations at runtime, on initialization, you can pass your migr
 
 ```ts
 // Import your migrations from the `index.ts` file
-// that Payload generates for you
+// that Nextbase CMS generates for you
 import { migrations } from './migrations'
 import { buildConfig } from 'payload'
 
@@ -311,7 +311,7 @@ This is an easy oversight, so be mindful of any environment-specific logic in yo
 
 ## Custom database schema
 
-You may run into a scenario where you want to add additional database schema beyond what Nextbase CMS builds from the config. When extending a Payload-managed SQL database, define custom tables, columns, and foreign keys through the adapter's `beforeSchemaInit` or `afterSchemaInit` hooks. These additions become part of the Drizzle schema used by development schema push and generated migration snapshots. Use `afterSchemaInit` when referencing Payload-generated tables. See the [Postgres](/docs/database/postgres#drizzle-schema-hooks) and [SQLite](/docs/database/sqlite#drizzle-schema-hooks) schema hook documentation.
+You may run into a scenario where you want to add additional database schema beyond what Nextbase CMS builds from the config. When extending a Nextbase CMS-managed SQL database, define custom tables, columns, and foreign keys through the adapter's `beforeSchemaInit` or `afterSchemaInit` hooks. These additions become part of the Drizzle schema used by development schema push and generated migration snapshots. Use `afterSchemaInit` when referencing Nextbase CMS-generated tables. See the [Postgres](/docs/database/postgres#drizzle-schema-hooks) and [SQLite](/docs/database/sqlite#drizzle-schema-hooks) schema hook documentation.
 
 Generated migrations require the previous migration snapshot to match the database being migrated. Changing the schema from a hook will not update an earlier snapshot. Establish a matching baseline with the previous Nextbase CMS version before generating an upgrade migration.
 

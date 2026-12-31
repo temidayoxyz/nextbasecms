@@ -188,7 +188,7 @@ Non-blocking (sometimes called “fire-and-forget”): If your hook does not ret
 
 ```ts
 const beforeChange = async ({ data }) => {
-  const enriched = await fetchProfile(data.userId) // Payload waits here
+  const enriched = await fetchProfile(data.userId) // Nextbase CMS waits here
   return { ...data, profile: enriched }
 }
 ```
@@ -199,7 +199,7 @@ const beforeChange = async ({ data }) => {
 const afterChange = ({ doc }) => {
   // Trigger side-effect without blocking
   void pingAnalyticsService(doc.id)
-  // No return → Payload does not wait
+  // No return → Nextbase CMS does not wait
 }
 ```
 

@@ -148,7 +148,7 @@ export default buildConfig({
             },
           })
 
-          // Here, this task is not defined in the Payload config
+          // Here, this task is not defined in the Nextbase CMS config
           // and is "inline". Its output will be stored on the Job in the database
           // however its arguments will be untyped.
           const { newPost } = await inlineTask('2', {

@@ -1,10 +1,10 @@
 # Payload Cloud Plugin
 
-This is the official Payload Cloud plugin that connects your Payload instance to the resources that Payload Cloud provides.
+This is the official Payload Cloud plugin that connects your Nextbase CMS instance to the resources that Payload Cloud provides.
 
 ## File storage
 
-Payload Cloud gives you S3 file storage backed by Cloudflare as a CDN, and this plugin extends Payload so that all of your media will be stored in S3 rather than locally.
+Payload Cloud gives you S3 file storage backed by Cloudflare as a CDN, and this plugin extends Nextbase CMS so that all of your media will be stored in S3 rather than locally.
 
 ## Email delivery
 
@@ -16,7 +16,7 @@ Payload Cloud provides a caching for all upload collections by default through C
 
 ## How to use
 
-Add the plugin to your Payload config
+Add the plugin to your Nextbase CMS config
 
 `yarn add @payloadcms/payload-cloud`
 
@@ -30,7 +30,7 @@ export default buildConfig({
 })
 ```
 
-NOTE: If your Payload config already has an email with transport, this will take precedence over Payload Cloud's email service.
+NOTE: If your Nextbase CMS config already has an email with transport, this will take precedence over Payload Cloud's email service.
 
 ### From Domain
 
@@ -38,7 +38,7 @@ After configuring, ensure that the `from` email address is from a domain you hav
 
 ### Optional configuration
 
-If you wish to opt-out of any Payload cloud features, the plugin also accepts options to do so.
+If you wish to opt-out of any Nextbase CMS cloud features, the plugin also accepts options to do so.
 
 ```ts
 payloadCloudPlugin({
@@ -90,4 +90,4 @@ In the future, this plugin will also ship with a way to dynamically cache API re
 
 ## When it executes
 
-This plugin will only execute if the required environment variables set by Payload Cloud are in place. If they are not, the plugin will not execute and your Payload instance will behave as normal.
+This plugin will only execute if the required environment variables set by Payload Cloud are in place. If they are not, the plugin will not execute and your Nextbase CMS instance will behave as normal.

@@ -1,6 +1,6 @@
-# Sharp Transformer for Payload
+# Sharp Transformer for Nextbase CMS
 
-Payload's official [file transformer](https://payloadcms.com/docs/upload/transformers) for Sharp-based image processing: upload-time resizing/format conversion (the same behavior Payload has always provided) plus opt-in request-time dynamic resizing.
+Nextbase CMS's official [file transformer](https://payloadcms.com/docs/upload/transformers) for Sharp-based image processing: upload-time resizing/format conversion (the same behavior Nextbase CMS has always provided) plus opt-in request-time dynamic resizing.
 
 ## Installation
 
@@ -10,7 +10,7 @@ pnpm add @payloadcms/transformer-sharp
 
 ## Usage
 
-Register `sharpTransformer()` under `upload.transformers` in your Payload Config:
+Register `sharpTransformer()` under `upload.transformers` in your Nextbase CMS Config:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -49,7 +49,7 @@ sharpTransformer({
 
 `variants`, `crop`, and `focalPoint` are also written back onto the collection's own sanitized `upload` config at startup (name/`admin`/`generateImageName` only, for `variants`), so the Admin Panel and generated types pick them up. Generated files are stored under each document's `variants` field.
 
-Sharp makes each variant from the retained original with Payload's `transformVariant` hook. Other transformers that accept the variant's file type then run on it, in `upload.transformers` order. See [Main file and variants](https://payloadcms.com/docs/upload/transformers#main-file-and-variants).
+Sharp makes each variant from the retained original with Nextbase CMS's `transformVariant` hook. Other transformers that accept the variant's file type then run on it, in `upload.transformers` order. See [Main file and variants](https://payloadcms.com/docs/upload/transformers#main-file-and-variants).
 
 ### Dynamic (request-time) resizing
 
@@ -98,7 +98,7 @@ See the [File Transformers](https://payloadcms.com/docs/upload/transformers) doc
 
 ## Migrating from Payload 3.x
 
-If you previously configured `sharp`/`resizeOptions`/`imageSizes`/etc. directly on your Payload Config or collections, run:
+If you previously configured `sharp`/`resizeOptions`/`imageSizes`/etc. directly on your Nextbase CMS Config or collections, run:
 
 ```sh
 npx @payloadcms/codemod --transform migrate-sharp-to-transformer

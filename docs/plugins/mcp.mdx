@@ -540,7 +540,7 @@ import { mcpPlugin } from '@payloadcms/plugin-mcp'
 mcpPlugin({
   overrideGetAuthorizedMCP: async ({ overrideAccess, pluginConfig, req }) => {
     // Your application verifies the external credentials and returns the
-    // matching Payload user, or null when the caller is anonymous.
+    // matching Nextbase CMS user, or null when the caller is anonymous.
     const user = await authenticateAndResolvePayloadUser(req)
     req.user = user ?? null
 
@@ -563,7 +563,7 @@ The handler receives:
 
 - `req` - the incoming `PayloadRequest`
 - `pluginConfig` - the fully sanitized plugin config, including the registered `items`
-- `overrideAccess` - the requested Payload-style access override
+- `overrideAccess` - the requested Nextbase CMS-style access override
 
 ## Connecting MCP clients
 
@@ -893,7 +893,7 @@ an `authorizedMCP` object describing the MCP authorization result:
 ```ts
 type AuthorizedMCP = {
   items: MCPItem[] // the items this caller may use
-  overrideAccess: boolean // whether handlers should bypass Payload access control
+  overrideAccess: boolean // whether handlers should bypass Nextbase CMS access control
 }
 ```
 

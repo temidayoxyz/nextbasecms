@@ -18,7 +18,7 @@ The default `./dev/.env.example` file comes pre-loaded with correct `env` variab
 
 Otherwise, if you are not using the emulator, make sure your environment variables within `./dev/.env` are configured for your Azure connection.
 
-Finally, to start the Payload dev server with the Azure adapter, run `yarn dev:azure` and then open `http://localhost:3000/admin` in your browser.
+Finally, to start the Nextbase CMS dev server with the Azure adapter, run `yarn dev:azure` and then open `http://localhost:3000/admin` in your browser.
 
 ## S3 Adapter Development
 
@@ -44,4 +44,4 @@ The default `./dev/.env.example` file comes pre-loaded with correct `env` variab
 
 Otherwise, if you are not using the emulator, make sure your environment variables within `./dev/.env` are configured for your Google connection.
 
-Finally, to start the Payload dev server with the GCS adapter, run `yarn dev:gcs` and then open `http://localhost:3000/admin` in your browser.
+Finally, to start the Nextbase CMS dev server with the GCS adapter, run `yarn dev:gcs` and then open `http://localhost:3000/admin` in your browser.

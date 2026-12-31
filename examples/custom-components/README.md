@@ -1,6 +1,6 @@
-# Payload Custom Components Example
+# Nextbase CMS Custom Components Example
 
-This example demonstrates how to use Custom Components in the [Payload](https://github.com/payloadcms/payload) Admin Panel. Custom components allow you to extend Payload by providing custom UI elements for fields, collections, and views. This example covers custom components for every field type available in Payload, including both server and client components.
+This example demonstrates how to use Custom Components in the Nextbase CMS Admin Panel. Custom components allow you to extend Nextbase CMS by providing custom UI elements for fields, collections, and views. This example covers custom components for every field type available in Nextbase CMS, including both server and client components.
 
 ## Quick Start
 
@@ -32,7 +32,7 @@ To spin up this example locally, follow the steps below:
 
 ### Collections
 
-[Collections](https://payloadcms.com/docs/configuration/collections) in Payload allow you to define structured content types. This example includes multiple collections, with a focus on:
+[Collections](https://payloadcms.com/docs/configuration/collections) in Nextbase CMS allow you to define structured content types. This example includes multiple collections, with a focus on:
 
 - #### Users
 
@@ -42,7 +42,7 @@ To spin up this example locally, follow the steps below:
 
 - #### Fields
 
-  The `fields` collection demonstrates all the **field types** available in Payload, each one configured with custom components. This includes every available "slot" for custom components (e.g., `admin.components.Field`, `admin.components.Label`, `admin.components.Input`, etc.). For each field type, two examples are provided: one using **server-side components** and the other using **client-side components**. This pattern illustrates how to customize both types of components across different field types.
+  The `fields` collection demonstrates all the **field types** available in Nextbase CMS, each one configured with custom components. This includes every available "slot" for custom components (e.g., `admin.components.Field`, `admin.components.Label`, `admin.components.Input`, etc.). For each field type, two examples are provided: one using **server-side components** and the other using **client-side components**. This pattern illustrates how to customize both types of components across different field types.
 
   - **Custom Field Components**: Custom components allow you to tailor the UI and behavior of the admin panel fields. This can be useful for implementing complex interactions, custom validation, or UI enhancements. For example, you might use a custom component to replace a simple text input with a date picker or a rich text editor.
 
@@ -68,4 +68,4 @@ If you encounter any issues during setup or while running the example, here are 
 
 If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
 
-For more detailed documentation on how to extend and customize Payload, check out the full [Payload documentation](https://payloadcms.com/docs).
+For more detailed documentation on how to extend and customize Nextbase CMS, check out the full Nextbase CMS documentation.

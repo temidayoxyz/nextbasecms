@@ -1,6 +1,6 @@
-# Payload Custom API Endpoints Reference
+# Nextbase CMS Custom API Endpoints Reference
 
-Custom REST API endpoints extend Payload's auto-generated CRUD operations with custom logic, authentication flows, webhooks, and integrations.
+Custom REST API endpoints extend Nextbase CMS's auto-generated CRUD operations with custom logic, authentication flows, webhooks, and integrations.
 
 ## Quick Reference
 
@@ -18,7 +18,7 @@ Custom REST API endpoints extend Payload's auto-generated CRUD operations with c
 | Property          | Type                    | Description                                            |
 | ----------------- | ----------------------- | ------------------------------------------------------ |
 | `req.user`        | `User \| null`          | Authenticated user (null if not authenticated)         |
-| `req.payload`     | `Payload`               | Payload instance for operations (find, create...)      |
+| `req.payload`     | `Payload`               | Nextbase CMS instance for operations (find, create...)      |
 | `req.routeParams` | `Record<string, any>`   | Path parameters (e.g., `:id`)                          |
 | `req.url`         | `string`                | Full request URL                                       |
 | `req.method`      | `string`                | HTTP method                                            |
@@ -54,7 +54,7 @@ export const authenticatedEndpoint = {
 }
 ```
 
-### Using Payload Operations
+### Using Nextbase CMS Operations
 
 Use `req.payload` for database operations with access control and hooks.
 
@@ -292,7 +292,7 @@ export const endpoint = {
 
 ### headersWithCors
 
-Applies CORS headers from Payload config.
+Applies CORS headers from Nextbase CMS config.
 
 ```ts
 import { headersWithCors } from 'payload'

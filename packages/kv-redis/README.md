@@ -1,6 +1,6 @@
-# Redis KV Adapter for Payload (beta)
+# Redis KV Adapter for Nextbase CMS (beta)
 
-This package provides a way to use [Redis](https://redis.io) as a KV adapter with Payload.
+This package provides a way to use [Redis](https://redis.io) as a KV adapter with Nextbase CMS.
 
 ## Installation
 

@@ -1,3 +1,3 @@
-# Payload Drizzle Adapter
+# Nextbase CMS Drizzle Adapter
 
-The Drizzle package is used by db-postgres and db-sqlite for shared functionality of SQL databases. It is not meant to be used directly in Payload projects.
+The Drizzle package is used by db-postgres and db-sqlite for shared functionality of SQL databases. It is not meant to be used directly in Nextbase CMS projects.

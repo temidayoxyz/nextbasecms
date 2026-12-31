@@ -1,6 +1,6 @@
-# Payload Auth Example
+# Nextbase CMS Auth Example
 
-This [Payload Auth Example](https://github.com/payloadcms/payload/tree/main/examples/auth) demonstrates how to implement [Payload Authentication](https://payloadcms.com/docs/authentication/overview) into all types of applications. Follow the [Quick Start](#quick-start) to get up and running quickly.
+This Nextbase CMS Auth Example demonstrates how to implement Nextbase CMS Authentication into all types of applications. Follow the [Quick Start](#quick-start) to get up and running quickly.
 
 ## Quick Start
 
@@ -40,7 +40,7 @@ See the [Collections](https://payloadcms.com/docs/configuration/collections) doc
 
   **Local API**
 
-  On the server, Payload provides all operations needed to authenticate users server-side using the Local API. In Next.js that might look something like this:
+  On the server, Nextbase CMS provides all operations needed to authenticate users server-side using the Local API. In Next.js that might look something like this:
 
   ```ts
     import { headers as getHeaders } from 'next/headers.js'
@@ -99,8 +99,8 @@ For additional help, see the [Authentication](https://payloadcms.com/docs/authen
 
 Basic role-based access control is setup to determine what users can and cannot do based on their roles, which are:
 
-- `admin`: They can access the Payload admin panel to manage your application. They can see all data and make all operations.
-- `user`: They cannot access the Payload admin panel and have a limited access to operations based on their user.
+- `admin`: They can access the Nextbase CMS admin panel to manage your application. They can see all data and make all operations.
+- `user`: They cannot access the Nextbase CMS admin panel and have a limited access to operations based on their user.
 
 A `beforeChange` field hook called `protectRoles` is placed on this to automatically populate `roles` with the `user` role when a new user is created. It also protects roles from being changed by non-admins.
 
@@ -116,14 +116,14 @@ On boot, a seed migration performed to create a user with email `demo@payloadcms
 
 ## Production
 
-To run Payload in production, you need to build and serve the Admin panel. To do so, follow these steps:
+To run Nextbase CMS in production, you need to build and serve the Admin panel. To do so, follow these steps:
 
 1. First invoke the `payload build` script by running `pnpm build`, `yarn build`, or `npm run build` in your project root. This creates a `./build` directory with a production-ready admin bundle.
-1. Then run `pnpm serve`, `yarn serve`, or `npm run serve` to run Node.js in production and serve Payload from the `./build` directory.
+1. Then run `pnpm serve`, `yarn serve`, or `npm run serve` to run Node.js in production and serve Nextbase CMS from the `./build` directory.
 
 ### Deployment
 
-If you are using an integrated Next.js setup, the easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new) from the creators of Next.js. Otherwise, easiest way to deploy your project is to use [Payload Cloud](https://payloadcms.com/new/import), a one-click hosting solution to deploy production-ready instances of your Payload apps directly from your GitHub repo. You can also deploy your app manually, check out the [deployment documentation](https://payloadcms.com/docs/production/deployment) for full details.
+If you are using an integrated Next.js setup, the easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new) from the creators of Next.js. Otherwise, easiest way to deploy your project is to use [Payload Cloud](https://payloadcms.com/new/import), a one-click hosting solution to deploy production-ready instances of your Nextbase CMS apps directly from your GitHub repo. You can also deploy your app manually, check out the [deployment documentation](https://payloadcms.com/docs/production/deployment) for full details.
 
 ## Questions
 

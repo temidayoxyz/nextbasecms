@@ -1,8 +1,8 @@
-# Nodemailer Email Adapter for Payload
+# Nodemailer Email Adapter for Nextbase CMS
 
 This adapter allows you to send emails using the [Nodemailer](https://nodemailer.com/) library.
 
-It abstracts all of the email functionality that was in Payload by default in 2.x into a separate package.
+It abstracts all of the email functionality that was in Nextbase CMS by default in 2.x into a separate package.
 
 **NOTE:** Configuring email in Payload 3.0 is now completely optional. However, you will receive a startup warning that email is not configured and also a message if you attempt to send an email.
 

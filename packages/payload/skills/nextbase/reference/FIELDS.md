@@ -1,6 +1,6 @@
-# Payload Field Types Reference
+# Nextbase CMS Field Types Reference
 
-Complete reference for all Payload field types with examples.
+Complete reference for all Nextbase CMS field types with examples.
 
 ## Text Field
 
@@ -424,7 +424,7 @@ const pathVirtualField: TextField = {
 ```
 
 Do not set `admin.useAsTitle` to a computed field configured with
-`virtual: true`. Computed virtual fields are not queryable, and Payload rejects
+`virtual: true`. Computed virtual fields are not queryable, and Nextbase CMS rejects
 them as collection titles. Use a stored top-level field instead. The string-path
 form, such as `virtual: 'author.name'`, is queryable and can be used as
 `admin.useAsTitle` when the title must come from a related document.

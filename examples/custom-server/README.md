@@ -1,4 +1,4 @@
-# Payload 3 with Custom Server
+# Nextbase CMS with Custom Server
 
 Run the following command to create a project from the example:
 

@@ -1,8 +1,8 @@
-# Payload Localization Example (i18n)
+# Nextbase CMS Localization Example (i18n)
 
 This example is built based on an old version of the website template.
 
-The objective is to show how to implement localization in a website. There is no guarantee that it will be kept up to date with the website template or the latest Payload enhancements.
+The objective is to show how to implement localization in a website. There is no guarantee that it will be kept up to date with the website template or the latest Nextbase CMS enhancements.
 
 To facilitate the localization process, this example uses the next-intl library.
 

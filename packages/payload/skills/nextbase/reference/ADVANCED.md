@@ -1,4 +1,4 @@
-# Payload Advanced Features
+# Nextbase CMS Advanced Features
 
 Complete reference for authentication, jobs, custom endpoints, components, plugins, and localization.
 
@@ -374,7 +374,7 @@ const posts = await payload.find({
 
 ## TypeScript Type References
 
-For complete TypeScript type definitions and signatures, reference these files from the Payload source:
+For complete TypeScript type definitions and signatures, reference these files from the Nextbase CMS source:
 
 ### Core Configuration Types
 

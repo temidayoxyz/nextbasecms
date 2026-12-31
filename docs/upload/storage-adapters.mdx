@@ -634,7 +634,7 @@ Nextbase CMS rebuilds `uploadReference` from the verified receipt before calling
 import type { UploadReference } from '@payloadcms/plugin-cloud-storage/types'
 
 staticHandler: async (req, { params }) => {
-  // Set only when Payload fetches a client upload; ordinary file reads have no reference.
+  // Set only when Nextbase CMS fetches a client upload; ordinary file reads have no reference.
   const uploadReference = params.uploadReference as UploadReference | undefined
 
   if (uploadReference) {

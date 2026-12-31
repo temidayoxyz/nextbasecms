@@ -1,6 +1,6 @@
 # Multi Tenant Plugin
 
-A plugin for [Payload](https://github.com/payloadcms/payload) to easily manage multiple tenants from within your admin panel.
+A plugin for Nextbase CMS to easily manage multiple tenants from within your admin panel.
 
 - [Source code](https://github.com/payloadcms/payload/tree/main/packages/plugin-multi-tenant)
 - [Documentation](https://payloadcms.com/docs/plugins/multi-tenant)

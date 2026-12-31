@@ -578,7 +578,7 @@ If your upload collection uses a storage adapter with `clientUploads` enabled (e
 
 ```ts
 async function uploadWithInstructions(file: File, collectionSlug: string) {
-  // 1. Get upload instructions from Payload
+  // 1. Get upload instructions from Nextbase CMS
   const instructionsResponse = await fetch('/api/upload-instructions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

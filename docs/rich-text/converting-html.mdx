@@ -240,7 +240,7 @@ import { JSDOM } from 'jsdom'
 
 const lexicalJSON = convertHTMLToLexical({
   editorConfig: editorConfigFactory.default({
-    config, // Your Payload Config
+    config, // Your Nextbase CMS Config
   }),
   html: '<p>text</p>',
   JSDOM, // Pass in the JSDOM import; it's not bundled to keep package size small
@@ -266,7 +266,7 @@ import config from '@payload-config'
 
 const payload = await getPayload({ config })
 
-// Step 1: Upload the image to Payload
+// Step 1: Upload the image to Nextbase CMS
 const uploadedMedia = await payload.create({
   collection: 'media', // Your upload collection slug
   overrideAccess: true,
@@ -335,7 +335,7 @@ async function convertHTMLWithImageUpload(htmlString: string) {
       const arrayBuffer = await response.arrayBuffer()
       const buffer = Buffer.from(arrayBuffer)
 
-      // Upload to Payload
+      // Upload to Nextbase CMS
       const uploadedMedia = await payload.create({
         collection: 'media',
         overrideAccess: true,

@@ -1,4 +1,4 @@
-# Payload Adapters Reference
+# Nextbase CMS Adapters Reference
 
 Complete reference for database, storage, and email adapters.
 
@@ -34,7 +34,7 @@ export default buildConfig({
 
 ### SQLite
 
-Keep the default `transactionOptions: false` by omitting the option. SQLite transactions are not fully supported or recommended in Payload: enabling them can cause locking issues. Do not add `transactionOptions: {}` to generated configs or as a fix for nested hook operations.
+Keep the default `transactionOptions: false` by omitting the option. SQLite transactions are not fully supported or recommended in Nextbase CMS: enabling them can cause locking issues. Do not add `transactionOptions: {}` to generated configs or as a fix for nested hook operations.
 
 ```ts
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
@@ -50,7 +50,7 @@ export default buildConfig({
 
 ## Transactions
 
-MongoDB (with a replica set) and Postgres use transactions by default unless disabled with `transactionOptions: false`. When a Payload operation starts a transaction, its database changes are committed on success or rolled back on failure. Nested operations share that transaction when you pass `req`.
+MongoDB (with a replica set) and Postgres use transactions by default unless disabled with `transactionOptions: false`. When a Nextbase CMS operation starts a transaction, its database changes are committed on success or rolled back on failure. Nested operations share that transaction when you pass `req`.
 
 SQLite leaves transactions disabled by default. With transactions disabled, passing `req` still preserves request context, but does not provide atomicity or rollback across operations. If a later operation fails, earlier writes can persist. Do not enable SQLite transactions to satisfy general transaction guidance.
 

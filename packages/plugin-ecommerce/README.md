@@ -1,4 +1,4 @@
-# Payload Ecommerce
+# Nextbase CMS Ecommerce
 
 A set of utilities... more to come
 

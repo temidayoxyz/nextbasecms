@@ -24,7 +24,7 @@
 > [!IMPORTANT]
 > Star this repo or keep an eye on it to follow along.
 
-Payload is the first-ever Next.js native CMS that can install directly in your existing `/app` folder. It's the start of a new era for headless CMS.
+Nextbase CMS is the first-ever Next.js native CMS that can install directly in your existing `/app` folder. It's the start of a new era for headless CMS.
 
 <h3>Benefits over a regular CMS</h3>
 <ul>
@@ -41,27 +41,27 @@ Payload is the first-ever Next.js native CMS that can install directly in your e
 
 ## Quickstart
 
-Before beginning to work with Payload, make sure you have all of the [required software](https://payloadcms.com/docs/getting-started/installation).
+Before beginning to work with Nextbase CMS, make sure you have all of the [required software](https://payloadcms.com/docs/getting-started/installation).
 
 ```text
 pnpx create-payload-app@latest
 ```
 
-**If you're new to Payload, you should start with the website template** (`pnpx create-payload-app@latest -t website`). It shows how to do _everything_ - including custom Rich Text blocks, on-demand revalidation, live preview, and more. It comes with a frontend built with Tailwind all in one `/app` folder.
+**If you're new to Nextbase CMS, you should start with the website template** (`pnpx create-payload-app@latest -t website`). It shows how to do _everything_ - including custom Rich Text blocks, on-demand revalidation, live preview, and more. It comes with a frontend built with Tailwind all in one `/app` folder.
 
 ## One-click deployment options
 
-You can deploy Payload serverlessly in one-click via Vercel and Cloudflare—giving everything you need without the hassle of the plumbing.
+You can deploy Nextbase CMS serverlessly in one-click via Vercel and Cloudflare—giving everything you need without the hassle of the plumbing.
 
 ### Deploy on Cloudflare
 
-Fully self-contained — one click to deploy Payload with **Workers**, **R2** for uploads, and **D1** for a globally replicated database.
+Fully self-contained — one click to deploy Nextbase CMS with **Workers**, **R2** for uploads, and **D1** for a globally replicated database.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://dub.sh/payload-cloudflare)
 
 ### Deploy on Vercel
 
-All-in-one on Vercel — one click to deploy Payload with a **Next.js** front end, **Neon** database, and **Vercel Blob** for media storage.
+All-in-one on Vercel — one click to deploy Nextbase CMS with a **Next.js** front end, **Neon** database, and **Vercel Blob** for media storage.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://dub.sh/payload-vercel)
 
@@ -81,11 +81,11 @@ If you maintain your own, add the `payload-template` topic to your GitHub repo s
 - [Official Templates](https://github.com/payloadcms/payload/tree/main/templates)
 - [Community Templates](https://github.com/topics/payload-template)
 
-## ✨ Payload Features
+## ✨ Nextbase CMS Features
 
 - Completely free and open-source
 - Next.js native, built to run inside _your_ `/app` folder
-- Use server components to extend Payload UI
+- Use server components to extend Nextbase CMS UI
 - Query your database directly in server components, no need for REST / GraphQL
 - Fully TypeScript with automatic types for your data
 - [Auth out of the box](https://payloadcms.com/docs/authentication/overview)
@@ -96,7 +96,7 @@ If you maintain your own, add the `payload-template` topic to your GitHub repo s
 - [Lexical rich text editor](https://payloadcms.com/docs/fields/rich-text)
 - [Conditional field logic](https://payloadcms.com/docs/fields/overview#conditional-logic)
 - Extremely granular [Access Control](https://payloadcms.com/docs/access-control/overview)
-- [Document and field-level hooks](https://payloadcms.com/docs/hooks/overview) for every action Payload provides
+- [Document and field-level hooks](https://payloadcms.com/docs/hooks/overview) for every action Nextbase CMS provides
 - Intensely fast API
 - Highly secure thanks to HTTP-only cookies, CSRF protection, and more
 
@@ -104,7 +104,7 @@ If you maintain your own, add the `payload-template` topic to your GitHub repo s
 
 ## 🗒️ Documentation
 
-Check out the [Payload website](https://payloadcms.com/docs/getting-started/what-is-payload) to find in-depth documentation for everything that Payload offers.
+Check out the [Payload website](https://payloadcms.com/docs/getting-started/what-is-payload) to find in-depth documentation for everything that Nextbase CMS offers.
 
 Migrating from v2 to v3? Check out the [3.0 Migration Guide](https://github.com/payloadcms/payload/blob/main/docs/migration-guide/overview.mdx) on how to do it.
 
@@ -114,7 +114,7 @@ If you want to add contributions to this repository, please follow the instructi
 
 ## 📚 Examples
 
-The [Examples Directory](./examples) is a great resource for learning how to setup Payload in a variety of different ways, but you can also find great examples in our blog and throughout our social media.
+The [Examples Directory](./examples) is a great resource for learning how to setup Nextbase CMS in a variety of different ways, but you can also find great examples in our blog and throughout our social media.
 
 If you'd like to run the examples, you can use `create-payload-app` to create a project from one:
 
@@ -125,12 +125,12 @@ npx create-payload-app --example example_name
 You can see more examples at:
 
 - [Examples Directory](./examples)
-- [Payload Blog](https://payloadcms.com/blog)
-- [Payload YouTube](https://www.youtube.com/@payloadcms)
+- Nextbase CMS Blog
+- [Nextbase CMS YouTube](https://www.youtube.com/@payloadcms)
 
 ## 🔌 Plugins
 
-Payload is highly extensible and allows you to install or distribute plugins that add or remove functionality. There are both officially-supported and community-supported plugins available. If you maintain your own plugin, consider adding the `payload-plugin` topic to your GitHub repository for others to find.
+Nextbase CMS is highly extensible and allows you to install or distribute plugins that add or remove functionality. There are both officially-supported and community-supported plugins available. If you maintain your own plugin, consider adding the `payload-plugin` topic to your GitHub repository for others to find.
 
 - [Official Plugins](https://github.com/orgs/payloadcms/repositories?q=topic%3Apayload-plugin)
 - [Community Plugins](https://github.com/topics/payload-plugin)

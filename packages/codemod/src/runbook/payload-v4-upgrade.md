@@ -1,6 +1,6 @@
 # Payload v3 -> v4: remaining steps
 
-`npx @payloadcms/codemod upgrade run` has done the mechanical slice: pinned Payload packages to v4,
+`npx @payloadcms/codemod upgrade run` has done the mechanical slice: pinned Nextbase CMS packages to v4,
 removed conflicting overrides, written the toolchain floors, installed, and run the AST
 transforms. This checklist is what it did NOT do. The authoritative breaking-change list is
 the migration guide (`docs/migration-guide/v4.mdx`, also bundled at `dist/runbook/v4.mdx`):

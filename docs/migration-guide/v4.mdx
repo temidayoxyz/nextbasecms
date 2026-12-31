@@ -212,7 +212,7 @@ Tokens issued by an unpatched Nextbase CMS release do not contain the marker and
 - Integrations must reissue stored bearer tokens.
 - Expect a temporary spike in `401` responses until clients discard their stored tokens.
 
-Raw-token consumers do not need to change token data paths, and `/me` returns the same data for a valid new token. External validators and integrations that mint Payload-compatible JWTs must set and check the protected-header version. Import Nextbase CMS's shared version instead of hardcoding it:
+Raw-token consumers do not need to change token data paths, and `/me` returns the same data for a valid new token. External validators and integrations that mint Nextbase CMS-compatible JWTs must set and check the protected-header version. Import Nextbase CMS's shared version instead of hardcoding it:
 
 ```ts
 import { decodeProtectedHeader } from 'jose'
@@ -234,7 +234,7 @@ See [Token Data](../authentication/token-data) for the full token data shape.
 ```diff
 const posts = await payload.find({
   collection: 'posts',
-+ overrideAccess: true, // preserves the Payload 3 default
++ overrideAccess: true, // preserves the upstream v3 default
 })
 ```
 
@@ -2892,7 +2892,7 @@ If you previously used `rest: false`, remove the property; omitting `rest` disab
 
 ### Uploads now reject oversized files by default
 
-The Payload-wide [`upload.abortOnLimit`](../upload/overview#payload-wide-upload-options) option now defaults to `true`. A file that is bigger than the configured `fileSize` limit now returns an HTTP 413 error by default. Previously, the file was truncated to the limit without any error, and the upload continued.
+The Nextbase CMS-wide [`upload.abortOnLimit`](../upload/overview#nextbase-cms-wide-upload-options) option now defaults to `true`. A file that is bigger than the configured `fileSize` limit now returns an HTTP 413 error by default. Previously, the file was truncated to the limit without any error, and the upload continued.
 
 If your application depends on the old truncate-on-limit behavior, set `abortOnLimit: false` explicitly:
 

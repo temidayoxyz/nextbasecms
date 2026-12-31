@@ -1,9 +1,9 @@
-# Payload MongoDB Adapter
+# Nextbase CMS MongoDB Adapter
 
-Official MongoDB adapter for [Payload](https://payloadcms.com).
+Official MongoDB adapter for Nextbase CMS.
 
 - [Main Repository](https://github.com/payloadcms/payload)
-- [Payload Docs](https://payloadcms.com/docs)
+- Nextbase CMS Docs
 
 ## Installation
 
@@ -25,4 +25,4 @@ export default buildConfig({
 })
 ```
 
-More detailed usage can be found in the [Payload Docs](https://payloadcms.com/docs/configuration/overview).
+More detailed usage can be found in the Nextbase CMS Docs.

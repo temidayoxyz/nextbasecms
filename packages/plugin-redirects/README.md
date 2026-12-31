@@ -1,6 +1,6 @@
-# Payload Redirects Plugin
+# Nextbase CMS Redirects Plugin
 
-A plugin for [Payload](https://github.com/payloadcms/payload) to easily manage your redirects from within your admin panel.
+A plugin for Nextbase CMS to easily manage your redirects from within your admin panel.
 
 ## Features
 
@@ -17,7 +17,7 @@ pnpm add @payloadcms/plugin-redirects
 
 ## Basic Usage
 
-In your [Payload Config](https://payloadcms.com/docs/configuration/overview), add the plugin:
+In your Nextbase CMS Config, add the plugin:
 
 ```ts
 import { buildConfig } from 'payload'
@@ -133,7 +133,7 @@ import type { NextRequest } from 'next/server'
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // Fetch redirects from Payload API
+  // Fetch redirects from Nextbase CMS API
   const redirects = await fetch('http://localhost:3000/api/redirects', {
     next: { revalidate: 60 }, // Cache for 60 seconds
   }).then((res) => res.json())
