@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0101](#nb-0101) · Store and starter handbooks |
-| 11 | Quality and security | [NB-0105](#nb-0105) · Local runtime guidance |
+| 11 | Quality and security | [NB-0107](#nb-0107) · Reviewer and evaluation context |
 | 12 | Final polish | [NB-0104](#nb-0104) · Nextbase release artifact names |
 
 ## Recording work
@@ -1086,3 +1086,13 @@ Previous commit — 575e1faca1495a9cb21bbeb43b7baba97e296edf chore: align nextba
 Updated sample headings, navigation examples, metadata and the email adapter sender. No other test referenced the old slug. Regenerated email-resend types successfully with no schema diff. Rechecked the live preview in a fresh browser across five widths. Dashboard identity, palette and shadow styling passed. One help tooltip preference request was canceled.
 
 Previous commit — 3216247019c46f9b629b10000d77b3115f119e83 chore: clarify email storage and blocked upload diagnostics
+
+## NB-0107
+
+2026-12-31 · Phase 11 · Reviewer and evaluation context
+
+**chore: align reviewer and evaluation context with nextbase**
+
+Removed a fixed v3 instruction from the generation evaluator and synchronized product names in reviewer and scoring prompts. The installed type and skill import paths remain unchanged. A case-insensitive full product phrase search found no matches in tracked TypeScript or TSX. No remote evaluations were submitted.
+
+Previous commit — a0a13bc0ac3b1bfaeda2ea609f9a7989ade93eeb chore: update editor examples and email fixture sender
