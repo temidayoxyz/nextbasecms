@@ -4,6 +4,7 @@ import globby from 'globby'
 import * as os from 'node:os'
 import { fileURLToPath } from 'node:url'
 import path from 'path'
+import { c } from 'tar'
 import {
   afterEach,
   beforeAll,
@@ -17,6 +18,8 @@ import {
 import type { CliArgs, DbType, ProjectExample, ProjectTemplate } from '../types.js'
 
 import { createProject, updatePackageJSONDependencies } from './create-project.js'
+import { downloadExample } from './download-example.js'
+import { downloadTemplate } from './download-template.js'
 import { getValidTemplates } from './templates.js'
 
 const templatesDir = path.resolve(
@@ -42,6 +45,35 @@ describe('createProject', () => {
       fse.rmSync(projectDir, { recursive: true })
     }
   })
+
+  it.each(['templates', 'examples'])(
+    'extracts only the selected %s archive folder',
+    async (kind) => {
+      const dir = path.join(projectDir, 'output')
+      const root = 'payload-main'
+      const folder = path.join(projectDir, root, kind)
+      fse.ensureDirSync(dir)
+      fse.outputFileSync(path.join(folder, 'plugin', 'selected.txt'), 'selected')
+      fse.outputFileSync(path.join(folder, 'other', 'ignored.txt'), 'ignored')
+      const archive = path.join(projectDir, 'test.tar.gz')
+      await c({ cwd: projectDir, file: archive, gzip: true }, [root])
+      vitest.stubGlobal('fetch', async () => new Response(new Uint8Array(fs.readFileSync(archive))))
+      onTestFinished(() => {
+        vitest.unstubAllGlobals()
+      })
+      const source = { name: 'plugin', url: 'https://example.com/source#main' }
+      if (kind === 'templates') {
+        await downloadTemplate({
+          projectDir: dir,
+          template: { ...source, type: 'plugin', description: 'Test plugin' },
+        })
+      } else {
+        await downloadExample({ projectDir: dir, example: source })
+      }
+      expect(fs.readdirSync(dir)).toEqual(['selected.txt'])
+      expect(fs.readFileSync(path.join(dir, 'selected.txt'), 'utf8')).toBe('selected')
+    },
+  )
 
   describe('#createProject', () => {
     const args = {

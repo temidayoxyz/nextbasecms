@@ -16,7 +16,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
-| 10 | Developer experience | [NB-0101](#nb-0101) · Store and starter handbooks |
+| 10 | Developer experience | [NB-0114](#nb-0114) · Template and example archive extraction |
 | 11 | Quality and security | [NB-0112](#nb-0112) · Workspace advisory remediation |
 | 12 | Final polish | [NB-0104](#nb-0104) · Nextbase release artifact names |
 
@@ -1156,3 +1156,13 @@ Previous commit — 816f072f8c439ce7223c9375fa676ed4d0a8fecb chore: patch websoc
 Rendered the setup greeting, launch instructions and feedback text through tsx. Extended CI to both entry points. The scanner passes on 1,422 files in addition to the tracked product name scan. Compatibility commands and version flags remain available.
 
 Previous commit — 71ae45b3fbb6bbff25dede09b1aa9e8f64c17ebd chore: retire unused miniflare packages and update test dependencies
+
+## NB-0114
+
+2026-12-31 · Phase 10 · Template and example archive extraction
+
+**chore: use web streams for scaffold archive extraction**
+
+Both mocked CLI downloads failed on the old stream pipeline and passed after sharing a response-body extractor with strict prefix checks. The fixtures also verify that a sibling folder stays excluded. The CLI TypeScript check passed. Registry and GitHub release ownership remain open.
+
+Previous commit — bcf3e47e3c271de5032e940ae9446249460fb605 chore: align setup prompts and remove upstream support referrals
