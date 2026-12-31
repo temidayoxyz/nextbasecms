@@ -1,5 +1,13 @@
 # Verification record
 
+## Namespace release check
+
+The renamed workspace passed the frozen install and the SQLite and PostgreSQL website suites. The production run built 20 tasks, verified 17 dependency entry points and generated 13 pages. Turbopack emitted four file tracing warnings. Check deployment bundle size before distributing a standalone build.
+
+The populated production check verified that visitors could read the published page through REST and GraphQL. The draft returned 404 and was absent from the sitemap. Anonymous requests for users and preview access returned 403. The dashboard passed automatic sign-in, keyboard navigation and responsive checks at 320, 400, 768, 1024 and 1440 pixels.
+
+Use `node scripts/check-nextbase-brand.mjs` to scan tracked paths and content. Run `node scripts/check-nextbase-references.mjs --history` in a full checkout to match ledger entries to commits.
+
 ## Storage provider verification
 
 Use Node 24 from the repository root. The provider suite uses provider doubles and local fixtures. The second command starts a temporary Wrangler R2 bucket with remote bindings and persistence disabled.

@@ -18,7 +18,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0126](#nb-0126) · Local package resolution |
 | 11 | Quality and security | [NB-0127](#nb-0127) · Repository-wide identity guard |
-| 12 | Final polish | [NB-0122](#nb-0122) · PostgreSQL and production verification |
+| 12 | Final polish | [NB-0128](#nb-0128) · Renamed production release checks |
 
 ## Recording work
 
@@ -1296,3 +1296,13 @@ Previous commit — 62a4874186a29fee033c7f8490928ec2581ffef1 chore: resolve next
 The guard checks all tracked paths and contents including binaries, allowing only the three original attribution lines inside license files. All 10,572 files passed and all 49 license files were byte-identical in the migration. Removed indentation and trailing whitespace flagged in renamed migration and generated type files. The renamed provider suite passed all 166 cases in 30 files.
 
 Previous commit — ba94e4b3ecf712de6e56d331825eb110db9c7ab6 chore: use workspace versions for local starter packages
+
+## NB-0128
+
+2026-12-31 · Phase 12 · Renamed production release checks
+
+**chore: record production and provider verification after namespace migration**
+
+Frozen installs passed. All 20 build tasks and 17 dependency entry checks passed. The isolated SQLite production site generated 13 pages with four Turbopack file tracing warnings. After an anonymous fixture write correctly failed, trusted setup created two records. Anonymous REST, GraphQL, sitemap, canonical URL, draft and permission checks passed. Both database suites, 166 storage tests and the R2 emulator exited successfully. Live cloud credentials were unavailable. The signed-in dashboard passed five viewport sizes, Shadow DOM, dark mode and command palette checks. All 45 files containing the inherited identifier were license notices and no tracked path matched. No registry publication or existing data migration was performed.
+
+Previous commit — 4517fbff1a6d0c90a457e9a10bf920e58ada7c39 chore: check tracked paths and binary files for inherited identifiers
