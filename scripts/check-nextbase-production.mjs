@@ -33,6 +33,13 @@ try {
   ])
   const fixture = process.env.NEXTBASE_VERIFY_PUBLICATION === '1'
   let publicTotal
+  const seed = await fetch('http://127.0.0.1:3182/next/seed', {
+    method: 'POST',
+    redirect: 'error',
+    signal: AbortSignal.timeout(30000),
+  })
+  assert.equal(seed.status, 404, 'Sample initialization must be unavailable in production')
+  console.log('Production sample initialization disabled')
   const checks = [
     ['/', 200, 'text/html'],
     ['/posts', 200, 'text/html'],
@@ -92,6 +99,16 @@ try {
   assert.equal(pages.data.Pages.totalDocs, publicTotal)
   assert.ok(pages.data.Pages.docs.every((doc) => doc._status === 'published'))
   if (fixture) assert.equal(publicTotal, 1)
+  if (fixture) {
+    const drafts = await graph({
+      query: 'query { Pages(draft: true) { totalDocs docs { slug } } }',
+    })
+    assert.equal(drafts.errors, undefined)
+    assert.deepEqual(
+      drafts.data.Pages.docs.map((doc) => doc.slug),
+      ['verify-published'],
+    )
+  }
   const users = await graph({ query: 'query { Users(limit: 1) { docs { id } } }' })
   assert.ok(
     users.errors?.some(

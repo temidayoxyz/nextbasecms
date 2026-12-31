@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0063](#nb-0063) · Optional recent content widgets |
 | 9 | Themes | [NB-0062](#nb-0062) · Sitemap slug validation |
 | 10 | Developer experience | [NB-0050](#nb-0050) · Isolated package staging |
-| 11 | Quality and security | [NB-0069](#nb-0069) · Mobile accessibility regression coverage |
+| 11 | Quality and security | [NB-0070](#nb-0070) · Production editorial access |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
 ## Recording work
@@ -716,3 +716,13 @@ Previous commit — fe744e73893c312b7ae4c90d8932aec75cdcc668 fix(ui): preserve s
 Extended the existing dashboard, creation and account test loop. The equivalent keyboard sequence passed in the community dashboard at 320px, including Escape, reopen and explicit close. All 99 tests in six popup, navigation and modal focus files passed with the unit and Chromium component projects. The full dedicated accessibility fixture remains unrun.
 
 Previous commit — c3a5aaa8b58ce4e220e343492f5363917b3ee1ff fix(ui): contain keyboard focus and dismiss mobile navigation with escape
+
+## NB-0070
+
+2026-12-31 · Phase 11 · Production editorial access
+
+**test: enforce production setup refusal and anonymous graphql draft isolation**
+
+The staged production website rejected unauthenticated sample setup with 404. An explicit draft query in the populated fixture returned only verify-published. The full production smoke run passed against the prior staged build. Local-only checks do not cover deployed providers.
+
+Previous commit — 6ec41eaba45293a3e35933ebd8334e464872319e test: cover drawer focus wrapping dismissal and reopening at 320px
