@@ -477,7 +477,7 @@ export const lvTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Ielīmēt zemāk',
     pasteField: 'Ielīmēt lauku',
     pasteRow: 'Ielīmēt rindu',
-    payloadSettings: 'Payload iestatījumi',
+    payloadSettings: 'Nextbase iestatījumi',
     permanentlyDelete: 'Pastāvīgi Dzēst',
     permanentlyDeletedCountSuccessfully: 'Veiksmīgi neatgriezeniski izdzēsts {{count}} {{label}}.',
     perPage: 'Lapas ieraksti: {{limit}}',

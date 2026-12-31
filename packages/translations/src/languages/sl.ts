@@ -475,7 +475,7 @@ export const slTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Prilepite spodaj',
     pasteField: 'Prilepi polje',
     pasteRow: 'Prilepi vrstico',
-    payloadSettings: 'Nastavitve Payloada',
+    payloadSettings: 'Nastavitve Nextbasea',
     permanentlyDelete: 'Trajno Izbrisano',
     permanentlyDeletedCountSuccessfully: 'Uspešno trajno izbrisano {{count}} {{label}}.',
     perPage: 'Na stran: {{limit}}',

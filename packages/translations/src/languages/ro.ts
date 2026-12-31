@@ -483,7 +483,7 @@ export const roTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Lipiți mai jos',
     pasteField: 'Lipește câmpul',
     pasteRow: 'Lipește rândul',
-    payloadSettings: 'Setări de Payload',
+    payloadSettings: 'Setări de Nextbase',
     permanentlyDelete: 'Șterge definitiv',
     permanentlyDeletedCountSuccessfully: 'Șters permanent cu succes {{count}} {{label}}.',
     perPage: 'Pe pagină: {{limit}}',

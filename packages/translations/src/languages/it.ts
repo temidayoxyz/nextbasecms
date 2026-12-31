@@ -481,7 +481,7 @@ export const itTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Incolla qui sotto',
     pasteField: 'Incolla campo',
     pasteRow: 'Incolla riga',
-    payloadSettings: 'Impostazioni di Payload',
+    payloadSettings: 'Impostazioni di Nextbase',
     permanentlyDelete: 'Elimina Permanentemente',
     permanentlyDeletedCountSuccessfully:
       'Eliminato definitivamente {{count}} {{label}} con successo.',

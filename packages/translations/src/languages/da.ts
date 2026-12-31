@@ -475,7 +475,7 @@ export const daTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Indsæt nedenfor',
     pasteField: 'Indsæt felt',
     pasteRow: 'Indsæt række',
-    payloadSettings: 'Payload-indstillinger',
+    payloadSettings: 'Nextbase-indstillinger',
     permanentlyDelete: 'Permanent Sletning',
     permanentlyDeletedCountSuccessfully: 'Permanent slettet {{count}} {{label}} succesfuldt.',
     perPage: 'Per side: {{limit}}',

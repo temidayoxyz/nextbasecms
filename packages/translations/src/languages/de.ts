@@ -489,7 +489,7 @@ export const deTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Unten einfügen',
     pasteField: 'Feld einfügen',
     pasteRow: 'Zeile einfügen',
-    payloadSettings: 'Payload-Einstellungen',
+    payloadSettings: 'Nextbase-Einstellungen',
     permanentlyDelete: 'Dauerhaft löschen',
     permanentlyDeletedCountSuccessfully: '{{count}} {{label}} erfolgreich dauerhaft gelöscht.',
     perPage: 'Pro Seite: {{limit}}',

@@ -476,7 +476,7 @@ export const hrTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Zalijepite u nastavku',
     pasteField: 'Zalijepi polje',
     pasteRow: 'Zalijepi redak',
-    payloadSettings: 'Payload postavke',
+    payloadSettings: 'Nextbase postavke',
     permanentlyDelete: 'Trajno izbriši',
     permanentlyDeletedCountSuccessfully: 'Trajno izbrisano {{count}} {{label}} uspješno.',
     perPage: 'Po stranici: {{limit}}',

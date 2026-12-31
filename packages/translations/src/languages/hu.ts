@@ -483,7 +483,7 @@ export const huTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Illessze be alább',
     pasteField: 'Mező beillesztése',
     pasteRow: 'Sor beillesztése',
-    payloadSettings: 'Payload beállítások',
+    payloadSettings: 'Nextbase beállítások',
     permanentlyDelete: 'Végleges Törlés',
     permanentlyDeletedCountSuccessfully: 'Véglegesen törölt {{count}} {{label}} sikeresen.',
     perPage: 'Oldalanként: {{limit}}',

@@ -480,7 +480,7 @@ export const azTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Aşağı yapışdırın',
     pasteField: 'Sahəni yapışdır',
     pasteRow: 'Sətiri yapışdır',
-    payloadSettings: 'Payload Parametrləri',
+    payloadSettings: 'Nextbase Parametrləri',
     permanentlyDelete: 'Daimi Olaraq Sil',
     permanentlyDeletedCountSuccessfully: '{{count}} {{label}} uğurla daimi olaraq silindi.',
     perPage: 'Hər səhifədə: {{limit}}',

@@ -477,7 +477,7 @@ export const plTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Wklej poniżej',
     pasteField: 'Wklej pole',
     pasteRow: 'Wklej wiersz',
-    payloadSettings: 'Ustawienia Payload',
+    payloadSettings: 'Ustawienia Nextbase',
     permanentlyDelete: 'Trwale Usuń',
     permanentlyDeletedCountSuccessfully: 'Trwale usunięto {{count}} {{label}} pomyślnie.',
     perPage: 'Na stronę: {{limit}}',

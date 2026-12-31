@@ -480,7 +480,7 @@ export const ptTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Colar abaixo',
     pasteField: 'Colar campo',
     pasteRow: 'Colar linha',
-    payloadSettings: 'Configurações do Payload',
+    payloadSettings: 'Configurações do Nextbase',
     permanentlyDelete: 'Excluir Permanentemente',
     permanentlyDeletedCountSuccessfully: 'Apagou permanentemente {{count}} {{label}} com sucesso.',
     perPage: 'Itens por Página: {{limit}}',

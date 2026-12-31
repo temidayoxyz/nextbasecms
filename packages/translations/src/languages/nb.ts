@@ -478,7 +478,7 @@ export const nbTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Lim inn nedenfor',
     pasteField: 'Lim inn felt',
     pasteRow: 'Lim inn rad',
-    payloadSettings: 'Payload-innstillinger',
+    payloadSettings: 'Nextbase-innstillinger',
     permanentlyDelete: 'Permanent slett',
     permanentlyDeletedCountSuccessfully: 'Permanent slettet {{count}} {{label}} med suksess.',
     perPage: 'Per side: {{limit}}',

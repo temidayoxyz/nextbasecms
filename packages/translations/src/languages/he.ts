@@ -461,7 +461,7 @@ export const heTranslations: DefaultTranslationsObject = {
     pasteBelow: 'הדבק למטה',
     pasteField: 'הדבק שדה',
     pasteRow: 'הדבק שורה',
-    payloadSettings: 'הגדרות מערכת Payload',
+    payloadSettings: 'הגדרות מערכת Nextbase',
     permanentlyDelete: 'מחק לצמיתות',
     permanentlyDeletedCountSuccessfully: 'נמחקו לצמיתות {{count}} {{label}} בהצלחה.',
     perPage: '{{limit}} בכל עמוד',

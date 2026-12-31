@@ -473,7 +473,7 @@ export const ukTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Вставити нижче',
     pasteField: 'Вставити поле',
     pasteRow: 'Вставити рядок',
-    payloadSettings: 'Налаштування Payload',
+    payloadSettings: 'Налаштування Nextbase',
     permanentlyDelete: 'Назавжди видалити',
     permanentlyDeletedCountSuccessfully: 'Успішно видалено назавжди {{count}} {{label}}.',
     perPage: 'На сторінці: {{limit}}',

@@ -484,7 +484,7 @@ export const nlTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Plak hieronder',
     pasteField: 'Veld plakken',
     pasteRow: 'Rij plakken',
-    payloadSettings: 'Payload Instellingen',
+    payloadSettings: 'Nextbase Instellingen',
     permanentlyDelete: 'Permanent Verwijderen',
     permanentlyDeletedCountSuccessfully: 'Permanent {{count}} {{label}} succesvol verwijderd.',
     perPage: 'Per pagina: {{limit}}',

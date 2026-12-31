@@ -7,7 +7,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | Phase | Scope | Latest record |
 | --- | --- | --- |
 | 0 | Discovery | [NB-0003](#nb-0003) · Discovery recorded |
-| 1 | Identity and foundations | [NB-0008](#nb-0008) · Windows test baseline |
+| 1 | Identity and foundations | [NB-0074](#nb-0074) · Localized settings branding |
 | 2 | Core architecture | [NB-0056](#nb-0056) · Public API parity |
 | 3 | Design system | [NB-0010](#nb-0010) · Responsive table density |
 | 4 | Administration shell | [NB-0068](#nb-0068) · Mobile navigation focus |
@@ -756,3 +756,13 @@ Previous commit — 6a7771e1cbb264837b8554ef8fefcf2784727a9b docs: separate next
 The optional --audit mode checks baseline ancestry and traverses first-parent non-merge history independently of trailer matching. Verified all 72 preceding commits had 72 unique trailers. This is a traceability check only. Content review and remaining phase deliverables are separate.
 
 Previous commit — 524a1acd944828d4ae24c943c306582b1910543d docs: align contribution and verification guidance with nextbase development
+
+## NB-0074
+
+2026-12-31 · Phase 1 · Localized settings branding
+
+**fix(translations): use nextbase in localized settings labels**
+
+Updated 38 settings labels including both Bengali variants. Existing translation keys remain stable. Checked for inherited names on the settings lines and preserved generic localized labels.
+
+Previous commit — 3cd81abd06a521cff5ed7c3678fb355e2c3bfd77 ci: detect unrecorded transformation commits and repeated ledger identifiers

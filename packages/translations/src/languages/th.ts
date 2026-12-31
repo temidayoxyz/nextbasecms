@@ -457,7 +457,7 @@ export const thTranslations: DefaultTranslationsObject = {
     pasteBelow: 'วางด้านล่าง',
     pasteField: 'วางฟิลด์',
     pasteRow: 'วางแถว',
-    payloadSettings: 'การตั้งค่า Payload',
+    payloadSettings: 'การตั้งค่า Nextbase',
     permanentlyDelete: 'ลบถาวร',
     permanentlyDeletedCountSuccessfully: 'ลบ {{label}} {{count}} รายการอย่างถาวรสำเร็จแล้ว',
     perPage: 'จำนวนต่อหน้า: {{limit}}',

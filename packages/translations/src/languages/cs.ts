@@ -473,7 +473,7 @@ export const csTranslations: DefaultTranslationsObject = {
     pasteBelow: 'Vložit níže',
     pasteField: 'Vložit pole',
     pasteRow: 'Vložit řádek',
-    payloadSettings: 'Payload nastavení',
+    payloadSettings: 'Nextbase nastavení',
     permanentlyDelete: 'Trvale smazat',
     permanentlyDeletedCountSuccessfully: 'Trvale odstraněno {{count}} {{label}} úspěšně.',
     perPage: 'Na stránku: {{limit}}',

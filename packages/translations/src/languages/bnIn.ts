@@ -477,7 +477,7 @@ export const bnInTranslations: DefaultTranslationsObject = {
     pasteBelow: 'নিচে পেস্ট করুন',
     pasteField: 'ফিল্ড পেস্ট করুন',
     pasteRow: 'সারি পেস্ট করুন',
-    payloadSettings: 'পেলোড সেটিংস',
+    payloadSettings: 'Nextbase সেটিংস',
     permanentlyDelete: 'স্থায়ীভাবে মুছে ফেলুন',
     permanentlyDeletedCountSuccessfully: 'স্থায়ীভাবে {{count}} টি {{label}} সফলভাবে মুছে ফেলা হয়েছে।',
     perPage: 'প্রতি পৃষ্ঠায়: {{limit}}',

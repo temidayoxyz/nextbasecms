@@ -473,7 +473,7 @@ export const koTranslations: DefaultTranslationsObject = {
     pasteBelow: '아래에 붙여넣기',
     pasteField: '필드 붙여넣기',
     pasteRow: '행 붙여넣기',
-    payloadSettings: 'Payload 설정',
+    payloadSettings: 'Nextbase 설정',
     permanentlyDelete: '영구적으로 삭제',
     permanentlyDeletedCountSuccessfully:
       '영구적으로 {{count}} {{label}}가 성공적으로 삭제되었습니다.',
