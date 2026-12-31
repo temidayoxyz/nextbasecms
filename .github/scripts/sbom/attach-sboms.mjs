@@ -1,4 +1,4 @@
-// Uploads `payload-sboms-<version>.zip` from `dir` to the GitHub release for `tag`. Runs in the
+// Uploads `nextbase-sboms-<version>.zip` from `dir` to the GitHub release for `tag`. Runs in the
 // `attach-sboms` job of publish-release.yml via actions/github-script. Lists releases to find
 // it, because `GET /releases/tags/{tag}` returns 404 for a draft release.
 
@@ -10,7 +10,7 @@ const LABEL = 'SBOMs'
 export async function attachSboms({ core, dir, github, owner, repo, tag }) {
   // The name comes from the tag, not from the artifact: the artifact is written by a job that
   // runs installed dependency code, so it cannot pick which file reaches the write token.
-  const assetName = `payload-sboms-${tag.replace(/^v/, '')}.zip`
+  const assetName = `nextbase-sboms-${tag.replace(/^v/, '')}.zip`
   const filePath = path.join(dir, assetName)
   if (!existsSync(filePath)) {
     throw new Error(`SBOM zip ${assetName} missing in ${dir}`)

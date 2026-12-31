@@ -10,29 +10,17 @@ See the [local security assessment](docs/security.md) for outstanding checks. A 
 
 ## Development Environments
 
-Development mode enables framework debugging features that can expose source code, stack traces, and server-component props to the browser. This debug output can include sensitive values. Payload authentication does not restrict access to framework development tooling.
+Development mode enables framework debugging features that can expose source code, stack traces, and server-component props to the browser. This debug output can include sensitive values. CMS authentication does not restrict access to framework development tooling.
 
 Run production builds for deployed applications, and restrict development-server access to trusted developers.
 
-## Upstream release artifacts
+## Software bill of materials
 
-The following instructions describe Payload releases. This branch has no separate Nextbase registry release, advisory service or published SBOM. Generate an inventory from your deployment lockfile.
+This branch has no published Nextbase registry release or downloadable inventory. The release tooling prepares `nextbase-sboms-<version>.zip`. Its matching top-level directory contains a checksum file and two inventories for each package.
 
-## Software Bill of Materials (SBOM)
+- CycloneDX 1.6 uses `<package>-<version>.cdx.json`.
+- SPDX 2.3 uses `<package>-<version>.spdx.json`.
 
-Each Payload v4 beta release on GitHub includes `payload-sboms-<version>.zip`. For example, the zip for 4.0.0-beta.4 is at:
+The release command includes production dependencies and excludes direct peer-only dependencies. Generate a separate inventory from the deployment lockfile for the dependencies supplied by your application.
 
-https://github.com/payloadcms/payload/releases/download/v4.0.0-beta.4/payload-sboms-4.0.0-beta.4.zip
-
-The zip has one folder, `payload-sboms-<version>/`, with one SBOM per published npm package in two formats:
-
-- CycloneDX 1.6 JSON: `<package>-<version>.cdx.json`
-- SPDX 2.3 JSON: `<package>-<version>.spdx.json`
-
-`<package>` is the npm name without `@`, with `/` replaced by `-`. For example, `@payloadcms/db-postgres` is `payloadcms-db-postgres-4.0.0-beta.4.cdx.json`.
-
-Each SBOM lists the production dependencies that Payload built and tested the package with, from the repository lockfile. Other `@payloadcms/*` packages appear with their release version. Direct peer dependencies (for example `next` or `payload`) are excluded, because your project provides them, unless the package also lists them in `dependencies`. Peer dependencies of transitive dependencies can appear.
-
-For the dependencies your project installs, generate an SBOM from your own lockfile.
-
-To verify the files after you unzip, run `sha256sum -c SHA256SUMS` in the `payload-sboms-<version>/` folder.
+After verifying the release source, extract the archive and run `sha256sum -c SHA256SUMS` inside its top-level folder. A matching checksum confirms file consistency with the manifest. Verify the origin of the archive separately.

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { attachSboms } from './attach-sboms.mjs'
 
 const TAG = 'v4.0.0-beta.4'
-const ZIP = 'payload-sboms-4.0.0-beta.4.zip'
+const ZIP = 'nextbase-sboms-4.0.0-beta.4.zip'
 
 const release = (overrides = {}) => ({
   draft: true,
@@ -124,7 +124,7 @@ describe('attachSboms', () => {
 
   it('throws with the tag when no release matches, and uploads nothing', async () => {
     const github = makeGithub()
-    writeFileSync(path.join(dir, 'payload-sboms-9.9.9.zip'), 'PK')
+    writeFileSync(path.join(dir, 'nextbase-sboms-9.9.9.zip'), 'PK')
 
     await expect(run({ github, tag: 'v9.9.9' })).rejects.toThrow('v9.9.9')
     expect(github.rest.repos.uploadReleaseAsset).not.toHaveBeenCalled()
@@ -140,7 +140,7 @@ describe('attachSboms', () => {
 
   it('throws before any API call when the zip for the tag is missing', async () => {
     rmSync(path.join(dir, ZIP))
-    writeFileSync(path.join(dir, 'payload-sboms-4.0.0-beta.3.zip'), 'PK')
+    writeFileSync(path.join(dir, 'nextbase-sboms-4.0.0-beta.3.zip'), 'PK')
     const github = makeGithub()
 
     await expect(run({ github })).rejects.toThrow(ZIP)

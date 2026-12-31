@@ -7,7 +7,7 @@ import path from 'path'
  * Folder inside `outDir` that holds the SBOMs, and the zip's top-level folder.
  * `.github/scripts/sbom/attach-sboms.mjs` derives the same name from the release tag.
  */
-export const toBundleName = ({ version }: { version: string }): string => `payload-sboms-${version}`
+export const toBundleName = ({ version }: { version: string }): string => `nextbase-sboms-${version}`
 
 /**
  * Writes `SHA256SUMS` (`sha256sum -c` format) over `files` in the bundle folder,

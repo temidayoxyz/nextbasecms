@@ -70,7 +70,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sboms-${{ github.ref_name }}
-          path: ${{ runner.temp }}/sboms/payload-sboms-*.zip
+          path: ${{ runner.temp }}/sboms/nextbase-sboms-*.zip
           if-no-files-found: error
           # A rerun of this job uploads the same artifact name again.
           overwrite: true

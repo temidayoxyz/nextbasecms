@@ -14,7 +14,7 @@ const sha256 = (content: string): string =>
 
 describe('toBundleName', () => {
   it('should name the bundle after the release version', () => {
-    expect(toBundleName({ version: VERSION })).toBe('payload-sboms-4.0.0-beta.3')
+    expect(toBundleName({ version: VERSION })).toBe('nextbase-sboms-4.0.0-beta.3')
   })
 })
 
@@ -52,12 +52,12 @@ describe('writeReleaseBundle', () => {
       zipPath,
     ])
 
-    expect(zipPath).toBe(path.join(outDir, 'payload-sboms-4.0.0-beta.3.zip'))
+    expect(zipPath).toBe(path.join(outDir, 'nextbase-sboms-4.0.0-beta.3.zip'))
     expect(stdout.split(/\r?\n/).sort()).toEqual([
-      'payload-sboms-4.0.0-beta.3/',
-      'payload-sboms-4.0.0-beta.3/SHA256SUMS',
-      'payload-sboms-4.0.0-beta.3/a.cdx.json',
-      'payload-sboms-4.0.0-beta.3/b.cdx.json',
+      'nextbase-sboms-4.0.0-beta.3/',
+      'nextbase-sboms-4.0.0-beta.3/SHA256SUMS',
+      'nextbase-sboms-4.0.0-beta.3/a.cdx.json',
+      'nextbase-sboms-4.0.0-beta.3/b.cdx.json',
     ])
   })
 
@@ -65,8 +65,8 @@ describe('writeReleaseBundle', () => {
     await writeReleaseBundle({ files, outDir, version: VERSION })
 
     expect(fs.readdirSync(outDir).sort()).toEqual([
-      'payload-sboms-4.0.0-beta.3',
-      'payload-sboms-4.0.0-beta.3.zip',
+      'nextbase-sboms-4.0.0-beta.3',
+      'nextbase-sboms-4.0.0-beta.3.zip',
     ])
   })
 })

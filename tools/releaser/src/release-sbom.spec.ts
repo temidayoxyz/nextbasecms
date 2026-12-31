@@ -12,7 +12,7 @@ import { SPDX_ROOT_SUPPLIER } from './lib/sbom/setSpdxRootSupplier.js'
 import { runReleaseSbom } from './release-sbom.js'
 
 const VERSION = '4.0.0-beta.3'
-const BUNDLE = `payload-sboms-${VERSION}`
+const BUNDLE = `nextbase-sboms-${VERSION}`
 
 const PACKAGES: SbomPackage[] = [
   {

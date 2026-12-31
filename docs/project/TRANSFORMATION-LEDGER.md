@@ -18,7 +18,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0101](#nb-0101) · Store and starter handbooks |
 | 11 | Quality and security | [NB-0100](#nb-0100) · Starter sample regression checks |
-| 12 | Final polish | [NB-0103](#nb-0103) · Windows release archives |
+| 12 | Final polish | [NB-0104](#nb-0104) · Nextbase release artifact names |
 
 ## Recording work
 
@@ -1056,3 +1056,13 @@ Previous commit — 14d7f49dde75b18c1db593f579de9001c2821b4c docs: ground store 
 The release bundle tests failed without separate zip and unzip executables. Added Windows tar archive creation and listing while retaining the existing Unix commands. Verified checksum contents, archive paths and attachment logic across six test files and 42 passing cases.
 
 Previous commit — 1e537aeaa7e7fd0b489ff5bcaae2edbccad284d6 chore: use one nextbase supplier for spdx and cyclonedx
+
+## NB-0104
+
+2026-12-31 · Phase 12 · Nextbase release artifact names
+
+**chore: align nextbase inventory archive names across release jobs**
+
+Coordinated output names, workflow glob, attachment selection and security instructions for nextbase-sboms archives. All 42 release inventory tests passed again. No release was created or uploaded.
+
+Previous commit — 1ecd08d7b66207567fe6385bdecfc66ce19a559e chore: support native windows zip creation and verification
