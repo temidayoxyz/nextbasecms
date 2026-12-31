@@ -43,7 +43,7 @@ export default async function HomePage() {
           </a>
           <a
             className="docs"
-            href="https://payloadcms.com/docs"
+            href="/guide.txt"
             rel="noopener noreferrer"
             target="_blank"
           >

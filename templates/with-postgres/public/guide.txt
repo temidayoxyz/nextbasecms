@@ -1,0 +1,19 @@
+Nextbase CMS | with-postgres
+
+First visit
+Open the admin panel from the home page. On a new database, create the
+first administrator. Use a separate editor account for day-to-day work.
+
+Change the home page
+Edit src/app/(frontend)/page.tsx in your project. Save and check the
+result in a narrow browser window as well as on a desktop.
+
+Change the content model
+Inspect src/collections and the registered collections in src/payload.config.ts.
+After changing fields, run pnpm generate:types and check the generated diff.
+Test with a separate development database before applying schema changes.
+
+Before publishing
+Review read and write permissions as a signed-out visitor. Keep credentials
+outside the public directory. Replace the welcome page and remove guide.txt
+when you no longer need these instructions.
