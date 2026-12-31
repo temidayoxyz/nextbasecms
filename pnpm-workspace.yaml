@@ -32,6 +32,9 @@ savePrefix: ''
 # See https://github.com/pnpm/pnpm/issues/8865
 verifyDepsBeforeRun: false
 
+patchedDependencies:
+  '@payloadcms/figma@1.0.0-beta.7': patches/figma-tar-input.patch
+
 overrides:
   '@payloadcms/figma>tar': '8.2.3'
   '@types/request>form-data': '^2.5.6'

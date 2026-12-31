@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0114](#nb-0114) · Template and example archive extraction |
-| 11 | Quality and security | [NB-0112](#nb-0112) · Workspace advisory remediation |
+| 11 | Quality and security | [NB-0115](#nb-0115) · Test adapter archive compatibility |
 | 12 | Final polish | [NB-0104](#nb-0104) · Nextbase release artifact names |
 
 ## Recording work
@@ -1166,3 +1166,13 @@ Previous commit — 71ae45b3fbb6bbff25dede09b1aa9e8f64c17ebd chore: retire unuse
 Both mocked CLI downloads failed on the old stream pipeline and passed after sharing a response-body extractor with strict prefix checks. The fixtures also verify that a sibling folder stays excluded. The CLI TypeScript check passed. Registry and GitHub release ownership remain open.
 
 Previous commit — bcf3e47e3c271de5032e940ae9446249460fb605 chore: align setup prompts and remove upstream support referrals
+
+## NB-0115
+
+2026-12-31 · Phase 11 · Test adapter archive compatibility
+
+**chore: adapt the figma test downloader to the patched archive api**
+
+Applied the version-specific patch through a frozen install. Verified the installed downloader against a local compressed archive and mocked response using the checkout tar dependency. The temporary installation lost its package links, so a full adapter login or remote import was not tested.
+
+Previous commit — 852c630363371d0d2c75d3238b0b8413e7fe7fd9 chore: use web streams for scaffold archive extraction

@@ -1,0 +1,25 @@
+diff --git a/dist/utils/download-template.js b/dist/utils/download-template.js
+--- a/dist/utils/download-template.js
++++ b/dist/utils/download-template.js
+@@ -1,4 +1,2 @@
+ import fs from 'node:fs/promises';
+-import { Readable } from 'node:stream';
+-import { pipeline } from 'node:stream/promises';
+ import { x } from 'tar';
+@@ -59,7 +57,8 @@
+         });
+-        await pipeline(await downloadTarStream(url), x({
++        await x({
++            input: await downloadTarStream(url),
+             cwd: projectDir,
+-            filter: (p)=>p.includes(filter),
++            filter: (p)=>p.startsWith(filter),
+             strip
+-        }));
++        });
+     } catch (error) {
+@@ -75,3 +74,3 @@
+     }
+-    return Readable.from(res.body);
++    return res.body;
+ }

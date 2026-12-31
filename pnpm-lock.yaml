@@ -31,6 +31,9 @@ overrides:
   react-dom: 19.3.1
   typescript: npm:@typescript/typescript6@6.0.2
 
+patchedDependencies:
+  '@payloadcms/figma@1.0.0-beta.7': ffa130a9aec2ba056b33931ee61f83c379495fc9102a4b086c2bd8c9ed37da42
+
 importers:
 
   .:
@@ -2382,7 +2385,7 @@ importers:
         version: link:../packages/email-resend
       '@payloadcms/figma':
         specifier: latest
-        version: 1.0.0-beta.7(@payloadcms/plugin-cloud-storage@packages+plugin-cloud-storage)(@payloadcms/richtext-lexical@packages+richtext-lexical)(@payloadcms/translations@packages+translations)(@payloadcms/ui@packages+ui)(bare-buffer@3.7.4)(payload@packages+payload)(react@19.3.1)
+        version: 1.0.0-beta.7(patch_hash=ffa130a9aec2ba056b33931ee61f83c379495fc9102a4b086c2bd8c9ed37da42)(@payloadcms/plugin-cloud-storage@packages+plugin-cloud-storage)(@payloadcms/richtext-lexical@packages+richtext-lexical)(@payloadcms/translations@packages+translations)(@payloadcms/ui@packages+ui)(bare-buffer@3.7.4)(payload@packages+payload)(react@19.3.1)
       '@payloadcms/graphql':
         specifier: workspace:*
         version: link:../packages/graphql
@@ -19465,7 +19468,7 @@ snapshots:
       '@parcel/watcher-win32-x64': 2.6.0
     optional: true
 
-  '@payloadcms/figma@1.0.0-beta.7(@payloadcms/plugin-cloud-storage@packages+plugin-cloud-storage)(@payloadcms/richtext-lexical@packages+richtext-lexical)(@payloadcms/translations@packages+translations)(@payloadcms/ui@packages+ui)(bare-buffer@3.7.4)(payload@packages+payload)(react@19.3.1)':
+  '@payloadcms/figma@1.0.0-beta.7(patch_hash=ffa130a9aec2ba056b33931ee61f83c379495fc9102a4b086c2bd8c9ed37da42)(@payloadcms/plugin-cloud-storage@packages+plugin-cloud-storage)(@payloadcms/richtext-lexical@packages+richtext-lexical)(@payloadcms/translations@packages+translations)(@payloadcms/ui@packages+ui)(bare-buffer@3.7.4)(payload@packages+payload)(react@19.3.1)':
     dependencies:
       '@clack/prompts': 0.11.0
       '@cloudflare/workers-types': 5.20261205.1
