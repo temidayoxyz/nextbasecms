@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0101](#nb-0101) · Store and starter handbooks |
-| 11 | Quality and security | [NB-0110](#nb-0110) · Local documentation navigation |
+| 11 | Quality and security | [NB-0111](#nb-0111) · Production dependency remediation |
 | 12 | Final polish | [NB-0104](#nb-0104) · Nextbase release artifact names |
 
 ## Recording work
@@ -1126,3 +1126,13 @@ Previous commit — a88b4363f0aa82bba58808776033b776ee6f6e68 docs: link commerce
 Replaced 41 external documentation targets in 16 pages only where the corresponding local MDX page exists. Preserved anchors. The 3.x Slate migration guide has no equivalent in this branch and remains external. Page rendering and section anchors are unverified.
 
 Previous commit — 10eb5eb3ab4943d38eff879fb35554ee066a29ee chore: check tracked text for inherited product names outside licenses
+
+## NB-0111
+
+2026-12-31 · Phase 11 · Production dependency remediation
+
+**chore: patch websocket and yaml dependencies in the release graph**
+
+The production audit failed with five high findings before resolution. The patched production graph has 20 moderate and four low findings, no high or critical findings. The full graph has 29 high, 48 moderate and 14 low findings. The running preview remains on the previous installation. A separate fresh checkout is being verified.
+
+Previous commit — 09046d11c0189d2b3aadbf49ece39a5e249cd0da docs: route admin and plugin guides to checked project pages

@@ -20,6 +20,18 @@ The full audit still reported 101 findings, including three critical and 35 high
 
 The next frozen install updated the MongoDB test harness, form-data, node-gyp and selected XML parser, bundler and WebSocket dependency paths. The MongoDB adapter passed its TypeScript check. The full audit fell to 84 findings (11 low, 44 moderate, 29 high, zero critical). The production graph stayed at one low and 17 moderate. The high findings still block a clean full audit. A successful adapter type check does not establish runtime compatibility with the downloaded database binary.
 
+## Registry refresh on 2026-12-31
+
+The release rerun reported five high production advisories across two packages. Workspace overrides now resolve `ws` to 8.23.4 and `js-yaml` to 4.3.3. The corresponding lockfile diff affects these two packages and their consumers.
+
+| Scope | Low | Moderate | High | Critical |
+| --- | ---: | ---: | ---: | ---: |
+| Production before patch | 4 | 20 | 5 | 0 |
+| Production after patch | 4 | 20 | 0 | 0 |
+| Full workspace after patch | 14 | 48 | 29 | 0 |
+
+The production high threshold passed. The full workspace only passed at the critical threshold. A release review still needs to assess the remaining paths. These counts reflect the checked lockfile and registry response at the time of the run. Restart long-lived processes after installation to load new dependency versions.
+
 ## Release gates
 
 - Exercise authenticated and anonymous reads, field restrictions and writes across all transports, including draft preview and relationship population.
