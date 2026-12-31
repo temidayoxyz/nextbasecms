@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0101](#nb-0101) · Store and starter handbooks |
-| 11 | Quality and security | [NB-0100](#nb-0100) · Starter sample regression checks |
+| 11 | Quality and security | [NB-0105](#nb-0105) · Local runtime guidance |
 | 12 | Final polish | [NB-0104](#nb-0104) · Nextbase release artifact names |
 
 ## Recording work
@@ -1066,3 +1066,13 @@ Previous commit — 1e537aeaa7e7fd0b489ff5bcaae2edbccad284d6 chore: use one next
 Coordinated output names, workflow glob, attachment selection and security instructions for nextbase-sboms archives. All 42 release inventory tests passed again. No release was created or uploaded.
 
 Previous commit — 1ecd08d7b66207567fe6385bdecfc66ce19a559e chore: support native windows zip creation and verification
+
+## NB-0105
+
+2026-12-31 · Phase 11 · Local runtime guidance
+
+**chore: clarify email storage and blocked upload diagnostics**
+
+Replaced remote referrals with actionable email and storage diagnostics. Blocked uploads recommend a public URL or direct upload. No network policy changed. Website checks passed setup, repeat refusal, media and variant cleanup, restore, relationships, bulk edits, scheduling, private access and search.
+
+Previous commit — 575e1faca1495a9cb21bbeb43b7baba97e296edf chore: align nextbase inventory archive names across release jobs

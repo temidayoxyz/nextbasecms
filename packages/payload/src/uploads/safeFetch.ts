@@ -14,8 +14,7 @@ export const _internal_safeFetchGlobal = {
 const buildBlockedFetchError = (hostname: string): Error =>
   new Error(
     `Blocked unsafe attempt to ${hostname}. This host resolves to a private or internal address. ` +
-      `If this is a trusted destination, allowlist it via the upload collection's "skipSafeFetch" option ` +
-      `(https://payloadcms.com/docs/upload/overview#skip-safe-fetch).`,
+      'Choose a public file URL or upload the file directly.',
   )
 
 const isSafeIp = (ip: string) => {

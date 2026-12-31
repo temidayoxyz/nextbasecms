@@ -1097,7 +1097,7 @@ export class BasePayload {
     } else {
       if (process.env.NEXT_PHASE !== 'phase-production-build') {
         this.logger.warn(
-          `No email adapter provided. Email will be written to console. More info at https://payloadcms.com/docs/email/overview.`,
+          `No email adapter provided. Email will be written to the console. Configure an email adapter to deliver messages.`,
         )
       }
 
@@ -1113,7 +1113,7 @@ export class BasePayload {
       if (uploadCollWithoutAdapter.length) {
         const slugs = uploadCollWithoutAdapter.map((c) => c.slug).join(', ')
         this.logger.warn(
-          `Collections with uploads enabled require a storage adapter when deploying to Vercel. Collection(s) without storage adapters: ${slugs}. See https://payloadcms.com/docs/upload/storage-adapters for more info.`,
+          `Collections with uploads enabled require a storage adapter when deploying to Vercel. Collection(s) without storage adapters: ${slugs}. Configure persistent storage for these collections.`,
         )
       }
     }
