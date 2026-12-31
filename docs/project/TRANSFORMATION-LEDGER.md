@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0062](#nb-0062) · Sitemap slug validation |
 | 10 | Developer experience | [NB-0072](#nb-0072) · Contributor workflow |
-| 11 | Quality and security | [NB-0073](#nb-0073) · Transformation history audit |
+| 11 | Quality and security | [NB-0081](#nb-0081) · Starter setup guides |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
 ## Recording work
@@ -826,3 +826,13 @@ Previous commit — de06769f25c55c927b6bc1b31a430188bfe8ddb7 feat(templates): bu
 Core and test transport use a reserved example sender. Configure a verified sender in production. Cloud defaults retain domain selection and explicit overrides. Resend mocks passed 24 tests. Cloud suite passed 12 with two skipped. No external delivery was tested.
 
 Previous commit — 91320e88fb9d15097608ad9aa4205169b8990a1f chore: verify nextbase branding and correct the store mark
+
+## NB-0081
+
+2026-12-31 · Phase 11 · Starter setup guides
+
+**docs: explain local database setup for next and tanstack starters**
+
+Checked the three guides against adapter selection, environment templates, registered collections and scripts. All 12 relative links resolve. Fresh installs remain untested.
+
+Previous commit — b151e8cc5aba623e4418830cd51d9ae6daf10b07 chore: align sender defaults and email adapter examples
