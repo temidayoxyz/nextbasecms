@@ -34,6 +34,13 @@ import { manageEnvFiles } from './manage-env-files.js'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const localCopyOptions = {
+  filter: (source: string) =>
+    !['node_modules', '.next', '.turbo', '.output', '.git', '.env', '.env.local'].includes(
+      path.basename(source),
+    ),
+}
+
 async function createOrFindProjectDir(projectDir: string): Promise<void> {
   const pathExists = await fse.pathExists(projectDir)
   if (!pathExists) {
@@ -153,17 +160,15 @@ export async function createProject(
   if (cliArgs['--local-example']) {
     // Copy example from local path. For development purposes.
     const localExample = path.resolve(dirname, '../../../../examples/', cliArgs['--local-example'])
-    await fse.copy(localExample, projectDir)
-  }
-
-  if (cliArgs['--local-template']) {
+    await fse.copy(localExample, projectDir, localCopyOptions)
+  } else if (cliArgs['--local-template']) {
     // Copy template from local path. For development purposes.
     const localTemplate = path.resolve(
       dirname,
       '../../../../templates/',
       cliArgs['--local-template'],
     )
-    await fse.copy(localTemplate, projectDir)
+    await fse.copy(localTemplate, projectDir, localCopyOptions)
   } else if ('template' in args && 'url' in args.template) {
     const { template } = args
     if (cliArgs['--branch']) {

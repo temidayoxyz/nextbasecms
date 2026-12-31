@@ -17,7 +17,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
 | 9 | Themes | [NB-0062](#nb-0062) · Sitemap slug validation |
 | 10 | Developer experience | [NB-0072](#nb-0072) · Contributor workflow |
-| 11 | Quality and security | [NB-0084](#nb-0084) · Project attribution and plugin onboarding |
+| 11 | Quality and security | [NB-0085](#nb-0085) · Local scaffolding isolation |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
 
 ## Recording work
@@ -866,3 +866,13 @@ Previous commit — 68eb9e4377aedc3935bd5ab79005d4e84c4c84d7 chore: clarify cms 
 Kept original notices in the MIT license and linked them directly from the project overview. Replaced the generic plugin introduction with the actual starter field, collection and disabled behavior. Verified all 19 local links and inspected the implementation.
 
 Previous commit — 10fd8ea465aa732bb7c0b80fa99848f29764b33f chore: update the default admin bar and mcp server identity
+
+## NB-0085
+
+2026-12-31 · Phase 11 · Local scaffolding isolation
+
+**chore: isolate local examples from remote downloads and installed dependencies**
+
+Local copies skip dependency trees, common build outputs, Git metadata and local environment files. Selecting a local example now prevents remote extraction. Before these fixes 51 of 58 cases passed, then 57 after the copy filter, then all 58 with both fixes and a 30 second test timeout.
+
+Previous commit — c2559e62d48e3a15e3f4e0748aedaeea76172a61 docs: link license terms and explain plugin lifecycle
