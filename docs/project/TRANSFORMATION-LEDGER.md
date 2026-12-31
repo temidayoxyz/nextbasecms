@@ -15,7 +15,7 @@ Use this record alongside [design](../design.md) and [architecture](../architect
 | 6 | WYSIWYG and editorial experience | [NB-0064](#nb-0064) · Scheduled editorial workflow |
 | 7 | Media | [NB-0053](#nb-0053) · Upload collision and cleanup |
 | 8 | Plugins | [NB-0077](#nb-0077) · Local plugin onboarding |
-| 9 | Themes | [NB-0062](#nb-0062) · Sitemap slug validation |
+| 9 | Themes | [NB-0090](#nb-0090) · Starter navigation and metadata |
 | 10 | Developer experience | [NB-0087](#nb-0087) · Store checkout configuration |
 | 11 | Quality and security | [NB-0086](#nb-0086) · Offline starter documentation |
 | 12 | Final polish | [NB-0049](#nb-0049) · Preview changelog |
@@ -916,3 +916,13 @@ Previous commit — f5f615292ac7702a374e20e34e5a0646ec196fae chore: bundle strip
 Verified all three contact form fixtures use the same reserved example address and a type-only schema import. Existing saved forms are unchanged. Replace the example with a verified address before sending mail.
 
 Previous commit — 163b649f453c8e2bbcd489c230b26200fcb19268 chore: remove inherited dashboard referrals and guard template links
+
+## NB-0090
+
+2026-12-31 · Phase 9 · Starter navigation and metadata
+
+**chore: connect sample homepages and footers to local routes**
+
+Replaced upstream repository and marketing links with the shop, sign-in, posts and search routes verified against the two app trees. Aligned static and seeded metadata. Existing records remain unchanged. Remote image loading requires separate review.
+
+Previous commit — 6ba3d0aabac8f11f4c558c485fb1c2ef1dccb1b1 chore: remove inherited sender addresses from contact form seeds

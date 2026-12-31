@@ -1,5 +1,5 @@
 import type { Category, Media } from '@/payload-types'
-import { RequiredDataFromCollectionSlug } from 'payload'
+import type { RequiredDataFromCollectionSlug } from 'payload'
 
 type ProductArgs = {
   metaImage: Media
@@ -88,7 +88,7 @@ export const homePageData: (args: ProductArgs) => RequiredDataFromCollectionSlug
                   format: 0,
                   mode: 'normal',
                   style: '',
-                  text: " to begin managing this site's content. The code for this template is completely open-source and can be found ",
+                  text: " to manage this site, or explore ",
                   version: 1,
                 },
                 {
@@ -100,15 +100,15 @@ export const homePageData: (args: ProductArgs) => RequiredDataFromCollectionSlug
                       format: 0,
                       mode: 'normal',
                       style: '',
-                      text: 'on our Github',
+                      text: 'the shop',
                       version: 1,
                     },
                   ],
                   direction: null,
                   fields: {
                     linkType: 'custom',
-                    newTab: true,
-                    url: 'https://github.com/payloadcms/payload/tree/main/templates/ecommerce',
+                    newTab: false,
+                    url: '/shop',
                   },
                   format: '',
                   indent: 0,
@@ -616,7 +616,7 @@ export const homePageData: (args: ProductArgs) => RequiredDataFromCollectionSlug
       },
     ],
     meta: {
-      description: 'An open-source ecommerce site built with Payload and Next.js.',
+      description: 'An open-source ecommerce site built with Nextbase CMS and Next.js.',
       // @ts-ignore
       image: metaImage,
       title: 'Nextbase Store',

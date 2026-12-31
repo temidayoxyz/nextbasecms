@@ -81,7 +81,7 @@ export const homeStatic: RequiredDataFromCollectionSlug<'pages'> = {
     },
   },
   meta: {
-    description: 'An open-source website built with Payload and Next.js.',
+    description: 'An open-source website built with Nextbase CMS and Next.js.',
     title: 'Nextbase CMS',
   },
   title: 'Home',

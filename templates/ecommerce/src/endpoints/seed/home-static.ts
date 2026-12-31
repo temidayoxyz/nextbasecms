@@ -1,4 +1,4 @@
-import { RequiredDataFromCollectionSlug } from 'payload'
+import type { RequiredDataFromCollectionSlug } from 'payload'
 
 export const homeStaticData: () => RequiredDataFromCollectionSlug<'pages'> = () => {
   return {
@@ -82,7 +82,7 @@ export const homeStaticData: () => RequiredDataFromCollectionSlug<'pages'> = () 
     },
     layout: [],
     meta: {
-      description: 'An open-source ecommerce site built with Payload and Next.js.',
+      description: 'An open-source ecommerce site built with Nextbase CMS and Next.js.',
       title: 'Nextbase Store',
     },
     title: 'Home',
